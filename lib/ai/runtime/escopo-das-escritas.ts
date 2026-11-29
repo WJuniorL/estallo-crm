@@ -85,6 +85,7 @@ export const ESCOPO_DAS_ESCRITAS: Readonly<Record<string, Readonly<Record<string
     owner_user_id: "configuracao",
     owner_agent_id: "configuracao",
   },
+  crm_cotar_produto_externo: { lead_id: "negocio" },
   crm_move_lead_stage: { lead_id: "negocio", to_stage_id: "configuracao" },
   crm_retomar_lead: { lead_id: "negocio", stage_id: "configuracao" },
   crm_close_demand: { lead_id: "negocio" },

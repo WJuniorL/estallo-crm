@@ -84,6 +84,7 @@ function texto(value: unknown): string | null {
 export function criarEvidenciasComerciaisDoTurno(fontesHabilitadas: readonly string[]) {
   const fontes = new Set(fontesHabilitadas);
   const evidencias = new Map<string, EvidenciaComercial>();
+  const skusConferidosNaOrigem = new Set<string>();
 
   function guardar(evidencia: EvidenciaComercial) {
     const chave = `${evidencia.origem}:${evidencia.referencia}`;
@@ -138,6 +139,7 @@ export function criarEvidenciasComerciaisDoTurno(fontesHabilitadas: readonly str
       const descricao = texto(p.descricao);
       const preco = texto(p.preco);
       if (!codigo || !nome || !descricao || !preco || p.disponivel !== true) continue;
+      if (skusConferidosNaOrigem.has(codigo)) continue;
       guardar({
         origem: "catalogo",
         referencia: codigo,
@@ -147,9 +149,27 @@ export function criarEvidenciasComerciaisDoTurno(fontesHabilitadas: readonly str
     }
   }
 
+  /** A ação de cotação confirma preço e estoque diretamente pela variante. */
+  function registrarCotacaoExterna(resultado: unknown) {
+    const r = objeto(resultado);
+    if (r?.permitido !== true) return;
+    const codigo = texto(r.codigo);
+    const nome = texto(r.nome);
+    const preco = texto(r.preco);
+    if (!codigo || !nome || !preco || (r.estoque !== null && typeof r.estoque !== "number")) return;
+    skusConferidosNaOrigem.add(codigo);
+    guardar({
+      origem: "catalogo",
+      referencia: codigo,
+      titulo: nome,
+      conteudo: JSON.stringify({ nome, preco, estoque: r.estoque ?? "não informado" }),
+    });
+  }
+
   return {
     registrarConhecimento,
     registrarCatalogo,
+    registrarCotacaoExterna,
     // Relevância escolhe o CONTEXTO, nunca concede autorização. O classificador
     // recebe os trechos completos, inclusive condições/negações, e decide.
     ler: (candidata = ""): EvidenciaComercial[] => {

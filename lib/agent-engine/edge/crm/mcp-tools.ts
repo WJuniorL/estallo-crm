@@ -18,6 +18,7 @@ import { claimOfJob } from '@/lib/agent-engine/queue/claim';
  *     o modelo e a variante do CRM não silencia o harness.
  */
 import type { Tool } from 'ai';
+import type { Pool } from 'pg';
 
 import { carregarServidorMcpExternoDoTurno } from '@/lib/mcp/servidor-externo/carregar';
 import { pickToolsFromMcp, type RuntimeHandoffSignal } from '@/lib/ai/runtime/tools';
@@ -65,7 +66,7 @@ export async function buildMcpTurnTools(
   ids: { organizationId: string; jobId: string; contactId: string | null },
   agentConfig: PublishedAgentConfig,
   log: Logger,
-  options?: { readOnly: boolean },
+  options?: { readOnly?: boolean; cotacaoDb?: Pool },
 ): Promise<McpTurnTools | null> {
   const callbackFiltered = filtrarToolsComCallbackDesabilitado(
     agentConfig.toolIds,
@@ -101,6 +102,9 @@ export async function buildMcpTurnTools(
   const claim = originJob ? claimOfJob(originJob) : undefined;
   const ctx: McpContext = {
     sourceJobId: ids.jobId,
+    ...(ids.contactId && options?.cotacaoDb && !options.readOnly
+      ? { cotacaoExterna: { db: options.cotacaoDb, funis: agentConfig.pipelineIds } }
+      : {}),
     ...(originJob?.id === ids.jobId && boundary && claim
       ? { meetingBooking: { sourceJobId: originJob.id, claim, boundary } }
       : {}),

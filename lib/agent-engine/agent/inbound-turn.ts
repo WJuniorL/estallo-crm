@@ -4083,14 +4083,14 @@ async function executarTurnoDoAgente(
           },
           configDoTurno,
           runLog,
-          preview ? { readOnly: true } : undefined,
+          preview ? { readOnly: true } : { cotacaoDb: pool },
         );
         if (mcp !== null) {
           mcpCleanup = mcp.cleanup;
           for (const [name, mcpTool] of Object.entries(mcp.tools)) {
             if (name in rawTools) continue;
             if (
-              (name === 'crm_search_products' || name === 'crm_search_knowledge') &&
+              (name === 'crm_search_products' || name === 'crm_search_knowledge' || name === 'crm_cotar_produto_externo') &&
               typeof mcpTool.execute === 'function'
             ) {
               const executeOriginal = mcpTool.execute.bind(mcpTool);
@@ -4100,7 +4100,8 @@ async function executarTurnoDoAgente(
                   const resultado = await executeOriginal(...args);
                   // O modelo escolhe a consulta, nunca fornece a autorização.
                   // A ponte MCP já aplica organização, papel e escopo de leitura.
-                  if (name === 'crm_search_products') evidenciasComerciais.registrarCatalogo(resultado);
+                  if (name === 'crm_cotar_produto_externo') evidenciasComerciais.registrarCotacaoExterna(resultado);
+                  else if (name === 'crm_search_products') evidenciasComerciais.registrarCatalogo(resultado);
                   else evidenciasComerciais.registrarConhecimento(resultado);
                   return resultado;
                 }) as typeof mcpTool.execute,

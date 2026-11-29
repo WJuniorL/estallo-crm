@@ -50,7 +50,7 @@ import {
   crmGetOrgMemory,
   crmSaveOrgMemory,
 } from "./evolucao";
-import { crmListContactOrders, crmSearchProducts } from "./comercio";
+import { crmCotarProdutoExterno, crmListContactOrders, crmSearchProducts } from "./comercio";
 import { crmGetHonorariosContrato, crmListHonorariosParcelas } from "./honorarios";
 import { crmDescribeExternalData, crmQueryExternalData } from "./dados-externos";
 import { crmListPrivacyRequests } from "./privacidade";
@@ -152,6 +152,7 @@ export const allTools: ReadonlyArray<McpToolDefinition> = [
   crmConfirmAppointment,
   crmSetAppointmentOutcome,
   crmCreateLead,
+  crmCotarProdutoExterno,
   crmUpdateLead,
   crmMoveLeadStage,
   crmRetomarLead,

@@ -83,15 +83,15 @@ export async function requireCurrentAutonomousTurn(
   );
   if (!rows[0]?.current) throw new StaleServiceBoundaryError();
 }
-export async function guardServiceEffect(): Promise<void> {
+export async function guardServiceEffect(transaction?: Queryable): Promise<void> {
   const scope = execution.getStore();
-  if (scope?.job) await requireCurrentAutonomousTurn(scope.db, scope.job);
-  if (scope?.agentOperation) await assertAgentOperationPg(scope.db, scope.agentOperation);
-  if (scope) await requireCurrentServiceBoundary(scope.db, scope.boundary);
+  if (scope?.job) await requireCurrentAutonomousTurn(transaction ?? scope.db, scope.job);
+  if (scope?.agentOperation) await assertAgentOperationPg(transaction ?? scope.db, scope.agentOperation);
+  if (scope) await requireCurrentServiceBoundary(transaction ?? scope.db, scope.boundary);
   if (scope?.job?.kind === "transactional_delivery") {
     const claim = claimOfJob(scope.job);
     if (!claim) assertCurrentServiceBoundary(null, null);
-    await assertMeetingDeliveryPg(scope.db, {
+    await assertMeetingDeliveryPg(transaction ?? scope.db, {
       organizationId: scope.job.organization_id,
       jobId: scope.job.id,
       jobClaim: claim!,
@@ -100,13 +100,13 @@ export async function guardServiceEffect(): Promise<void> {
   if (scope?.job?.kind === "approved_reply") {
     const claim = claimOfJob(scope.job);
     if (!claim) assertCurrentServiceBoundary(null, null);
-    await assertApprovedReplyPg(scope.db, {
+    await assertApprovedReplyPg(transaction ?? scope.db, {
       organizationId: scope.job.organization_id,
       jobId: scope.job.id,
       jobClaim: claim!,
     });
   }
-  await guardAgendaEffect();
+  await guardAgendaEffect(transaction);
 }
 /** Continuação sem job (ex.: decisão humana sobre um caso já existente). */
 export async function withServiceBoundary<T>(

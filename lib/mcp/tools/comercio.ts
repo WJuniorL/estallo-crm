@@ -12,6 +12,28 @@
 import { z } from "zod";
 
 import type { McpToolDefinition } from "../types";
+import { COTAR_PRODUTO_EXTERNO, cotarProdutoExterno } from "@/lib/catalogo/cotar-produto-externo";
+
+const cotarProdutoInput = {
+  sku: z.string().trim().min(1).max(60).describe("SKU exato da variante confirmada na consulta do catálogo."),
+  lead_id: z.string().uuid().optional().describe(
+    "Negócio aberto desta conversa. Informe somente se o cliente já escolheu a variante para incluir no card.",
+  ),
+  quantidade: z.number().int().min(1).max(100_000).optional().describe("Quantidade confirmada. Padrão: uma unidade."),
+};
+
+export const crmCotarProdutoExterno: McpToolDefinition<typeof cotarProdutoInput> = {
+  name: COTAR_PRODUTO_EXTERNO,
+  description:
+    "Confere preço e estoque pelo SKU exato no catálogo externo e atualiza o preço no CRM se mudou. " +
+    "Use antes de cotar. Informe o negócio somente para incluir uma variante escolhida pelo cliente. " +
+    "Se o estoque for nulo, diga que a loja precisa confirmar. Se já houver item com outro preço ou quantidade, peça revisão da equipe.",
+  inputSchema: cotarProdutoInput,
+  category: "write",
+  requiresRole: "ai_operator",
+  requiresScope: "mcp:write",
+  handler: cotarProdutoExterno,
+};
 import { buscarComRelaxamento } from "@/lib/catalogo/busca";
 import { formatCents } from "@/lib/money";
 

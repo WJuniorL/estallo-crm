@@ -1,4 +1,5 @@
 import { beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
+import type { Pool } from "pg";
 
 /**
  * O contato do turno (`contatoDoTurno`) tem de chegar às ferramentas nos DOIS
@@ -129,6 +130,29 @@ describe("motor: buildMcpTurnTools repassa o contato do turno", () => {
   it("a carga recebe o tool_ids do agente — é ele que decide se abre rede (item 7)", async () => {
     await montar(null);
     expect(toolIdsDaCarga()).toEqual(["crm_query_external_data"]);
+  });
+
+  it.each([
+    { nome: "turno real", readOnly: false, contactId: CONTATO, habilitado: true },
+    { nome: "rascunho", readOnly: true, contactId: CONTATO, habilitado: false },
+    { nome: "execução sem contato", readOnly: false, contactId: null, habilitado: false },
+  ])("autoriza a cotação com escrita somente no turno real: $nome", async ({ readOnly, contactId, habilitado }) => {
+    pickToolsFromMcp.mockImplementationOnce(() => ({}));
+    const { buildMcpTurnTools } = await import("@/lib/agent-engine/edge/crm/mcp-tools");
+    const cotacaoDb = {} as Pool;
+    await buildMcpTurnTools(
+      { supabase: {} as never },
+      { organizationId: "org-1", jobId: "job-1", contactId },
+      { agentId: "agente-1", toolIds: ["crm_cotar_produto_externo"], pipelineIds: ["funil-1"] } as never,
+      { warn: vi.fn() } as never,
+      { readOnly, cotacaoDb },
+    );
+    const ctx = entregue().ctx;
+    if (habilitado) {
+      expect(ctx).toHaveProperty("cotacaoExterna", { db: cotacaoDb, funis: ["funil-1"] });
+    } else {
+      expect(ctx).not.toHaveProperty("cotacaoExterna");
+    }
   });
 });
 

@@ -11,8 +11,11 @@ import type { SupabaseClient } from "@supabase/supabase-js";
 
 import type { Actor } from "@/lib/api/handlers/types";
 import type { Role } from "@/lib/auth/types";
+import type { ContextoCotacaoExterna } from "@/lib/catalogo/cotar-produto-externo";
 
 export interface McpContext {
+  /** Disponível somente no turno real de atendimento. */
+  cotacaoExterna?: ContextoCotacaoExterna;
   /** Somente o runtime in-process fornece o job original, nunca o cliente MCP. */
   meetingBooking?: MeetingBookingContext;
   /** Chave `Idempotency-Key` da requisição MCP externa, quando enviada. */

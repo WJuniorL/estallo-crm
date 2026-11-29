@@ -1,0 +1,120 @@
+{
+  "schema_version": 1,
+  "diagram_type": "architecture",
+  "meta": {
+    "title": "Cotação pelo catálogo externo",
+    "subtitle": "Preço confirmado por SKU e registro do produto no negócio",
+    "output": "cotacao-catalogo-externo.html",
+    "quality_profile": "standard"
+  },
+  "lanes": [
+    {
+      "id": "ui",
+      "label": "CRM"
+    },
+    {
+      "id": "agent",
+      "label": "Atendimento"
+    },
+    {
+      "id": "data",
+      "label": "Bancos"
+    }
+  ],
+  "mainPath": [
+    "capacidade",
+    "cotacao",
+    "origem",
+    "catalogo",
+    "card"
+  ],
+  "nodes": [
+    {
+      "id": "capacidade",
+      "lane": "ui",
+      "col": 1,
+      "type": "frontend",
+      "label": "Capacidade Conferir preço e registrar produto"
+    },
+    {
+      "id": "cotacao",
+      "lane": "agent",
+      "col": 1,
+      "type": "service",
+      "label": "Cotação por SKU no atendimento"
+    },
+    {
+      "id": "origem",
+      "lane": "data",
+      "col": 1,
+      "type": "database",
+      "label": "product_catalog_ia somente leitura"
+    },
+    {
+      "id": "catalogo",
+      "lane": "data",
+      "col": 2,
+      "type": "database",
+      "label": "catalog_products atualiza apenas preço divergente"
+    },
+    {
+      "id": "card",
+      "lane": "ui",
+      "col": 2,
+      "type": "frontend",
+      "label": "Produtos e valor e atividade do negócio"
+    },
+    {
+      "id": "auditoria",
+      "lane": "data",
+      "col": 3,
+      "type": "database",
+      "label": "api_audit_log guarda valores e origem"
+    },
+    {
+      "id": "retorno",
+      "lane": "agent",
+      "col": 2,
+      "type": "service",
+      "label": "Cotação confirmada ou revisão pela equipe"
+    }
+  ],
+  "edges": [
+    {
+      "id": "0",
+      "from": "capacidade",
+      "to": "cotacao",
+      "label": "habilitação individual"
+    },
+    {
+      "id": "1",
+      "from": "cotacao",
+      "to": "origem",
+      "label": "busca exata pelo SKU"
+    },
+    {
+      "id": "2",
+      "from": "origem",
+      "to": "catalogo",
+      "label": "preço consultado na transação do CRM"
+    },
+    {
+      "id": "3",
+      "from": "catalogo",
+      "to": "card",
+      "label": "produto escolhido com preço confirmado"
+    },
+    {
+      "id": "4",
+      "from": "catalogo",
+      "to": "auditoria",
+      "label": "preço anterior e novo"
+    },
+    {
+      "id": "5",
+      "from": "cotacao",
+      "to": "retorno",
+      "label": "preço e estoque ou motivo da recusa"
+    }
+  ]
+}

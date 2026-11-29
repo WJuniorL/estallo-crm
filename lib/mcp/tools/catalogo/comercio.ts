@@ -28,6 +28,17 @@ export const TOOLS_COMERCIO = declararTools([
     pacotes: ["vender", "atender"],
   },
   {
+    name: "crm_cotar_produto_externo",
+    category: "write",
+    rotulo: "Conferir preço e registrar produto",
+    explicacao:
+      "Com uma conexão de catálogo externo ativa, confere o preço pelo código do produto. Atualiza o preço na loja se mudou e pode acrescentar o item ao negócio.",
+    oQueToca: "Catálogo da loja e produtos do negócio",
+    risco: "critico",
+    pacotes: ["vender"],
+    modulo: "banco_externo",
+  },
+  {
     name: "crm_draft_proposal",
     category: "write",
     rotulo: "Rascunhar proposta comercial",

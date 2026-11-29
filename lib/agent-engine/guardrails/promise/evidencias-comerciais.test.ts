@@ -47,6 +47,18 @@ describe("evidências comerciais do turno", () => {
     expect(e.ler()).toEqual([]);
   });
 
+  it("a busca local posterior não substitui preço e estoque conferidos na origem", () => {
+    const e = criarEvidenciasComerciaisDoTurno([]);
+    e.registrarCatalogo({ produtos: [produto] });
+    e.registrarCotacaoExterna({ ...produto, permitido: true, preco: "R$ 300,00", estoque: null });
+    e.registrarCatalogo({ produtos: [produto] });
+    expect(e.ler()).toHaveLength(1);
+    expect(JSON.parse(e.ler()[0]!.conteudo)).toMatchObject({
+      preco: "R$ 300,00",
+      estoque: "não informado",
+    });
+  });
+
   it("aceita somente trechos de fontes habilitadas e identificáveis, nos dois formatos de busca", () => {
     const e = criarEvidenciasComerciaisDoTurno(["fonte-a"]);
     const trecho = {

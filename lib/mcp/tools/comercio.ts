@@ -12,7 +12,7 @@
 import { z } from "zod";
 
 import type { McpToolDefinition } from "../types";
-import { COTAR_PRODUTO_EXTERNO, cotarProdutoExterno } from "@/lib/catalogo/cotar-produto-externo";
+import { cotarProdutoExterno } from "@/lib/catalogo/cotar-produto-externo";
 
 const cotarProdutoInput = {
   sku: z.string().trim().min(1).max(60).describe("SKU exato da variante confirmada na consulta do catálogo."),
@@ -23,7 +23,7 @@ const cotarProdutoInput = {
 };
 
 export const crmCotarProdutoExterno: McpToolDefinition<typeof cotarProdutoInput> = {
-  name: COTAR_PRODUTO_EXTERNO,
+  name: "crm_cotar_produto_externo",
   description:
     "Confere preço e estoque pelo SKU exato no catálogo externo e atualiza o preço no CRM se mudou. " +
     "Use antes de cotar. Informe o negócio somente para incluir uma variante escolhida pelo cliente. " +

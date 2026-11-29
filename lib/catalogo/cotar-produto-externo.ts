@@ -8,8 +8,6 @@ import type { McpContext } from "@/lib/mcp/types";
 import { formatCentsBRL } from "@/lib/money";
 import { precoParaCentavos } from "@/lib/schemas/produtos";
 
-export const COTAR_PRODUTO_EXTERNO = "crm_cotar_produto_externo";
-
 export interface ContextoCotacaoExterna {
   db: Pool;
   funis: readonly string[];

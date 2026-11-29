@@ -248,14 +248,14 @@ async function auditar(
   ctx: ContextoDaOperacao,
   action: "catalog_product.updated" | "lead_product.added",
   resourceType: "catalog_products" | "crm_lead_products",
-  resourceId: string,
+  idDoRecurso: string,
   metadata: Record<string, unknown>,
 ) {
   await db.query(
     `insert into api_audit_log
      (organization_id, actor_api_token_id, action, resource_type, resource_id, request_id, bypassed_rls, metadata)
      values ($1, $2, $3, $4, $5, $6, true, $7)`,
-    [ctx.org, ctx.actor.api_token_id ?? null, action, resourceType, resourceId, ctx.requestId,
+    [ctx.org, ctx.actor.api_token_id ?? null, action, resourceType, idDoRecurso, ctx.requestId,
       { ...metadata, origem: "catalogo_externo", conexao_id: ctx.conexaoId, agent_id: ctx.actor.agent_id }],
   );
 }

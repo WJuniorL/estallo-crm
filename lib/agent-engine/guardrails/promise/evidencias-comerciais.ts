@@ -155,14 +155,24 @@ export function criarEvidenciasComerciaisDoTurno(fontesHabilitadas: readonly str
     if (r?.permitido !== true) return;
     const codigo = texto(r.codigo);
     const nome = texto(r.nome);
-    const preco = texto(r.preco);
+    const item = objeto(r.item);
+    const revisao = item?.status === "revisao_necessaria";
+    const preco = texto(revisao ? r.preco_catalogo : r.preco);
     if (!codigo || !nome || !preco || (r.estoque !== null && typeof r.estoque !== "number")) return;
     skusConferidosNaOrigem.add(codigo);
     guardar({
       origem: "catalogo",
       referencia: codigo,
       titulo: nome,
-      conteudo: JSON.stringify({ nome, preco, estoque: r.estoque ?? "não informado" }),
+      conteudo: JSON.stringify({
+        nome,
+        estoque: r.estoque ?? "não informado",
+        ...(revisao ? {
+          preco_catalogo: preco,
+          cotacao_existente: { quantidade: item?.quantidade, preco_unitario: item?.preco_unitario },
+          condicao: "A cotação foi preservada. A equipe precisa revisar o item antes de confirmar a cotação.",
+        } : { preco }),
+      }),
     });
   }
 

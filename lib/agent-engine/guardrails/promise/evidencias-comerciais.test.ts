@@ -59,6 +59,27 @@ describe("evidências comerciais do turno", () => {
     });
   });
 
+  it("distingue o preço da cotação preservada do preço de catálogo", () => {
+    const e = criarEvidenciasComerciaisDoTurno([]);
+    e.registrarCatalogo({ produtos: [produto] });
+    e.registrarCotacaoExterna({
+      permitido: true,
+      codigo: produto.codigo,
+      nome: produto.nome,
+      preco_catalogo: "R$ 300,00",
+      estoque: 1,
+      item: { status: "revisao_necessaria", id: "item-interno", quantidade: 1, preco_unitario: "R$ 264,00" },
+    });
+    e.registrarCatalogo({ produtos: [produto] });
+    expect(JSON.parse(e.ler()[0]!.conteudo)).toMatchObject({
+      preco_catalogo: "R$ 300,00",
+      cotacao_existente: { quantidade: 1, preco_unitario: "R$ 264,00" },
+      condicao: expect.stringContaining("precisa revisar"),
+    });
+    expect(JSON.parse(e.ler()[0]!.conteudo)).not.toHaveProperty("preco");
+    expect(e.ler()[0]!.conteudo).not.toContain("item-interno");
+  });
+
   it("aceita somente trechos de fontes habilitadas e identificáveis, nos dois formatos de busca", () => {
     const e = criarEvidenciasComerciaisDoTurno(["fonte-a"]);
     const trecho = {

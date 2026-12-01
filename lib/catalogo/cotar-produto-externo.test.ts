@@ -4,6 +4,7 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 
 import { cotarProdutoExterno } from "./cotar-produto-externo";
 import type { McpContext } from "@/lib/mcp/types";
+import { formatCentsBRL } from "@/lib/money";
 
 const { abrirAcesso, consultar, guardServiceEffect } = vi.hoisted(() => ({
   abrirAcesso: vi.fn(),
@@ -134,11 +135,25 @@ describe("cotação e vínculo pelo SKU do catálogo externo", () => {
     expect(mutacoes(query)).toEqual([]);
   });
 
-  it("grava só o preço do catálogo quando o card possui um valor histórico diferente", async () => {
-    const { ctx, query } = preparar({ precoLocal: "1589900", pedidoAnterior: "1589900" });
-    await expect(cotarProdutoExterno({ sku, lead_id: lead }, ctx)).resolves.toMatchObject({
-      permitido: true, atualizou_preco: true, item: { status: "revisao_necessaria", id: "item-ja-existente" },
+  it.each([
+    { precoLocal: "1589900", atualizou: true },
+    { precoLocal: "1989900", atualizou: false },
+  ])("preserva a cotação anterior com catálogo a $precoLocal centavos", async ({ precoLocal, atualizou }) => {
+    const { ctx, query } = preparar({ precoLocal, pedidoAnterior: "1589900" });
+    const resultado = await cotarProdutoExterno({ sku, lead_id: lead }, ctx);
+    expect(resultado).toMatchObject({
+      permitido: true,
+      atualizou_preco: atualizou,
+      preco_catalogo_cents: 1_989_900,
+      item: {
+        status: "revisao_necessaria",
+        id: "item-ja-existente",
+        quantidade: 1,
+        preco_unitario: formatCentsBRL(1_589_900),
+      },
     });
+    expect(resultado).not.toHaveProperty("preco");
+    expect(resultado).not.toHaveProperty("preco_cents");
     expect(mutacoes(query).some(([sql]) => sql.includes("crm_lead_products"))).toBe(false);
   });
 

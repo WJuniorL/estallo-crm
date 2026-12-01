@@ -224,17 +224,36 @@ async function cotarERegistrar(db: PoolClient, externo: Pool, input: Entrada, ct
     );
   }
 
-  return {
+  const cotacao = {
     permitido: true as const,
     codigo: produto.codigo,
     nome: produto.nome,
-    preco: formatCentsBRL(preco),
-    preco_cents: preco,
     estoque,
     atualizou_preco: atualizouPreco,
+  };
+  if (itemPrecisaRevisao) {
+    return {
+      ...cotacao,
+      preco_catalogo: formatCentsBRL(preco),
+      preco_catalogo_cents: preco,
+      item: {
+        status: "revisao_necessaria" as const,
+        motivo: "A cotação existente foi preservada e precisa de revisão da equipe. Informe isso ao cliente sem apresentar o preço atual do catálogo como preço da cotação.",
+        id: itemId,
+        ...(itens.length === 1 && itemAnterior ? {
+          quantidade: itemAnterior.quantidade,
+          preco_unitario: formatCentsBRL(Number(itemAnterior.preco_unitario_cents)),
+        } : {}),
+      },
+    };
+  }
+
+  return {
+    ...cotacao,
+    preco: formatCentsBRL(preco),
+    preco_cents: preco,
     item:
       !leadId ? null
-      : itemPrecisaRevisao ? { status: "revisao_necessaria", motivo: "O card já tem uma cotação ou quantidade diferente. A equipe precisa conferir o item.", id: itemId }
       : itemAnterior ? { status: "ja_vinculado", id: itemId }
       : semEstoqueParaItem ? { status: "estoque_insuficiente", id: null }
       : { status: "vinculado", id: itemId },

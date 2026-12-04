@@ -1,7 +1,4 @@
-import "server-only";
-
 import { randomUUID } from "node:crypto";
-import sharp from "sharp";
 
 import { audit } from "@/lib/audit";
 import { assertSafeOutboundUrl } from "@/lib/automation/outbound-url";
@@ -27,6 +24,10 @@ const MAXIMO_NA_ORIGEM = 4 * TAMANHO_MAXIMO_DA_FOTO;
  * ponytail: o tamanho é conferido pelo `content-length` declarado; uma origem
  * que minta no cabeçalho ainda é lida inteira (limitada pelo tempo). A origem é
  * a conexão que a própria organização cadastrou.
+ *
+ * Sem `server-only` e com o `sharp` carregado só aqui dentro: este módulo entra
+ * na cadeia do worker (a cotação roda no agente, fora do Next), e o boot do
+ * worker não pode depender nem de pacote do Next nem do binário nativo do sharp.
  */
 export async function copiarFotosDaOrigem(
   orgId: string,
@@ -43,6 +44,7 @@ export async function copiarFotosDaOrigem(
       if (!resposta.ok) throw new Error(`http_${resposta.status}`);
       if (Number(resposta.headers.get("content-length") ?? 0) > MAXIMO_NA_ORIGEM) throw new Error("origem_grande_demais");
       const original = Buffer.from(await resposta.arrayBuffer());
+      const { default: sharp } = await import("sharp");
       const jpeg = await sharp(original)
         .rotate()
         .resize({ width: 1600, height: 1600, fit: "inside", withoutEnlargement: true })

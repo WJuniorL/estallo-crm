@@ -32,7 +32,7 @@ export const TOOLS_COMERCIO = declararTools([
     category: "write",
     rotulo: "Conferir preço e registrar produto",
     explicacao:
-      "Com uma conexão de catálogo externo ativa, confere o preço pelo código do produto. Atualiza o preço na loja se mudou e pode acrescentar o item ao negócio.",
+      "Com uma conexão de catálogo externo ativa, confere o preço pelo código do produto. Cadastra na loja o produto que ainda não existe, com as fotos da origem, atualiza o preço se mudou e pode acrescentar o item ao negócio.",
     oQueToca: "Catálogo da loja e produtos do negócio",
     risco: "critico",
     pacotes: ["vender"],

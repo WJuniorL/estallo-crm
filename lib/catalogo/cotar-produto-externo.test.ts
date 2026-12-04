@@ -6,15 +6,17 @@ import { cotarProdutoExterno } from "./cotar-produto-externo";
 import type { McpContext } from "@/lib/mcp/types";
 import { formatCentsBRL } from "@/lib/money";
 
-const { abrirAcesso, consultar, guardServiceEffect } = vi.hoisted(() => ({
+const { abrirAcesso, consultar, guardServiceEffect, copiarFotosDaOrigem } = vi.hoisted(() => ({
   abrirAcesso: vi.fn(),
   consultar: vi.fn(),
   guardServiceEffect: vi.fn(),
+  copiarFotosDaOrigem: vi.fn(),
 }));
 
 vi.mock("@/lib/external-db/acesso", () => ({ abrirAcesso }));
 vi.mock("@/lib/external-db/conexao", () => ({ consultar }));
 vi.mock("@/lib/atendimento/fronteira-server", () => ({ guardServiceEffect }));
+vi.mock("@/lib/catalogo/fotos-da-origem", () => ({ copiarFotosDaOrigem }));
 
 const org = "organizacao-elvis";
 const outraOrg = "outra-organizacao";
@@ -28,6 +30,8 @@ type Opcao = {
   precoLocal?: string;
   pedidoAnterior?: string;
   falhaAoVincular?: boolean;
+  /** O INSERT do catálogo não devolve linha (código já ocupado). */
+  conflitoNoCadastro?: boolean;
 };
 
 function preparar(opcao: Opcao = {}) {
@@ -39,6 +43,11 @@ function preparar(opcao: Opcao = {}) {
   const supabase = { from: vi.fn().mockReturnValue({ select: vi.fn().mockReturnValue(dados) }) };
   const query = vi.fn(async (sql: string, _args?: unknown[]) => {
     if (sql.includes("from crm_leads")) return { rows: opcao.leadDoTurno === false ? [] : [{ id: lead }] };
+    if (sql.includes("insert into catalog_products")) {
+      return { rows: opcao.conflitoNoCadastro ? [] : [
+        { id: "produto-novo", codigo: sku, nome: "Iphone 17 Pro 256GB Azul", preco_cents: "1989900", moeda: "BRL" },
+      ] };
+    }
     if (sql.includes("from catalog_products")) {
       return { rows: opcao.produto === false ? [] : [
         { id: "produto-crm", codigo: sku, nome: "iMac M4 Azul 512 GB", preco_cents: opcao.precoLocal ?? "1989900", moeda: "BRL" },
@@ -79,7 +88,8 @@ describe("cotação e vínculo pelo SKU do catálogo externo", () => {
     vi.resetAllMocks();
     guardServiceEffect.mockResolvedValue(undefined);
     abrirAcesso.mockResolvedValue({ ok: true, conexao: { chaveDoCliente: null }, pool: "pool-externo" });
-    consultar.mockResolvedValue({ rows: [{ id: "variante-512", preco: "19.899,00", estoque: "4" }] });
+    consultar.mockResolvedValue({ rows: [{ id: "variante-512", sku, preco: "19.899,00", estoque: "4" }] });
+    copiarFotosDaOrigem.mockResolvedValue(1);
   });
 
   it("cotação com preço igual não altera o catálogo nem inclui produto sem pedido", async () => {
@@ -110,21 +120,57 @@ describe("cotação e vínculo pelo SKU do catálogo externo", () => {
     expect(query.mock.lastCall).toEqual(["commit"]);
   });
 
-  it("recusa SKU sem correspondência local antes de consultar ou gravar", async () => {
+  it("cadastra a variante que ainda não está no CRM, vincula ao negócio e copia as fotos depois do commit", async () => {
+    consultar.mockResolvedValue({ rows: [{
+      id: "variante-azul", sku: "IPH17P256-AZ", preco: "7.999,00", estoque: null,
+      modelo: "Iphone 17 Pro", categoria: "iphone", armazenamento: "256GB", memoria: null,
+      tamanho: null, cor: "Azul", estado: "Novo", imagens: ["https://loja.exemplo/azul.webp", 7],
+    }] });
     const { ctx, query } = preparar({ produto: false });
-    await expect(cotarProdutoExterno({ sku }, ctx)).resolves.toMatchObject({
-      permitido: false, motivo: "sku_sem_correspondencia",
+    await expect(cotarProdutoExterno({ sku: "iph17p256-az", lead_id: lead }, ctx)).resolves.toMatchObject({
+      permitido: true, atualizou_preco: false, item: { status: "vinculado", id: "item-crm" },
     });
-    expect(consultar).not.toHaveBeenCalled();
-    expect(mutacoes(query)).toEqual([]);
+    expect(consultar).toHaveBeenCalledWith("pool-externo", expect.any(String), ["iph17p256-az"]);
+    // O código gravado é o da ORIGEM, não a grafia que o modelo mandou.
+    expect(query).toHaveBeenCalledWith(expect.stringContaining("insert into catalog_products"),
+      [org, "IPH17P256-AZ", "Iphone 17 Pro 256GB Azul", "iphone", 799_900]);
+    const criado = mutacoes(query).find(([sql, args]) => sql.includes("api_audit_log") && args?.[2] === "catalog_product.created");
+    expect(criado?.[1]?.[4]).toBe("produto-novo");
+    expect(mutacoes(query).some(([sql]) => sql.includes("update catalog_products"))).toBe(false);
+    expect(query).toHaveBeenCalledWith(expect.stringContaining("insert into crm_lead_products"),
+      [org, lead, "produto-novo", "Iphone 17 Pro 256GB Azul", 1, 799_900]);
+    expect(copiarFotosDaOrigem).toHaveBeenCalledWith(org, "produto-novo", ["https://loja.exemplo/azul.webp"], "turno-1");
+    expect(copiarFotosDaOrigem.mock.invocationCallOrder[0]!)
+      .toBeGreaterThan(query.mock.invocationCallOrder[query.mock.calls.findIndex(([sql]) => sql === "commit")]!);
+  });
+
+  it("não reativa produto desativado com o mesmo código", async () => {
+    const { ctx, query } = preparar({ produto: false, conflitoNoCadastro: true });
+    await expect(cotarProdutoExterno({ sku }, ctx)).resolves.toMatchObject({
+      permitido: false, motivo: "produto_desativado",
+    });
     expect(query.mock.lastCall).toEqual(["rollback"]);
+    expect(copiarFotosDaOrigem).not.toHaveBeenCalled();
+  });
+
+  it("falha ao copiar foto não desfaz a cotação confirmada", async () => {
+    consultar.mockResolvedValue({ rows: [{ id: "v", sku, preco: "19.899,00", estoque: null, imagens: ["https://x/y.webp"] }] });
+    copiarFotosDaOrigem.mockRejectedValue(new Error("storage fora"));
+    const { ctx } = preparar({ produto: false });
+    await expect(cotarProdutoExterno({ sku }, ctx)).resolves.toMatchObject({ permitido: true });
+  });
+
+  it("produto que já existe não copia foto", async () => {
+    const { ctx } = preparar();
+    await cotarProdutoExterno({ sku }, ctx);
+    expect(copiarFotosDaOrigem).not.toHaveBeenCalled();
   });
 
   it.each([
     { caso: "ausente", variantes: [] },
     { caso: "duplicada", variantes: [
-      { id: "v1", preco: "19.899,00", estoque: "4" },
-      { id: "v2", preco: "19.800,00", estoque: "1" },
+      { id: "v1", sku, preco: "19.899,00", estoque: "4" },
+      { id: "v2", sku, preco: "19.800,00", estoque: "1" },
     ] },
   ])("recusa fonte com variante $caso", async ({ variantes }) => {
     consultar.mockResolvedValue({ rows: variantes });
@@ -167,9 +213,9 @@ describe("cotação e vínculo pelo SKU do catálogo externo", () => {
 
   it("distingue estoque desconhecido de zero e conserva o preço em reais", async () => {
     const { ctx, query } = preparar();
-    consultar.mockResolvedValueOnce({ rows: [{ id: "v1", preco: "19.899,00", estoque: null }] });
+    consultar.mockResolvedValueOnce({ rows: [{ id: "v1", sku, preco: "19.899,00", estoque: null }] });
     await expect(cotarProdutoExterno({ sku }, ctx)).resolves.toMatchObject({ estoque: null, preco_cents: 1_989_900 });
-    consultar.mockResolvedValueOnce({ rows: [{ id: "v1", preco: "19.899,00", estoque: "0" }] });
+    consultar.mockResolvedValueOnce({ rows: [{ id: "v1", sku, preco: "19.899,00", estoque: "0" }] });
     await expect(cotarProdutoExterno({ sku, lead_id: lead }, ctx)).resolves.toMatchObject({
       estoque: 0, item: { status: "estoque_insuficiente", id: null },
     });

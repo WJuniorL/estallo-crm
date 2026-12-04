@@ -26,6 +26,7 @@ export const crmCotarProdutoExterno: McpToolDefinition<typeof cotarProdutoInput>
   name: "crm_cotar_produto_externo",
   description:
     "Confere preço e estoque pelo SKU exato no catálogo externo e atualiza o preço no CRM se mudou. " +
+    "Se o SKU ainda não estiver no catálogo do CRM, cadastra o produto com os dados e as fotos da origem. " +
     "Use antes de cotar. Informe o negócio somente para incluir uma variante escolhida pelo cliente. " +
     "Se o estoque for nulo, diga que a loja precisa confirmar. Só confirme o vínculo se item.status for vinculado ou ja_vinculado. " +
     "Se item.status for revisao_necessaria, informe que a cotação foi preservada e precisa de revisão da equipe. " +

@@ -32,6 +32,7 @@ import type { SupabaseClient } from "@supabase/supabase-js";
 
 import { PROVIDERS_DE_MENSAGEM } from "./capabilities";
 import { ehNomeDeSessaoE2E } from "./sessoes-e2e";
+import type { SilencioDoCanal } from "./silencio";
 
 /** Único estado em que mensagem entra e sai. Contrato do CRM (uppercase). */
 export const STATUS_SAUDAVEL = "WORKING";
@@ -83,10 +84,19 @@ export interface AvisoDeConexao {
   episodio: string;
 }
 
+/** O episódio "conectado, mas sem receber nada" (ver `silencio.ts`). */
+export const EPISODIO_SEM_RECEBER = "SEM_RECEBER";
+
 export interface SaudeObservada {
   reachable: boolean;
   status: string | null;
   detail: string | null;
+  /**
+   * Três valores, e os três são diferentes: `undefined` = esta observação NÃO
+   * mediu o silêncio (webhook de status); `null` = mediu, e o canal recebe;
+   * objeto = mediu, e está surdo. Só quem mediu pode abrir ou FECHAR o aviso.
+   */
+  silencio?: SilencioDoCanal | null;
 }
 
 /**
@@ -133,6 +143,18 @@ export function avisoDaConexao(saude: SaudeObservada, apelido: string): AvisoDeC
   }
 
   const status = (saude.status ?? "").toUpperCase();
+  if (status === STATUS_SAUDAVEL && saude.silencio) {
+    // `WORKING` mas surdo: o estado diz que está tudo bem e a entrega diz que
+    // não. `warn` porque o limiar é uma heurística (ver `silencio.ts`).
+    return {
+      kind: "channel_number_alert",
+      severity: "warn",
+      title: `WhatsApp "${apelido}" aparece conectado, mas não recebe mensagem há ${saude.silencio.horas} h`,
+      body:
+        "Esta conexão costuma receber mensagens e está sem nenhuma há mais de um dia. Se não é fim de semana ou feriado, mande uma mensagem de teste para o número: se ela não aparecer no Inbox, a conexão está surda — reconecte pelo QR em Conexões e avise quem cuida do servidor. O aviso fecha sozinho quando chegar uma mensagem.",
+      episodio: EPISODIO_SEM_RECEBER,
+    };
+  }
   if (!status || status === STATUS_SAUDAVEL) return null;
   if (!(STATUS_QUE_AVISAM as readonly string[]).includes(status)) return null;
 
@@ -266,6 +288,12 @@ export async function sincronizarSaudeDaConexao(
 
   if (!aviso) {
     if (!jaEscalado) return "sem_mudanca";
+    // O webhook de status também diz `WORKING` — inclusive, e é o defeito, a
+    // cada reconexão de uma sessão surda. Só quem MEDIU o silêncio e viu o canal
+    // receber pode dar o aviso por encerrado.
+    if (jaEscalado === EPISODIO_SEM_RECEBER && saude.silencio === undefined) {
+      return "sem_mudanca";
+    }
     // O episódio veio do provedor e quem está observando é a varredura: ela não
     // tem como saber se o número deixou de estar suspenso. Não fecha.
     if (origem === "varredura" && jaEscalado.startsWith(PREFIXO_EMPURRAO)) {

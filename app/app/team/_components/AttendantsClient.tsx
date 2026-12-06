@@ -3,6 +3,10 @@
 import { useT } from "@/hooks/i18n/useT";
 import { useTagDeIdioma } from "@/hooks/i18n/useLocaleDeData";
 import { useMemo, useState } from "react";
+import { useUser } from "@/hooks/auth/AuthProvider";
+import { usePresencaDaEquipe, useSessoesDePresenca } from "@/hooks/atendimento/usePresenca";
+import { PontoDePresenca } from "@/components/presenca/PontoDePresenca";
+import { ROTULO_DA_PRESENCA } from "@/lib/atendimento/presenca";
 import { FUSOS_OFERECIDOS, fusoOferecidoOuPadrao } from "@/lib/tempo/fusos";
 
 import {
@@ -160,35 +164,133 @@ function PresenceBadge({ attendant }: { attendant: Attendant }) {
   const t = useT();
   const tagDoIdioma = useTagDeIdioma();
   const carimbo = attendant.availability?.last_heartbeat_at ?? null;
-  const presente = !!attendant.availability?.present;
+  const status = attendant.availability?.presence_status ?? "offline";
   const hora =
     carimbo === null
       ? null
       : new Date(carimbo).toLocaleTimeString(tagDoIdioma, { hour: "2-digit", minute: "2-digit" });
 
-  if (hora === null) {
-    return (
-      <Badge variant="neutral" data-testid="presenca" data-presente="nao">
-        {t("Sem sinal de tela")}
-      </Badge>
-    );
-  }
-
   return (
     <span className="inline-flex items-center gap-2">
-      {presente ? (
-        <Badge variant="success" data-testid="presenca" data-presente="sim" title={carimbo ?? ""}>
-          {t("Com a tela aberta")}
-        </Badge>
-      ) : (
-        <Badge variant="neutral" data-testid="presenca" data-presente="nao" title={carimbo ?? ""}>
-          {t("Sem sinal de tela")}
-        </Badge>
-      )}
-      <span className="text-xs text-muted-foreground">
-        {t("último sinal às")} {hora}
-      </span>
+      <Badge
+        variant={status === "online" ? "success" : status === "ausente" ? "warning" : "neutral"}
+        data-testid="presenca"
+        data-presente={status === "online" ? "sim" : "nao"}
+        data-status={status}
+        title={carimbo ?? ""}
+      >
+        <PontoDePresenca status={status} className="mr-1.5" />
+        {t(ROTULO_DA_PRESENCA[status])}
+      </Badge>
+      {hora ? (
+        <span className="text-xs text-muted-foreground">
+          {t("último sinal às")} {hora}
+        </span>
+      ) : null}
     </span>
+  );
+}
+
+/** "2 h 05 min" / "12 min" / "menos de 1 min". */
+function duracao(segundos: number, t: (texto: string) => string): string {
+  const min = Math.floor(segundos / 60);
+  if (min < 1) return t("menos de 1 min");
+  const h = Math.floor(min / 60);
+  return h > 0 ? `${h} h ${String(min % 60).padStart(2, "0")} min` : `${min} min`;
+}
+
+const MOTIVO_DO_FIM: Record<string, string> = {
+  manual: "Mudou para offline",
+  logout: "Saiu do CRM",
+  expirou: "Fechou o navegador",
+  gestor: "Alterado pelo gestor",
+  plantao: "Plantão desligado",
+  removido: "Removido da equipe",
+};
+
+/**
+ * Histórico de presença: cada linha é um período online (de ficar online até
+ * ficar offline), com o tempo ausente dentro dele. Lê `presence_sessions`,
+ * escrita só pelo gatilho da 0722.
+ */
+function HistoricoDePresenca({
+  attendant,
+  onClose,
+}: {
+  attendant: Attendant;
+  onClose: () => void;
+}) {
+  const t = useT();
+  const tagDoIdioma = useTagDeIdioma();
+  const sessoes = useSessoesDePresenca(attendant.userId);
+  // Fim da sessão em andamento = a hora em que o diálogo abriu.
+  const [abertoEm] = useState(() => Date.now());
+  const quando = (iso: string) =>
+    new Date(iso).toLocaleString(tagDoIdioma, {
+      day: "2-digit",
+      month: "2-digit",
+      hour: "2-digit",
+      minute: "2-digit",
+    });
+
+  return (
+    <Dialog open onOpenChange={(o) => !o && onClose()}>
+      <DialogContent className="max-w-2xl">
+        <DialogHeader>
+          <DialogTitle>
+            {t("Histórico de presença de")} {attendant.name}
+          </DialogTitle>
+          <DialogDescription>
+            {t("Cada linha é um período online, do momento em que ficou online até ficar offline.")}
+          </DialogDescription>
+        </DialogHeader>
+        {sessoes.isLoading ? (
+          <Skeleton className="h-24 w-full" />
+        ) : sessoes.isError ? (
+          <p className="text-sm text-destructive">{t("Não foi possível carregar o histórico.")}</p>
+        ) : (sessoes.data ?? []).length === 0 ? (
+          <p className="text-sm text-muted-foreground">{t("Nenhum período online registrado ainda.")}</p>
+        ) : (
+          <div className="max-h-[60vh] overflow-auto" data-testid="historico-de-presenca">
+            <Table>
+              <TableHeader>
+                <TableRow>
+                  <TableHead>{t("Entrou")}</TableHead>
+                  <TableHead>{t("Saiu")}</TableHead>
+                  <TableHead>{t("Online")}</TableHead>
+                  <TableHead>{t("Ausente")}</TableHead>
+                </TableRow>
+              </TableHeader>
+              <TableBody>
+                {(sessoes.data ?? []).map((s) => {
+                  const fim = s.ended_at ? new Date(s.ended_at).getTime() : abertoEm;
+                  const total = Math.max(0, (fim - new Date(s.started_at).getTime()) / 1000);
+                  return (
+                    <TableRow key={s.id}>
+                      <TableCell className="whitespace-nowrap">{quando(s.started_at)}</TableCell>
+                      <TableCell className="whitespace-nowrap">
+                        {s.ended_at ? (
+                          <span title={t(MOTIVO_DO_FIM[s.ended_reason ?? ""] ?? "")}>{quando(s.ended_at)}</span>
+                        ) : (
+                          <Badge variant="success">{t("Em andamento")}</Badge>
+                        )}
+                      </TableCell>
+                      <TableCell>{duracao(Math.max(0, total - s.away_seconds), t)}</TableCell>
+                      <TableCell>{duracao(s.away_seconds, t)}</TableCell>
+                    </TableRow>
+                  );
+                })}
+              </TableBody>
+            </Table>
+          </div>
+        )}
+        <DialogFooter>
+          <Button variant="outline" onClick={onClose}>
+            {t("Fechar")}
+          </Button>
+        </DialogFooter>
+      </DialogContent>
+    </Dialog>
   );
 }
 
@@ -550,6 +652,11 @@ export function AttendantsClient({ canManage, organizationTimezone }: Props) {
   const avail = useAttendants();
   const patch = useUpdateAvailability();
   const [scheduleFor, setScheduleFor] = useState<Attendant | null>(null);
+  const [historicoDe, setHistoricoDe] = useState<Attendant | null>(null);
+  const eu = useUser();
+  // Assina a presença da equipe em tempo real: a mudança de qualquer pessoa
+  // invalida esta lista (o hook invalida a chave de atendentes junto).
+  usePresencaDaEquipe();
   const now = useMemo(() => new Date(), []);
 
   const attendants: Attendant[] = useMemo(
@@ -624,6 +731,17 @@ export function AttendantsClient({ canManage, organizationTimezone }: Props) {
                       {a.email ? (
                         <div className="text-xs text-muted-foreground">{a.email}</div>
                       ) : null}
+                      {canManage || a.userId === eu.id ? (
+                        <Button
+                          variant="link"
+                          size="sm"
+                          className="h-auto p-0 text-xs"
+                          onClick={() => setHistoricoDe(a)}
+                          aria-label={`${t("Histórico de presença de")} ${a.name}`}
+                        >
+                          {t("Histórico de presença")}
+                        </Button>
+                      ) : null}
                     </TableCell>
                     <TableCell>
                       <div className="flex flex-col items-start gap-1.5">
@@ -695,6 +813,10 @@ export function AttendantsClient({ canManage, organizationTimezone }: Props) {
           </Table>
         )}
       </div>
+
+      {historicoDe ? (
+        <HistoricoDePresenca attendant={historicoDe} onClose={() => setHistoricoDe(null)} />
+      ) : null}
 
       {scheduleFor ? (
         <ScheduleDialog

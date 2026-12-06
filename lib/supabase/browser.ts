@@ -108,6 +108,25 @@ async function tokenDoRealtime(): Promise<string | null> {
   return buscaEmVoo;
 }
 
+/**
+ * O `session_id` da sessão do Supabase (claim do JWT), lido do MESMO token em
+ * cache do realtime — sem requisição a mais. Muda a cada login; a presença usa
+ * isso para separar "acabou de entrar" de "recarregou a página". Só leitura de
+ * claim, nunca autorização: quem autoriza é o servidor.
+ */
+export async function sessaoDoUsuario(): Promise<string | null> {
+  const token = await tokenDoRealtime();
+  const corpo = token?.split(".")[1];
+  if (!corpo) return null;
+  try {
+    const json = atob(corpo.replace(/-/g, "+").replace(/_/g, "/"));
+    const sessao = (JSON.parse(json) as { session_id?: unknown }).session_id;
+    return typeof sessao === "string" ? sessao : null;
+  } catch {
+    return null;
+  }
+}
+
 /** O SDK 2.112.4 inicia connect antes de resolver a callback. O primeiro join
  * precisa deste bootstrap; a MESMA callback continua renovando o token depois. */
 export async function prepareRealtimeAuthentication(): Promise<void> {

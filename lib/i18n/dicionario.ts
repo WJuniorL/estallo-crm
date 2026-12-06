@@ -16288,6 +16288,22 @@ export const DICIONARIO: Traducoes = {
   "Categoria não encontrada.": { es: "Categoría no encontrada." },
   "Há produtos nesta categoria. Troque a categoria deles antes de apagar.": { es: "Hay productos en esta categoría. Cambia su categoría antes de eliminarla." },
   Categorias: { es: "Categorías" },
+  // Presença global (migration 0722).
+  "Online": { es: "En línea" },
+  "Ausente": { es: "Ausente" },
+  "Offline": { es: "Desconectado" },
+  "Minha presença": { es: "Mi presencia" },
+  "Histórico de presença": { es: "Historial de presencia" },
+  "Histórico de presença de": { es: "Historial de presencia de" },
+  "Cada linha é um período online, do momento em que ficou online até ficar offline.": { es: "Cada fila es un período en línea, desde que se conectó hasta que se desconectó." },
+  "Nenhum período online registrado ainda.": { es: "Aún no hay períodos en línea registrados." },
+  "menos de 1 min": { es: "menos de 1 min" },
+  "Mudou para offline": { es: "Cambió a desconectado" },
+  "Saiu do CRM": { es: "Salió del CRM" },
+  "Fechou o navegador": { es: "Cerró el navegador" },
+  "Alterado pelo gestor": { es: "Cambiado por el gestor" },
+  "Plantão desligado": { es: "Turno desactivado" },
+  "Removido da equipe": { es: "Eliminado del equipo" },
 };
 
 /**

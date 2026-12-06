@@ -45,6 +45,7 @@ function disponibilidade(windows: ScheduleWindow[]): AttendantAvailability {
     current_load: 0,
     last_heartbeat_at: null,
     present: false,
+    presence_status: "offline",
   };
 }
 

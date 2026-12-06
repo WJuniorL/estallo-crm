@@ -1,11 +1,17 @@
 "use client";
 import { useTransition } from "react";
-import { useUser, useAuth } from "@/hooks/auth/AuthProvider";
+import { useActiveOrg, useUser, useAuth } from "@/hooks/auth/AuthProvider";
+import { useMudarPresenca, usePresencaDaEquipe } from "@/hooks/atendimento/usePresenca";
+import { PontoDePresenca } from "@/components/presenca/PontoDePresenca";
+import { ROTULO_DA_PRESENCA, STATUS_DE_PRESENCA, type StatusDePresenca } from "@/lib/atendimento/presenca";
+import { roleAtLeast } from "@/lib/auth/types";
 import {
   DropdownMenu,
   DropdownMenuContent,
   DropdownMenuItem,
   DropdownMenuLabel,
+  DropdownMenuRadioGroup,
+  DropdownMenuRadioItem,
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
@@ -29,6 +35,12 @@ export function UserMenu() {
   const user = useUser();
   const { signOut } = useAuth();
   const [isPending, startTransition] = useTransition();
+  const org = useActiveOrg();
+  // Presença é de quem atende (agent+) — o mesmo corte do sinal na casca.
+  const atende = !!org && roleAtLeast(org.role, "agent");
+  const presencas = usePresencaDaEquipe(atende);
+  const mudar = useMudarPresenca();
+  const minhaPresenca: StatusDePresenca | null = atende ? (presencas.data?.get(user.id) ?? "offline") : null;
 
   return (
     <div className="flex items-center gap-2">
@@ -36,11 +48,17 @@ export function UserMenu() {
       <ThemeToggle />
       <DropdownMenu>
         <DropdownMenuTrigger asChild>
-          <Button variant="ghost" size="icon" className="rounded-full" aria-label={t("Menu do usuário")}>
+          <Button variant="ghost" size="icon" className="relative rounded-full" aria-label={t("Menu do usuário")}>
             <Avatar className="h-8 w-8">
               {user.avatar_url && <AvatarImage src={user.avatar_url} alt="" />}
               <AvatarFallback>{initials(user.full_name, user.email)}</AvatarFallback>
             </Avatar>
+            {minhaPresenca ? (
+              <PontoDePresenca
+                status={minhaPresenca}
+                className="absolute bottom-0 right-0 ring-2 ring-background"
+              />
+            ) : null}
           </Button>
         </DropdownMenuTrigger>
         <DropdownMenuContent align="end" className="min-w-[220px]">
@@ -51,6 +69,32 @@ export function UserMenu() {
             </div>
           </DropdownMenuLabel>
           <DropdownMenuSeparator />
+          {minhaPresenca ? (
+            <>
+              <DropdownMenuLabel className="text-xs font-normal text-muted-foreground">
+                {t("Minha presença")}
+              </DropdownMenuLabel>
+              <DropdownMenuRadioGroup
+                value={minhaPresenca}
+                onValueChange={(v) =>
+                  mudar.mutate({ status: v as StatusDePresenca, motivo: "manual" })
+                }
+              >
+                {STATUS_DE_PRESENCA.map((s) => (
+                  <DropdownMenuRadioItem
+                    key={s}
+                    value={s}
+                    disabled={mudar.isPending}
+                    data-testid={`presenca-opcao-${s}`}
+                  >
+                    <PontoDePresenca status={s} className="mr-2" />
+                    {t(ROTULO_DA_PRESENCA[s])}
+                  </DropdownMenuRadioItem>
+                ))}
+              </DropdownMenuRadioGroup>
+              <DropdownMenuSeparator />
+            </>
+          ) : null}
           {/*
             A PORTA DO MODO ADMINISTRADOR.
 

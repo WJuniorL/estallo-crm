@@ -166,3 +166,29 @@ export function statusDePresenca(
   if (Number.isNaN(ms)) return "offline";
   return now.getTime() - ms > PRESENCA_OFFLINE_SEGUNDOS * 1000 ? "offline" : status;
 }
+
+/**
+ * Ao abrir o CRM: `login` quando a sessão do Supabase é outra (a pessoa ACABOU
+ * de entrar — religa até quem tinha saído de propósito), `entrada` quando é a
+ * mesma sessão (F5, aba nova — não religa quem escolheu offline/ausente).
+ */
+export function motivoDaAbertura(sessaoAnterior: string | null, sessaoAtual: string | null): "login" | "entrada" {
+  return sessaoAtual !== null && sessaoAtual !== sessaoAnterior ? "login" : "entrada";
+}
+
+/**
+ * O que a inatividade pede AGORA. Só mexe em quem ela mesma tirou:
+ * online parado há 30 min vira ausente; ausente-por-inatividade que voltou a
+ * interagir volta a online. Ausente escolhido à mão fica como está.
+ */
+export function decidirInatividade(input: {
+  status: StatusDePresenca;
+  ultimaInteracaoEm: number;
+  agoraEm: number;
+  ausentePorInatividade: boolean;
+}): "ausente" | "online" | null {
+  const parado = input.agoraEm - input.ultimaInteracaoEm >= INATIVIDADE_AUSENTE_MS;
+  if (input.status === "online" && parado) return "ausente";
+  if (input.status === "ausente" && input.ausentePorInatividade && !parado) return "online";
+  return null;
+}

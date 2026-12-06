@@ -323,6 +323,9 @@ export const AUDIT_ACTIONS = [
   // pessoa sente. As batidas seguintes não auditam, pela mesma régua do cron
   // que não faz nada (CLAUDE.md, Audit log).
   "attendant.presence_started",
+  // Mudança de presença global (online/ausente/offline) que MUDOU o estado —
+  // `fn_presenca_definir` devolve changed=false e a rota não audita.
+  "attendant.presence_changed",
   "webhook.source_created",
   "webhook.source_updated",
   "webhook.source_deleted",

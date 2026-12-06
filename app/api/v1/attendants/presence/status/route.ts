@@ -73,8 +73,8 @@ export async function PUT(req: NextRequest): Promise<Response> {
     throw err;
   }
 
-  const alvo = input.user_id ?? authUser.id;
-  const isSelf = alvo === authUser.id;
+  const alvoUserId = input.user_id ?? authUser.id;
+  const isSelf = alvoUserId === authUser.id;
   if (!isSelf && !roleAtLeast(activeOrg.role, "manager")) {
     return fail("forbidden_role", "Só o próprio usuário ou um gestor muda esta presença.", 403, {
       requestId,
@@ -84,7 +84,7 @@ export async function PUT(req: NextRequest): Promise<Response> {
   const supabase = await createClient();
   const { data, error } = await supabase.rpc("fn_presenca_definir", {
     p_org: activeOrg.orgId,
-    p_user: alvo,
+    p_user: alvoUserId,
     p_status: input.status,
     p_reason: isSelf ? input.motivo : "gestor",
   });
@@ -104,11 +104,11 @@ export async function PUT(req: NextRequest): Promise<Response> {
       actorUserId: authUser.id,
       organizationId: activeOrg.orgId,
       resourceType: "attendant_availability",
-      resourceId: alvo,
+      resourceId: alvoUserId,
       requestId,
       metadata: { status: resultado.status, motivo: input.motivo, changed_by_self: isSelf },
     });
   }
 
-  return ok({ user_id: alvo, ...resultado }, { requestId });
+  return ok({ user_id: alvoUserId, ...resultado }, { requestId });
 }

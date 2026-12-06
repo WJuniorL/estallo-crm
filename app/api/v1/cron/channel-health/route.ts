@@ -173,7 +173,7 @@ async function handle(req: NextRequest): Promise<Response> {
           .eq("organization_id", s.organization_id);
       }
 
-      // `WORKING` é o ESTADO; receber é a ENTREGA. Foi o que o WAHA 2026.7.2
+      // `WORKING` é o ESTADO; receber é a ENTREGA. Foi o que uma versão antiga do servidor
       // provou ao deixar dois números "conectados" e surdos por dias. Só mede
       // quando o transporte diz que está de pé.
       const silencio =

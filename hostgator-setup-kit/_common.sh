@@ -38,8 +38,8 @@ arquitetura_suportada_pelo_kit() {
 # variável. A tag é fixa e corresponde à mesma versão funcional em ambas.
 imagem_waha_padrao_para_host() {
   case "$(uname -m 2>/dev/null || true)" in
-    aarch64|arm64) printf '%s' 'devlikeapro/waha:noweb-arm-2026.7.2' ;;
-    *)             printf '%s' 'devlikeapro/waha:latest-2026.7.2' ;;
+    aarch64|arm64) printf '%s' 'devlikeapro/waha:noweb-arm-2026.11.1' ;;
+    *)             printf '%s' 'devlikeapro/waha:latest-2026.11.1' ;;
   esac
 }
 

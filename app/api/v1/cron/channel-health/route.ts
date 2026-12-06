@@ -52,7 +52,8 @@ import {
   type ChannelProvider,
   type ChannelSessionRef,
 } from "@/lib/channels";
-import { sincronizarSaudeDaConexao } from "@/lib/channels/health";
+import { STATUS_SAUDAVEL, sincronizarSaudeDaConexao } from "@/lib/channels/health";
+import { lerSilencioDoCanal } from "@/lib/channels/silencio";
 import { ehNomeDeSessaoE2E } from "@/lib/channels/sessoes-e2e";
 import { logger } from "@/lib/logger";
 import { createAdminClient } from "@/lib/supabase/admin";
@@ -70,6 +71,7 @@ type LinhaDeSessao = ChannelSessionRef & {
   display_name: string | null;
   phone_number: string | null;
   archived_at: string | null;
+  last_status_change_at: string | null;
 };
 
 async function handle(req: NextRequest): Promise<Response> {
@@ -87,7 +89,7 @@ async function handle(req: NextRequest): Promise<Response> {
   const { data, error } = await admin
     .from("channel_sessions")
     .select(
-      `id, organization_id, status, display_name, phone_number, archived_at, ${CHANNEL_SESSION_REF_COLUMNS}`,
+      `id, organization_id, status, display_name, phone_number, archived_at, last_status_change_at, ${CHANNEL_SESSION_REF_COLUMNS}`,
     )
     .is("archived_at", null)
     .limit(LIMITE);
@@ -159,9 +161,11 @@ async function handle(req: NextRequest): Promise<Response> {
       // gravar por cima com um erro de rede transitório trocaria informação boa
       // por ruído, e é o mesmo cuidado que a tela de conexões já toma.
       let statusFinal = s.status;
+      let ultimaMudanca = s.last_status_change_at;
       if (saude.reachable && saude.status && saude.status !== s.status) {
         statusFinal = saude.status;
         const agora = new Date().toISOString();
+        ultimaMudanca = agora;
         await admin
           .from("channel_sessions")
           .update({ status: saude.status, last_status_change_at: agora })
@@ -169,11 +173,23 @@ async function handle(req: NextRequest): Promise<Response> {
           .eq("organization_id", s.organization_id);
       }
 
+      // `WORKING` é o ESTADO; receber é a ENTREGA. Foi o que o WAHA 2026.7.2
+      // provou ao deixar dois números "conectados" e surdos por dias. Só mede
+      // quando o transporte diz que está de pé.
+      const silencio =
+        saude.reachable && (saude.status ?? "").toUpperCase() === STATUS_SAUDAVEL
+          ? await lerSilencioDoCanal(admin, {
+              id: s.id,
+              organization_id: s.organization_id,
+              last_status_change_at: ultimaMudanca,
+            })
+          : undefined;
+
       const apelido = s.display_name ?? s.phone_number ?? "sem nome";
       const desfecho = await sincronizarSaudeDaConexao(
         admin,
         { id: s.id, organization_id: s.organization_id, status: statusFinal },
-        saude,
+        { ...saude, silencio },
         apelido,
       );
       desfechos[desfecho] = (desfechos[desfecho] ?? 0) + 1;

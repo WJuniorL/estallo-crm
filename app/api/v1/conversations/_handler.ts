@@ -95,7 +95,7 @@ const SELECT_COLS = `
   bot_silenced_until, last_handoff_at, last_handoff_reason,
   comando_da_conversa, ultimo_status_de_saida,
   contacts:contact_id (id, display_name, name, phone_number, is_anonymized, tags, is_blocked, is_personal, avatar_storage_path, force_human),
-  channel_sessions:channel_session_id (phone_number, display_name, provider, social_platform:metadata->>social_platform)
+  channel_sessions:channel_session_id (phone_number, display_name, provider, social_platform:metadata->>social_platform, ai_gate:metadata->>ai_gate, ai_gate_mode:metadata->>ai_gate_mode, ai_test_phone_numbers:metadata->ai_test_phone_numbers)
 `;
 
 /**

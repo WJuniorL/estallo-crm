@@ -58,6 +58,10 @@ export interface ChannelSummary {
    */
   provider: string | null;
   social_platform?: string | null;
+  /** Acesso da IA no canal (metadata) — lido por `iaRecusaContatoNoCanal`. */
+  ai_gate?: string | null;
+  ai_gate_mode?: string | null;
+  ai_test_phone_numbers?: unknown;
 }
 
 export type ConversationWithContact = Conversation & {

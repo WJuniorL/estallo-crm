@@ -55,6 +55,7 @@ import { usePauseAiAttendance } from "@/hooks/inbox/usePauseAiAttendance";
 import { useAutomaticoAtivo } from "@/hooks/ai/useAutomaticoAtivo";
 import { OwnerBadge } from "@/components/kanban/OwnerBadge";
 import { comandoDaConversa, ROTULO_DO_MOTIVO } from "@/lib/inbox/comando-da-conversa";
+import { iaRecusaContatoNoCanal } from "@/lib/ai/elegibilidade/pre-go-live";
 import { ReassignDialog } from "@/components/inbox/ReassignDialog";
 import { VideoCallButton } from "@/components/inbox/VideoCallButton";
 import { motivoDoContato } from "@/lib/inbox/motivo-do-envio-bloqueado";
@@ -193,6 +194,7 @@ export function ConversationHeader({
     is_blocked: conversation.contacts?.is_blocked ?? null,
     is_group: conversation.is_group ?? false,
     automaticoDaOrg: automaticoDaOrg.data,
+    ia_recusa_contato: iaRecusaContatoNoCanal(conversation.channel_sessions, conversation.contacts?.phone_number),
   });
 
   const encerrada = status === "closed" || status === "archived" || status === "resolved";

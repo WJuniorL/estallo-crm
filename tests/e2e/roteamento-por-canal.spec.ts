@@ -342,7 +342,9 @@ test("configura responsáveis por canal e o cron distribui sem misturar números
       .eq("id", southConversation)
       .single();
     if (southAssigned.error) throw southAssigned.error;
-    expect(southAssigned.data.assigned_to_user_id).toBe(bruno.id);
+    // Presença global (0722): quem abre o CRM fica online, inclusive a gestora
+    // logada aqui — ela também é elegível. O que não pode é ir para a Ana (cheia).
+    expect([bruno.id, manager.id]).toContain(southAssigned.data.assigned_to_user_id);
 
     await page.goto("/app/ai/inbox");
     await expect(notice).toHaveCount(0);

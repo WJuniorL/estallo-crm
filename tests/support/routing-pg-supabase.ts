@@ -153,7 +153,7 @@ export function routingPgSupabase(pool: pg.Pool) {
   }
   const client = {
     from: (table: string) => new Query(table),
-    rpc: async (name: string, args: Record<string, unknown>) => {
+    rpc: async (name: string, args: Record<string, unknown> = {}) => {
       try {
         const entries = Object.entries(args);
         const result = await pool.query(

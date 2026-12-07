@@ -6,6 +6,7 @@ import type { Locale } from "date-fns";
 import { format, formatDistanceToNowStrict } from "date-fns";
 import { useT } from "@/hooks/i18n/useT";
 import { Archive, PushPin, Robot } from "@/lib/ui/icons";
+import { iaRecusaContatoNoCanal } from "@/lib/ai/elegibilidade/pre-go-live";
 import { AckIndicator } from "@/components/inbox/AckIndicator";
 import { ChannelLogo } from "@/components/inbox/ChannelLogo";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
@@ -188,6 +189,7 @@ export function ConversationListItem({
     is_blocked: c?.is_blocked ?? null,
     is_group: conversation.is_group ?? false,
     automaticoDaOrg,
+    ia_recusa_contato: iaRecusaContatoNoCanal(conversation.channel_sessions, c?.phone_number),
   });
   const isAi = comando.quem === "automatico";
   // A cor sozinha não se explica: quem não decorou a tabela perguntava o que

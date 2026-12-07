@@ -95,6 +95,14 @@ export interface FatosDoComando {
    * controle decorativo, que é pior que ausência de botão.
    */
   is_blocked?: boolean | null;
+  /**
+   * O acesso da IA DO CANAL recusa este contato — hoje, o modo de teste com o
+   * telefone fora da lista (`iaRecusaContatoNoCanal`, a mesma régua do motor).
+   * Sem dono, a conversa é `ninguem`: dizer "Automático atendendo" sobre quem o
+   * motor nunca vai responder é a mentira que o `automaticoDaOrg` já evita no
+   * nível da org. Fora do espelho SQL pelo mesmo motivo que `ninguem`.
+   */
+  ia_recusa_contato?: boolean;
 }
 
 export type Comando =
@@ -246,7 +254,7 @@ export function comandoDaConversa(fatos: FatosDoComando, agora: Date = new Date(
         // Grupo entra junto: o automático nunca o atende, é sempre de humano.
         grupo || silencio.vigente || travado || bloqueado
         ? { quem: "aguardando" }
-        : fatos.automaticoDaOrg === false
+        : fatos.automaticoDaOrg === false || fatos.ia_recusa_contato === true
           ? { quem: "ninguem" }
           : { quem: "automatico" };
 
@@ -261,9 +269,12 @@ export function comandoDaConversa(fatos: FatosDoComando, agora: Date = new Date(
    */
   const comandoFinal: Comando = comando;
 
-  const automaticoAtivo = !grupo && !encerrada && !travado && !bloqueado && !silencio.vigente;
+  const semTrava = !grupo && !encerrada && !travado && !bloqueado && !silencio.vigente;
+  // A recusa do canal desliga o automático, mas não é SILÊNCIO: não tem motivo
+  // de pausa nem trava a devolver — por isso entra depois do `motivo`.
+  const automaticoAtivo = semTrava && fatos.ia_recusa_contato !== true;
 
-  const motivo: MotivoDoSilencio | null = automaticoAtivo
+  const motivo: MotivoDoSilencio | null = semTrava
     ? null
     : grupo
       ? null // Grupo não é automático pausado: o automático nunca o atende.

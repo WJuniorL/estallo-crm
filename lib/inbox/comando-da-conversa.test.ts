@@ -171,6 +171,24 @@ describe("o que a tela NÃO pode afirmar", () => {
     expect(r.comando).toEqual({ quem: "ninguem" });
   });
 
+  it("contato fora da lista de teste do canal: 'ninguem', sem automático ativo e sem motivo de pausa", () => {
+    // Medido em produção (03/12/2026): o canal em modo de teste recusou o "oi"
+    // (`fora_da_lista_de_teste`) e a tela dizia "Atendimento automático".
+    const r = comandoDaConversa(fatos({ ia_recusa_contato: true }), AGORA);
+    expect(r.comando).toEqual({ quem: "ninguem" });
+    expect(r.automaticoAtivo).toBe(false);
+    expect(r.motivo).toBeNull();
+    expect(r.travaVigente).toBe(false);
+  });
+
+  it("a recusa do canal não esconde o atendente que assumiu", () => {
+    const r = comandoDaConversa(
+      fatos({ assigned_to_user_id: ATENDENTE, assigned_to_user_name: "Maria", ia_recusa_contato: true }),
+      AGORA,
+    );
+    expect(r.comando).toEqual({ quem: "humano", userId: ATENDENTE, nome: "Maria" });
+  });
+
   it("'não sei' NÃO vira 'não há': leitura ausente mantém o comportamento anterior", () => {
     // `undefined` é leitura em andamento ou que falhou. Traduzi-la para "não há
     // automático" seria a mesma mentira ao contrário — e ela apareceria em toda

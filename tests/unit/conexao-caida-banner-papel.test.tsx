@@ -1,5 +1,5 @@
-import { render, screen, within } from "@testing-library/react";
-import { describe, expect, it, vi } from "vitest";
+import { fireEvent, render, screen, within } from "@testing-library/react";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import { ConexaoCaidaBanner } from "@/components/app/ConexaoCaidaBanner";
 import { AuthProvider } from "@/hooks/auth/AuthProvider";
 import { IdiomaProvider } from "@/lib/i18n/IdiomaProvider";
@@ -65,5 +65,27 @@ describe.each(["pt-BR", "es"] as const)("alerta de conexão em %s", locale => {
     expect(screen.getByRole("alert")).toBeVisible();
     mounted.rerender(view("agent", locale, baseUser, []));
     expect(screen.queryByRole("alert")).toBeNull();
+  });
+});
+
+describe("fechar o alerta", () => {
+  afterEach(() => sessionStorage.clear());
+
+  it("o X esconde nesta sessão, e uma queda diferente o traz de volta", () => {
+    const mounted = render(view("agent", "pt-BR"));
+    fireEvent.click(within(screen.getByRole("alert")).getByRole("button", { name: "Fechar aviso" }));
+    expect(screen.queryByRole("alert")).toBeNull();
+
+    // Remontar (navegação/recarga) na mesma sessão continua fechado.
+    mounted.unmount();
+    const outra = render(view("agent", "pt-BR"));
+    expect(screen.queryByRole("alert")).toBeNull();
+
+    // Outra conexão caiu: fechar um aviso não cala o próximo.
+    outra.rerender(view("agent", "pt-BR", baseUser, [
+      { id: "channel", apelido: "Vendas", status: "SCAN_QR_CODE" },
+      { id: "outro", apelido: "Suporte", status: "FAILED" },
+    ]));
+    expect(screen.getByRole("alert")).toBeVisible();
   });
 });

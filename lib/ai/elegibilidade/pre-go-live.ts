@@ -88,6 +88,24 @@ export function metadataInicialDoCanal(): Record<string, unknown> {
 }
 
 /**
+ * A IA deste canal recusa este telefone? Para a TELA (o rótulo de quem manda a
+ * conversa) — o motor decide em `consulta-pre-go-live.ts`, com as mesmas duas
+ * funções, para as duas leituras não divergirem. Recebe as três chaves do
+ * metadata que a listagem seleciona; ausentes (resposta antiga) = não recusa,
+ * porque a tela não afirma bloqueio que não consegue ver.
+ */
+export function iaRecusaContatoNoCanal(
+  canal:
+    | { ai_gate?: unknown; ai_gate_mode?: unknown; ai_test_phone_numbers?: unknown }
+    | null
+    | undefined,
+  telefoneDoContato: string | null | undefined,
+): boolean {
+  if (!canal || !preGoLiveAtivo(canal)) return false;
+  return !numeroPodeTestar(telefoneDoContato, lerNumerosDeTeste(canal));
+}
+
+/**
  * Compara todas as grafias válidas da identidade. No Brasil, isso cobre o
  * nono dígito sem obrigar o operador a cadastrar o mesmo telefone duas vezes.
  */

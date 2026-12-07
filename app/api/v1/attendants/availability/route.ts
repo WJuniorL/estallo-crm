@@ -124,6 +124,7 @@ export async function GET(_req: NextRequest): Promise<Response> {
     // confundi-las (o selo de Status lê o plantão; a linha de presença lê isto).
     last_heartbeat_at: m.ultimoSinalEm,
     present: m.presente,
+    presence_status: m.presenca,
   }));
 
   return ok(rows, { requestId });

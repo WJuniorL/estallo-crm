@@ -14,13 +14,13 @@
  */
 import type { SupabaseClient } from "@supabase/supabase-js";
 
-import { estaPresente } from "@/lib/atendimento/presenca";
+import { estaPresente, statusDePresenca, type StatusDePresenca } from "@/lib/atendimento/presenca";
 import { ROLE_RANK, type Role } from "@/lib/auth/types";
 import { isAttendantEligible, OPEN_LOAD_STATUSES } from "@/lib/routing/eligibility";
 import { availabilityScheduleSchema } from "@/lib/schemas/routing";
 
 const COLUNAS_DISPONIBILIDADE =
-  "user_id, is_available, capacity, schedule, updated_at, last_heartbeat_at";
+  "user_id, is_available, capacity, schedule, updated_at, last_heartbeat_at, presence_status, presence_changed_at";
 
 export interface AtendenteDoRoster {
   userId: string;
@@ -42,6 +42,8 @@ export interface AtendenteDoRoster {
    * chave de plantão se desligando sozinha outra vez — o defeito do #720.
    */
   presente: boolean;
+  /** Presença global (online/ausente/offline) — a mesma de todos os módulos. */
+  presenca: StatusDePresenca;
 }
 
 /**
@@ -87,6 +89,8 @@ export async function carregarRosterDeAtendimento(
     schedule: unknown;
     updated_at: string | null;
     last_heartbeat_at: string | null;
+    presence_status: string | null;
+    presence_changed_at: string | null;
   };
   const porUsuario = new Map(
     ((availData ?? []) as LinhaDisponibilidade[]).map((a) => [a.user_id, a] as const),
@@ -124,6 +128,7 @@ export async function carregarRosterDeAtendimento(
       // diferente de "o sinal venceu". As duas coisas são ausência de presença.
       ultimoSinalEm: a?.last_heartbeat_at ?? null,
       presente: estaPresente(a?.last_heartbeat_at ?? null, agora),
+      presenca: statusDePresenca(a, agora),
     };
   });
 }

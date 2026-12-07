@@ -7,6 +7,7 @@ import { BarraInferior } from "@/components/shell/BarraInferior";
 import { ProvedorDoChatSuspenso } from "@/components/chat-suspenso/ChatSuspensoContext";
 import { ChatSuspenso } from "@/components/chat-suspenso/ChatSuspenso";
 import { BarraDeProgressoNavegacao } from "@/components/shell/BarraDeProgressoNavegacao";
+import { useCicloDePresenca } from "@/hooks/atendimento/usePresenca";
 import { useSinalDePresenca } from "@/hooks/atendimento/useSinalDePresenca";
 import { useInboundMessageAlerts } from "@/hooks/notifications/useInboundMessageAlerts";
 import { useInboundCallAlerts } from "@/hooks/calls/useInboundCallAlerts";
@@ -38,6 +39,8 @@ export function AppShell({ sidebarCollapsed, podeAtender, children }: AppShellPr
   // no Inbox e na Agenda; um emissor amarrado à tela de gestão diria que só o
   // gerente está presente.
   useSinalDePresenca(podeAtender);
+  // Presença global (0722): abrir liga, 30 min parado vira ausente, voltar religa.
+  useCicloDePresenca(podeAtender);
   // O navegador só deixa tocar som depois de um gesto na página. Antes o áudio
   // era destravado apenas no clique que ATIVA os alertas — e depois de um F5 o
   // bipe de mensagem nova ficava mudo para sempre. O primeiro clique ou tecla

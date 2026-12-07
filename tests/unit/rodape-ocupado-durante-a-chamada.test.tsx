@@ -57,6 +57,7 @@ vi.mock("@/components/shell/BarraDeProgressoNavegacao", () => ({
 // `components/shell/BarraInferior.celular.test.tsx`, que prova a regra da tela.
 vi.mock("@/components/shell/BarraInferior", () => ({ BarraInferior: () => null }));
 vi.mock("@/hooks/atendimento/useSinalDePresenca", () => ({ useSinalDePresenca: () => {} }));
+vi.mock("@/hooks/atendimento/usePresenca", () => ({ useCicloDePresenca: () => {} }));
 vi.mock("@/hooks/notifications/useInboundMessageAlerts", () => ({
   useInboundMessageAlerts: () => {},
 }));

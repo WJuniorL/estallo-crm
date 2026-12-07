@@ -41,6 +41,8 @@ export interface RoutingSummary {
   batch_size: number;
   outcomes: Record<RoutingOutcome, number>;
   errors: string[];
+  /** Quem estava online/ausente sem sinal há mais de 5 min e virou offline nesta rodada. */
+  presencas_expiradas: number;
 }
 
 interface EventRow {
@@ -77,7 +79,18 @@ export async function runRoutingWorker(opts: RoutingWorkerOptions = {}): Promise
   const admin = createAdminClient();
   const now = opts.now ?? new Date();
   const batchSize = Math.min(Math.max(opts.batchSize ?? DEFAULT_BATCH_SIZE, 1), 500);
-  const summary: RoutingSummary = { batch_size: 0, outcomes: EMPTY_OUTCOMES(), errors: [] };
+  const summary: RoutingSummary = {
+    batch_size: 0,
+    outcomes: EMPTY_OUTCOMES(),
+    errors: [],
+    presencas_expiradas: 0,
+  };
+
+  // Presença (migration 0722): quem fechou o navegador vira offline ANTES de
+  // distribuir — senão a rodada ainda entregaria conversa a um fantasma.
+  const { data: expiradas, error: expirarErr } = await admin.rpc("fn_presenca_expirar");
+  if (expirarErr) summary.errors.push(`presenca_expirar_failed: ${expirarErr.message}`);
+  else summary.presencas_expiradas = Number(expiradas ?? 0);
 
   // Recupera execução interrompida sem criar outro evento. O timestamp do
   // claim cerca o fechamento: um worker antigo não conclui a nova tentativa.

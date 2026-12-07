@@ -304,6 +304,17 @@ const AUTHENTICATED_PERMITIDO: readonly Excecao[] = [
       "junção 'vip'+'VIP' sem duplicata e exclusão que informa — sem apagar — a " +
       "regra do agente; tests/invariants/tags-cor-de-etiqueta.test.ts prova a " +
       "cor.",
+  },  {
+    fn: "fn_presenca_definir(uuid,uuid,text,text)",
+    razao:
+      "PUT app/api/v1/attendants/presence/status/route.ts chama pela sessão " +
+      "(createClient de lib/supabase/server). Definer porque escreve em " +
+      "attendant_availability e o gatilho abre/fecha presence_sessions, que a " +
+      "sessão não escreve. A guarda mora no CORPO: com auth.uid() presente, só " +
+      "o próprio usuário numa org dele ou manager+ da org (fn_role_at_least); " +
+      "alvo tem de ser membro agent+ não revogado. " +
+      "tests/invariants/presenca-sessoes.test.ts prova a recusa presenca_proibida " +
+      "(agent mudando outro) e presenca_sem_membro (viewer), e anon sem EXECUTE.",
   },
 ];
 

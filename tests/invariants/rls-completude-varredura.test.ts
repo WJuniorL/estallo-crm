@@ -75,6 +75,7 @@ interface Excecao {
  * linhas da OUTRA organização, não uma leitura como superusuário.
  */
 const PROVA_PROPRIA: readonly Excecao[] = [
+  { tabela: "presence_sessions", razao: "tests/invariants/presenca-sessoes.test.ts — JWT de dois tenants: cada um lê só as próprias sessões (controle positivo 1, cross-org 0 nos dois sentidos); nenhum papel do PostgREST tem INSERT/UPDATE/DELETE/TRUNCATE — quem escreve é o gatilho." },
   { tabela: "followup_execution_steps", razao: "tests/invariants/automacoes-execucoes-inspecionaveis.test.ts — dois managers por JWT, leitura positiva própria e zero do vizinho nos dois sentidos; member vê resumo e a sessão não escreve." },
   { tabela: "followup_execution_attempts", razao: "tests/invariants/automacoes-execucoes-inspecionaveis.test.ts — dois managers por JWT com tentativas reais A/B, controle positivo e zero cross-org nos dois sentidos; viewer não lê e authenticated não escreve." },
   { tabela: "followup_execution_attempt_jobs", razao: "tests/invariants/automacoes-execucoes-inspecionaveis.test.ts — dois managers por JWT com vínculos reais A/B, controle positivo e zero cross-org nos dois sentidos; viewer e agent não leem; a sessão não insere nem apaga; a FK recusa job ou tentativa de outra organização até com service role." },

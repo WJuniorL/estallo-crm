@@ -1,6 +1,17 @@
 /**
  * O SINAL DE PRESENÇA DO ATENDENTE — a peça que faltava desde o AT-08.
  *
+ * ─── Adendo de 2026-12 (migration 0722): presença global ──────────────────
+ *
+ * Decisão do dono do produto: a presença passou a ter TRÊS estados
+ * (`online`, `ausente`, `offline`) em `attendant_availability.presence_status`,
+ * e `is_available` virou o ESPELHO de `presence_status = 'online'` (gatilho
+ * `trg_presenca_sincroniza`). Sair do CRM tira a pessoa da distribuição — é o
+ * pedido, e é por isso que a fronteira descrita abaixo deixou de valer para o
+ * plantão. O sinal continua escrevendo só `last_heartbeat_at`; quem muda o
+ * estado é `fn_presenca_definir` (rotas) e `fn_presenca_expirar` (varredura do
+ * routing-worker). A leitura de todos os módulos é `statusDePresenca`.
+ *
  * ─── O defeito, por leitura (main@cf35c94, v1.28.0) ────────────────────────
  *
  * O produto tinha o LEITOR do sinal e nunca teve o EMISSOR:
@@ -108,4 +119,76 @@ export function deveEmitirSinal(input: { ultimoEnvioEm: Date | null; now: Date }
   return (
     input.now.getTime() - input.ultimoEnvioEm.getTime() >= INTERVALO_DO_SINAL_SEGUNDOS * 1000
   );
+}
+
+// ─── Presença global (migration 0722) ─────────────────────────────────────
+
+export const STATUS_DE_PRESENCA = ["online", "ausente", "offline"] as const;
+export type StatusDePresenca = (typeof STATUS_DE_PRESENCA)[number];
+
+/** Rótulo de tela — o mesmo em todos os módulos. */
+export const ROTULO_DA_PRESENCA: Record<StatusDePresenca, string> = {
+  online: "Online",
+  ausente: "Ausente",
+  offline: "Offline",
+};
+
+/** Sem interação por este tempo, a pessoa vira ausente (regra 7.1). */
+export const INATIVIDADE_AUSENTE_MS = 30 * 60_000;
+
+/**
+ * Sinal parado há mais que isto = navegador fechado = offline. É o MESMO prazo
+ * da `fn_presenca_expirar` (interval '5 minutes'); a leitura aplica o prazo
+ * antes de a varredura rodar, para nenhum módulo ver "online" num fantasma.
+ */
+export const PRESENCA_OFFLINE_SEGUNDOS = 300;
+
+/**
+ * O status de presença efetivo de uma pessoa NESTE instante — o único leitor.
+ * Sem linha (nunca entrou) é offline.
+ */
+export function statusDePresenca(
+  linha:
+    | {
+        presence_status?: string | null;
+        last_heartbeat_at?: string | null;
+        presence_changed_at?: string | null;
+      }
+    | null
+    | undefined,
+  now: Date,
+): StatusDePresenca {
+  const status = linha?.presence_status;
+  if (status !== "online" && status !== "ausente") return "offline";
+  const ultimo = linha?.last_heartbeat_at ?? linha?.presence_changed_at;
+  if (!ultimo) return "offline";
+  const ms = new Date(ultimo).getTime();
+  if (Number.isNaN(ms)) return "offline";
+  return now.getTime() - ms > PRESENCA_OFFLINE_SEGUNDOS * 1000 ? "offline" : status;
+}
+
+/**
+ * Ao abrir o CRM: `login` quando a sessão do Supabase é outra (a pessoa ACABOU
+ * de entrar — religa até quem tinha saído de propósito), `entrada` quando é a
+ * mesma sessão (F5, aba nova — não religa quem escolheu offline/ausente).
+ */
+export function motivoDaAbertura(sessaoAnterior: string | null, sessaoAtual: string | null): "login" | "entrada" {
+  return sessaoAtual !== null && sessaoAtual !== sessaoAnterior ? "login" : "entrada";
+}
+
+/**
+ * O que a inatividade pede AGORA. Só mexe em quem ela mesma tirou:
+ * online parado há 30 min vira ausente; ausente-por-inatividade que voltou a
+ * interagir volta a online. Ausente escolhido à mão fica como está.
+ */
+export function decidirInatividade(input: {
+  status: StatusDePresenca;
+  ultimaInteracaoEm: number;
+  agoraEm: number;
+  ausentePorInatividade: boolean;
+}): "ausente" | "online" | null {
+  const parado = input.agoraEm - input.ultimaInteracaoEm >= INATIVIDADE_AUSENTE_MS;
+  if (input.status === "online" && parado) return "ausente";
+  if (input.status === "ausente" && input.ausentePorInatividade && !parado) return "online";
+  return null;
 }

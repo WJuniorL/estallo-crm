@@ -33,6 +33,8 @@ export interface AttendantAvailability {
    * `is_available` + jornada (`estaDePlantao`), e nada aqui desliga a chave.
    */
   present: boolean;
+  /** Presença global (0722), derivada no servidor por `statusDePresenca`. */
+  presence_status: "online" | "ausente" | "offline";
 }
 
 const ATTENDANTS_KEY = ["team", "attendants"] as const;

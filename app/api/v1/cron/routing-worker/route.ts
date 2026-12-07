@@ -48,7 +48,7 @@ async function handle(req: NextRequest): Promise<Response> {
   // o erro dentro (worker.ts:88). Sem esta cláusula, o tick em que o banco não
   // respondeu ficaria idêntico, na trilha, ao tick de uma instalação sem nada a
   // fazer — o mesmo defeito que `claim_falhou` conserta no followup-flow-worker.
-  if (summary.batch_size > 0 || summary.errors.length > 0) {
+  if (summary.batch_size > 0 || summary.presencas_expiradas > 0 || summary.errors.length > 0) {
     void audit({
       action: "routing.worker_run",
       organizationId: null,
@@ -56,6 +56,7 @@ async function handle(req: NextRequest): Promise<Response> {
       metadata: {
         batch_size: summary.batch_size,
         outcomes: summary.outcomes,
+        presencas_expiradas: summary.presencas_expiradas,
         errors: summary.errors.length,
       },
       requestId,
@@ -63,7 +64,12 @@ async function handle(req: NextRequest): Promise<Response> {
   }
 
   return ok(
-    { batch_size: summary.batch_size, outcomes: summary.outcomes, errors: summary.errors },
+    {
+      batch_size: summary.batch_size,
+      outcomes: summary.outcomes,
+      presencas_expiradas: summary.presencas_expiradas,
+      errors: summary.errors,
+    },
     { requestId },
   );
 }

@@ -446,7 +446,7 @@ export const AGENT_TOOL_DEFS = {
           .string()
           .optional()
           .describe(
-            'em uma frase, por que você não consegue resolver e está passando para uma pessoa',
+            'UMA frase curta com o motivo (ex.: "Pediu para cancelar o pedido já confirmado")',
           ),
         o_que_tentei: z
           .array(
@@ -462,7 +462,10 @@ export const AGENT_TOOL_DEFS = {
         cliente_quer: z
           .string()
           .optional()
-          .describe('o que a pessoa está pedindo, nas palavras dela'),
+          .describe(
+            'resumo para quem vai assumir, em até 3 frases curtas: o que a pessoa quer, o que já ' +
+              'ficou combinado (produto, valor) e o que falta. Não repita a conversa nem o motivo',
+          ),
         reason: z.string().optional().describe('sinônimo antigo de por_que (ainda aceito)'),
       })
       .passthrough(),

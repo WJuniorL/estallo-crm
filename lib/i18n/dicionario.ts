@@ -13943,11 +13943,10 @@ export const DICIONARIO: Traducoes = {
     { es: "El cliente puede haber pedido dejar de recibir mensajes" },
   "Este contato foi anonimizado a pedido dele. O contexto desta passagem foi apagado.":
     { es: "Este contacto fue anonimizado a petición suya. Se borró el contexto de este traspaso." },
-  "O cliente quer": { es: "El cliente quiere" },
+  "Ver contexto completo": { es: "Ver el contexto completo" },
   "A IA já tentou": { es: "La IA ya intentó" },
   "Últimas palavras do cliente": { es: "Últimas palabras del cliente" },
   "Resumo da IA (confira)": { es: "Resumen de la IA (revísalo)" },
-  "Escrito por quem passou": { es: "Escrito por quien hizo el traspaso" },
   "Sem resumo acumulado ainda — a conversa é recente. Role para cima para ver tudo o que foi dito.":
     { es: "Aún no hay un resumen acumulado porque la conversación es reciente. Desplázate hacia arriba para ver todo lo que se dijo." },
   "O cliente já foi avisado de que uma pessoa vai assumir.":

@@ -4186,7 +4186,7 @@
   "O navegador bloqueou as notificações. Libere-as nas configurações do site e recarregue.": "浏览器已阻止通知。请在网站设置中允许通知，然后重新加载。",
   "Email ainda não está disponível. In-app (toast) e Push (Chrome) já funcionam para as cinco categorias, inclusive com a aba fechada.": "电子邮件尚不可用。应用内（toast）和推送（Chrome）已支持全部五个类别，即使标签页关闭也能工作。",
   "Nesta instalação, os avisos só aparecem com o site aberto.": "在此安装中，只有网站打开时才会显示通知。",
-  "Ligar o Push abaixo já faz o aviso aparecer na bandeja do sistema enquanto você está com o site aberto numa aba. Para receber também com a aba fechada, quem administra o servidor precisa gerar um par de chaves uma única vez e reiniciar:": "开启下方的推送后，只要你在标签页中打开网站，通知就会出现在系统托盘中。若要在标签页关闭时也能接收，服务器管理员需要一次性生成一对密钥并重启：",
+  "Com o Push ligado, o aviso aparece na bandeja do sistema enquanto o site estiver aberto. Para receber também com a aba fechada, quem administra o servidor precisa gerar um par de chaves uma única vez e reiniciar:": "开启下方的推送后，只要你在标签页中打开网站，通知就会出现在系统托盘中。若要在标签页关闭时也能接收，服务器管理员需要一次性生成一对密钥并重启：",
   "VAPID_PUBLIC_KEY": "VAPID_PUBLIC_KEY",
   "VAPID_PRIVATE_KEY": "VAPID_PRIVATE_KEY",
   ". Email ainda não está disponível.": "。电子邮件尚不可用。",
@@ -5699,5 +5699,15 @@
   "Executar passo a passo": "逐步执行",
   "A reexecução começa pausada e cada bloco só roda quando você mandar.": "重新执行将从暂停开始，每个模块只在您下令时才运行。",
   "Bloco enviado para execução.": "模块已提交执行。",
-  "A execução vai seguir sozinha.": "该执行将自动继续。"
+  "A execução vai seguir sozinha.": "该执行将自动继续。",
+  "Com o Push ligado, os avisos chegam mesmo com a aba fechada.": "开启推送后，即使关闭标签页也能收到通知。",
+  "Para receber avisos por e-mail, quem administra precisa configurar o envio em Admin › E-mail.": "要通过邮件接收通知，需要管理员在 管理 › 邮件 中配置发送。",
+  "Quando o assistente passa a conversa para alguém da equipe.": "当助手将对话转交给团队成员时。",
+  "Não disponível por e-mail": "不支持邮件",
+  "Alguém da equipe mencionou você numa conversa.": "团队中有人在对话中提到了你。",
+  "Abrir negócio": "打开商机",
+  "Para parar de receber, desligue o e-mail em Configurações › Notificações.": "如需停止接收，请在 设置 › 通知 中关闭邮件。",
+  "Precisa de uma pessoa": "需要人工处理",
+  "A IA passou uma conversa para a equipe": "AI 已将对话转交给团队",
+  "Abra a conversa para responder o cliente.": "打开对话回复客户。"
 }

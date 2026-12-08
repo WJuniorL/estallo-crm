@@ -10394,7 +10394,7 @@ export const DICIONARIO: Traducoes = {
   "O navegador bloqueou as notificações. Libere-as nas configurações do site e recarregue.": { es: "El navegador bloqueó las notificaciones. Habilítalas en la configuración del sitio y recarga." },
   "Email ainda não está disponível. In-app (toast) e Push (Chrome) já funcionam para as cinco categorias, inclusive com a aba fechada.": { es: "El email todavía no está disponible. In-app (toast) y Push (Chrome) ya funcionan para las cinco categorías, incluso con la pestaña cerrada." },
   "Nesta instalação, os avisos só aparecem com o site aberto.": { es: "En esta instalación, los avisos solo aparecen con el sitio abierto." },
-  "Ligar o Push abaixo já faz o aviso aparecer na bandeja do sistema enquanto você está com o site aberto numa aba. Para receber também com a aba fechada, quem administra o servidor precisa gerar um par de chaves uma única vez e reiniciar:": { es: "Si activas el Push de abajo, el aviso ya aparece en la bandeja del sistema mientras tengas el sitio abierto en una pestaña. Para recibirlo también con la pestaña cerrada, quien administra el servidor debe generar un par de claves (una sola vez) y reiniciar:" },
+  "Com o Push ligado, o aviso aparece na bandeja do sistema enquanto o site estiver aberto. Para receber também com a aba fechada, quem administra o servidor precisa gerar um par de chaves uma única vez e reiniciar:": { es: "Si activas el Push de abajo, el aviso ya aparece en la bandeja del sistema mientras tengas el sitio abierto en una pestaña. Para recibirlo también con la pestaña cerrada, quien administra el servidor debe generar un par de claves (una sola vez) y reiniciar:" },
   "VAPID_PUBLIC_KEY": { es: "VAPID_PUBLIC_KEY" },
   "VAPID_PRIVATE_KEY": { es: "VAPID_PRIVATE_KEY" },
   ". Email ainda não está disponível.": { es: ". El email todavía no está disponible." },
@@ -16303,6 +16303,13 @@ export const DICIONARIO: Traducoes = {
   "Alterado pelo gestor": { es: "Cambiado por el gestor" },
   "Plantão desligado": { es: "Turno desactivado" },
   "Removido da equipe": { es: "Eliminado del equipo" },
+  "Com o Push ligado, os avisos chegam mesmo com a aba fechada.": { es: "Con el Push activado, los avisos llegan incluso con la pestaña cerrada." },
+  "Para receber avisos por e-mail, quem administra precisa configurar o envio em Admin › E-mail.": { es: "Para recibir avisos por correo, quien administra debe configurar el envío en Admin › Correo." },
+  "Quando o assistente passa a conversa para alguém da equipe.": { es: "Cuando el asistente pasa la conversación a alguien del equipo." },
+  "Não disponível por e-mail": { es: "No disponible por correo" },
+  "Alguém da equipe mencionou você numa conversa.": { es: "Alguien del equipo te mencionó en una conversación." },
+  "Abrir negócio": { es: "Abrir negocio" },
+  "Para parar de receber, desligue o e-mail em Configurações › Notificações.": { es: "Para dejar de recibirlos, desactiva el correo en Configuración › Notificaciones." },
 };
 
 /**

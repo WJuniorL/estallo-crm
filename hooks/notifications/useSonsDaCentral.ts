@@ -14,6 +14,7 @@ import { useQuery } from "@tanstack/react-query";
 
 import type { AgentInboxItem } from "@/hooks/ai/useAgentInbox";
 import { apiClient } from "@/lib/api/client";
+import { entregarAviso } from "@/lib/notifications/deliver";
 import { playSound } from "@/lib/notifications/sounds";
 import { SOM_PADRAO, sonsNovos, type TipoDeSom } from "@/lib/notifications/sons-da-org";
 
@@ -48,6 +49,21 @@ export function useSonsDaCentral(avisos: ReadonlyArray<AgentInboxItem> | undefin
   useEffect(() => {
     if (!avisos) return;
     const tipos = sonsNovos(vistos.current, avisos);
+    // Categoria «Precisa de uma pessoa»: a IA passou a conversa para a equipe.
+    // Mesma régua do som — só aviso NOVO, nunca os que já estavam abertos.
+    if (vistos.current !== null) {
+      for (const a of avisos) {
+        if (a.kind !== "handoff" || vistos.current.has(a.id)) continue;
+        entregarAviso({
+          category: "handoff",
+          kind: "handoff",
+          title: "Precisa de uma pessoa",
+          body: a.title,
+          tag: a.id,
+          href: a.destination.estado === "disponivel" ? a.destination.href : "/app/ai/inbox",
+        });
+      }
+    }
     vistos.current = new Set([...(vistos.current ?? []), ...avisos.map((a) => a.id)]);
     for (const tipo of tipos) tocar(tipo, urlsRef.current?.[tipo] ?? null);
   }, [avisos]);

@@ -5912,7 +5912,7 @@
   "O navegador bloqueou as notificações. Libere-as nas configurações do site e recarregue.": "The browser blocked notifications. Allow them in the site settings and reload.",
   "Email ainda não está disponível. In-app (toast) e Push (Chrome) já funcionam para as cinco categorias, inclusive com a aba fechada.": "Email isn't available yet. In-app (toast) and Push (Chrome) already work for all five categories, including with the tab closed.",
   "Nesta instalação, os avisos só aparecem com o site aberto.": "In this installation, notifications only appear with the site open.",
-  "Ligar o Push abaixo já faz o aviso aparecer na bandeja do sistema enquanto você está com o site aberto numa aba. Para receber também com a aba fechada, quem administra o servidor precisa gerar um par de chaves uma única vez e reiniciar:": "Turning on Push below already makes the notification appear in the system tray while you have the site open in a tab. To also receive it with the tab closed, whoever administers the server needs to generate a key pair once and restart:",
+  "Com o Push ligado, o aviso aparece na bandeja do sistema enquanto o site estiver aberto. Para receber também com a aba fechada, quem administra o servidor precisa gerar um par de chaves uma única vez e reiniciar:": "Turning on Push below already makes the notification appear in the system tray while you have the site open in a tab. To also receive it with the tab closed, whoever administers the server needs to generate a key pair once and restart:",
   "VAPID_PUBLIC_KEY": "VAPID_PUBLIC_KEY",
   "VAPID_PRIVATE_KEY": "VAPID_PRIVATE_KEY",
   ". Email ainda não está disponível.": ". Email isn't available yet.",
@@ -9197,5 +9197,12 @@
   "Fechou o navegador": "Closed the browser",
   "Alterado pelo gestor": "Changed by the manager",
   "Plantão desligado": "On-duty turned off",
-  "Removido da equipe": "Removed from the team"
+  "Removido da equipe": "Removed from the team",
+  "Com o Push ligado, os avisos chegam mesmo com a aba fechada.": "With Push on, notifications arrive even with the tab closed.",
+  "Para receber avisos por e-mail, quem administra precisa configurar o envio em Admin › E-mail.": "To get notifications by email, an administrator needs to set up sending in Admin › Email.",
+  "Quando o assistente passa a conversa para alguém da equipe.": "When the assistant hands the conversation to someone on the team.",
+  "Não disponível por e-mail": "Not available by email",
+  "Alguém da equipe mencionou você numa conversa.": "Someone on the team mentioned you in a conversation.",
+  "Abrir negócio": "Open deal",
+  "Para parar de receber, desligue o e-mail em Configurações › Notificações.": "To stop receiving these, turn off email in Settings › Notifications."
 }

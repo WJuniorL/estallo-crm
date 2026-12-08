@@ -12490,6 +12490,7 @@ export type Database = {
       user_organizations: {
         Row: {
           accepted_at: string | null
+          avisos_por_email: string[]
           calendar_trilha: number | null
           created_at: string
           id: string
@@ -12506,6 +12507,7 @@ export type Database = {
         ComputedFields: never
         Insert: {
           accepted_at?: string | null
+          avisos_por_email?: string[]
           calendar_trilha?: number | null
           created_at?: string
           id?: string
@@ -12521,6 +12523,7 @@ export type Database = {
         }
         Update: {
           accepted_at?: string | null
+          avisos_por_email?: string[]
           calendar_trilha?: number | null
           created_at?: string
           id?: string

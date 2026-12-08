@@ -54,7 +54,7 @@ export function emitNotification(input: EmitNotificationInput): void {
    * com a aba aberta na frente da pessoa (relatado em 17/10/2026). Com a aba
    * oculta o som é o do SO, que vai junto da notificação (`silent: false`).
    */
-  if (typeof document !== "undefined" && document.visibilityState === "visible") {
+  if (sound && typeof document !== "undefined" && document.visibilityState === "visible") {
     try {
       playSound(sound, 1.0);
     } catch {

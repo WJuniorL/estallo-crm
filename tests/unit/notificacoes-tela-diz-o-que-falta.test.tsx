@@ -57,6 +57,7 @@ const vapidPronto = vi.hoisted(() => vi.fn<() => boolean>());
 // este arquivo mede é o texto sobre Push; a seção de sons tem teste próprio.
 vi.mock("@/app/app/settings/notifications/_sons", () => ({ SonsDosAvisos: () => null }));
 vi.mock("@/lib/notifications/vapid", () => ({ vapidPronto }));
+vi.mock("@/lib/email/roteador", () => ({ emailConfigurado: vi.fn().mockResolvedValue(true) }));
 vi.mock("@/lib/auth/server", () => ({ requireAuth: vi.fn().mockResolvedValue({}) }));
 vi.mock("@/app/app/settings/notifications/_client", () => ({
   NotificationPrefsClient: () => <table />,

@@ -36,7 +36,7 @@ import { somDoAviso } from "./sons-da-org";
 /** Sem destino próprio, o push abre a Central — onde o aviso está. */
 const CENTRAL = "/app/ai/inbox";
 
-async function idiomaDaOrganizacao(admin: SupabaseClient, orgId: string): Promise<Idioma> {
+export async function idiomaDaOrganizacao(admin: SupabaseClient, orgId: string): Promise<Idioma> {
   const { data } = await admin.from("organizations").select("locale").eq("id", orgId).maybeSingle();
   return normalizarIdioma((data as { locale?: string | null } | null)?.locale ?? null);
 }

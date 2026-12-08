@@ -252,7 +252,7 @@ export const TAREFA_DO_PEDIDO_DE_HUMANO = {
   },
   rotulo: "Perceber pedido para falar com uma pessoa",
   oQueFaz:
-    "Lê cada mensagem do cliente em que a regra atual não reconheceu um pedido para falar com uma pessoa e conta quantas tinham esse pedido. Ele nunca transfere a conversa sozinho.",
+    "Lê cada mensagem do cliente em que a regra atual não reconheceu um pedido para falar com uma pessoa e conta quantas tinham esse pedido. Ele nunca passa a conversa sozinho.",
 } as const satisfies TarefaDoJev;
 
 /**
@@ -269,7 +269,7 @@ export const TAREFA_DO_PEDIDO_PARA_PARAR = {
   aoDecidir:
     "Quando o Jev percebe um pedido para parar de receber mensagens que a regra não reconheceu, ele abre um aviso na Central para a equipe conferir. Só a regra atual bloqueia o contato, quando o cliente envia PARAR; o Jev nunca bloqueia ninguém.",
   aoConfirmarDecidir:
-    "Quando o Jev perceber um pedido para parar de receber mensagens que a regra não reconheceu, ele abrirá um aviso na Central para a equipe conferir. Só a regra atual bloqueia o contato, quando o cliente envia PARAR; o Jev nunca bloqueia ninguém.",
+    "Quando o Jev perceber um pedido para parar de receber mensagens que a regra não reconheceu, ele abre um aviso na Central para a equipe conferir. Só a regra atual bloqueia o contato, quando o cliente envia PARAR; o Jev nunca bloqueia ninguém.",
   percebidos: {
     nenhuma:
       "Nos últimos {dias} dias, o Jev ainda não percebeu nenhuma mensagem pedindo para parar de receber mensagens em que a regra atual não reconheceu o pedido.",
@@ -302,7 +302,7 @@ export const TAREFA_DO_FOLLOWUP = {
   alcance: "mensagem",
   familia: "substitui",
   soObserva:
-    "Por enquanto, nesta tarefa o Jev só observa: quem escolhe a saída do fluxo é sempre a sua IA principal. Como a saída muda o caminho do cliente, primeiro medimos, com respostas reais, o quanto os dois concordam.",
+    "Por enquanto, nesta tarefa o Jev só observa e não há como deixar o Jev decidir: quem escolhe a saída do fluxo é sempre a sua IA principal. Como a saída muda o caminho do cliente, primeiro medimos, com respostas reais, o quanto os dois concordam.",
   // A régua é a MESMA SAÍDA: a classe dele contra a da IA principal, ao pé da letra.
   concordancia: {
     antes: "dias, o Jev e a sua IA principal puseram a resposta do cliente na mesma saída do fluxo em",

@@ -74,7 +74,7 @@ export function LimiarDeSentimento({ agentId, inicial, disabled }: Props) {
         <h3 className="text-sm font-medium">{t("Limiar de sentimento")}</h3>
         <p className="text-xs text-muted-foreground">
           {t(
-            "Abaixo desta nota, a conversa é considerada tensa e passa para uma pessoa. Cliente que apenas descreve o problema que o trouxe não está irritado, e isso não deve causar a transferência.",
+            "Abaixo desta nota, a conversa é considerada tensa e passa para uma pessoa. Cliente que apenas descreve o problema que o trouxe não está irritado, e isso não deve fazer a conversa passar para uma pessoa.",
           )}
         </p>
       </div>
@@ -109,7 +109,7 @@ export function LimiarDeSentimento({ agentId, inicial, disabled }: Props) {
       </p>
       <p className="text-xs text-muted-foreground">
         {t(
-          "Em áreas onde todo contato chega como reclamação (advocacia, saúde, assistência técnica), relatar o problema não é irritação. A transferência acontece com hostilidade ao atendimento, ameaça ou pedido agressivo para falar com uma pessoa.",
+          "Em áreas onde todo contato chega como reclamação (advocacia, saúde, assistência técnica), relatar o problema não é irritação. A passagem acontece com hostilidade ao atendimento, ameaça ou pedido agressivo para falar com uma pessoa.",
         )}
       </p>
     </Card>

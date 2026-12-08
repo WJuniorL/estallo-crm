@@ -2035,14 +2035,14 @@ export const DICIONARIO: Traducoes = {
     es: "Apágalo si el asunto jurídico es el trabajo normal de este agente. Quien pide hablar con una persona sigue siendo derivado.",
   },
   "Passagem por assunto jurídico": { es: "Derivación a una persona por asunto jurídico" },
-  "Por agente, decidido pelo admin: passa a conversa para uma pessoa quando o cliente fala de assunto jurídico (Procon, advogado, processo). Desligado, assunto jurídico vira atendimento normal deste agente — mas quem pede para falar com uma pessoa continua sendo transferido. Não confunda com \"chamar uma pessoa\", em \"Ajustes de cada agente\", que liga e desliga a ferramenta inteira.": {
+  "Por agente, decidido pelo admin: passa a conversa para uma pessoa quando o cliente fala de assunto jurídico (Procon, advogado, processo). Desligado, assunto jurídico vira atendimento normal deste agente — mas quem pede para falar com uma pessoa continua sendo passado para uma pessoa. Não confunda com \"chamar uma pessoa\", em \"Ajustes de cada agente\", que liga e desliga a ferramenta inteira.": {
     es: "Por agente y decidido por el admin: pasar la conversación a una persona cuando el cliente hable de asunto jurídico (Procon, abogado, proceso). Apagado, el asunto jurídico pasa a ser el trabajo normal de este agente y no es, por sí solo, motivo de paso — quien pide hablar con una persona sigue siendo derivado. Es OTRA llave: la \"llamar a una persona\" de \"Ajustes de cada agente\" enciende y apaga la herramienta entera; esta solo quita el paso por asunto jurídico.",
   },
   "Pedir ajuda sem sair da conversa": { es: "Pedir ayuda sin salir de la conversación" },
   "Deixar o agente pedir uma tarefa a alguém e seguir conversando": {
     es: "Dejar que el agente pida una tarea a alguien y siga conversando",
   },
-  "Diferente de transferir a conversa: aqui o agente continua atendendo. Quando precisa de algo que só uma pessoa resolve, como aprovar um desconto, ele abre um pedido interno e retoma assim que receber a resposta.": {
+  "Diferente de passar a conversa: aqui o agente continua atendendo. Quando precisa de algo que só uma pessoa resolve, como aprovar um desconto, ele abre um pedido interno e retoma assim que receber a resposta.": {
     es: "A diferencia de transferir la conversación, aquí el agente sigue atendiendo. Si se topa con algo que solo una persona puede resolver, como aprobar un descuento, abre una solicitud interna y continúa en cuanto la responden.",
   },
   "Follow-up": { es: "Seguimiento" },
@@ -4364,7 +4364,7 @@ export const DICIONARIO: Traducoes = {
   "Quantas vezes o agente registrou que um cliente avançou de etapa no atendimento — sinal de que a conversa progrediu. Inclui mudanças para fechado e para perdido, então não é só progresso. Cards movidos à mão no quadro não contam.": {
     es: "Cuántas veces el agente registró que un cliente cambió de paso en la atención. Es la señal de que la conversación avanzó y no solo ocurrió. Incluye los cambios a cerrado y a perdido, así que no lo interpretes solo como progreso. Las tarjetas movidas a mano en el tablero no se cuentan aquí.",
   },
-  "Conversas que o agente transferiu para uma pessoa, a cada 100 mensagens recebidas. É uma estimativa: em geral cada caso conta uma vez, mesmo que o cliente peça ajuda várias vezes, mas alguns atendimentos podem contar mais de uma.": {
+  "Conversas que o agente passou para uma pessoa, a cada 100 mensagens recebidas. É uma estimativa: em geral cada caso conta uma vez, mesmo que o cliente peça ajuda várias vezes, mas alguns atendimentos podem contar mais de uma.": {
     es: "Conversaciones que el agente pasó a una persona, por cada 100 mensajes recibidos. Tómalo como una estimación: en general un mismo caso cuenta una sola vez, aunque el cliente pida ayuda varias veces, pero en algunas atenciones puede contar más de una vez.",
   },
   "Não houve atendimento neste período, então os zeros abaixo querem dizer \"nada aconteceu\", e não \"foi mal\". Mude as datas acima para um período com movimento.": {
@@ -5022,7 +5022,7 @@ export const DICIONARIO: Traducoes = {
   "As tarefas pausadas continuam assim: depois de ligar o Jev, religue-as na lista que aparece aqui.": {
     es: "Las tareas pausadas siguen así: después de activar Jev, reactívalas en la lista que aparece aquí.",
   },
-  "Ao ligar, cada mensagem do cliente é enviada à TypeSafe AI, nos Estados Unidos, uma por vez e sem o resto da conversa, para o Jev avaliar. Antes do envio, o sistema remove CPF, telefone e e-mail do texto. Com o Jev desligado, nada é enviado.": {
+  "Ao ligar, cada mensagem que o cliente manda vai para a TypeSafe AI, nos Estados Unidos, uma de cada vez e sem o resto da conversa, para o Jev avaliar. Antes do envio, o sistema remove CPF, telefone e e-mail do texto. Com o Jev desligado, nada é enviado.": {
     es: "Al activarlo, cada mensaje que envía el cliente va a TypeSafe AI, en Estados Unidos, uno por vez y sin el resto de la conversación, para que Jev lo evalúe. Antes de salir, el sistema borra del texto el CPF, el teléfono y el correo. Con Jev desactivado, no se envía nada.",
   },
   "Concordo com o envio de cada mensagem dos clientes, uma de cada vez e sem o resto da conversa, para a TypeSafe AI, nos Estados Unidos.": {
@@ -5062,10 +5062,10 @@ export const DICIONARIO: Traducoes = {
   "Observando — o Jev só conta as mensagens em que o cliente faz um pedido que a regra atual não reconheceu. Nada muda no atendimento.": {
     es: "Observando: Jev solo cuenta los mensajes en los que el cliente hace un pedido que la regla de hoy no reconoció. Nada cambia en la atención.",
   },
-  "Observando: a sua IA principal ainda decide e o Jev só é comparado com ela. Compare os dois antes de deixar o Jev decidir. Nos pedidos do cliente, ele conta as mensagens em que a regra atual não reconheceu o pedido e avisa a equipe.": {
+  "Observando — a sua IA principal ainda decide e o Jev só é comparado com ela. Compare os dois antes de deixar o Jev decidir. Nos pedidos do cliente, ele conta as mensagens em que a regra atual não reconheceu o pedido e avisa a equipe.": {
     es: "Observando: donde Jev compara, tu IA de siempre todavía decide; compara los dos antes de dejar que Jev decida. En los pedidos del cliente, cuenta los mensajes en los que la regla de hoy no reconoció el pedido y avisa al equipo.",
   },
-  "Observando: a sua IA principal ainda decide e o Jev só é comparado com ela. Compare os dois antes de deixar o Jev decidir. Nos pedidos do cliente, ele só conta as mensagens em que a regra atual não reconheceu o pedido.": {
+  "Observando — a sua IA principal ainda decide e o Jev só é comparado com ela. Compare os dois antes de deixar o Jev decidir. Nos pedidos do cliente, ele só conta as mensagens em que a regra atual não reconheceu o pedido.": {
     es: "Observando: donde Jev compara, tu IA de siempre todavía decide; compara los dos antes de dejar que Jev decida. En los pedidos del cliente, solo cuenta los mensajes en los que la regla de hoy no reconoció el pedido.",
   },
   "Decidindo em parte — cada tarefa abaixo diz se o Jev decide, só observa ou avisa a equipe nela.": {
@@ -5103,13 +5103,13 @@ export const DICIONARIO: Traducoes = {
   "Lê a resposta do cliente à mensagem do follow-up, sozinha, e diz em qual das saídas que você criou no fluxo ela se encaixa.": {
     es: "Lee la respuesta del cliente al mensaje del seguimiento, por separado, y dice en cuál de las salidas que creaste en el flujo encaja.",
   },
-  "Por enquanto, nesta tarefa o Jev só observa: quem escolhe a saída do fluxo é sempre a sua IA principal. Como a saída muda o caminho do cliente, primeiro medimos, com respostas reais, o quanto os dois concordam.": {
+  "Por enquanto, nesta tarefa o Jev só observa e não há como deixar o Jev decidir: quem escolhe a saída do fluxo é sempre a sua IA principal. Como a saída muda o caminho do cliente, primeiro medimos, com respostas reais, o quanto os dois concordam.": {
     es: "En esta versión, Jev solo observa esta tarea: quien elige la salida del flujo es siempre tu IA de siempre, y no hay forma de dejar que Jev decida. La salida elegida cambia el camino del cliente en el flujo, así que primero se mide, con respuestas reales, cuánto coinciden los dos.",
   },
   "dias, o Jev e a sua IA principal puseram a resposta do cliente na mesma saída do fluxo em": {
     es: "días, Jev y tu IA de siempre pusieron la respuesta del cliente en la misma salida del flujo en",
   },
-  "Não está rodando: nenhum follow-up publicado tem o passo “Classificar (IA)” com duas ou mais saídas. O Jev só lê a resposta do cliente onde a sua IA principal escolhe entre saídas. Publique um fluxo com esse passo em Follow-ups.": {
+  "Não está rodando: nenhum follow-up publicado tem o passo “Classificar (IA)” com duas saídas ou mais. O Jev só lê a resposta do cliente onde a sua IA principal escolhe entre saídas. Publique um fluxo com esse passo em Follow-ups.": {
     es: "No se ejecuta ahora: ningún seguimiento publicado tiene el paso “Clasificar (IA)” con dos salidas o más. Jev solo lee la respuesta del cliente donde tu IA de siempre elige entre salidas: publica, en Seguimientos, un flujo con ese paso.",
   },
   "Abrir os follow-ups": {
@@ -5121,10 +5121,10 @@ export const DICIONARIO: Traducoes = {
   "Observando — a sua IA principal decide, e o Jev só é comparado com ela.": {
     es: "Observando: tu IA de siempre decide, y Jev solo se compara con ella.",
   },
-  "Observando: a sua IA principal decide e o Jev só é comparado com ela. Nos pedidos do cliente, ele conta as mensagens em que a regra atual não reconheceu o pedido e avisa a equipe.": {
+  "Observando — a sua IA principal decide e o Jev só é comparado com ela. Nos pedidos do cliente, ele conta as mensagens em que a regra atual não reconheceu o pedido e avisa a equipe.": {
     es: "Observando: donde Jev compara, tu IA de siempre decide, y él solo se compara con ella. En los pedidos del cliente, cuenta los mensajes en los que la regla de hoy no reconoció el pedido y avisa al equipo.",
   },
-  "Observando: a sua IA principal decide e o Jev só é comparado com ela. Nos pedidos do cliente, ele só conta as mensagens em que a regra atual não reconheceu o pedido.": {
+  "Observando — a sua IA principal decide e o Jev só é comparado com ela. Nos pedidos do cliente, ele só conta as mensagens em que a regra atual não reconheceu o pedido.": {
     es: "Observando: donde Jev compara, tu IA de siempre decide, y él solo se compara con ella. En los pedidos del cliente, solo cuenta los mensajes en los que la regla de hoy no reconoció el pedido.",
   },
   "Onde ele decide, vale a escolha que você fez antes de desligá-lo; onde só observa, a sua IA principal continua decidindo.": {
@@ -5141,7 +5141,7 @@ export const DICIONARIO: Traducoes = {
   "Perceber pedido para parar de receber mensagens": {
     es: "Detectar pedidos de dejar de recibir mensajes",
   },
-  "Lê cada mensagem do cliente em que a regra atual não reconheceu um pedido para falar com uma pessoa e conta quantas tinham esse pedido. Ele nunca transfere a conversa sozinho.": {
+  "Lê cada mensagem do cliente em que a regra atual não reconheceu um pedido para falar com uma pessoa e conta quantas tinham esse pedido. Ele nunca passa a conversa sozinho.": {
     es: "Lee el mensaje del cliente, por separado, cuando la regla de hoy no vio en él un pedido de hablar con una persona, y cuenta los mensajes con ese pedido que ella no reconoció. Nunca transfiere la conversación por su cuenta.",
   },
   "Lê cada mensagem do cliente em que a regra atual não reconheceu um pedido para parar de receber mensagens e conta quantas tinham esse pedido. Só a regra atual bloqueia o contato, quando o cliente envia PARAR.": {
@@ -5156,7 +5156,7 @@ export const DICIONARIO: Traducoes = {
   "Quando o Jev percebe um pedido para parar de receber mensagens que a regra não reconheceu, ele abre um aviso na Central para a equipe conferir. Só a regra atual bloqueia o contato, quando o cliente envia PARAR; o Jev nunca bloqueia ninguém.": {
     es: "Cuando Jev detecta un pedido de dejar de recibir mensajes que la regla no captó, abre un aviso en la Central para que alguien del equipo lo revise. Quien bloquea el contacto es solo la regla de hoy, cuando el propio cliente envía BAJA: Jev nunca bloquea a nadie.",
   },
-  "Quando o Jev perceber um pedido para parar de receber mensagens que a regra não reconheceu, ele abrirá um aviso na Central para a equipe conferir. Só a regra atual bloqueia o contato, quando o cliente envia PARAR; o Jev nunca bloqueia ninguém.": {
+  "Quando o Jev perceber um pedido para parar de receber mensagens que a regra não reconheceu, ele abre um aviso na Central para a equipe conferir. Só a regra atual bloqueia o contato, quando o cliente envia PARAR; o Jev nunca bloqueia ninguém.": {
     es: "Cuando Jev detecte un pedido de dejar de recibir mensajes que la regla no captó, abrirá un aviso en la Central para que alguien del equipo lo revise. Quien bloquea el contacto es solo la regla de hoy, cuando el propio cliente envía BAJA: Jev nunca bloquea a nadie.",
   },
   // A frase das mensagens percebidas, INTEIRA, para uma e várias (e, mais abaixo,
@@ -5261,7 +5261,7 @@ export const DICIONARIO: Traducoes = {
   "Um cliente parece pedir para parar de receber mensagens": {
     es: "Un cliente parece pedir dejar de recibir mensajes",
   },
-  "O Jev percebeu, numa mensagem do cliente, um pedido para falar com uma pessoa que a regra atual não reconheceu. Abra a conversa e confira se alguém da equipe já assumiu — o Jev não transfere a conversa sozinho.": {
+  "O Jev percebeu, numa mensagem do cliente, um pedido para falar com uma pessoa que a regra atual não reconheceu. Abra a conversa e confira se alguém da equipe já assumiu — o Jev não passa a conversa sozinho.": {
     es: "Jev detectó, en un mensaje del cliente, un pedido de hablar con una persona que la regla de hoy no reconoció. Abre la conversación y verifica si alguien del equipo ya la asumió; Jev no transfiere la conversación por su cuenta.",
   },
   "O Jev percebeu, numa mensagem do cliente, um pedido para parar de receber mensagens que a regra atual não reconheceu. Abra a conversa e confira. Se o cliente quer mesmo parar, assuma o atendimento (o assistente para de responder) e peça que ele envie PARAR — é assim que o contato é bloqueado. O Jev nunca bloqueia ninguém.": {
@@ -5273,7 +5273,7 @@ export const DICIONARIO: Traducoes = {
   "Um cliente pediu para parar de receber mensagens num áudio": {
     es: "Un cliente pidió dejar de recibir mensajes en un audio",
   },
-  "A regra atual reconheceu, na transcrição de um áudio do cliente, um pedido para falar com uma pessoa. Abra a conversa e confira se alguém da equipe já assumiu — a transcrição não transfere a conversa nem pausa o assistente.": {
+  "A regra atual reconheceu, na transcrição de um áudio do cliente, um pedido para falar com uma pessoa. Abra a conversa e confira se alguém da equipe já assumiu — a transcrição não passa a conversa nem pausa o assistente.": {
     es: "La regla de hoy reconoció, en la transcripción de un audio del cliente, un pedido de hablar con una persona. Abre la conversación y verifica si alguien del equipo ya la asumió; la transcripción no transfiere la conversación ni silencia al asistente.",
   },
   "A regra atual reconheceu, na transcrição de um áudio do cliente, um pedido para parar de receber mensagens. Abra a conversa e confira. Áudio não bloqueia o contato: se o cliente quer mesmo parar, assuma o atendimento (o assistente para de responder) e peça que ele envie PARAR — é assim que o contato é bloqueado.": {
@@ -5528,7 +5528,7 @@ export const DICIONARIO: Traducoes = {
   "Mínimo 10 caracteres": { es: "Mínimo 10 caracteres" },
   "Máximo 500 caracteres": { es: "Máximo 500 caracteres" },
   "Razão inválida": { es: "Motivo inválido" },
-  "A empresa perde o acesso, e a IA, os envios e as automações dela param. Mensagens na fila e tarefas agendadas são descartadas e não voltam ao reativar; os follow-ups em andamento continuam de onde pararam. As mensagens recebidas continuam sendo gravadas.": {
+  "A empresa perde o acesso, e a IA, os envios e as automações dela param. Mensagens na fila e tarefas agendadas são descartadas e não saem ao reativar; os follow-ups em andamento retomam de onde pararam. As mensagens recebidas continuam sendo gravadas.": {
     es: "La empresa pierde el acceso, y su IA, sus envíos y sus automatizaciones se detienen. Los mensajes en cola y las tareas programadas se descartan y no salen al reactivar; los seguimientos en curso se reanudan donde se detuvieron. Los mensajes que lleguen siguen guardándose.",
   },
   "Motivo da suspensão": { es: "Motivo de la suspensión" },
@@ -10859,7 +10859,7 @@ export const DICIONARIO: Traducoes = {
   "Para ligar o Jev, cole a chave dele em Credenciais e espere o teste da chave passar.": {
     es: "Para activar Jev, pega su clave en Credenciales y espera a que pase la prueba de la clave.",
   },
-  "Se sua empresa é da área da saúde: as mensagens que o Jev lê podem conter dados de saúde, que a LGPD considera sensíveis. Antes de ligar, confirme com o responsável pela LGPD se o contrato da TypeSafe cobre esse tipo de dado.": {
+  "Se a sua empresa é da área da saúde: as mensagens que o Jev lê podem conter dado de saúde, que a LGPD trata como sensível. Antes de ligar, confirme com o responsável pela LGPD se o contrato da TypeSafe cobre esse tipo de dado.": {
     es: "Si tu empresa es del área de la salud: los mensajes que lee Jev pueden contener datos de salud, que la LGPD trata como sensibles. Antes de activarlo, consulta con quien se encarga de la LGPD en la empresa si el contrato de TypeSafe cubre ese tipo de dato.",
   },
   "Não consegui checar o pedido de atualização.": { es: "No pude verificar la solicitud de actualización." },
@@ -12646,7 +12646,7 @@ export const DICIONARIO: Traducoes = {
   "Ligada há pouco tempo. Ainda não houve atendimento em que ela fosse útil — volte aqui depois de alguns dias.": {
     es: "Se activó hace poco. Aún no ha habido ninguna atención en la que fuera útil. Vuelve a revisar en unos días.",
   },
-  "O agente usou esta capacidade sem ela estar ligada nesta configuração. Ou ela foi desligada depois de usada, ou é o pedido de ajuda humana, que o sistema oferece automaticamente quando a transferência para uma pessoa está ativada.": {
+  "O agente usou esta capacidade sem ela estar ligada nesta configuração. Ou ela foi desligada depois de usada, ou é o pedido de ajuda humana, que o sistema oferece automaticamente quando a passagem para uma pessoa está ativada.": {
     es: "El agente usó esta capacidad sin que estuviera activada en esta configuración. Puede ser que la desactivaran después de usarla, o que sea la solicitud de ayuda humana, que el sistema ofrece por sí solo cuando el traspaso a una persona está activado.",
   },
   "Só foi usada nos seus testes. Nenhum atendimento real precisou dela ainda.": {
@@ -15094,11 +15094,11 @@ export const DICIONARIO: Traducoes = {
   "Limiar de sentimento": { es: "Umbral de sentimiento" },
   "Nota mínima do clima, de 0 a 1": { es: "Nota mínima del clima, de 0 a 1" },
   "Digite um valor entre 0 e 1.": { es: "Escribe un valor entre 0 y 1." },
-  "Abaixo desta nota, a conversa é considerada tensa e passa para uma pessoa. Cliente que apenas descreve o problema que o trouxe não está irritado, e isso não deve causar a transferência.":
+  "Abaixo desta nota, a conversa é considerada tensa e passa para uma pessoa. Cliente que apenas descreve o problema que o trouxe não está irritado, e isso não deve fazer a conversa passar para uma pessoa.":
     {
       es: "Por debajo de esta nota el clima se considera cerrado y la conversación pasa a una persona. Quien solo describe el problema que lo trajo hasta aquí no irritó a nadie, así que ese relato no debería costar la transferencia a la persona.",
     },
-  "Em áreas onde todo contato chega como reclamação (advocacia, saúde, assistência técnica), relatar o problema não é irritação. A transferência acontece com hostilidade ao atendimento, ameaça ou pedido agressivo para falar com uma pessoa.":
+  "Em áreas onde todo contato chega como reclamação (advocacia, saúde, assistência técnica), relatar o problema não é irritação. A passagem acontece com hostilidade ao atendimento, ameaça ou pedido agressivo para falar com uma pessoa.":
     {
       es: "En nichos donde todo contacto llega como queja — abogacía, salud, asistencia técnica —, relatar el problema no es irritación. Lo que activa la transferencia es hostilidad hacia la atención, amenaza o pedido agresivo de hablar con una persona.",
     },

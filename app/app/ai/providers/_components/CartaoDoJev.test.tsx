@@ -965,13 +965,13 @@ describe("CartaoDoJev — por tarefa", () => {
         "o clima observando e os pedidos observando",
         { ia: true, tarefas: [{ ...CLIMA, estado: "observando" }, ...pedidos("observando")] },
         "observando",
-        "Observando: a sua IA principal ainda decide e o Jev só é comparado com ela. Compare os dois antes de deixar o Jev decidir. Nos pedidos do cliente, ele só conta as mensagens em que a regra atual não reconheceu o pedido.",
+        "Observando — a sua IA principal ainda decide e o Jev só é comparado com ela. Compare os dois antes de deixar o Jev decidir. Nos pedidos do cliente, ele só conta as mensagens em que a regra atual não reconheceu o pedido.",
       ],
       [
         "o clima observando e um pedido avisando",
         { ia: true, tarefas: [{ ...CLIMA, estado: "observando" }, ...pedidos("decidindo")] },
         "observando",
-        "Observando: a sua IA principal ainda decide e o Jev só é comparado com ela. Compare os dois antes de deixar o Jev decidir. Nos pedidos do cliente, ele conta as mensagens em que a regra atual não reconheceu o pedido e avisa a equipe.",
+        "Observando — a sua IA principal ainda decide e o Jev só é comparado com ela. Compare os dois antes de deixar o Jev decidir. Nos pedidos do cliente, ele conta as mensagens em que a regra atual não reconheceu o pedido e avisa a equipe.",
       ],
       [
         "o clima decidindo e um pedido avisando",
@@ -1506,11 +1506,11 @@ describe("CartaoDoJev — a tarefa do follow-up, que só observa", () => {
   it.each([
     [
       "observando",
-      "Observando: a sua IA principal decide e o Jev só é comparado com ela. Nos pedidos do cliente, ele só conta as mensagens em que a regra atual não reconheceu o pedido.",
+      "Observando — a sua IA principal decide e o Jev só é comparado com ela. Nos pedidos do cliente, ele só conta as mensagens em que a regra atual não reconheceu o pedido.",
     ],
     [
       "decidindo",
-      "Observando: a sua IA principal decide e o Jev só é comparado com ela. Nos pedidos do cliente, ele conta as mensagens em que a regra atual não reconheceu o pedido e avisa a equipe.",
+      "Observando — a sua IA principal decide e o Jev só é comparado com ela. Nos pedidos do cliente, ele conta as mensagens em que a regra atual não reconheceu o pedido e avisa a equipe.",
     ],
   ] as const)("ela e um pedido %s: a frase diz o que cada uma faz, sem o botão que não há", (estadoDoPedido, esperada) => {
     montar(

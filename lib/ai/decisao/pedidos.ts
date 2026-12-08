@@ -145,7 +145,7 @@ export const AVISOS_DOS_PEDIDOS = {
     kind: "jev_pedido_de_humano",
     titulo: "Um cliente parece pedir para falar com uma pessoa",
     corpo:
-      "O Jev percebeu, numa mensagem do cliente, um pedido para falar com uma pessoa que a regra atual não reconheceu. Abra a conversa e confira se alguém da equipe já assumiu — o Jev não transfere a conversa sozinho.",
+      "O Jev percebeu, numa mensagem do cliente, um pedido para falar com uma pessoa que a regra atual não reconheceu. Abra a conversa e confira se alguém da equipe já assumiu — o Jev não passa a conversa sozinho.",
   },
   opt_out: {
     kind: "jev_parar_de_receber",
@@ -177,7 +177,7 @@ export const AVISOS_DA_REGRA = {
     kind: "jev_pedido_de_humano",
     titulo: "Um cliente pediu para falar com uma pessoa num áudio",
     corpo:
-      "A regra atual reconheceu, na transcrição de um áudio do cliente, um pedido para falar com uma pessoa. Abra a conversa e confira se alguém da equipe já assumiu — a transcrição não transfere a conversa nem pausa o assistente.",
+      "A regra atual reconheceu, na transcrição de um áudio do cliente, um pedido para falar com uma pessoa. Abra a conversa e confira se alguém da equipe já assumiu — a transcrição não passa a conversa nem pausa o assistente.",
   },
   opt_out: {
     kind: "jev_parar_de_receber",

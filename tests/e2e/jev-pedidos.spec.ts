@@ -502,7 +502,7 @@ test.describe("Jev — os pedidos do cliente, pela tela", () => {
       // A frase diz o que de fato roda: o clima compara com a IA principal, e
       // nos pedidos o Jev só conta e avisa — não há o que comparar ali.
       await expect(oCartao).toContainText(
-        "Observando: a sua IA principal ainda decide e o Jev só é comparado com ela. Compare os dois antes de deixar o Jev decidir. Nos pedidos do cliente, ele conta as mensagens em que a regra atual não reconheceu o pedido e avisa a equipe.",
+        "Observando — a sua IA principal ainda decide e o Jev só é comparado com ela. Compare os dois antes de deixar o Jev decidir. Nos pedidos do cliente, ele conta as mensagens em que a regra atual não reconheceu o pedido e avisa a equipe.",
       );
       await expect(oCartao).not.toContainText("Decide em parte");
       await expect(oCartao).not.toContainText("Decidindo");

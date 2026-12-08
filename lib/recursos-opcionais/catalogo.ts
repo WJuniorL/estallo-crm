@@ -643,7 +643,7 @@ const DE_CADA_AGENTE: RecursoOpcional[] = [
     id: "passagem_por_assunto_juridico",
     nome: "Passagem por assunto jurídico",
     oQueFaz:
-      "Por agente, decidido pelo admin: passa a conversa para uma pessoa quando o cliente fala de assunto jurídico (Procon, advogado, processo). Desligado, assunto jurídico vira atendimento normal deste agente — mas quem pede para falar com uma pessoa continua sendo transferido. Não confunda com \"chamar uma pessoa\", em \"Ajustes de cada agente\", que liga e desliga a ferramenta inteira.",
+      "Por agente, decidido pelo admin: passa a conversa para uma pessoa quando o cliente fala de assunto jurídico (Procon, advogado, processo). Desligado, assunto jurídico vira atendimento normal deste agente — mas quem pede para falar com uma pessoa continua sendo passado para uma pessoa. Não confunda com \"chamar uma pessoa\", em \"Ajustes de cada agente\", que liga e desliga a ferramenta inteira.",
     nivel: "agente",
     padrao: "ligado",
     quemDecide: "admin",

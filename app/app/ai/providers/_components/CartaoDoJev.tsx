@@ -305,13 +305,13 @@ function fraseObservando(d: DadosDoJev, t: (texto: string) => string): string {
   if (!r.daParaDeixarDecidir) {
     if (r.cascata === 0) return t("Observando — a sua IA principal decide, e o Jev só é comparado com ela.");
     return r.avisando
-      ? t("Observando: a sua IA principal decide e o Jev só é comparado com ela. Nos pedidos do cliente, ele conta as mensagens em que a regra atual não reconheceu o pedido e avisa a equipe.")
-      : t("Observando: a sua IA principal decide e o Jev só é comparado com ela. Nos pedidos do cliente, ele só conta as mensagens em que a regra atual não reconheceu o pedido.");
+      ? t("Observando — a sua IA principal decide e o Jev só é comparado com ela. Nos pedidos do cliente, ele conta as mensagens em que a regra atual não reconheceu o pedido e avisa a equipe.")
+      : t("Observando — a sua IA principal decide e o Jev só é comparado com ela. Nos pedidos do cliente, ele só conta as mensagens em que a regra atual não reconheceu o pedido.");
   }
   if (r.cascata === 0) return t("Observando — a sua IA principal ainda decide. Compare os dois antes de deixar o Jev decidir.");
   return r.avisando
-    ? t("Observando: a sua IA principal ainda decide e o Jev só é comparado com ela. Compare os dois antes de deixar o Jev decidir. Nos pedidos do cliente, ele conta as mensagens em que a regra atual não reconheceu o pedido e avisa a equipe.")
-    : t("Observando: a sua IA principal ainda decide e o Jev só é comparado com ela. Compare os dois antes de deixar o Jev decidir. Nos pedidos do cliente, ele só conta as mensagens em que a regra atual não reconheceu o pedido.");
+    ? t("Observando — a sua IA principal ainda decide e o Jev só é comparado com ela. Compare os dois antes de deixar o Jev decidir. Nos pedidos do cliente, ele conta as mensagens em que a regra atual não reconheceu o pedido e avisa a equipe.")
+    : t("Observando — a sua IA principal ainda decide e o Jev só é comparado com ela. Compare os dois antes de deixar o Jev decidir. Nos pedidos do cliente, ele só conta as mensagens em que a regra atual não reconheceu o pedido.");
 }
 
 /** A frase do cartão decidindo: "em parte" nomeia também quem só avisa a equipe. */
@@ -449,7 +449,7 @@ export function CartaoDoJev({
           A ida para os EUA já está no consentimento, mais abaixo. */}
       <p className="mt-3 rounded-md bg-warning-bg p-3 text-sm text-warning-fg" data-testid="jev-aviso-area-saude">
         {t(
-          "Se sua empresa é da área da saúde: as mensagens que o Jev lê podem conter dados de saúde, que a LGPD considera sensíveis. Antes de ligar, confirme com o responsável pela LGPD se o contrato da TypeSafe cobre esse tipo de dado.",
+          "Se a sua empresa é da área da saúde: as mensagens que o Jev lê podem conter dado de saúde, que a LGPD trata como sensível. Antes de ligar, confirme com o responsável pela LGPD se o contrato da TypeSafe cobre esse tipo de dado.",
         )}
       </p>
 
@@ -716,7 +716,7 @@ function ProntoParaLigar({ dados, recarregar }: { dados: DadosDoJev; recarregar:
               {aoLigar !== "desligada" && tarefa.sem_fluxo === true && (
                 <span className="text-muted-foreground" data-testid={`jev-ao-ligar-sem-fluxo-${tarefa.id}`}>
                   {" "}
-                  {t("Não está rodando: nenhum follow-up publicado tem o passo “Classificar (IA)” com duas ou mais saídas. O Jev só lê a resposta do cliente onde a sua IA principal escolhe entre saídas. Publique um fluxo com esse passo em Follow-ups.")}{" "}
+                  {t("Não está rodando: nenhum follow-up publicado tem o passo “Classificar (IA)” com duas saídas ou mais. O Jev só lê a resposta do cliente onde a sua IA principal escolhe entre saídas. Publique um fluxo com esse passo em Follow-ups.")}{" "}
                   <Link className="underline underline-offset-4" href="/app/ai/followups">
                     {t("Abrir os follow-ups")}
                   </Link>
@@ -763,7 +763,7 @@ function ProntoParaLigar({ dados, recarregar }: { dados: DadosDoJev; recarregar:
       <div className="rounded-md border border-border p-3 text-sm">
         <p>
           {t(
-            "Ao ligar, cada mensagem do cliente é enviada à TypeSafe AI, nos Estados Unidos, uma por vez e sem o resto da conversa, para o Jev avaliar. Antes do envio, o sistema remove CPF, telefone e e-mail do texto. Com o Jev desligado, nada é enviado.",
+            "Ao ligar, cada mensagem que o cliente manda vai para a TypeSafe AI, nos Estados Unidos, uma de cada vez e sem o resto da conversa, para o Jev avaliar. Antes do envio, o sistema remove CPF, telefone e e-mail do texto. Com o Jev desligado, nada é enviado.",
           )}
         </p>
         {aceite === null ? (
@@ -949,7 +949,7 @@ function Ligado({
             {rodando && tarefa.estado !== "desligada" && tarefa.sem_fluxo === true && (
               <p className="text-sm text-muted-foreground" data-testid={`jev-sem-fluxo-${tarefa.id}`}>
                 {t(
-                  "Não está rodando: nenhum follow-up publicado tem o passo “Classificar (IA)” com duas ou mais saídas. O Jev só lê a resposta do cliente onde a sua IA principal escolhe entre saídas. Publique um fluxo com esse passo em Follow-ups.",
+                  "Não está rodando: nenhum follow-up publicado tem o passo “Classificar (IA)” com duas saídas ou mais. O Jev só lê a resposta do cliente onde a sua IA principal escolhe entre saídas. Publique um fluxo com esse passo em Follow-ups.",
                 )}{" "}
                 <Link className="underline underline-offset-4" href="/app/ai/followups">
                   {t("Abrir os follow-ups")}

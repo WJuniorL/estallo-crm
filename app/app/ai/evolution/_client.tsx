@@ -80,7 +80,7 @@ const SIGNIFICA_MUDANCAS =
  * frase entrega a CONSEQUÊNCIA (leia como estimativa) e para por aí.
  */
 const SIGNIFICA_AJUDA =
-  "Conversas que o agente transferiu para uma pessoa, a cada 100 mensagens recebidas. É uma estimativa: em geral cada caso conta uma vez, mesmo que o cliente peça ajuda várias vezes, mas alguns atendimentos podem contar mais de uma.";
+  "Conversas que o agente passou para uma pessoa, a cada 100 mensagens recebidas. É uma estimativa: em geral cada caso conta uma vez, mesmo que o cliente peça ajuda várias vezes, mas alguns atendimentos podem contar mais de uma.";
 
 /**
  * Uma ajuda em 5.000 mensagens é 0,02 a cada 100 — com uma casa decimal isso

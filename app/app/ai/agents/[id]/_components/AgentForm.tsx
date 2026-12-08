@@ -1353,7 +1353,7 @@ export function AgentForm(props: Props) {
             </div>
             <p className="text-xs text-muted-foreground">
               {t(
-                "Diferente de transferir a conversa: aqui o agente continua atendendo. Quando precisa de algo que só uma pessoa resolve, como aprovar um desconto, ele abre um pedido interno e retoma assim que receber a resposta.",
+                "Diferente de passar a conversa: aqui o agente continua atendendo. Quando precisa de algo que só uma pessoa resolve, como aprovar um desconto, ele abre um pedido interno e retoma assim que receber a resposta.",
               )}
             </p>
           </Card>

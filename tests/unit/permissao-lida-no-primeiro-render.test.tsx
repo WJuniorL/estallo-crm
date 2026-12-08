@@ -1,6 +1,13 @@
 import { renderToStaticMarkup } from "react-dom/server";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
+// A coluna Email lê do servidor; o assunto aqui é a permissão do navegador.
+vi.mock("@tanstack/react-query", () => ({
+  useQuery: () => ({ data: undefined }),
+  useMutation: () => ({ mutate: () => {} }),
+  useQueryClient: () => ({}),
+}));
+
 /**
  * O INTERRUPTOR DE PUSH NÃO NASCE HABILITADO PARA DEPOIS SE DESABILITAR.
  *

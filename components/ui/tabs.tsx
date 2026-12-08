@@ -24,7 +24,13 @@ const TabsList = React.forwardRef<
       // Aqui e não na tela do agente de propósito: TODA `TabsList` do app tem a
       // mesma fragilidade, e consertar só onde eu esbarrei deixaria as irmãs
       // quebradas com um álibi de "já foi tratado".
-      "inline-flex h-9 max-w-full items-center justify-center overflow-x-auto rounded-lg bg-muted p-1 text-muted-foreground",
+      //
+      // `min-h-9` + `overflow-y-hidden`, e não `h-9`: `overflow-x: auto` torna o
+      // eixo Y rolável também (regra do CSS), e a aba media 1px a mais que a
+      // altura fixa (8px a mais no celular, com o alvo de 44px). Resultado: uma
+      // barrinha de rolagem vertical em toda fila de abas — medido 36/37px em
+      // seis telas. A fila agora cresce com a aba e nunca rola na vertical.
+      "inline-flex min-h-9 max-w-full items-center justify-center overflow-x-auto overflow-y-hidden rounded-lg bg-muted p-1 text-muted-foreground",
       className,
     )}
     {...props}

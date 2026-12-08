@@ -53,6 +53,8 @@ function preparar(opcao: Opcao = {}) {
         { id: "produto-crm", codigo: sku, nome: "iMac M4 Azul 512 GB", preco_cents: opcao.precoLocal ?? "1989900", moeda: "BRL" },
       ] };
     }
+    if (sql.startsWith("delete from crm_lead_products")) return { rows: [{ id: "item-antigo", nome: "Antigo" }] };
+    if (sql.includes("from crm_lead_products i")) return { rows: [{ sku, nome: "Novo", quantidade: 1 }] };
     if (sql.includes("from crm_lead_products")) {
       return { rows: opcao.pedidoAnterior === undefined ? [] : [
         { id: "item-ja-existente", quantidade: 1, preco_unitario_cents: opcao.pedidoAnterior },
@@ -80,7 +82,7 @@ function preparar(opcao: Opcao = {}) {
 }
 
 function mutacoes(query: ReturnType<typeof preparar>["query"]) {
-  return query.mock.calls.filter(([sql]) => /^(update|insert) /.test(sql));
+  return query.mock.calls.filter(([sql]) => /^(update|insert|delete) /.test(sql));
 }
 
 describe("cotação e vínculo pelo SKU do catálogo externo", () => {
@@ -236,6 +238,28 @@ describe("cotação e vínculo pelo SKU do catálogo externo", () => {
     await expect(cotarProdutoExterno({ sku, lead_id: lead }, ctx)).rejects.toThrow("cotacao_externa_indisponivel");
     expect(query.mock.lastCall).toEqual(["rollback"]);
     expect(query).not.toHaveBeenCalledWith("commit");
+  });
+
+  it("troca: o produto antigo sai do negócio quando o novo entra", async () => {
+    const { ctx, query } = preparar();
+    await expect(cotarProdutoExterno({ sku, lead_id: lead, substitui_sku: "SKU-Antigo" }, ctx)).resolves.toMatchObject({
+      item: { status: "vinculado" }, substituido: true, itens_do_negocio: [{ sku }],
+    });
+    expect(query).toHaveBeenCalledWith(expect.stringContaining("delete from crm_lead_products"), [org, lead, "sku-antigo"]);
+    expect(mutacoes(query).some(([s, args]) => s.includes("api_audit_log") && args?.[2] === "lead_product.removed")).toBe(true);
+    expect(query.mock.lastCall).toEqual(["commit"]);
+  });
+
+  it("acréscimo (sem substitui_sku) e troca sem estoque do novo não tiram nada", async () => {
+    const acrescimo = preparar();
+    await cotarProdutoExterno({ sku, lead_id: lead }, acrescimo.ctx);
+    consultar.mockResolvedValue({ rows: [{ id: "v1", sku, preco: "19.899,00", estoque: "0" }] });
+    const semEstoque = preparar();
+    await expect(cotarProdutoExterno({ sku, lead_id: lead, substitui_sku: "antigo" }, semEstoque.ctx))
+      .resolves.toMatchObject({ substituido: false });
+    for (const { query } of [acrescimo, semEstoque]) {
+      expect(query.mock.calls.some(([s]) => s.startsWith("delete"))).toBe(false);
+    }
   });
 
   it("recusa execução fora de um turno autorizado", async () => {

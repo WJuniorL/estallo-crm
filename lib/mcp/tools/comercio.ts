@@ -20,6 +20,9 @@ const cotarProdutoInput = {
     "Negócio aberto desta conversa. Informe somente se o cliente já escolheu a variante para incluir no card.",
   ),
   quantidade: z.number().int().min(1).max(100_000).optional().describe("Quantidade confirmada. Padrão: uma unidade."),
+  substitui_sku: z.string().trim().min(1).max(60).optional().describe(
+    "SKU que o cliente TROCOU por este (ele desistiu daquele). Omita quando ele quer levar os dois.",
+  ),
 };
 
 export const crmCotarProdutoExterno: McpToolDefinition<typeof cotarProdutoInput> = {
@@ -28,7 +31,10 @@ export const crmCotarProdutoExterno: McpToolDefinition<typeof cotarProdutoInput>
     "Confere preço e estoque pelo SKU exato no catálogo externo e atualiza o preço no CRM se mudou. " +
     "Se o SKU ainda não estiver no catálogo do CRM, cadastra o produto com os dados e as fotos da origem. " +
     "Use antes de cotar. Informe o negócio somente para incluir uma variante escolhida pelo cliente. " +
-    "Se o estoque for nulo, diga que a loja precisa confirmar. Só confirme o vínculo se item.status for vinculado ou ja_vinculado. " +
+    "Variante listada no catálogo está disponível: estoque nulo NÃO pede ressalva; só estoque 0 ou menor que o pedido. " +
+    "Só confirme o vínculo se item.status for vinculado ou ja_vinculado. " +
+    "TROCA ou ACRÉSCIMO: se o cliente trocou um produto do negócio por este, informe substitui_sku (o antigo sai); " +
+    "se quer este além do que já escolheu, omita. itens_do_negocio mostra o que está no negócio e o SKU de cada um. " +
     "Se item.status for revisao_necessaria, informe que a cotação foi preservada e precisa de revisão da equipe. " +
     "Não apresente preco_catalogo como o preço da cotação existente.",
   inputSchema: cotarProdutoInput,

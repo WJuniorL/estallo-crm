@@ -19,6 +19,8 @@ interface Entrada {
   sku: string;
   lead_id?: string;
   quantidade?: number;
+  /** SKU que o cliente TROCOU por este: sai do negócio quando o novo entra. */
+  substitui_sku?: string;
 }
 
 type Produto = { id: string; codigo: string; nome: string; preco_cents: string; moeda: string };
@@ -285,28 +287,56 @@ async function cotarERegistrar(
       preco_unitario_cents: preco,
       quantidade,
     });
-    const atividade = buildLeadActivityRow({
-      organizationId: org,
-      leadId,
-      contactId: contato,
-      type: "lead_edited",
-      sourceModule: "crm",
-      sourceId: leadId,
-      actor: ctx.actor,
-      reason: `Acrescentou o produto ${produto.nome} com preço conferido no catálogo externo`,
-      payload: { fields: ["produtos"], product_id: produto.id, preco_unitario_cents: preco },
-    });
-    await db.query(
-      `insert into crm_lead_activities
-       (organization_id, lead_id, contact_id, type, source_module, source_id, actor_kind, actor_agent_id, reason, payload)
-       values ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10)`,
-      [atividade.organization_id, atividade.lead_id, atividade.contact_id, atividade.type,
-        atividade.source_module, atividade.source_id, atividade.actor_kind, atividade.actor_agent_id,
-        atividade.reason, atividade.payload],
+    await registrarNaTimeline(
+      db, ctx, leadId,
+      `Acrescentou o produto ${produto.nome} com preço conferido no catálogo externo`,
+      { fields: ["produtos"], product_id: produto.id, preco_unitario_cents: preco },
     );
   }
 
+  // Troca: o antigo só sai DEPOIS de o novo estar no negócio, na mesma transação.
+  // Item com desconto foi negociado por uma pessoa e não é a IA que o apaga.
+  const antigo = input.substitui_sku?.trim().toLowerCase();
+  const novoNoNegocio = Boolean(itemId) && !itemPrecisaRevisao;
+  let substituido: boolean | undefined;
+  if (leadId && antigo && antigo !== produto.codigo.toLowerCase()) {
+    const removidos = novoNoNegocio
+      ? (await db.query<{ id: string; nome: string }>(
+        `delete from crm_lead_products
+          where organization_id = $1 and lead_id = $2 and desconto_cents = 0
+            and product_id in (select id from catalog_products
+                                where organization_id = $1 and lower(codigo) = $3)
+          returning id, nome`,
+        [org, leadId, antigo],
+      )).rows
+      : [];
+    substituido = removidos.length > 0;
+    for (const removido of removidos) {
+      await auditar(db, ctx, "lead_product.removed", "crm_lead_products", removido.id, {
+        lead_id: leadId,
+        substituido_por: produto.codigo,
+      });
+      await registrarNaTimeline(db, ctx, leadId, `Trocou o produto ${removido.nome} por ${produto.nome}`, {
+        fields: ["produtos"],
+        product_id: produto.id,
+      });
+    }
+  }
+  // Os resultados de turnos anteriores não ficam com o modelo: sem esta lista ele
+  // não teria como saber qual SKU o cliente está trocando.
+  const itensDoNegocio = leadId
+    ? (await db.query<{ sku: string; nome: string; quantidade: number }>(
+      `select p.codigo as sku, i.nome, i.quantidade from crm_lead_products i
+         join catalog_products p on p.organization_id = i.organization_id and p.id = i.product_id
+        where i.organization_id = $1 and i.lead_id = $2
+        order by i.created_at`,
+      [org, leadId],
+    )).rows
+    : undefined;
+
   const cotacao = {
+    ...(substituido === undefined ? {} : { substituido }),
+    ...(itensDoNegocio ? { itens_do_negocio: itensDoNegocio } : {}),
     permitido: true as const,
     codigo: produto.codigo,
     nome: produto.nome,
@@ -342,10 +372,38 @@ async function cotarERegistrar(
   };
 }
 
+async function registrarNaTimeline(
+  db: PoolClient,
+  ctx: ContextoDaOperacao,
+  leadId: string,
+  motivo: string,
+  payload: Record<string, unknown>,
+) {
+  const atividade = buildLeadActivityRow({
+    organizationId: ctx.org,
+    leadId,
+    contactId: ctx.contato,
+    type: "lead_edited",
+    sourceModule: "crm",
+    sourceId: leadId,
+    actor: ctx.actor,
+    reason: motivo,
+    payload,
+  });
+  await db.query(
+    `insert into crm_lead_activities
+     (organization_id, lead_id, contact_id, type, source_module, source_id, actor_kind, actor_agent_id, reason, payload)
+     values ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10)`,
+    [atividade.organization_id, atividade.lead_id, atividade.contact_id, atividade.type,
+      atividade.source_module, atividade.source_id, atividade.actor_kind, atividade.actor_agent_id,
+      atividade.reason, atividade.payload],
+  );
+}
+
 async function auditar(
   db: PoolClient,
   ctx: ContextoDaOperacao,
-  action: "catalog_product.created" | "catalog_product.updated" | "lead_product.added",
+  action: "catalog_product.created" | "catalog_product.updated" | "lead_product.added" | "lead_product.removed",
   resourceType: "catalog_products" | "crm_lead_products",
   idDoRecurso: string,
   metadata: Record<string, unknown>,

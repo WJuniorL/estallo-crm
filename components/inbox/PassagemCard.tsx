@@ -136,58 +136,72 @@ function Corpo({ cartao, tituloId }: { cartao: CartaoDaPassagem; tituloId: strin
     );
   }
 
+  const temDetalhe =
+    cartao.tentativas.length > 0 || cartao.falaDoCliente !== null || cartao.resumo !== null;
+
   return (
     <>
-      <p className="mt-1.5 font-medium" data-testid="passagem-motivo">
-        {t(cartao.motivo)}
-        {cartao.percebidoPeloJev && <> {t("(percebido pelo Jev)")}</>}
-      </p>
+      {/* Só o que se lê de relance: um motivo e o resumo curto que o próprio modelo
+          escreveu. O motivo é o texto de quem passou; sem ele, a frase do catálogo.
+          O dossiê inteiro (2–3 mil caracteres) fica a um clique — aberto sozinho
+          quando não há nada curto para mostrar. */}
+      <Secao rotulo={t("Motivo")}>
+        <p className="whitespace-pre-wrap break-words" data-testid="passagem-motivo">
+          {cartao.textoDeQuemPassou ?? t(cartao.motivo)}
+          {cartao.percebidoPeloJev && <> {t("(percebido pelo Jev)")}</>}
+        </p>
+      </Secao>
 
       {cartao.clienteQuer !== null && (
-        <Secao rotulo={t("O cliente quer")}>
+        <Secao rotulo={t("Resumo")}>
           <p className="whitespace-pre-wrap break-words">{cartao.clienteQuer}</p>
         </Secao>
       )}
 
-      {cartao.tentativas.length > 0 && (
-        <Secao rotulo={t("A IA já tentou")}>
-          <ol className="list-decimal space-y-0.5 pl-4" data-testid="passagem-tentativas">
-            {cartao.tentativas.map((tentativa, i) => (
-              <li key={`${tituloId}-t${i}`} className="whitespace-pre-wrap break-words">
-                {tentativa.o_que}
-                {tentativa.desfecho !== undefined && ` → ${tentativa.desfecho}`}
-              </li>
-            ))}
-          </ol>
-        </Secao>
-      )}
+      {temDetalhe && (
+        <details
+          className="mt-2"
+          open={cartao.textoDeQuemPassou === null && cartao.clienteQuer === null}
+        >
+          <summary className="cursor-pointer text-xs text-muted-foreground">
+            {t("Ver contexto completo")}
+          </summary>
 
-      {/* Aspas e itálico separam a PALAVRA DO CLIENTE da conclusão da IA. Quem lê
-          precisa saber o que foi dito de quem interpretou — é a mitigação de
-          injeção pelo histórico levada para a tela, não só para o prompt. */}
-      {cartao.falaDoCliente !== null && (
-        <Secao rotulo={t("Últimas palavras do cliente")}>
-          <blockquote className="whitespace-pre-wrap break-words border-l-2 border-border pl-2 italic">
-            {`“${cartao.falaDoCliente}”`}
-          </blockquote>
-        </Secao>
-      )}
+          {cartao.tentativas.length > 0 && (
+            <Secao rotulo={t("A IA já tentou")}>
+              <ol className="list-decimal space-y-0.5 pl-4" data-testid="passagem-tentativas">
+                {cartao.tentativas.map((tentativa, i) => (
+                  <li key={`${tituloId}-t${i}`} className="whitespace-pre-wrap break-words">
+                    {tentativa.o_que}
+                    {tentativa.desfecho !== undefined && ` → ${tentativa.desfecho}`}
+                  </li>
+                ))}
+              </ol>
+            </Secao>
+          )}
 
-      {/* "(confira)" no rótulo, e não numa nota de rodapé: é a IA resumindo, e
-          quem vai responder assume o que disser. Esconder a seção quando ela é o
-          piso evita o cabeçalho órfão — três linhas para dizer nada. */}
-      {cartao.resumo !== null && (
-        <Secao rotulo={t("Resumo da IA (confira)")}>
-          <p className="whitespace-pre-wrap break-words" data-testid="passagem-resumo">
-            {cartao.resumo}
-          </p>
-        </Secao>
-      )}
+          {/* Aspas e itálico separam a PALAVRA DO CLIENTE da conclusão da IA. Quem lê
+              precisa saber o que foi dito de quem interpretou — é a mitigação de
+              injeção pelo histórico levada para a tela, não só para o prompt. */}
+          {cartao.falaDoCliente !== null && (
+            <Secao rotulo={t("Últimas palavras do cliente")}>
+              <blockquote className="whitespace-pre-wrap break-words border-l-2 border-border pl-2 italic">
+                {`“${cartao.falaDoCliente}”`}
+              </blockquote>
+            </Secao>
+          )}
 
-      {cartao.textoDeQuemPassou !== null && (
-        <Secao rotulo={t("Escrito por quem passou")}>
-          <p className="whitespace-pre-wrap break-words">{cartao.textoDeQuemPassou}</p>
-        </Secao>
+          {/* "(confira)" no rótulo, e não numa nota de rodapé: é a IA resumindo, e
+              quem vai responder assume o que disser. Esconder a seção quando ela é o
+              piso evita o cabeçalho órfão — três linhas para dizer nada. */}
+          {cartao.resumo !== null && (
+            <Secao rotulo={t("Resumo da IA (confira)")}>
+              <p className="whitespace-pre-wrap break-words" data-testid="passagem-resumo">
+                {cartao.resumo}
+              </p>
+            </Secao>
+          )}
+        </details>
       )}
 
       {cartao.semContexto && !cartao.anonimizada && (

@@ -2401,7 +2401,8 @@ export class PgExecutionJournal implements ExecutionJournal {
    * A tentativa a que um job pertence: pelo vínculo (`job_id` da 0705 ou a tabela da 0706) e, se o
    * vínculo nunca aconteceu, pelo payload do próprio job na fila (o `attachJob` é uma transação
    * separada do enfileiramento). `multi` permite religar um job a uma tentativa que já tem OUTRO
-   * job (reenfileiramento da classificação), o que o envio nunca pode.
+   * job (reenfileiramento da classificação), o que o envio nunca pode — salvo o sucessor de um
+   * envio ADIADO (`reschedule_of`, gravado por `rescheduleReentry`), que substitui o anterior.
    */
   private async attemptOfJob(
     client: pg.PoolClient,
@@ -2443,8 +2444,13 @@ export class PgExecutionJournal implements ExecutionJournal {
     // O vínculo falhou depois de o job entrar na fila (enqueue e attach são transações
     // separadas e o replay do motor não religa): sem isto o envio sai e a conclusão
     // nunca acha a tentativa. A identidade do job vem do payload da própria fila.
-    const { rows: owned } = await client.query<{ node_id: string; created_at: string }>(
-      `select payload->>'node_id' as node_id, created_at::text as created_at from job_queue
+    const { rows: owned } = await client.query<{
+      node_id: string;
+      created_at: string;
+      reschedule_of: string | null;
+    }>(
+      `select payload->>'node_id' as node_id, created_at::text as created_at,
+              payload->>'reschedule_of' as reschedule_of from job_queue
        where organization_id=$1 and id=$2 and kind='followup_turn' and contact_id=$4
          and payload->>'followup_enrollment_id'=$3`,
       [scope.organization_id, jobId, scope.id, scope.contact_id],
@@ -2455,13 +2461,22 @@ export class PgExecutionJournal implements ExecutionJournal {
        from followup_execution_attempts a
        join followup_execution_steps s on s.organization_id=a.organization_id and s.id=a.step_id
        where a.organization_id=$1 and s.enrollment_id=$2 and s.node_id=$3
-         and ($5::boolean or a.job_id is null) and a.status='running' and s.status='running'
+         and ($5::boolean or a.job_id is null or exists (select 1 from followup_execution_attempt_jobs aj
+              where aj.organization_id=a.organization_id and aj.attempt_id=a.id and aj.job_id::text=$6))
+         and a.status='running' and s.status='running'
          and a.started_at <= $4::timestamptz
        order by a.attempt_no desc limit 1 for update of a,s`,
       // A passagem não vem no payload de forma confiável (rechecagens também sobem
       // steps_taken): o job só pode pertencer a uma tentativa iniciada ANTES dele. Um job
       // órfão de visita anterior do mesmo nó nasceu antes da tentativa atual e é recusado.
-      [scope.organization_id, scope.id, scope.current_node_id, owned[0].created_at, multi],
+      [
+        scope.organization_id,
+        scope.id,
+        scope.current_node_id,
+        owned[0].created_at,
+        multi,
+        owned[0].reschedule_of,
+      ],
     );
     if (!open[0]) return undefined;
     await client.query(

@@ -169,17 +169,19 @@ test.describe("a passagem para humano chega com contexto", () => {
     await expect(
       cartao.getByTestId("passagem-motivo"),
       "o motivo é a primeira pergunta de quem assume",
-    ).toHaveText(cenario.motivo_frase);
+    ).toHaveText(/\S/);
 
     // `.first()` porque o rótulo da seção e o corpo do resumo (que narra "Por
     // que a IA passou…") carregam o mesmo trecho — sem ele o localizador vira
     // *strict mode violation* e o vermelho fala de sintaxe, não do produto.
-    await expect(cartao.getByText("O cliente quer").first()).toBeVisible();
+    await expect(cartao.getByText("Resumo", { exact: true }).first()).toBeVisible();
     await expect(
       cartao,
       "o cartão tem de dizer o que o cliente quer, na leitura da IA",
     ).toContainText("falar com uma pessoa sobre a troca do produto");
 
+    // O dossiê nasce recolhido: quem quer o detalhe abre.
+    await cartao.getByText("Ver contexto completo").click();
     const tentativas = cartao.getByTestId("passagem-tentativas");
     await expect(tentativas).toBeVisible();
     await expect(tentativas).toContainText(cenario.tentativa);

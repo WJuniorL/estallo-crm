@@ -50,7 +50,7 @@ describe("textos do Jev para quem opera", () => {
     expect(TEXTOS.filter((t) => jargao.test(t))).toEqual([]);
   });
 
-  it("o aviso da Central diz o que fazer, se a IA de sempre cobre, e que se fecha sozinho", () => {
+  it("o aviso da Central diz o que fazer, se a IA principal cobre, e que se fecha sozinho", () => {
     const comReserva = avisoDoJevNaCentral("credencial_invalida", true, (t) => t);
     expect(comReserva.title).toBe(AVISO_DO_JEV.titulo);
     expect(comReserva.body).toContain(O_QUE_FAZER_DO_JEV.jev_credencial_invalida);

@@ -145,13 +145,13 @@ export const AVISOS_DOS_PEDIDOS = {
     kind: "jev_pedido_de_humano",
     titulo: "Um cliente parece pedir para falar com uma pessoa",
     corpo:
-      "O Jev percebeu, numa mensagem do cliente, um pedido para falar com uma pessoa que a regra de hoje não reconheceu. Abra a conversa e confira se alguém da equipe já assumiu — o Jev não passa a conversa sozinho.",
+      "O Jev percebeu, numa mensagem do cliente, um pedido para falar com uma pessoa que a regra atual não reconheceu. Abra a conversa e confira se alguém da equipe já assumiu — o Jev não transfere a conversa sozinho.",
   },
   opt_out: {
     kind: "jev_parar_de_receber",
     titulo: "Um cliente parece pedir para parar de receber mensagens",
     corpo:
-      "O Jev percebeu, numa mensagem do cliente, um pedido para parar de receber mensagens que a regra de hoje não reconheceu. Abra a conversa e confira. Se o cliente quer mesmo parar de receber mensagens, assuma o atendimento para o assistente parar de responder e peça que ele responda PARAR — é assim que o contato fica bloqueado. O Jev nunca bloqueia ninguém.",
+      "O Jev percebeu, numa mensagem do cliente, um pedido para parar de receber mensagens que a regra atual não reconheceu. Abra a conversa e confira. Se o cliente quer mesmo parar, assuma o atendimento (o assistente para de responder) e peça que ele envie PARAR — é assim que o contato é bloqueado. O Jev nunca bloqueia ninguém.",
   },
 } as const satisfies Record<IdDoPedido, { kind: InboxKind; titulo: string; corpo: string }>;
 
@@ -177,13 +177,13 @@ export const AVISOS_DA_REGRA = {
     kind: "jev_pedido_de_humano",
     titulo: "Um cliente pediu para falar com uma pessoa num áudio",
     corpo:
-      "A regra de hoje reconheceu, na transcrição de um áudio do cliente, um pedido para falar com uma pessoa. Abra a conversa e confira se alguém da equipe já assumiu — a transcrição não passa a conversa nem cala o assistente.",
+      "A regra atual reconheceu, na transcrição de um áudio do cliente, um pedido para falar com uma pessoa. Abra a conversa e confira se alguém da equipe já assumiu — a transcrição não transfere a conversa nem pausa o assistente.",
   },
   opt_out: {
     kind: "jev_parar_de_receber",
     titulo: "Um cliente pediu para parar de receber mensagens num áudio",
     corpo:
-      "A regra de hoje reconheceu, na transcrição de um áudio do cliente, um pedido para parar de receber mensagens. Abra a conversa e confira. A transcrição de um áudio não bloqueia o contato: se o cliente quiser mesmo parar de receber, assuma o atendimento para o assistente parar de responder e peça que ele responda PARAR — é assim que o contato fica bloqueado.",
+      "A regra atual reconheceu, na transcrição de um áudio do cliente, um pedido para parar de receber mensagens. Abra a conversa e confira. Áudio não bloqueia o contato: se o cliente quer mesmo parar, assuma o atendimento (o assistente para de responder) e peça que ele envie PARAR — é assim que o contato é bloqueado.",
   },
 } as const satisfies Record<IdDoPedido, { kind: InboxKind; titulo: string; corpo: string }>;
 

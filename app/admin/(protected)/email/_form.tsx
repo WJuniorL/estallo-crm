@@ -124,7 +124,7 @@ export function FormularioDeSmtp({
         </h1>
         <p className="mt-1 text-sm text-muted-foreground">
           {t(
-            "Convite de equipe, entrega de dados de LGPD e aviso de prazo saem por aqui. Preencher esta tela é a alternativa a contratar um serviço externo de envio: o e-mail passa a sair pelo seu próprio servidor.",
+            "Convites da equipe, entregas de dados da LGPD e avisos de prazo saem por aqui. Preencher esta tela dispensa um serviço externo de envio: o e-mail sai pelo seu próprio servidor.",
           )}
         </p>
       </header>

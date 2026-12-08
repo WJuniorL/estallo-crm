@@ -257,7 +257,7 @@ export function AgentMappingSection({
         <h3 className="text-sm font-semibold">{t("Para onde o card vai em cada passo")}</h3>
         <p className="max-w-3xl text-sm leading-relaxed text-text-muted">
           {t(
-            "Quando o agente avança no atendimento, o card do cliente pode andar sozinho no seu funil. Escolha para qual etapa ele vai em cada momento. Deixar em «não mover» é uma escolha válida — o card fica onde está e o agente segue trabalhando.",
+            "Conforme o agente avança no atendimento, o card do cliente pode mudar de etapa sozinho no seu funil. Escolha a etapa de cada momento. «Não mover» também é uma opção: o card fica onde está e o agente segue atendendo.",
           )}
         </p>
       </div>

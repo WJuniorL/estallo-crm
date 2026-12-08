@@ -169,7 +169,7 @@ export function DiasBloqueados({ podeEditar }: { podeEditar: boolean }) {
       <h2 className="font-semibold">{t("Dias fora da rotina")}</h2>
       <p className="text-sm text-text-muted">
         {t(
-          "Feche um dia (feriado, férias, viagem) ou abra um dia que a sua jornada semanal não cobre. Em dia fechado o sistema deixa de oferecer horários, e o que já estava marcado continua marcado, para você decidir o que fazer com cada um.",
+          "Feche um dia (feriado, férias, viagem) ou abra um dia fora da sua jornada semanal. Em dia fechado o sistema para de oferecer horários; o que já estava marcado continua, para você decidir caso a caso.",
         )}
       </p>
 

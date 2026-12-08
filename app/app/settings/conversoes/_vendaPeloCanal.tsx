@@ -49,7 +49,7 @@ export function VendaPeloCanal({ ligada, idioma }: { ligada: boolean; idioma: Id
           <Label htmlFor="report_via_channel">{t("Enviar vendas pelo canal da conversa")}</Label>
           <p className="max-w-2xl text-xs text-muted-foreground">
             {t(
-              "Sem conexão direta com a Meta, a venda de quem veio de anúncio pode ir pelo canal intermediado do WhatsApp, quando ele já liga o seu conjunto de dados da Meta ao número. Saem para o provedor do canal o valor, a moeda, o telefone do cliente e a conversa. Vem desligado: ligue só se a sua política de privacidade cobre esse uso.",
+              "Sem conexão direta com a Meta, a venda de quem veio de anúncio pode ser enviada pelo canal intermediado do WhatsApp, se ele já liga seu conjunto de dados da Meta ao número. Vão para o provedor do canal o valor, a moeda, o telefone do cliente e a conversa. Vem desligado: ligue só se sua política de privacidade cobre esse uso.",
             )}
           </p>
         </div>

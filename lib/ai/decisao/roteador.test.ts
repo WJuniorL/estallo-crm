@@ -69,7 +69,7 @@ const membros = (n: number): RouterMember[] =>
   }));
 
 describe("perguntaDoRoteador — uma escolha entre as intenções do roteador, e 'nenhuma'", () => {
-  it("critérios iguais aos do prompt da IA de sempre, intenção a intenção", () => {
+  it("critérios iguais aos do prompt da IA principal, intenção a intenção", () => {
     expect(perguntaDoRoteador(MEMBROS)).toEqual({
       tipo: "choice",
       instrucao: expect.stringContaining("ÚLTIMA mensagem do cliente"),
@@ -169,7 +169,7 @@ describe("consultarJevNoRoteador", () => {
     expect(consultas).toEqual([]);
   });
 
-  it("um membro torto (sem exemplos) não rejeita: vale a IA de sempre", async () => {
+  it("um membro torto (sem exemplos) não rejeita: vale a IA principal", async () => {
     const torto = [{ agentId: "a", intentName: "x", intentDescription: "y" }] as unknown as RouterMember[];
     const jev = consultarJevNoRoteador(poolCom(LIGADO).pool, entrada(novaOrg(), "oi", torto), {
       buscarChave: async () => "tsk_x",
@@ -238,7 +238,7 @@ describe("o que se grava", () => {
     );
   });
 
-  it("observar sem a IA de sempre: o lado dela fica nulo (sem par), e decidindo a origem é jev", async () => {
+  it("observar sem a IA principal: o lado dela fica nulo (sem par), e decidindo a origem é jev", async () => {
     const { pool, consultas } = poolCom(LIGADO);
     const jev = consultarJevNoRoteador(pool, entrada(novaOrg()), {
       buscarChave: async () => "tsk_x",
@@ -291,11 +291,11 @@ describe("o que se grava", () => {
   });
 
   /**
-   * Decidindo, a IA de sempre cobre o Jev que não respondeu. Sem esta linha, o
+   * Decidindo, a IA principal cobre o Jev que não respondeu. Sem esta linha, o
    * cartão dizia zero coberturas e nenhuma falha com o Jev estourando o teto em
    * parte das mensagens — e quem o deixou decidir não tinha como saber.
    */
-  it("decidindo, o Jev fora do ar e a IA de sempre cobrindo: uma linha de cobertura, com o motivo", async () => {
+  it("decidindo, o Jev fora do ar e a IA principal cobrindo: uma linha de cobertura, com o motivo", async () => {
     const { pool, consultas } = poolCom(LIGADO);
     const jev = consultarJevNoRoteador(pool, entrada(novaOrg()), {
       buscarChave: async () => "tsk_x",
@@ -331,7 +331,7 @@ describe("o que se grava", () => {
 
   /**
    * Nada saiu para a rede — sem chave, ou o disjuntor segurou —, mas decidindo a
-   * IA de sempre cobriu do mesmo jeito. Numa queda longa eram 3 linhas e depois
+   * IA principal cobriu do mesmo jeito. Numa queda longa eram 3 linhas e depois
    * uma a cada 5 minutos, com centenas de mensagens cobertas sem rastro.
    */
   const casosSemRede: Array<{ caso: string; codigo: string; chave: string | null; disjuntorAberto: boolean }> = [
@@ -354,7 +354,7 @@ describe("o que se grava", () => {
     expect(fetchImpl).not.toHaveBeenCalled();
   });
 
-  it("controle: sem chave e observando, nada a registrar — a IA de sempre não cobriu ninguém", async () => {
+  it("controle: sem chave e observando, nada a registrar — a IA principal não cobriu ninguém", async () => {
     const { pool, consultas } = poolCom(LIGADO);
     const jev = consultarJevNoRoteador(pool, entrada(novaOrg()), { buscarChave: async () => null });
     jev.observar({ conversationId: null, messageId: null, rotuloDe: () => "a", vereditoDaIa: null, decidiu: false, aIaCobriu: false });

@@ -11,7 +11,7 @@
  * ═══ SÓ OBSERVA ═══
  *
  * Nesta versão a tarefa só observa (`soObserva`, `./tarefas.ts`): a saída que
- * move o fluxo é SEMPRE a da IA de sempre, e ninguém espera pelo Jev — o turno
+ * move o fluxo é SEMPRE a da IA principal, e ninguém espera pelo Jev — o turno
  * conclui o passo, e a observação é gravada quando as duas respostas chegarem.
  * Por isso aqui não há `decidindo`, cobertura nem reserva: não há nada que o
  * Jev decida para alguém cobrir.
@@ -21,8 +21,8 @@
  * Só o que o cliente DIGITOU na resposta (sem mídia, sem transcrição nem texto
  * lido dela), passado pelo `scrubMessage`, e as saídas do passo com a dica dele —
  * textos da empresa, não do cliente. As saídas vão como critérios SEM
- * descrição: o nome da saída é a definição inteira, como na IA de sempre. Sem
- * "nenhuma": a IA de sempre não tem essa saída, e a comparação é de igual para
+ * descrição: o nome da saída é a definição inteira, como na IA principal. Sem
+ * "nenhuma": a IA principal não tem essa saída, e a comparação é de igual para
  * igual. A pergunta é dinâmica e vai em chamada PRÓPRIA (R6).
  *
  * ═══ NUNCA LANÇA ═══
@@ -82,7 +82,7 @@ export interface EntradaDoFollowup {
   conversationId: string | null;
   /** O que o cliente DIGITOU na resposta — `''` quando ela é mídia, e aí nada sai. */
   mensagem: string;
-  /** As saídas do passo, na ordem e com o texto exatos que a IA de sempre recebe. */
+  /** As saídas do passo, na ordem e com o texto exatos que a IA principal recebe. */
   classes: readonly string[];
   dica?: string;
   /**
@@ -123,7 +123,7 @@ async function perguntar(
   if (!r.ok) {
     registrarFalha(alvo, r.motivo, Date.now(), r.retryAfterMs);
     if (r.motivo !== "sem_credencial") {
-      logger.warn("Jev não respondeu sobre a resposta ao follow-up; vale só a IA de sempre", {
+      logger.warn("Jev não respondeu sobre a resposta ao follow-up; vale só a IA principal", {
         organization_id: entrada.organizationId,
         motivo: r.motivo,
       });
@@ -135,7 +135,7 @@ async function perguntar(
   const resposta = r.respostas["followup"];
   if (resposta?.tipo !== "choice" || !entrada.classes.includes(resposta.escolha)) {
     registrarFalha(alvo, "resposta_ilegivel", Date.now());
-    logger.warn("Jev respondeu ao follow-up fora das saídas do passo; vale só a IA de sempre", {
+    logger.warn("Jev respondeu ao follow-up fora das saídas do passo; vale só a IA principal", {
       organization_id: entrada.organizationId,
     });
     return null;
@@ -159,7 +159,7 @@ async function perguntar(
  * Uma linha em `jev_observacoes` (o par) e uma em `llm_calls` (o custo, em
  * Execuções — R8), no MESMO comando: uma sem a outra contaria uma resposta que
  * não custou, ou um custo sem resposta. Sem texto do cliente em nenhuma das
- * duas. `classeDaIa` nula: a IA de sempre não classificou (ou o passo não foi
+ * duas. `classeDaIa` nula: a IA principal não classificou (ou o passo não foi
  * concluído com a dela), o job vai ser repetido, e a linha fica sem par (fora
  * da concordância) — a repetição do MESMO job, que esbarra no índice único, só
  * preenche o lado que faltava. Outro job sobre a mesma mensagem (outro passo
@@ -224,12 +224,12 @@ export async function registrarFollowupDoJev(
   }
 }
 
-/** O Jev no passo "Classificar (IA)", começado JUNTO da IA de sempre. */
+/** O Jev no passo "Classificar (IA)", começado JUNTO da IA principal. */
 export interface JevNoFollowup {
   /** A escolha dele, ou `null` quando não foi perguntado ou não opinou. Nunca rejeita. */
   escolha: Promise<EscolhaDoJev | null>;
   /**
-   * Grava a escolha, quando houver, ao lado da saída da IA de sempre — `null`
+   * Grava a escolha, quando houver, ao lado da saída da IA principal — `null`
    * quando ela não classificou —, sem que ninguém espere: o passo já foi
    * concluído pela dela. Nunca lança.
    */
@@ -253,7 +253,7 @@ export function consultarJevNoFollowup(
             return messageId === null ? null : perguntar(pool, entrada, estado, pergunta, messageId, deps);
           })
           .catch((erro: unknown) => {
-            logger.warn("Jev não pôde ser perguntado sobre o follow-up; vale só a IA de sempre", {
+            logger.warn("Jev não pôde ser perguntado sobre o follow-up; vale só a IA principal", {
               organization_id: entrada.organizationId,
               erro: erro instanceof Error ? erro.name : typeof erro,
             });

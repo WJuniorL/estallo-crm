@@ -62,7 +62,7 @@ export default async function LoginPage({
           role="alert"
         >
           {t(
-            "Sua conta foi confirmada, mas o convite não vale mais — ele expirou ou foi emitido para outro e-mail. Peça um novo a quem te convidou. Não criamos uma empresa nova para você, porque não era isso que você estava fazendo.",
+            "Sua conta foi confirmada, mas o convite não vale mais: ele expirou ou foi enviado para outro e-mail. Peça um novo convite a quem te convidou. Não criamos uma empresa nova para você, porque não era isso que você queria fazer.",
           )}
         </div>
       )}
@@ -72,7 +72,7 @@ export default async function LoginPage({
           role="alert"
         >
           {t(
-            "Sua conta foi confirmada, mas esta instalação aceita cadastro apenas por convite — então não criamos uma empresa para você. Peça um convite a quem administra o sistema; o link dele já traz tudo o que falta.",
+            "Sua conta foi confirmada, mas esta instalação só aceita cadastro por convite, então nenhuma empresa foi criada. Peça um convite a quem administra o sistema; o link do convite completa o cadastro.",
           )}
         </div>
       )}
@@ -135,7 +135,7 @@ export default async function LoginPage({
           role="alert"
         >
           {t(
-            "O acesso desta conta foi retirado por quem administra o sistema — então não criamos uma empresa nova para você. Se o acesso deveria continuar, peça a quem administra para restaurá-lo; se você está entrando em outra equipe, peça um convite.",
+            "O acesso desta conta foi removido por quem administra o sistema, por isso nenhuma empresa nova foi criada. Se o acesso deveria continuar, peça ao administrador para restaurá-lo; se você vai entrar em outra equipe, peça um convite.",
           )}
         </div>
       )}

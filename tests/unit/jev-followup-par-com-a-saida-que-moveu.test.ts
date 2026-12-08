@@ -1,7 +1,7 @@
 /**
  * O PAR DO JEV NO FOLLOW-UP É COM A SAÍDA QUE MOVEU O FLUXO.
  *
- * No passo "Classificar (IA)", o Jev observa ao lado da IA de sempre, e o par
+ * No passo "Classificar (IA)", o Jev observa ao lado da IA principal, e o par
  * vai para `jev_observacoes` (`lib/ai/decisao/followup.ts`). A linha é uma por
  * mensagem: a repetição do MESMO job só preenche o lado da IA quando ele
  * faltava. Até o conserto, o turno entregava a saída ao par ANTES de concluir o
@@ -119,7 +119,7 @@ describe("o par do Jev no follow-up leva a saída que concluiu o passo", () => {
 
     await expect(run(job, pool, { workerId: "w1" })).rejects.toThrow(/conexão caiu/);
 
-    // Não-vacuidade: a IA de sempre classificou e o turno tentou concluir com a saída dela.
+    // Não-vacuidade: a IA principal classificou e o turno tentou concluir com a saída dela.
     expect(complete).toHaveBeenCalledTimes(1);
     expect(observar.mock.calls).toEqual([[null]]);
   });
@@ -132,7 +132,7 @@ describe("o par do Jev no follow-up leva a saída que concluiu o passo", () => {
     expect(ordem).toEqual(['concluir {"kind":"classified","class":"não quer"}', "observar não quer"]);
   });
 
-  it("a IA de sempre não classifica: nada é concluído, e o par fica sem ela (controle)", async () => {
+  it("a IA principal não classifica: nada é concluído, e o par fica sem ela (controle)", async () => {
     runModelCall.mockResolvedValue({ result: { text: "não sei" }, model: "m" });
 
     await expect(run(job, pool, { workerId: "w1" })).rejects.toThrow(/sem classe reconhecível/);

@@ -99,7 +99,7 @@ export function PrazosDePresenca({ podeEditar }: { podeEditar: boolean }) {
           </label>
           <p className="text-sm text-text-muted">
             {t(
-              "Vale só para tipos de atendimento que pedem confirmação. Enquanto o pedido espera, o horário fica reservado e ninguém mais o pega; passado o prazo sem decisão, ele volta a ser oferecido. O cliente não é avisado, e o pedido continua na fila.",
+              "Vale só para tipos de atendimento que pedem confirmação. Enquanto o pedido espera, o horário fica reservado. Se o prazo acabar sem decisão, o horário volta a ser oferecido; o cliente não é avisado e o pedido continua na fila.",
             )}
           </p>
           {podeEditar ? (

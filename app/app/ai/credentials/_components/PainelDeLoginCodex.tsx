@@ -129,7 +129,7 @@ export function PainelDeLoginCodex({
         <CardTitle>{t("Conectar a assinatura do ChatGPT")}</CardTitle>
         <CardDescription>
           {t(
-            "Cada empresa conecta a própria conta do ChatGPT. Abra o link e entre com a conta que tem a assinatura. No fim, o navegador vai para http://127.0.0.1:1455/auth/callback, que pode não abrir — é esperado. Copie esse endereço inteiro, da barra do navegador, e cole aqui.",
+            "Cada empresa conecta a própria conta do ChatGPT. Abra o link e entre com a conta que tem a assinatura. No fim, o navegador vai para http://127.0.0.1:1455/auth/callback e a página pode não abrir — é normal. Copie o endereço inteiro da barra do navegador e cole aqui.",
           )}
         </CardDescription>
       </CardHeader>

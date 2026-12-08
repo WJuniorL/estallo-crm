@@ -58,7 +58,7 @@ describe("medirClima", () => {
   });
 
   it("o tempo medido é o da chamada ao fornecedor, não o da busca da chave", async () => {
-    // Em Execuções, a IA de sempre cronometra só a chamada. Contar aqui a busca
+    // Em Execuções, a IA principal cronometra só a chamada. Contar aqui a busca
     // da chave no banco poria tempo de banco na conta do fornecedor.
     const r = await medirClima(
       { organizationId: novaOrg(), mensagem: "oi" },

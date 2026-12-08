@@ -56,7 +56,7 @@ const regraDeHoje = (texto: string): RegraPegou => regraDoWorker([texto], []);
 const idsPerguntados = (texto: string, config = LIGADO) =>
   pedidosAPerguntar(config, regraDeHoje(texto)).map((p) => p.id);
 
-describe("a cascata: o Jev só é perguntado onde a regra de hoje disse não", () => {
+describe("a cascata: o Jev só é perguntado onde a regra atual disse não", () => {
   it("a frase natural que a regra não pega: as duas perguntas saem", () => {
     const frase = "quero falar com alguém de verdade aí, não com robô";
     // Controle: a regra de hoje, de fato, não pega nenhum dos dois.

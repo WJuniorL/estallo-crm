@@ -76,7 +76,7 @@ export default async function NotificationsPage() {
                 marca escrita à mão. «o site» diz a mesma coisa e serve a quem
                 revende o sistema com a marca dele. */}
             {t(
-              "Com o Push ligado, o aviso aparece na bandeja do sistema enquanto o site estiver aberto. Para receber também com a aba fechada, quem administra o servidor precisa gerar um par de chaves uma única vez e reiniciar:",
+              "Com o Push ligado, os avisos aparecem na bandeja do sistema enquanto o site estiver aberto. Para recebê-los também com a aba fechada, o administrador do servidor precisa gerar um par de chaves (uma vez só) e reiniciar:",
             )}
           </p>
           <pre className="mt-2 overflow-x-auto rounded-md bg-muted p-2 text-xs">

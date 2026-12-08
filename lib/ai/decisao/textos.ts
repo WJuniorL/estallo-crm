@@ -6,7 +6,7 @@
  * `t(variável)`, então o espanhol é cobrado por `./textos.test.ts`.
  *
  * Os códigos têm prefixo `jev_` porque moram na MESMA coluna
- * (`llm_calls.error_code`) que os da IA de sempre, e `provedor_indisponivel` já
+ * (`llm_calls.error_code`) que os da IA principal, e `provedor_indisponivel` já
  * existe lá com outra frase ("troque de provedor nesse ponto") — conselho que
  * não serve ao Jev, que não se escolhe por ponto.
  */
@@ -19,7 +19,7 @@ export function codigoDoErroDoJev<M extends MotivoDaAusencia>(motivo: M): `jev_$
 
 /**
  * Os motivos em que nada saiu para a rede. Só viram linha na cobertura do
- * roteador decidindo (`./roteador.ts`) — a IA de sempre escolheu no lugar de um
+ * roteador decidindo (`./roteador.ts`) — a IA principal escolheu no lugar de um
  * Jev que nem foi perguntado — e nunca são a "Última falha" do cartão: não são
  * falha nova, e a que abriu o disjuntor é a que diz o que fazer.
  */
@@ -55,7 +55,7 @@ export const O_QUE_FAZER_DO_JEV: Readonly<Record<`jev_${MotivoDaAusencia}`, stri
  *  - origem `jev`: o clima, quando ninguém mediu — a falha tem consequência;
  *  - origem `jev_observacao`: uma tarefa do turno (a manipulação, o roteador —
  *    `./pool.ts`). A falha que pede ação vira linha para a "Última falha" do
- *    cartão, mas nada dependia só do Jev: a IA de sempre decidiu (observando,
+ *    cartão, mas nada dependia só do Jev: a IA principal decidiu (observando,
  *    ou decidindo como reserva do roteador), ou, sem ela, a regra de antes
  *    (R2). A tela não pode afirmar consequência nenhuma — nem que ele "só
  *    opina": no roteador, decidindo, ele decide. Nem que houve atendimento: a
@@ -65,13 +65,13 @@ export const O_QUE_FAZER_DO_JEV: Readonly<Record<`jev_${MotivoDaAusencia}`, stri
 export const JEV_FALHOU_SEM_RESERVA =
   "O Jev estava ligado e não respondeu, e não havia outra IA para medir no lugar dele.";
 export const JEV_FALHOU_AO_LADO =
-  "O Jev não respondeu, e nada dependia só dele: valeu o que a sua IA de sempre decidiu ou, sem ela, a regra de antes.";
+  "O Jev não respondeu, e nada dependia só dele: valeu o que a sua IA principal decidiu ou, sem ela, a regra de antes.";
 /**
- * A linha de erro do Jev no roteador DECIDINDO, quando a IA de sempre cobriu
+ * A linha de erro do Jev no roteador DECIDINDO, quando a IA principal cobriu
  * (origem `reserva_do_jev`, `./roteador.ts`): a falha teve consequência — a
  * escolha do agente foi a dela, e não a dele.
  */
-export const JEV_FALHOU_E_A_IA_COBRIU = "O Jev decide esta tarefa e não respondeu: a sua IA de sempre decidiu no lugar dele.";
+export const JEV_FALHOU_E_A_IA_COBRIU = "O Jev decide esta tarefa e não respondeu: a sua IA principal decidiu no lugar dele.";
 
 /**
  * O que o diálogo de exclusão diz sobre a chave que o Jev usa — frase a frase,
@@ -113,7 +113,7 @@ export function avisoAoExcluirAChaveDoJev(c: {
  */
 export const AVISO_DO_JEV = {
   titulo: "O Jev parou de funcionar",
-  comReserva: "Enquanto isso, a IA de sempre mede o clima no lugar dele.",
+  comReserva: "Enquanto isso, a IA principal mede o clima no lugar dele.",
   semReserva:
     "Enquanto isso, o clima não está sendo medido: ninguém da equipe é chamado quando um cliente se irrita.",
   /**

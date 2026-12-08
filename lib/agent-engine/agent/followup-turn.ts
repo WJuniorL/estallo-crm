@@ -809,7 +809,7 @@ async function runFlowDrivenTurn(
       return;
     }
     // O Jev lê a MESMA resposta, ao mesmo tempo, e só observa: a saída que move
-    // o fluxo é sempre a da IA de sempre, e ninguém espera por ele. Vai só o que
+    // o fluxo é sempre a da IA principal, e ninguém espera por ele. Vai só o que
     // o cliente digitou — resposta em mídia (transcrição, texto lido) não sai.
     const conversaDaResposta = context.context.conversation_id;
     const jev = consultarJevNoFollowup(

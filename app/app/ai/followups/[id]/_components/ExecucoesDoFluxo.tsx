@@ -649,8 +649,8 @@ export function ExecucoesDoFluxo({
             <AlertDialogTitle>{recuperar ? t("Recuperar a partir da falha?") : t("Reexecutar do início?")}</AlertDialogTitle>
             <AlertDialogDescription>
               {recuperar
-                ? t("Isto cria uma execução vinculada que começa no bloco que falhou, na mesma versão, com as saídas que a original já produziu. Os blocos já concluídos não rodam de novo; só o bloco que falhou roda outra vez. A execução original não muda.")
-                : t("Isto cria uma execução nova para o mesmo contato, desde o gatilho, na mesma versão do fluxo. A execução original não muda. Como é uma execução nova, o que o fluxo faz pode acontecer de novo — inclusive mensagens ao cliente.")}
+                ? t("Cria uma execução ligada à original, a partir do bloco que falhou, na mesma versão e com as saídas já produzidas. Só o bloco que falhou roda de novo; os concluídos não. A execução original não muda.")
+                : t("Cria uma execução nova para o mesmo contato, desde o gatilho, na mesma versão do fluxo. A execução original não muda. Por ser nova, as ações podem se repetir — inclusive mensagens ao cliente.")}
             </AlertDialogDescription>
           </AlertDialogHeader>
           {!recuperar && efeitos.length > 0 && (

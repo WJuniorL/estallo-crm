@@ -574,12 +574,12 @@ describe("o Jev no worker de clima", () => {
     vi.unstubAllGlobals();
   });
 
-  it("modo decide: a nota do Jev vale, a IA de sempre NÃO roda, e a linha dele diz a verdade", async () => {
+  it("modo decide: a nota do Jev vale, a IA principal NÃO roda, e a linha dele diz a verdade", async () => {
     fornecedor(async () => respostaDoJev(0));
     const { resultado, banco, rpcs } = await rodar(jevLigado("decide"));
 
     expect(resultado).toEqual({ skipped: false, sentiment_score: 0 });
-    expect(generateObject, "a IA de sempre rodou com o Jev decidindo").not.toHaveBeenCalled();
+    expect(generateObject, "a IA principal rodou com o Jev decidindo").not.toHaveBeenCalled();
 
     // O que saiu para o fornecedor: a chave da organização e a versão fixada.
     expect(chamadasAoJev).toHaveLength(1);
@@ -636,7 +636,7 @@ describe("o Jev no worker de clima", () => {
       skipped: false,
       sentiment_score: nota,
     });
-    expect(generateObject, "a IA de sempre não roda com o Jev decidindo").not.toHaveBeenCalled();
+    expect(generateObject, "a IA principal não roda com o Jev decidindo").not.toHaveBeenCalled();
     expect(
       alertas(rpcs),
       `o relato do problema foi cortado em ${nota} contra o limiar ${DEFAULT_SENTIMENT_THRESHOLD} e a conversa passou para uma pessoa`,
@@ -700,8 +700,8 @@ describe("o Jev no worker de clima", () => {
     });
   });
 
-  it("modo observação: os dois medem, a IA de sempre decide, as duas notas ficam guardadas", async () => {
-    // O Jev acha o cliente ótimo (1,0); a IA de sempre acha irritado (0,2). Quem
+  it("modo observação: os dois medem, a IA principal decide, as duas notas ficam guardadas", async () => {
+    // O Jev acha o cliente ótimo (1,0); a IA principal acha irritado (0,2). Quem
     // decide é a de sempre — e é por isso que o alerta sai.
     fornecedor(async () => respostaDoJev(4));
     const { resultado, banco, rpcs } = await rodar(jevLigado("observacao"));
@@ -722,7 +722,7 @@ describe("o Jev no worker de clima", () => {
     expect(alertas(rpcs)[0]!["p_payload"]).toMatchObject({ sentiment_engine: "llm" });
   });
 
-  it("o Jev cai na rede: a IA de sempre mede no lugar dele, sem linha de erro e sem aviso", async () => {
+  it("o Jev cai na rede: a IA principal mede no lugar dele, sem linha de erro e sem aviso", async () => {
     fornecedor(async () => {
       throw new TypeError("fetch failed");
     });
@@ -786,7 +786,7 @@ describe("o Jev no worker de clima", () => {
     expect(banco.messages[0]!.metadata).toMatchObject({ sentiment_jev_model: "jev-1.14.0" });
   });
 
-  it("observação com a IA de sempre caindo: a nota do Jev vale, em vez de ninguém ser chamado", async () => {
+  it("observação com a IA principal caindo: a nota do Jev vale, em vez de ninguém ser chamado", async () => {
     vi.mocked(generateObject).mockRejectedValue(new Error("Overloaded"));
     fornecedor(async () => respostaDoJev(0));
     const { resultado, banco, rpcs } = await rodar(jevLigado("observacao"));
@@ -795,7 +795,7 @@ describe("o Jev no worker de clima", () => {
     expect(generateObject).toHaveBeenCalledTimes(1);
     // Em observação, mas foi a nota dele que decidiu: a linha diz "jev", não "jev_observacao".
     expect(linhasDoJev(banco)[0]).toMatchObject({ status: "ok", origem_da_escolha: "jev" });
-    expect(linhasDaIaDeSempre(banco)[0], "a falha da IA de sempre segue visível em Execuções").toMatchObject({
+    expect(linhasDaIaDeSempre(banco)[0], "a falha da IA principal segue visível em Execuções").toMatchObject({
       status: "erro",
       // Sem consequência na tela: o Jev já tinha medido.
       origem_da_escolha: "jev_cobriu",
@@ -847,7 +847,7 @@ describe("o Jev no worker de clima", () => {
     expect(linhasDaIaDeSempre(banco)[0]).toMatchObject({ status: "ok", origem_da_escolha: null });
   });
 
-  it("disjuntor aberto: a pergunta não sai e a IA de sempre mede como reserva", async () => {
+  it("disjuntor aberto: a pergunta não sai e a IA principal mede como reserva", async () => {
     fornecedor(async () => respostaDoJev(0));
     registrarFalha(ORG, "limite_de_taxa", Date.now());
     const { resultado, banco } = await rodar(jevLigado("decide"));
@@ -899,7 +899,7 @@ describe("o aviso do Jev na Central", () => {
     expect(banco.agent_inbox_items[0]).toMatchObject({ severity: "critical" });
     expect(banco.agent_inbox_items[0]!.body).toContain(AVISO_DO_JEV.semReserva);
     expect(banco.agent_inbox_items[0]!.body).not.toContain(AVISO_DO_JEV.comReserva);
-    // A linha de erro da IA de sempre não diz "mediu no lugar dele".
+    // A linha de erro da IA principal não diz "mediu no lugar dele".
     expect(linhasDaIaDeSempre(banco)[0]).toMatchObject({ status: "erro", origem_da_escolha: null });
   });
 
@@ -1039,7 +1039,7 @@ describe("o Jev por tarefa no worker de clima", () => {
     expect(generateObject).not.toHaveBeenCalled();
   });
 
-  it("clima desligado com o interruptor ligado: nada sai para o Jev, a IA de sempre mede", async () => {
+  it("clima desligado com o interruptor ligado: nada sai para o Jev, a IA principal mede", async () => {
     fornecedor(async () => respostaDoJev(0));
     const { resultado, banco } = await rodar(comTarefa("decide", "desligada"));
     expect(chamadasAoJev).toHaveLength(0);
@@ -1047,7 +1047,7 @@ describe("o Jev por tarefa no worker de clima", () => {
     expect(linhasDoJev(banco)).toHaveLength(0);
   });
 
-  it("clima desligado e sem IA de sempre: ninguém mede, como com o Jev desligado", async () => {
+  it("clima desligado e sem IA principal: ninguém mede, como com o Jev desligado", async () => {
     fornecedor(async () => respostaDoJev(0));
     const c = comTarefa("decide", "desligada");
     const { resultado } = await rodar({ ...c, credenciais: c.credenciais!.filter((l) => l.provider === "typesafe") });
@@ -1415,7 +1415,7 @@ describe("os pedidos do cliente no worker de clima", () => {
     expect(perguntasDosPedidos()).toEqual([["humano", "opt_out"]]);
   });
 
-  it("clima pausado e sem IA de sempre: os pedidos são perguntados, e o worker responde o de antes", async () => {
+  it("clima pausado e sem IA principal: os pedidos são perguntados, e o worker responde o de antes", async () => {
     fornecedor(respostaPorPergunta({ humano: 0.95 }));
     const c = jevLigado("decide", false);
     const jev = (c.settings as { jev: Linha }).jev;

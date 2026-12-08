@@ -54,7 +54,7 @@ const semAvisoDoJevAberto = new Set<string>();
 /**
  * Abre o aviso, ou ATUALIZA o aberto para o desfecho de agora (motivo, se a
  * reserva mediu, gravidade): sem isso, uma chave recusada coberta pela reserva
- * seguia dizendo "a IA de sempre mede no lugar dele" depois que a reserva
+ * seguia dizendo "a IA principal mede no lugar dele" depois que a reserva
  * também caiu. O texto sai no idioma da organização porque a Central mostra o
  * corpo como veio.
  *

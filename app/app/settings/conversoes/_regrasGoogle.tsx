@@ -181,7 +181,7 @@ export function RegrasDeConversaoGoogle({
           <h3 className="font-medium">{t("O que cada etapa do funil informa ao Google Ads")}</h3>
           <p className="mt-1 text-sm text-muted-foreground">
             {t(
-              "Quanto mais cedo você avisa, mais dados a campanha tem para aprender — mas só a venda ensina o Google a buscar quem compra. Cada etapa ligada envia a sua ação de conversão uma vez por lead, quando ele entra ali.",
+              "Avisar cedo dá mais dados para a campanha aprender, mas só a venda ensina o Google a buscar quem compra. Cada etapa ligada envia sua conversão uma vez por lead, quando ele entra nela.",
             )}
           </p>
         </div>

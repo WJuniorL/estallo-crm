@@ -100,7 +100,7 @@ function makeDeps(overrides: {
     loadPublishedAgentConfig: overrides.loadPublishedAgentConfig ?? vi.fn(),
     classifyIntent: overrides.classifyIntent ?? vi.fn(),
     consultarJev: overrides.consultarJev ?? jevFalso().consultarJev,
-    // A empresa tem a IA de sempre, salvo o caso que prova o contrário (decisão B).
+    // A empresa tem a IA principal, salvo o caso que prova o contrário (decisão B).
     temIaDeSempre: overrides.temIaDeSempre ?? vi.fn().mockResolvedValue(true),
   } as never;
 }
@@ -534,10 +534,10 @@ describe('o Jev no roteador (onda 2 do Jev, bloco 2.2)', () => {
     return { out, classifyIntent };
   }
 
-  it('pergunta EM PARALELO: o Jev começa antes de a IA de sempre responder, com a mensagem sozinha', async () => {
+  it('pergunta EM PARALELO: o Jev começa antes de a IA principal responder, com a mensagem sozinha', async () => {
     const jev = jevFalso('observando');
     const classifyIntent = vi.fn(async () => {
-      // A IA de sempre ainda não respondeu, e o Jev já foi perguntado.
+      // A IA principal ainda não respondeu, e o Jev já foi perguntado.
       expect(jev.consultarJev).toHaveBeenCalledOnce();
       return { intentName: 'vendas', confidence: 0.9 };
     });
@@ -549,7 +549,7 @@ describe('o Jev no roteador (onda 2 do Jev, bloco 2.2)', () => {
     }));
     expect(classifyIntent).toHaveBeenCalledOnce();
     const [, entrada] = jev.consultarJev.mock.calls[0]! as unknown as [unknown, Record<string, unknown>];
-    // R4: só a última mensagem — o contexto das 4 anteriores fica com a IA de sempre.
+    // R4: só a última mensagem — o contexto das 4 anteriores fica com a IA principal.
     expect(entrada).toEqual({
       organizationId: 'org-1',
       mensagem: 'meu pedido não chegou',
@@ -559,7 +559,7 @@ describe('o Jev no roteador (onda 2 do Jev, bloco 2.2)', () => {
     });
   });
 
-  it('observando: o turno NÃO espera o Jev — vale a IA de sempre, e a observação sai quando ele responder', async () => {
+  it('observando: o turno NÃO espera o Jev — vale a IA principal, e a observação sai quando ele responder', async () => {
     const lento = adiada<EscolhaDoJev | null>();
     const jev = jevFalso('observando', lento.promessa);
     // Se o turno esperasse o Jev, este await nunca voltaria: a escolha só
@@ -587,14 +587,14 @@ describe('o Jev no roteador (onda 2 do Jev, bloco 2.2)', () => {
     expect(jev.jev.observar.mock.calls[0]![0]).toMatchObject({ decidiu: true });
   });
 
-  it('decidindo, com a probabilidade dele ABAIXO do mínimo: o de reserva — a régua é a mesma da IA de sempre', async () => {
+  it('decidindo, com a probabilidade dele ABAIXO do mínimo: o de reserva — a régua é a mesma da IA principal', async () => {
     const jev = jevFalso('decidindo', Promise.resolve(escolha('suporte', 0.4, 'decidindo')));
     const { out } = await rodar({ daIa: { intentName: 'vendas', confidence: 0.95 }, jev });
     expect(out.outcome).toBe('fallback');
     expect(out.config?.agentId).toBe('agent-reserva');
   });
 
-  it('decidindo, e o Jev sem resposta: a IA de sempre é a reserva', async () => {
+  it('decidindo, e o Jev sem resposta: a IA principal é a reserva', async () => {
     const jev = jevFalso('decidindo', Promise.resolve(null));
     const { out } = await rodar({ daIa: { intentName: 'vendas', confidence: 0.95 }, jev });
     expect(out.config?.agentId).toBe('agent-vendas');
@@ -602,7 +602,7 @@ describe('o Jev no roteador (onda 2 do Jev, bloco 2.2)', () => {
     expect(jev.jev.observar.mock.calls[0]![0]).toMatchObject({ decidiu: false, aIaCobriu: true });
   });
 
-  it('sob demanda: escolha confiável do Jev roteia sem chamar a IA de sempre', async () => {
+  it('sob demanda: escolha confiável do Jev roteia sem chamar a IA principal', async () => {
     const jev = jevFalso('decidindo', Promise.resolve(escolha('suporte', 0.9, 'decidindo')), 'sob_demanda');
     const { out, classifyIntent } = await rodar({ daIa: { intentName: 'vendas', confidence: 0.99 }, jev });
     expect(out.config?.agentId).toBe('agent-suporte');
@@ -610,7 +610,7 @@ describe('o Jev no roteador (onda 2 do Jev, bloco 2.2)', () => {
     expect(jev.jev.observar.mock.calls[0]![0]).toMatchObject({ decidiu: true, vereditoDaIa: null });
   });
 
-  it('sob demanda: falha ou confiança baixa chama a IA de sempre uma vez', async () => {
+  it('sob demanda: falha ou confiança baixa chama a IA principal uma vez', async () => {
     for (const resposta of [null, escolha('suporte', 0.3, 'decidindo')]) {
       const jev = jevFalso('decidindo', Promise.resolve(resposta), 'sob_demanda');
       const { out, classifyIntent } = await rodar({ daIa: { intentName: 'vendas', confidence: 0.95 }, jev });
@@ -620,12 +620,12 @@ describe('o Jev no roteador (onda 2 do Jev, bloco 2.2)', () => {
     }
   });
 
-  describe('decisão B (doc 89) — sob demanda só onde a empresa tem a IA de sempre', () => {
-    it('sem a IA de sempre, o sob demanda não liga: compara, e sem resposta dela vale a regra de hoje', async () => {
+  describe('decisão B (doc 89) — sob demanda só onde a empresa tem a IA principal', () => {
+    it('sem a IA principal, o sob demanda não liga: compara, e sem resposta dela vale a regra de hoje', async () => {
       const temIa = vi.fn().mockResolvedValue(false);
       const jev = jevFalso('decidindo', Promise.resolve(escolha('suporte', 0.99, 'decidindo')), 'sob_demanda');
       const { out, classifyIntent } = await rodar({ daIa: null, jev, temIaDeSempre: temIa });
-      // A IA de sempre é perguntada (comparação), e sem ela o Jev não decide (R2).
+      // A IA principal é perguntada (comparação), e sem ela o Jev não decide (R2).
       expect(classifyIntent).toHaveBeenCalledOnce();
       expect(out.outcome).toBe('classifier_failed');
       expect(out.config?.agentId).toBe('agent-reserva');
@@ -634,7 +634,7 @@ describe('o Jev no roteador (onda 2 do Jev, bloco 2.2)', () => {
       expect(temIa.mock.calls[0]![2]).toBe(semSticky.tenantId);
     });
 
-    it('com a IA de sempre, o mesmo pedido roteia pelo Jev sem chamá-la', async () => {
+    it('com a IA principal, o mesmo pedido roteia pelo Jev sem chamá-la', async () => {
       const jev = jevFalso('decidindo', Promise.resolve(escolha('suporte', 0.99, 'decidindo')), 'sob_demanda');
       const { out, classifyIntent } = await rodar({ daIa: null, jev, temIaDeSempre: vi.fn().mockResolvedValue(true) });
       expect(classifyIntent).not.toHaveBeenCalled();
@@ -649,14 +649,14 @@ describe('o Jev no roteador (onda 2 do Jev, bloco 2.2)', () => {
     });
   });
 
-  describe('R2 — sem a IA de sempre, vale a regra de hoje, NUNCA o Jev', () => {
+  describe('R2 — sem a IA principal, vale a regra de hoje, NUNCA o Jev', () => {
     it('sem sticky: classifier_failed, o de reserva — e o turno nem espera o Jev', async () => {
       const lento = adiada<EscolhaDoJev | null>();
       const jev = jevFalso('decidindo', lento.promessa);
       const { out } = await rodar({ daIa: null, jev });
       expect(out.outcome).toBe('classifier_failed');
       expect(out.config?.agentId).toBe('agent-reserva');
-      // Sem a IA de sempre ninguém cobriu nada: valeu a regra de hoje.
+      // Sem a IA principal ninguém cobriu nada: valeu a regra de hoje.
       expect(jev.jev.observar.mock.calls[0]![0]).toMatchObject({ vereditoDaIa: null, decidiu: false, aIaCobriu: false });
       lento.resolver(escolha('suporte', 0.99, 'decidindo'));
     });
@@ -675,7 +675,7 @@ describe('o Jev no roteador (onda 2 do Jev, bloco 2.2)', () => {
     // A saída ilegível da IA (`parseIntentVerdict` marca `falhou`) não é
     // resposta: um modelo que nunca devolve JSON deixava o Jev rotear sozinho,
     // sem alarme — o contrário da manipulação, que já lia o lixo como falha.
-    it('a IA de sempre responde lixo: é falha — decidindo vale a regra de hoje, e não o Jev', async () => {
+    it('a IA principal responde lixo: é falha — decidindo vale a regra de hoje, e não o Jev', async () => {
       const jev = jevFalso('decidindo', Promise.resolve(escolha('suporte', 0.8, 'decidindo')));
       const { out } = await rodar({ daIa: { intentName: null, confidence: 0, falhou: true }, jev });
       // O lixo segue "nenhuma" para o roteamento de hoje: sem sticky, o de reserva.

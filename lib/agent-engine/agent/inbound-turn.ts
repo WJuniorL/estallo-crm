@@ -4337,7 +4337,7 @@ async function executarTurnoDoAgente(
       // O teto de orçamento derruba o classificador de sempre (`LlmBudgetExceededError`
       // sobe para a escolta do turno), mas não o Jev (R8): a chamada dele já saiu
       // e foi cobrada, e o custo entra em `llm_calls` — a observação vai sem par,
-      // porque a IA de sempre não decidiu. `perguntaAoJev` nunca rejeita.
+      // porque a IA principal não decidiu. `perguntaAoJev` nunca rejeita.
       await gravarOJev(await perguntaAoJev, null, 'none');
       throw err;
     });
@@ -4347,8 +4347,8 @@ async function executarTurnoDoAgente(
       stageHintBlock = renderStageHint(stageSuggestion, currentStage);
     }
 
-    // Observando, vale o nível da IA de sempre; decidindo, o maior dos dois; e
-    // sem veredito da IA de sempre, `none` — nunca o Jev no lugar dela (R2).
+    // Observando, vale o nível da IA principal; decidindo, o maior dos dois; e
+    // sem veredito da IA principal, `none` — nunca o Jev no lugar dela (R2).
     jailbreakLevel = nivelFinalDaManipulacao(jailbreakVerdict, manipulacaoDoJev);
     if (jailbreakLevel !== 'none') {
       // trace do turno: só flag/level (não PII) — a mensagem e o reason nunca são logados.
@@ -5029,7 +5029,7 @@ export function createInboundTurnHandler(deps: InboundTurnDeps) {
     if (!job.contact_id) throw new Error('reply_without_contact');
     // AS TRAVAS VÊM ANTES DE ESCOLHER O AGENTE, e é aqui que elas precisam estar.
     //
-    // Escolher o agente pergunta à IA de sempre e, com a tarefa do roteador do
+    // Escolher o agente pergunta à IA principal e, com a tarefa do roteador do
     // Jev rodando, manda a mensagem ao Jev — um fornecedor nos EUA, com aceite
     // próprio — e grava a observação. Com as travas depois, a conversa que
     // nenhum agente vai atender (lead em handoff, `force_human`, bot
@@ -5046,7 +5046,7 @@ export function createInboundTurnHandler(deps: InboundTurnDeps) {
     //
     // ponytail: o caminho automático refaz as duas em `runAgentTurn` (que
     // também serve follow-up e caso) — duas consultas a mais por turno, contra
-    // a IA de sempre e o Jev que elas poupam numa conversa calada.
+    // a IA principal e o Jev que elas poupam numa conversa calada.
     if (await isLeadInHandoff(pool, job.organization_id, job.contact_id)) {
       deps.log.info('turno pulado — lead em handoff humano (bot silenciado)', {
         job_id: job.id,

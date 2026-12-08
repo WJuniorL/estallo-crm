@@ -55,7 +55,7 @@ export const PREFIXO_DA_ESPERA = 'aguardando saldo do provedor de IA: ';
 export const TITULO_DO_AVISO = 'A IA está sem saldo no provedor';
 
 const CORPO_DO_AVISO =
-  'As respostas aos clientes estão esperando. Recarregue o saldo na conta do provedor: elas saem sozinhas quando o saldo voltar, durante até 6 horas. Depois disso, a conversa que não foi respondida aparece aqui na Central.';
+  'As respostas aos clientes estão aguardando. Recarregue o saldo na conta do provedor: elas são enviadas automaticamente quando o saldo voltar, em até 6 horas. Depois disso, as conversas sem resposta aparecem aqui na Central.';
 
 /**
  * As frases com que cada provedor diz "sem crédito". São frases e não o status

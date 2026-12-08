@@ -78,7 +78,7 @@ export const NIVEIS_DE_CLIMA = [
 
 /**
  * A instrução diz o que medir, e não só onde olhar: "relatar o problema é
- * informação, não reclamação" é a separação que o prompt da IA de sempre ganhou
+ * informação, não reclamação" é a separação que o prompt da IA principal ganhou
  * no #2216 — aqui ela vale para o caminho em que o Jev decide.
  */
 const INSTRUCAO =
@@ -143,7 +143,7 @@ export async function medirClima(
     deps,
   );
   // A régua é a da chamada (`r.latenciaMs`), não a do relógio acima, que conta
-  // também a busca da chave no banco — a IA de sempre, ao lado em Execuções,
+  // também a busca da chave no banco — a IA principal, ao lado em Execuções,
   // cronometra só a chamada. O relógio acima só serve quando nada saiu.
   const latenciaMs = r.latenciaMs ?? Date.now() - inicio;
 

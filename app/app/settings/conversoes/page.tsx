@@ -244,7 +244,7 @@ export default async function ConversoesPage({
         <h1 className="text-2xl font-semibold tracking-tight">{t("Conversões")}</h1>
         <p className="max-w-2xl text-sm text-muted-foreground">
           {t(
-            "Quando um lead que veio de anúncio é marcado como ganho, o valor da venda volta para a plataforma que trouxe o cliente. É esse retorno que ensina o anúncio a procurar mais gente parecida com quem comprou.",
+            "Quando um lead vindo de anúncio é marcado como ganho, o valor da venda é enviado à plataforma de anúncios. Esse retorno ensina o anúncio a buscar mais pessoas parecidas com quem comprou.",
           )}
         </p>
       </header>
@@ -489,7 +489,7 @@ export default async function ConversoesPage({
             <h2 className="text-lg font-semibold">{t("Quem chegou pelo site")}</h2>
             <p className="max-w-2xl text-sm text-muted-foreground">
               {t(
-                "Quando a pessoa vê a campanha numa página sua e toca num botão que abre o WhatsApp, o link desse botão pode levar a origem junto. O código abaixo vai no texto da mensagem, e a conversa entra no CRM já com a origem do site.",
+                "Quando alguém vê a campanha numa página sua e toca num botão que abre o WhatsApp, o link pode levar a origem junto. O código abaixo vai no texto da mensagem, e a conversa entra no CRM já com a origem do site.",
               )}
             </p>
 

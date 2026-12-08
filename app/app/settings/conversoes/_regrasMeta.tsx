@@ -180,7 +180,7 @@ export function RegrasDeConversaoMeta({
 
       <p className="text-xs text-muted-foreground">
         {t(
-          "Os eventos só saem quando o lead muda de etapa — pela equipe, pela IA ou por automação — e só para quem veio de anúncio da Meta. Saem sem valor: o valor vai na compra. Movimentos anteriores a ligar a regra não são enviados.",
+          "Os eventos só são enviados quando o lead muda de etapa (pela equipe, pela IA ou por automação) e só para quem veio de anúncio da Meta. Vão sem valor; o valor vai na compra. Mudanças feitas antes de ligar a regra não são enviadas.",
         )}
       </p>
       <div>

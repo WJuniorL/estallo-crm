@@ -202,7 +202,7 @@ export function SecurityClient({
           </p>
           <p className="text-xs text-muted-foreground">
             {t(
-              "A carência vai de 0 a 30 dias: durante o prazo ninguém é bloqueado, e depois dele a tela trava até o cadastro. O prazo começa na mudança da regra ou na entrada da pessoa na empresa, o que for mais tarde.",
+              "A carência vai de 0 a 30 dias. Durante esse prazo ninguém é bloqueado; depois, o acesso fica travado até a pessoa configurar a verificação. O prazo conta a partir da mudança da regra ou da entrada da pessoa na empresa, o que for mais recente.",
             )}
           </p>
         </Card>

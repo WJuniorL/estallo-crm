@@ -183,7 +183,7 @@ describe("cartão da passagem — irritação percebida pelo Jev (D11)", () => {
     expect(c.percebidoPeloJev).toBe(true);
   });
 
-  it("controle: a mesma irritação medida pela IA de sempre não ganha a marca", () => {
+  it("controle: a mesma irritação medida pela IA principal não ganha a marca", () => {
     const body = montarBriefingDaPassagem({ checkpoint: null, motivo: { codigo: "low_sentiment" } }).body;
     const c = montarCartoesDaPassagem([passagem({ motivo_codigo: "low_sentiment", body })], NINGUEM_ATENDE)[0]!;
     expect(c.percebidoPeloJev).toBe(false);

@@ -121,7 +121,7 @@ export function FormularioDaMeta({
       <header>
         <h1 className="text-2xl font-semibold tracking-tight">{t("API Oficial da Meta desta instalação")}</h1>
         <p className="mt-1 text-sm text-muted-foreground">
-          {t("É com estas duas informações que o sistema confere que cada mensagem recebida pelo número oficial veio mesmo da Meta. Elas valem para a instalação inteira — cada empresa conecta o próprio número depois, em Conexões.")}
+          {t("Com estas duas informações, o sistema confirma que cada mensagem recebida pelo número oficial veio mesmo da Meta. Elas valem para a instalação toda; depois, cada empresa conecta o próprio número em Conexões.")}
         </p>
       </header>
 
@@ -158,7 +158,7 @@ export function FormularioDaMeta({
             data-testid="meta-tem-no-ambiente"
             className="rounded-md border border-border bg-muted/30 p-3 text-xs text-muted-foreground"
           >
-            {t("Esta instalação já tem a chave e o token no arquivo de configuração do servidor. O que você salvar aqui passa a valer no lugar deles — e, a partir daí, é o token desta tela que precisa estar colado no painel da Meta.")}
+            {t("Esta instalação já tem a chave e o token no arquivo de configuração do servidor. O que você salvar aqui passa a valer no lugar deles, e o token desta tela é o que deve estar no painel da Meta.")}
           </p>
         ) : null}
 
@@ -214,7 +214,7 @@ export function FormularioDaMeta({
         ) : null}
 
         <p className="text-xs text-muted-foreground">
-          {t("No painel da Meta, em WhatsApp › Configuração › Webhook, este token vai no campo “Verificar token”. O outro campo, “URL de callback”, é de cada número: ele aparece em Conexões › API Oficial (Meta), depois que o número é conectado. Abra Conexões em outra aba, para não perder o token desta página.")}{" "}
+          {t("No painel da Meta, em WhatsApp › Configuração › Webhook, cole este token no campo “Verificar token”. A “URL de callback” é diferente para cada número e aparece em Conexões › API Oficial (Meta) depois que o número é conectado. Abra Conexões em outra aba para não perder o token desta página.")}{" "}
           {/*
             Outra aba de propósito: o token recém-gerado vive só nesta página, e
             a URL de callback só em Conexões. Na mesma aba a pessoa perde o token
@@ -252,7 +252,7 @@ export function FormularioDaMeta({
           <AlertDialogHeader>
             <AlertDialogTitle>{t("Gerar um novo token de verificação?")}</AlertDialogTitle>
             <AlertDialogDescription>
-              {t("O token atual deixa de valer na hora. As mensagens que já chegam continuam chegando, porque elas são conferidas pela chave secreta. O que muda: a Meta só consegue confirmar o endereço do webhook de novo depois que você colar o token novo no painel dela.")}
+              {t("O token atual para de valer na hora. As mensagens continuam chegando, porque são conferidas pela chave secreta. Mas a Meta só consegue confirmar o webhook de novo depois que você colar o token novo no painel dela.")}
             </AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>

@@ -200,7 +200,7 @@ export function ConexaoDaCobranca({
         >
           <h3 className="font-semibold">{t("Falta um passo: cadastre o aviso de pagamento no Asaas")}</h3>
           <p>
-            {t("O Asaas não deixou o sistema cadastrar o aviso sozinho. No Asaas, abra Integrações › Webhooks. Se já existir um aviso com o endereço abaixo, edite-o e troque só o token; se não, clique em Adicionar e preencha assim:")}
+            {t("O Asaas não permitiu cadastrar o aviso automaticamente. No Asaas, abra Integrações › Webhooks. Se já existir um aviso com o endereço abaixo, edite-o e troque só o token; se não, clique em Adicionar e preencha assim:")}
           </p>
           <ul className="list-disc space-y-1 pl-5">
             <li>{t("Nome: Cobrança do sistema")}</li>

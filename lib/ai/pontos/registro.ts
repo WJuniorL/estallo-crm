@@ -433,7 +433,7 @@ export const PONTOS_DE_IA: readonly PontoDeIa[] = [
     id: "conversion_value_from_conversation",
     rotulo: "Ler o valor da venda na conversa",
     oQueFaz:
-      "Quando um lead vindo de anúncio da Meta é ganho sem valor preenchido, lê a conversa e acha o valor e o produto vendidos, para a compra ser reportada à Meta. Só aceita valor que aparece escrito na conversa.",
+      "Quando um lead vindo de anúncio da Meta é marcado como ganho sem valor, lê a conversa para achar o valor e o produto vendidos e reportar a compra à Meta. Só usa valores que aparecem escritos na conversa.",
     papel: "entender",
     exige: { tools: true },
     emissor: "lib/conversoes/valor-da-conversa.ts",
@@ -457,7 +457,7 @@ export const PONTOS_DE_IA: readonly PontoDeIa[] = [
     decisaoRapida: {
       primitiva: "choice",
       oQueOJevFaz:
-        "Percebe, na mensagem do cliente, quem tenta enganar o agente para ele fugir das suas regras — e soma esse sinal ao da sua IA de sempre, sem nunca apagá-lo.",
+        "Percebe, na mensagem do cliente, quem tenta enganar o agente para ele fugir das suas regras — e soma esse sinal ao da sua IA principal, sem nunca apagá-lo.",
     },
   },
   {
@@ -475,7 +475,7 @@ export const PONTOS_DE_IA: readonly PontoDeIa[] = [
 
   {
     // A conferência de fato (#2231): o ponto é dela (o Jev responde por aqui, e
-    // a credencial é a que resolve), não uma IA de sempre reservada — quem
+    // a credencial é a que resolve), não uma IA principal reservada — quem
     // decide é só o Jev, e sem resposta a frase segue como está (fail-open).
     id: "afirmacao_de_fato",
     rotulo: "Conferir afirmações de fato na resposta",
@@ -541,7 +541,7 @@ export const PONTOS_DE_IA: readonly PontoDeIa[] = [
     emissor: "lib/ai/embed.ts",
     fixo: {
       razao:
-        "O material indexado e a busca precisam usar exatamente o mesmo modelo — são coordenadas de um mesmo mapa. Trocar só um dos lados não dá erro: o agente simplesmente para de achar o seu conteúdo, sem avisar. Para mudar de modelo aqui é preciso reindexar tudo de uma vez.",
+        "O material indexado e a busca precisam usar o mesmo modelo. Se só um lado mudar, não aparece erro: o agente apenas deixa de achar o seu conteúdo. Para trocar o modelo aqui, é preciso reindexar tudo.",
     },
     sintomaDeFalha:
       "Você sobe um documento e ele nunca fica pronto para uso; o agente responde sem conhecer o seu material.",
@@ -561,7 +561,7 @@ export const PONTOS_DE_IA: readonly PontoDeIa[] = [
     emissor: "lib/agent-engine/edge/llm/embed.ts",
     fixo: {
       razao:
-        "Precisa usar o mesmo modelo com que o material foi indexado. Se divergir, a busca continua funcionando e devolve resultados errados — falha silenciosa, e por isso a troca é feita junto com a reindexação, não aqui.",
+        "Precisa ser o mesmo modelo usado para indexar o material. Se for diferente, a busca continua funcionando, mas traz resultados errados sem avisar. Por isso a troca é feita junto com a reindexação, não aqui.",
     },
     sintomaDeFalha:
       "O agente responde de forma genérica, ignorando o que está escrito nos seus documentos.",
@@ -578,7 +578,7 @@ export const PONTOS_DE_IA: readonly PontoDeIa[] = [
     emissor: "lib/messaging/media/transcription.ts",
     fixo: {
       razao:
-        "Este ponto não tem modelo escolhido no painel: quem ouve o áudio é a escada de transcrição, e ela decide a cada nota de voz. Primeiro o serviço desta instalação (TRANSCRIPTION_API_KEY); na falta dele, a chave OpenAI com o modelo de transcrição de sempre (whisper-1, ou o que TRANSCRIPTION_MODEL trouxer); e quando não há chave OpenAI nenhuma, o modelo de conversa da organização — desde que ele declare a capacidade de áudio, que é como uma organização só com Gemini transcreve. Sem nenhum dos três, o áudio não vira texto, e o motivo aparece aqui. Por isso fixar um provedor aqui apagaria os degraus seguintes.",
+        "Este ponto não tem modelo escolhido no painel: a transcrição de áudio segue uma ordem de tentativas. Primeiro, o serviço desta instalação (TRANSCRIPTION_API_KEY); sem ele, a chave OpenAI com o modelo de transcrição (whisper-1, ou o definido em TRANSCRIPTION_MODEL); sem chave OpenAI, o modelo de conversa da organização, se ele aceitar áudio (é assim que uma organização só com Gemini transcreve). Sem nenhum dos três, o áudio não vira texto e o motivo aparece aqui. Fixar um provedor aqui eliminaria as alternativas seguintes.",
       // ⚠️ POR QUE NÃO HÁ MAIS um par fixo (provider "openai" + "whisper-1")
       // neste ponto (#2190): o objeto `fixo` vive sem o campo que declarava
       // esse par.

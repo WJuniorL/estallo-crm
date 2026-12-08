@@ -122,7 +122,7 @@ export interface ResolveTurnAgentDeps {
   /** Chave e `fetch` do Jev — dublês só no teste. Default: a chave da organização e o egress com allowlist. */
   jev?: DependenciasDoPonto;
   registrarDecisao?: typeof registrarDecisaoDoRoteador;
-  /** Default: a mesma resolução de chave que a IA de sempre faz antes de sair. */
+  /** Default: a mesma resolução de chave que a IA principal faz antes de sair. */
   temIaDeSempre?: typeof temIaDeSempre;
 }
 
@@ -188,7 +188,7 @@ export function destinoDoVeredito(
 }
 
 /**
- * O agente a que o destino leva, para comparar o Jev com a IA de sempre: o do
+ * O agente a que o destino leva, para comparar o Jev com a IA principal: o do
  * membro, senão o de reserva do roteador, senão `fallback` — o publicado da
  * sessão, o mesmo para os dois lados.
  * ponytail: sem carregar a versão publicada (regra 7). Um membro sem versão
@@ -352,7 +352,7 @@ export async function resolveTurnAgent(
 
     // O Jev pergunta o mesmo (onda 2 do Jev, bloco 2.2): só a mensagem, sem o
     // contexto (R4) — o histórico do Jev espera a TypeSafe (DEC-012, escolha 2).
-    // A janela do roteador vale só para a IA de sempre. Observando, o turno não
+    // A janela do roteador vale só para a IA principal. Observando, o turno não
     // espera por ele.
     // A mensagem é apenas o que o cliente digitou (`signalBody`), '' para mídia:
     // a transcrição estaria no `signal` composto e não vai ao Jev (R4).
@@ -369,7 +369,7 @@ export async function resolveTurnAgent(
       deps.jev,
     );
 
-    // Em comparação, a classificação da IA de sempre começa em paralelo com o Jev.
+    // Em comparação, a classificação da IA principal começa em paralelo com o Jev.
     // Sob demanda, só há esta chamada se o Jev não trouxer intenção confiável.
     const modo = await (jev.modo ?? Promise.resolve('comparacao'));
     const estadoLido = await jev.estado;
@@ -380,7 +380,7 @@ export async function resolveTurnAgent(
     );
     // Decisão B (doc 89): o Jev só roteia sozinho onde a empresa tem a IA de
     // sempre, a reserva dele. Sem ela, vale a regra de hoje (R2): comparação,
-    // e a escolha do Jev só vale com a IA de sempre tendo respondido. A pergunta
+    // e a escolha do Jev só vale com a IA principal tendo respondido. A pergunta
     // é feita aqui, por roteador e com o provedor dele, porque a chave pode sumir
     // depois de o modo ser escolhido na tela.
     const independente = modo === 'sob_demanda' && estadoLido === 'decidindo' &&
@@ -390,7 +390,7 @@ export async function resolveTurnAgent(
     const jevConfiavel = vereditoConfiavelDoRoteador(router, escolhaIndependente?.veredito ?? null);
     const verdict = comparacao !== null ? await comparacao : jevConfiavel ? null : await classificar();
 
-    // Decidindo, vale a escolha do Jev, e a IA de sempre é a reserva. Sem a IA
+    // Decidindo, vale a escolha do Jev, e a IA principal é a reserva. Sem a IA
     // de sempre (a chamada falhou, a saída não era resposta, ou a empresa não
     // tem uma), vale a regra de hoje, nunca o Jev (R2) — e aí nem se espera por
     // ele. A saída ilegível segue sendo "nenhuma" para o roteamento de hoje
@@ -412,7 +412,7 @@ export async function resolveTurnAgent(
       // um par comparativo. Também ficam fora do indicador antigo do cartão.
       vereditoDaIa: !independente && iaRespondeu ? verdict : null,
       decidiu: doJev !== null,
-      // Decidindo, sem a escolha dele, valeu a da IA de sempre: é cobertura, e ela deixa rastro.
+      // Decidindo, sem a escolha dele, valeu a da IA principal: é cobertura, e ela deixa rastro.
       aIaCobriu: estadoDoJev === 'decidindo' && doJev === null && iaRespondeu,
     });
 

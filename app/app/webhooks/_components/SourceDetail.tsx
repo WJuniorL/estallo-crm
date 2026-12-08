@@ -377,7 +377,7 @@ export function SourceDetail({ source, open, onOpenChange }: Props) {
                 )} />
             </div>
             <p className="text-sm text-muted-foreground">
-              {t("Autoriza somente novos envios completos com consentimento explícito para atendimento automatizado. Não retoma contatos bloqueados ou em atendimento humano. O agente e o canal precisam estar configurados para atender.")}
+              {t("Só autoriza envios completos com consentimento explícito para atendimento automatizado. Não retoma contatos bloqueados nem em atendimento humano. O agente e o canal precisam estar configurados.")}
             </p>
             {!temAssinatura && <p className="text-sm text-muted-foreground">
               {t("Configure a assinatura da fonte antes de autorizar IA. Para remover a assinatura, desligue primeiro a autorização de IA.")}

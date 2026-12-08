@@ -127,7 +127,7 @@ export function FormularioDeCapturaDeUtm({
           </p>
           <p className="text-sm text-muted-foreground">
             {t(
-              "Em vez do link do WhatsApp, o botão da sua página aponta para este endereço. Ele guarda a origem, cria um código curto e abre o WhatsApp com esse código no texto — o visitante não vê nada além do botão de sempre.",
+              "Use este endereço no botão da sua página, no lugar do link do WhatsApp. Ele guarda a origem, gera um código curto e abre o WhatsApp com o código no texto — o visitante só vê o botão de sempre.",
             )}
           </p>
         </div>
@@ -204,7 +204,7 @@ export function FormularioDeCapturaDeUtm({
           </code>
           <p className="mt-2 text-xs text-muted-foreground">
             {t(
-              "Os campos entre chaves são preenchidos pela própria plataforma de anúncio quando você os põe nos parâmetros de URL do anúncio. Se a sua página serve mais de uma campanha, o botão precisa repassar os parâmetros que a página recebeu — sem isso a conversa entra sem origem.",
+              "Os campos entre chaves são preenchidos pela plataforma de anúncios quando você os coloca nos parâmetros de URL do anúncio. Se a página atende mais de uma campanha, o botão precisa repassar os parâmetros recebidos; sem isso, a conversa entra sem origem.",
             )}
           </p>
           <Button type="button" variant="outline" className="mt-3" onClick={copiar}>

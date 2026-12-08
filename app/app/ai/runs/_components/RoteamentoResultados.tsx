@@ -37,7 +37,7 @@ interface Resultado {
 
 const dinheiro = new Intl.NumberFormat("pt-BR", { style: "currency", currency: "USD", maximumFractionDigits: 6 });
 function nomeDoModo(modo: string, t: (texto: string) => string): string {
-  if (modo === "tradicional_comparacao") return t("IA de sempre decide; Jev observa");
+  if (modo === "tradicional_comparacao") return t("IA principal decide; Jev observa");
   if (modo === "jev_comparacao") return t("Jev decide; comparação ativa");
   if (modo === "jev_sob_demanda") return t("Jev; reserva sob demanda");
   return modo;
@@ -106,7 +106,7 @@ export function RoteamentoResultados() {
         <div className="mb-2 flex gap-3 text-sm"><Link href="/app/ai/runs" className="underline">{t("Execuções")}</Link><span aria-current="page" className="font-medium">{t("Roteamento")}</span></div>
         <h1 className="text-2xl font-semibold">{t("Resultados do roteamento")}</h1>
         <p className="mt-1 text-sm text-muted-foreground">{t("Compare os modos e revise decisões reais. Concordância entre IAs não é prova de acerto.")}</p>
-        <p className="mt-1 text-xs text-muted-foreground">{t("A janela é a da sua IA de sempre. O Jev recebe só a mensagem atual.")}</p>
+        <p className="mt-1 text-xs text-muted-foreground">{t("A janela é a da sua IA principal. O Jev recebe só a mensagem atual.")}</p>
       </header>
       <Card className="grid gap-3 p-4 sm:grid-cols-2 lg:grid-cols-5">
         <label className="text-xs">{t("Período")}
@@ -152,9 +152,9 @@ export function RoteamentoResultados() {
       {dados && (dados.casos.length ? <div className="space-y-2">
         {dados.casos.map((c) => <Card key={c.id} className="space-y-2 p-4 text-sm" data-testid={`roteamento-${c.id}`}>
           <div className="flex flex-wrap justify-between gap-2"><strong>{nomeDoModo(c.modo, t)}</strong><span className="text-xs text-muted-foreground">{new Date(c.created_at).toLocaleString(idioma)} · {c.tempo_total_ms} ms</span></div>
-          <p>{t("Escolha final")}: {c.intent_final ?? t("Sem intenção")} · {t("Origem")}: {c.origem === "reserva" ? t("Reserva da IA de sempre") : c.origem === "jev" ? "Jev" : t("IA de sempre")}{c.motivo_reserva ? ` · ${motivoDaReserva(c.motivo_reserva, t)}` : ""}</p>
-          <p className="text-xs text-muted-foreground">{t("Janela de histórico")}: {c.context_message_count} · {t("Intenção do Jev")}: {c.intent_jev ?? "—"} · {t("Intenção da IA de sempre")}: {c.intent_tradicional ?? "—"}</p>
-          <p className="text-xs text-muted-foreground">Jev: {c.custo_jev_cents === null ? "—" : dinheiro.format(c.custo_jev_cents / 100)} · {t("IA de sempre")}: {c.custo_tradicional_cents === null ? "—" : dinheiro.format(c.custo_tradicional_cents / 100)}{c.custo_incompleto ? ` · ${t("custo incompleto")}` : ""}</p>
+          <p>{t("Escolha final")}: {c.intent_final ?? t("Sem intenção")} · {t("Origem")}: {c.origem === "reserva" ? t("Reserva da IA principal") : c.origem === "jev" ? "Jev" : t("IA principal")}{c.motivo_reserva ? ` · ${motivoDaReserva(c.motivo_reserva, t)}` : ""}</p>
+          <p className="text-xs text-muted-foreground">{t("Janela de histórico")}: {c.context_message_count} · {t("Intenção do Jev")}: {c.intent_jev ?? "—"} · {t("Intenção da IA principal")}: {c.intent_tradicional ?? "—"}</p>
+          <p className="text-xs text-muted-foreground">Jev: {c.custo_jev_cents === null ? "—" : dinheiro.format(c.custo_jev_cents / 100)} · {t("IA principal")}: {c.custo_tradicional_cents === null ? "—" : dinheiro.format(c.custo_tradicional_cents / 100)}{c.custo_incompleto ? ` · ${t("custo incompleto")}` : ""}</p>
           <div className="flex flex-wrap items-center gap-2">
             {c.conversation_id && <Link className="text-xs underline" href={`/app/inbox?id=${c.conversation_id}`}>{t("Abrir conversa")}</Link>}
             {dados.pode_revisar && <><label className="text-xs" htmlFor={`revisao-${c.id}`}>{t("Revisão")}</label>

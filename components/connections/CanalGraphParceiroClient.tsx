@@ -193,7 +193,7 @@ export function CanalGraphParceiroClient() {
               <h3 className="text-sm font-semibold">{t("Receber as respostas")}</h3>
               <p className="text-xs text-muted-foreground">
                 {t(
-                  "No painel do provedor, cole a URL abaixo no webhook do número e ative a assinatura. Depois cole aqui o segredo que o painel mostrar. Sem o segredo o CRM envia, mas recusa tudo o que chega — a resposta do cliente não entra.",
+                  "No painel do provedor, cole a URL abaixo no webhook do número e ative a assinatura. Depois, cole aqui o segredo exibido no painel. Sem o segredo, o CRM envia mensagens, mas recusa as que chegam — as respostas do cliente não entram.",
                 )}
               </p>
             </div>

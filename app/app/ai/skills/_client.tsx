@@ -170,7 +170,7 @@ export function SkillsClient({ initialState }: Props) {
                         <span className="flex items-center gap-1.5">
                           <Info className="shrink-0" aria-hidden />
                           {t(
-                            "Há uma versão nova desta skill no catálogo. Se você editou esta cópia, suas alterações ficam só no Histórico de versões: ao adotar, a versão nova do catálogo passa a ser a ativa. Confira antes de adotar.",
+                            "Há uma versão nova desta skill no catálogo. Ao adotá-la, ela passa a ser a ativa, e as alterações que você fez nesta cópia ficam só no Histórico de versões. Confira antes de adotar.",
                           )}
                         </span>
                         {skill.comparativo && skill.comparativo.mudou_em.length > 0 && (
@@ -250,7 +250,7 @@ export function SkillsClient({ initialState }: Props) {
             <Info className="mt-0.5 shrink-0" aria-hidden />
             <p>
               {t(
-                "Use Editar para ajustar o texto de uma skill instalada — cada salvamento cria uma versão nova e a anterior fica no histórico. Também dá para reenviar um .zip com o mesmo nome; a sua versão passa a valer no lugar da do catálogo.",
+                "Use Editar para ajustar o texto de uma skill instalada; cada alteração salva cria uma versão nova e a anterior fica no histórico. Você também pode reenviar um .zip com o mesmo nome: a sua versão passa a valer no lugar da do catálogo.",
               )}
             </p>
           </div>

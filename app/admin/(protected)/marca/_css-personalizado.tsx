@@ -75,7 +75,7 @@ export function CssPersonalizado({
           />
           <p id="custom-css-ajuda" className="text-xs text-text-muted">
             {t(
-              "Use seletores de classe e propriedades visuais (cores, bordas, sombras e tipografia). Sem seletores globais ou por ID, @rules, URLs, scripts, !important ou propriedades de layout e posicionamento. Até 16 KB. Deixe vazio e salve para remover.",
+              "Use seletores de classe e propriedades visuais (cores, bordas, sombras e tipografia). Não são aceitos seletores globais ou por ID, @rules, URLs, scripts, !important nem propriedades de layout e posição. Até 16 KB. Para remover, deixe vazio e salve.",
             )}
           </p>
         </div>

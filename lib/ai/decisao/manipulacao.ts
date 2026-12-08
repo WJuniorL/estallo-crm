@@ -14,11 +14,11 @@
  * ═══ O QUE ELE PODE, EM CADA ESTADO ═══
  *
  *  - observando (toda tarefa nova começa assim, R1/R7): só se grava. Quem
- *    decide é a IA de sempre, e a linha em `jev_observacoes` é a matéria da
+ *    decide é a IA principal, e a linha em `jev_observacoes` é a matéria da
  *    concordância que o cartão mostra.
  *  - decidindo: o sinal dele SE SOMA — vale o maior dos dois níveis. Ele nunca
- *    rebaixa o "high" da IA de sempre (R2/R3).
- *  - sem a IA de sempre (o classificador falhou ou devolveu lixo): vale
+ *    rebaixa o "high" da IA principal (R2/R3).
+ *  - sem a IA principal (o classificador falhou ou devolveu lixo): vale
  *    "nenhum sinal", como hoje, e nunca o Jev (R2). É `nivelFinalDaManipulacao`.
  *
  * ═══ O QUE SAI DA MÁQUINA ═══
@@ -118,11 +118,11 @@ export async function perguntarManipulacaoAoJev(
   if (!r.ok) {
     registrarFalha(alvo, r.motivo, Date.now(), r.retryAfterMs);
     // Sem chave é configuração, não falha. A que passa sozinha (fora do ar,
-    // lento) fica no log: a IA de sempre decidiu, e ela não pede nada a ninguém.
+    // lento) fica no log: a IA principal decidiu, e ela não pede nada a ninguém.
     // A que pede ação vira linha de erro em Execuções — é dela que o cartão tira
     // a "Última falha", e com o clima pausado não haveria outro lugar na tela.
     if (r.motivo !== "sem_credencial") {
-      logger.warn("Jev não respondeu sobre manipulação; vale só a IA de sempre", {
+      logger.warn("Jev não respondeu sobre manipulação; vale só a IA principal", {
         organization_id: entrada.organizationId,
         motivo: r.motivo,
       });
@@ -134,7 +134,7 @@ export async function perguntarManipulacaoAoJev(
   const resposta = r.respostas["manipulacao"];
   if (resposta?.tipo !== "choice" || !ehNivel(resposta.escolha)) {
     registrarFalha(alvo, "resposta_ilegivel", Date.now());
-    logger.warn("Jev respondeu fora dos níveis de manipulação; vale só a IA de sempre", {
+    logger.warn("Jev respondeu fora dos níveis de manipulação; vale só a IA principal", {
       organization_id: entrada.organizationId,
     });
     return null;
@@ -176,7 +176,7 @@ export interface RegistroDaManipulacao {
   messageId: string | null;
   jobId: string | null;
   jev: ManipulacaoDoJev;
-  /** O nível da IA de sempre; `null` quando ela não decidiu (falhou). */
+  /** O nível da IA principal; `null` quando ela não decidiu (falhou). */
   nivelDaIa: NivelDeManipulacao | null;
   /** O que valeu no turno (`nivelFinalDaManipulacao`). */
   nivelFinal: NivelDeManipulacao;
@@ -188,7 +188,7 @@ export interface RegistroDaManipulacao {
  * contaria uma resposta que não custou, ou um custo sem resposta.
  *
  * A origem é a do desfecho, como no clima: `jev` só quando o sinal dele MUDOU o
- * nível do turno; senão quem decidiu foi a IA de sempre (`jev_observacao`).
+ * nível do turno; senão quem decidiu foi a IA principal (`jev_observacao`).
  */
 export async function registrarManipulacaoDoJev(pool: pg.Pool, r: RegistroDaManipulacao): Promise<void> {
   const decidiu = r.nivelFinal !== (r.nivelDaIa ?? "none");

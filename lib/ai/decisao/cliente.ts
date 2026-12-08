@@ -130,7 +130,7 @@ export type ResultadoDaDecisao =
       modelo: string;
       /**
        * Só a ida e a volta ao fornecedor — sem a busca da chave no banco. É a
-       * mesma régua da IA de sempre em Execuções, que cronometra só a chamada.
+       * mesma régua da IA principal em Execuções, que cronometra só a chamada.
        */
       latenciaMs: number;
     }

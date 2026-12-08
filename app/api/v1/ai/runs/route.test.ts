@@ -96,7 +96,7 @@ describe("GET /api/v1/ai/runs", () => {
   });
 
   it("'Só o Jev' traz também as linhas da reserva que o cobriu", async () => {
-    // O cartão conta "Vezes que a IA de sempre cobriu o Jev" e o link dele
+    // O cartão conta "Vezes que a IA principal cobriu o Jev" e o link dele
     // vem para cá: filtrar só pelo provedor escondia justamente essas linhas.
     await pedir("?provider=typesafe");
     expect(filtros).toContainEqual(["or", "provider.eq.typesafe,origem_da_escolha.eq.reserva_do_jev"]);
@@ -127,7 +127,7 @@ describe("GET /api/v1/ai/runs", () => {
    * (não há modelo para escolher ali): sem o nome dela, a tela mostraria
    * `jev_pedidos`. A falha que pede ação dela não afirma consequência — nada no
    * atendimento dependia do Jev. E o "por quê" é dela: os textos de origem do
-   * Jev falam de decidir, de comparar e da "IA de sempre", e aqui nenhum vale.
+   * Jev falam de decidir, de comparar e da "IA principal", e aqui nenhum vale.
    */
   it("a chamada dos pedidos do cliente chega com nome de gente, com o porquê dela, e a falha sem consequência", async () => {
     linhas = [
@@ -155,7 +155,7 @@ describe("GET /api/v1/ai/runs", () => {
       oQueFazer: O_QUE_FAZER_DO_JEV.jev_sem_credito,
     });
     for (const texto of [ok.porQueEsteModelo, avisando.porQueEsteModelo, falha.porQueEsteModelo]) {
-      expect(texto).not.toMatch(/decidiu|comparar|IA de sempre/);
+      expect(texto).not.toMatch(/decidiu|comparar|IA principal/);
     }
     // A chamada sai em quase toda mensagem — quase todas são perguntas comuns.
     // O porquê não pode pressupor que houve um pedido ("não reconheceu o
@@ -232,7 +232,7 @@ describe("GET /api/v1/ai/runs", () => {
     ]);
   });
 
-  it("a cobertura do roteador decidindo diz que a IA de sempre decidiu no lugar dele, sem inventar consequência", async () => {
+  it("a cobertura do roteador decidindo diz que a IA principal decidiu no lugar dele, sem inventar consequência", async () => {
     linhas = [
       linha({
         purpose: "intent_router",
@@ -278,7 +278,7 @@ describe("GET /api/v1/ai/runs", () => {
     },
   );
 
-  it("a falha do Jev na manipulação não afirma consequência: a IA de sempre seguiu decidindo", async () => {
+  it("a falha do Jev na manipulação não afirma consequência: a IA principal seguiu decidindo", async () => {
     // A linha que `lib/ai/decisao/manipulacao.ts` grava quando a chave é recusada
     // (a mesma que `tests/invariants/jev-manipulacao-no-turno.test.ts` lê do banco).
     linhas = [
@@ -309,7 +309,7 @@ describe("GET /api/v1/ai/runs", () => {
    * A resposta ao follow-up (onda 4): as duas linhas que `lib/ai/decisao/followup.ts`
    * grava — a medida e a falha que pede ação — com o nome do ponto, sem afirmar
    * que o Jev decidiu nem a consequência de o follow-up travar (a saída foi a
-   * da IA de sempre). É a leitura que `tests/invariants/jev-followup-no-turno.test.ts`
+   * da IA principal). É a leitura que `tests/invariants/jev-followup-no-turno.test.ts`
    * confere no banco.
    */
   it("a linha do Jev na resposta ao follow-up diz o nome do ponto, que ele só observou, e a falha dele não trava o follow-up", async () => {
@@ -330,7 +330,7 @@ describe("GET /api/v1/ai/runs", () => {
     expect(falha.oQueFazer).toBe(O_QUE_FAZER_DO_JEV.jev_sem_credito);
   });
 
-  it("observação com a IA de sempre caída: a falha dela não afirma consequência que não houve", async () => {
+  it("observação com a IA principal caída: a falha dela não afirma consequência que não houve", async () => {
     linhas = [linha({ status: "erro", error_code: "provedor_indisponivel", origem_da_escolha: "jev_cobriu" })];
     const { corpo } = await pedir();
     const [linhaDaIa] = corpo.data.execucoes;

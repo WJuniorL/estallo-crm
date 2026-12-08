@@ -139,13 +139,13 @@ describe('o Jev do turno chega ao roteador', () => {
 
 /**
  * A conversa que nenhum agente vai atender não sai para o Jev — um fornecedor
- * nos EUA com aceite próprio — nem para a IA de sempre. As travas rodavam
+ * nos EUA com aceite próprio — nem para a IA principal. As travas rodavam
  * DEPOIS de escolher o agente, e o drain só barra a conversa não elegível
  * quando não há agente assistido: medido pela revisão, com B assistido, o Jev
  * era perguntado sobre lead em handoff e sobre número fora da lista de teste.
  */
 describe('as travas vêm antes de escolher o agente', () => {
-  it.each(['assisted', 'automatic'] as const)('lead em handoff (%s): nem a IA de sempre nem o Jev são perguntados', async modo => {
+  it.each(['assisted', 'automatic'] as const)('lead em handoff (%s): nem a IA principal nem o Jev são perguntados', async modo => {
     mocks.handoff.mockResolvedValue(true);
     const pool = setup(agent('A', 'automatic'), agent('B', modo), false);
     await createInboundTurnHandler(deps)(job as never, pool as never, { workerId: 'worker' });

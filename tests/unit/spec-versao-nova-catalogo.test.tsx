@@ -65,7 +65,7 @@ import type { InstalledSkill, SkillsState } from "@/hooks/ai/useSkills";
 
 /** Literal de `app/app/ai/skills/_client.tsx` — copiado do código, não de memória. */
 const AVISO =
-  "Há uma versão nova desta skill no catálogo. Se você editou esta cópia, suas alterações ficam só no Histórico de versões: ao adotar, a versão nova do catálogo passa a ser a ativa. Confira antes de adotar.";
+  "Há uma versão nova desta skill no catálogo. Ao adotá-la, ela passa a ser a ativa, e as alterações que você fez nesta cópia ficam só no Histórico de versões. Confira antes de adotar.";
 const TITULO = "Se você adotar a versão do catálogo, muda:";
 
 /** Skill instalada do catálogo com versão nova publicada e comparativo completo. */

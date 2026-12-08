@@ -288,7 +288,7 @@ export function FormularioDaMarca({
         */}
         <p className="text-xs text-text-muted">
           {t(
-            "Deixe em branco para voltar ao nome padrão. Este nome já aparece no título da aba do navegador, na tela de login, nos menus laterais, nos e-mails que o sistema envia (para as empresas que não definiram um nome próprio), no aplicativo de verificação em duas etapas e no arquivo de códigos de recuperação que o usuário baixa. Ainda NÃO chega às telas de cadastro nem às da configuração inicial: essas continuam com o nome gravado no arquivo de instalação do servidor até a próxima atualização da stack.",
+            "Deixe em branco para usar o nome padrão. O nome aparece no título da aba, na tela de login, nos menus, nos e-mails do sistema (para empresas sem nome próprio), no aplicativo de verificação em duas etapas e no arquivo de códigos de recuperação. Ainda NÃO aparece nas telas de cadastro e de configuração inicial, que usam o nome do arquivo de instalação do servidor até a próxima atualização.",
           )}
         </p>
       </Card>

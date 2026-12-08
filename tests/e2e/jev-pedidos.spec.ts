@@ -51,9 +51,9 @@
  * dreno do event_log.
  *
  * O selo do cartão só pode dizer "Decide" onde o Jev decide — e a diferença
- * entre "observando" e "decidindo" só existe com a IA de sempre da empresa
+ * entre "observando" e "decidindo" só existe com a IA principal da empresa
  * (sem ela, o cartão fica "sozinho" antes e depois). Por isso, antes de
- * "Avisar a equipe", a spec cadastra uma IA de sempre de chave falsa, como a
+ * "Avisar a equipe", a spec cadastra uma IA principal de chave falsa, como a
  * `jev-roteador`, e a apaga no fim.
  *
  * Precondições: `pnpm e2e:env` (JEV_API_BASE_URL apontando para a porta do
@@ -301,7 +301,7 @@ test.describe("Jev — os pedidos do cliente, pela tela", () => {
     fs.rmSync(ARQUIVO_DE_CHAMADAS, { force: true });
     if (orgId) {
       if (semeado.iaDeSempre) {
-        await ok(admin.from("ai_provider_credentials").delete().eq("id", semeado.iaDeSempre), "apagar a IA de sempre");
+        await ok(admin.from("ai_provider_credentials").delete().eq("id", semeado.iaDeSempre), "apagar a IA principal");
       }
       // O agente leva a versão junto (cascade); o número é o da entrada, e fica.
       await ok(admin.from("ai_agents").delete().eq("id", semeado.agente), "apagar o agente");
@@ -352,7 +352,7 @@ test.describe("Jev — os pedidos do cliente, pela tela", () => {
       }
       // O zero tem frase própria: "percebeu 0" lia-se como defeito.
       await expect(cartao.getByTestId("jev-percebidos-humano")).toContainText(
-        "Nos últimos 30 dias, o Jev ainda não percebeu nenhuma mensagem pedindo para falar com uma pessoa em que a regra de hoje não reconheceu o pedido.",
+        "Nos últimos 30 dias, o Jev ainda não percebeu nenhuma mensagem pedindo para falar com uma pessoa em que a regra atual não reconheceu o pedido.",
       );
     });
 
@@ -387,7 +387,7 @@ test.describe("Jev — os pedidos do cliente, pela tela", () => {
       await expect(async () => {
         const cartao = await abrirOCartao(page);
         await expect(cartao.getByTestId("jev-percebidos-humano")).toContainText(
-          "Nos últimos 30 dias, o Jev percebeu 1 mensagem pedindo para falar com uma pessoa em que a regra de hoje não reconheceu o pedido.",
+          "Nos últimos 30 dias, o Jev percebeu 1 mensagem pedindo para falar com uma pessoa em que a regra atual não reconheceu o pedido.",
           { timeout: 3_000 },
         );
       }).toPass({ timeout: 30_000, intervals: [1_000, 2_000, 3_000] });
@@ -450,17 +450,17 @@ test.describe("Jev — os pedidos do cliente, pela tela", () => {
       await expect(page.getByText("jev_pedidos", { exact: true })).toHaveCount(0);
     });
 
-    // Ver o cabeçalho: sem a IA de sempre, o cartão fica "sozinho" antes e
+    // Ver o cabeçalho: sem a IA principal, o cartão fica "sozinho" antes e
     // depois do clique, e o selo do cartão não teria como errar.
-    await test.step("a IA de sempre da empresa: uma chave de conversa cadastrada e validada", async () => {
+    await test.step("a IA principal da empresa: uma chave de conversa cadastrada e validada", async () => {
       const criou = await page.request.post("/api/v1/ai/credentials", {
         data: {
           provider: "anthropic",
-          label: `IA de sempre ${base}`,
+          label: `IA principal ${base}`,
           api_key: "sk-ant-e2e-ia-de-sempre-0000000000000000000000",
         },
       });
-      expect(criou.status(), "a IA de sempre não foi cadastrada").toBe(201);
+      expect(criou.status(), "a IA principal não foi cadastrada").toBe(201);
       semeado.iaDeSempre = ((await criou.json()) as { data: { id: string } }).data.id;
       await expect(async () => {
         const { data } = await admin
@@ -476,13 +476,13 @@ test.describe("Jev — os pedidos do cliente, pela tela", () => {
           .from("ai_provider_credentials")
           .update({ validated_at: new Date().toISOString(), validation_error: null } as never)
           .eq("id", semeado.iaDeSempre),
-        "marcar a IA de sempre como validada",
+        "marcar a IA principal como validada",
       );
     });
 
     await test.step("'Avisar a equipe' no pedido de pessoa: o diálogo diz o efeito antes de valer", async () => {
       const cartao = await abrirOCartao(page);
-      // Controle: com a IA de sempre, o cartão observa — e é esse selo que o clique não pode trocar.
+      // Controle: com a IA principal, o cartão observa — e é esse selo que o clique não pode trocar.
       await expect(cartao).toHaveAttribute("data-estado", "observando");
       const linha = cartao.getByTestId("jev-tarefa-humano");
       await expect(linha.getByRole("button", { name: "Deixar o Jev decidir" })).toHaveCount(0);
@@ -499,10 +499,10 @@ test.describe("Jev — os pedidos do cliente, pela tela", () => {
       // não sente nada, e o selo e a frase do cartão seguem os de quem observa.
       const oCartao = page.getByTestId("cartao-do-jev");
       await expect(oCartao).toHaveAttribute("data-estado", "observando");
-      // A frase diz o que de fato roda: o clima compara com a IA de sempre, e
+      // A frase diz o que de fato roda: o clima compara com a IA principal, e
       // nos pedidos o Jev só conta e avisa — não há o que comparar ali.
       await expect(oCartao).toContainText(
-        "Observando — onde o Jev compara, a sua IA de sempre ainda decide: compare os dois antes de deixar o Jev decidir. Nos pedidos do cliente, ele conta as mensagens em que a regra de hoje não reconheceu o pedido, e avisa a equipe.",
+        "Observando: a sua IA principal ainda decide e o Jev só é comparado com ela. Compare os dois antes de deixar o Jev decidir. Nos pedidos do cliente, ele conta as mensagens em que a regra atual não reconheceu o pedido e avisa a equipe.",
       );
       await expect(oCartao).not.toContainText("Decide em parte");
       await expect(oCartao).not.toContainText("Decidindo");
@@ -577,7 +577,7 @@ test.describe("Jev — os pedidos do cliente, pela tela", () => {
       const dialogo = page.getByRole("alertdialog");
       await expect(dialogo).toHaveAttribute("data-tarefa", "opt_out");
       await expect(dialogo).toContainText(
-        "Quem bloqueia o contato é só a regra de hoje, quando o próprio cliente manda PARAR: o Jev nunca bloqueia ninguém.",
+        "Quem bloqueia o contato é só a regra atual, quando o próprio cliente manda PARAR: o Jev nunca bloqueia ninguém.",
       );
       await clicarEEsperarAMudanca(page, dialogo.getByRole("button", { name: "Avisar a equipe" }));
       await expect(page.getByTestId("jev-tarefa-opt_out")).toHaveAttribute("data-estado", "decidindo", { timeout: 15_000 });
@@ -627,11 +627,11 @@ test.describe("Jev — os pedidos do cliente, pela tela", () => {
     await test.step("o cartão conta por mensagem, no singular e no plural", async () => {
       const cartao = await abrirOCartao(page);
       await expect(cartao.getByTestId("jev-percebidos-opt_out")).toContainText(
-        "Nos últimos 30 dias, o Jev percebeu 1 mensagem pedindo para parar de receber mensagens em que a regra de hoje não reconheceu o pedido.",
+        "Nos últimos 30 dias, o Jev percebeu 1 mensagem pedindo para parar de receber mensagens em que a regra atual não reconheceu o pedido.",
       );
       // A frase natural e a avisada: duas mensagens com o pedido de pessoa.
       await expect(cartao.getByTestId("jev-percebidos-humano")).toContainText(
-        "Nos últimos 30 dias, o Jev percebeu 2 mensagens pedindo para falar com uma pessoa em que a regra de hoje não reconheceu o pedido.",
+        "Nos últimos 30 dias, o Jev percebeu 2 mensagens pedindo para falar com uma pessoa em que a regra atual não reconheceu o pedido.",
       );
       await page.screenshot({ path: "evidence/jev/cartao-mensagens-percebidas.png", fullPage: true });
     });

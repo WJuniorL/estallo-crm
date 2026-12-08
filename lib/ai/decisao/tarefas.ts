@@ -42,7 +42,7 @@ interface ComumDaTarefa {
   alcance: Alcance;
   /**
    * A camada de segurança que ela ACOMPANHA, quando há uma: desligada para a
-   * organização, o turno não pergunta nem à IA de sempre nem ao Jev, e a tarefa
+   * organização, o turno não pergunta nem à IA principal nem ao Jev, e a tarefa
    * não roda qualquer que seja o estado dela (`tarefaSemCamada`).
    */
   camada?: CamadaSemantica;
@@ -105,7 +105,7 @@ interface SoObserva {
  *    (decidindo, o sinal dele se SOMA ao do mecanismo de hoje e nunca o apaga)
  *    e `novo` (não há mecanismo hoje): a CONCORDÂNCIA, antes e depois do "X de
  *    Y" — diz EM QUE os dois concordaram. Sem ela, a manipulação e o roteador
- *    liam "o Jev concordou com a sua IA de sempre", e o leigo não sabia no quê.
+ *    liam "o Jev concordou com a sua IA principal", e o leigo não sabia no quê.
  *  - `cascata`: o Jev só é perguntado onde a regra de hoje disse NÃO. Não há o
  *    que concordar — a regra, por construção, sempre disse não —, e o cartão
  *    mostra em quantas MENSAGENS ele percebeu o pedido que ela não reconheceu
@@ -137,14 +137,14 @@ export const TAREFA_DO_CLIMA = {
   primitiva: "score",
   alcance: "mensagem",
   familia: "substitui",
-  // A IA de sempre só é chamada quando o Jev falha (`workers/ai-sentiment-worker.ts`).
-  aoDecidir: "O Jev mede primeiro; a sua IA de sempre só entra se ele não responder.",
+  // A IA principal só é chamada quando o Jev falha (`workers/ai-sentiment-worker.ts`).
+  aoDecidir: "O Jev mede primeiro; a sua IA principal só entra se ele não responder.",
   aoDecidirNoPonto: "O Jev mede primeiro; o modelo abaixo é a reserva.",
   aoConfirmarDecidir:
-    "A partir de agora é o Jev que percebe o cliente irritado e chama uma pessoa; a sua IA de sempre só entra se ele falhar.",
+    "A partir de agora é o Jev que percebe o cliente irritado e chama uma pessoa; a sua IA principal só entra se ele falhar.",
   // A régua do clima é o corte da passagem para humano (`app/api/v1/ai/jev/route.ts`).
   concordancia: {
-    antes: "dias, o Jev e a sua IA de sempre chegaram à mesma conclusão em",
+    antes: "dias, o Jev e a sua IA principal chegaram à mesma conclusão em",
     depois: "mensagens — os dois chamariam, ou não, uma pessoa para a conversa.",
   },
   rotulo: "Medir o clima da conversa",
@@ -157,7 +157,7 @@ export const TAREFA_DO_CLIMA = {
  * anti-manipulação do turno, com os mesmos três níveis. É `soma`, e não
  * `substitui`: o classificador de hoje é advisório e nunca veta, e o Jev
  * decidindo só pode ACRESCENTAR sinal ao dele — o maior dos dois vale, e sem a
- * IA de sempre vale "nenhum sinal", como hoje (R2).
+ * IA principal vale "nenhum sinal", como hoje (R2).
  */
 export const TAREFA_DA_MANIPULACAO = {
   id: "manipulacao",
@@ -168,13 +168,13 @@ export const TAREFA_DA_MANIPULACAO = {
   // Sem "a sua IA segue decidindo" ao lado do selo "Decide": o verbo era o
   // mesmo para os dois, e o leigo não sabia o que tinha ligado.
   aoDecidir:
-    "O alerta do Jev passa a contar junto com o da sua IA de sempre: vale o mais forte dos dois, e o Jev nunca apaga o dela.",
+    "O alerta do Jev passa a contar junto com o da sua IA principal: vale o mais forte dos dois, e o Jev nunca apaga o dela.",
   aoDecidirNoPonto: "O modelo abaixo decide; o Jev soma o sinal dele, sem nunca apagar o do modelo.",
   aoConfirmarDecidir: "O alerta do Jev passa a somar ao da sua IA — ele nunca apaga um alerta dela.",
   // A régua é o nível exato (nenhum, leve, forte) — e o cartão mostra junto
   // quantas vezes só o Jev daria o forte, que é o que decidir muda.
   concordancia: {
-    antes: "dias, o Jev e a sua IA de sempre deram o mesmo alerta (nenhum, leve ou forte) em",
+    antes: "dias, o Jev e a sua IA principal deram o mesmo alerta (nenhum, leve ou forte) em",
     depois: "mensagens.",
   },
   camada: "jailbreak",
@@ -182,7 +182,7 @@ export const TAREFA_DA_MANIPULACAO = {
   // percebe e soma o sinal. Dizer "barrar" ao leigo prometeria um bloqueio.
   rotulo: "Perceber tentativa de manipulação",
   oQueFaz:
-    "Percebe, na mensagem do cliente, quem tenta enganar o agente para ele fugir das suas regras — e soma esse sinal ao da sua IA de sempre, sem nunca apagá-lo.",
+    "Percebe, na mensagem do cliente, quem tenta enganar o agente para ele fugir das suas regras — e soma esse sinal ao da sua IA principal, sem nunca apagá-lo.",
 } as const satisfies TarefaDoJev;
 
 /**
@@ -193,13 +193,13 @@ export const TAREFA_DA_MANIPULACAO = {
  * nunca o Jev (R2). Só roda onde há um roteador ativo: sem ele o turno não
  * classifica nada (`tarefaSemRoteador`).
  */
-export const ROTEADOR_SOB_DEMANDA = "O Jev escolhe primeiro. A IA de sempre só entra em caso de falha, baixa confiança ou intenção inválida.";
+export const ROTEADOR_SOB_DEMANDA = "O Jev escolhe primeiro. A IA principal só entra em caso de falha, baixa confiança ou intenção inválida.";
 /**
  * Por que o Jev não roteia sozinho nesta empresa (decisão B do doc 89, R2 do
  * DEC-012): a mesma frase na recusa do PATCH e no cartão.
  */
 export const ROTEADOR_SOB_DEMANDA_SEM_IA =
-  "Sem a sua IA de sempre, o Jev não escolhe o agente sozinho: é ela que cobre quando ele falha ou fica em dúvida. Cadastre uma chave de IA em Agentes IA › Credenciais para usar este modo. Até lá, vale a comparação.";
+  "Sem a sua IA principal, o Jev não escolhe o agente sozinho: é ela que cobre quando ele falha ou fica em dúvida. Cadastre uma chave de IA em Agentes IA › Credenciais para usar este modo. Até lá, ele só compara.";
 
 export const TAREFA_DO_ROTEADOR = {
   id: "roteador",
@@ -209,18 +209,18 @@ export const TAREFA_DO_ROTEADOR = {
   familia: "substitui",
   // Texto do modo comparação. Sob demanda, a tela usa ROTEADOR_SOB_DEMANDA.
   // Na comparação, os dois perguntam a cada mensagem, e sem a
-  // resposta da IA de sempre a do Jev não vale (R2) — ao contrário do clima.
+  // resposta da IA principal a do Jev não vale (R2) — ao contrário do clima.
   // "Agente de fallback" é o nome do campo na tela do roteador: "o de reserva
   // do roteador" não levava o leigo ao campo que ele precisa conferir.
   aoDecidir:
-    "A sua IA de sempre continua sendo perguntada a cada mensagem, ao mesmo tempo que o Jev, e continua custando: vale a escolha do Jev, e a dela entra quando ele não responde. Sem a resposta da sua IA de sempre, vale o agente de antes ou o “Agente de fallback” do roteador — nunca só o Jev.",
+    "A sua IA principal continua sendo consultada a cada mensagem, junto com o Jev, e continua gerando custo. Vale a escolha do Jev; a dela entra quando ele não responde. Sem resposta da sua IA principal, vale o agente anterior ou o “Agente de fallback” do roteador — nunca só o Jev.",
   aoDecidirNoPonto:
     "Vale a escolha do Jev, mas o modelo abaixo continua sendo chamado a cada mensagem: é a reserva quando o Jev não responde, e sem ele o Jev não escolhe sozinho.",
   aoConfirmarDecidir:
-    "É o Jev que escolhe o agente de cada mensagem; a sua IA de sempre continua sendo perguntada ao mesmo tempo e assume se ele falhar.",
+    "É o Jev que escolhe o agente de cada mensagem; a sua IA principal continua sendo perguntada ao mesmo tempo e assume se ele falhar.",
   // A régua é o MESMO AGENTE FINAL (`./roteador.ts`), não a mesma intenção.
   concordancia: {
-    antes: "dias, o Jev e a sua IA de sempre levariam o cliente ao mesmo agente em",
+    antes: "dias, o Jev e a sua IA principal levariam o cliente ao mesmo agente em",
     depois: "mensagens.",
   },
   rotulo: "Escolher qual agente atende",
@@ -245,14 +245,14 @@ export const TAREFA_DO_PEDIDO_DE_HUMANO = {
     "Quando o Jev perceber um pedido para falar com uma pessoa que a regra não pegou, ele abre um aviso na Central para alguém da equipe decidir. Ele nunca passa a conversa sozinho.",
   percebidos: {
     nenhuma:
-      "Nos últimos {dias} dias, o Jev ainda não percebeu nenhuma mensagem pedindo para falar com uma pessoa em que a regra de hoje não reconheceu o pedido.",
-    uma: "Nos últimos {dias} dias, o Jev percebeu {n} mensagem pedindo para falar com uma pessoa em que a regra de hoje não reconheceu o pedido.",
+      "Nos últimos {dias} dias, o Jev ainda não percebeu nenhuma mensagem pedindo para falar com uma pessoa em que a regra atual não reconheceu o pedido.",
+    uma: "Nos últimos {dias} dias, o Jev percebeu {n} mensagem pedindo para falar com uma pessoa em que a regra atual não reconheceu o pedido.",
     varias:
-      "Nos últimos {dias} dias, o Jev percebeu {n} mensagens pedindo para falar com uma pessoa em que a regra de hoje não reconheceu o pedido.",
+      "Nos últimos {dias} dias, o Jev percebeu {n} mensagens pedindo para falar com uma pessoa em que a regra atual não reconheceu o pedido.",
   },
   rotulo: "Perceber pedido para falar com uma pessoa",
   oQueFaz:
-    "Lê a mensagem do cliente, sozinha, quando a regra de hoje não viu nela um pedido para falar com uma pessoa — e conta as mensagens com esse pedido que ela não reconheceu. Ele nunca passa a conversa sozinho.",
+    "Lê cada mensagem do cliente em que a regra atual não reconheceu um pedido para falar com uma pessoa e conta quantas tinham esse pedido. Ele nunca transfere a conversa sozinho.",
 } as const satisfies TarefaDoJev;
 
 /**
@@ -267,27 +267,27 @@ export const TAREFA_DO_PEDIDO_PARA_PARAR = {
   alcance: "mensagem",
   familia: "cascata",
   aoDecidir:
-    "Quando o Jev percebe um pedido para parar de receber mensagens que a regra não pegou, ele abre um aviso na Central para alguém da equipe conferir. Quem bloqueia o contato é só a regra de hoje, quando o próprio cliente manda PARAR: o Jev nunca bloqueia ninguém.",
+    "Quando o Jev percebe um pedido para parar de receber mensagens que a regra não reconheceu, ele abre um aviso na Central para a equipe conferir. Só a regra atual bloqueia o contato, quando o cliente envia PARAR; o Jev nunca bloqueia ninguém.",
   aoConfirmarDecidir:
-    "Quando o Jev perceber um pedido para parar de receber mensagens que a regra não pegou, ele abre um aviso na Central para alguém da equipe conferir. Quem bloqueia o contato é só a regra de hoje, quando o próprio cliente manda PARAR: o Jev nunca bloqueia ninguém.",
+    "Quando o Jev perceber um pedido para parar de receber mensagens que a regra não reconheceu, ele abrirá um aviso na Central para a equipe conferir. Só a regra atual bloqueia o contato, quando o cliente envia PARAR; o Jev nunca bloqueia ninguém.",
   percebidos: {
     nenhuma:
-      "Nos últimos {dias} dias, o Jev ainda não percebeu nenhuma mensagem pedindo para parar de receber mensagens em que a regra de hoje não reconheceu o pedido.",
-    uma: "Nos últimos {dias} dias, o Jev percebeu {n} mensagem pedindo para parar de receber mensagens em que a regra de hoje não reconheceu o pedido.",
+      "Nos últimos {dias} dias, o Jev ainda não percebeu nenhuma mensagem pedindo para parar de receber mensagens em que a regra atual não reconheceu o pedido.",
+    uma: "Nos últimos {dias} dias, o Jev percebeu {n} mensagem pedindo para parar de receber mensagens em que a regra atual não reconheceu o pedido.",
     varias:
-      "Nos últimos {dias} dias, o Jev percebeu {n} mensagens pedindo para parar de receber mensagens em que a regra de hoje não reconheceu o pedido.",
+      "Nos últimos {dias} dias, o Jev percebeu {n} mensagens pedindo para parar de receber mensagens em que a regra atual não reconheceu o pedido.",
   },
   rotulo: "Perceber pedido para parar de receber mensagens",
   oQueFaz:
-    "Lê a mensagem do cliente, sozinha, quando a regra de hoje não viu nela um pedido para parar de receber mensagens — e conta as mensagens com esse pedido que ela não reconheceu. Quem bloqueia o contato é só a regra de hoje, quando o próprio cliente manda PARAR.",
+    "Lê cada mensagem do cliente em que a regra atual não reconheceu um pedido para parar de receber mensagens e conta quantas tinham esse pedido. Só a regra atual bloqueia o contato, quando o cliente envia PARAR.",
 } as const satisfies TarefaDoJev;
 
 /**
  * A resposta ao follow-up (`./followup.ts`): em qual das saídas do nó
  * "Classificar (IA)" do fluxo a resposta do cliente se encaixa — as classes que
- * a empresa criou, a mesma pergunta da IA de sempre (`followup_classify`). É
+ * a empresa criou, a mesma pergunta da IA principal (`followup_classify`). É
  * `substitui` porque é a única família que cabe: a classe é uma só (não há
- * sinal para SOMAR), a IA de sempre responde toda resposta (não há regra de
+ * sinal para SOMAR), a IA principal responde toda resposta (não há regra de
  * hoje que diga não antes, como na cascata) e já existe quem decide (não é
  * `novo`). Decidindo, a classe dele tomaria o lugar da dela — e é por isso que
  * nesta versão ela SÓ OBSERVA (`soObserva`): a classe move o cliente no fluxo,
@@ -302,10 +302,10 @@ export const TAREFA_DO_FOLLOWUP = {
   alcance: "mensagem",
   familia: "substitui",
   soObserva:
-    "Nesta versão, o Jev só observa esta tarefa: quem escolhe a saída do fluxo é sempre a sua IA de sempre, e não há como deixar o Jev decidir. A saída escolhida muda o caminho do cliente no fluxo, então primeiro se mede, com respostas de verdade, o quanto os dois concordam.",
-  // A régua é a MESMA SAÍDA: a classe dele contra a da IA de sempre, ao pé da letra.
+    "Por enquanto, nesta tarefa o Jev só observa: quem escolhe a saída do fluxo é sempre a sua IA principal. Como a saída muda o caminho do cliente, primeiro medimos, com respostas reais, o quanto os dois concordam.",
+  // A régua é a MESMA SAÍDA: a classe dele contra a da IA principal, ao pé da letra.
   concordancia: {
-    antes: "dias, o Jev e a sua IA de sempre puseram a resposta do cliente na mesma saída do fluxo em",
+    antes: "dias, o Jev e a sua IA principal puseram a resposta do cliente na mesma saída do fluxo em",
     // "mensagens", como no "Ainda não há mensagens medidas" do mesmo lugar: a
     // unidade não muda entre o cartão vazio e o com número.
     depois: "mensagens.",
@@ -338,9 +338,9 @@ export const TAREFA_DA_CONFERENCIA_DE_CAMPO = {
   alcance: "conversa",
   familia: "novo",
   aoDecidir:
-    "O Jev confere, nas mensagens que o cliente deixou sem resposta neste turno, se foi ele quem disse o valor do campo. O valor que ele não disse deixa de ser gravado e o assistente é mandado perguntar para ele; os outros campos da mesma chamada seguem gravando.",
+    "O Jev confere, nas mensagens do cliente deste turno, se foi o cliente quem informou o valor do campo. Se não foi, o valor não é gravado e o assistente pergunta ao cliente; os outros campos da mesma chamada são gravados normalmente.",
   aoConfirmarDecidir:
-    "Antes de a IA gravar um campo personalizado do lead, o Jev vai conferir nas mensagens do cliente se foi ele quem informou aquele valor. Ele não disse: o campo não é gravado e a IA pergunta ao cliente.",
+    "Antes de a IA gravar um campo personalizado do lead, o Jev confere nas mensagens se foi o cliente quem informou o valor. Se não foi, o campo não é gravado e a IA pergunta ao cliente.",
   concordancia: {
     antes: "dias, o Jev e o jeito de hoje deram o mesmo destino a",
     depois: "campos do lead.",
@@ -374,7 +374,7 @@ export const TAREFA_DA_AFIRMACAO_DE_FATO = {
   alcance: "mensagem",
   familia: "novo",
   soObserva:
-    "Nesta versão a conferência de fato só observa: ela grava o que teria sido corrigido, mas nenhum envio é barrado. Deixar o Jev decidir sozinho só depois que você vir no cartão quantas mensagens teriam sido corrigidas.",
+    "Por enquanto a conferência só observa: registra o que teria corrigido, sem barrar nenhum envio. Deixe o Jev decidir sozinho só depois de ver no cartão quantas mensagens ele teria corrigido.",
   concordancia: {
     antes: "dias, a conferência de fato e o envio de hoje concordaram em",
     depois: "respostas — as duas deixaram passar a mesma afirmação.",
@@ -428,7 +428,7 @@ export const CONFERENCIA_DE_CAMPO = {
  *
  * O "por quê" da linha em Execuções também é dela (`porQue`, `porQueNaFalha`):
  * os textos de origem do Jev (`EXPLICACAO_DA_ORIGEM`, `JEV_FALHOU_AO_LADO`)
- * falam de decidir, comparar e da "IA de sempre" — e aqui ele não decide nada,
+ * falam de decidir, comparar e da "IA principal" — e aqui ele não decide nada,
  * não há com o que comparar, e quem vale sem ele é a regra. O `porQue` é uma
  * PERGUNTA, e não uma afirmação sobre a mensagem: a chamada sai em quase toda
  * mensagem (não pode pressupor que houve pedido) e também quando a regra pegou
@@ -438,8 +438,8 @@ export const CONFERENCIA_DE_CAMPO = {
 export const PEDIDOS_DO_CLIENTE = {
   purpose: "jev_pedidos",
   rotulo: "Perceber pedidos do cliente",
-  porQue: "O Jev foi perguntado se esta mensagem traz um pedido que a regra de hoje não viu. Ele não bloqueia nem passa a conversa.",
-  porQueNaFalha: "O Jev não respondeu: valeu só a regra de hoje.",
+  porQue: "O Jev foi perguntado se esta mensagem traz um pedido que a regra atual não viu. Ele não bloqueia nem passa a conversa.",
+  porQueNaFalha: "O Jev não respondeu: valeu só a regra atual.",
 } as const;
 
 /**
@@ -504,7 +504,7 @@ export function tarefaEhNova(config: ConfigDoJev, tarefa: TarefaNaRegra): boolea
 
 /**
  * A tarefa acompanha uma camada que está desligada para a organização? Então ela
- * não roda: o turno só pergunta ao Jev onde a IA de sempre também pergunta
+ * não roda: o turno só pergunta ao Jev onde a IA principal também pergunta
  * (`lib/agent-engine/agent/inbound-turn.ts`). `camadas` é o efetivo da
  * organização (`camadasEfetivas`).
  */
@@ -557,7 +557,7 @@ export const SAIDAS_NO_MAXIMO = 255;
 /**
  * As saídas de um passo "Classificar (IA)" podem ser perguntadas ao Jev
  * (`perguntaDoFollowup`, `./followup.ts`)? De 2 a `SAIDAS_NO_MAXIMO`, nenhuma
- * em branco, nenhuma repetida. Com UMA saída não há escolha: a IA de sempre só
+ * em branco, nenhuma repetida. Com UMA saída não há escolha: a IA principal só
  * pode devolver ela, o Jev também, e cada resposta seria uma concordância paga
  * e vazia puxando o "X de Y" para 100%. Em branco ou repetida, a API recusaria
  * a chamada inteira, e a recusa abriria o disjuntor da tarefa sem ninguém ter

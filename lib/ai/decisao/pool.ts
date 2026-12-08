@@ -32,7 +32,7 @@ export async function configDaTarefaNoPool(
     );
     return lerConfigDoJev(rows[0]?.settings);
   } catch (erro) {
-    logger.warn("estado do Jev não pôde ser lido; a tarefa segue só com a IA de sempre", {
+    logger.warn("estado do Jev não pôde ser lido; a tarefa segue só com a IA principal", {
       organization_id: organizationId,
       tarefa: tarefa.id,
       erro: erro instanceof Error ? erro.name : typeof erro,
@@ -55,13 +55,13 @@ export async function estadoDaTarefaNoPool(
  * recusada) — a mesma forma da do clima (`workers/ai-sentiment-worker.ts`), com
  * uma diferença: a origem é `jev_observacao`, e não `jev`. No clima, a linha de
  * erro com `jev` só existe quando ninguém mediu, e Execuções mostra a
- * consequência; nas tarefas do turno nada depende só do Jev (a IA de sempre
+ * consequência; nas tarefas do turno nada depende só do Jev (a IA principal
  * decide, ou, sem ela, a regra de antes), e a tela diz isso
  * (`JEV_FALHOU_AO_LADO`) — com palavras que valem também para a tela "Testar
  * classificação" do roteador, que grava a mesma linha sem atender ninguém: a
  * chave recusada num teste é a mesma recusada no atendimento. É dela que o
  * cartão tira a "Última falha" da tarefa. Devolve o id da linha — o roteador
- * decidindo a remarca quando a IA de sempre cobriu (`./roteador.ts`) — ou
+ * decidindo a remarca quando a IA principal cobriu (`./roteador.ts`) — ou
  * `null`. Nunca lança: é telemetria.
  */
 export async function registrarFalhaQuePedeAcao(

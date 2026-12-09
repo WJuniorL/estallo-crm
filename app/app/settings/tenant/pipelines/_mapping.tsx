@@ -120,16 +120,16 @@ export function motivoDaListaVazia(
   }
   if (passo === "won") {
     return t(
-      "Este funil não tem nenhuma etapa marcada como fechamento, então não há para onde levar o card quando a pessoa fecha. Marque uma etapa como «aqui o cliente fecha» em «Etapas deste funil».",
+      "Este funil não tem nenhuma etapa marcada como fechamento, então não há para onde levar o cartão quando a pessoa fecha. Marque uma etapa como «aqui o cliente fecha» em «Etapas deste funil».",
     );
   }
   if (passo === "lost") {
     return t(
-      "Este funil não tem nenhuma etapa marcada como perda, então não há para onde levar o card quando a pessoa desiste. Marque uma etapa como «aqui o cliente desiste» em «Etapas deste funil».",
+      "Este funil não tem nenhuma etapa marcada como perda, então não há para onde levar o cartão quando a pessoa desiste. Marque uma etapa como «aqui o cliente desiste» em «Etapas deste funil».",
     );
   }
   return t(
-    "Este funil só tem etapas de fechamento e de perda, então não há etapa comum para receber o card neste passo. Crie as etapas do meio do caminho em «Etapas deste funil».",
+    "Este funil só tem etapas de fechamento e de perda, então não há etapa comum para receber o cartão neste passo. Crie as etapas do meio do caminho em «Etapas deste funil».",
   );
 }
 

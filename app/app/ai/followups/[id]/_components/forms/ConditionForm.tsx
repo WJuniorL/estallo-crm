@@ -374,7 +374,7 @@ export function ConditionForm({
             )}
             {regraValeSempre(check.field, check.op, check.value) && (
               <p className="text-xs text-warning-fg" data-testid={`regra-vale-sempre-${idx}`}>
-                {t("Esta regra vale para todo contato. A saída dela leva todo mundo, e as saídas seguintes nunca são usadas.")}
+                {t("Esta regra vale para todo contato: todos seguem pela saída dela, e as saídas seguintes nunca são usadas.")}
               </p>
             )}
           </div>

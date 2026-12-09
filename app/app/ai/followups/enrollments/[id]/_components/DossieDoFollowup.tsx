@@ -269,7 +269,7 @@ export function DossieDoFollowup({ id, canWrite }: Props) {
           {motorOcupado && (
             <p className="text-xs text-text-muted" data-testid="dossie-motor-ocupado">
               {t(
-                "O automático está executando este follow-up agora — as ações abaixo podem ser recusadas por alguns instantes.",
+                "O sistema está executando este follow-up agora — as ações abaixo podem ser recusadas por alguns instantes.",
               )}
             </p>
           )}

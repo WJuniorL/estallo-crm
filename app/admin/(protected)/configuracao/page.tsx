@@ -97,7 +97,7 @@ export default async function Page() {
         </h1>
         <p className="mt-1 max-w-2xl text-sm text-text-muted">
           {traduzir(
-            "O que este servidor precisa saber para funcionar. O que dá para trocar aqui, você troca e vale na hora — sem mexer no servidor.",
+            "O que este servidor precisa saber para funcionar. O que puder ser trocado aqui vale na hora, sem mexer no servidor.",
             idioma,
           )}
         </p>

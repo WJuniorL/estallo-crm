@@ -272,7 +272,7 @@ export const TOOLS_AGENDAMENTO = declararTools([
     category: "write",
     rotulo: "Desmarcar um compromisso",
     explicacao:
-      "Desmarca um horário combinado e devolve esse horário para outra pessoa poder pegar, o que não dá para desfazer.",
+      "Desmarca um horário combinado e o libera para outra pessoa. Não dá para desfazer.",
     oQueToca: "Agenda da equipe",
     // ⚠️ `critico` INVERTE a intuição, e a régua do repo decide sozinha: crítico é
     // "efeito que não dá para desfazer". Marcar errado se desfaz; CANCELAR não —

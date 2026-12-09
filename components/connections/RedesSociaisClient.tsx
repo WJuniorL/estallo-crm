@@ -400,7 +400,7 @@ export function RedesSociaisClient() {
               <h3 className="font-semibold">{t("Canais sem conta no perfil")}</h3>
               <p className="text-sm text-muted-foreground">
                 {t(
-                  "Estas conexões apontam para contas que saíram do perfil no provedor (por exemplo, conta removida e recriada por lá). Exclua a linha órfã para fechar o aviso.",
+                  "Estas conexões apontam para contas que saíram do perfil no provedor (por exemplo, conta removida e recriada por lá). Exclua a linha que sobrou para fechar o aviso.",
                 )}
               </p>
               {(state.orphaned_channels ?? []).map((orfao) => (

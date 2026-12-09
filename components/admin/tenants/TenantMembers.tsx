@@ -109,7 +109,7 @@ export function TenantMembers({ organizationId, readOnly = false }: TenantMember
                         )
                       : m.revoked_at
                         ? t(
-                            "Quem perdeu o acesso a este tenant não tem o e-mail trocado por aqui: a empresa avisada seria uma em que a pessoa já não está.",
+                            "Quem perdeu o acesso a esta organização não tem o e-mail trocado por aqui: a empresa avisada seria uma em que a pessoa já não está.",
                           )
                         : undefined
                   }

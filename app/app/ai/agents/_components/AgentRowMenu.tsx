@@ -156,7 +156,7 @@ export function AgentRowMenu({ agent }: Props) {
             </AlertDialogTitle>
             <AlertDialogDescription>
               {t(
-                "O agent deixa de responder gatilhos e some das listas ativas. Versões publicadas são preservadas para auditoria. Não é possível desarquivar pela UI nesta versão.",
+                "O agente deixa de responder aos gatilhos e some das listas ativas. As versões publicadas ficam guardadas para auditoria. Por enquanto, não é possível desarquivar pela tela.",
               )}
             </AlertDialogDescription>
           </AlertDialogHeader>

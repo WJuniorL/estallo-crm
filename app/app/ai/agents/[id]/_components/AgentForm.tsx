@@ -1214,7 +1214,7 @@ export function AgentForm(props: Props) {
             </div>
             <p className="text-xs text-muted-foreground">
               {t(
-                "Em vez de um bloco único, a resposta sai em bolhas separadas, espaçadas pelo mesmo ritmo anti-banimento do envio. O agente também é instruído a escrever em parágrafos curtos.",
+                "Em vez de um bloco único, a resposta sai em mensagens separadas, com o mesmo intervalo usado entre os envios. O agente também é instruído a escrever em parágrafos curtos.",
               )}
             </p>
             {form.split_messages ? (

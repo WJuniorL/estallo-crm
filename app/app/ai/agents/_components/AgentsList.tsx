@@ -44,7 +44,7 @@ export function AgentsList({ initialData, canWrite }: Props) {
         <h2 className="font-medium">{t("Nenhum agent configurado")}</h2>
         <p className="max-w-sm text-sm text-muted-foreground">
           {t(
-            "Crie um agent para responder a conversas no WhatsApp com IA. Você configura prompt, tools, gatilhos e janela de contexto.",
+            "Crie um agente para responder às conversas do WhatsApp com IA. Você configura o prompt, as ferramentas, os gatilhos e a janela de contexto.",
           )}
         </p>
         {canWrite && (

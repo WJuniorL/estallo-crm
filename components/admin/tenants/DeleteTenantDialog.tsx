@@ -117,7 +117,7 @@ export function DeleteTenantDialog({
               </p>
               <p>
                 {t(
-                  "Ficam guardados: o registro de auditoria da exclusão e o resumo dos pedidos LGPD atendidos. Logins que só pertenciam a este tenant são removidos; quem participa de outra empresa continua.",
+                  "Ficam guardados: o registro de auditoria da exclusão e o resumo dos pedidos LGPD atendidos. Logins que só pertenciam a esta organização são removidos; quem participa de outra empresa continua.",
                 )}
               </p>
             </div>

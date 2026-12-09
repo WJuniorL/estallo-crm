@@ -47,7 +47,7 @@ export function CaseDetail({ caseId }: { caseId: string | null }) {
             <Badge
               variant="neutral"
               title={t(
-                "Aberto automaticamente pelo sistema — a IA prometeu passar pra humano mas não abriu o caso, então o sistema abriu por ela.",
+                "Aberto automaticamente: a IA prometeu passar a conversa para uma pessoa, mas não abriu o caso, então o sistema abriu por ela.",
               )}
             >
               {t("Aberto automaticamente")}

@@ -587,7 +587,7 @@ export function RuleEditor({ open, onOpenChange, rule }: Props) {
                         "O lembrete sai quando se passarem N dias sem mensagem na direção escolhida. Chegando mensagem nova, o relógio zera — e um novo silêncio de N dias gera outro lembrete. Nada é enviado ao cliente.",
                       )
                     : t(
-                        "O lembrete sai quando se passarem N dias com o card na mesma etapa. Mudando a etapa, o relógio zera. Nada é enviado ao cliente.",
+                        "O lembrete sai quando se passarem N dias com o cartão na mesma etapa. Mudando a etapa, o relógio zera. Nada é enviado ao cliente.",
                       )}
                 </p>
                 <div className="flex flex-wrap items-end gap-3">

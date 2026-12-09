@@ -323,7 +323,7 @@ export function SetupAiForm({ capacidades, conferencias }: Props) {
           <p className="text-sm font-medium">
             {t("Seu agente foi criado, mas ficou como")} <strong>{t("rascunho")}</strong>:{" "}
             {t(
-              "não consegui ler os números de WhatsApp desta instalação, então não dá pra dizer em qual número ele atenderia — e rascunho não responde mensagem.",
+              "não consegui ler os números de WhatsApp desta instalação, então não dá para dizer em qual número ele atenderia — e rascunho não responde mensagem.",
             )}
           </p>
           <p className="text-xs text-muted-foreground">

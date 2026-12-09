@@ -325,13 +325,20 @@ async function seedChannelSession(org: string): Promise<string> {
 }
 
 /** `agoMinutes=null` → conversa sem last_inbound_at (nunca recebeu inbound). */
-async function seedConversation(org: string, contactId: string, agoMinutes: number | null): Promise<string> {
+/** `channel`: a segunda conversa do mesmo contato precisa ser de rede social —
+ *  no WhatsApp a conversa é uma por contato (migration 0725). */
+async function seedConversation(
+  org: string,
+  contactId: string,
+  agoMinutes: number | null,
+  channel = "whatsapp",
+): Promise<string> {
   const sessionId = await seedChannelSession(org);
   const lastInboundExpr = agoMinutes === null ? "null" : `now() - interval '${agoMinutes} minutes'`;
   const { rows } = await pool.query<{ id: string }>(
-    `insert into conversations (organization_id, contact_id, channel_session_id, status, is_group, last_inbound_at)
-     values ($1, $2, $3, 'open', false, ${lastInboundExpr}) returning id`,
-    [org, contactId, sessionId],
+    `insert into conversations (organization_id, contact_id, channel_session_id, status, is_group, last_inbound_at, channel)
+     values ($1, $2, $3, 'open', false, ${lastInboundExpr}, $4) returning id`,
+    [org, contactId, sessionId, channel],
   );
   return rows[0]!.id;
 }
@@ -692,7 +699,7 @@ describe("runSilenceSweep — redução anti-spam (multi-conversa + never-inboun
     // conversa OLD: 120min de silêncio (> threshold 60, sozinha enrollaria).
     await seedConversation(org, contactId, 120);
     // conversa NEW: 5min — o contato respondeu recentemente por OUTRA conversa.
-    await seedConversation(org, contactId, 5);
+    await seedConversation(org, contactId, 5, "instagram");
 
     const summary = await runSilenceSweep({ db: silenceSweepDb(), gateDb: pgGateDb(), clock: CLOCK });
     expect(summary.pointers_gated_out).toBe(0); // não foi o gate que bloqueou
@@ -733,7 +740,7 @@ describe("runSilenceSweep — redução anti-spam (multi-conversa + never-inboun
     await seedPublishedAgentVersion(org, { enabled: true, pointerIds: [pointerId] });
     const contactId = await seedContact(org);
     await seedConversationComStatus(org, contactId, 200, "closed"); // ignorada — não é a que decide
-    await seedConversation(org, contactId, 90); // aberta, silenciosa > threshold
+    await seedConversation(org, contactId, 90, "instagram"); // aberta, silenciosa > threshold
 
     const summary = await runSilenceSweep({ db: silenceSweepDb(), gateDb: pgGateDb(), clock: CLOCK });
     expect(summary.enrolled).toBe(1);

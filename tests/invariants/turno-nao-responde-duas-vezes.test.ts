@@ -245,8 +245,9 @@ beforeEach(async () => {
     [CONTACT, ORG],
   );
   await pool.query(
-    `insert into conversations (id, organization_id, contact_id, channel_session_id, status, is_group)
-     values ($1,$2,$3,$4,'ai_handling',false), ($5,$2,$3,$6,'ai_handling',false)`,
+    // A outra conversa é de rede social: no WhatsApp a conversa é uma por contato (0725).
+    `insert into conversations (id, organization_id, contact_id, channel_session_id, status, is_group, channel)
+     values ($1,$2,$3,$4,'ai_handling',false,'whatsapp'), ($5,$2,$3,$6,'ai_handling',false,'instagram')`,
     [CONV, ORG, CONTACT, SESSION, OUTRA_CONV, OUTRA_SESSION],
   );
 });

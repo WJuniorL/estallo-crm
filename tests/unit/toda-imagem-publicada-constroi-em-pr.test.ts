@@ -141,7 +141,8 @@ describe("toda imagem publicada é construída em PR", () => {
   it("a matriz gera um job por receita E por arquitetura — nenhum item do include engole o anterior", () => {
     const jobs = jobsDaMatriz();
     const pares = new Set(jobs.map((j) => `${j.dockerfile ?? "?"} ${j.arch ?? "?"}`));
-    const esperado = receitasPublicadas().flatMap((r) => ["amd64", "arm64"].map((a) => `${r} ${a}`));
+    // Só amd64 desde 09/12/2026: a VPS da Estallo é x86 (ver o comentário da matriz).
+    const esperado = receitasPublicadas().flatMap((r) => ["amd64"].map((a) => `${r} ${a}`));
     expect(
       [...pares].sort(),
       "A matriz de build-and-push não gera todas as combinações imagem × arquitetura. Declare `name` e\n" +
@@ -165,7 +166,8 @@ describe("toda imagem publicada é construída em PR", () => {
     const sabotado = yml.replace(/^ {8}name: \[[^\n]*\]\n/m, "");
     expect(sabotado).not.toBe(yml);
     const jobs = jobsDaMatriz(sabotado);
-    expect(jobs).toHaveLength(2);
+    // Um job por arquitetura (hoje só amd64), todos com a mesma imagem.
+    expect(jobs).toHaveLength(1);
     expect(new Set(jobs.map((j) => j.name)).size).toBe(1);
   });
 });

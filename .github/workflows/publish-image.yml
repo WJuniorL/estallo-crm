@@ -205,7 +205,11 @@ jobs:
             dockerfile: Dockerfile.voice-agent
             title: Estallo CRM voice agent
         name: [estallo-crm, estallo-crm-worker, estallo-crm-scheduler, estallo-crm-voice-agent]
-        arch: [amd64, arm64]
+        # Só amd64 (09/12/2026): a VPS da Estallo é x86 e nenhum cliente instala o
+        # produto. A imagem arm64 levava 11 min e segurava o deploy, que esperava as
+        # duas arquiteturas. Para voltar a publicar arm64, acrescente aqui e nos
+        # dois jobs de validação, e junte as duas em `juntar-manifestos`.
+        arch: [amd64]
 
     steps:
       - uses: actions/checkout@v7
@@ -336,7 +340,7 @@ jobs:
             type=semver,pattern={{major}}.{{minor}}
             type=raw,value=latest,enable=${{ github.ref_type == 'branch' && github.ref_name == 'main' }}
 
-      - name: Unir AMD64 e ARM64 em cada tag
+      - name: Publicar a tag sem sufixo (só amd64)
         env:
           TAGS: ${{ steps.meta.outputs.tags }}
         run: |
@@ -345,8 +349,7 @@ jobs:
             [ -n "$tag" ] || continue
             docker buildx imagetools create \
               --tag "$tag" \
-              "${tag}-amd64" \
-              "${tag}-arm64"
+              "${tag}-amd64"
           done <<< "$TAGS"
 
   # A imagem do app CONSTRÓI e MORRE ao subir? Este job existe porque isso
@@ -378,8 +381,6 @@ jobs:
         include:
           - arch: amd64
             platform: linux/amd64
-          - arch: arm64
-            platform: linux/arm64
     concurrency:
       group: ${{ github.workflow }}-imagem-do-app-sobe-${{ matrix.arch }}-${{ github.event.pull_request.number || github.ref }}${{ github.event_name == 'pull_request' && github.run_attempt != '1' && format('-reentrada-{0}', github.event.pull_request.head.sha) || '' }}
       cancel-in-progress: ${{ github.event_name == 'pull_request' || (github.event_name == 'push' && github.ref == 'refs/heads/main') }}
@@ -605,8 +606,6 @@ jobs:
         include:
           - arch: amd64
             platform: linux/amd64
-          - arch: arm64
-            platform: linux/arm64
     concurrency:
       group: ${{ github.workflow }}-imagens-de-fundo-sobem-${{ matrix.arch }}-${{ github.event.pull_request.number || github.ref }}${{ github.event_name == 'pull_request' && github.run_attempt != '1' && format('-reentrada-{0}', github.event.pull_request.head.sha) || '' }}
       cancel-in-progress: ${{ github.event_name == 'pull_request' || (github.event_name == 'push' && github.ref == 'refs/heads/main') }}

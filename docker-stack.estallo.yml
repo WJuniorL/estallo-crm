@@ -35,6 +35,8 @@ services:
     # o Supabase "down" pôs o app em loop de reinício durante uma queda do banco
     # (cota de Disk IO do Supabase esgotada): o domínio passou a responder 404 e
     # reiniciar não trazia o banco de volta. Supabase fora não é defeito do app.
+    # Intervalo de 10 s (antes 30 s) para o deploy ver o "saudável" mais cedo; `retries`
+    # sobe na mesma proporção, e a tolerância a falha continua 150 s (app) e 90 s (worker).
     healthcheck:
       test:
         [
@@ -43,9 +45,9 @@ services:
           -e,
           "require('net').connect(3000,'127.0.0.1').on('connect',()=>process.exit(0)).on('error',()=>process.exit(1))",
         ]
-      interval: 30s
+      interval: 10s
       timeout: 5s
-      retries: 5
+      retries: 15
       start_period: 60s
     deploy:
       <<: *deploy
@@ -70,9 +72,9 @@ services:
     logging: *logging
     healthcheck:
       test: [CMD, wget, --quiet, --tries=1, --spider, "http://127.0.0.1:8787/healthz"]
-      interval: 30s
+      interval: 10s
       timeout: 5s
-      retries: 3
+      retries: 9
       start_period: 30s
     deploy:
       <<: *deploy

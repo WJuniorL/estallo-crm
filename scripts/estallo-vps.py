@@ -384,19 +384,24 @@ def healthy(expected_sha=None):
 
 
 def wait_healthy(sha):
+    # Consulta a cada 5 s, com o MESMO prazo total de 6 minutos e a mesma regra de
+    # memória (30 s seguidos abaixo de 512 MB). Antes eram 10 s: o deploy esperava
+    # até 10 s a mais só para perceber que já estava saudável.
     low_memory = 0
-    for _ in range(36):
+    for _ in range(72):
         low_memory = low_memory + 1 if available_memory() < 512 else 0
-        if low_memory >= 3:
+        if low_memory >= 6:
             raise RuntimeError('Memória disponível abaixo de 512 MB por 30 segundos')
         if healthy(sha):
             # Observe também após a convergência, não apenas na primeira resposta.
-            for _ in range(6):
+            # 30 s (antes 60 s): o probe é de porta e o healthcheck roda a cada 10 s,
+            # então a janela ainda pega três checagens do Docker.
+            for _ in range(3):
                 time.sleep(10)
                 if available_memory() < 512 or not healthy(sha):
                     raise RuntimeError('Piloto não manteve saúde e margem de memória')
             return
-        time.sleep(10)
+        time.sleep(5)
     raise RuntimeError('Stack não convergiu ou domínio/dependências não ficaram saudáveis')
 
 

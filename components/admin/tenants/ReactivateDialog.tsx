@@ -76,7 +76,7 @@ export function ReactivateDialog({ open, onClose, organizationId }: ReactivateDi
           <AlertDialogTitle>{t("Reativar tenant")}</AlertDialogTitle>
           <AlertDialogDescription>
             {t(
-              "A reativação restabelece o acesso dos usuários deste tenant à plataforma. Informe o motivo da reativação para o registro de auditoria.",
+              "A reativação restabelece o acesso dos usuários desta organização à plataforma. Informe o motivo da reativação para o registro de auditoria.",
             )}
           </AlertDialogDescription>
         </AlertDialogHeader>

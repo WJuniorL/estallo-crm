@@ -192,7 +192,7 @@ export function AtendimentoForm({ initial }: { initial: AtendimentoConfig }) {
               />
               <p className="text-xs text-muted-foreground">
                 {t(
-                  "Quando não há ninguém disponível, o sistema tenta de novo mais tarde. Ao estourar, a conversa fica na fila esperando alguém.",
+                  "Quando não há ninguém disponível, o sistema tenta de novo mais tarde. Se o prazo acabar, a conversa fica na fila esperando alguém.",
                 )}
               </p>
             </div>

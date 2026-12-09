@@ -304,7 +304,7 @@ async function aplicaPatchComGuarda(
       ok: false,
       codigo: "motor_ocupado",
       mensagem:
-        "O automático está executando este follow-up agora. Nada foi alterado — tente de novo em alguns instantes.",
+        "O sistema está executando este follow-up agora. Nada foi alterado — tente de novo em alguns instantes.",
     };
   }
   return {

@@ -38,13 +38,13 @@ const VARIANT_LABELS: Record<LgpdRequestType, { button: string; title: string; d
     button: "Aprovar anonimização",
     title: "Aprovar anonimização de contato",
     description:
-      "Ao confirmar, todos os dados pessoais do titular serão anonimizados (irreversível). O histórico de timestamps é preservado.",
+      "Ao confirmar, todos os dados pessoais do titular serão anonimizados (irreversível). As datas do histórico são preservadas.",
   },
   store_redact: {
     button: "Aprovar anonimização (tenant)",
     title: "Aprovar anonimização de tenant",
     description:
-      "Ao confirmar, todos os dados pessoais do tenant serão anonimizados (irreversível). Esta ação afeta todos os contatos do tenant.",
+      "Ao confirmar, todos os dados pessoais da organização serão anonimizados (irreversível). Esta ação afeta todos os contatos da organização.",
   },
 };
 

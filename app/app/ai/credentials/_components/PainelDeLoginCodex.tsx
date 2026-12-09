@@ -195,7 +195,7 @@ export function PainelDeLoginCodex({
               ? t("Há um login anterior salvo, mas ele ainda não autorizou o uso do plano ChatGPT. Conecte novamente por este link para listar modelos e usar a assinatura.")
               : jaConectado
               ? t(
-                  "Conta conectada nesta empresa, guardada com cifra. O sistema renova o token antes de vencer — na janela de 8 dias, e também na hora em que o sistema acordar.",
+                  "Conta conectada nesta empresa, guardada criptografada. O sistema renova o token antes de vencer — na janela de 8 dias, e também na hora em que o sistema acordar.",
                 )
               : t("Nenhuma conta conectada nesta empresa ainda.")}
             {jaConectado && !validada && !conectouAgora
@@ -212,7 +212,7 @@ export function PainelDeLoginCodex({
         {conectouAgora && (
           <p className="text-sm text-muted-foreground" role="status">
             {t(
-              "Login guardado com cifra nesta empresa. O agente pode usar a assinatura dentro dos limites dela; se houver falha elegível e uma reserva configurada, usa a chave de API desta organização.",
+              "O login fica guardado criptografado nesta empresa. O agente pode usar a assinatura dentro dos limites dela; se houver falha elegível e uma reserva configurada, usa a chave de API desta organização.",
             )}
           </p>
         )}

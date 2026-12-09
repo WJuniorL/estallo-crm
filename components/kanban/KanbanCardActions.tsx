@@ -260,7 +260,7 @@ function AcoesDoCard({ lead, pipelineId, onEditar }: KanbanCardActionsProps) {
             <AlertDialogTitle>{`${t("Excluir")} "${lead.title}"?`}</AlertDialogTitle>
             <AlertDialogDescription>
               {t(
-                "O card sai do funil com o histórico de atividades. O contato e as conversas continuam. Esta ação não pode ser desfeita.",
+                "O cartão sai do funil com o histórico de atividades. O contato e as conversas continuam. Esta ação não pode ser desfeita.",
               )}
               {propostaEnviada && (
                 <>

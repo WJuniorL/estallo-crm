@@ -20,7 +20,7 @@ export default async function AgentInboxPage() {
         <h1 className="text-2xl font-semibold tracking-tight">{traduzir("Central de avisos", idioma)}</h1>
         <p className="text-sm text-muted-foreground">
           {traduzir(
-            "O que o assistente precisou escalar para o time: conexões caídas, tarefas que falharam, atendimentos passados a humanos.",
+            "O que o assistente precisou escalar para a equipe: conexões caídas, tarefas que falharam, atendimentos passados para pessoas.",
             idioma,
           )}
         </p>

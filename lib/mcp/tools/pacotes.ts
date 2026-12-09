@@ -58,14 +58,14 @@ export const PACOTES: ReadonlyArray<PacoteMeta> = [
     id: "reter",
     rotulo: "Não perder o cliente",
     explicacao:
-      "O agente agenda retornos e acompanha quem esfriou, para que nenhum interessado morra por falta de resposta.",
+      "O agente agenda retornos e acompanha quem esfriou, para que nenhum interessado fique sem resposta.",
     ordem: 3,
   },
   {
     id: "escalar",
     rotulo: "Passar para um humano",
     explicacao:
-      "O agente reconhece quando não é o caso dele resolver, chama uma pessoa e entrega o resumo do que já aconteceu.",
+      "O agente reconhece quando não cabe a ele resolver, chama uma pessoa e entrega o resumo do que já aconteceu.",
     ordem: 4,
   },
   {

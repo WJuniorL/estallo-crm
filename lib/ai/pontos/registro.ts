@@ -366,7 +366,7 @@ export const PONTOS_DE_IA: readonly PontoDeIa[] = [
     exige: {},
     emissor: "workers/ai-sentiment-worker.ts",
     sintomaDeFalha:
-      "Cliente irritado não é mais escalado para um humano, e a insatisfação só aparece quando ele já sumiu.",
+      "Cliente irritado não é mais passado para uma pessoa, e a insatisfação só aparece quando ele já sumiu.",
     registraEm: "llm_calls",
     decisaoRapida: {
       primitiva: "score",

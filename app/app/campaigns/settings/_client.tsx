@@ -171,7 +171,7 @@ function TextosSalvos() {
       <div>
         <h2 className="font-medium">{t("Textos salvos")}</h2>
         <p className="text-sm text-muted-foreground">
-          {t("Copy que você reusa entre campanhas. Mudar um texto aqui não muda mensagem que já foi preparada nem que já foi enviada.")}
+          {t("Textos que você reutiliza entre campanhas. Mudar um texto aqui não muda mensagem que já foi preparada nem que já foi enviada.")}
         </p>
       </div>
 

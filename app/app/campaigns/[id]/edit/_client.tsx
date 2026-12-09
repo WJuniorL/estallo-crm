@@ -271,7 +271,7 @@ export function EditarCampanha({ id }: { id: string }) {
       <Card className="space-y-4 p-4">
         <h2 className="font-medium">{t("Quem responder")}</h2>
         <p className="text-sm text-muted-foreground">
-          {t("Em branco, tudo segue como hoje: o card nasce no funil do número e quem atende é o agente publicado nele.")}
+          {t("Em branco, tudo segue como hoje: o cartão nasce no funil do número e quem atende é o agente publicado nele.")}
         </p>
         <div className="grid gap-4 sm:grid-cols-2">
           <div className="space-y-2">

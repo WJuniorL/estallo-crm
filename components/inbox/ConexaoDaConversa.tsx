@@ -58,7 +58,7 @@ export function ConexaoDaConversa({ contactId, channelSessionId, rotulo, podeTro
     </span>
   );
   const classe =
-    "inline-flex h-5 min-w-0 max-w-[11rem] items-center rounded-md border px-1.5 text-[10px] text-muted-foreground";
+    "inline-flex h-5 min-w-0 max-w-[11rem] items-center truncate rounded-md border px-1.5 text-[10px] text-muted-foreground";
 
   if (outros.length === 0)
     return (

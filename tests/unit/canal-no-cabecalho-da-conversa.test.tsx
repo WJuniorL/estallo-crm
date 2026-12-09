@@ -97,7 +97,7 @@ describe("no CABEÇALHO da conversa aberta", () => {
     expect(badge).toHaveTextContent("Peças");
     // Mesmo `title` da lista: o badge encolhe com nome longo e quem passa o
     // mouse lê o texto inteiro.
-    expect(screen.getByTitle("Entrou por Peças")).toBeInTheDocument();
+    expect(screen.getByTitle("Conexão: Peças")).toBeInTheDocument();
     // PII: com nome amigável o número não é exibido — nem aqui nem na lista.
     expect(badge.textContent).not.toContain("+193****1037");
     // #2383 (critério 5): a fonte é a SESSÃO da conversa, não o contato. O
@@ -120,8 +120,8 @@ describe("no CABEÇALHO da conversa aberta", () => {
 
     expect(screen.queryByTestId("canal-da-conversa")).not.toBeInTheDocument();
     expect(screen.getByRole("heading", { name: "João da Silva" })).toBeInTheDocument();
-    // Nenhum título "Entrou por …" no header: sem canal não há o que explicar.
-    expect(document.querySelector('[title^="Entrou por"]')).toBeNull();
+    // Nenhum título "Conexão: …" no header: sem canal não há o que explicar.
+    expect(document.querySelector('[title^="Conexão:"]')).toBeNull();
   });
 
   it("as DUAS telas calculam o rótulo pela MESMA função — uma só cadeia de regras", () => {

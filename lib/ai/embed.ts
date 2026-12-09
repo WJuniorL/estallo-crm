@@ -20,6 +20,7 @@ import {
   type ChaveDeEmbedding,
   type PontoDeEmbedding,
 } from "@/lib/ai/embeddings/chave";
+import { registrarUsoDeEmbedding } from "@/lib/ai/embeddings/registrar-uso";
 import { gatewayHeaders, type ModelId } from "@/lib/ai/gateway";
 import { logger } from "@/lib/logger";
 // O par (provedor, modelo): a mesma régua dos demais caminhos (issue #2377).
@@ -113,6 +114,7 @@ export async function embedText(
         chave.provedor === "openrouter" ? modelId : modelId.replace(/^openai\//, ""),
       );
 
+  const inicio = Date.now();
   const result = await embed({
     model: resolvido,
     value: content,
@@ -151,6 +153,18 @@ export async function embedText(
     (result.usage as { tokens?: number; promptTokens?: number } | undefined)?.tokens ??
     (result.usage as { tokens?: number; promptTokens?: number } | undefined)?.promptTokens ??
     0;
+
+  // A consulta se registra aqui. A indexação, não: quem indexa soma os trechos e
+  // grava uma linha por documento.
+  if (opts.ponto === "embedding_consultar") {
+    void registrarUsoDeEmbedding({
+      organizationId: opts.organizationId,
+      purpose: "embedding_consultar",
+      model: modelId,
+      tokens: promptTokens,
+      latencyMs: Date.now() - inicio,
+    });
+  }
 
   return { embedding: result.embedding, promptTokens, model: modelId };
 }

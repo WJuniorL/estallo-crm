@@ -35,6 +35,7 @@
  */
 
 import { embedText, SemChaveDeEmbeddingError } from "@/lib/ai/embed";
+import { registrarUsoDeEmbedding } from "@/lib/ai/embeddings/registrar-uso";
 import {
   FamiliaDaBaseIlegivelError,
   modeloDeEmbedding,
@@ -421,6 +422,17 @@ export async function indexarFonte(
   // Trecho que não gravou NÃO pode seguir para a ativação: a versão fica
   // incompleta e a anterior — que funciona — é quem deve continuar no ar.
   const falhas: Array<{ posicao: number; mensagem: string }> = [];
+  const inicio = Date.now();
+  let tokens = 0;
+  const registrarUso = (erro?: { message: string }) =>
+    registrarUsoDeEmbedding({
+      organizationId: fonte.organization_id,
+      purpose: "embedding_indexar",
+      model: modelo,
+      tokens,
+      latencyMs: Date.now() - inicio,
+      erro,
+    });
 
   for (let i = 0; i < pedacos.length; i++) {
     const p = pedacos[i]!;
@@ -433,8 +445,10 @@ export async function indexarFonte(
         chave,
       });
       embedding = r.embedding;
+      tokens += r.promptTokens;
     } catch (err) {
       const detalhe = err instanceof Error ? err.message : String(err);
+      await registrarUso({ message: detalhe });
       await markVersionFailed(versionId, fonte.organization_id, `embed@${i}: ${detalhe}`);
       return { tipo: "erro", detalhe: `embedding falhou no trecho ${i}: ${detalhe}` };
     }
@@ -464,6 +478,11 @@ export async function indexarFonte(
       gravados++;
     }
   }
+
+  // Documento que não ficou pronto não cobra, mas o gasto aparece.
+  await registrarUso(
+    gravados === 0 || falhas.length > 0 ? { message: "trechos_nao_gravados" } : undefined,
+  );
 
   if (gravados === 0) {
     await markVersionFailed(versionId, fonte.organization_id, "nenhum trecho gravado");

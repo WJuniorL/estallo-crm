@@ -15,6 +15,8 @@ import { audit } from "@/lib/audit";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { buildModel, chaveDePlataforma } from "@/lib/ai/runtime/agent";
 import { loadCredential } from "@/lib/ai/credentials";
+import { computeCost } from "@/lib/ai/cost";
+import { registrarChamadaDeIa } from "@/lib/ai/usage/registrar-chamada";
 import { slugDeNome } from "@/lib/leads/stage-editing";
 import {
   etapasParaGravar,
@@ -153,6 +155,7 @@ export async function dadosDoPasso(orgId: string, negocio: string): Promise<Dado
   }
 
   const sugestao = await sugerirFunil(ctx, async ({ system, prompt }) => {
+    const inicio = Date.now();
     const r = await generateText({
       model: buildModel(cerebro.provider, cerebro.apiKey, cerebro.model),
       system,
@@ -161,6 +164,23 @@ export async function dadosDoPasso(orgId: string, negocio: string): Promise<Dado
       // discursar bate no teto em vez de queimar o crédito de quem acabou de
       // colar a chave.
       maxOutputTokens: 900,
+    });
+    const entrada = r.usage.inputTokens ?? 0;
+    const saida = r.usage.outputTokens ?? 0;
+    const custo = await computeCost({
+      model: cerebro.model,
+      promptTokens: entrada,
+      completionTokens: saida,
+    });
+    await registrarChamadaDeIa(admin, {
+      organization_id: orgId,
+      purpose: "onboarding_funil",
+      provider: cerebro.provider,
+      model: cerebro.model,
+      input_tokens: entrada,
+      output_tokens: saida,
+      cost_cents: custo > 0 ? custo : null,
+      latency_ms: Date.now() - inicio,
     });
     return r.text;
   });

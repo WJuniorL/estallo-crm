@@ -493,11 +493,7 @@ export const PONTOS_DE_IA: readonly PontoDeIa[] = [
     },
     sintomaDeFalha:
       "Você sobe um documento e ele nunca fica pronto para uso; o agente responde sem conhecer o seu material.",
-    // `nenhum`, e não `llm_calls`: `lib/ai/embed.ts` não chama `logInvocation`
-    // nem passa pelo seam — não há uma linha de telemetria para este ponto em
-    // lugar nenhum. Declarar a tabela certa seria mentir sobre uma cobertura
-    // que não existe; a dívida fica visível com o nome dela.
-    registraEm: "nenhum",
+    registraEm: "llm_calls",
   },
   {
     id: "embedding_consultar",
@@ -506,14 +502,14 @@ export const PONTOS_DE_IA: readonly PontoDeIa[] = [
       "Encontra, entre os seus documentos, os trechos que respondem à pergunta do cliente.",
     papel: "lembrar",
     exige: { embeddingDims: 1536 },
-    emissor: "lib/agent-engine/edge/llm/embed.ts",
+    emissor: "lib/ai/embed.ts",
     fixo: {
       razao:
         "Precisa ser o mesmo modelo usado para indexar o material. Se for diferente, a busca continua funcionando, mas traz resultados errados sem avisar. Por isso a troca é feita junto com a reindexação, não aqui.",
     },
     sintomaDeFalha:
       "O agente responde de forma genérica, ignorando o que está escrito nos seus documentos.",
-    registraEm: "nenhum",
+    registraEm: "llm_calls",
   },
 
   // ───────────────────────────── Ver e ouvir ───────────────────────────────
@@ -618,6 +614,20 @@ export const PONTOS_DE_IA: readonly PontoDeIa[] = [
     sintomaDeFalha:
       "O ensaio do agente não devolve resposta, e você precisa publicar às cegas para descobrir se ficou bom.",
     registraEm: "ai_agent_runs",
+  },
+  {
+    id: "onboarding_funil",
+    rotulo: "Sugerir o seu primeiro funil",
+    oQueFaz:
+      "Na configuração inicial, propõe as etapas do funil a partir do que o seu negócio faz.",
+    papel: "melhorar",
+    exige: {},
+    emissor: "app/actions/onboarding/montarQuadro.ts",
+    fixo: {
+      razao: "Usa o mesmo modelo do agente que você acabou de criar na configuração inicial.",
+    },
+    sintomaDeFalha: "A configuração inicial mostra um funil pronto em vez de um feito para o seu negócio.",
+    registraEm: "llm_calls",
   },
   {
     id: "contagem_de_tokens",

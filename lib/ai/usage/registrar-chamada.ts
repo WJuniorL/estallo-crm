@@ -50,6 +50,8 @@ export interface ChamadaDeIa {
    */
   cost_cents: number | null;
   latency_ms: number;
+  /** Ausente = o preço da tabela para o `purpose`. */
+  coins?: number;
   /** Presente = a chamada falhou. `status` HTTP opcional, lido por `codigoDoErro`. */
   erro?: { message: string; status?: number } | null;
 }
@@ -70,7 +72,7 @@ export async function registrarChamadaDeIa(admin: Admin, chamada: ChamadaDeIa): 
       input_tokens: Math.max(0, Math.round(chamada.input_tokens)),
       output_tokens: Math.max(0, Math.round(chamada.output_tokens)),
       cost_cents: chamada.cost_cents,
-      coins: coinsDaChamada(chamada.purpose, erro !== null),
+      coins: chamada.coins ?? coinsDaChamada(chamada.purpose, erro !== null),
       latency_ms: Math.max(0, Math.round(chamada.latency_ms)),
       status: erro ? "erro" : "ok",
       error_code: erro ? codigoDoErro({ ...erro }) : null,

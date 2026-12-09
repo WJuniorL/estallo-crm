@@ -20,6 +20,7 @@
  */
 
 import { embedText } from "@/lib/ai/embed";
+import { registrarUsoDeEmbedding } from "@/lib/ai/embeddings/registrar-uso";
 import { modeloDeEmbedding, resolverChaveDeEmbedding } from "@/lib/ai/embeddings/chave";
 import { anonymize, detectResidualPii, padroesDaIngestao } from "@/lib/ai/anonymize";
 import { perfilDaOrganizacao } from "@/lib/legal/perfil-do-pais";
@@ -335,8 +336,18 @@ export async function ingestConversationsBatch(
 
       let embedding: number[];
       try {
+        const inicio = Date.now();
         const embedded = await embedText(content, { organizationId, chave });
         embedding = embedded.embedding;
+        // ponytail: uma linha por trecho; agrupar se a tabela pesar.
+        await registrarUsoDeEmbedding({
+          organizationId,
+          purpose: "embedding_indexar",
+          model: embedded.model,
+          tokens: embedded.promptTokens,
+          latencyMs: Date.now() - inicio,
+          semCobranca: true,
+        });
       } catch (err) {
         console.error(
           "[kb-conversations] embed failed for conv",

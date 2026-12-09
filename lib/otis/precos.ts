@@ -28,6 +28,8 @@ export const PRECO_EM_COINS: Readonly<Record<string, number>> = {
   // mídia
   transcricao_de_audio: 3,
   visao_de_imagem: 2,
+  // base de conhecimento: por DOCUMENTO indexado
+  embedding_indexar: 2,
   // montar e testar
   agent_preview: 3,
   teste_de_agente: 3,
@@ -50,9 +52,7 @@ export const PRECO_EM_COINS: Readonly<Record<string, number>> = {
   flywheel_judge: 0,
   flywheel_distiller: 0,
   connection_test: 0,
-  // ponytail: indexação é cobrada por DOCUMENTO, não por chamada; entra quando
-  // os embeddings passarem a gravar em llm_calls.
-  embedding_indexar: 0,
+  onboarding_funil: 0,
 };
 
 /** Chamada que falhou não cobra; `purpose` fora da tabela também não. */

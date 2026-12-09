@@ -2,6 +2,7 @@ import {
   AsYouType,
   getCountries,
   getCountryCallingCode,
+  isValidPhoneNumber,
   Metadata,
   parsePhoneNumberFromString,
   type CountryCode,
@@ -87,11 +88,17 @@ export function lerDigitado(texto: string, pais: CountryCode) {
 }
 
 /** Valor gravado (E.164, ou dígitos BR legados) → país e número para o campo. */
-export function separarTelefone(valor: string | null | undefined): { pais: CountryCode; mostrado: string } {
+export function separarTelefone(
+  valor: string | null | undefined,
+  padrao: CountryCode = "BR",
+): { pais: CountryCode; mostrado: string } {
   const v = (valor ?? "").trim();
-  if (!v) return { pais: "BR", mostrado: "" };
+  if (!v) return { pais: padrao, mostrado: "" };
   const n = parsePhoneNumberFromString(v.startsWith("+") ? v : `+${v.replace(/\D/g, "")}`) ?? parsePhoneNumberFromString(v, "BR");
   if (!n) return { pais: "BR", mostrado: v };
   const pais = n.country ?? paisDoDdi(n.countryCallingCode) ?? "BR";
   return { pais, mostrado: new AsYouType(pais).input(n.nationalNumber) };
 }
+
+/** O número existe pelas regras do país (DDD, tamanho, prefixo)? O servidor só confere o formato. */
+export const telefoneValido = (e164: string) => isValidPhoneNumber(e164);

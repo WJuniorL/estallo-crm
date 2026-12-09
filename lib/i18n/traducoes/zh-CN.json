@@ -1,10 +1,11 @@
 {
+  "Telefone inválido: confira o país e o número.": "电话号码无效：请检查国家和号码。",
+  "País e DDI": "国家和区号",
   "Código de país não reconhecido. Corrija o DDI depois do + ou escolha o país na lista.": "无法识别国家代码。请更正 + 后的区号，或从列表中选择国家。",
   "Número com código de área": "含区号的号码",
   "Nenhum país encontrado.": "未找到国家/地区。",
   "Países": "国家/地区",
   "Buscar por país ou DDI": "按国家或区号搜索",
-  "País do telefone": "电话国家/地区",
   "Selecionar todos desta página": "选择本页全部",
   "Número de contatos para confirmar": "输入联系人数量以确认",
   "Cada contato é apagado com as conversas dele, como no apagar de um contato só. Quem tem compromisso na agenda é mantido. Não dá para desfazer.": "每个联系人会连同其对话一起删除，与删除单个联系人相同。有日程预约的联系人会保留。此操作无法撤销。",

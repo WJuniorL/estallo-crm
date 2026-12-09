@@ -2,6 +2,7 @@ import { z } from "zod";
 
 import { listContactsHandler } from "@/app/api/v1/contacts/_handler";
 import { MODOS_DE_ETIQUETA } from "@/lib/inbox/marcador-da-conversa";
+import { nomeDoContato } from "@/lib/contacts/rotulo-do-contato";
 import type { Contact } from "@/lib/types/contacts";
 
 /**
@@ -60,7 +61,7 @@ export async function contatosDoFiltro(
 }
 
 const COLUNAS: Array<[string, (c: Contact) => string]> = [
-  ["nome", (c) => c.name ?? c.display_name ?? ""],
+  ["nome", (c) => nomeDoContato(c) ?? ""],
   ["telefone", (c) => c.phone_number ?? ""],
   ["email", (c) => c.email ?? ""],
   ["tags", (c) => c.tags.join(";")],

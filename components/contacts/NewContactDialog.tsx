@@ -19,6 +19,7 @@ import { Label } from "@/components/ui/label";
 import { normalizarTag, normalizarTags } from "@/lib/contacts/tag-normalizada";
 import { SeletorDeTags } from "@/components/tags/SeletorDeTags";
 import { TelefoneInternacional } from "@/components/ui/telefone-internacional";
+import { telefoneValido } from "@/lib/telefone/internacional";
 import { contactCreateSchemaDoPais, type ContactCreate } from "@/lib/schemas/contacts";
 import type { Contact } from "@/lib/types/contacts";
 import { useCreateContact } from "@/hooks/contacts/useCreateContact";
@@ -52,7 +53,8 @@ interface Props {
 
 export function NewContactDialog({ open, onOpenChange, nomeInicial, onCriado }: Props) {
   const t = useT();
-  const perfil = perfilDoPais(useActiveOrg()?.country);
+  const paisDaOrg = useActiveOrg()?.country;
+  const perfil = perfilDoPais(paisDaOrg);
   const create = useCreateContact();
   const [serverError, setServerError] = useState<string | null>(null);
 
@@ -71,7 +73,13 @@ export function NewContactDialog({ open, onOpenChange, nomeInicial, onCriado }: 
     const payload: Record<string, unknown> = { source: "manual" };
     if (values.name?.trim()) payload.name = values.name.trim();
     if (values.email?.trim()) payload.email = values.email.trim();
-    if (values.phone_number?.trim()) payload.phone_number = values.phone_number.trim();
+    if (values.phone_number?.trim()) {
+      if (!telefoneValido(values.phone_number.trim())) {
+        setServerError(t("Telefone inválido: confira o país e o número."));
+        return;
+      }
+      payload.phone_number = values.phone_number.trim();
+    }
     if (values.cpf?.trim()) payload.cpf = values.cpf.trim();
     if (tags.length) payload.tags = tags;
 
@@ -124,6 +132,7 @@ export function NewContactDialog({ open, onOpenChange, nomeInicial, onCriado }: 
               id="phone_number"
               value={telefone}
               onChange={(v) => form.setValue("phone_number", v, { shouldDirty: true })}
+              paisPadrao={paisDaOrg}
             />
           </div>
           <div className="space-y-2">

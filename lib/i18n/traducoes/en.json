@@ -1,10 +1,11 @@
 {
+  "Telefone inválido: confira o país e o número.": "Invalid phone: check the country and the number.",
+  "País e DDI": "Country and code",
   "Código de país não reconhecido. Corrija o DDI depois do + ou escolha o país na lista.": "Country code not recognized. Fix the code after the + or pick the country from the list.",
   "Número com código de área": "Number with area code",
   "Nenhum país encontrado.": "No country found.",
   "Países": "Countries",
   "Buscar por país ou DDI": "Search by country or code",
-  "País do telefone": "Phone country",
   "Selecionar todos desta página": "Select all on this page",
   "Número de contatos para confirmar": "Number of contacts to confirm",
   "Cada contato é apagado com as conversas dele, como no apagar de um contato só. Quem tem compromisso na agenda é mantido. Não dá para desfazer.": "Each contact is deleted along with its conversations, just like deleting a single contact. Contacts with calendar appointments are kept. This can't be undone.",

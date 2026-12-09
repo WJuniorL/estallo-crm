@@ -37,12 +37,13 @@ import type { Idioma } from "./idiomas";
 type Traducoes = Record<string, Partial<Record<Exclude<Idioma, "pt-BR">, string>>>;
 
 export const DICIONARIO: Traducoes = {
+  "Telefone inválido: confira o país e o número.": { es: "Teléfono inválido: revisa el país y el número." },
+  "País e DDI": { es: "País y código" },
   "Código de país não reconhecido. Corrija o DDI depois do + ou escolha o país na lista.": { es: "Código de país no reconocido. Corrige el código después del + o elige el país en la lista." },
   "Número com código de área": { es: "Número con código de área" },
   "Nenhum país encontrado.": { es: "Ningún país encontrado." },
   "Países": { es: "Países" },
   "Buscar por país ou DDI": { es: "Buscar por país o código" },
-  "País do telefone": { es: "País del teléfono" },
   "Selecionar todos desta página": { es: "Seleccionar todos de esta página" },
   "Número de contatos para confirmar": { es: "Número de contactos para confirmar" },
   "Cada contato é apagado com as conversas dele, como no apagar de um contato só. Quem tem compromisso na agenda é mantido. Não dá para desfazer.": { es: "Cada contacto se borra con sus conversaciones, igual que al borrar un solo contacto. Quien tiene una cita en la agenda se mantiene. No se puede deshacer." },

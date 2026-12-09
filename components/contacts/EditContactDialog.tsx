@@ -19,6 +19,7 @@ import { Label } from "@/components/ui/label";
 import { normalizarTag, normalizarTags } from "@/lib/contacts/tag-normalizada";
 import { SeletorDeTags } from "@/components/tags/SeletorDeTags";
 import { TelefoneInternacional } from "@/components/ui/telefone-internacional";
+import { telefoneValido } from "@/lib/telefone/internacional";
 import { contactPatchSchemaDoPais, type ContactPatch } from "@/lib/schemas/contacts";
 import { useUpdateContact } from "@/hooks/contacts/useUpdateContact";
 import { CustomFieldsEditor, type CustomFieldDef } from "@/components/contacts/CustomFieldsEditor";
@@ -44,7 +45,8 @@ interface Props {
 
 export function EditContactDialog({ contact, open, onOpenChange, customFieldDefs = [] }: Props) {
   const t = useT();
-  const perfil = perfilDoPais(useActiveOrg()?.country);
+  const paisDaOrg = useActiveOrg()?.country;
+  const perfil = perfilDoPais(paisDaOrg);
   const update = useUpdateContact(contact.id);
   const [serverError, setServerError] = useState<string | null>(null);
 
@@ -85,7 +87,13 @@ export function EditContactDialog({ contact, open, onOpenChange, customFieldDefs
     const payload: Record<string, unknown> = {};
     if (values.name?.trim()) payload.name = values.name.trim();
     if (values.email?.trim()) payload.email = values.email.trim();
-    if (values.phone_number?.trim()) payload.phone_number = values.phone_number.trim();
+    if (values.phone_number?.trim()) {
+      if (!telefoneValido(values.phone_number.trim())) {
+        setServerError(t("Telefone inválido: confira o país e o número."));
+        return;
+      }
+      payload.phone_number = values.phone_number.trim();
+    }
     // Igual aos campos de cima: só manda quando há data. O `type="date"` devolve
     // `AAAA-MM-DD` (a forma que `contactPatchSchema` e a coluna `birthdate` já
     // exigem), então o diálogo não normaliza nada — o que se digita é o que se
@@ -134,6 +142,7 @@ export function EditContactDialog({ contact, open, onOpenChange, customFieldDefs
               id="ec-phone"
               value={telefone}
               onChange={(v) => form.setValue("phone_number", v, { shouldDirty: true })}
+              paisPadrao={paisDaOrg}
             />
           </div>
           <div className="space-y-2">

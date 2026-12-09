@@ -28,14 +28,18 @@ export function TelefoneInternacional({
   value,
   onChange,
   disabled,
+  paisPadrao,
 }: {
   id: string;
   value: string | null | undefined;
   onChange: (e164: string) => void;
   disabled?: boolean;
+  /** País da organização (ISO), usado enquanto o campo está vazio. Brasil se não reconhecido. */
+  paisPadrao?: string | null;
 }) {
   const t = useT();
-  const inicial = useMemo(() => separarTelefone(value), [value]);
+  const padrao = (paisPadrao && paisPorIso(paisPadrao.toUpperCase())?.iso) || "BR";
+  const inicial = useMemo(() => separarTelefone(value, padrao), [value, padrao]);
   const [pais, setPais] = useState<CountryCode>(inicial.pais);
   const [texto, setTexto] = useState(inicial.mostrado);
   const [ddiDesconhecido, setDdiDesconhecido] = useState(false);
@@ -62,7 +66,7 @@ export function TelefoneInternacional({
   useEffect(() => {
     if (value === ultimoEnviado.current) return;
     ultimoEnviado.current = value;
-    const s = separarTelefone(value);
+    const s = separarTelefone(value, padrao);
     setPais(s.pais);
     setTexto(s.mostrado);
     setDdiDesconhecido(false);
@@ -99,7 +103,7 @@ export function TelefoneInternacional({
           <PopoverTrigger
             type="button"
             disabled={disabled}
-            aria-label={`${t("País do telefone")}: ${atual.nome} (+${atual.ddi})`}
+            aria-label={`${t("País e DDI")}: ${atual.nome} (+${atual.ddi})`}
             data-testid={`${id}-pais`}
             className="inline-flex h-9 shrink-0 items-center gap-1.5 rounded-md border border-input bg-transparent px-3 text-sm tabular-nums hover:bg-muted disabled:opacity-50"
           >
@@ -137,7 +141,7 @@ export function TelefoneInternacional({
                   aria-selected={p.iso === pais}
                   onClick={() => escolher(p.iso)}
                   className={cn(
-                    "flex w-full items-center gap-2.5 px-3 py-2 text-left text-sm outline-none hover:bg-muted focus-visible:bg-muted",
+                    "flex w-full items-center gap-2.5 px-3 py-2 text-left text-sm outline-hidden hover:bg-muted focus-visible:bg-muted",
                     p.iso === pais && "font-semibold",
                   )}
                 >

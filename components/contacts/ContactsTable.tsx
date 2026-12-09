@@ -47,6 +47,12 @@ interface Props {
   orderBy: ContactOrderBy;
   orderDir: "asc" | "desc";
   onSort: (column: ContactOrderBy) => void;
+  /** Seleção para as ações em massa. Ausente, a coluna de marcação não aparece. */
+  selecao?: {
+    marcados: ReadonlySet<string>;
+    alternar: (id: string) => void;
+    alternarTodos: (marcar: boolean) => void;
+  };
 }
 
 function displayName(c: Contact, t: (texto: string) => string = (texto) => texto): string {
@@ -110,7 +116,7 @@ function SortableHead({
   );
 }
 
-export function ContactsTable({ contacts, orderBy, orderDir, onSort }: Props) {
+export function ContactsTable({ contacts, orderBy, orderDir, onSort, selecao }: Props) {
   const localeDaData = useLocaleDeData();
   const t = useT();
   const clientesLigado = useActiveOrg()?.cliente_pela_agenda === true;
@@ -182,6 +188,24 @@ export function ContactsTable({ contacts, orderBy, orderDir, onSort }: Props) {
     <Table>
       <TableHeader>
         <TableRow>
+          {selecao && (
+            <TableHead className="w-10">
+              <input
+                type="checkbox"
+                className="size-4 cursor-pointer accent-primary"
+                aria-label={t("Selecionar todos desta página")}
+                data-testid="contatos-marcar-pagina"
+                checked={contacts.length > 0 && contacts.every((c) => selecao.marcados.has(c.id))}
+                ref={(el) => {
+                  if (el)
+                    el.indeterminate =
+                      contacts.some((c) => selecao.marcados.has(c.id)) &&
+                      !contacts.every((c) => selecao.marcados.has(c.id));
+                }}
+                onChange={(e) => selecao.alternarTodos(e.target.checked)}
+              />
+            </TableHead>
+          )}
           <SortableHead
             label={t("Nome")}
             column="display_name"
@@ -219,7 +243,23 @@ export function ContactsTable({ contacts, orderBy, orderDir, onSort }: Props) {
       </TableHeader>
       <TableBody>
         {contacts.map((c) => (
-          <TableRow key={c.id} className="cursor-pointer">
+          <TableRow
+            key={c.id}
+            className="cursor-pointer"
+            data-state={selecao?.marcados.has(c.id) ? "selected" : undefined}
+          >
+            {selecao && (
+              <TableCell className="w-10">
+                <input
+                  type="checkbox"
+                  className="size-4 cursor-pointer accent-primary"
+                  aria-label={`${t("Selecionar")} ${displayName(c)}`}
+                  data-testid={`contatos-marcar-${c.id}`}
+                  checked={selecao.marcados.has(c.id)}
+                  onChange={() => selecao.alternar(c.id)}
+                />
+              </TableCell>
+            )}
             <TableCell className="font-medium">
               <Link href={`/app/contacts/${c.id}`} className="hover:underline">
                 {displayName(c)}

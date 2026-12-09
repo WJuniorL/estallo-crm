@@ -5,7 +5,7 @@ import { useMemo, useState } from "react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
-import { Input } from "@/components/ui/input";
+import { SeletorDeTags } from "@/components/tags/SeletorDeTags";
 import { Label } from "@/components/ui/label";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { flowGraphSchema, nodeBranches, type FlowGraph } from "@/lib/followup/graph-schema";
@@ -20,14 +20,14 @@ import { useT } from "@/hooks/i18n/useT";
 export function SimularCaminho({ graph }: { graph: FlowGraph }) {
   const t = useT();
   const [aberto, setAberto] = useState(false);
-  const [etiquetas, setEtiquetas] = useState("");
+  const [etiquetas, setEtiquetas] = useState<string[]>([]);
   const [escolhas, setEscolhas] = useState<Record<string, string>>({});
   const valido = useMemo(() => flowGraphSchema.safeParse(graph), [graph]);
   const passos = useMemo(
     () =>
       aberto && valido.success
         ? simularCaminho(valido.data, {
-            fatos: { tags: etiquetas.split(",").map((s) => s.trim()).filter(Boolean) },
+            fatos: { tags: etiquetas },
             escolhas,
           })
         : [],
@@ -55,12 +55,12 @@ export function SimularCaminho({ graph }: { graph: FlowGraph }) {
           ) : (
             <div className="space-y-3">
               <div className="space-y-1">
-                <Label htmlFor="simular-etiquetas">{t("Etiquetas do lead (exemplo)")}</Label>
-                <Input
-                  id="simular-etiquetas"
-                  value={etiquetas}
-                  placeholder={t("ex.: vip, orcamento-aberto")}
-                  onChange={(e) => setEtiquetas(e.target.value)}
+                <Label>{t("Etiquetas do lead (exemplo)")}</Label>
+                <SeletorDeTags
+                  entidade="lead"
+                  valor={etiquetas}
+                  onChange={setEtiquetas}
+                  rotulo={t("Etiquetas do lead (exemplo)")}
                 />
               </div>
               {decisoes.map((n) => (

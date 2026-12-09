@@ -3553,4 +3553,19 @@ Migration 0725: a conversa 1:1 de WhatsApp é única por (organização, contato
 
 **Não coberto pela tela:** o menu de troca no cabeçalho e o separador no fio (precisa de duas sessões WhatsApp conectadas).
 
+## J-contatos-em-massa — Ações em massa e exportação de contatos (2026-12-09)
+
+Rotas: `POST /api/v1/contacts/bulk` (contar, apagar, adicionar e remover tag; alvo = ids
+ou o filtro atual, até 5.000) e `POST /api/v1/contacts/export` (CSV do mesmo alvo). As duas
+passam pelos handlers do gesto individual e auditam (`contact.bulk_action`, `contact.exported`).
+
+| Caso | Onde | Estado |
+| --- | --- | --- |
+| Validação; contar não escreve; apagar conta o 409 da agenda; tag soma sem duplicar; suporte só-leitura recusado | `app/api/v1/contacts/bulk/route.test.ts` | unit |
+| CSV com BOM, escape e fórmula neutralizada, telefone intacto | `lib/contacts/em-massa.test.ts` | unit |
+| Telefone internacional: máscara BR, troca de país pelo +DDI, valor gravado volta ao campo | `lib/telefone/internacional.test.ts` | unit |
+| Negócio da tarefa abre o card no Inbox | `tests/unit/inbox-tarefas-pendentes-do-contato.test.tsx` | unit |
+
+**Não coberto pela tela:** seleção e ações em massa, o seletor de país e o lápis do Inbox ainda
+não têm spec e2e.
 

@@ -1,6 +1,6 @@
 "use client";
 import { useState } from "react";
-import { useForm } from "react-hook-form";
+import { useForm, useWatch } from "react-hook-form";
 import { toast } from "sonner";
 import { useActiveOrg } from "@/hooks/auth/AuthProvider";
 import { useT } from "@/hooks/i18n/useT";
@@ -16,7 +16,9 @@ import {
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { normalizarTags } from "@/lib/contacts/tag-normalizada";
+import { normalizarTag, normalizarTags } from "@/lib/contacts/tag-normalizada";
+import { SeletorDeTags } from "@/components/tags/SeletorDeTags";
+import { TelefoneInternacional } from "@/components/ui/telefone-internacional";
 import { contactCreateSchemaDoPais, type ContactCreate } from "@/lib/schemas/contacts";
 import type { Contact } from "@/lib/types/contacts";
 import { useCreateContact } from "@/hooks/contacts/useCreateContact";
@@ -26,7 +28,7 @@ interface FormShape {
   email?: string;
   phone_number?: string;
   cpf?: string;
-  tagsRaw?: string;
+  tags?: string[];
 }
 
 interface Props {
@@ -55,14 +57,16 @@ export function NewContactDialog({ open, onOpenChange, nomeInicial, onCriado }: 
   const [serverError, setServerError] = useState<string | null>(null);
 
   const form = useForm<FormShape>({
-    defaultValues: { name: nomeInicial ?? "", email: "", phone_number: "", cpf: "", tagsRaw: "" },
+    defaultValues: { name: nomeInicial ?? "", email: "", phone_number: "", cpf: "", tags: [] },
   });
+  const telefone = useWatch({ control: form.control, name: "phone_number" });
+  const tagsAtuais = useWatch({ control: form.control, name: "tags" }) ?? [];
 
   async function onSubmit(values: FormShape) {
     setServerError(null);
     // A MESMA normalização da API (lib/contacts/tag-normalizada): o que a ficha
     // grava é o que o filtro `?tag=` casa (issue #1224).
-    const tags = normalizarTags((values.tagsRaw ?? "").split(","));
+    const tags = normalizarTags(values.tags ?? []);
 
     const payload: Record<string, unknown> = { source: "manual" };
     if (values.name?.trim()) payload.name = values.name.trim();
@@ -115,11 +119,11 @@ export function NewContactDialog({ open, onOpenChange, nomeInicial, onCriado }: 
             <Input id="email" type="email" {...form.register("email")} />
           </div>
           <div className="space-y-2">
-            <Label htmlFor="phone_number">{t("Telefone (E.164)")}</Label>
-            <Input
+            <Label htmlFor="phone_number">{t("Telefone")}</Label>
+            <TelefoneInternacional
               id="phone_number"
-              placeholder={perfil.telefoneExemplo}
-              {...form.register("phone_number")}
+              value={telefone}
+              onChange={(v) => form.setValue("phone_number", v, { shouldDirty: true })}
             />
           </div>
           <div className="space-y-2">
@@ -131,8 +135,14 @@ export function NewContactDialog({ open, onOpenChange, nomeInicial, onCriado }: 
             <Input id="cpf" placeholder={perfil.documento.exemplo} {...form.register("cpf")} />
           </div>
           <div className="space-y-2">
-            <Label htmlFor="tagsRaw">{t("Tags (separadas por vírgula)")}</Label>
-            <Input id="tagsRaw" placeholder="vip, recompra" {...form.register("tagsRaw")} />
+            <Label>{t("Tags")}</Label>
+            <SeletorDeTags
+              entidade="contact"
+              valor={tagsAtuais}
+              onChange={(novas) => form.setValue("tags", novas, { shouldDirty: true })}
+              normalizar={normalizarTag}
+              rotulo={t("Tags do contato")}
+            />
           </div>
           {serverError && (
             <p className="text-sm text-error-fg">{serverError}</p>

@@ -3,8 +3,6 @@
 import { useT } from "@/hooks/i18n/useT";
 import { useLocaleDeData } from "@/hooks/i18n/useLocaleDeData";
 import { format } from "date-fns";
-import { Button } from "@/components/ui/button";
-import { Skeleton } from "@/components/ui/skeleton";
 import { safePublicLink, type ProspectEnrichment } from "@/lib/prospecting/schema";
 
 function BusinessLink({ value, label }: { value: string | null; label?: string }) {
@@ -23,39 +21,22 @@ function BusinessLink({ value, label }: { value: string | null; label?: string }
   );
 }
 
+/**
+ * O que a Prospecção descobriu sobre a empresa do contato. Só existe para o
+ * contato prospectado: sem esse dado, o card não aparece.
+ */
 export function LeadEnrichment({
   data,
-  loading,
-  error,
-  onRetry,
 }: {
   data: (ProspectEnrichment & { collected_at: string }) | null;
-  loading: boolean;
-  error: boolean;
-  onRetry: () => void;
 }) {
   const t = useT();
   const locale = useLocaleDeData();
-  const collected = data ? new Date(data.collected_at) : null;
+  if (!data) return null;
+  const collected = new Date(data.collected_at);
   return (
     <section data-testid="inbox-enrichment" className="min-w-0 rounded-lg border p-3 text-xs">
       <h3 className="font-semibold">{t("Sobre a empresa")}</h3>
-      {error ? (
-        <div className="mt-2 space-y-2">
-          <p className="text-muted-foreground">
-            {t("Não foi possível carregar o enriquecimento.")}
-          </p>
-          <Button size="sm" variant="outline" onClick={onRetry}>
-            {t("Tentar novamente")}
-          </Button>
-        </div>
-      ) : loading ? (
-        <Skeleton className="mt-2 h-20 w-full" />
-      ) : !data ? (
-        <p className="mt-2 text-muted-foreground">
-          {t("Sem dados de enriquecimento para este contato.")}
-        </p>
-      ) : (
         <div className="mt-3 space-y-3">
           <div>
             <p className="font-medium break-words">{data.name}</p>
@@ -117,15 +98,13 @@ export function LeadEnrichment({
           <div className="space-y-1 border-t pt-2 text-muted-foreground">
             <p>
               {t("Fonte: pesquisa de empresas")}
-              {collected &&
-                !Number.isNaN(collected.getTime()) &&
+              {!Number.isNaN(collected.getTime()) &&
                 ` · ${format(collected, "P", { locale })}`}
             </p>
             <BusinessLink value={data.maps_url} label={t("Ver no Google Maps")} />
             <p>{t("Dados públicos coletados na busca; podem ter mudado.")}</p>
           </div>
         </div>
-      )}
     </section>
   );
 }

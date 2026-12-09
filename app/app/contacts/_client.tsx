@@ -1,7 +1,7 @@
 "use client";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { useT } from "@/hooks/i18n/useT";
-import { Plus, MagnifyingGlass, UploadSimple, UsersThree } from "@/lib/ui/icons";
+import { DownloadSimple, Plus, MagnifyingGlass, UploadSimple, UsersThree } from "@/lib/ui/icons";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
@@ -26,6 +26,8 @@ import { TAG_DE_CLIENTE } from "@/lib/contacts/cliente";
 import { type ModoDeEtiqueta } from "@/lib/inbox/marcador-da-conversa";
 import { useActiveOrg } from "@/hooks/auth/AuthProvider";
 import { MergeDialog } from "@/components/contacts/MergeDialog";
+import { AcoesEmMassa, exportarContatos } from "@/components/contacts/AcoesEmMassa";
+import type { FiltroDaLista } from "@/lib/contacts/em-massa";
 import { EmptyContacts } from "@/components/empty";
 import type { ContactOrderBy } from "@/lib/schemas/contacts";
 
@@ -47,6 +49,8 @@ const SOURCE_OPTIONS = [
 ];
 
 const PAGE_SIZE_OPTIONS = [25, 50, 100] as const;
+
+const SEM_SELECAO: ReadonlySet<string> = new Set();
 
 export function ContactsListClient() {
   const t = useT();
@@ -88,6 +92,32 @@ export function ContactsListClient() {
     [search, tags, tagMode, source, soPessoais, orderBy, orderDir, limit],
   );
   const q = useContactList(filters);
+
+  // O filtro atual no formato das ações em massa e da exportação.
+  const filtroDaLista = useMemo<FiltroDaLista>(
+    () => ({
+      ...(search ? { search } : {}),
+      ...(tags.length > 0 ? { tag: tags } : {}),
+      ...(tagMode === "ou" ? { modo: "ou" as const } : {}),
+      ...(source ? { source } : {}),
+      ...(soPessoais ? { pessoais: true } : {}),
+    }),
+    [search, tags, tagMode, source, soPessoais],
+  );
+  // A seleção vale para o filtro em que foi feita: trocar o filtro troca o
+  // universo, e a seleção antiga deixa de valer sem precisar de efeito.
+  const chaveDoFiltro = JSON.stringify(filtroDaLista);
+  const [selecao, setSelecao] = useState<{ chave: string; marcados: ReadonlySet<string>; todos: boolean }>({
+    chave: "",
+    marcados: new Set(),
+    todos: false,
+  });
+  const vale = selecao.chave === chaveDoFiltro;
+  const marcados = vale ? selecao.marcados : SEM_SELECAO;
+  const todosDoFiltro = vale && selecao.todos;
+  const selecionar = (marcadosNovos: ReadonlySet<string>, todos = false) =>
+    setSelecao({ chave: chaveDoFiltro, marcados: marcadosNovos, todos });
+  const [exportando, setExportando] = useState(false);
 
   const allContacts = useMemo(
     () => q.data?.pages.flatMap((p) => p.data) ?? [],
@@ -148,6 +178,19 @@ export function ContactsListClient() {
           <Button variant="outline" onClick={() => setImportOpen(true)}>
             <UploadSimple size={16} weight="bold" aria-hidden />
             <span>{t("Importar CSV")}</span>
+          </Button>
+          <Button
+            variant="outline"
+            disabled={exportando}
+            title={t("Exporta os contatos do filtro atual em CSV")}
+            data-testid="contatos-exportar"
+            onClick={async () => {
+              setExportando(true);
+              await exportarContatos({ filtro: filtroDaLista }, t).finally(() => setExportando(false));
+            }}
+          >
+            <DownloadSimple size={16} weight="bold" aria-hidden />
+            <span>{exportando ? t("Exportando…") : t("Exportar")}</span>
           </Button>
           <Button onClick={() => setCreateOpen(true)}>
             <Plus size={16} weight="bold" aria-hidden />
@@ -327,12 +370,32 @@ export function ContactsListClient() {
         </Card>
       ) : (
         <>
+          <AcoesEmMassa
+            marcados={marcados}
+            todosDoFiltro={todosDoFiltro}
+            filtro={filtroDaLista}
+            paginaInteiraMarcada={allContacts.length > 0 && allContacts.every((c) => marcados.has(c.id))}
+            haMais={Boolean(q.hasNextPage)}
+            onSelecionarTodosDoFiltro={() => selecionar(marcados, true)}
+            onLimpar={() => selecionar(new Set())}
+          />
           <Card className="overflow-hidden">
             <ContactsTable
               contacts={allContacts}
               orderBy={orderBy}
               orderDir={orderDir}
               onSort={handleSort}
+              selecao={{
+                marcados,
+                alternar: (id) => {
+                  const n = new Set(marcados);
+                  if (n.has(id)) n.delete(id);
+                  else n.add(id);
+                  selecionar(n);
+                },
+                alternarTodos: (marcar) =>
+                  selecionar(marcar ? new Set(allContacts.map((c) => c.id)) : new Set()),
+              }}
             />
           </Card>
           <div className="flex flex-col items-center gap-2 sm:flex-row sm:justify-between">

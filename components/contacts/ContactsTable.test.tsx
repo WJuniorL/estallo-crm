@@ -5,6 +5,12 @@ import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { ContactsTable } from "./ContactsTable";
 import type { Contact } from "@/lib/types/contacts";
 
+// O seletor de tags lê o cadastro de etiquetas da organização; aqui ele vem vazio.
+vi.mock("@/components/tags/CoresDasEtiquetas", async (importOriginal) => ({
+  ...(await importOriginal<Record<string, unknown>>()),
+  useEtiquetasDaEntidade: () => [],
+}));
+
 // Issue #2715 — a linha ganha o atalho de edição: presença e ordem dos ícones,
 // e abertura do MESMO diálogo da ficha (EditContactDialog) pré-preenchido.
 

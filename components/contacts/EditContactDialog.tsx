@@ -16,12 +16,13 @@ import {
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { normalizarTags } from "@/lib/contacts/tag-normalizada";
+import { normalizarTag, normalizarTags } from "@/lib/contacts/tag-normalizada";
+import { SeletorDeTags } from "@/components/tags/SeletorDeTags";
+import { TelefoneInternacional } from "@/components/ui/telefone-internacional";
 import { contactPatchSchemaDoPais, type ContactPatch } from "@/lib/schemas/contacts";
 import { useUpdateContact } from "@/hooks/contacts/useUpdateContact";
 import { CustomFieldsEditor, type CustomFieldDef } from "@/components/contacts/CustomFieldsEditor";
 import type { Contact } from "@/lib/types/contacts";
-import { phoneForDisplay } from "@/lib/channels/phone-variants";
 
 interface FormShape {
   name?: string;
@@ -29,7 +30,7 @@ interface FormShape {
   phone_number?: string;
   /** `AAAA-MM-DD` — a MESMA forma de `contactPatchSchema` e da coluna do banco. */
   birthdate?: string;
-  tagsRaw?: string;
+  tags?: string[];
   custom_fields?: Record<string, unknown>;
 }
 
@@ -51,23 +52,25 @@ export function EditContactDialog({ contact, open, onOpenChange, customFieldDefs
     defaultValues: {
       name: contact.name ?? "",
       email: contact.email ?? "",
-      phone_number: contact.phone_number ? phoneForDisplay(contact.phone_number) : "",
+      phone_number: contact.phone_number ?? "",
       birthdate: contact.birthdate ?? "",
-      tagsRaw: contact.tags.join(", "),
+      tags: contact.tags,
       custom_fields: contact.custom_fields ?? {},
     },
   });
 
   const customFields = useWatch({ control: form.control, name: "custom_fields" });
+  const telefone = useWatch({ control: form.control, name: "phone_number" });
+  const tagsAtuais = useWatch({ control: form.control, name: "tags" }) ?? [];
 
   useEffect(() => {
     if (open) {
       form.reset({
         name: contact.name ?? "",
         email: contact.email ?? "",
-        phone_number: contact.phone_number ? phoneForDisplay(contact.phone_number) : "",
+        phone_number: contact.phone_number ?? "",
         birthdate: contact.birthdate ?? "",
-        tagsRaw: contact.tags.join(", "),
+        tags: contact.tags,
         custom_fields: contact.custom_fields ?? {},
       });
     }
@@ -77,7 +80,7 @@ export function EditContactDialog({ contact, open, onOpenChange, customFieldDefs
     setServerError(null);
     // A MESMA normalização da API (lib/contacts/tag-normalizada): o que a ficha
     // grava é o que o filtro `?tag=` casa (issue #1224).
-    const tags = normalizarTags((values.tagsRaw ?? "").split(","));
+    const tags = normalizarTags(values.tags ?? []);
 
     const payload: Record<string, unknown> = {};
     if (values.name?.trim()) payload.name = values.name.trim();
@@ -126,16 +129,26 @@ export function EditContactDialog({ contact, open, onOpenChange, customFieldDefs
             <Input id="ec-email" type="email" {...form.register("email")} />
           </div>
           <div className="space-y-2">
-            <Label htmlFor="ec-phone">{t("Telefone (E.164)")}</Label>
-            <Input id="ec-phone" {...form.register("phone_number")} />
+            <Label htmlFor="ec-phone">{t("Telefone")}</Label>
+            <TelefoneInternacional
+              id="ec-phone"
+              value={telefone}
+              onChange={(v) => form.setValue("phone_number", v, { shouldDirty: true })}
+            />
           </div>
           <div className="space-y-2">
             <Label htmlFor="ec-birthdate">{t("Data de nascimento")}</Label>
             <Input id="ec-birthdate" type="date" {...form.register("birthdate")} />
           </div>
           <div className="space-y-2">
-            <Label htmlFor="ec-tags">{t("Tags")}</Label>
-            <Input id="ec-tags" {...form.register("tagsRaw")} />
+            <Label>{t("Tags")}</Label>
+            <SeletorDeTags
+              entidade="contact"
+              valor={tagsAtuais}
+              onChange={(novas) => form.setValue("tags", novas, { shouldDirty: true })}
+              normalizar={normalizarTag}
+              rotulo={t("Tags do contato")}
+            />
           </div>
           {customFieldDefs.length > 0 && (
             <div className="space-y-3 rounded-md border border-border p-3">

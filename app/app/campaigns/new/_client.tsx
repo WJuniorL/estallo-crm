@@ -21,6 +21,8 @@ import { useMemo, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
+import { SeletorDeTags } from "@/components/tags/SeletorDeTags";
+import { normalizarTag } from "@/lib/contacts/tag-normalizada";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { useCriarCampanha, usePreviaDaAudiencia } from "@/hooks/campanhas/useCampanhas";
@@ -44,8 +46,8 @@ export function NovaCampanha() {
   const [canal, setCanal] = useState("");
   const [baseLegal, setBaseLegal] = useState<"consent" | "legitimate_interest">("consent");
   const [liaRef, setLiaRef] = useState("");
-  const [comAlgumaTag, setComAlgumaTag] = useState("");
-  const [semTags, setSemTags] = useState("");
+  const [comAlgumaTag, setComAlgumaTag] = useState<string[]>([]);
+  const [semTags, setSemTags] = useState<string[]>([]);
   const [semInteracao, setSemInteracao] = useState("");
   const [limite, setLimite] = useState("100");
   const [texto, setTexto] = useState("");
@@ -68,8 +70,8 @@ export function NovaCampanha() {
 
   const filtro = useMemo(
     () => ({
-      com_alguma_tag: listar(comAlgumaTag),
-      sem_tags: listar(semTags),
+      com_alguma_tag: comAlgumaTag,
+      sem_tags: semTags,
       sem_interacao_ha_dias: semInteracao ? Number(semInteracao) : null,
       funis: funilDoPublico ? [funilDoPublico] : [],
       etapas: etapaDoPublico ? [etapaDoPublico] : [],
@@ -236,21 +238,23 @@ export function NovaCampanha() {
         </p>
         <div className="grid gap-4 sm:grid-cols-2">
           <div className="space-y-2">
-            <Label htmlFor="com-tags">{t("Com alguma destas etiquetas")}</Label>
-            <Input
-              id="com-tags"
-              value={comAlgumaTag}
-              onChange={(e) => setComAlgumaTag(e.target.value)}
-              placeholder={t("separe por vírgula")}
+            <Label>{t("Com alguma destas etiquetas")}</Label>
+            <SeletorDeTags
+              entidade="contact"
+              valor={comAlgumaTag}
+              onChange={setComAlgumaTag}
+              normalizar={normalizarTag}
+              rotulo={t("Com alguma destas etiquetas")}
             />
           </div>
           <div className="space-y-2">
-            <Label htmlFor="sem-tags">{t("Sem nenhuma destas etiquetas")}</Label>
-            <Input
-              id="sem-tags"
-              value={semTags}
-              onChange={(e) => setSemTags(e.target.value)}
-              placeholder={t("separe por vírgula")}
+            <Label>{t("Sem nenhuma destas etiquetas")}</Label>
+            <SeletorDeTags
+              entidade="contact"
+              valor={semTags}
+              onChange={setSemTags}
+              normalizar={normalizarTag}
+              rotulo={t("Sem nenhuma destas etiquetas")}
             />
           </div>
           <div className="space-y-2">
@@ -523,9 +527,3 @@ export function NovaCampanha() {
   );
 }
 
-function listar(bruto: string): string[] {
-  return bruto
-    .split(",")
-    .map((s) => s.trim())
-    .filter(Boolean);
-}

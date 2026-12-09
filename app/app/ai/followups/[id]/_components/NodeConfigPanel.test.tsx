@@ -14,6 +14,12 @@ import type { RFNode } from "@/lib/followup/graph-mappers";
 import { NodeConfigPanel } from "./NodeConfigPanel";
 import { NODE_VISUALS } from "./nodes/nodeVisuals";
 
+// O seletor de tags lê o cadastro de etiquetas da organização; aqui ele vem vazio.
+vi.mock("@/components/tags/CoresDasEtiquetas", async (importOriginal) => ({
+  ...(await importOriginal<Record<string, unknown>>()),
+  useEtiquetasDaEntidade: () => [],
+}));
+
 vi.mock("@/hooks/auth/AuthProvider", () => ({
   usePermission: () => false,
 }));

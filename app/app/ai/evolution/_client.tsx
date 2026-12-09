@@ -70,7 +70,7 @@ const SIGNIFICA_PERDIDOS =
  * delas, perdas contadas como avanço. A redação neutra é a única fiel.
  */
 const SIGNIFICA_MUDANCAS =
-  "Quantas vezes o agente registrou que um cliente mudou de passo no atendimento — o sinal de que a conversa andou, e não só aconteceu. Inclui as mudanças para fechado e para perdido, então não leia como só progresso. Cartão movido à mão no quadro não entra aqui.";
+  "Quantas vezes o agente registrou que um cliente avançou de etapa no atendimento — sinal de que a conversa progrediu. Inclui mudanças para fechado e para perdido, então não é só progresso. Cards movidos à mão no quadro não contam.";
 
 /**
  * O numerador soma DUAS fontes com garantias diferentes: o runtime atual
@@ -80,7 +80,7 @@ const SIGNIFICA_MUDANCAS =
  * frase entrega a CONSEQUÊNCIA (leia como estimativa) e para por aí.
  */
 const SIGNIFICA_AJUDA =
-  "Conversas que o agente passou para um atendente humano, a cada 100 mensagens recebidas. Leia como estimativa: no geral o mesmo caso conta uma vez só, mesmo que o cliente peça ajuda várias vezes, mas em parte dos atendimentos ele pode contar mais de uma.";
+  "Conversas que o agente passou para uma pessoa, a cada 100 mensagens recebidas. É uma estimativa: em geral cada caso conta uma vez, mesmo que o cliente peça ajuda várias vezes, mas alguns atendimentos podem contar mais de uma.";
 
 /**
  * Uma ajuda em 5.000 mensagens é 0,02 a cada 100 — com uma casa decimal isso
@@ -455,7 +455,7 @@ function Conteudo({ payload }: { payload: NonNullable<ReturnType<typeof useEvolu
               // mas não tem data" era inalcançável.
               <Vazio
                 texto={t(
-                  "Seu agente ainda não aprendeu nada neste período. Ele aprende de três jeitos: você publica uma regra na Memória da IA, aprova uma sugestão de melhoria na aba Propostas do agente, ou instala uma habilidade em Skills da IA.",
+                  "Seu agente não aprendeu nada neste período. Ele aprende quando você publica uma regra na Memória da IA, aprova uma sugestão na aba Propostas do agente ou instala uma habilidade em Skills da IA.",
                 )}
                 acoes={[
                   { href: "/app/ai/memory", label: t("Publicar uma regra") },

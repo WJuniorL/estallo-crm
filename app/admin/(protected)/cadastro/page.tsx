@@ -79,7 +79,7 @@ export default async function Page() {
             <>
               <p className="mt-1">
                 {traduzir(
-                  "A troca só vale para o cadastro direto depois da próxima atualização do servidor: o CRM já segue o modo novo, mas o GoTrue da VPS continua com o modo anterior. Esta tela só avisa — nada é corrigido aqui.",
+                  "A mudança só vale para o cadastro direto após a próxima atualização do servidor: o CRM já usa o modo novo, mas o GoTrue da VPS ainda usa o anterior. Esta tela apenas avisa; nada é corrigido aqui.",
                   usuario.idioma,
                 )}
               </p>

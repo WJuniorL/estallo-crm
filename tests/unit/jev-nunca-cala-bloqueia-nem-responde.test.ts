@@ -496,7 +496,7 @@ describe("o Jev nunca cala, bloqueia nem responde o cliente", () => {
     expect(violacoesDeEscrita(alcanceDoJev)).toEqual([]);
   });
 
-  it("a cola dos pedidos no worker só LÊ a regra de hoje e os fatos do turno — não passa, não bloqueia, não escreve", () => {
+  it("a cola dos pedidos no worker só LÊ a regra atual e os fatos do turno — não passa, não bloqueia, não escreve", () => {
     expect(violacoesDaCola(textoDaCola)).toEqual([]);
 
     // Controle positivo: é a cola de verdade, ela importa do agent-engine (o que

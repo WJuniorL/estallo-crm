@@ -2,9 +2,9 @@
  * A RESPOSTA AO FOLLOW-UP, PELO JEV — o que o admin vê no cartão, pela tela.
  *
  * A tarefa `followup` ("Ler a resposta ao follow-up") SÓ OBSERVA nesta versão, e
- * só roda onde a IA de sempre escolhe a saída de um passo "Classificar (IA)":
+ * só roda onde a IA principal escolhe a saída de um passo "Classificar (IA)":
  * um follow-up publicado (ou uma inscrição que ainda anda numa versão) com esse
- * passo e DUAS saídas ou mais. Com uma saída só não há escolha — a IA de sempre
+ * passo e DUAS saídas ou mais. Com uma saída só não há escolha — a IA principal
  * e o Jev só poderiam devolver ela, e cada resposta seria uma concordância paga
  * e vazia (`saidasCabemNaPergunta`, `lib/ai/decisao/tarefas.ts`). O cartão diz:
  *
@@ -62,9 +62,9 @@ const sufixo = String(Date.now()).slice(-6);
 
 /** Os textos da tela, em pt-BR, como o admin os lê (`CartaoDoJev.tsx` e `TAREFA_DO_FOLLOWUP`). */
 const NAO_RODA_SEM_FLUXO =
-  "Não roda agora: nenhum follow-up publicado tem o passo “Classificar (IA)” com duas saídas ou mais. O Jev só lê a resposta do cliente onde a sua IA de sempre escolhe entre saídas — publique, em Follow-ups, um fluxo com esse passo.";
+  "Não está rodando: nenhum follow-up publicado tem o passo “Classificar (IA)” com duas saídas ou mais. O Jev só lê a resposta do cliente onde a sua IA principal escolhe entre saídas. Publique um fluxo com esse passo em Follow-ups.";
 const POR_QUE_SO_OBSERVA =
-  "Nesta versão, o Jev só observa esta tarefa: quem escolhe a saída do fluxo é sempre a sua IA de sempre, e não há como deixar o Jev decidir. A saída escolhida muda o caminho do cliente no fluxo, então primeiro se mede, com respostas de verdade, o quanto os dois concordam.";
+  "Por enquanto, nesta tarefa o Jev só observa e não há como deixar o Jev decidir: quem escolhe a saída do fluxo é sempre a sua IA principal. Como a saída muda o caminho do cliente, primeiro medimos, com respostas reais, o quanto os dois concordam.";
 const CONCORDANCIA_VAZIA =
   "Ainda não há mensagens medidas pelos dois. A comparação aparece aqui assim que houver.";
 
@@ -261,7 +261,7 @@ test.describe("Jev — a resposta ao follow-up, pela tela", () => {
     /** Os dois cartões "Não roda" dizem a mesma coisa: o porquê, a porta, e nada de decidir. */
     async function esperarNaoRoda(): Promise<void> {
       const cartao = await abrirOCartao(page);
-      // Ligado e medindo — sem a IA de sempre do seed validada, "sozinho" no clima.
+      // Ligado e medindo — sem a IA principal do seed validada, "sozinho" no clima.
       await expect(cartao).toHaveAttribute("data-estado", /^(observando|sozinho)$/);
       const linha = cartao.getByTestId("jev-tarefa-followup");
       await expect(linha).toContainText("Ler a resposta ao follow-up");

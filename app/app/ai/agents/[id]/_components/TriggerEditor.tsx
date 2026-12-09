@@ -161,7 +161,7 @@ export function TriggerEditor({ value, onChange, disabled, organizationTimezone 
         />
         <p className="text-xs text-muted-foreground">
           {t(
-            "Deixe em branco para o agente responder a tudo. Se preencher, ele só entra quando a mensagem contiver uma dessas palavras — separe por barra vertical (|). Aceita expressão regular, para quem já conhece.",
+            "Deixe em branco para o agente responder a tudo. Se preencher, ele só responde quando a mensagem tiver uma destas palavras, separadas por barra vertical (|). Aceita expressão regular.",
           )}
         </p>
       </div>

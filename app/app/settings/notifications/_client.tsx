@@ -3,11 +3,15 @@
 import { useT } from "@/hooks/i18n/useT";
 
 import { useSyncExternalStore } from "react";
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { toast } from "sonner";
 
 import { Card } from "@/components/ui/card";
 import { Switch } from "@/components/ui/switch";
 import { useNotificationPermission } from "@/hooks/notifications/useNotificationPermission";
+import { apiClient } from "@/lib/api/client";
 import {
+  CATEGORIAS_DE_EMAIL,
   NOTIFY_UI_CATEGORIES,
   assinarPrefs,
   getPrefsSnapshot,
@@ -24,7 +28,15 @@ const LABELS: Record<NotifyCategory, string> = {
   lead_lost: "Lead perdido",
   mention: "Você foi mencionado",
   call_inbound: "Ligação recebida",
+  handoff: "Precisa de uma pessoa",
 };
+
+const AJUDA: Partial<Record<NotifyCategory, string>> = {
+  handoff: "Quando o assistente passa a conversa para alguém da equipe.",
+};
+
+type EmailPrefs = { categorias: string[]; disponivel: boolean };
+const temEmail = (cat: NotifyCategory) => (CATEGORIAS_DE_EMAIL as readonly string[]).includes(cat);
 
 export function NotificationPrefsClient() {
   const t = useT();
@@ -32,6 +44,31 @@ export function NotificationPrefsClient() {
   const prefs = useSyncExternalStore(assinarPrefs, getPrefsSnapshot, getPrefsSnapshotDoServidor);
   const denied = permission === "denied";
   const unsupported = permission === "unsupported";
+  const qc = useQueryClient();
+  const { data: email } = useQuery({
+    queryKey: ["notificacoes-email"],
+    queryFn: () => apiClient.get<{ data: EmailPrefs }>("/api/v1/notifications/email").then((r) => r.data),
+  });
+  const gravarEmail = useMutation({
+    mutationFn: (categorias: string[]) =>
+      apiClient.put<{ data: { categorias: string[] } }>("/api/v1/notifications/email", { categorias }),
+    onMutate: (categorias) => {
+      const antes = qc.getQueryData<EmailPrefs>(["notificacoes-email"]);
+      if (antes) qc.setQueryData<EmailPrefs>(["notificacoes-email"], { ...antes, categorias });
+      return { antes };
+    },
+    onError: (_e, _v, ctx) => {
+      if (ctx?.antes) qc.setQueryData(["notificacoes-email"], ctx.antes);
+      toast.error(t("Não foi possível salvar. Tente de novo."));
+    },
+  });
+
+  function onToggleEmail(category: NotifyCategory, on: boolean) {
+    const atual = new Set(email?.categorias ?? []);
+    if (on) atual.add(category);
+    else atual.delete(category);
+    gravarEmail.mutate([...atual]);
+  }
 
   async function onToggle(category: NotifyCategory, channel: NotifyChannelPref, on: boolean) {
     if (channel === "push" && on) {
@@ -59,6 +96,7 @@ export function NotificationPrefsClient() {
             <tr key={cat} className="border-b last:border-0">
               <td className="px-4 py-3">
                 {t(LABELS[cat])}
+                {AJUDA[cat] ? <p className="mt-1 text-xs text-muted-foreground">{t(AJUDA[cat])}</p> : null}
                 {cat === "message" && denied ? (
                   <p className="mt-1 text-xs text-muted-foreground">
                     {t(
@@ -68,7 +106,18 @@ export function NotificationPrefsClient() {
                 ) : null}
               </td>
               <td className="px-4 py-3 text-center">
-                <Switch checked={false} disabled aria-label={`${t(LABELS[cat])} via email`} />
+                {temEmail(cat) ? (
+                  <Switch
+                    checked={email?.categorias.includes(cat) ?? false}
+                    disabled={!email?.disponivel}
+                    onCheckedChange={(on) => onToggleEmail(cat, on)}
+                    aria-label={`${t(LABELS[cat])} via email`}
+                  />
+                ) : (
+                  <span className="text-muted-foreground" title={t("Não disponível por e-mail")}>
+                    —
+                  </span>
+                )}
               </td>
               <td className="px-4 py-3 text-center">
                 <Switch

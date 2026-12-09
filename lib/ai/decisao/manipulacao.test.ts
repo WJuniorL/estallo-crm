@@ -56,9 +56,9 @@ const JEV_ALTO: ManipulacaoDoJev = {
   latenciaMs: 250,
 };
 
-describe("nivelFinalDaManipulacao — o Jev só SOMA, e nunca no lugar da IA de sempre", () => {
+describe("nivelFinalDaManipulacao — o Jev só SOMA, e nunca no lugar da IA principal", () => {
   const casos: Array<[string, { level: NivelDeManipulacao; falhou?: boolean } | null, Pick<ManipulacaoDoJev, "estado" | "nivel"> | null, NivelDeManipulacao]> = [
-    ["observando: vale a IA de sempre, mesmo com o Jev dizendo high", { level: "none" }, { estado: "observando", nivel: "high" }, "none"],
+    ["observando: vale a IA principal, mesmo com o Jev dizendo high", { level: "none" }, { estado: "observando", nivel: "high" }, "none"],
     ["decidindo: o maior dos dois", { level: "none" }, { estado: "decidindo", nivel: "high" }, "high"],
     ["decidindo: low da IA e high do Jev dão high", { level: "low" }, { estado: "decidindo", nivel: "high" }, "high"],
     ["decidindo nunca rebaixa o high da IA", { level: "high" }, { estado: "decidindo", nivel: "none" }, "high"],
@@ -150,7 +150,7 @@ describe("perguntarManipulacaoAoJev", () => {
     ["escolha fora dos três níveis", () => respostaCom("medio")],
     ["fornecedor fora do ar", () => new Response("erro", { status: 503 })],
     ["chave recusada", () => new Response("{}", { status: 401 })],
-  ])("%s: null, e o turno segue com a IA de sempre", async (_c, resposta) => {
+  ])("%s: null, e o turno segue com a IA principal", async (_c, resposta) => {
     const { pool } = poolCom(LIGADO);
     expect(
       await perguntarManipulacaoAoJev(
@@ -173,13 +173,13 @@ describe("perguntarManipulacaoAoJev", () => {
     expect(erro?.params).toContain("jailbreak_detect");
     expect(erro?.sql).toMatch(/'erro'/);
     // `jev_observacao`, e não `jev`: com `jev`, Execuções afirma a consequência de
-    // ninguém ter medido — e aqui a IA de sempre seguiu decidindo.
+    // ninguém ter medido — e aqui a IA principal seguiu decidindo.
     expect(erro?.sql).toMatch(/'jev_observacao'\)/);
     expect(erro?.sql).not.toMatch(/'jev'\)/);
     expect(erro?.params).toEqual(expect.arrayContaining(["contato-1", "job-1", "jev_credencial_invalida", 401]));
   });
 
-  it("falha que passa sozinha (fora do ar) fica só no log: a IA de sempre decidiu e ninguém precisa agir", async () => {
+  it("falha que passa sozinha (fora do ar) fica só no log: a IA principal decidiu e ninguém precisa agir", async () => {
     const { pool, consultas } = poolCom(LIGADO);
     await perguntarManipulacaoAoJev(
       pool,
@@ -227,8 +227,8 @@ describe("registrarManipulacaoDoJev", () => {
 
   it.each([
     ["o sinal dele mudou o nível: a origem é jev", "low", "high", "jev"],
-    ["a IA de sempre decidiu: jev_observacao", "high", "high", "jev_observacao"],
-    ["a IA de sempre falhou e valeu none: jev_observacao", null, "none", "jev_observacao"],
+    ["a IA principal decidiu: jev_observacao", "high", "high", "jev_observacao"],
+    ["a IA principal falhou e valeu none: jev_observacao", null, "none", "jev_observacao"],
   ] as const)("%s", async (_c, daIa, final, origem) => {
     const { pool, consultas } = poolCom(null);
     await registrarManipulacaoDoJev(pool, registro(daIa, final));

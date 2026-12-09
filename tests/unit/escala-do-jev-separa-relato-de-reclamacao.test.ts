@@ -10,7 +10,7 @@
  * ABAIXO do `DEFAULT_SENTIMENT_THRESHOLD` (0.3). O caso da #2209 ("Fui
  * bloqueado na Uber") era lido como reclamação e passava para uma pessoa — e o
  * prompt novo do #2216 não alcança este caminho, porque ele só é o insumo da
- * IA de sempre.
+ * IA principal.
  *
  * ─── O que este teste pode e não pode provar ──────────────────────────────
  *

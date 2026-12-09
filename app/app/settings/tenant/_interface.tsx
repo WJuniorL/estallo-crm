@@ -44,7 +44,7 @@ export function InterfaceDaEmpresaForm({ initial, role }: Props) {
       <h2 className="text-sm font-medium">{t("Menu lateral")}</h2>
       <p className="text-xs text-muted-foreground">
         {t(
-          "Escolha as áreas que esta empresa mostra. Cada pessoa escolhe menos do que isto em Equipe — nunca mais — e as áreas essenciais continuam sempre visíveis. As permissões não mudam: o que o papel autoriza segue acessível por link, aviso e busca.",
+          "Escolha as áreas que esta empresa mostra. Em Equipe, cada pessoa pode ter menos áreas que isto, nunca mais; as áreas essenciais aparecem sempre. As permissões não mudam: o que o papel permite continua acessível por link, aviso e busca.",
         )}
       </p>
       <InterfaceEditor

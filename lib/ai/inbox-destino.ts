@@ -146,7 +146,7 @@ export const POLITICAS_DE_AVISO = {
   // IA › Follow-ups (QueueTab lê cron_jobs); a orientação nomeia os dois lugares.
   org_reativada: {
     refs: [],
-    orientacao: "A IA não respondeu nem vai responder sozinha às conversas que chegaram durante a suspensão: abra o Inbox e procure-as nas abas Fila e Automático. Os agendamentos e os passos de follow-up que este aviso cita também não voltam sozinhos: confira em IA › Follow-ups.",
+    orientacao: "A IA não respondeu e não vai responder sozinha às conversas recebidas durante a suspensão: procure-as no Inbox, nas abas Fila e Automático. Os agendamentos e passos de follow-up citados neste aviso também não voltam sozinhos: confira em IA › Follow-ups.",
     geral: { papel: "agent", href: "/app/inbox", rotulo: "Abrir o Inbox" },
   },
   // A cobrança do revendedor (spec cobrança §2.5). Os avisos da régua nascem

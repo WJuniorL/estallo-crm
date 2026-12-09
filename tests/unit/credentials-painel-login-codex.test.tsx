@@ -87,7 +87,7 @@ describe("onde o painel e o interruptor moram (#1672, itens 1 e 6)", () => {
 
   it("o interruptor do módulo continua em /admin/sistema", () => {
     expect(form).toContain('modulo: "login_codex"');
-    expect(form).toContain("cada empresa vê em Credenciais o painel");
+    expect(form).toContain("cada empresa vê em Credenciais a opção");
   });
 
   it("o painel SAIU de /admin/sistema", () => {

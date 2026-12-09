@@ -278,7 +278,7 @@ export function AtendimentoForm({ initial }: { initial: AtendimentoConfig }) {
             </span>
             <span className="block text-xs text-muted-foreground">
               {t(
-                "O tempo conta a partir do último sinal de uma pessoa na conversa: assumir, responder pela tela ou pelo celular. Só devolve onde há agente publicado. Desligado, vale a regra de sempre: a IA só volta quando alguém clica em Devolver.",
+                "O tempo conta a partir da última ação de uma pessoa na conversa: assumir ou responder pela tela ou pelo celular. Só devolve onde há agente publicado. Desligado, a IA só volta quando alguém clica em Devolver.",
               )}
             </span>
           </span>

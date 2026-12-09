@@ -61,7 +61,7 @@ const semeado = {
   roteador: randomUUID(),
   vendas: randomUUID(),
   suporte: randomUUID(),
-  /** A credencial da "IA de sempre" que esta spec cadastra (vazia até o passo que a cria). */
+  /** A credencial da "IA principal" que esta spec cadastra (vazia até o passo que a cria). */
   iaDeSempre: "",
 };
 
@@ -157,7 +157,7 @@ async function apagarORoteador(): Promise<void> {
   if (semeado.iaDeSempre) {
     await ok(
       admin.from("ai_provider_credentials").delete().eq("id", semeado.iaDeSempre),
-      "apagar a IA de sempre",
+      "apagar a IA principal",
     );
   }
   await ok(admin.from("jev_router_decisions" as "jev_observacoes").delete()
@@ -224,7 +224,7 @@ test.describe("Jev no roteador — Testar classificação, pela tela", () => {
     await limparOJev(orgId);
     await semearORoteador();
 
-    // A PRÉ-CONDIÇÃO "a empresa tem IA de sempre" é desta spec, não de quem roda
+    // A PRÉ-CONDIÇÃO "a empresa tem IA principal" é desta spec, não de quem roda
     // antes dela. Sem uma chave de conversa VALIDADA e decifrável, o cartão fica
     // "sozinho" (o Jev decide o clima sem com quem comparar), e o "observando" que
     // esta spec afirma nunca aparece — medido rodando a spec sozinha e também
@@ -234,16 +234,16 @@ test.describe("Jev no roteador — Testar classificação, pela tela", () => {
     // só DEPOIS de ele terminar a validação é marcada à mão — senão o resultado
     // dele sobrescreveria a marca. A mesma chave falsa é a "sua IA" que "não
     // respondeu" no Testar classificação. O provedor é o da organização do seed
-    // (anthropic): a IA de sempre é a do provedor que a empresa escolheu.
-    await test.step("a IA de sempre da empresa: uma chave de conversa cadastrada e validada", async () => {
+    // (anthropic): a IA principal é a do provedor que a empresa escolheu.
+    await test.step("a IA principal da empresa: uma chave de conversa cadastrada e validada", async () => {
       const criou = await page.request.post("/api/v1/ai/credentials", {
         data: {
           provider: "anthropic",
-          label: `IA de sempre ${sufixo}`,
+          label: `IA principal ${sufixo}`,
           api_key: "sk-ant-e2e-ia-de-sempre-0000000000000000000000",
         },
       });
-      expect(criou.status(), "a IA de sempre não foi cadastrada").toBe(201);
+      expect(criou.status(), "a IA principal não foi cadastrada").toBe(201);
       semeado.iaDeSempre = ((await criou.json()) as { data: { id: string } }).data.id;
       await expect(async () => {
         const { data } = await admin
@@ -259,7 +259,7 @@ test.describe("Jev no roteador — Testar classificação, pela tela", () => {
           .from("ai_provider_credentials")
           .update({ validated_at: new Date().toISOString(), validation_error: null } as never)
           .eq("id", semeado.iaDeSempre),
-        "marcar a IA de sempre como validada",
+        "marcar a IA principal como validada",
       );
     });
 
@@ -279,7 +279,7 @@ test.describe("Jev no roteador — Testar classificação, pela tela", () => {
 
     await test.step("o cartão: três tarefas, e a do roteador nova, só observando (R7)", async () => {
       const cartao = await abrirOCartao(page);
-      // Recém-ligado com a IA de sempre cadastrada (a do seed, de chave falsa): observando.
+      // Recém-ligado com a IA principal cadastrada (a do seed, de chave falsa): observando.
       await expect(cartao).toHaveAttribute("data-estado", "observando");
       await expect(cartao.getByTestId("jev-tarefa-clima")).toBeVisible();
       await expect(cartao.getByTestId("jev-tarefa-manipulacao")).toBeVisible();
@@ -370,7 +370,7 @@ test.describe("Jev no roteador — Testar classificação, pela tela", () => {
       await page.getByRole("alertdialog").getByRole("button", { name: "Deixar o Jev decidir" }).click();
       await expect(cartao.getByTestId("jev-tarefa-roteador")).toHaveAttribute("data-estado", "decidindo");
       await page.getByLabel("Como o roteador consulta as IAs").selectOption("sob_demanda");
-      await expect(page.getByText("A IA de sempre só é chamada se o Jev falhar ou estiver inseguro.")).toBeVisible();
+      await expect(page.getByText("A IA principal só é chamada se o Jev falhar ou estiver inseguro.")).toBeVisible();
       const leitura = await page.request.get("/api/v1/ai/jev");
       expect((await leitura.json()).data.config.modo_roteador).toBe("sob_demanda");
       await page.evaluate(() => window.scrollTo(0, 0));

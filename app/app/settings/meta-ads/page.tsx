@@ -60,7 +60,7 @@ export default async function MetaAdsSettingsPage() {
         <h1 className="text-2xl font-semibold tracking-tight">{t("Meta Ads")}</h1>
         <p className="max-w-2xl text-sm text-muted-foreground">
           {t(
-            "Conecte um token de acesso para o sistema ler o desempenho das suas campanhas e mostrá-lo em Análise › Meta Ads. É uma conexão só de leitura: nada é criado, pausado ou alterado na sua conta de anúncios.",
+            "Conecte um token de acesso para o sistema ler o desempenho das suas campanhas em Análise › Meta Ads. A conexão é só de leitura: nada é criado, pausado ou alterado na sua conta de anúncios.",
           )}
         </p>
       </header>

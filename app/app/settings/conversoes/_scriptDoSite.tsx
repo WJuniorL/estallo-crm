@@ -46,7 +46,7 @@ export function ScriptDoSite({
       <h2 className="text-lg font-semibold">{t("Script para instalar no site")}</h2>
       <p className="text-sm text-muted-foreground">
         {t(
-          "Salve e ligue a captura do Google ou do site. Depois, copie este script uma única vez para todas as páginas do seu site, antes de fechar o head. Se trocar os números configurados, copie o script novamente.",
+          "Salve e ligue a captura do Google ou do site. Depois, cole este script uma vez em todas as páginas do site, antes de fechar o head. Se trocar os números configurados, cole o script de novo.",
         )}
       </p>
       {snippet ? (
@@ -77,17 +77,17 @@ export function ScriptDoSite({
       </p>
       <p className="text-sm text-muted-foreground">
         {t(
-          "A origem fica na mesma aba e no mesmo domínio durante a navegação. Uma nova campanha substitui a anterior. Ao clicar, o CRM gera o código na mensagem; ele precisa ser enviado pelo visitante. A mensagem usada é a que você salvou na captura.",
+          "A origem é mantida enquanto a pessoa navega na mesma aba e no mesmo domínio. Uma campanha nova substitui a anterior. Ao clicar, o CRM põe um código na mensagem, que o visitante precisa enviar. O texto usado é o que você salvou na captura.",
         )}
       </p>
       <p className="text-sm text-muted-foreground">
         {t(
-          'Para não guardar a origem na aba, adicione data-storage="none" ao script. Para excluir um link, adicione data-rastreio-ignorar nele. Botões controlados apenas por JavaScript e links abreviados precisam de adaptação no site.',
+          'Para não guardar a origem na aba, adicione data-storage="none" ao script. Para ignorar um link, adicione data-rastreio-ignorar nele. Botões que funcionam só por JavaScript e links encurtados precisam de ajuste no site.',
         )}
       </p>
       <p className="text-sm text-muted-foreground">
         {t(
-          "Teste abrindo o site com os parâmetros de uma campanha, navegando para outra página e clicando no WhatsApp. Confira o código na mensagem e a origem no contato. UTMs identificam a campanha no CRM; não garantem atribuição de conversão pela Meta.",
+          "Para testar: abra o site com os parâmetros de uma campanha, vá para outra página e clique no WhatsApp. Confira o código na mensagem e a origem no contato. UTMs identificam a campanha no CRM, mas não garantem a atribuição da conversão pela Meta.",
         )}
       </p>
     </section>

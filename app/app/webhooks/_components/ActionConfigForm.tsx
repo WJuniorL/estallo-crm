@@ -319,7 +319,7 @@ function SendAiMessageForm({
           }
         />
         <p className="text-xs text-muted-foreground">
-          {t("O agente já sabe que é a PRIMEIRA mensagem, logo depois de a pessoa preencher o formulário, e recebe todos os campos que ela respondeu. Aqui você diz o que fazer com eles — quanto mais concreto, melhor a mensagem.")}
+          {t("O agente já sabe que esta é a PRIMEIRA mensagem, enviada logo após a pessoa preencher o formulário, e recebe todas as respostas dela. Diga aqui o que fazer com elas — quanto mais concreto, melhor a mensagem.")}
         </p>
       </div>
     </div>

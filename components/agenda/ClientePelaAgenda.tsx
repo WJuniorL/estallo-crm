@@ -174,7 +174,7 @@ export function ClientePelaAgenda({
 
       <p className="text-sm text-text-muted">
         {t(
-          "Com isto ligado, todo contato com horário marcado ganha a etiqueta “cliente” e a ficha passa a mostrar “Cliente desde”. Ao ligar, quem já teve horário marcado também ganha. Horário cancelado e falta não contam: se não sobrar nenhum horário que conte, sai a etiqueta que o sistema pôs — a que a equipe pôs à mão fica. Se alguém da equipe tirar a etiqueta, ela não volta.",
+          "Com isto ligado, todo contato com horário marcado recebe a etiqueta “cliente” e a ficha passa a mostrar “Cliente desde”. Ao ligar, quem já teve horário marcado também recebe. Cancelamentos e faltas não contam: se não sobrar nenhum horário válido, a etiqueta posta pelo sistema sai (a posta pela equipe fica). Se alguém da equipe remover a etiqueta, ela não volta.",
         )}
       </p>
 
@@ -188,7 +188,7 @@ export function ClientePelaAgenda({
 
       <p className="text-sm text-text-muted">
         {t(
-          "As automações “Quando um contato ganhar uma tag” disparam uma vez por contato: na primeira vez que o sistema acrescenta a etiqueta. Não disparam para quem já era cliente ao ligar, para quem já tinha a etiqueta posta à mão, nem de novo para quem cancela e marca outra vez.",
+          "As automações “Quando um contato ganhar uma tag” disparam uma vez por contato, na primeira vez que o sistema põe a etiqueta. Não disparam para quem já era cliente ao ligar, para quem já tinha a etiqueta posta à mão, nem de novo para quem cancela e remarca.",
         )}
       </p>
 
@@ -215,7 +215,7 @@ export function ClientePelaAgenda({
             <AlertDialogTitle>{t("Ligar clientes pela agenda?")}</AlertDialogTitle>
             <AlertDialogDescription>
               {t(
-                "Todos os contatos que já tiveram horário marcado (sem contar cancelados e faltas) ganham a etiqueta “cliente” agora. Se a regra já esteve ligada, quem ficou sem horário que conte perde a etiqueta que o sistema tinha posto. Desligar depois não tira a etiqueta de ninguém.",
+                "Todos os contatos que já tiveram horário marcado (sem contar cancelamentos e faltas) recebem a etiqueta “cliente” agora. Se a regra já esteve ligada, quem ficou sem horário válido perde a etiqueta posta pelo sistema. Desligar depois não remove a etiqueta de ninguém.",
               )}
             </AlertDialogDescription>
           </AlertDialogHeader>

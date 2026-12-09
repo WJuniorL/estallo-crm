@@ -400,7 +400,7 @@ export function ConnectWhatsappClient({
             </p>
             <p className="mt-1">
               {t(
-                "Dá para conectar e já enviar, mas as respostas do cliente não vão chegar até quem administra a instalação cadastrar o App da Meta, em Admin › API Oficial (Meta). Se você quer atender hoje, o caminho do código com o celular funciona agora — e dá para trocar depois, sem perder nada.",
+                "Você já pode conectar e enviar mensagens, mas as respostas dos clientes só chegarão depois que o administrador da instalação cadastrar o App da Meta em Admin › API Oficial (Meta). Para atender hoje, conecte pelo código com o celular — dá para trocar depois sem perder nada.",
               )}
             </p>
           </div>

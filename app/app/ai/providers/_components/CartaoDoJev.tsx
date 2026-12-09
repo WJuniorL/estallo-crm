@@ -8,7 +8,7 @@
  * no seletor de cada ponto (escolhido ali, todo atendimento morreria), e ganha
  * este cartão, que leva quem nunca ouviu falar dele da chave até os números:
  * pegar a chave, colar, testar, concordar com o envio para fora do país, ligar,
- * comparar com a IA de sempre e, só então, deixá-lo decidir.
+ * comparar com a IA principal e, só então, deixá-lo decidir.
  *
  * Os dados vêm de `GET /api/v1/ai/jev`; o estado mostrado é derivado deles, e
  * nunca guardado aqui, para a tela não discordar da rota que o worker obedece.
@@ -68,7 +68,7 @@ export interface DadosDoJev {
   por_tarefa?: TarefaNoCartao[];
   tem_ia_de_sempre: boolean;
   /**
-   * A IA de sempre do ROTEADOR, a mesma pergunta que o turno faz antes de deixar
+   * A IA principal do ROTEADOR, a mesma pergunta que o turno faz antes de deixar
    * o Jev rotear sozinho (`temIaDeSempre`). Ausente (imagem anterior) vale `false`:
    * sem saber, o cartão não oferece o modo que dispensaria a reserva.
    */
@@ -110,7 +110,7 @@ export interface TarefaNoCartao {
   /** Começou sozinha e ninguém escolheu nada ainda. */
   novo: boolean;
   /**
-   * A concordância dela com a IA de sempre nos últimos dias. Ausente na
+   * A concordância dela com a IA principal nos últimos dias. Ausente na
    * resposta da imagem anterior: lá só o clima a tinha, em `numeros.observacao`.
    */
   observacao?: Concordancia | null;
@@ -219,7 +219,7 @@ function estadoDoJev(d: DadosDoJev): Estado {
     // guarda o `modo` de antes, e um "Observando" aqui afirmaria que ele mede.
     const tarefas = tarefasDoCartao(d);
     const clima = tarefas.find((t) => t.id === TAREFA_DO_CLIMA.id);
-    // Sem a IA de sempre não há com quem comparar nem quem cubra: o worker
+    // Sem a IA principal não há com quem comparar nem quem cubra: o worker
     // deixa o Jev decidir o clima qualquer que seja o estado — menos desligado.
     if (!d.tem_ia_de_sempre && clima && clima.estado !== "desligada") return "sozinho";
     // A tarefa parada pela camada não mede nada: não faz o cartão observar nem decidir.
@@ -275,10 +275,10 @@ const podeDecidir = (tarefaId: string) => {
 const decide = (t: TarefaNoCartao) => t.estado === "decidindo" && !avisaAEquipe(t.id);
 
 /**
- * As tarefas que rodam, pela família: as que o Jev compara com a IA de sempre,
+ * As tarefas que rodam, pela família: as que o Jev compara com a IA principal,
  * e as em cascata, que só contam as mensagens com um pedido que a regra de hoje
  * não reconheceu (e, em "Avisar a equipe", abrem aviso). A frase do cartão não
- * pode falar de comparar nem da "sua IA de sempre" quando só estas rodam.
+ * pode falar de comparar nem da "sua IA principal" quando só estas rodam.
  */
 function oQueRoda(d: DadosDoJev): { comparam: number; daParaDeixarDecidir: boolean; cascata: number; avisando: boolean } {
   const rodando = tarefasDoCartao(d).filter(roda);
@@ -299,19 +299,19 @@ function fraseObservando(d: DadosDoJev, t: (texto: string) => string): string {
   const r = oQueRoda(d);
   if (r.comparam === 0) {
     return r.avisando
-      ? t("Observando — o Jev conta as mensagens em que o cliente faz um pedido que a regra de hoje não reconheceu, e avisa a equipe na Central. Ele não decide nada no atendimento.")
-      : t("Observando — o Jev só conta as mensagens em que o cliente faz um pedido que a regra de hoje não reconheceu. Nada muda no atendimento.");
+      ? t("Observando — o Jev conta as mensagens em que o cliente faz um pedido que a regra atual não reconheceu, e avisa a equipe na Central. Ele não decide nada no atendimento.")
+      : t("Observando — o Jev só conta as mensagens em que o cliente faz um pedido que a regra atual não reconheceu. Nada muda no atendimento.");
   }
   if (!r.daParaDeixarDecidir) {
-    if (r.cascata === 0) return t("Observando — a sua IA de sempre decide, e o Jev só é comparado com ela.");
+    if (r.cascata === 0) return t("Observando — a sua IA principal decide, e o Jev só é comparado com ela.");
     return r.avisando
-      ? t("Observando — onde o Jev compara, a sua IA de sempre decide, e ele só é comparado com ela. Nos pedidos do cliente, ele conta as mensagens em que a regra de hoje não reconheceu o pedido, e avisa a equipe.")
-      : t("Observando — onde o Jev compara, a sua IA de sempre decide, e ele só é comparado com ela. Nos pedidos do cliente, ele só conta as mensagens em que a regra de hoje não reconheceu o pedido.");
+      ? t("Observando — a sua IA principal decide e o Jev só é comparado com ela. Nos pedidos do cliente, ele conta as mensagens em que a regra atual não reconheceu o pedido e avisa a equipe.")
+      : t("Observando — a sua IA principal decide e o Jev só é comparado com ela. Nos pedidos do cliente, ele só conta as mensagens em que a regra atual não reconheceu o pedido.");
   }
-  if (r.cascata === 0) return t("Observando — a sua IA de sempre ainda decide. Compare os dois antes de deixar o Jev decidir.");
+  if (r.cascata === 0) return t("Observando — a sua IA principal ainda decide. Compare os dois antes de deixar o Jev decidir.");
   return r.avisando
-    ? t("Observando — onde o Jev compara, a sua IA de sempre ainda decide: compare os dois antes de deixar o Jev decidir. Nos pedidos do cliente, ele conta as mensagens em que a regra de hoje não reconheceu o pedido, e avisa a equipe.")
-    : t("Observando — onde o Jev compara, a sua IA de sempre ainda decide: compare os dois antes de deixar o Jev decidir. Nos pedidos do cliente, ele só conta as mensagens em que a regra de hoje não reconheceu o pedido.");
+    ? t("Observando — a sua IA principal ainda decide e o Jev só é comparado com ela. Compare os dois antes de deixar o Jev decidir. Nos pedidos do cliente, ele conta as mensagens em que a regra atual não reconheceu o pedido e avisa a equipe.")
+    : t("Observando — a sua IA principal ainda decide e o Jev só é comparado com ela. Compare os dois antes de deixar o Jev decidir. Nos pedidos do cliente, ele só conta as mensagens em que a regra atual não reconheceu o pedido.");
 }
 
 /** A frase do cartão decidindo: "em parte" nomeia também quem só avisa a equipe. */
@@ -328,7 +328,7 @@ function fraseDecidindo(d: DadosDoJev, t: (texto: string) => string): string {
  * "o modelo abaixo é a reserva" só é verdade no clima.
  */
 /**
- * O modo do roteador que VALE: sob demanda só onde a empresa tem a IA de sempre
+ * O modo do roteador que VALE: sob demanda só onde a empresa tem a IA principal
  * (decisão B do doc 89). Sem ela o turno compara, e o cartão diz o mesmo.
  */
 function roteadorSobDemanda(d: DadosDoJev): boolean {
@@ -342,7 +342,7 @@ export function jevNoPonto(
   if (!d?.config.ligado || !d.chave.validada) return null;
   const tarefa = tarefasDoCartao(d).find((t) => t.ponto === pontoId);
   if (!tarefa || !roda(tarefa)) return null;
-  // A IA de sempre é a do clima (`tem_ia_de_sempre`), e só o clima decide sem ela (DEC-012 #5).
+  // A IA principal é a do clima (`tem_ia_de_sempre`), e só o clima decide sem ela (DEC-012 #5).
   if (!d.tem_ia_de_sempre && tarefa.id === TAREFA_DO_CLIMA.id) return "sozinho";
   if (tarefa.estado !== "decidindo") return "observacao";
   const frase = tarefa.id === "roteador" && roteadorSobDemanda(d)
@@ -449,7 +449,7 @@ export function CartaoDoJev({
           A ida para os EUA já está no consentimento, mais abaixo. */}
       <p className="mt-3 rounded-md bg-warning-bg p-3 text-sm text-warning-fg" data-testid="jev-aviso-area-saude">
         {t(
-          "Se a sua empresa é da área da saúde: as mensagens que o Jev lê podem conter dado de saúde, que a LGPD trata como sensível. Antes de ligar, confira com quem cuida da LGPD da empresa se o contrato da TypeSafe cobre esse tipo de dado.",
+          "Se a sua empresa é da área da saúde: as mensagens que o Jev lê podem conter dado de saúde, que a LGPD trata como sensível. Antes de ligar, confirme com o responsável pela LGPD se o contrato da TypeSafe cobre esse tipo de dado.",
         )}
       </p>
 
@@ -662,7 +662,7 @@ function ProntoParaLigar({ dados, recarregar }: { dados: DadosDoJev; recarregar:
   const climaPausadoSemIa = !dados.tem_ia_de_sempre && doClima?.aoLigar === "desligada";
   // O que vai rodar ao ligar, pela família — a frase é verdadeira para isso,
   // como a do cartão ligado (`fraseObservando`): nos pedidos do cliente não há
-  // IA de sempre nem o que comparar, e com só eles rodando a frase de comparar
+  // IA principal nem o que comparar, e com só eles rodando a frase de comparar
   // era falsa por inteiro.
   const vaoRodar = tarefas.filter(({ tarefa, aoLigar }) => aoLigar !== "desligada" && !parada(tarefa));
   const comparam = vaoRodar.filter(({ tarefa }) => !avisaAEquipe(tarefa.id));
@@ -716,7 +716,7 @@ function ProntoParaLigar({ dados, recarregar }: { dados: DadosDoJev; recarregar:
               {aoLigar !== "desligada" && tarefa.sem_fluxo === true && (
                 <span className="text-muted-foreground" data-testid={`jev-ao-ligar-sem-fluxo-${tarefa.id}`}>
                   {" "}
-                  {t("Não roda agora: nenhum follow-up publicado tem o passo “Classificar (IA)” com duas saídas ou mais. O Jev só lê a resposta do cliente onde a sua IA de sempre escolhe entre saídas — publique, em Follow-ups, um fluxo com esse passo.")}{" "}
+                  {t("Não está rodando: nenhum follow-up publicado tem o passo “Classificar (IA)” com duas saídas ou mais. O Jev só lê a resposta do cliente onde a sua IA principal escolhe entre saídas. Publique um fluxo com esse passo em Follow-ups.")}{" "}
                   <Link className="underline underline-offset-4" href="/app/ai/followups">
                     {t("Abrir os follow-ups")}
                   </Link>
@@ -735,23 +735,23 @@ function ProntoParaLigar({ dados, recarregar }: { dados: DadosDoJev; recarregar:
               : algumaDecide
                 ? observamSemPoderDecidir
                   ? t(
-                      "Onde ele decide, vale a escolha que você fez antes de desligá-lo; onde só observa, a sua IA de sempre continua decidindo.",
+                      "Onde ele decide, vale a escolha que você fez antes de desligá-lo; onde só observa, a sua IA principal continua decidindo.",
                     )
                   : t(
-                      "Onde ele decide, vale a escolha que você fez antes de desligá-lo; onde só observa, a sua IA de sempre continua decidindo, e você compara os dois antes de deixar o Jev decidir.",
+                      "Onde ele decide, vale a escolha que você fez antes de desligá-lo; onde só observa, a sua IA principal continua decidindo, e você compara os dois antes de deixar o Jev decidir.",
                     )
                 : observamSemPoderDecidir
-                  ? t("Onde ele só observa, a sua IA de sempre continua decidindo.")
+                  ? t("Onde ele só observa, a sua IA principal continua decidindo.")
                   : t(
-                      "Onde ele só observa, a sua IA de sempre continua decidindo, e você compara os dois antes de deixar o Jev decidir.",
+                      "Onde ele só observa, a sua IA principal continua decidindo, e você compara os dois antes de deixar o Jev decidir.",
                     )}{" "}
           {pedidos.length > 0 &&
             (pedidos.some(({ aoLigar }) => aoLigar === "decidindo")
               ? t(
-                  "Nos pedidos do cliente, o Jev conta as mensagens em que a regra de hoje não reconheceu o pedido e avisa a equipe na Central — ele não decide nada no atendimento.",
+                  "Nos pedidos do cliente, o Jev conta as mensagens em que a regra atual não reconheceu o pedido e avisa a equipe na Central — ele não decide nada no atendimento.",
                 )
               : t(
-                  "Nos pedidos do cliente, o Jev só conta as mensagens em que a regra de hoje não reconheceu o pedido — nada muda no atendimento.",
+                  "Nos pedidos do cliente, o Jev só conta as mensagens em que a regra atual não reconheceu o pedido — nada muda no atendimento.",
                 ))}{" "}
           {algumaPausada &&
             t("As tarefas pausadas continuam assim: depois de ligar o Jev, religue-as na lista que aparece aqui.")}{" "}
@@ -763,7 +763,7 @@ function ProntoParaLigar({ dados, recarregar }: { dados: DadosDoJev; recarregar:
       <div className="rounded-md border border-border p-3 text-sm">
         <p>
           {t(
-            "Ao ligar, cada mensagem que o cliente manda vai para a TypeSafe AI, nos Estados Unidos, uma de cada vez e sem o resto da conversa, para o Jev avaliar. Antes de sair, o sistema apaga CPF, telefone e e-mail do texto. Com o Jev desligado, nada é enviado.",
+            "Ao ligar, cada mensagem que o cliente manda vai para a TypeSafe AI, nos Estados Unidos, uma de cada vez e sem o resto da conversa, para o Jev avaliar. Antes do envio, o sistema remove CPF, telefone e e-mail do texto. Com o Jev desligado, nada é enviado.",
           )}
         </p>
         {aceite === null ? (
@@ -865,7 +865,7 @@ function Ligado({
 
       {/* Uma linha por tarefa: o estado dela e o "Deixar o Jev decidir" dela.
           Com a chave parada, o selo do cartão já diz o estado de todas, e a
-          linha não repete nem oferece o botão. Sem a IA de sempre, o clima
+          linha não repete nem oferece o botão. Sem a IA principal, o clima
           decide sozinho e só se pausa; as outras seguem como sempre. */}
       <ul className="divide-y divide-border rounded-md border border-border" data-testid="jev-tarefas">
         {tarefasDoCartao(dados).map((tarefa) => {
@@ -929,7 +929,7 @@ function Ligado({
             {rodando && tarefa.estado !== "desligada" && tarefa.sem_camada && (
               <p className="text-sm text-muted-foreground" data-testid={`jev-sem-camada-${tarefa.id}`}>
                 {t(
-                  "Não roda agora: a verificação “Detectar tentativa de manipular o assistente” está desligada. Ela vale para a empresa toda: ligue-a abrindo qualquer agente, na aba “Confere antes de enviar”, em “Antes de o assistente ler”. O Jev só pergunta onde a sua IA de sempre também pergunta.",
+                  "Não está rodando: a verificação “Detectar tentativa de manipular o assistente” está desligada. Ela vale para a empresa toda — ligue em qualquer agente, na aba “Confere antes de enviar”, em “Antes de o assistente ler”. O Jev só atua onde a sua IA principal também atua.",
                 )}{" "}
                 <Link className="underline underline-offset-4" href="/app/ai/agents">
                   {t("Abrir os agentes")}
@@ -949,7 +949,7 @@ function Ligado({
             {rodando && tarefa.estado !== "desligada" && tarefa.sem_fluxo === true && (
               <p className="text-sm text-muted-foreground" data-testid={`jev-sem-fluxo-${tarefa.id}`}>
                 {t(
-                  "Não roda agora: nenhum follow-up publicado tem o passo “Classificar (IA)” com duas saídas ou mais. O Jev só lê a resposta do cliente onde a sua IA de sempre escolhe entre saídas — publique, em Follow-ups, um fluxo com esse passo.",
+                  "Não está rodando: nenhum follow-up publicado tem o passo “Classificar (IA)” com duas saídas ou mais. O Jev só lê a resposta do cliente onde a sua IA principal escolhe entre saídas. Publique um fluxo com esse passo em Follow-ups.",
                 )}{" "}
                 <Link className="underline underline-offset-4" href="/app/ai/followups">
                   {t("Abrir os follow-ups")}
@@ -990,7 +990,7 @@ function Ligado({
               </p>
             )}
 
-            {/* A concordância de cada tarefa com a IA de sempre — o que se lê antes
+            {/* A concordância de cada tarefa com a IA principal — o que se lê antes
                 de deixar o Jev decidir. O clima conta "chamariam uma pessoa"; as
                 outras, o mesmo rótulo (em `jev_observacoes`). A em cascata não
                 concorda com nada — a regra de hoje sempre disse não onde ele foi
@@ -1015,7 +1015,7 @@ function Ligado({
             {dados.pode_editar && rodando && (
               <div className="flex flex-wrap items-center gap-3">
                 {/* Parada pela camada ou sem roteador, não há o que comparar antes
-                    de decidir; e o clima sem a IA de sempre já decide sozinho. */}
+                    de decidir; e o clima sem a IA principal já decide sozinho. */}
                 {tarefa.estado === "observando" && !parada(tarefa) && !climaSozinho && podeDecidir(tarefa.id) && (
                   <Button
                     size="sm"
@@ -1070,7 +1070,7 @@ function Ligado({
                   </Button>
                 )}
                 {/* Pausada, a tarefa volta observando — nunca direto a decidir.
-                    A exceção é o clima sem a IA de sempre: não há com quem
+                    A exceção é o clima sem a IA principal: não há com quem
                     comparar, e o worker o deixa decidir sozinho (DEC-012 #5). O
                     aviso vem ANTES do clique. */}
                 {tarefa.estado === "desligada" && (
@@ -1091,14 +1091,14 @@ function Ligado({
                 <select id="jev-router-mode" className="block rounded-md border bg-background p-2 text-sm"
                   value={roteadorSobDemanda(dados) ? "sob_demanda" : "comparacao"} disabled={!dados.pode_editar || enviando}
                   onChange={(e) => void mudar({ modo_roteador: e.target.value }, t("Modo do roteador salvo."))}>
-                  <option value="comparacao">{t("Comparar o Jev e a IA de sempre")}</option>
-                  <option value="sob_demanda" disabled={dados.roteador_tem_ia_de_sempre !== true}>{t("Jev; IA de sempre só como reserva")}</option>
+                  <option value="comparacao">{t("Comparar o Jev e a IA principal")}</option>
+                  <option value="sob_demanda" disabled={dados.roteador_tem_ia_de_sempre !== true}>{t("Jev; IA principal só como reserva")}</option>
                 </select>
                 {dados.roteador_tem_ia_de_sempre !== true ? (
                   <p className="text-muted-foreground" data-testid="jev-modo-roteador-sem-ia">{t(ROTEADOR_SOB_DEMANDA_SEM_IA)}</p>
                 ) : (
                   <p className="text-muted-foreground">{roteadorSobDemanda(dados)
-                    ? t("A IA de sempre só é chamada se o Jev falhar ou estiver inseguro.")
+                    ? t("A IA principal só é chamada se o Jev falhar ou estiver inseguro.")
                     : t("As duas IAs respondem; a escolha do Jev decide.")}</p>
                 )}
                 <Link href="/app/ai/runs?tab=roteamento" className="underline underline-offset-4">{t("Ver resultados do roteamento")}</Link>
@@ -1140,11 +1140,11 @@ function Ligado({
             rotulo={t("Tempo médio")}
             valor={n.latencia_media_ms === null ? "—" : `${segundos.format(n.latencia_media_ms / 1000)} s`}
           />
-          {/* Sem IA de sempre para o clima não há quem o cubra: um zero que nunca
+          {/* Sem IA principal para o clima não há quem o cubra: um zero que nunca
               muda só confunde. Mas o roteador tem a IA dele, e a cobertura dele
               conta aqui também. */}
           {(dados.tem_ia_de_sempre || n.reservas > 0) && (
-            <Numero rotulo={t("Vezes que a IA de sempre cobriu o Jev")} valor={inteiro.format(n.reservas)} />
+            <Numero rotulo={t("Vezes que a IA principal cobriu o Jev")} valor={inteiro.format(n.reservas)} />
           )}
         </dl>
         {n.custo_incompleto && (

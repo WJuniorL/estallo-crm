@@ -312,7 +312,7 @@ export function UpdatePanel() {
       <Layout titulo={t("Atualização automática indisponível")}>
         <p className="text-sm">
           {t(
-            "Não estou conseguindo falar com o servidor onde o sistema está instalado, então não posso atualizar sozinho. Quem tem acesso ao servidor pode entrar na pasta onde o sistema foi instalado e rodar este comando — se for a primeira vez, rode duas vezes: a primeira baixa o programa novo e a segunda liga o botão desta tela.",
+            "Não consegui me comunicar com o servidor onde o sistema está instalado, então não dá para atualizar por aqui. Quem tem acesso ao servidor pode rodar este comando na pasta de instalação. Na primeira vez, rode duas vezes: a primeira baixa o programa novo e a segunda ativa o botão desta tela.",
           )}
         </p>
         <Comando comando={COMANDO_MANUAL} />

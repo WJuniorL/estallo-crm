@@ -57,7 +57,7 @@ const O_QUE_FAZER: Record<string, string> = {
   // A outra recusa deliberada: o ponto aponta para um endereço escolhido pela
   // empresa, e a chave que ia junto era a da instalação (decisão 22-a).
   endereco_exige_chave_da_empresa:
-    "A chamada foi recusada porque este ponto usa um endereço próprio e a empresa não tem chave cadastrada para ele — a chave da instalação não vai para endereço escolhido pela empresa. Cadastre a chave da empresa em Agente de IA › Provedores, ou tire o endereço próprio do ponto.",
+    "Chamada recusada: este ponto usa um endereço próprio e a empresa não tem chave cadastrada para ele (a chave da instalação não é enviada a endereços definidos pela empresa). Cadastre a chave da empresa em Agente de IA › Provedores ou remova o endereço próprio do ponto.",
   erro_desconhecido:
     "Não conseguimos classificar esta falha. A mensagem original do provedor está abaixo.",
   // As falhas do Jev (`jev_*`), escritas junto do cliente dele.
@@ -119,7 +119,7 @@ export async function GET(req: NextRequest): Promise<Response> {
   if (purpose) q = q.eq("purpose", purpose);
   if (status) q = q.eq("status", status);
   // "Só o Jev" inclui as linhas da reserva que o cobriu: são as que o cartão
-  // conta em "Vezes que a IA de sempre cobriu o Jev", e o link do cartão traz
+  // conta em "Vezes que a IA principal cobriu o Jev", e o link do cartão traz
   // para cá. Filtrar só pelo provedor escondia justamente elas.
   if (provider === PROVEDOR_DO_JEV) {
     q = q.or(`provider.eq.${PROVEDOR_DO_JEV},origem_da_escolha.eq.reserva_do_jev`);
@@ -145,7 +145,7 @@ export async function GET(req: NextRequest): Promise<Response> {
       // A consequência daquele ponto falhar, que é o que liga uma linha de log
       // a algo que a pessoa já viu acontecer no negócio dela. Só em `erro`, e
       // só quando alguém ficou sem decisão. Não ficou em dois casos:
-      //  - `jev_cobriu`: a IA de sempre caiu em observação, mas a nota do Jev
+      //  - `jev_cobriu`: a IA principal caiu em observação, mas a nota do Jev
       //    já estava na mão e decidiu;
       //  - `jev_observacao`: o Jev falhou numa tarefa do turno (a manipulação,
       //    o roteador, a resposta ao follow-up) — o turno seguiu como sem ele;

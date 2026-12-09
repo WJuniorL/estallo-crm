@@ -974,10 +974,10 @@ export function ProspectingClient() {
                           <p className="text-xs text-muted-foreground">
                             {(config.funnel_entry ?? "on_start") === "on_send"
                               ? t(
-                                  "Ao iniciar, as empresas com telefone entram na fila. Cada uma entra no funil só quando for abordada. Contatos já existentes são preservados. A fila faz uma primeira abordagem; respostas seguem no Inbox. Uma mensagem já em transmissão pode concluir após a pausa.",
+                                  "Ao iniciar, as empresas com telefone entram na fila, e cada uma entra no funil só quando for abordada. Os contatos que já existem não mudam. A fila faz só a primeira abordagem, e as respostas chegam no Inbox. Uma mensagem que já estava sendo enviada pode sair mesmo depois de pausar.",
                                 )
                               : t(
-                                  "Ao iniciar, os contatos novos com telefone entram no funil. Contatos já existentes são preservados. A fila faz uma primeira abordagem; respostas seguem no Inbox. Uma mensagem já em transmissão pode concluir após a pausa.",
+                                  "Ao iniciar, os contatos novos com telefone entram no funil; os que já existem não mudam. A fila faz só a primeira abordagem, e as respostas chegam no Inbox. Uma mensagem que já estava sendo enviada pode sair mesmo depois de pausar.",
                                 )}
                           </p>
                         </fieldset>

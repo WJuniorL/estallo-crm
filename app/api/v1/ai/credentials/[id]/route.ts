@@ -342,7 +342,7 @@ export async function DELETE(
  * A chave do Jev não trava a exclusão (nenhuma versão de agente aponta para
  * ela), mas sem chave apta o Jev não mede nada. Se a excluída era a última e ele
  * estava ligado, desliga aqui, com a própria linha de auditoria: o cartão não
- * fica dizendo "ligado" sem chave, e o clima volta para a IA de sempre. O aceite
+ * fica dizendo "ligado" sem chave, e o clima volta para a IA principal. O aceite
  * de LGPD fica gravado, então religar com chave nova não pede de novo.
  *
  * Falha aqui não desfaz a exclusão, que já aconteceu. Ligado e sem chave, o Jev

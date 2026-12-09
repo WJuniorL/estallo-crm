@@ -67,7 +67,7 @@ export function ChannelAcervo({ channelId }: { channelId: string }) {
       ) : (
         <p className="text-[11px] text-muted-foreground">
           {ligado
-            ? t("Acervo ligado: o servidor do canal guarda as conversas deste número. Num número que já estava pareado, guarda daqui em diante; o histórico anterior (cerca de 1 ano) só chega numa vinculação nova. Ocupa disco lá e não é apagado quando o CRM anonimiza um contato.")
+            ? t("Acervo ligado: o servidor do canal guarda as conversas deste número. Em número já pareado, guarda daqui em diante; o histórico anterior (cerca de 1 ano) só vem numa conexão nova. Ocupa disco no servidor do canal e não é apagado quando o CRM anonimiza um contato.")
             : t("Acervo desligado: só as mensagens novas entram, como sempre.")}
         </p>
       )}

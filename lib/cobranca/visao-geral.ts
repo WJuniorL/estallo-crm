@@ -162,7 +162,7 @@ export function montarChecklist(d: DadosDaVisaoGeral): PassoDoChecklist[] {
       feito: d.ultimoAvisoEm !== null || (!asaas && d.compraConcluida),
       titulo: "Receba o primeiro aviso de pagamento",
       comoFazer: asaas
-        ? "Ele chega sozinho quando alguém assina ou paga. Se, ao conectar, o sistema pediu para cadastrar o aviso à mão no Asaas, confira lá a URL e o token (perdeu o token? Conecte de novo para gerar outro). A compra de teste do passo seguinte dispara o primeiro aviso."
+        ? "Ele chega automaticamente quando alguém assina ou paga. Se ao conectar o sistema pediu o cadastro manual do aviso no Asaas, confira lá a URL e o token (perdeu o token? Conecte de novo para gerar outro). A compra de teste do próximo passo dispara o primeiro aviso."
         : "Ele chega sozinho quando alguém paga. Faça a compra de teste do passo seguinte.",
       href: asaas ? "/admin/cobranca?aba=conexao" : null,
     },
@@ -174,7 +174,7 @@ export function montarChecklist(d: DadosDaVisaoGeral): PassoDoChecklist[] {
         d.modo === "producao"
           ? "Em produção, faça uma compra real de valor baixo com uma empresa sua e cancele depois — ou pule este passo."
           : asaas
-            ? "Crie uma empresa de teste com outro e-mail seu (ex.: voce+teste@example.com), abra o convite numa janela anônima, clique em Assinar em Plano e cobrança informando um CPF válido e, no painel do sandbox do Asaas, confirme o recebimento da cobrança."
+            ? "Crie uma empresa de teste com outro e-mail seu (ex.: voce+teste@example.com), abra o convite numa janela anônima, clique em Assinar em Plano e cobrança informando um CPF válido e confirme o recebimento da cobrança no painel do sandbox do Asaas."
             : "Crie uma empresa de teste com outro e-mail seu (ex.: voce+teste@seudominio.com), abra o convite numa janela anônima, clique em Assinar em Plano e cobrança e pague com o cartão 4242 4242 4242 4242 (qualquer validade futura e qualquer CVC).",
       href: "/admin/tenants/new",
     },

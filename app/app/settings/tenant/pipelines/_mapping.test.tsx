@@ -205,7 +205,7 @@ describe("AgentMappingSection — o que a tela oferece e envia", () => {
   it("«não mover» é a escolha inicial e não é apresentado como erro", async () => {
     montar();
     expect(await screen.findByTestId("etapa-new")).toHaveTextContent("Não mover o card");
-    expect(screen.getByText(/Deixar em «não mover» é uma escolha válida/)).toBeInTheDocument();
+    expect(screen.getByText(/«Não mover» também é uma opção/)).toBeInTheDocument();
     expect(screen.queryByTestId("mapeamento-erro")).not.toBeInTheDocument();
     // Nada a salvar enquanto o usuário não mexeu.
     expect(screen.getByTestId("salvar-mapeamento")).toBeDisabled();

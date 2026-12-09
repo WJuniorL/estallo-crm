@@ -235,7 +235,7 @@ describe("/admin/meta — o formulário", () => {
 
     await userEvent.click(screen.getByTestId("meta-gerar-token"));
 
-    expect(await screen.findByText(/O token atual deixa de valer na hora/)).toBeTruthy();
+    expect(await screen.findByText(/O token atual para de valer na hora/)).toBeTruthy();
     expect(rotacionarVerifyTokenDaMeta).not.toHaveBeenCalled();
 
     await userEvent.click(screen.getByTestId("meta-confirmar-novo-token"));

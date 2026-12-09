@@ -80,11 +80,11 @@ describe("ClientePelaAgenda", () => {
     await user.click(screen.getByTestId("cliente-pela-agenda-interruptor"));
     expect(screen.getByText("Ligar clientes pela agenda?")).toBeInTheDocument();
     expect(
-      screen.getByText(/Desligar depois não tira a etiqueta de ninguém\./),
+      screen.getByText(/Desligar depois não remove a etiqueta de ninguém\./),
     ).toBeInTheDocument();
     // Religar TIRA etiqueta, e isso tem de estar escrito antes de confirmar.
     expect(
-      screen.getByText(/quem ficou sem horário que conte perde a etiqueta que o sistema tinha posto/),
+      screen.getByText(/quem ficou sem horário válido perde a etiqueta posta pelo sistema/),
     ).toBeInTheDocument();
 
     await user.click(screen.getByRole("button", { name: "Cancelar" }));

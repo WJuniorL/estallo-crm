@@ -90,7 +90,7 @@ export function FormularioDeComportamento({
         <CardTitle>{t("O que esta instalação faz")}</CardTitle>
         <CardDescription>
           {t(
-            "Cada escolha vale para todas as empresas daqui. Quem cuida do servidor pode declarar um valor no arquivo de ambiente, mas ele só responde até a primeira leitura do banco: a partir daí, manda o que estiver aqui.",
+            "Cada opção vale para todas as empresas desta instalação. Um valor definido no arquivo de ambiente do servidor só vale até a primeira leitura do banco; depois disso, vale o que estiver aqui.",
           )}
         </CardDescription>
       </CardHeader>
@@ -279,35 +279,35 @@ export const MODULOS_NA_TELA: ReadonlyArray<{
     id: "modulo-banco-externo",
     rotulo: "Banco de dados externo",
     descricao:
-      "Ligado, cada empresa pode conectar o banco de outro sistema (um ERP, outro CRM) para o agente consultar. Isso guarda a senha daquele banco neste servidor e abre conexão com ele. Desligado, a tela, o menu e as ferramentas do agente somem.",
+      "Ligado, cada empresa pode conectar o banco de dados de outro sistema (ERP, outro CRM) para o agente consultar. A senha desse banco fica guardada neste servidor. Desligado, a tela, o menu e as ferramentas do agente somem.",
   },
   {
     modulo: "fluxos_atendimento",
     id: "modulo-fluxos-atendimento",
     rotulo: "Fluxos de atendimento",
     descricao:
-      "Ligado, cada empresa pode montar roteiros de perguntas que a IA conduz durante a conversa (nome, CPF, interesse…), e as respostas aparecem na ficha do cliente. Desligado, a tela, o menu e o roteiro no atendimento da IA somem.",
+      "Ligado, cada empresa pode criar roteiros de perguntas que a IA faz durante a conversa (nome, CPF, interesse…), e as respostas aparecem na ficha do cliente. Desligado, a tela, o menu e o roteiro no atendimento da IA somem.",
   },
   {
     modulo: "propostas",
     id: "modulo-propostas",
     rotulo: "Propostas comerciais",
     descricao:
-      "Ligado, cada empresa ainda precisa ligar o módulo de proposta comercial nas configurações dela — o caminho aparece abaixo. A IA levanta o que o cliente precisa, monta a proposta pelos modelos da empresa e o PDF sai pelo WhatsApp. Desligado, nenhuma empresa vê a tela, o menu nem as ferramentas do agente.",
+      "Ligado, cada empresa ainda precisa ativar o módulo de proposta comercial nas próprias configurações (o caminho aparece abaixo). A IA levanta o que o cliente precisa, monta a proposta com os modelos da empresa e envia o PDF pelo WhatsApp. Desligado, nenhuma empresa vê a tela, o menu nem as ferramentas do agente.",
   },
   {
     modulo: "crm_b2b",
     id: "modulo-crm-b2b",
     rotulo: "Empresas e pessoas (venda para empresas)",
     descricao:
-      "Ligado, cada empresa ganha no CRM o cadastro de Empresas (razão social e CNPJ, com os dados públicos preenchidos pela BrasilAPI), as Pessoas que decidem dentro delas, com vários telefones, e a importação de planilha CSV ou Excel. Consultar um CNPJ manda o número para a BrasilAPI. Desligado, as telas e o menu somem.",
+      "Ligado, cada empresa ganha no CRM o cadastro de Empresas (razão social e CNPJ, com dados públicos da BrasilAPI), as Pessoas que decidem nelas, com vários telefones, e a importação de planilha CSV ou Excel. Consultar um CNPJ envia o número à BrasilAPI. Desligado, as telas e o menu somem.",
   },
   {
     modulo: "cobranca",
     id: "modulo-cobranca",
     rotulo: "Cobrança dos seus clientes",
     descricao:
-      "Ligado, você cria planos e cobra as empresas hospedadas aqui, com teste grátis e suspensão automática de quem não paga. Empresas que já existem ficam isentas; você escolhe quem passa a pagar. Desligado, os limites dos planos deixam de valer e as empresas suspensas por falta de pagamento são liberadas; nada é cancelado no provedor de pagamento.",
+      "Ligado, você cria planos e cobra as empresas hospedadas aqui, com teste grátis e suspensão automática por falta de pagamento. Empresas que já existem ficam isentas; você escolhe quem passa a pagar. Desligado, os limites dos planos deixam de valer e as empresas suspensas por falta de pagamento são liberadas; nada é cancelado no provedor de pagamento.",
     foraDoMenu: "Não cria porta no menu do CRM: a tela é Cobrança, aqui no Admin.",
   },
   {
@@ -315,7 +315,7 @@ export const MODULOS_NA_TELA: ReadonlyArray<{
     id: "modulo-login-codex",
     rotulo: "Login do Codex por assinatura",
     descricao:
-      "Ligado, cada empresa vê em Credenciais o painel para conectar a própria conta do Codex. Desligado por padrão: sem este interruptor nada aparece para as empresas, e a reserva de chamada continua sendo a chave de API da organização.",
+      "Ligado, cada empresa vê em Credenciais a opção de conectar a própria conta do Codex. Vem desligado: sem isto, nada aparece para as empresas, e a alternativa continua sendo a chave de API da organização.",
     foraDoMenu: "Não cria porta no menu do CRM: ele libera um painel em",
     painelEm: "/app/ai/credentials",
   },

@@ -69,7 +69,7 @@ export function RoutersClient({ initialState, channelSessions }: Props) {
           <Signpost size={32} className="text-muted-foreground" aria-hidden />
           <p className="max-w-md text-sm text-muted-foreground">
             {t(
-              "Um roteador entende o que o cliente quer e entrega a conversa para o agente certo — um número de vendas fala com quem quer comprar, um de suporte com quem já é cliente, tudo no mesmo WhatsApp. Crie um para o seu número e escolha quais agentes ele aciona.",
+              "Um roteador entende o que o cliente quer e entrega a conversa ao agente certo — vendas para quem quer comprar, suporte para quem já é cliente — no mesmo WhatsApp. Crie um para o seu número e escolha quais agentes ele aciona.",
             )}
           </p>
           {canManagePerm && (

@@ -473,7 +473,7 @@ export function TriggerConfigControl({ flowId, triggerConfig }: Props) {
             <div className="space-y-2">
               <p className="text-xs text-muted-foreground">
                 {t(
-                  "O fluxo começa quando um lead nasce: a primeira mensagem que abre o card, um formulário ou o cadastro manual. Leads importados por planilha não entram. A entrada na fila leva poucos minutos, não é instantânea.",
+                  "O fluxo começa quando um lead é criado: pela primeira mensagem, por formulário ou por cadastro manual. Leads importados por planilha não entram. A entrada leva alguns minutos.",
                 )}
               </p>
               <p className="text-xs text-muted-foreground">
@@ -578,7 +578,7 @@ export function TriggerConfigControl({ flowId, triggerConfig }: Props) {
                 )}
                 <p className="text-xs text-muted-foreground">
                   {t(
-                    "Com um máximo, o fluxo só começa enquanto o silêncio for recente — por exemplo, entre 10 e 60 minutos depois da última mensagem do cliente. Quem está calado há mais tempo fica de fora. 0 = sem máximo.",
+                    "Com um máximo, o fluxo só começa se o silêncio for recente — por exemplo, entre 10 e 60 minutos após a última mensagem do cliente. Quem está calado há mais tempo fica de fora. 0 = sem máximo.",
                   )}
                 </p>
               </div>
@@ -608,7 +608,7 @@ export function TriggerConfigControl({ flowId, triggerConfig }: Props) {
                 )}
                 <p className="text-xs text-muted-foreground">
                   {t(
-                    "Vale para quem já passou por este fluxo e respondeu ou chegou ao fim: ele só recomeça depois deste tempo sem o cliente escrever. Quem nunca passou por ele entra no tempo de silêncio de sempre. 0 = sem pausa.",
+                    "Vale para quem já passou por este fluxo (respondeu ou chegou ao fim): ele só recomeça depois deste tempo sem o cliente escrever. Quem nunca passou por ele segue o tempo de silêncio normal. 0 = sem pausa.",
                   )}
                 </p>
                 {form.reentryPauseHours > 0 && (

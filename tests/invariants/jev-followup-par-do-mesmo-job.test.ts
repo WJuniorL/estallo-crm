@@ -9,7 +9,7 @@ import { registrarFollowupDoJev, type EscolhaDoJev } from "@/lib/ai/decisao/foll
  * O PAR DO JEV NO FOLLOW-UP SÓ SE COMPLETA PELO MESMO JOB (revisão da onda 4.1).
  *
  * `jev_observacoes` tem uma linha por (organização, tarefa, mensagem). A linha
- * que nasceu sem o lado da IA de sempre (ela falhou, ou o passo não foi
+ * que nasceu sem o lado da IA principal (ela falhou, ou o passo não foi
  * concluído) é completada pela repetição do MESMO job. Até o conserto,
  * QUALQUER gravação sobre a mesma mensagem a completava: um segundo passo
  * "Classificar" lendo a mesma resposta, ou o fluxo de outra inscrição do mesmo
@@ -87,12 +87,12 @@ async function custos(org: string): Promise<number> {
 }
 
 describe("o par do Jev na resposta ao follow-up", () => {
-  it("outro job sobre a MESMA mensagem não completa o par sem a IA de sempre — o mesmo job completa", async () => {
+  it("outro job sobre a MESMA mensagem não completa o par sem a IA principal — o mesmo job completa", async () => {
     const c = await cenario();
     const mensagem = randomUUID();
     const entrada = (jobId: string) => ({ organizationId: c.org, contactId: c.contato, jobId, conversationId: null });
 
-    // O passo não foi concluído com a saída da IA de sempre: a linha nasce sem par.
+    // O passo não foi concluído com a saída da IA principal: a linha nasce sem par.
     await registrarFollowupDoJev(pool, entrada(c.jobDoPasso), escolha("não quer", mensagem), null);
     expect(await linhas(c.org)).toEqual([
       { job_id: c.jobDoPasso, rotulo_jev: "não quer", rotulo_atual: null, concordou: null },

@@ -195,10 +195,10 @@ export function ChaveDeConhecimento({ estado, onChaveCadastrada }: Props) {
                 // sozinha — perguntar com outro modelo não acharia nada do que
                 // já foi preparado. Quem troca é a pessoa, e a troca refaz a base.
                 t(
-                  "O agente não consegue consultar o material até isso ser resolvido. Chaves de outro provedor não são usadas sozinhas: o material já preparado só é encontrado com o mesmo provedor. Cadastre a chave de novo ou troque o provedor, o que refaz a base.",
+                  "O agente não consegue consultar o material até isso ser resolvido. Chaves de outro provedor não servem: o material só é encontrado pelo mesmo provedor que o preparou. Cadastre a chave de novo ou troque o provedor, o que refaz a base.",
                 )
               : t(
-                  "O material é preparado pela OpenAI (text-embedding-3-small, também pela OpenRouter) ou pelo Google (gemini-embedding-001). Sem uma dessas chaves, você pode cadastrar o documento, mas ele fica esperando para ser preparado.",
+                  "O material é preparado pela OpenAI (text-embedding-3-small, também via OpenRouter) ou pelo Google (gemini-embedding-001). Sem uma dessas chaves, você pode cadastrar o documento, mas ele fica aguardando preparo.",
                 )}
           </p>
         </div>

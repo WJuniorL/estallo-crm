@@ -120,7 +120,7 @@ export async function ligarOJev(page: Page): Promise<string> {
   const estado = await esperarNoCartao(page, ["observando", "decidindo", "sozinho"]);
   if (estado !== "observando") return estado;
   // O laço de retorno da observação (o mapa vivo o nomeia): o cartão mostra a
-  // concordância antes de a pessoa deixar o Jev decidir. Aqui a IA de sempre
+  // concordância antes de a pessoa deixar o Jev decidir. Aqui a IA principal
   // tem chave falsa, então o bloco diz que ainda não há comparação — o que se
   // prova é que ele está na tela, no estado em que a decisão é tomada.
   await expect(cartao.getByTestId("jev-concordancia")).toBeVisible();

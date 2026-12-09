@@ -15,7 +15,7 @@ import { enqueueJob } from "@/lib/agent-engine/queue/queue";
  * `inbound_turn` chama antes de tudo, com Postgres real — o roteador ativo, os
  * membros, os agentes publicados, o estado da tarefa em `organizations.settings`
  * e as linhas em `jev_observacoes` e `llm_calls`. O Jev é um `fetch` dublê
- * injetado por `deps.jev`; a IA de sempre, um `classifyIntent` dublê (o
+ * injetado por `deps.jev`; a IA principal, um `classifyIntent` dublê (o
  * verdadeiro sairia para a rede pelo registry padrão).
  *
  * O que se prova aqui e o unitário (`resolve-turn-agent.test.ts`) não alcança: a
@@ -157,7 +157,7 @@ interface Pedido {
 
 /**
  * O Jev: responde `escolha` no formato real da API. `segurar` faz a resposta
- * esperar o teste soltar — é o Jev mais lento que a IA de sempre. `nuncaResponde`
+ * esperar o teste soltar — é o Jev mais lento que a IA principal. `nuncaResponde`
  * só cede ao teto do cliente (o `AbortSignal` dele).
  */
 function jevDuble(escolha: string, opts: { segurar?: Promise<void>; nuncaResponde?: boolean } = {}) {
@@ -190,7 +190,7 @@ function jevDuble(escolha: string, opts: { segurar?: Promise<void>; nuncaRespond
   };
 }
 
-/** A IA de sempre: o veredito fixo (`null` = ela falhou, ou a empresa não tem uma). */
+/** A IA principal: o veredito fixo (`null` = ela falhou, ou a empresa não tem uma). */
 const iaDeSempre = (veredito: IntentVerdict | null) => vi.fn(async () => veredito);
 
 function turno(c: Cenario, deps: { classifyIntent: ReturnType<typeof iaDeSempre>; jev: ReturnType<typeof jevDuble>["deps"] }) {
@@ -210,9 +210,9 @@ function turno(c: Cenario, deps: { classifyIntent: ReturnType<typeof iaDeSempre>
 }
 
 /**
- * O turno numa empresa COM a IA de sempre (decisão B, doc 89): a chave da
+ * O turno numa empresa COM a IA principal (decisão B, doc 89): a chave da
  * instalação, que `temIaDeSempre` resolve pelo banco de verdade — a mesma
- * resolução que a chamada da IA de sempre faz antes de sair.
+ * resolução que a chamada da IA principal faz antes de sair.
  */
 function turnoComIaDeSempre(c: Cenario, deps: { classifyIntent: ReturnType<typeof iaDeSempre>; jev: ReturnType<typeof jevDuble>["deps"] }) {
   return resolveConversationTurn(
@@ -259,7 +259,7 @@ async function esperarObservacao(org: string) {
 afterAll(() => pool.end());
 
 describe("o Jev no roteador, pelo caminho do turno", () => {
-  it("observando: o turno NÃO espera o Jev, vale a IA de sempre, e o par é gravado quando ele responde", async () => {
+  it("observando: o turno NÃO espera o Jev, vale a IA principal, e o par é gravado quando ele responde", async () => {
     const c = await cenario(settingsDoJev());
     let soltar!: () => void;
     const jev = jevDuble("suporte", { segurar: new Promise<void>((r) => (soltar = r)) });
@@ -361,7 +361,7 @@ describe("o Jev no roteador, pelo caminho do turno", () => {
     expect(rows).toEqual([expect.objectContaining({ modo: "jev_sob_demanda", origem: "reserva", motivo_reserva: "falha_jev" })]);
   });
 
-  it("sob demanda numa empresa SEM a IA de sempre (decisão B): o modo não liga, a IA de sempre é perguntada, e sem ela vale a regra de hoje", async () => {
+  it("sob demanda numa empresa SEM a IA principal (decisão B): o modo não liga, a IA principal é perguntada, e sem ela vale a regra atual", async () => {
     // Sem credencial e sem chave da instalação: `temIaDeSempre` diz não pelo banco.
     const c = await cenario(settingsDoJev("decidindo", "sob_demanda"));
     const ia = iaDeSempre(null);
@@ -378,7 +378,7 @@ describe("o Jev no roteador, pelo caminho do turno", () => {
     await esperarObservacao(c.org);
   });
 
-  it("decidindo, e o Jev passa do teto: a IA de sempre cobre, e o turno espera no máximo o teto dele", async () => {
+  it("decidindo, e o Jev passa do teto: a IA principal cobre, e o turno espera no máximo o teto dele", async () => {
     const c = await cenario(settingsDoJev("decidindo"));
     const jev = jevDuble("suporte", { nuncaResponde: true });
     const inicio = Date.now();
@@ -390,7 +390,7 @@ describe("o Jev no roteador, pelo caminho do turno", () => {
     expect(await observacoes(c.org)).toEqual([]);
   });
 
-  it("R2 — sem a IA de sempre, vale a regra de hoje (o de reserva), NUNCA o Jev, mesmo decidindo", async () => {
+  it("R2 — sem a IA principal, vale a regra atual (o de reserva), NUNCA o Jev, mesmo decidindo", async () => {
     const c = await cenario(settingsDoJev("decidindo"));
     const jev = jevDuble("suporte");
     const r = await turno(c, { classifyIntent: iaDeSempre(null), jev: jev.deps });
@@ -436,8 +436,8 @@ describe("o Jev no roteador, pelo caminho do turno", () => {
 });
 
 
-describe("a janela do roteador vale para a IA de sempre; o histórico do Jev espera a TypeSafe (DEC-012, escolha 2)", () => {
-  it("a IA de sempre recebe a janela, sem mensagens de outra conversa ou organização; o Jev, mesmo com um aceite de histórico gravado, só a mensagem", async () => {
+describe("a janela do roteador vale para a IA principal; o histórico do Jev espera a TypeSafe (DEC-012, escolha 2)", () => {
+  it("a IA principal recebe a janela, sem mensagens de outra conversa ou organização; o Jev, mesmo com um aceite de histórico gravado, só a mensagem", async () => {
     const config = settingsDoJev("decidindo");
     const c = await cenario({ jev: { ...config.jev, contexto_roteador: { em: "2026-09-29T12:00:00.000Z", por: ADMIN, versao: 1 } } });
     const alheia = await cenario(settingsDoJev());

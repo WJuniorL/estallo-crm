@@ -99,7 +99,7 @@ export function AgendaDosColegas({
 
       <p className="text-sm text-text-muted">
         {t(
-          "Com isto ligado, qualquer atendente cancela e remarca o compromisso de qualquer colega — é o comportamento de sempre. Desligado, cada atendente mexe só no compromisso de que é o responsável; gerentes e administradores seguem mexendo em tudo.",
+          "Ligado, qualquer atendente pode cancelar e remarcar compromissos dos colegas (comportamento padrão). Desligado, cada atendente só altera os compromissos pelos quais é responsável; gerentes e administradores continuam alterando todos.",
         )}
       </p>
 

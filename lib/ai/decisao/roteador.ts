@@ -4,7 +4,7 @@
  *
  * Com um roteador de intenção ativo no número, cada mensagem nova do cliente
  * passa por um classificador que escolhe a intenção (`intent_router`), e a
- * intenção escolhe o agente. Em comparação, Jev e IA de sempre recebem a
+ * intenção escolhe o agente. Em comparação, Jev e IA principal recebem a
  * mesma pergunta em paralelo. No modo sob demanda, o Jev responde primeiro.
  *
  * ═══ O QUE ELE PODE, EM CADA ESTADO ═══
@@ -12,15 +12,15 @@
  *  - observando (toda tarefa nova começa assim, R1/R7): só se grava, e o turno
  *    NÃO espera por ele — a resposta vai para `jev_observacoes` quando chegar.
  *  - decidindo: vale a escolha dele, com o `min_confidence` do roteador sobre a
- *    probabilidade dele, e a IA de sempre é a reserva quando ele não responde —
+ *    probabilidade dele, e a IA principal é a reserva quando ele não responde —
  *    e a cobertura deixa rastro: uma linha em `llm_calls` com a origem
- *    `reserva_do_jev`, a que o cartão conta em "Vezes que a IA de sempre cobriu
+ *    `reserva_do_jev`, a que o cartão conta em "Vezes que a IA principal cobriu
  *    o Jev" (`registrarCobertura`).
- *    No modo comparação, o turno espera por ele o que ele passar da IA de sempre, que roda junto:
+ *    No modo comparação, o turno espera por ele o que ele passar da IA principal, que roda junto:
  *    a leitura do estado (pelo banco do turno, como as demais consultas dele) e,
  *    num prazo só de no máximo `TETO_PADRAO_MS`, a busca da chave e a resposta
  *    (`decidirNoPonto`).
- *  - sem a IA de sempre (o classificador falhou ou a empresa não tem um): vale
+ *  - sem a IA principal (o classificador falhou ou a empresa não tem um): vale
  *    a regra de hoje — o agente de antes, ou o de reserva do roteador —, nunca
  *    o Jev (R2). Quem aplica é o turno; aqui só se pergunta e se grava.
  *
@@ -106,7 +106,7 @@ export interface EscolhaDoJev {
 
 /**
  * Por que ele não opinou — é o que a cobertura grava. Também quando nada saiu
- * para a rede (sem chave, disjuntor aberto): decidindo, a IA de sempre cobriu
+ * para a rede (sem chave, disjuntor aberto): decidindo, a IA principal cobriu
  * do mesmo jeito, e numa queda longa eram centenas de coberturas sem rastro.
  * `linhaId` é a linha de erro que a falha que pede ação já deixou
  * (`registrarFalhaQuePedeAcao`): a cobertura a remarca, sem duplicar.
@@ -122,7 +122,7 @@ type RespostaDoJev = { escolha: EscolhaDoJev; falha: null } | { escolha: null; f
 
 const SEM_OPINIAO: RespostaDoJev = { escolha: null, falha: null };
 
-/** A pergunta não saiu — mas, se ele decide, a IA de sempre o cobre, e isso deixa rastro. */
+/** A pergunta não saiu — mas, se ele decide, a IA principal o cobre, e isso deixa rastro. */
 const semRede = (motivo: "sem_credencial" | "disjuntor_aberto"): RespostaDoJev => ({
   escolha: null,
   falha: { motivo, status: null, latenciaMs: null, linhaId: null },
@@ -167,7 +167,7 @@ async function perguntar(
   if (!r.ok) {
     registrarFalha(alvo, r.motivo, Date.now(), r.retryAfterMs);
     if (r.motivo !== "sem_credencial") {
-      logger.warn("Jev não respondeu sobre o roteador; vale só a IA de sempre", {
+      logger.warn("Jev não respondeu sobre o roteador; vale só a IA principal", {
         organization_id: entrada.organizationId,
         motivo: r.motivo,
       });
@@ -185,7 +185,7 @@ async function perguntar(
   const resposta = r.respostas["roteador"];
   if (resposta?.tipo !== "choice") {
     registrarFalha(alvo, "resposta_ilegivel", Date.now());
-    logger.warn("Jev respondeu ao roteador fora de uma escolha; vale só a IA de sempre", {
+    logger.warn("Jev respondeu ao roteador fora de uma escolha; vale só a IA principal", {
       organization_id: entrada.organizationId,
     });
     return {
@@ -216,8 +216,8 @@ async function perguntar(
 }
 
 /**
- * Decidindo, o Jev não respondeu e a IA de sempre escolheu no lugar dele: a
- * linha que o cartão conta em "Vezes que a IA de sempre cobriu o Jev" e que
+ * Decidindo, o Jev não respondeu e a IA principal escolheu no lugar dele: a
+ * linha que o cartão conta em "Vezes que a IA principal cobriu o Jev" e que
  * Execuções mostra. Sem ela, com o Jev estourando o teto em parte das
  * mensagens, o cartão dizia zero coberturas e nenhuma falha. A falha que pede
  * ação já deixou a linha dela: é remarcada, e não duplicada. Nunca lança.
@@ -271,7 +271,7 @@ export interface RegistroDoRoteador {
     messageId: string | null;
     /** O agente a que a escolha DELE levaria. */
     rotuloDoJev: string;
-    /** O agente a que a da IA de sempre levou; `null` quando ela não decidiu. */
+    /** O agente a que a da IA principal levou; `null` quando ela não decidiu. */
     rotuloDaIa: string | null;
     intencaoDaIa?: string | null;
   } | null;
@@ -348,7 +348,7 @@ export async function registrarRoteadorDoJev(pool: pg.Pool, r: RegistroDoRoteado
   }
 }
 
-/** A consulta ao Jev no roteador; o turno escolhe quando chamar a IA de sempre. */
+/** A consulta ao Jev no roteador; o turno escolhe quando chamar a IA principal. */
 export interface JevNoRoteador {
   /**
    * O estado da tarefa, lido do banco — rápido, e é ele que diz se o turno
@@ -356,7 +356,7 @@ export interface JevNoRoteador {
    * quando a mensagem vem vazia).
    */
   estado: Promise<EstadoDaTarefa>;
-  /** No modo sob demanda, o classificador da IA de sempre só roda se a escolha do Jev não bastar. */
+  /** No modo sob demanda, o classificador da IA principal só roda se a escolha do Jev não bastar. */
   modo?: Promise<"comparacao" | "sob_demanda">;
   /** A escolha dele, ou `null` quando não opinou. Nunca rejeita. */
   escolha: Promise<EscolhaDoJev | null>;
@@ -369,12 +369,12 @@ export interface JevNoRoteador {
     messageId: string | null;
     /** O agente a que um veredito leva — a mesma régua para os dois lados. */
     rotuloDe: (veredito: IntentVerdict) => string;
-    /** O veredito da IA de sempre; `null` quando ela não decidiu. */
+    /** O veredito da IA principal; `null` quando ela não decidiu. */
     vereditoDaIa: IntentVerdict | null;
     decidiu: boolean;
     /**
-     * Decidindo, e ele não respondeu: a IA de sempre escolheu no lugar dele. É
-     * o turno quem sabe — o estado, e se a IA de sempre respondeu.
+     * Decidindo, e ele não respondeu: a IA principal escolheu no lugar dele. É
+     * o turno quem sabe — o estado, e se a IA principal respondeu.
      */
     aIaCobriu: boolean;
   }): void;
@@ -400,7 +400,7 @@ export function consultarJevNoRoteador(
     // O turno espera esta promessa quando o Jev decide: rejeitada, ela levaria
     // o roteamento inteiro para o caminho de erro. Sem escolha, vale a de sempre.
     .catch((erro: unknown) => {
-      logger.warn("Jev não pôde ser perguntado sobre o roteador; vale só a IA de sempre", {
+      logger.warn("Jev não pôde ser perguntado sobre o roteador; vale só a IA principal", {
         organization_id: entrada.organizationId,
         erro: erro instanceof Error ? erro.name : typeof erro,
       });

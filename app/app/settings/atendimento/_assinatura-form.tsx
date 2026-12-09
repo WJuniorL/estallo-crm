@@ -60,7 +60,7 @@ export function AssinaturaForm({ initial }: { initial: AssinaturaConfig }) {
           <h2 className="text-sm font-semibold">{t("Quem fala aparece na mensagem?")}</h2>
           <p className="text-xs text-muted-foreground">
             {t(
-              "Ligado, a mensagem que vai ao cliente ganha o nome de quem fala em negrito, na linha de cima. O histórico do CRM guarda o texto como foi escrito. Campanhas, lembretes e integrações por token não assinam.",
+              "Ligado, a mensagem enviada ao cliente mostra em negrito, na primeira linha, o nome de quem escreveu. O histórico do CRM guarda o texto original. Campanhas, lembretes e integrações por token não levam assinatura.",
             )}
           </p>
         </div>

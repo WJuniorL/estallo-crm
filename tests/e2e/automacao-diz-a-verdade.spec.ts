@@ -321,7 +321,7 @@ test.describe("a automação conta o que aconteceu de verdade", () => {
 
     // E a tela diz o que o agente já sabe — para a pessoa não repetir isso na
     // instrução, que é o erro que todo mundo comete na primeira vez.
-    await expect(editor.getByText(/já sabe que é a PRIMEIRA mensagem/i)).toBeVisible();
+    await expect(editor.getByText(/já sabe que esta é a PRIMEIRA mensagem/i)).toBeVisible();
 
     await page.keyboard.press("Escape");
   });

@@ -52,7 +52,7 @@ export function InterruptorAiDecide({ ligado, idioma }: { ligado: boolean; idiom
           <Label htmlFor="ai_decide_empresa">{t("A IA pode decidir entre as opções de uma regra")}</Label>
           <p className="max-w-2xl text-xs text-muted-foreground">
             {t(
-              "Com o interruptor desligado, nenhuma regra consulta o modelo: o passo a IA decide é pulado e o motivo aparece na aba Atividade. As regras sem esse passo continuam rodando igual. O padrão é ligado, para não quebrar regra já gravada.",
+              "Com o interruptor desligado, nenhuma regra consulta o modelo: o passo \"a IA decide\" é pulado e o motivo aparece na aba Atividade. As regras sem esse passo funcionam normalmente. Vem ligado para não quebrar regras já salvas.",
             )}
           </p>
         </div>

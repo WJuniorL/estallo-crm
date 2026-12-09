@@ -4,7 +4,7 @@ import { requireSupportWrite } from "@/lib/impersonate/support";
  *
  * GET responde, para a organização ativa, as perguntas que o cartão faz na
  * ordem em que as faz: há chave e ela passou no teste? o Jev está ligado, e
- * observando ou decidindo? a empresa tem a IA de sempre para comparar e servir
+ * observando ou decidindo? a empresa tem a IA principal para comparar e servir
  * de reserva? e, ligado, o que ele fez na semana e quanto concordou com a IA de
  * sempre.
  *
@@ -236,9 +236,9 @@ function numerosDaSemana(linhas: readonly LinhaDaSemana[]) {
           ? null
           : Math.round(latencias.reduce((a, b) => a + b, 0) / latencias.length),
       // Só a que MEDIU: a reserva que também falhou não assumiu nada. No
-      // clima, a linha é a da IA de sempre (`ok`); no roteador decidindo, é a
+      // clima, a linha é a da IA principal (`ok`); no roteador decidindo, é a
       // linha de erro do Jev (`lib/ai/decisao/roteador.ts`), gravada só quando
-      // a IA de sempre respondeu.
+      // a IA principal respondeu.
       reservas: linhas.filter(
         (l) => l.origem_da_escolha === "reserva_do_jev" && (l.status === "ok" || l.provider === PROVEDOR_DO_JEV),
       ).length,
@@ -275,7 +275,7 @@ const abaixo = (n: number, limiar: number) => n < limiar;
 /**
  * Concordância em observação: as duas notas caíram do MESMO LADO do corte que
  * decide a passagem para humano? É a pergunta que importa antes de deixar o Jev
- * decidir — "chamou uma pessoa quando a IA de sempre chamaria". O corte é o de
+ * decidir — "chamou uma pessoa quando a IA principal chamaria". O corte é o de
  * CADA mensagem (o limiar por agente gravado na decisão), com o padrão como
  * fallback para as antigas (issue #2219).
  */
@@ -297,7 +297,7 @@ function concordancia(
 /**
  * "Clientes irritados percebidos": conversas em que a nota DO Jev ficou abaixo
  * do corte da passagem para humano. A nota dele, e não a que decidiu: em
- * observação quem decide é a IA de sempre, e o número do cartão ficaria em zero
+ * observação quem decide é a IA principal, e o número do cartão ficaria em zero
  * enquanto o Jev percebe a irritação do mesmo jeito. Conversa, e não mensagem:
  * o cliente irritado que manda três mensagens é um cliente.
  */
@@ -467,7 +467,7 @@ export async function GET(): Promise<Response> {
       .order("created_at", { ascending: false })
       .limit(MENSAGENS_COMPARADAS_MAX),
     // A MESMA pergunta que o worker faz antes de medir: sem ela, o cartão diria
-    // "a IA de sempre é a reserva" numa empresa em que ninguém a resolve.
+    // "a IA principal é a reserva" numa empresa em que ninguém a resolve.
     resolverModeloDoPonto("sentiment_classify", org.orgId, DEFAULT_CLASSIFIER_MODEL, {
       naFaltaUsarOPadraoDaOrganizacao: true,
     }),
@@ -512,7 +512,7 @@ export async function GET(): Promise<Response> {
       .eq("organization_id", org.orgId)
       .not("inscricoes.status", "in", INSCRICAO_ENCERRADA)
       .limit(1, { referencedTable: "inscricoes" }),
-    // A IA de sempre do ROTEADOR é a pergunta do turno (`temIaDeSempre`), não a
+    // A IA principal do ROTEADOR é a pergunta do turno (`temIaDeSempre`), não a
     // do clima: o cartão só oferece o Jev roteando sozinho onde ele teria a
     // reserva (decisão B, doc 89). Nunca rejeita: na dúvida (até o pool que não
     // abre, como em `lerQuemAtende`), diz que não tem — e o turno diz o mesmo.
@@ -653,7 +653,7 @@ export async function PATCH(req: NextRequest): Promise<Response> {
 
   const mudanca: MudancaDaConfig = {};
   if (corpo.modo_roteador !== undefined && corpo.modo_roteador !== atual.modo_roteador) {
-    // Decisão B (doc 89): sem a IA de sempre, o Jev não roteia sozinho. O turno
+    // Decisão B (doc 89): sem a IA principal, o Jev não roteia sozinho. O turno
     // confere de novo a cada mensagem; aqui a recusa é para a tela não gravar um
     // modo que não valeria.
     if (corpo.modo_roteador === "sob_demanda" &&

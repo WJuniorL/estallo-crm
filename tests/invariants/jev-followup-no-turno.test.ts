@@ -31,7 +31,7 @@ import { relogioAncoradoNoBanco } from "./followup-relogio";
  * alcança: a resposta que o turno escolhe e o id dela em `messages`, a
  * leitura do estado pelo `pg.Pool`, a gravação que termina DEPOIS de o passo ser
  * concluído, o índice único que segura o retry, e o fluxo andando pela saída da
- * IA de sempre com o Jev discordando.
+ * IA principal com o Jev discordando.
  *
  * Cada caso tem a sua organização: o disjuntor do Jev é por organização e vive
  * no processo.
@@ -94,7 +94,7 @@ const GRAFO: FlowGraph = {
   ],
 };
 
-// ---- a IA de sempre: o registry dublê, com a saída que o caso escolher ----
+// ---- a IA principal: o registry dublê, com a saída que o caso escolher ----
 
 let saidaDaIa = JSON.stringify({ class: "quer" });
 const registry = createFakeRegistry((async () => ({
@@ -141,7 +141,7 @@ function jevDuble(...escolhas: string[]) {
 
 type DepsDoJev = ReturnType<typeof jevDuble>["deps"];
 
-/** Deps do handler como `workers/agent-worker/main.ts` monta — a IA de sempre e o Jev são dublês. */
+/** Deps do handler como `workers/agent-worker/main.ts` monta — a IA principal e o Jev são dublês. */
 function handlerCom(jev: DepsDoJev, opts: { concluirFalha?: boolean } = {}) {
   const deps: FollowupTurnDeps = {
     crmCfg: { supabase: {} as never } as never,
@@ -386,7 +386,7 @@ describe("o grafo e a leitura do cartão", () => {
 });
 
 describe("o Jev no passo 'Classificar (IA)', pelo caminho do follow-up", () => {
-  it("(a)+(b) observando: o fluxo segue pela saída da IA de sempre com o Jev discordando, e o par é gravado com a resposta certa", async () => {
+  it("(a)+(b) observando: o fluxo segue pela saída da IA principal com o Jev discordando, e o par é gravado com a resposta certa", async () => {
     const c = await cenarioAteOClassificar(LIGADO);
     const resposta = await mensagem(c, "inbound", RESPOSTA, 0);
     const jev = jevDuble("não quer");
@@ -395,7 +395,7 @@ describe("o Jev no passo 'Classificar (IA)', pelo caminho do follow-up", () => {
     await handlerCom(jev.deps)(job, pool, { workerId: WORKER });
     await completeJob(pool, job.id, WORKER);
 
-    // (b) A saída que move o fluxo é a da IA de sempre.
+    // (b) A saída que move o fluxo é a da IA principal.
     expect(await noAtual(c.enrollmentId)).toMatchObject({ current_node_id: "e_quer" });
 
     // Só a resposta, sem o telefone, só a pergunta dele, as saídas do passo como opções, sem "nenhuma".
@@ -467,7 +467,7 @@ describe("o Jev no passo 'Classificar (IA)', pelo caminho do follow-up", () => {
     expect(await noAtual(c.enrollmentId)).toMatchObject({ current_node_id: "e_quer" });
   });
 
-  it("a IA de sempre falha na 1ª tentativa: o par fica sem ela, e o retry o completa sem duplicar", async () => {
+  it("a IA principal falha na 1ª tentativa: o par fica sem ela, e o retry o completa sem duplicar", async () => {
     const c = await cenarioAteOClassificar(LIGADO);
     await mensagem(c, "inbound", RESPOSTA, 0);
     const job = await jobDeClassificar(c);
@@ -478,7 +478,7 @@ describe("o Jev no passo 'Classificar (IA)', pelo caminho do follow-up", () => {
     expect(await esperar(() => observacoes(c.org), 1)).toEqual([
       expect.objectContaining({ rotulo_jev: "não quer", rotulo_atual: null, concordou: null }),
     ]);
-    // O passo não andou: a saída é da IA de sempre, e ela não respondeu.
+    // O passo não andou: a saída é da IA principal, e ela não respondeu.
     expect(await noAtual(c.enrollmentId)).toMatchObject({ current_node_id: "c1" });
 
     saidaDaIa = JSON.stringify({ class: "quer" });
@@ -497,7 +497,7 @@ describe("o Jev no passo 'Classificar (IA)', pelo caminho do follow-up", () => {
   it.each([
     ["o Jev desligado na empresa", {}],
     ["só a tarefa pausada", { jev: { ...LIGADO.jev, tarefas: { followup: { estado: "desligada" } } } }],
-  ])("(d) %s: nada sai para o fornecedor, nada é gravado, e o fluxo segue pela IA de sempre", async (_caso, settings) => {
+  ])("(d) %s: nada sai para o fornecedor, nada é gravado, e o fluxo segue pela IA principal", async (_caso, settings) => {
     const c = await cenarioAteOClassificar(settings);
     await mensagem(c, "inbound", RESPOSTA, 0);
     const jev = jevDuble("não quer");
@@ -523,7 +523,7 @@ describe("o Jev no passo 'Classificar (IA)', pelo caminho do follow-up", () => {
     expect(await noAtual(c.enrollmentId)).toMatchObject({ current_node_id: "c1", status: "waiting_reply" });
   });
 
-  it("(f) a resposta é um áudio transcrito: a IA de sempre classifica, e o Jev não é perguntado", async () => {
+  it("(f) a resposta é um áudio transcrito: a IA principal classifica, e o Jev não é perguntado", async () => {
     const c = await cenarioAteOClassificar(LIGADO);
     await mensagem(c, "inbound", null, 0, { tipo: "audio", derivado: "quero sim, pode mandar o link" });
     const jev = jevDuble("não quer");
@@ -534,7 +534,7 @@ describe("o Jev no passo 'Classificar (IA)', pelo caminho do follow-up", () => {
     expect(jev.pedidos).toEqual([]);
     expect(await observacoes(c.org)).toEqual([]);
     expect(await chamadasDoJev(c.org)).toEqual([]);
-    // Controle: a IA de sempre leu a transcrição e o passo andou.
+    // Controle: a IA principal leu a transcrição e o passo andou.
     expect(await noAtual(c.enrollmentId)).toMatchObject({ current_node_id: "e_quer" });
   });
 });

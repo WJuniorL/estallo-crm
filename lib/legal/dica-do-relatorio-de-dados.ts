@@ -23,7 +23,7 @@
  * teste.
  */
 export const DICA_DO_RELATORIO =
-  'O relatório de {lei} entregue ao cliente traz a {campo_alto} da sua empresa, e não o nome aqui de cima — é ela que responde legalmente pelos dados. Confira o campo "{campo}" em Configurações → Organização.';
+  'O relatório de {lei} entregue ao cliente mostra a {campo_alto} da sua empresa, e não o nome acima, porque é ela quem responde legalmente pelos dados. Confira o campo "{campo}" em Configurações → Organização.';
 
 /** O vocabulário do país que a frase cita — vem do perfil, nunca do componente. */
 export interface VocabularioDaEmpresa {

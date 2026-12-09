@@ -279,7 +279,7 @@ describe("o pedido ditado em áudio (#2233)", () => {
     expect(r.status).toBe("ok");
     expect(
       decidirNoPontoMock,
-      "a tarefa do Jev está desligada: quem decide aqui é a regra de hoje",
+      "a tarefa do Jev está desligada: quem decide aqui é a regra atual",
     ).not.toHaveBeenCalled();
     expect(avisos(), "um aviso por conversa e pedido, com o kind do #1747").toHaveLength(1);
     expect(avisos()[0]).toMatchObject({

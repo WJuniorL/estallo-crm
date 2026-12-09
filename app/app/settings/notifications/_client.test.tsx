@@ -42,6 +42,12 @@ import type { NotificationPrefsClient as NotificationPrefsClientType } from "./_
 import type * as Prefs from "@/lib/notifications/prefs";
 
 vi.mock("@/hooks/i18n/useT", () => ({ useT: () => (chave: string) => chave }));
+// A coluna Email lê do servidor; o assunto aqui é o store local (push/in-app).
+vi.mock("@tanstack/react-query", () => ({
+  useQuery: () => ({ data: undefined }),
+  useMutation: () => ({ mutate: () => {} }),
+  useQueryClient: () => ({}),
+}));
 // O assunto aqui é o store das preferências, não a permissão do navegador.
 vi.mock("@/hooks/notifications/useNotificationPermission", () => ({
   useNotificationPermission: () => ({

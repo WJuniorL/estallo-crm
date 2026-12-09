@@ -57909,3 +57909,8 @@ create trigger trg_automation_http_connections_updated_at
 -- ---- índice da lista de execuções de um fluxo (migration 0717) ----
 create index if not exists idx_followup_enrollments_lista_do_fluxo
   on public.followup_enrollments (organization_id, pointer_id, next_eval_at, id);
+
+-- ---- avisos por e-mail, por pessoa (migration 0724) ----
+alter table public.user_organizations
+  add column if not exists avisos_por_email text[] not null
+    default array['mention', 'lead_assigned']::text[];

@@ -1,6 +1,7 @@
 import { requireAuth } from "@/lib/auth/server";
 import { traduzir } from "@/lib/i18n/dicionario";
 import { Card } from "@/components/ui/card";
+import { emailConfigurado } from "@/lib/email/roteador";
 import { vapidPronto } from "@/lib/notifications/vapid";
 import { NotificationPrefsClient } from "./_client";
 import { SonsDosAvisos } from "./_sons";
@@ -48,6 +49,7 @@ export default async function NotificationsPage() {
   const idioma = user.idioma;
   const t = (texto: string) => traduzir(texto, idioma);
   const pushPronto = vapidPronto();
+  const emailPronto = await emailConfigurado();
 
   return (
     <div className="flex h-full flex-col gap-6 p-6">
@@ -57,14 +59,9 @@ export default async function NotificationsPage() {
       </header>
 
       {pushPronto ? (
-        <Card
-          data-testid="push-status-pronto"
-          className="border-amber-500/40 bg-amber-50/40 p-4 text-sm dark:bg-amber-900/10"
-        >
-          {t(
-            "Email ainda não está disponível. In-app (toast) e Push (Chrome) já funcionam para as cinco categorias, inclusive com a aba fechada.",
-          )}
-        </Card>
+        <p data-testid="push-status-pronto" className="text-sm text-muted-foreground">
+          {t("Com o Push ligado, os avisos chegam mesmo com a aba fechada.")}
+        </p>
       ) : (
         <Card
           data-testid="push-status-faltando-chaves"
@@ -79,7 +76,7 @@ export default async function NotificationsPage() {
                 marca escrita à mão. «o site» diz a mesma coisa e serve a quem
                 revende o sistema com a marca dele. */}
             {t(
-              "Ligar o Push abaixo já faz o aviso aparecer na bandeja do sistema enquanto você está com o site aberto numa aba. Para receber também com a aba fechada, quem administra o servidor precisa gerar um par de chaves uma única vez e reiniciar:",
+              "Com o Push ligado, os avisos aparecem na bandeja do sistema enquanto o site estiver aberto. Para recebê-los também com a aba fechada, o administrador do servidor precisa gerar um par de chaves (uma vez só) e reiniciar:",
             )}
           </p>
           <pre className="mt-2 overflow-x-auto rounded-md bg-muted p-2 text-xs">
@@ -87,9 +84,17 @@ export default async function NotificationsPage() {
           </pre>
           <p className="mt-2 text-muted-foreground">
             {t("O resultado vai no arquivo")} <code>.env</code>, {t("em")}{" "}
-            <code>VAPID_PUBLIC_KEY</code> {t("e")} <code>VAPID_PRIVATE_KEY</code>.{" "}
-            {t("Email ainda não está disponível.")}
+            <code>VAPID_PUBLIC_KEY</code> {t("e")} <code>VAPID_PRIVATE_KEY</code>.
           </p>
+        </Card>
+      )}
+
+      {emailPronto ? null : (
+        <Card
+          data-testid="email-status-sem-envio"
+          className="border-amber-500/40 bg-amber-50/40 p-4 text-sm dark:bg-amber-900/10"
+        >
+          {t("Para receber avisos por e-mail, quem administra precisa configurar o envio em Admin › E-mail.")}
         </Card>
       )}
 

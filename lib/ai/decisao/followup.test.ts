@@ -89,7 +89,7 @@ const corpoDoPedido = (fetchImpl: ReturnType<typeof vi.fn>) =>
     questions: Record<string, { type: string; instructions: string; criteria: Record<string, unknown> }>;
   };
 
-describe("perguntaDoFollowup — uma escolha entre as saídas do passo, de igual para igual com a IA de sempre", () => {
+describe("perguntaDoFollowup — uma escolha entre as saídas do passo, de igual para igual com a IA principal", () => {
   it("as saídas viram critérios sem descrição (o nome é a definição), a dica vai na instrução, e não há 'nenhuma'", () => {
     const p = perguntaDoFollowup(CLASSES, "  Quem pede o link quer.  ");
     expect(p).toEqual({
@@ -105,7 +105,7 @@ describe("perguntaDoFollowup — uma escolha entre as saídas do passo, de igual
 
   it.each([
     ["nenhuma saída", []],
-    // A IA de sempre só poderia devolver ela, e o Jev também: concordância certa, paga e vazia.
+    // A IA principal só poderia devolver ela, e o Jev também: concordância certa, paga e vazia.
     ["uma saída só", ["respondeu"]],
     ["uma saída em branco", ["quer", ""]],
     ["uma saída só de espaços", ["quer", "   "]],
@@ -230,7 +230,7 @@ describe("observar — o par e o custo, no mesmo comando, sem o texto do cliente
     return consultas.find((c) => /insert/i.test(c.sql))!;
   }
 
-  it("uma linha em jev_observacoes (a saída dele × a da IA de sempre, com a mensagem e o job) e uma em llm_calls", async () => {
+  it("uma linha em jev_observacoes (a saída dele × a da IA principal, com a mensagem e o job) e uma em llm_calls", async () => {
     const { sql, params } = await gravado("quer");
     expect(sql).toMatch(/insert into public\.jev_observacoes[\s\S]*insert into public\.llm_calls/);
     expect(sql).toContain("'followup_classify', 'typesafe'");
@@ -250,7 +250,7 @@ describe("observar — o par e o custo, no mesmo comando, sem o texto do cliente
     );
   });
 
-  it("sem a saída da IA de sempre, a linha fica sem par (rótulo de hoje nulo)", async () => {
+  it("sem a saída da IA principal, a linha fica sem par (rótulo de hoje nulo)", async () => {
     const { params } = await gravado(null);
     // $16 é o `rotulo_atual`.
     expect(params[15]).toBeNull();

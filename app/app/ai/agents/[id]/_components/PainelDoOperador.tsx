@@ -132,7 +132,7 @@ export function PainelDoOperador(props: Props) {
             </Label>
             <p className="text-xs text-muted-foreground">
               {t(
-                "Quem conversa com o cliente é uma coisa; quem mantém o sistema em dia é outra. Separar os dois evita que o assistente comente com o cliente o que está fazendo por dentro — e é o que faz ele realmente registrar, em vez de só responder bem.",
+                "Um papel conversa com o cliente; outro mantém o sistema em dia. Separar os dois evita que o assistente conte ao cliente o que faz por dentro e garante que ele de fato registre, em vez de só responder bem.",
               )}
             </p>
           </div>

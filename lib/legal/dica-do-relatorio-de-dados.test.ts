@@ -25,7 +25,7 @@ const PT = { lei: "RGPD", rotuloNomeLegal: "Denominação social" };
 
 /** A frase que a tela escrevia em duro até este PR — a régua do Brasil. */
 const LITERAL_ANTIGO =
-  'O relatório de LGPD entregue ao cliente traz a RAZÃO SOCIAL da sua empresa, e não o nome aqui de cima — é ela que responde legalmente pelos dados. Confira o campo "Razão social" em Configurações → Organização.';
+  'O relatório de LGPD entregue ao cliente mostra a RAZÃO SOCIAL da sua empresa, e não o nome acima, porque é ela quem responde legalmente pelos dados. Confira o campo "Razão social" em Configurações → Organização.';
 
 describe("a dica do relatório fala a língua do país", () => {
   it("⭐ no Brasil o texto não muda um byte", () => {

@@ -398,7 +398,7 @@ export function RouterEditorClient({
                 onChange={(e) => setContextMessageCount(Math.max(0, Math.min(16, Number(e.target.value) || 0)))} />
               <p className="text-xs text-muted-foreground">{t("Além da mensagem atual; inclui cliente e atendente.")}</p>
               <details className="text-xs text-muted-foreground"><summary className="cursor-pointer">{t("Como funciona")}</summary>
-                {t("Vale para a sua IA de sempre, que classifica com estas mensagens anteriores. O Jev recebe só a mensagem atual. Mais mensagens podem aumentar custo e demora.")}
+                {t("Vale para a sua IA principal, que classifica com estas mensagens anteriores. O Jev recebe só a mensagem atual. Mais mensagens podem aumentar custo e demora.")}
               </details>
             </div>
           </Card>
@@ -822,7 +822,7 @@ function TestPanel({
   // `tests/unit/confianca-do-handoff-nao-e-similaridade.test.ts` passou a cobrir
   // `app/app/ai` por causa desta linha.
   //
-  // Decidindo (e com a IA de sempre respondendo), em produção vale a escolha do
+  // Decidindo (e com a IA principal respondendo), em produção vale a escolha do
   // Jev — e este bloco diz o que ACONTECERIA, então lê inteiro o lado que vale.
   // Lendo a intenção e a confiança da IA ao lado do agente do Jev, ele dizia
   // "cairia no atendimento padrão" com o agente do Jev logo abaixo.
@@ -895,7 +895,7 @@ function TestPanel({
 }
 
 /**
- * A escolha da IA de sempre e a do Jev, lado a lado, na mesma frase — é aqui que
+ * A escolha da IA principal e a do Jev, lado a lado, na mesma frase — é aqui que
  * quem configura vê se os dois levariam o cliente ao MESMO agente antes de
  * deixar o Jev decidir. Nada disto é gravado como comparação (só o atendimento
  * de verdade conta no cartão do Jev).
@@ -919,7 +919,7 @@ function EscolhasLadoALado({
       <div className="rounded-md border border-border/60 p-3 text-sm" data-testid="teste-escolha-da-ia">
         <p className="text-xs text-muted-foreground">{t("Sua IA escolheu")}</p>
         <p className="font-medium">
-          {result.ia_consultada === false ? t("Não foi necessário consultar a IA de sempre.") : result.confidence === null ? t("não respondeu") : (result.agent_name ?? t("nenhum (sem fallback)"))}
+          {result.ia_consultada === false ? t("Não foi necessário consultar a IA principal.") : result.confidence === null ? t("não respondeu") : (result.agent_name ?? t("nenhum (sem fallback)"))}
         </p>
         {result.confidence !== null && (
           <p className="text-xs text-muted-foreground">
@@ -950,8 +950,8 @@ function EscolhasLadoALado({
       <p className="text-xs text-muted-foreground sm:col-span-2" data-testid="teste-quem-decide">
         {result.modo_roteador === "sob_demanda" && jev.estado === "decidindo"
           ? jev.decide
-            ? t("O Jev decidiu sozinho; a IA de sempre não foi chamada.")
-            : t("O Jev precisou de reserva. A IA de sempre foi consultada; sem resposta válida, valem as regras de fallback do roteador.")
+            ? t("O Jev decidiu sozinho; a IA principal não foi chamada.")
+            : t("O Jev precisou de reserva. A IA principal foi consultada; sem resposta válida, valem as regras de fallback do roteador.")
           : jev.decide
           ? t("O Jev decide esta tarefa: em produção, vale a escolha dele, e a sua IA fica de reserva.")
           : jev.estado === "observando"

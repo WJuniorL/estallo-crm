@@ -107,7 +107,7 @@ function recomendar(
       // (que o sistema oferece sozinho) ou uma capacidade desligada DEPOIS de
       // já ter sido usada. Dizer "é o caso do pedido de ajuda humana" mente na
       // segunda hipótese, e foi o que a prova em tela pegou.
-      return "O agente usou esta capacidade sem ela estar ligada nesta configuração. Ou ela foi desligada depois de já ter sido usada, ou é o pedido de ajuda humana — esse o sistema oferece sozinho quando o repasse para uma pessoa está ativado.";
+      return "O agente usou esta capacidade sem ela estar ligada nesta configuração. Ou ela foi desligada depois de usada, ou é o pedido de ajuda humana, que o sistema oferece automaticamente quando a passagem para uma pessoa está ativada.";
     case "nunca_usada":
       return `Ligada e nunca usada nos últimos ${janelaEmDias} dias. Ela ocupa uma das vagas e concorre com as outras quando o agente escolhe o que fazer — considere desligar.`;
     case "so_em_teste":

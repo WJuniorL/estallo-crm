@@ -284,7 +284,7 @@ export function OrgMemoryClient({ initialState }: Props) {
               {showArchived
                 ? t("Nenhum aprendizado arquivado.")
                 : t(
-                    'Nenhum aprendizado ainda. Use "+ Novo aprendizado" para ensinar algo que os agentes devem lembrar em toda conversa — ou aguarde o sistema sugerir aprendizados automaticamente a partir do atendimento real.',
+                    'Nenhum aprendizado ainda. Use "+ Novo aprendizado" para ensinar algo que os agentes devem lembrar em toda conversa, ou aguarde o sistema sugerir aprendizados a partir dos atendimentos.',
                   )}
             </p>
           ) : (

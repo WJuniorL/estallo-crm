@@ -235,9 +235,9 @@ describe("CartaoDoJev — (3) pronto para ligar", () => {
     expect(chamadas[0]?.corpo).toEqual({ ligado: true });
   });
 
-  it("sem a IA de sempre, explica que ele começa decidindo sozinho", () => {
+  it("sem a IA principal, explica que ele começa decidindo sozinho", () => {
     // A falta da IA principal é avisada no topo da página, não aqui (ver o bloco
-    // "sem a IA de sempre, em qualquer estado").
+    // "sem a IA principal, em qualquer estado").
     montar(dados({ tem_ia_de_sempre: false }));
     expect(screen.getByText(/já começa decidindo sozinho/)).toBeInTheDocument();
   });
@@ -248,8 +248,8 @@ describe("CartaoDoJev — (3) pronto para ligar", () => {
    * caía em pausa sem medir nada.
    */
   it.each([
-    ["com a IA de sempre", true],
-    ["sem a IA de sempre", false],
+    ["com a IA principal", true],
+    ["sem a IA principal", false],
   ])("clima desligado (%s): diz que ele volta desligado, e não o que o `modo` diria", (_c, ia) => {
     montar(
       dados({
@@ -271,7 +271,7 @@ describe("CartaoDoJev — (3) pronto para ligar", () => {
     expect(cartao()).toHaveAttribute("data-estado", "pronto");
     expect(screen.getByTestId("jev-ao-ligar-clima")).toHaveTextContent("(Pausada)");
     expect(screen.getByTestId("jev-ao-ligar")).toHaveTextContent(/tarefas pausadas continuam assim/);
-    // Sem a IA de sempre, religar o clima é deixá-lo decidir sozinho: o aviso
+    // Sem a IA principal, religar o clima é deixá-lo decidir sozinho: o aviso
     // vem ANTES de ligar, e só nesse caso.
     if (ia) expect(cartao()).not.toHaveTextContent(/decidindo sozinho/);
     else expect(screen.getByTestId("jev-ao-ligar")).toHaveTextContent(/clima religado volta decidindo sozinho/);
@@ -373,7 +373,7 @@ describe("CartaoDoJev — (5) ligado, decidindo", () => {
     // 0,21 centavo de dólar = US$ 0,0021 — com 2 casas seria "US$ 0,00".
     expect(numeros).toHaveTextContent(/US\$\s?0,0021/);
     expect(numeros).toHaveTextContent(/0,4\s?s/);
-    expect(numero("Vezes que a IA de sempre cobriu o Jev")).toBe("2");
+    expect(numero("Vezes que a IA principal cobriu o Jev")).toBe("2");
     // O número que mostra o valor do Jev: quantos clientes irritados ele percebeu.
     expect(numero("Clientes irritados percebidos")).toBe("7");
     // "Respostas do Jev" segue o primeiro: é o que a spec do e2e lê.
@@ -478,7 +478,7 @@ describe("CartaoDoJev — (5) ligado, decidindo", () => {
   });
 });
 
-describe("CartaoDoJev — (6) sem a IA de sempre", () => {
+describe("CartaoDoJev — (6) sem a IA principal", () => {
   it("explica que o Jev decide sozinho e não oferece modo", () => {
     montar(dados({ config: { ligado: true, modo: "observacao" }, tem_ia_de_sempre: false }));
     expect(cartao()).toHaveAttribute("data-estado", "sozinho");
@@ -492,7 +492,7 @@ describe("CartaoDoJev — (6) sem a IA de sempre", () => {
   });
 });
 
-describe("CartaoDoJev — sem a IA de sempre, em qualquer estado", () => {
+describe("CartaoDoJev — sem a IA principal, em qualquer estado", () => {
   it.each([
     ["pronto", dados({ tem_ia_de_sempre: false })],
     [
@@ -508,7 +508,7 @@ describe("CartaoDoJev — sem a IA de sempre, em qualquer estado", () => {
     montar(d);
     expect(cartao()).toHaveAttribute("data-estado", estado);
     expect(cartao()).not.toHaveTextContent(/falta a chave da sua IA principal/);
-    expect(screen.queryByText("Vezes que a IA de sempre cobriu o Jev")).toBeNull();
+    expect(screen.queryByText("Vezes que a IA principal cobriu o Jev")).toBeNull();
   });
 });
 
@@ -652,12 +652,12 @@ describe("CartaoDoJev — por tarefa", () => {
 
   /**
    * O clima desligado sozinho guarda o `modo` de antes. O cartão dizia
-   * "Observando — a sua IA de sempre ainda decide" (ou, sem IA, "Decidindo
+   * "Observando — a sua IA principal ainda decide" (ou, sem IA, "Decidindo
    * sozinho") para um Jev que não mede nada, e não havia botão de volta.
    */
   it.each([
-    ["com a IA de sempre", true],
-    ["sem a IA de sempre", false],
+    ["com a IA principal", true],
+    ["sem a IA principal", false],
   ])("tarefa desligada (%s): o cartão diz em pausa, sem concordância, e oferece religar observando", async (_c, ia) => {
     montar(
       dados({
@@ -702,7 +702,7 @@ describe("CartaoDoJev — por tarefa", () => {
     expect(jevNoPonto(d("desligada"), "sentiment_classify")).toBeNull();
     expect(jevNoPonto(d("observando"), "sentiment_classify")).toBe("observacao");
     expect(jevNoPonto(d("decidindo"), "sentiment_classify")).toEqual({ decide: TAREFA_DO_CLIMA.aoDecidirNoPonto });
-    // Só o clima decide sem a IA de sempre (DEC-012 #5); a tarefa nova, não.
+    // Só o clima decide sem a IA principal (DEC-012 #5); a tarefa nova, não.
     const semIa = dados({ config: { ligado: true }, tem_ia_de_sempre: false, por_tarefa: [NOVA] });
     expect(jevNoPonto(semIa, "jailbreak_detect")).toBe("observacao");
   });
@@ -715,12 +715,12 @@ describe("CartaoDoJev — por tarefa", () => {
 
   /**
    * O roteador decidindo herdava a frase do clima ("o Jev mede primeiro; a sua
-   * IA de sempre só entra se ele não responder"). Falsa: no roteador os dois
-   * são perguntados a cada mensagem, e sem a IA de sempre a escolha do Jev não
-   * vale (R2). Quem acreditasse tiraria a IA de sempre — e o roteamento voltaria
+   * IA principal só entra se ele não responder"). Falsa: no roteador os dois
+   * são perguntados a cada mensagem, e sem a IA principal a escolha do Jev não
+   * vale (R2). Quem acreditasse tiraria a IA principal — e o roteamento voltaria
    * ao agente de antes com o cartão dizendo que o Jev decide.
    */
-  it("o roteador decidindo diz que a IA de sempre segue sendo perguntada, e que sem ela o Jev não escolhe", () => {
+  it("o roteador decidindo diz que a IA principal segue sendo perguntada, e que sem ela o Jev não escolhe", () => {
     const ROTEADOR = {
       id: "roteador",
       ponto: "intent_router",
@@ -807,7 +807,7 @@ describe("CartaoDoJev — por tarefa", () => {
       );
       const frase = screen.getByTestId("jev-percebidos-humano");
       expect(frase).toHaveTextContent(
-        "Nos últimos 30 dias, o Jev percebeu 1 mensagem pedindo para falar com uma pessoa em que a regra de hoje não reconheceu o pedido.",
+        "Nos últimos 30 dias, o Jev percebeu 1 mensagem pedindo para falar com uma pessoa em que a regra atual não reconheceu o pedido.",
       );
       const links = within(screen.getByTestId("jev-percebidos-conversas-humano")).getAllByRole("link");
       expect(links.map((l) => l.getAttribute("href"))).toEqual(["/app/inbox/c-1"]);
@@ -832,13 +832,13 @@ describe("CartaoDoJev — por tarefa", () => {
         }),
       );
       expect(screen.getByTestId("jev-percebidos-humano")).toHaveTextContent(
-        "Nos últimos 30 dias, o Jev percebeu 7 mensagens pedindo para falar com uma pessoa em que a regra de hoje não reconheceu o pedido.",
+        "Nos últimos 30 dias, o Jev percebeu 7 mensagens pedindo para falar com uma pessoa em que a regra atual não reconheceu o pedido.",
       );
       expect(within(screen.getByTestId("jev-percebidos-conversas-humano")).getAllByRole("link")).toHaveLength(3);
       // Zero não é "percebeu 0": lia-se como defeito, e a frase é outra.
       const nenhuma = screen.getByTestId("jev-percebidos-opt_out");
       expect(nenhuma).toHaveTextContent(
-        "Nos últimos 30 dias, o Jev ainda não percebeu nenhuma mensagem pedindo para parar de receber mensagens em que a regra de hoje não reconheceu o pedido.",
+        "Nos últimos 30 dias, o Jev ainda não percebeu nenhuma mensagem pedindo para parar de receber mensagens em que a regra atual não reconheceu o pedido.",
       );
       expect(nenhuma).not.toHaveTextContent(/\b0\b/);
       expect(screen.queryByTestId("jev-percebidos-conversas-opt_out")).toBeNull();
@@ -931,7 +931,7 @@ describe("CartaoDoJev — por tarefa", () => {
 
     /**
      * A frase de estado do cartão é verdadeira para o que DE FATO roda. Só as
-     * tarefas de pedidos rodando: não há o que comparar, e a "sua IA de sempre"
+     * tarefas de pedidos rodando: não há o que comparar, e a "sua IA principal"
      * pode nem existir — a frase fala só do que o Jev faz nelas. Com tarefas
      * que comparam, a frase delas vale, e os pedidos ganham a sua. Decidindo em
      * parte, a frase nomeia também quem só avisa a equipe.
@@ -947,31 +947,31 @@ describe("CartaoDoJev — por tarefa", () => {
         "só os pedidos, observando",
         { ia: true, tarefas: [{ ...CLIMA, estado: "desligada" }, ...pedidos("observando")] },
         "observando",
-        "Observando — o Jev só conta as mensagens em que o cliente faz um pedido que a regra de hoje não reconheceu. Nada muda no atendimento.",
+        "Observando — o Jev só conta as mensagens em que o cliente faz um pedido que a regra atual não reconheceu. Nada muda no atendimento.",
       ],
       [
         "só os pedidos, um avisando a equipe",
         { ia: true, tarefas: [{ ...CLIMA, estado: "desligada" }, ...pedidos("decidindo")] },
         "observando",
-        "Observando — o Jev conta as mensagens em que o cliente faz um pedido que a regra de hoje não reconheceu, e avisa a equipe na Central. Ele não decide nada no atendimento.",
+        "Observando — o Jev conta as mensagens em que o cliente faz um pedido que a regra atual não reconheceu, e avisa a equipe na Central. Ele não decide nada no atendimento.",
       ],
       [
-        "só os pedidos, e sem a IA de sempre",
+        "só os pedidos, e sem a IA principal",
         { ia: false, tarefas: [{ ...CLIMA, estado: "desligada" }, ...pedidos("observando", "decidindo")] },
         "observando",
-        "Observando — o Jev conta as mensagens em que o cliente faz um pedido que a regra de hoje não reconheceu, e avisa a equipe na Central. Ele não decide nada no atendimento.",
+        "Observando — o Jev conta as mensagens em que o cliente faz um pedido que a regra atual não reconheceu, e avisa a equipe na Central. Ele não decide nada no atendimento.",
       ],
       [
         "o clima observando e os pedidos observando",
         { ia: true, tarefas: [{ ...CLIMA, estado: "observando" }, ...pedidos("observando")] },
         "observando",
-        "Observando — onde o Jev compara, a sua IA de sempre ainda decide: compare os dois antes de deixar o Jev decidir. Nos pedidos do cliente, ele só conta as mensagens em que a regra de hoje não reconheceu o pedido.",
+        "Observando — a sua IA principal ainda decide e o Jev só é comparado com ela. Compare os dois antes de deixar o Jev decidir. Nos pedidos do cliente, ele só conta as mensagens em que a regra atual não reconheceu o pedido.",
       ],
       [
         "o clima observando e um pedido avisando",
         { ia: true, tarefas: [{ ...CLIMA, estado: "observando" }, ...pedidos("decidindo")] },
         "observando",
-        "Observando — onde o Jev compara, a sua IA de sempre ainda decide: compare os dois antes de deixar o Jev decidir. Nos pedidos do cliente, ele conta as mensagens em que a regra de hoje não reconheceu o pedido, e avisa a equipe.",
+        "Observando — a sua IA principal ainda decide e o Jev só é comparado com ela. Compare os dois antes de deixar o Jev decidir. Nos pedidos do cliente, ele conta as mensagens em que a regra atual não reconheceu o pedido e avisa a equipe.",
       ],
       [
         "o clima decidindo e um pedido avisando",
@@ -989,7 +989,7 @@ describe("CartaoDoJev — por tarefa", () => {
         "só o clima, observando (controle: a frase de sempre)",
         { ia: true, tarefas: [{ ...CLIMA, estado: "observando" }] },
         "observando",
-        "Observando — a sua IA de sempre ainda decide. Compare os dois antes de deixar o Jev decidir.",
+        "Observando — a sua IA principal ainda decide. Compare os dois antes de deixar o Jev decidir.",
       ],
     ] as const)("a frase do cartão, com %s, diz o que de fato roda", (_caso, c, estado, esperada) => {
       montar(dados({ config: { ligado: true, modo: "observacao" }, tem_ia_de_sempre: c.ia, por_tarefa: [...c.tarefas] }));
@@ -1059,7 +1059,7 @@ describe("CartaoDoJev — por tarefa", () => {
       expect(within(linha).getByRole("button", { name: "Pausar esta tarefa" })).toBeInTheDocument();
       // A tarefa parada não entra na frase do cartão: só o clima roda.
       expect(screen.getByTestId("jev-tarefas").previousElementSibling).toHaveTextContent(
-        "Observando — a sua IA de sempre ainda decide. Compare os dois antes de deixar o Jev decidir.",
+        "Observando — a sua IA principal ainda decide. Compare os dois antes de deixar o Jev decidir.",
       );
     });
 
@@ -1095,16 +1095,16 @@ describe("CartaoDoJev — por tarefa", () => {
 
     /**
      * A frase de ANTES de ligar é verdadeira para o que vai rodar, como a do
-     * cartão ligado: nos pedidos não há IA de sempre nem o que comparar, e com
+     * cartão ligado: nos pedidos não há IA principal nem o que comparar, e com
      * só eles rodando (o clima pausado) a frase de comparar era falsa por
      * inteiro — sem a IA principal, contradizia a frase seguinte.
      */
-    const ANTES_OBSERVA = "Onde ele só observa, a sua IA de sempre continua decidindo, e você compara os dois antes de deixar o Jev decidir.";
+    const ANTES_OBSERVA = "Onde ele só observa, a sua IA principal continua decidindo, e você compara os dois antes de deixar o Jev decidir.";
     const ANTES_DECIDE =
-      "Onde ele decide, vale a escolha que você fez antes de desligá-lo; onde só observa, a sua IA de sempre continua decidindo, e você compara os dois antes de deixar o Jev decidir.";
-    const PEDIDOS_OBSERVAM = "Nos pedidos do cliente, o Jev só conta as mensagens em que a regra de hoje não reconheceu o pedido — nada muda no atendimento.";
+      "Onde ele decide, vale a escolha que você fez antes de desligá-lo; onde só observa, a sua IA principal continua decidindo, e você compara os dois antes de deixar o Jev decidir.";
+    const PEDIDOS_OBSERVAM = "Nos pedidos do cliente, o Jev só conta as mensagens em que a regra atual não reconheceu o pedido — nada muda no atendimento.";
     const PEDIDOS_AVISAM =
-      "Nos pedidos do cliente, o Jev conta as mensagens em que a regra de hoje não reconheceu o pedido e avisa a equipe na Central — ele não decide nada no atendimento.";
+      "Nos pedidos do cliente, o Jev conta as mensagens em que a regra atual não reconheceu o pedido e avisa a equipe na Central — ele não decide nada no atendimento.";
     const RELIGAR = "As tarefas pausadas continuam assim: depois de ligar o Jev, religue-as na lista que aparece aqui.";
     const SEM_IA_RELIGADO = "Sem uma IA principal, o clima religado volta decidindo sozinho: não há com quem comparar nem quem cubra uma falha do Jev.";
     type AoLigar = "observando" | "decidindo" | "desligada";
@@ -1116,7 +1116,7 @@ describe("CartaoDoJev — por tarefa", () => {
     it.each([
       ["só os pedidos, observando (o clima pausado)", true, aoLigar("desligada", "observando", "observando"), [PEDIDOS_OBSERVAM, RELIGAR]],
       ["só os pedidos, um avisando", true, aoLigar("desligada", "decidindo", "observando"), [PEDIDOS_AVISAM, RELIGAR]],
-      ["só os pedidos, sem a IA de sempre", false, aoLigar("desligada", "observando", "observando"), [PEDIDOS_OBSERVAM, RELIGAR, SEM_IA_RELIGADO]],
+      ["só os pedidos, sem a IA principal", false, aoLigar("desligada", "observando", "observando"), [PEDIDOS_OBSERVAM, RELIGAR, SEM_IA_RELIGADO]],
       ["o clima observando e os pedidos observando", true, aoLigar("observando", "observando", "observando"), [ANTES_OBSERVA, PEDIDOS_OBSERVAM]],
       ["o clima decidindo e um pedido avisando", true, aoLigar("decidindo", "observando", "decidindo"), [ANTES_DECIDE, PEDIDOS_AVISAM]],
       ["o clima observando e os pedidos sem quem atenda", true, aoLigar("observando", "observando", "decidindo", { semAtendente: true }), [ANTES_OBSERVA]],
@@ -1215,8 +1215,8 @@ describe("CartaoDoJev — por tarefa", () => {
 
   /**
    * O clima observando e a manipulação decidindo: o cartão dizia "Decidindo —
-   * o Jev mede primeiro, e a sua IA de sempre só entra se ele não responder",
-   * falso para as duas (uma só observa; na outra a IA de sempre segue
+   * o Jev mede primeiro, e a sua IA principal só entra se ele não responder",
+   * falso para as duas (uma só observa; na outra a IA principal segue
    * decidindo e o Jev só soma).
    */
   it("decidindo numa tarefa e observando noutra: o cartão não fala por todas, e cada linha diz o que é decidir nela", () => {
@@ -1236,7 +1236,7 @@ describe("CartaoDoJev — por tarefa", () => {
     expect(screen.queryByText(/o Jev mede primeiro/i)).toBeNull();
     // Sem "a sua IA segue decidindo" ao lado do selo "Decide": o verbo era o mesmo para os dois.
     expect(screen.getByTestId("jev-decide-manipulacao")).toHaveTextContent(
-      "O alerta do Jev passa a contar junto com o da sua IA de sempre: vale o mais forte dos dois",
+      "O alerta do Jev passa a contar junto com o da sua IA principal: vale o mais forte dos dois",
     );
     expect(screen.queryByTestId("jev-decide-clima")).toBeNull();
   });
@@ -1253,7 +1253,7 @@ describe("CartaoDoJev — por tarefa", () => {
     );
     expect(screen.getByText("Decidindo")).toBeInTheDocument();
     expect(screen.getByTestId("jev-decide-clima")).toHaveTextContent(
-      "O Jev mede primeiro; a sua IA de sempre só entra se ele não responder.",
+      "O Jev mede primeiro; a sua IA principal só entra se ele não responder.",
     );
     expect(screen.getByTestId("jev-decide-manipulacao")).not.toHaveTextContent(/mede primeiro/);
   });
@@ -1345,7 +1345,7 @@ describe("CartaoDoJev — por tarefa", () => {
   });
 });
 
-describe("CartaoDoJev — sem a IA de sempre, as tarefas seguem com a linha delas", () => {
+describe("CartaoDoJev — sem a IA principal, as tarefas seguem com a linha delas", () => {
   const CLIMA = { id: "clima", ponto: "sentiment_classify", rotulo: "Medir o clima da conversa", oQueFaz: "Mede.", novo: false } as const;
   const NOVA = { id: "manipulacao", ponto: "jailbreak_detect", rotulo: "Perceber tentativa de manipulação", oQueFaz: "Percebe.", estado: "observando", novo: true } as const;
 
@@ -1368,13 +1368,13 @@ describe("CartaoDoJev — sem a IA de sempre, as tarefas seguem com a linha dela
     expect(within(nova).getByRole("button", { name: "Deixar o Jev decidir" })).toBeInTheDocument();
   });
 
-  it("o clima pausado sem a IA de sempre avisa ANTES de religar que ele volta decidindo sozinho", () => {
+  it("o clima pausado sem a IA principal avisa ANTES de religar que ele volta decidindo sozinho", () => {
     montar(dados({ config: { ligado: true }, tem_ia_de_sempre: false, por_tarefa: [{ ...CLIMA, estado: "desligada" }, NOVA] }));
     expect(screen.getByTestId("jev-religar-clima-sozinho")).toHaveTextContent(/volta decidindo sozinho/);
     expect(screen.getByTestId("jev-tarefa-clima")).toHaveTextContent("Pausada");
   });
 
-  it("controle: com a IA de sempre, religar o clima não traz esse aviso", () => {
+  it("controle: com a IA principal, religar o clima não traz esse aviso", () => {
     montar(dados({ config: { ligado: true }, por_tarefa: [{ ...CLIMA, estado: "desligada" }, NOVA] }));
     expect(screen.queryByTestId("jev-religar-clima-sozinho")).toBeNull();
   });
@@ -1407,9 +1407,9 @@ describe("modo independente do roteador", () => {
     const d = comRoteador();
     d.config.modo_roteador = "sob_demanda";
     montar(d);
-    expect(screen.getByTestId("jev-decide-roteador")).toHaveTextContent("A IA de sempre só entra em caso de falha");
+    expect(screen.getByTestId("jev-decide-roteador")).toHaveTextContent("A IA principal só entra em caso de falha");
     expect(screen.getByTestId("jev-decide-roteador")).not.toHaveTextContent("nunca só o Jev");
-    expect(jevNoPonto(d, "intent_router")).toEqual({ decide: "O Jev escolhe primeiro. A IA de sempre só entra em caso de falha, baixa confiança ou intenção inválida." });
+    expect(jevNoPonto(d, "intent_router")).toEqual({ decide: "O Jev escolhe primeiro. A IA principal só entra em caso de falha, baixa confiança ou intenção inválida." });
   });
 
   it("oferece comparar ou chamar a reserva sob demanda, e grava a escolha", async () => {
@@ -1422,14 +1422,14 @@ describe("modo independente do roteador", () => {
     expect(screen.getByRole("link", { name: "Ver resultados do roteamento" })).toHaveAttribute("href", "/app/ai/runs?tab=roteamento");
   });
 
-  it("sem a IA de sempre (decisão B), a opção sob demanda não liga, e o cartão diz por quê", () => {
+  it("sem a IA principal (decisão B), a opção sob demanda não liga, e o cartão diz por quê", () => {
     montar(comRoteador(true, false));
     const modo = screen.getByLabelText("Como o roteador consulta as IAs");
-    expect(within(modo).getByRole("option", { name: "Jev; IA de sempre só como reserva" })).toBeDisabled();
-    expect(screen.getByTestId("jev-modo-roteador-sem-ia")).toHaveTextContent("Sem a sua IA de sempre, o Jev não escolhe o agente sozinho");
+    expect(within(modo).getByRole("option", { name: "Jev; IA principal só como reserva" })).toBeDisabled();
+    expect(screen.getByTestId("jev-modo-roteador-sem-ia")).toHaveTextContent("Sem a sua IA principal, o Jev não escolhe o agente sozinho");
   });
 
-  it("sem a IA de sempre, um sob demanda gravado antes vale comparação: o seletor e a frase do cartão dizem isso", () => {
+  it("sem a IA principal, um sob demanda gravado antes vale comparação: o seletor e a frase do cartão dizem isso", () => {
     const d = comRoteador(true, false);
     d.config.modo_roteador = "sob_demanda";
     montar(d);
@@ -1477,7 +1477,7 @@ describe("CartaoDoJev — a tarefa do follow-up, que só observa", () => {
     const linha = screen.getByTestId("jev-tarefa-followup");
     expect(linha).toHaveTextContent("Só observa");
     expect(screen.getByTestId("jev-concordancia-followup")).toHaveTextContent(
-      "Nos últimos 30 dias, o Jev e a sua IA de sempre puseram a resposta do cliente na mesma saída do fluxo em 3 de 4 mensagens.",
+      "Nos últimos 30 dias, o Jev e a sua IA principal puseram a resposta do cliente na mesma saída do fluxo em 3 de 4 mensagens.",
     );
     expect(screen.getByTestId("jev-concordancia-numeros-followup")).toHaveTextContent("3 de 4");
     expect(screen.getByTestId("jev-so-observa-followup")).toHaveTextContent(TAREFA_DO_FOLLOWUP.soObserva);
@@ -1490,7 +1490,7 @@ describe("CartaoDoJev — a tarefa do follow-up, que só observa", () => {
     // O clima segue oferecendo decidir, e a frase do cartão fala dele (controle).
     expect(within(screen.getByTestId("jev-tarefa-clima")).getByRole("button", { name: "Deixar o Jev decidir" })).toBeInTheDocument();
     expect(screen.getByTestId("jev-tarefas").previousElementSibling).toHaveTextContent(
-      "Observando — a sua IA de sempre ainda decide. Compare os dois antes de deixar o Jev decidir.",
+      "Observando — a sua IA principal ainda decide. Compare os dois antes de deixar o Jev decidir.",
     );
     // No cartão do ponto: o Jev observa, o modelo decide.
     expect(jevNoPonto(dados({ config: { ligado: true }, por_tarefa: [FOLLOWUP] }), "followup_classify")).toBe("observacao");
@@ -1499,18 +1499,18 @@ describe("CartaoDoJev — a tarefa do follow-up, que só observa", () => {
   it("só ela compara: a frase do cartão não promete deixar o Jev decidir", () => {
     montar(dados({ config: { ligado: true, modo: "observacao" }, por_tarefa: [{ ...CLIMA, estado: "desligada" }, FOLLOWUP] }));
     const frase = screen.getByTestId("jev-tarefas").previousElementSibling;
-    expect(frase).toHaveTextContent("Observando — a sua IA de sempre decide, e o Jev só é comparado com ela.");
+    expect(frase).toHaveTextContent("Observando — a sua IA principal decide, e o Jev só é comparado com ela.");
     expect(frase).not.toHaveTextContent(/deixar o Jev decidir/);
   });
 
   it.each([
     [
       "observando",
-      "Observando — onde o Jev compara, a sua IA de sempre decide, e ele só é comparado com ela. Nos pedidos do cliente, ele só conta as mensagens em que a regra de hoje não reconheceu o pedido.",
+      "Observando — a sua IA principal decide e o Jev só é comparado com ela. Nos pedidos do cliente, ele só conta as mensagens em que a regra atual não reconheceu o pedido.",
     ],
     [
       "decidindo",
-      "Observando — onde o Jev compara, a sua IA de sempre decide, e ele só é comparado com ela. Nos pedidos do cliente, ele conta as mensagens em que a regra de hoje não reconheceu o pedido, e avisa a equipe.",
+      "Observando — a sua IA principal decide e o Jev só é comparado com ela. Nos pedidos do cliente, ele conta as mensagens em que a regra atual não reconheceu o pedido e avisa a equipe.",
     ],
   ] as const)("ela e um pedido %s: a frase diz o que cada uma faz, sem o botão que não há", (estadoDoPedido, esperada) => {
     montar(
@@ -1554,7 +1554,7 @@ describe("CartaoDoJev — a tarefa do follow-up, que só observa", () => {
     expect(screen.getByTestId("jev-ao-ligar-followup")).toHaveTextContent("(Só observa)");
     expect(screen.queryByTestId("jev-ao-ligar-sem-fluxo-followup")).toBeNull();
     expect(screen.getByTestId("jev-ao-ligar").textContent?.replace(/\s+/g, " ").trim()).toBe(
-      "Onde ele só observa, a sua IA de sempre continua decidindo. As tarefas pausadas continuam assim: depois de ligar o Jev, religue-as na lista que aparece aqui.",
+      "Onde ele só observa, a sua IA principal continua decidindo. As tarefas pausadas continuam assim: depois de ligar o Jev, religue-as na lista que aparece aqui.",
     );
 
     cleanup();
@@ -1576,7 +1576,7 @@ describe("CartaoDoJev — a tarefa do follow-up, que só observa", () => {
     );
     // O clima observa e pode decidir: a frase de sempre (controle).
     expect(screen.getByTestId("jev-ao-ligar")).toHaveTextContent(
-      "Onde ele só observa, a sua IA de sempre continua decidindo, e você compara os dois antes de deixar o Jev decidir.",
+      "Onde ele só observa, a sua IA principal continua decidindo, e você compara os dois antes de deixar o Jev decidir.",
     );
   });
 

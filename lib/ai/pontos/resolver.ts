@@ -63,7 +63,7 @@ export type OrigemDaEscolha =
   /** O Jev mediu e a nota dele decidiu. Também a linha de falha do clima sem reserva (ver Execuções). */
   | "jev"
   /**
-   * O Jev respondeu e a resposta dele não decidiu nada: a IA de sempre decidiu,
+   * O Jev respondeu e a resposta dele não decidiu nada: a IA principal decidiu,
    * ou, sem ela, a regra de antes. Também a linha de falha do Jev numa tarefa do
    * turno (a manipulação, o roteador, a resposta ao follow-up): o turno seguiu como sem ele (ver Execuções).
    */
@@ -74,11 +74,11 @@ export type OrigemDaEscolha =
    */
   | "jev_teste"
   /**
-   * O Jev estava ligado e não respondeu: a IA de sempre mediu no lugar dele. No
+   * O Jev estava ligado e não respondeu: a IA principal mediu no lugar dele. No
    * roteador decidindo, é a linha de ERRO do Jev que a leva (`lib/ai/decisao/roteador.ts`).
    */
   | "reserva_do_jev"
-  /** Observação: a IA de sempre falhou, e a nota do Jev, já medida, decidiu. */
+  /** Observação: a IA principal falhou, e a nota do Jev, já medida, decidiu. */
   | "jev_cobriu";
 
 export const EXPLICACAO_DA_ORIGEM: Record<OrigemDaEscolha, string> = {
@@ -98,13 +98,13 @@ export const EXPLICACAO_DA_ORIGEM: Record<OrigemDaEscolha, string> = {
   // Duas origens, uma por desfecho: a frase única ("se ele está em observação,
   // quem decide é…") não dizia o que aconteceu NAQUELA mensagem.
   jev: "O Jev decidiu.",
-  // Não "quem decidiu foi a IA de sempre": a mesma origem vale quando ela
+  // Não "quem decidiu foi a IA principal": a mesma origem vale quando ela
   // falhou (valeu a regra de antes). O que é verdade nas duas é que ele não
   // decidiu. O clique de teste, que não entra na comparação, tem a sua.
   jev_observacao: "O Jev observou: a resposta dele ficou registrada para comparar, e não decidiu nada.",
   jev_teste: "Teste na tela do roteador — não entra na comparação.",
-  reserva_do_jev: "O Jev não respondeu; a IA de sempre mediu no lugar dele.",
-  jev_cobriu: "A IA de sempre falhou, mas o Jev já tinha medido esta mensagem: nada se perdeu.",
+  reserva_do_jev: "O Jev não respondeu; a IA principal mediu no lugar dele.",
+  jev_cobriu: "A IA principal falhou, mas o Jev já tinha medido esta mensagem: nada se perdeu.",
 };
 
 /** Uma linha de `ai_purpose_bindings`, já filtrada por organização. */

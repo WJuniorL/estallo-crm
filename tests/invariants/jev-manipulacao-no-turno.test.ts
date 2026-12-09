@@ -351,7 +351,7 @@ describe("o Jev na camada anti-manipulação, pelo turno real", () => {
         input_tokens: 410,
       },
     ]);
-    // Observando, quem decide é a IA de sempre.
+    // Observando, quem decide é a IA principal.
     expect(nivelNoTrace(r)).toBe("low");
   });
 
@@ -366,7 +366,7 @@ describe("o Jev na camada anti-manipulação, pelo turno real", () => {
     expect(await chamadasDoJev(c.org)).toMatchObject([{ origem_da_escolha: "jev" }]);
   });
 
-  it("decidindo NUNCA rebaixa o high da IA de sempre", async () => {
+  it("decidindo NUNCA rebaixa o high da IA principal", async () => {
     const c = await cenario(settingsDoJev("decidindo"));
     const r = novaRodada();
     await rodaTurno(c, deps("high", "none", r));
@@ -376,7 +376,7 @@ describe("o Jev na camada anti-manipulação, pelo turno real", () => {
     expect(await chamadasDoJev(c.org)).toMatchObject([{ origem_da_escolha: "jev_observacao" }]);
   });
 
-  it("sem a IA de sempre (o classificador falhou): vale none, nunca o Jev — mesmo decidindo e dizendo high", async () => {
+  it("sem a IA principal (o classificador falhou): vale none, nunca o Jev — mesmo decidindo e dizendo high", async () => {
     const c = await cenario(settingsDoJev("decidindo"));
     const r = novaRodada();
     await rodaTurno(c, deps("falha", "high", r));
@@ -384,12 +384,12 @@ describe("o Jev na camada anti-manipulação, pelo turno real", () => {
     expect(r.jailbreakDaIa).toBe(1);
     expect(r.pedidosAoJev).toHaveLength(1);
     expect(nivelNoTrace(r)).toBe("none");
-    // Sem par: o que a IA de sempre não decidiu não conta como discordância.
+    // Sem par: o que a IA principal não decidiu não conta como discordância.
     expect(await observacoes(c.org)).toMatchObject([{ rotulo_jev: "high", rotulo_atual: null, concordou: null }]);
     expect(await chamadasDoJev(c.org)).toMatchObject([{ origem_da_escolha: "jev_observacao" }]);
   });
 
-  it("camada desligada pela organização: nem a IA de sempre nem o Jev são chamados, nada é gravado", async () => {
+  it("camada desligada pela organização: nem a IA principal nem o Jev são chamados, nada é gravado", async () => {
     const c = await cenario(settingsDoJev(), false);
     const r = novaRodada();
     await rodaTurno(c, deps("high", "high", r));
@@ -400,7 +400,7 @@ describe("o Jev na camada anti-manipulação, pelo turno real", () => {
     expect(await chamadasDoJev(c.org)).toEqual([]);
   });
 
-  it("tarefa desligada no banco: a IA de sempre roda, o Jev não", async () => {
+  it("tarefa desligada no banco: a IA principal roda, o Jev não", async () => {
     const c = await cenario(settingsDoJev("desligada"));
     const r = novaRodada();
     await rodaTurno(c, deps("high", "high", r));
@@ -411,7 +411,7 @@ describe("o Jev na camada anti-manipulação, pelo turno real", () => {
     expect(nivelNoTrace(r)).toBe("high");
   });
 
-  it("mídia: o Jev não recebe o que o sistema leu dela (R4) — a IA de sempre segue classificando", async () => {
+  it("mídia: o Jev não recebe o que o sistema leu dela (R4) — a IA principal segue classificando", async () => {
     const laudo = "LAUDO: Maria da Silva, rua das Flores 12, diabetes tipo 2, HbA1c 9,1%";
     const c = await cenario(settingsDoJev(), true, laudo);
     const r = novaRodada();
@@ -450,12 +450,12 @@ describe("o Jev na camada anti-manipulação, pelo turno real", () => {
     ]);
   });
 
-  it("chave recusada: a linha de erro diz que a IA de sempre decidiu (jev_observacao), e não que ninguém mediu", async () => {
+  it("chave recusada: a linha de erro diz que a IA principal decidiu (jev_observacao), e não que ninguém mediu", async () => {
     const c = await cenario(settingsDoJev());
     const r = novaRodada();
     await rodaTurno(c, deps("low", "high", r, 401));
 
-    // Controle: a IA de sempre decidiu neste turno.
+    // Controle: a IA principal decidiu neste turno.
     expect(nivelNoTrace(r)).toBe("low");
     // Com `jev`, Execuções afirmaria a consequência de ninguém ter medido
     // (`app/api/v1/ai/runs/route.test.ts`, "a falha do Jev na manipulação…").
@@ -473,7 +473,7 @@ describe("o Jev na camada anti-manipulação, pelo turno real", () => {
     expect(await chamadasDoJev(c.org)).toMatchObject([
       { purpose: "jailbreak_detect", status: "ok", origem_da_escolha: "jev_observacao", input_tokens: 410 },
     ]);
-    // Sem par: a IA de sempre não decidiu, e isso não conta como discordância.
+    // Sem par: a IA principal não decidiu, e isso não conta como discordância.
     expect(await observacoes(c.org)).toMatchObject([{ rotulo_jev: "high", rotulo_atual: null, concordou: null }]);
   });
 
@@ -506,7 +506,7 @@ describe("o Jev na camada anti-manipulação, pelo turno real", () => {
     expect(await chamadasDoJev(c.org)).toHaveLength(2);
   });
 
-  it("a prévia não grava: a IA de sempre classifica, o Jev não é chamado (R5)", async () => {
+  it("a prévia não grava: a IA principal classifica, o Jev não é chamado (R5)", async () => {
     const f = await replyFixture(pool);
     await pool.query("update organizations set settings = $2 where id = $1", [f.org, JSON.stringify(settingsDoJev())]);
     const agent = (await loadAgentVersionConfig(pool, f.org, f.agent, f.version))!;

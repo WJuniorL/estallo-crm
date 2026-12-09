@@ -333,7 +333,7 @@ export function FormularioDeConexao({ open, onOpenChange, conexao }: Props) {
             <legend className="px-1 text-sm font-medium">{t("Cliente nas conversas")}</legend>
             <p className="text-xs text-muted-foreground">
               {t(
-                "Na conversa com um cliente, o assistente só lê as linhas em que esta coluna é igual ao telefone ou ao e-mail de quem está falando. Sem isso, ele consulta este banco nas conversas sem limitar ao cliente.",
+                "Nas conversas, o assistente só lê as linhas em que esta coluna é igual ao telefone ou e-mail do cliente atendido. Sem isso, ele consulta o banco inteiro, sem limitar ao cliente.",
               )}
             </p>
             <div className="grid grid-cols-2 gap-3">

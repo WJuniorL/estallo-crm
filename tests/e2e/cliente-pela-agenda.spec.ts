@@ -203,7 +203,7 @@ test("ligar 'Clientes pela agenda' transforma quem tem horário marcado em clien
 
   await page.getByTestId("cliente-pela-agenda-interruptor").click();
   await expect(page.getByRole("alertdialog")).toContainText("Ligar clientes pela agenda?");
-  await expect(page.getByRole("alertdialog")).toContainText("Desligar depois não tira a etiqueta de ninguém.");
+  await expect(page.getByRole("alertdialog")).toContainText("Desligar depois não remove a etiqueta de ninguém.");
   await evidencia(page, info, "3-confirmacao");
   await page.getByTestId("cliente-pela-agenda-confirmar").click();
 

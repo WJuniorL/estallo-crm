@@ -160,7 +160,7 @@ export function NovaCampanha() {
             <legend className="text-sm font-medium">{t("Falar também por estes números")}</legend>
             <p className="text-sm text-muted-foreground">
               {t(
-                "A campanha reveza entre os números marcados, escolhendo a cada envio o que tem mais folga no teto do dia. Quem já conversa com você por um deles recebe por esse mesmo, para não chegar de um número desconhecido.",
+                "A campanha alterna entre os números marcados, usando a cada envio o que tem mais folga no limite diário. Quem já conversa com você por um deles recebe pelo mesmo número, para não estranhar um número desconhecido.",
               )}
             </p>
             {(canais.data ?? [])
@@ -443,7 +443,7 @@ export function NovaCampanha() {
             ))}
           </select>
           <p className="text-sm text-muted-foreground">
-            {t("Vale só para conversas que nascem desta campanha: quem já falava com você continua com quem o atendia. Quem aborda precisa saber dizer de onde veio o contato — essa resposta tem de estar no material do agente escolhido.")}
+            {t("Vale só para conversas iniciadas por esta campanha; quem já conversava com você continua com o mesmo atendente. O agente que aborda precisa saber explicar de onde veio o contato — inclua isso no material dele.")}
           </p>
         </div>
       </Card>

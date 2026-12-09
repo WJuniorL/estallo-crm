@@ -38,7 +38,7 @@ vi.mock("@/lib/ai/gateway-binding", () => ({ resolverModeloDoPonto: vi.fn() }));
 // O portão de quem atende fala `pg`, não o supabase-js: o dublê responde por ele.
 vi.mock("@/lib/agent-engine/db/request-pool", () => ({ getRequestPool: vi.fn(() => ({ query: vi.fn() })) }));
 vi.mock("@/lib/ai/agents/quem-atende-a-sessao", () => ({ haQuemAtendaAOrganizacao: vi.fn() }));
-// "A empresa tem a IA de sempre?" do roteador (decisão B, doc 89). Padrão: tem.
+// "A empresa tem a IA principal?" do roteador (decisão B, doc 89). Padrão: tem.
 const { temIaDeSempre } = vi.hoisted(() => ({ temIaDeSempre: vi.fn(async () => true) }));
 vi.mock("@/lib/agent-engine/edge/llm/credentials", async (original) => ({
   ...(await original<typeof Credenciais>()),
@@ -302,7 +302,7 @@ describe("GET /api/v1/ai/jev", () => {
     }
   });
 
-  it("a IA de sempre é a mesma pergunta do worker, e a ausência dela aparece", async () => {
+  it("a IA principal é a mesma pergunta do worker, e a ausência dela aparece", async () => {
     vi.mocked(resolverModeloDoPonto).mockResolvedValue(null);
     const { corpo } = await ler();
     expect(corpo.data.tem_ia_de_sempre).toBe(false);
@@ -383,11 +383,11 @@ describe("GET /api/v1/ai/jev", () => {
   });
 
   /**
-   * O roteador decidindo: quando o Jev não responde, a IA de sempre escolhe o
+   * O roteador decidindo: quando o Jev não responde, a IA principal escolhe o
    * agente, e a linha de erro do Jev leva `reserva_do_jev`. Sem ela o cartão
    * dizia zero coberturas com o Jev estourando o teto em parte das mensagens.
    */
-  it("a cobertura do roteador decidindo conta em 'Vezes que a IA de sempre cobriu o Jev'", async () => {
+  it("a cobertura do roteador decidindo conta em 'Vezes que a IA principal cobriu o Jev'", async () => {
     estado.llmCalls = [
       chamada({
         purpose: "intent_router",
@@ -406,7 +406,7 @@ describe("GET /api/v1/ai/jev", () => {
 
   /**
    * Sem chave ou com o disjuntor aberto, nada sai para a rede — mas decidindo a
-   * IA de sempre cobre do mesmo jeito, e isso conta. Só não é a "Última falha":
+   * IA principal cobre do mesmo jeito, e isso conta. Só não é a "Última falha":
    * a linha mais nova tomaria o lugar da que abriu o disjuntor, que diz o que fazer.
    */
   it("a cobertura sem rede conta como reserva, e não esconde a falha que abriu o disjuntor", async () => {
@@ -764,7 +764,7 @@ describe("o Jev por tarefa na rota", () => {
 
   /**
    * A concordância das tarefas novas vem de `jev_observacoes`, contada no banco.
-   * "Sem par" (`concordou` nulo: a IA de sempre não decidiu) fica fora do
+   * "Sem par" (`concordou` nulo: a IA principal não decidiu) fica fora do
    * denominador, e a linha de outra organização fora de tudo.
    */
   /**
@@ -975,7 +975,7 @@ describe("o Jev por tarefa na rota", () => {
     estado.observacoes = [
       { organization_id: ORG, tarefa: "followup", concordou: true, rotulo_jev: "quer", rotulo_atual: "quer" },
       { organization_id: ORG, tarefa: "followup", concordou: false, rotulo_jev: "quer", rotulo_atual: "não quer" },
-      // Sem par (a IA de sempre não classificou): fora da conta.
+      // Sem par (a IA principal não classificou): fora da conta.
       { organization_id: ORG, tarefa: "followup", concordou: null, rotulo_jev: "quer", rotulo_atual: null },
       { organization_id: OUTRA_ORG, tarefa: "followup", concordou: true, rotulo_jev: "quer", rotulo_atual: "quer" },
     ];
@@ -1250,7 +1250,7 @@ describe("modo Jev com reserva sob demanda", () => {
     expect((await mudar({ modo_roteador: "comparacao" })).corpo.data.config.modo_roteador).toBe("comparacao");
   });
 
-  it("sem a IA de sempre (decisão B), o sob demanda é recusado com o porquê, e o GET diz que ela falta", async () => {
+  it("sem a IA principal (decisão B), o sob demanda é recusado com o porquê, e o GET diz que ela falta", async () => {
     temIaDeSempre.mockResolvedValue(false);
     try {
       estado.settings.jev = { ligado: true, aceite: ACEITE_ANTIGO, tarefas: { roteador: { estado: "decidindo" } } };
@@ -1258,7 +1258,7 @@ describe("modo Jev com reserva sob demanda", () => {
       const recusado = await mudar({ modo_roteador: "sob_demanda" });
       expect(recusado.status).toBe(422);
       expect(recusado.corpo.error.code).toBe("jev_sem_ia_de_sempre");
-      expect(recusado.corpo.error.message).toContain("Sem a sua IA de sempre");
+      expect(recusado.corpo.error.message).toContain("Sem a sua IA principal");
       expect(estado.settings).toEqual(antes);
       expect(audit).not.toHaveBeenCalled();
       expect((await ler()).corpo.data.roteador_tem_ia_de_sempre).toBe(false);
@@ -1270,7 +1270,7 @@ describe("modo Jev com reserva sob demanda", () => {
     }
   });
 
-  it("com a IA de sempre, o GET diz que ela existe", async () => {
+  it("com a IA principal, o GET diz que ela existe", async () => {
     expect((await ler()).corpo.data.roteador_tem_ia_de_sempre).toBe(true);
   });
 

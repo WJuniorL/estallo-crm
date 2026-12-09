@@ -26,7 +26,7 @@ vi.mock("@/lib/ai/skills/db", () => ({ getSkillsPool: vi.fn(() => ({})) }));
 vi.mock("@/lib/agent-engine/agent/router-config", () => ({ loadActiveRouter: vi.fn() }));
 vi.mock("@/lib/agent-engine/agent/intent-classifier", () => ({ classifyIntent: vi.fn() }));
 vi.mock("@/lib/env", () => ({ env: { ANTHROPIC_API_KEY: "test-key" } }));
-// A pergunta "a empresa tem a IA de sempre?" (decisão B, doc 89). Padrão: tem.
+// A pergunta "a empresa tem a IA principal?" (decisão B, doc 89). Padrão: tem.
 const { temIaDeSempre } = vi.hoisted(() => ({ temIaDeSempre: vi.fn(async () => true) }));
 vi.mock("@/lib/agent-engine/edge/llm/credentials", async (original) => ({
   ...(await original<typeof Credenciais>()),
@@ -379,7 +379,7 @@ describe("POST /api/v1/ai/routers/:id/test", () => {
       expect(d.jev).toMatchObject({ estado: "decidindo", agent_id: SUPORTE, decide: true });
     });
 
-    it("sob demanda: Jev confiável decide sem chamar nem cobrar a IA de sempre", async () => {
+    it("sob demanda: Jev confiável decide sem chamar nem cobrar a IA principal", async () => {
       roteadorComDoisMembros();
       jevCom("decidindo", escolhaDoJev("suporte", 0.91, "decidindo"), "sob_demanda");
       const d = await testar();
@@ -400,7 +400,7 @@ describe("POST /api/v1/ai/routers/:id/test", () => {
       },
     );
 
-    it("sob demanda numa empresa sem a IA de sempre (decisão B): a prévia compara, e sem ela o Jev não decide", async () => {
+    it("sob demanda numa empresa sem a IA principal (decisão B): a prévia compara, e sem ela o Jev não decide", async () => {
       roteadorComDoisMembros();
       temIaDeSempre.mockResolvedValueOnce(false);
       vi.mocked(classifyIntent).mockResolvedValue(null as never);
@@ -417,7 +417,7 @@ describe("POST /api/v1/ai/routers/:id/test", () => {
       jevCom("decidindo", escolhaDoJev("suporte", 0.99, "decidindo"));
 
       const d = await testar();
-      expect(d.agent_id, "sem a IA de sempre, o de reserva").toBe(FALLBACK);
+      expect(d.agent_id, "sem a IA principal, o de reserva").toBe(FALLBACK);
       expect(d.jev).toMatchObject({ agent_id: SUPORTE, decide: false });
     });
 

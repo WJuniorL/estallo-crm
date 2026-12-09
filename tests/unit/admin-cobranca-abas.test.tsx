@@ -184,7 +184,7 @@ describe("Visão geral com o Asaas (PR 3b)", () => {
   it("⭐ avisos recusados do Asaas dizem que o token do aviso não é o do sistema e como trocá-lo, sem a palavra 'assinatura'", () => {
     const d = { ...ASAAS, problemas: { ...VAZIA.problemas, avisosRecusados: 3 } };
     render(<VisaoGeral dados={d} checklist={montarChecklist(d)} idioma="pt-BR" agora={new Date()} />);
-    expect(screen.getByText(/^3 avisos do Asaas recusados nas últimas 24 h/).textContent).toContain("troque nele o token pelo novo");
+    expect(screen.getByText(/^3 avisos do Asaas recusados nas últimas 24 h/).textContent).toContain("troque o token dele pelo novo");
     expect(screen.queryByText(/a assinatura não confere/)).toBeNull();
   });
 

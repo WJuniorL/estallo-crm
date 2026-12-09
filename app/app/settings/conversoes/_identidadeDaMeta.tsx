@@ -79,7 +79,7 @@ export function IdentidadeDaConversao({
           </h3>
           <p className="max-w-2xl text-xs text-muted-foreground">
             {t(
-              "Quando a venda vem de anúncio clique-para-WhatsApp, a Meta exige o ID da Página ou o ID da conta do WhatsApp Business junto do evento. Sem nenhum dos dois, ela recusa a venda e o motivo aparece na lista de pendências. Preencha o que estiver vinculado ao seu conjunto de dados.",
+              "Em vendas de anúncio clique-para-WhatsApp, a Meta exige o ID da Página ou o ID da conta do WhatsApp Business no evento. Sem um deles, a venda é recusada e o motivo aparece nas pendências. Preencha o que estiver vinculado ao seu conjunto de dados.",
             )}
           </p>
         </div>

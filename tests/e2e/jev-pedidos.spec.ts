@@ -577,7 +577,7 @@ test.describe("Jev — os pedidos do cliente, pela tela", () => {
       const dialogo = page.getByRole("alertdialog");
       await expect(dialogo).toHaveAttribute("data-tarefa", "opt_out");
       await expect(dialogo).toContainText(
-        "Quem bloqueia o contato é só a regra atual, quando o próprio cliente manda PARAR: o Jev nunca bloqueia ninguém.",
+        "Só a regra atual bloqueia o contato, quando o cliente envia PARAR; o Jev nunca bloqueia ninguém.",
       );
       await clicarEEsperarAMudanca(page, dialogo.getByRole("button", { name: "Avisar a equipe" }));
       await expect(page.getByTestId("jev-tarefa-opt_out")).toHaveAttribute("data-estado", "decidindo", { timeout: 15_000 });
@@ -599,7 +599,7 @@ test.describe("Jev — os pedidos do cliente, pela tela", () => {
       await expect(item).toContainText("Pedido para parar de receber mensagens, percebido pelo Jev");
       // O que a equipe pode fazer de verdade: assumir e pedir o PARAR — quem bloqueia é a regra.
       await expect(item).toContainText(
-        "Se o cliente quer mesmo parar de receber mensagens, assuma o atendimento para o assistente parar de responder e peça que ele responda PARAR — é assim que o contato fica bloqueado. O Jev nunca bloqueia ninguém.",
+        "Se o cliente quer mesmo parar, assuma o atendimento (o assistente para de responder) e peça que ele envie PARAR — é assim que o contato é bloqueado. O Jev nunca bloqueia ninguém.",
       );
       // A Central é lida pela empresa inteira: o que o cliente escreveu fica na conversa.
       await expect(item).not.toContainText("cadastro");

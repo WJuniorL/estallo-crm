@@ -9,6 +9,7 @@ import { normalizarErro } from "@/lib/agent-engine/edge/llm/run-model-call";
 import type { ProvedorComChave } from "@/lib/ai/pontos/provedores";
 import type { OrigemDaEscolha } from "@/lib/ai/pontos/resolver";
 import { logger } from "@/lib/logger";
+import { coinsDaChamada } from "@/lib/otis/precos";
 import { createAdminClient } from "@/lib/supabase/admin";
 
 /** Espelha o CHECK de `ai_invocations.invocation_kind` (ver o invariante). */
@@ -101,6 +102,7 @@ export function logInvocation(row: LogInvocationInput): void {
           input_tokens: row.prompt_tokens,
           output_tokens: row.completion_tokens,
           cost_cents: row.cost_cents,
+          coins: coinsDaChamada(row.invocation_kind, Boolean(row.error_payload)),
           latency_ms: row.latency_ms,
           status: row.error_payload ? "erro" : "ok",
           // MESMA RÉGUA do motor (`normalizarErro`), e não um rótulo de balde.

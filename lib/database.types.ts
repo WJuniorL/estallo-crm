@@ -9279,6 +9279,7 @@ export type Database = {
           cache_read_tokens: number
           cache_write_tokens: number
           contact_id: string | null
+          coins: number | null
           cost_cents: number | null
           created_at: string
           error_code: string | null
@@ -9304,6 +9305,7 @@ export type Database = {
           cache_read_tokens?: number
           cache_write_tokens?: number
           contact_id?: string | null
+          coins?: number | null
           cost_cents?: number | null
           created_at?: string
           error_code?: string | null
@@ -9328,6 +9330,7 @@ export type Database = {
           cache_read_tokens?: number
           cache_write_tokens?: number
           contact_id?: string | null
+          coins?: number | null
           cost_cents?: number | null
           created_at?: string
           error_code?: string | null

@@ -102,6 +102,11 @@ export function UsageDashboardClient({ agents, initial }: Props) {
         <>
           <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
             <StatCard
+              label={t("Otis Coins no período")}
+              value={q.data.totals.coins.toLocaleString("pt-BR")}
+              hint={t("cada ação da IA tem um preço fixo em coins")}
+            />
+            <StatCard
               label={t("Custo no período")}
               // DÓLAR: esta tela mostrava o MESMO número em duas moedas — o card de
               // orçamento logo acima em US$ e este StatCard em R$, dois centímetros abaixo.

@@ -195,3 +195,26 @@ describe("fn_uso_de_ia não atravessa organização", () => {
     expect(autenticado).toBe("t");
   });
 });
+
+describe("Otis Coins (migration 0727)", () => {
+  it("cobra uma vez por job e operação, e a tela soma", () => {
+    const org = randomUUID();
+    const job = randomUUID();
+    sql(`
+      insert into organizations (id, slug, legal_name, display_name)
+        values ('${org}', 'coins-${org}', 'Coins', 'Coins');
+      insert into job_queue (id, organization_id, kind) values ('${job}', '${org}', 'watchdog');
+    `);
+    const chamada = (jobId: string | null, purpose: string, coins: number) =>
+      sql(`insert into llm_calls (organization_id, job_id, purpose, provider, model, coins, created_at)
+           values ('${org}', ${jobId ? `'${jobId}'` : "null"}, '${purpose}', 'openai', 'm', ${coins}, '${DESDE}');`);
+
+    chamada(job, "agent_turn", 5);
+    chamada(job, "agent_turn", 5); // retry do mesmo job: não cobra de novo
+    chamada(job, "followup_classify", 2); // outra operação no mesmo job: cobra
+    chamada(null, "draft_suggestion", 2);
+    chamada(null, "draft_suggestion", 2); // sem job, cada geração é uma cobrança
+
+    expect(usoComo("dono", org).totais).toMatchObject({ chamadas: 5, coins: 11 });
+  });
+});

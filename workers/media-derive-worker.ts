@@ -37,6 +37,7 @@ import {
 } from "@/lib/messaging/media/escada-de-transcricao";
 import type { TranscriptionProvider } from "@/lib/messaging/media/transcription";
 import { logger } from "@/lib/logger";
+import { coinsDaChamada } from "@/lib/otis/precos";
 import { validarParProvedorModelo } from "@/lib/ai/par-provedor-modelo";
 import { reagirAConclusaoDeDerivacao } from "@/lib/escalacao/handoff-tecnico";
 import { createAdminClient } from "@/lib/supabase/admin";
@@ -946,7 +947,12 @@ function registrarChamadaDeMidia(
   try {
     const linha = montar();
     void Promise.resolve(
-      admin.from("llm_calls").insert({ organization_id: orgId, status: "ok", ...linha }),
+      admin.from("llm_calls").insert({
+        organization_id: orgId,
+        status: "ok",
+        coins: coinsDaChamada(linha.purpose, linha.status === "erro"),
+        ...linha,
+      }),
     ).then(
       ({ error }) => {
         if (error) {

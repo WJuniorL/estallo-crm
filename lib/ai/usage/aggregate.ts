@@ -15,6 +15,7 @@ const numero = z.coerce.number();
 const agregadoSchema = z.object({
   chamadas: numero,
   custo_cents: numero,
+  coins: z.coerce.number().default(0),
   input_tokens: numero,
   output_tokens: numero,
   cache_read_tokens: numero,
@@ -40,6 +41,8 @@ export interface UsagePayload {
   range: { from: string; to: string };
   totals: {
     cost_cents: number;
+    /** Otis Coins cobrados no período (preço fixo por operação). */
+    coins: number;
     total_tokens: number;
     /** Chamadas ao modelo — NÃO atendimentos: um turno do agente faz várias. */
     invocations: number;
@@ -106,6 +109,7 @@ export function montarPayloadDeUso(
     range: { from: toUtcDay(range.from), to: toUtcDay(range.to) },
     totals: {
       cost_cents: t.custo_cents,
+      coins: t.coins,
       total_tokens: t.input_tokens + t.output_tokens,
       invocations: t.chamadas,
       input_tokens: t.input_tokens,

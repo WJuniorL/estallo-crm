@@ -27,6 +27,7 @@
  */
 import { codigoDoErro, providerDoModelo } from "@/lib/ai/log-invocation";
 import { logger } from "@/lib/logger";
+import { coinsDaChamada } from "@/lib/otis/precos";
 import type { createAdminClient } from "@/lib/supabase/admin";
 
 type Admin = ReturnType<typeof createAdminClient>;
@@ -69,6 +70,7 @@ export async function registrarChamadaDeIa(admin: Admin, chamada: ChamadaDeIa): 
       input_tokens: Math.max(0, Math.round(chamada.input_tokens)),
       output_tokens: Math.max(0, Math.round(chamada.output_tokens)),
       cost_cents: chamada.cost_cents,
+      coins: coinsDaChamada(chamada.purpose, erro !== null),
       latency_ms: Math.max(0, Math.round(chamada.latency_ms)),
       status: erro ? "erro" : "ok",
       error_code: erro ? codigoDoErro({ ...erro }) : null,

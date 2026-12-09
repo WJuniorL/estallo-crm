@@ -82,6 +82,7 @@ const zero = {
   input_tokens: 0,
   output_tokens: 0,
   cache_read_tokens: 0,
+  coins: 0,
   cache_write_tokens: 0,
   p50_latency_ms: 0,
   p95_latency_ms: 0,

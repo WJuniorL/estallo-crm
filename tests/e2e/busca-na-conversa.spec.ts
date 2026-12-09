@@ -4,7 +4,6 @@ import * as path from "node:path";
 
 import { createClient } from "@supabase/supabase-js";
 import { test, expect, type Page } from "./helpers/test";
-import { abrirFichaDoContato } from "./helpers/ficha-do-contato";
 
 import { credenciaisSupabaseDeTeste } from "../../scripts/lib/env-de-teste";
 
@@ -290,67 +289,5 @@ test.describe("busca dentro da conversa", () => {
     // Abrir a busca em B começa vazia: o termo de A não veio junto.
     await lupaB.click();
     await expect(campo).toHaveValue("");
-  });
-});
-
-// ── Perguntar ao acervo pelo painel da conversa (#1877) ──────────────────────
-//
-// O estado provado é o de quem acabou de instalar: sem material publicado, a
-// caixa tem de dizer que o acervo está VAZIO — não "a base não sabe", e nunca o
-// erro genérico. O banco do CI é compartilhado e outras specs criam fontes na
-// mesma organização, então o ramo é escolhido pela contagem MEDIDA no momento,
-// e o log diz qual rodou. Com fonte ativa e sem chave de embedding (o CI não
-// tem), o esperado é o 409 que manda cadastrar a chave. A busca com material
-// indexado e chave real NÃO é medida aqui.
-test.describe("perguntar ao acervo no painel da conversa", () => {
-  test.describe.configure({ timeout: 180_000 });
-
-  test("a caixa responde com o diagnóstico do acervo, nunca com o erro genérico", async ({
-    page,
-  }) => {
-    const [conversaA] = conversas as [string];
-    await login(page);
-    await page.goto(`/app/inbox?id=${conversaA}&filter=all`);
-    await expect(bolhas(page)).toHaveCount(MENSAGENS_A.length, { timeout: 30_000 });
-
-    // A ficha do contato (onde mora a caixa do acervo) é gaveta abaixo da faixa 2xl.
-    await abrirFichaDoContato(page);
-    const caixa = page.getByTestId("inbox-acervo");
-    await caixa.scrollIntoViewIfNeeded();
-    await expect(caixa).toBeVisible();
-
-    const { count, error } = await db
-      .from("ai_knowledge_sources")
-      .select("id", { count: "exact", head: true })
-      .eq("organization_id", orgId)
-      .eq("is_active", true);
-    if (error) throw new Error(`fontes ativas: ${error.message}`);
-    console.info(`busca-na-conversa · acervo: fontes ativas na organização = ${count}`);
-
-    await page.getByTestId("acervo-pergunta").fill("qual o prazo de entrega?");
-    await page.getByTestId("acervo-buscar").click();
-
-    if (count === 0) {
-      await expect(page.getByTestId("acervo-motivo")).toHaveText(
-        "Este acervo ainda não tem material publicado.",
-        {
-          timeout: 30_000,
-        },
-      );
-    } else {
-      await expect(
-        page
-          .getByTestId("acervo-erro")
-          .or(page.getByTestId("acervo-motivo"))
-          .or(page.getByTestId("acervo-trechos"))
-          .first(),
-      ).toBeVisible({ timeout: 30_000 });
-      await expect(
-        page.getByTestId("acervo-erro").filter({ hasText: "Não consegui consultar o acervo." }),
-      ).toHaveCount(0);
-    }
-
-    fs.mkdirSync(EVIDENCE, { recursive: true });
-    await caixa.screenshot({ path: path.join(EVIDENCE, "3-acervo-na-conversa.png") });
   });
 });

@@ -40,20 +40,6 @@ function followupWhen(iso: string, t: (texto: string) => string): string {
   return `${t("em")} ${Math.round(hours / 24)}d`;
 }
 
-/**
- * #2035 (Parte 1) — o destino do item "demanda aberta sem próximo passo".
- * Com conversa, abre a conversa VIGENTE da demanda no inbox; sem conversa, cai
- * na ficha do contato (onde o painel de demandas lista a demanda). Função pura,
- * testada à parte.
- */
-export function destinoDaDemandaSemPasso(demanda: {
-  conversation_id: string | null;
-  contact_id: string;
-}): string {
-  if (demanda.conversation_id) return `/app/inbox?id=${demanda.conversation_id}`;
-  return `/app/contacts/${demanda.contact_id}`;
-}
-
 export function RiskRadarList() {
   const t = useT();
   const { data, isLoading } = useAtRiskLeads();
@@ -68,23 +54,21 @@ export function RiskRadarList() {
     );
   }
 
-  // O vazio só é vazio se as TRÊS listas estiverem vazias. Sem esta condição,
+  // O vazio só é vazio se TODAS as listas estiverem vazias. Sem esta condição,
   // uma organização com proposta vencida sem retomada e nenhum lead frio
-  // veria "Nenhuma demanda em risco" — escondendo exatamente o vazamento que
-  // a lista nova existe para denunciar (mesma armadilha do invariante 4).
-  const semPasso = data?.sem_proximo_passo ?? [];
+  // veria "Nenhum atendimento em risco" — escondendo o vazamento.
   const vencidas = data?.propostas_vencidas_sem_retomada ?? [];
   const esperandoRevisao = data?.propostas_esperando_revisao ?? [];
-  if (!data || (data.total === 0 && semPasso.length === 0 && vencidas.length === 0 && esperandoRevisao.length === 0)) {
+  if (!data || (data.total === 0 && vencidas.length === 0 && esperandoRevisao.length === 0)) {
     return (
       <div
         className="flex flex-1 flex-col items-center justify-center gap-2 py-16 text-center"
         data-testid="radar-empty"
       >
         <CheckCircle size={28} className="text-success-fg/70" aria-hidden />
-        <p className="text-sm font-medium">{t("Nenhuma demanda em risco")}</p>
+        <p className="text-sm font-medium">{t("Nenhum atendimento em risco")}</p>
         <p className="text-xs text-muted-foreground">
-          {t("Toda demanda aberta teve atividade recente ou já tem um retorno agendado.")}
+          {t("Todo atendimento aberto teve atividade recente ou já tem um retorno agendado.")}
         </p>
       </div>
     );
@@ -92,47 +76,9 @@ export function RiskRadarList() {
 
   return (
     <div className="flex min-h-0 flex-1 flex-col gap-4">
-      {/* INVARIANTE 4 em forma acionável: o índice de atrito publica a CONTAGEM
-          ("N demandas abertas sem próximo passo"); contagem sem lugar para agir
-          viola o invariante 5. Esta é a lista que responde "e daí?". */}
-      {semPasso.length > 0 ? (
-        <section
-          className="rounded-lg border border-warning-border bg-warning-bg/40 p-3"
-          data-testid="radar-sem-proximo-passo"
-        >
-          <p className="text-sm font-medium">
-            {semPasso.length}{" "}
-            {semPasso.length === 1
-              ? t("demanda aberta sem próximo passo")
-              : t("demandas abertas sem próximo passo")}
-          </p>
-          <p className="mb-2 text-xs text-muted-foreground">
-            {t(
-              "Ninguém marcou o que acontece a seguir. Cada uma é alguém esperando sem que nada esteja combinado.",
-            )}
-          </p>
-          <ul className="flex flex-col gap-1">
-            {semPasso.slice(0, 8).map((d) => (
-              <li key={d.id} className="flex items-baseline justify-between gap-3 text-xs">
-                <Link
-                  href={destinoDaDemandaSemPasso(d)}
-                  className="truncate hover:underline"
-                  data-testid="radar-sem-passo-link"
-                >
-                  {d.contact_name ?? t("Contato sem nome")}
-                </Link>
-                <span className="shrink-0 tabular-nums text-muted-foreground">
-                  {t("aberta há")} {d.horas_aberta}h
-                </span>
-              </li>
-            ))}
-          </ul>
-        </section>
-      ) : null}
-
       {/* N3 — proposta VENCIDA sem proposta mais nova: o cliente recebeu, não
-          decidiu, e ninguém retomou. Mesma estrutura da seção de cima (lista
-          paralela, não misturada nos itens do radar). */}
+          decidiu, e ninguém retomou. Lista paralela, não misturada nos itens
+          do radar. */}
       {vencidas.length > 0 ? (
         <section
           className="rounded-lg border border-warning-border bg-warning-bg/40 p-3"
@@ -251,7 +197,7 @@ function RadarRow({ lead }: { lead: AtRiskLead }) {
       {
         onSuccess: () => {
           qc.invalidateQueries({ queryKey: ["leads-at-risk"] });
-          toast.success(t("Você assumiu a demanda"));
+          toast.success(t("Você assumiu o atendimento"));
         },
       },
     );

@@ -59,22 +59,6 @@ const ORDER_COLS = "id, external_id, status, total_cents, currency, created_at";
  */
 const ACTIVITY_COLS =
   "id, type, source_module, performed_at, payload, reason, actor_kind, performed_by_user_id";
-/**
- * Passo 4 do cap. 5 — a DEMANDA chega ao lugar onde o humano atende.
- *
- * O painel mostrava negócios, pedidos e histórico. Nenhum dos três responde à
- * pergunta que a pessoa do outro lado está fazendo: **o que ela pediu e ainda
- * não foi resolvido.** Lead é o negócio; conversa é o canal; demanda é o que
- * precisa acabar (doutrina cap. 5).
- *
- * O caso concreto que isto evita: o atendente encerra a conversa, a demanda
- * segue aberta e sem próximo passo, e o vazamento só aparece depois — como
- * número numa métrica que ele não abre. `proximo_passo` vem junto porque a
- * ausência dele é o próprio invariante 4, e é o que precisa saltar na tela.
- */
-const DEMANDA_COLS =
-  "id, revision, aberta_em, origem, estado, proximo_passo, proximo_passo_em, prazo_em";
-
 export async function GET(
   req: NextRequest,
   ctx: { params: Promise<{ id: string }> },
@@ -117,7 +101,7 @@ export async function GET(
       return { enrichment: null, enrichment_error: true };
     }
   })();
-  const [leads, orders, activities, demandas, fatos, historico] = await Promise.all([
+  const [leads, orders, activities] = await Promise.all([
     supabase
       .from("crm_leads")
       .select(LEAD_COLS, { count: "exact" })
@@ -143,24 +127,11 @@ export async function GET(
       .eq("contact_id", contactId).eq("organization_id", contactScope.organization_id)
       .order("performed_at", { ascending: false })
       .limit(12),
-    // Só as ABERTAS: demanda encerrada é histórico e já vive na timeline. Da
-    // mais antiga para a mais nova — quem espera há mais tempo aparece primeiro,
-    // mesma régua do Radar, para as duas telas não contarem histórias
-    // diferentes sobre o mesmo contato.
-    supabase
-      .from("demandas")
-      .select(DEMANDA_COLS)
-      .eq("contact_id", contactId).eq("organization_id", contactScope.organization_id)
-      .is("fechada_em", null)
-      .order("aberta_em", { ascending: true })
-      .limit(5),
-    supabase.from("lead_notes").select("id, headline, body").eq("contact_id", contactId).eq("organization_id", contactScope.organization_id).order("created_at", { ascending: false }).limit(20),
-    supabase.from("demandas").select("id, desfecho, fechada_em").eq("contact_id", contactId).eq("organization_id", contactScope.organization_id).not("fechada_em", "is", null).order("fechada_em", { ascending: false }).limit(5),
   ]);
 
   // A falha SOBE. Engolir aqui devolveria lista vazia ao cliente e recriaria,
   // do lado do servidor, exatamente a mentira que esta rota veio desfazer.
-  const falha = leads.error ?? orders.error ?? activities.error ?? demandas.error ?? fatos.error ?? historico.error;
+  const falha = leads.error ?? orders.error ?? activities.error;
   if (falha) {
     return fail("internal_error", falha.message, 500, { requestId });
   }
@@ -186,8 +157,6 @@ export async function GET(
           ? (nomes.get(a.performed_by_user_id) ?? null)
           : null,
       })),
-      demandas: demandas.data ?? [],
-      fatos: fatos.data ?? [], historico: historico.data ?? [],
     },
     { requestId },
   );

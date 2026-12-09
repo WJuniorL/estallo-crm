@@ -29,7 +29,7 @@ export interface EstadoDaDemonstracao {
 /** Onde a pessoa vê o que o seed criou: o nome no menu, a rota e as abas, como a tela os escreve. */
 export const TELAS_DA_DEMONSTRACAO = [
   { tela: "Webhooks", rota: "/app/webhooks", abas: ["Automações", "Atividade"] },
-  { tela: "Follow-ups", rota: "/app/ai/followups", abas: ["Fluxos", "Fila e histórico"] },
+  { tela: "Automação", rota: "/app/ai/followups", abas: ["Fluxos", "Fila e histórico"] },
 ] as const;
 
 function quantos(n: number, singular: string, plural: string): string {
@@ -51,7 +51,7 @@ export function textoDoResumo(estado: EstadoDaDemonstracao): string {
     `${quantos(regras.ligadas, "ligada", "ligadas")} (${nestaRodada(regras, "criada", "criadas")})` +
     `\n   Atividade:  ${quantos(execucoes.existem, "execução", "execuções")} no histórico ` +
     `(${nestaRodada(execucoes, "criada", "criadas")})` +
-    `\n   Follow-ups: fluxo "${fluxo.nome}" ${fluxo.ativo ? "ativo" : "NÃO ativo"}, ` +
+    `\n   Automação:  fluxo "${fluxo.nome}" ${fluxo.ativo ? "ativo" : "NÃO ativo"}, ` +
     `${quantos(inscricoes.existem, "inscrição", "inscrições")} (${nestaRodada(inscricoes, "criada", "criadas")})` +
     `\n   Onde ver: ${telas}`
   );

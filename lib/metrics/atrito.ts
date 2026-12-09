@@ -175,7 +175,7 @@ export function vetosPorExecucao(e: AtritoRaw["empresa"]): number | null {
   return razao(e.vetos, e.execucoes_medidas);
 }
 
-const ESCOPO_PARCIAL = "Sobre as demandas encerradas no período.";
+const ESCOPO_PARCIAL = "Sobre os atendimentos encerrados no período.";
 
 /**
  * `t` é opcional (identidade por padrão) porque `montarPares` roda no servidor
@@ -216,7 +216,7 @@ export function montarPares(
           rotulo: t("Insistência do agente (média de retornos)"),
           valor: cliente.insistencia_media,
           unidade: "media",
-          nota: `${t("Quantas vezes o agente voltou ao cliente por conta própria. Medido sobre as")} ${escopo.demandas_com_caso} ${t("demandas que passaram por atendimento humano.")}`,
+          nota: `${t("Quantas vezes o agente voltou ao cliente por conta própria. Medido sobre as")} ${escopo.demandas_com_caso} ${t("atendimentos que passaram por uma pessoa da equipe.")}`,
         },
         // O MÁXIMO ao lado da média, e não no lugar dela. A spec 17 nasceu do
         // agente que insiste seis vezes: numa base de 40 demandas, seis retornos
@@ -306,7 +306,7 @@ export function montarPares(
       titulo: t("Custo humano"),
       eficiencia: {
         chave: "demandas",
-        rotulo: t("Demandas encerradas"),
+        rotulo: t("Atendimentos encerrados"),
         valor: escopo.demandas,
         unidade: "contagem",
         nota: t(ESCOPO_PARCIAL),
@@ -314,7 +314,7 @@ export function montarPares(
       danos: [
         {
           chave: "intervencoes_por_demanda",
-          rotulo: t("Intervenções humanas por demanda"),
+          rotulo: t("Intervenções humanas por atendimento"),
           valor: empresa.intervencoes_por_demanda,
           unidade: "media",
         },
@@ -337,19 +337,9 @@ export function montarPares(
               ? t("Igual à mediana: há poucas esperas medidas no período para os dois se separarem.")
               : t("O p90 é a experiência de quem espera mais — a mediana a esconde."),
         },
-        // O INVARIANTE 4 como número: demanda aberta sem próximo passo é o
-        // vazamento que a doutrina inteira combate — e vazamento que ninguém vê
-        // é o pior tipo. Antes da entidade de demanda isto não era enumerável.
-        {
-          chave: "demandas_sem_proximo_passo",
-          rotulo: t("Demandas abertas sem próximo passo"),
-          valor: empresa.demandas_sem_proximo_passo,
-          unidade: "contagem",
-          nota: `${t("De")} ${escopo.demandas_abertas} ${t("abertas agora. Cada uma é alguém esperando sem que nada esteja marcado para acontecer.")}`,
-        },
         {
           chave: "retrabalho",
-          rotulo: t("Demandas que precisaram subir de nível"),
+          rotulo: t("Atendimentos que precisaram subir de nível"),
           valor: empresa.retrabalho,
           unidade: "contagem",
         },

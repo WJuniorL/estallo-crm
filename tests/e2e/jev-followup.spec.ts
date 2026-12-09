@@ -62,7 +62,7 @@ const sufixo = String(Date.now()).slice(-6);
 
 /** Os textos da tela, em pt-BR, como o admin os lê (`CartaoDoJev.tsx` e `TAREFA_DO_FOLLOWUP`). */
 const NAO_RODA_SEM_FLUXO =
-  "Não está rodando: nenhum follow-up publicado tem o passo “Classificar (IA)” com duas saídas ou mais. O Jev só lê a resposta do cliente onde a sua IA principal escolhe entre saídas. Publique um fluxo com esse passo em Follow-ups.";
+  "Não está rodando: nenhum follow-up publicado tem o passo “Classificar (IA)” com duas saídas ou mais. O Jev só lê a resposta do cliente onde a sua IA principal escolhe entre saídas. Publique um fluxo com esse passo em Automação.";
 const POR_QUE_SO_OBSERVA =
   "Por enquanto, nesta tarefa o Jev só observa e não há como deixar o Jev decidir: quem escolhe a saída do fluxo é sempre a sua IA principal. Como a saída muda o caminho do cliente, primeiro medimos, com respostas reais, o quanto os dois concordam.";
 const CONCORDANCIA_VAZIA =
@@ -272,7 +272,7 @@ test.describe("Jev — a resposta ao follow-up, pela tela", () => {
       await expect(linha).not.toContainText("Só observa");
       await expect(cartao.getByTestId("jev-sem-fluxo-followup")).toContainText(NAO_RODA_SEM_FLUXO);
       await expect(
-        cartao.getByTestId("jev-sem-fluxo-followup").getByRole("link", { name: "Abrir os follow-ups" }),
+        cartao.getByTestId("jev-sem-fluxo-followup").getByRole("link", { name: "Abrir a Automação" }),
       ).toHaveAttribute("href", "/app/ai/followups");
       // Parada, ela não observa nada: sem a frase de só observar e sem concordância.
       await expect(cartao.getByTestId("jev-so-observa-followup")).toHaveCount(0);

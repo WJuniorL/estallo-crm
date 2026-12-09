@@ -563,7 +563,7 @@ export const NAV_CATALOG = [
   },
   {
     href: "/app/ai/followups",
-    label: "Follow-ups",
+    label: "Automação",
     description: "Como o agente retoma uma conversa que esfriou, para nenhuma morrer no silêncio.",
     icon: "FlowArrow",
     group: "ia",
@@ -967,12 +967,12 @@ export const NAV_CATALOG = [
     // `UPDATE` à mão no `organizations.settings` — o anti-exemplo de "toda
     // configuração tem superfície" (docs/doctrine/restricao-de-canal.md).
     href: "/app/settings/automacoes",
-    label: "Automações",
+    label: "IA nas regras de automação",
     description:
       "O freio único do passo em que a IA escolhe entre as opções de uma regra, para a empresa inteira.",
     icon: "FlowArrow",
-    group: "organizacao",
-    section: "Sua empresa",
+    group: "ia",
+    section: "Montar o agente",
     minRole: "manager",
   },
   {

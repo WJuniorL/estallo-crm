@@ -59,6 +59,11 @@ const listaSchema = z.object({
   priority: z.enum(PRIORIDADES_DA_TAREFA).optional(),
   lead_id: z.string().uuid().optional(),
   contact_id: z.string().uuid().optional(),
+  /**
+   * As tarefas do contato E as de todos os negócios dele. `contact_id` sozinho
+   * não basta: tarefa criada a partir de um negócio pode ter `contact_id` nulo.
+   */
+  do_contato: z.string().uuid().optional(),
   due_from: z.string().datetime({ offset: true }).optional(),
   due_to: z.string().datetime({ offset: true }).optional(),
   /** "abertas" = o que ainda pede ação. É o default da tela. */
@@ -97,6 +102,21 @@ export async function GET(req: NextRequest): Promise<Response> {
   if (filtros.priority) query = query.eq("priority", filtros.priority);
   if (filtros.lead_id) query = query.eq("lead_id", filtros.lead_id);
   if (filtros.contact_id) query = query.eq("contact_id", filtros.contact_id);
+  if (filtros.do_contato) {
+    const { data: negocios, error: erroDosNegocios } = await supabase
+      .from("crm_leads")
+      .select("id")
+      .eq("organization_id", authz.org.orgId)
+      .eq("contact_id", filtros.do_contato);
+    if (erroDosNegocios) {
+      return fail("internal_error", t("Erro ao listar as tarefas."), 500, { requestId });
+    }
+    // Ids validados como uuid (Zod) e vindos do banco: seguros dentro do `or`.
+    const ids = (negocios ?? []).map((n) => n.id as string);
+    query = ids.length
+      ? query.or(`contact_id.eq.${filtros.do_contato},lead_id.in.(${ids.join(",")})`)
+      : query.eq("contact_id", filtros.do_contato);
+  }
   if (filtros.due_from) query = query.gte("due_date", filtros.due_from);
   if (filtros.due_to) query = query.lte("due_date", filtros.due_to);
   if (filtros.aberto === "true") query = query.in("status", ["pending", "in_progress"]);

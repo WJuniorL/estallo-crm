@@ -15,7 +15,7 @@
  *      reduz o min-content do elemento; `anywhere` reduz. Num contexto de
  *      grid/flex o min-content é o que define o tamanho mínimo do item — é
  *      por isso que `whitespace-pre-wrap` sem `wrap-anywhere` deixa um fato
- *      de "Memória do contato" com uma URL de 200 caracteres largar a coluna.
+ *      com uma URL de 200 caracteres largar a coluna.
  *
  *   2. **GRID**: a coluna do CRM é uma trilha FIXA
  *      (`xl:grid-cols-[272px_1fr_296px]`, 320px no 2xl), e o `<aside>` do
@@ -33,7 +33,6 @@ import { join } from "node:path";
 
 import { describe, expect, it } from "vitest";
 
-const PAINEL = "components/inbox/CRMSidePanel.tsx";
 const LAYOUT = "components/inbox/InboxLayout.tsx";
 const PASTA_INBOX = "components/inbox";
 
@@ -80,35 +79,13 @@ describe("inbox — texto longo não empurra a coluna (#1802)", () => {
       .filter((c) => !QUEBRA_FORCADA.test(c.classe));
 
     // O defeito do #1802 era exatamente este: `whitespace-pre-wrap` sozinho
-    // no fato da "Memória do contato" — URL não tinha onde quebrar a linha.
+    // num texto do painel — URL não tinha onde quebrar a linha.
     expect(
       semQuebra,
       `classe(s) com whitespace-pre-wrap SEM quebra forçada:\n${semQuebra
         .map((c) => `  ${c.arquivo}:${c.linha}  ${c.classe}`)
         .join("\n")}`,
     ).toEqual([]);
-  });
-
-  it("régua 2: o fato da Memória do contato quebra em qualquer ponto, e não volta break-words", () => {
-    const fonte = ler(PAINEL);
-    // O bloco do fato é o <details> inteiro: o formatador pode pôr o <summary> e o <p> em linhas separadas.
-    const inicio = fonte.indexOf("f.headline");
-    const fimDoBloco = inicio < 0 ? -1 : fonte.indexOf("</details>", inicio);
-    const linha = inicio < 0 || fimDoBloco < 0 ? undefined : fonte.slice(fonte.lastIndexOf("<details", inicio), fimDoBloco);
-    expect(linha, `não achei o bloco de fatos em ${PAINEL}`).toBeDefined();
-
-    const summary = linha!.match(/<summary[^>]*>/)?.[0] ?? "";
-    expect(summary, `o <summary> do fato precisa de wrap-anywhere: ${summary}`).toContain(
-      "wrap-anywhere",
-    );
-
-    const paragrafo = linha!.match(/<p[^>]*>/)?.[0] ?? "";
-    expect(paragrafo, `o <p> do fato precisa de wrap-anywhere: ${paragrafo}`).toContain(
-      "wrap-anywhere",
-    );
-    // Mesma armadilha do 8e6220a: as duas regras com a mesma especificidade e
-    // o break-word vencendo a quebra forçada.
-    expect(paragrafo).not.toContain("break-words");
   });
 
   it("régua 3: as colunas que podem vazar para a página têm min-w-0", () => {

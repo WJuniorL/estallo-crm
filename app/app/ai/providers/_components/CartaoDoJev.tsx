@@ -716,9 +716,9 @@ function ProntoParaLigar({ dados, recarregar }: { dados: DadosDoJev; recarregar:
               {aoLigar !== "desligada" && tarefa.sem_fluxo === true && (
                 <span className="text-muted-foreground" data-testid={`jev-ao-ligar-sem-fluxo-${tarefa.id}`}>
                   {" "}
-                  {t("Não está rodando: nenhum follow-up publicado tem o passo “Classificar (IA)” com duas saídas ou mais. O Jev só lê a resposta do cliente onde a sua IA principal escolhe entre saídas. Publique um fluxo com esse passo em Follow-ups.")}{" "}
+                  {t("Não está rodando: nenhum follow-up publicado tem o passo “Classificar (IA)” com duas saídas ou mais. O Jev só lê a resposta do cliente onde a sua IA principal escolhe entre saídas. Publique um fluxo com esse passo em Automação.")}{" "}
                   <Link className="underline underline-offset-4" href="/app/ai/followups">
-                    {t("Abrir os follow-ups")}
+                    {t("Abrir a Automação")}
                   </Link>
                 </span>
               )}
@@ -949,10 +949,10 @@ function Ligado({
             {rodando && tarefa.estado !== "desligada" && tarefa.sem_fluxo === true && (
               <p className="text-sm text-muted-foreground" data-testid={`jev-sem-fluxo-${tarefa.id}`}>
                 {t(
-                  "Não está rodando: nenhum follow-up publicado tem o passo “Classificar (IA)” com duas saídas ou mais. O Jev só lê a resposta do cliente onde a sua IA principal escolhe entre saídas. Publique um fluxo com esse passo em Follow-ups.",
+                  "Não está rodando: nenhum follow-up publicado tem o passo “Classificar (IA)” com duas saídas ou mais. O Jev só lê a resposta do cliente onde a sua IA principal escolhe entre saídas. Publique um fluxo com esse passo em Automação.",
                 )}{" "}
                 <Link className="underline underline-offset-4" href="/app/ai/followups">
-                  {t("Abrir os follow-ups")}
+                  {t("Abrir a Automação")}
                 </Link>
               </p>
             )}

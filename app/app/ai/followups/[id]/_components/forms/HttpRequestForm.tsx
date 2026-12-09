@@ -223,7 +223,7 @@ export function HttpRequestForm({
         </>
       )}
       <p className="text-xs text-text-muted">
-        {t("Só respostas 2xx seguem pelo caminho normal. Se a resposta não chegar, a execução para para revisão e nada é reenviado sozinho.")}
+        {t("Só respostas 2xx seguem pelo caminho normal. Se a resposta não chegar, a execução fica parada para revisão e nada é reenviado sozinho.")}
       </p>
     </div>
   );

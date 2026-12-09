@@ -388,7 +388,7 @@ function EditBudgetDialog({ status }: { status: BudgetStatus }) {
           <DialogTitle>{t("Orçamento de IA")}</DialogTitle>
           <DialogDescription>
             {t(
-              "Escolha o que acontece quando o gasto do mês chega no limite. Os valores são em dólar — é a moeda em que o provedor de IA cobra.",
+              "Escolha o que acontece quando o gasto do mês chega ao limite. Os valores são em dólar — é a moeda em que o provedor de IA cobra.",
             )}
           </DialogDescription>
         </DialogHeader>

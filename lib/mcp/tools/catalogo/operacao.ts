@@ -117,7 +117,7 @@ export const TOOLS_OPERACAO = declararTools([
     category: "read",
     rotulo: "Ver as respostas prontas",
     explicacao:
-      "Lista os textos que a empresa compartilhou com a equipe para responder as situações de sempre, com o atalho de cada um e as variáveis que cada texto usa.",
+      "Lista os textos que a empresa compartilhou com a equipe para responder às situações de sempre, com o atalho de cada um e as variáveis que cada texto usa.",
     oQueToca: "Respostas prontas",
     risco: "seguro",
     pacotes: ["atender", "organizar"],
@@ -216,7 +216,7 @@ export const TOOLS_OPERACAO = declararTools([
     category: "read",
     rotulo: "Ver quem trabalha na empresa",
     explicacao:
-      "Lista as pessoas do time e o que cada uma pode fazer aqui dentro, para o agente saber para quem passar um atendimento.",
+      "Lista as pessoas da equipe e o que cada uma pode fazer aqui dentro, para o agente saber para quem passar um atendimento.",
     oQueToca: "Time de atendimento",
     risco: "seguro",
     pacotes: ["organizar", "escalar"],

@@ -390,7 +390,7 @@ export function SourceDetail({ source, open, onOpenChange }: Props) {
           <section className="space-y-2">
             <p className="text-sm font-medium text-text">{t("Personalizar perguntas do formulário")}</p>
             <p className="text-xs text-muted-foreground">
-              {t("As respostas extras ficam nos campos personalizados do lead e no histórico desta captação. O checkbox envia sim ou não; a lista permite escolher uma opção.")}
+              {t("As respostas extras ficam nos campos personalizados do lead e no histórico desta captação. A caixa de seleção envia sim ou não; a lista permite escolher uma opção.")}
             </p>
             <WebhookFormFieldsEditor fields={formFields} onChange={setFormFields} />
             <Button

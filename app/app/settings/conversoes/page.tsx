@@ -380,7 +380,7 @@ export default async function ConversoesPage({
 
           <p className="text-sm text-muted-foreground">
             {t(
-              "Aceite da API não confirma atribuição ao anúncio. Confira os diagnósticos no gerenciador da plataforma. Depois de corrigir uma pendência, use o botão de reprocessamento.",
+              "A API ter aceitado não confirma a atribuição ao anúncio. Confira os diagnósticos no gerenciador da plataforma. Depois de corrigir uma pendência, use o botão de reprocessamento.",
             )}
           </p>
           <section className="flex flex-col gap-3">

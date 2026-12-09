@@ -593,7 +593,7 @@ export function ProspectingAgentBuilder(props: Props) {
           {session.uncertain && (
             <p>
               {t(
-                "A última criação ainda precisa de confirmação. Recupere a mesma solicitação para evitar outro agente.",
+                "A última criação ainda não foi confirmada. Recupere a mesma solicitação para não criar um agente duplicado.",
               )}
             </p>
           )}

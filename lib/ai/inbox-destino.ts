@@ -143,10 +143,10 @@ export const POLITICAS_DE_AVISO = {
   // quando a empresa não tem atendimento automático.
   // 0583: o aviso também nasce SEM conversa (agendamento de disparo único
   // desligado, passo de follow-up descartado). A fila deles é a de
-  // IA › Follow-ups (QueueTab lê cron_jobs); a orientação nomeia os dois lugares.
+  // IA › Automação (QueueTab lê cron_jobs); a orientação nomeia os dois lugares.
   org_reativada: {
     refs: [],
-    orientacao: "A IA não respondeu e não vai responder sozinha às conversas recebidas durante a suspensão: procure-as no Inbox, nas abas Fila e Automático. Os agendamentos e passos de follow-up citados neste aviso também não voltam sozinhos: confira em IA › Follow-ups.",
+    orientacao: "A IA não respondeu e não vai responder sozinha às conversas recebidas durante a suspensão: procure-as no Inbox, nas abas Fila e Automático. Os agendamentos e passos de follow-up citados neste aviso também não voltam sozinhos: confira em IA › Automação.",
     geral: { papel: "agent", href: "/app/inbox", rotulo: "Abrir o Inbox" },
   },
   // A cobrança do revendedor (spec cobrança §2.5). Os avisos da régua nascem

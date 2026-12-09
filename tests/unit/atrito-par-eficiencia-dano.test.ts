@@ -222,23 +222,8 @@ describe("lerAbandonoHoras — régua vinda de jsonb livre", () => {
   });
 });
 
-describe("o invariante 4 vira número (Fase 4)", () => {
+describe("denominadores declarados (Fase 4)", () => {
   const pares = montarPares(RAW);
-
-  it("demandas abertas sem próximo passo é publicado", () => {
-    // Vazamento invisível é o que a doutrina inteira combate. Antes da entidade
-    // de demanda (0136) este número não era sequer enumerável.
-    const custo = pares.find((p) => p.chave === "custo_humano")!;
-    expect(custo.danos.map((d) => d.chave)).toContain("demandas_sem_proximo_passo");
-  });
-
-  it("a nota diz sobre QUANTAS abertas — 6 sozinho não significa nada", () => {
-    const d = pares
-      .find((p) => p.chave === "custo_humano")!
-      .danos.find((x) => x.chave === "demandas_sem_proximo_passo")!;
-    expect(d.valor).toBe(6);
-    expect(d.nota).toContain("18");
-  });
 
   it("a insistência declara seu PRÓPRIO denominador, menor que o total", () => {
     // Insistência só existe onde houve caso (25 das 40). Publicá-la sem dizer

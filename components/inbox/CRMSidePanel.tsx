@@ -1,7 +1,7 @@
 "use client";
 
 import { RoteirosDoContato } from "@/components/contacts/RoteirosDoContato";
-import { AcervoSearch } from "./AcervoSearch";
+import { TarefasPendentesDoContato } from "./TarefasPendentesDoContato";
 import { LeadEnrichment } from "./LeadEnrichment";
 import type { ProspectEnrichment } from "@/lib/prospecting/schema";
 import { useAuth } from "@/hooks/auth/AuthProvider";
@@ -13,7 +13,6 @@ import { useT } from "@/hooks/i18n/useT";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { format } from "date-fns";
 import { ChipDeEtiqueta } from "@/components/tags/ChipDeEtiqueta";
-import { Badge } from "@/components/ui/badge";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import {
@@ -24,10 +23,7 @@ import {
   X,
   UserCircle,
   Funnel,
-  Flag,
-  Brain,
   ClockCounterClockwise,
-  BookOpen,
   Plus,
   DotsThree,
   Trash,
@@ -71,7 +67,6 @@ import { NewLeadDialog } from "@/components/kanban/NewLeadDialog";
 import type { CustomFieldDef } from "@/components/contacts/CustomFieldsEditor";
 import { LeadDossierDoFunil } from "@/components/kanban/LeadDossierDoFunil";
 import { cn } from "@/lib/utils";
-import { PROXIMO_PASSO_DA_MENSAGEM_NOVA } from "@/lib/atendimento/proximo-passo-padrao";
 import { rotuloDoContato } from "@/lib/contacts/rotulo-do-contato";
 import { phoneForDisplay } from "@/lib/channels/phone-variants";
 
@@ -123,217 +118,6 @@ interface ActivityRow {
    * e aí a linha volta ao rótulo genérico.
    */
   performed_by_name?: string | null;
-}
-
-/**
- * Passo 4 do cap. 5 — a demanda no lugar onde o humano atende.
- *
- * As outras três listas contam o que já aconteceu (negócio, pedido, histórico).
- * Esta conta o que **ainda não acabou**, que é a pergunta que a pessoa do outro
- * lado está fazendo. Sem ela, o atendente encerra a conversa sem saber que a
- * demanda continua aberta e sem próximo passo — e o vazamento só reaparece
- * depois, como número numa métrica que ele não abre.
- */
-interface DemandaRow {
-  id: string;
-  revision: number;
-  aberta_em: string;
-  origem: string;
-  estado: string;
-  proximo_passo: string | null;
-  proximo_passo_em: string | null;
-  prazo_em: string | null;
-}
-
-interface DesfechoDraft {
-  conversationId: string;
-  contactId: string;
-  demandaId: string;
-  revision: number;
-  desfecho: string;
-  salvando: boolean;
-}
-
-function EncerrarDemanda({
-  draft,
-  onAbrir,
-  onAlterar,
-  onFechar,
-  onPronto,
-}: {
-  draft: DesfechoDraft | null;
-  onAbrir: () => void;
-  onAlterar: (patch: Partial<Pick<DesfechoDraft, "desfecho" | "salvando">>) => void;
-  onFechar: () => void;
-  onPronto: () => void;
-}) {
-  const t = useT();
-  if (!draft)
-    return (
-      <Button size="sm" variant="ghost" onClick={onAbrir}>
-        {t("Encerrar demanda")}
-      </Button>
-    );
-  return (
-    <form
-      className="mt-2 space-y-2"
-      onSubmit={async (event) => {
-        event.preventDefault();
-        onAlterar({ salvando: true });
-        try {
-          await apiClient.patch(`/api/v1/demandas/${draft.demandaId}`, {
-            action: "encerrar",
-            desfecho: draft.desfecho,
-            expected_revision: draft.revision,
-          });
-          toast.success(t("Desfecho registrado."));
-          onFechar();
-          onPronto();
-        } catch {
-          toast.error(
-            t(
-              "Não foi possível encerrar. Cancele esta edição e abra novamente para revisar o desfecho.",
-            ),
-          );
-          onPronto();
-        } finally {
-          onAlterar({ salvando: false });
-        }
-      }}
-    >
-      <label className="block">
-        {t("Desfecho")}
-        <select
-          aria-label={t("Desfecho da demanda")}
-          className="mt-1 w-full rounded-md border bg-background p-2"
-          value={draft.desfecho}
-          onChange={(e) => onAlterar({ desfecho: e.target.value })}
-        >
-          <option value="resolvida">{t("Resolvida")}</option>
-          <option value="convertida">{t("Convertida")}</option>
-          <option value="nao_procede">{t("Não procede")}</option>
-          <option value="encerrada_pelo_cliente">{t("Encerrada pelo cliente")}</option>
-          <option value="perdida">{t("Perdida")}</option>
-          <option value="expirada_sem_resposta">{t("Expirada sem resposta")}</option>
-        </select>
-      </label>
-      <p>
-        {t(
-          "Registra o resultado desta demanda. As conversas dos outros canais permanecem disponíveis.",
-        )}
-      </p>
-      <Button size="sm" disabled={draft.salvando} type="submit">
-        {t("Confirmar desfecho")}
-      </Button>
-      <Button size="sm" variant="ghost" type="button" disabled={draft.salvando} onClick={onFechar}>
-        {t("Cancelar")}
-      </Button>
-    </form>
-  );
-}
-
-const DESFECHO_LEGIVEL: Record<string, string> = {
-  resolvida: "Resolvida",
-  convertida: "Convertida",
-  nao_procede: "Não procede",
-  encerrada_pelo_cliente: "Encerrada pelo cliente",
-  perdida: "Perdida",
-  expirada_sem_resposta: "Expirada sem resposta",
-};
-
-/** Vocabulário de quem atende, não o do banco. */
-const ESTADO_LEGIVEL: Record<string, string> = {
-  aberta: "Aberta",
-  em_atendimento: "Em atendimento",
-  aguardando_cliente: "Aguardando o cliente",
-};
-
-function horasDesde(iso: string): number {
-  return Math.max(0, Math.floor((Date.now() - new Date(iso).getTime()) / 3_600_000));
-}
-
-/**
- * Marcar o próximo passo, no lugar onde o atendente já está.
- *
- * Fica FECHADO por padrão: a lista costuma ter mais de uma demanda, e um campo
- * de texto aberto em cada uma transformaria a seção de contexto em formulário.
- * O botão é a promessa; o campo aparece quando alguém aceita.
- *
- * Sem data de propósito nesta superfície. Obrigar hora aqui faria o atendente
- * inventar uma para se livrar do campo — e data inventada é pior que ausente,
- * porque o Radar passa a cobrar no dia errado. A rota aceita
- * `proximo_passo_em`; quem precisa de compromisso datado usa o retorno.
- */
-function MarcarProximoPasso({ demandaId, onPronto }: { demandaId: string; onPronto: () => void }) {
-  const t = useT();
-  const [aberto, setAberto] = useState(false);
-  const [texto, setTexto] = useState("");
-  const [salvando, setSalvando] = useState(false);
-
-  async function salvar() {
-    const passo = texto.trim();
-    if (passo.length < 3) return;
-    setSalvando(true);
-    try {
-      await apiClient.patch(`/api/v1/demandas/${demandaId}`, { proximo_passo: passo });
-      setAberto(false);
-      setTexto("");
-      onPronto();
-    } catch {
-      // Falha NÃO fecha o campo: fechar devolveria a tela ao estado de sucesso
-      // e o texto se perderia sem que ninguém tivesse gravado nada.
-      toast.error(t("Não consegui salvar o próximo passo. Tente de novo."));
-    } finally {
-      setSalvando(false);
-    }
-  }
-
-  if (!aberto) {
-    return (
-      <Button
-        size="sm"
-        variant="outline"
-        className="mt-1.5 h-7 text-xs"
-        data-testid="marcar-proximo-passo"
-        onClick={() => setAberto(true)}
-      >
-        {t("Marcar próximo passo")}
-      </Button>
-    );
-  }
-
-  return (
-    <div className="mt-1.5 space-y-1.5">
-      <input
-        autoFocus
-        value={texto}
-        onChange={(e) => setTexto(e.target.value)}
-        onKeyDown={(e) => {
-          if (e.key === "Enter") void salvar();
-          if (e.key === "Escape") setAberto(false);
-        }}
-        maxLength={500}
-        placeholder={t("O que acontece a seguir?")}
-        aria-label={t("Próximo passo desta demanda")}
-        data-testid="campo-proximo-passo"
-        className="w-full rounded-md border border-input bg-background px-2 py-1 text-xs focus:ring-1 focus:ring-ring focus:outline-hidden"
-      />
-      <div className="flex gap-1.5">
-        <Button
-          size="sm"
-          className="h-7 text-xs"
-          disabled={salvando || texto.trim().length < 3}
-          data-testid="salvar-proximo-passo"
-          onClick={() => void salvar()}
-        >
-          {salvando ? t("Salvando…") : t("Salvar")}
-        </Button>
-        <Button size="sm" variant="ghost" className="h-7 text-xs" onClick={() => setAberto(false)}>
-          {t("Cancelar")}
-        </Button>
-      </div>
-    </div>
-  );
 }
 
 function formatMoney(cents: number | null, currency: string | null): string {
@@ -704,18 +488,6 @@ export function CRMSidePanel({ conversation }: Props) {
   const t = useT();
   const contact = conversation?.contacts ?? null;
   const contactId = contact?.id ?? null;
-  const [desfechoDraft, setDesfechoDraft] = useState<DesfechoDraft | null>(null);
-  // A saída do filtro produz null enquanto o detalhe carrega. O rascunho não
-  // some nessa lacuna; outra conversa/contato real o descarta, sem expô-lo.
-  useEffect(() => {
-    if (
-      conversation &&
-      desfechoDraft &&
-      (conversation.id !== desfechoDraft.conversationId || contactId !== desfechoDraft.contactId)
-    )
-      setDesfechoDraft(null);
-  }, [conversation, contactId, desfechoDraft]);
-
   const [enrichment, setEnrichment] = useState<
     (ProspectEnrichment & { collected_at: string }) | null
   >(null);
@@ -723,11 +495,6 @@ export function CRMSidePanel({ conversation }: Props) {
   const [leads, setLeads] = useState<LeadRow[] | null>(null);
   const [orders, setOrders] = useState<OrderRow[] | null>(null);
   const [activities, setActivities] = useState<ActivityRow[] | null>(null);
-  const [demandas, setDemandas] = useState<DemandaRow[] | null>(null);
-  const [fatos, setFatos] = useState<Array<{ id: string; headline: string; body: string }>>([]);
-  const [historico, setHistorico] = useState<
-    Array<{ id: string; desfecho: string; fechada_em: string }>
-  >([]);
   const [summaryContactId, setSummaryContactId] = useState<string | null>(null);
   /**
    * O TERCEIRO ESTADO. Antes existiam dois — carregando e "tem N itens" — e a
@@ -768,9 +535,6 @@ export function CRMSidePanel({ conversation }: Props) {
       setLeads(null);
       setOrders(null);
       setActivities(null);
-      setDemandas(null);
-      setFatos([]);
-      setHistorico([]);
       setLeadAberto(null);
       return;
     }
@@ -791,9 +555,6 @@ export function CRMSidePanel({ conversation }: Props) {
             leads_total?: number;
             orders: OrderRow[];
             activities: ActivityRow[];
-            demandas: DemandaRow[];
-            fatos?: Array<{ id: string; headline: string; body: string }>;
-            historico?: Array<{ id: string; desfecho: string; fechada_em: string }>;
           };
         }>(`/api/v1/contacts/${contactId}/crm-summary?leads_limit=${limiteLeads}`);
         if (cancelled) return;
@@ -804,13 +565,6 @@ export function CRMSidePanel({ conversation }: Props) {
         setLeadsTotal(r.data.leads_total ?? r.data.leads.length);
         setOrders(r.data.orders);
         setActivities(r.data.activities);
-        // `?? []` e não `?? null`: aqui a leitura DEU CERTO. Cair em `null`
-        // faria a lista vazia se disfarçar do terceiro estado e o painel
-        // mostraria esqueleto para sempre num contato sem demanda aberta —
-        // que é o caso saudável.
-        setDemandas(r.data.demandas ?? []);
-        setFatos(r.data.fatos ?? []);
-        setHistorico(r.data.historico ?? []);
       } catch {
         if (cancelled) return;
         // Falha NÃO vira lista vazia. Os dados ficam `null` e o painel diz que
@@ -819,9 +573,6 @@ export function CRMSidePanel({ conversation }: Props) {
         setLeads(null);
         setOrders(null);
         setActivities(null);
-        setDemandas(null);
-        setFatos([]);
-        setHistorico([]);
       }
     }
 
@@ -849,14 +600,11 @@ export function CRMSidePanel({ conversation }: Props) {
     conversation?.assigned_to_user_id,
     conversation?.bot_silenced_until,
     conversation?.service_revision,
-    conversation?.current_demanda_id,
   ]);
 
   // Recarrega o resumo pelo MESMO caminho do "Tentar de novo": o efeito depende
-  // de `tentativa`, então a demanda recém-marcada volta do servidor em vez de
-  // ser apagada da lista no cliente. Sumir no otimismo esconderia uma escrita
-  // que falhou depois — e escrita que parece ter dado certo é o defeito que
-  // esta tela inteira combate.
+  // de `tentativa`, então o dado volta do servidor em vez de ser remendado no
+  // cliente.
   const recarregar = useCallback(() => setTentativa((n) => n + 1), []);
 
   // Otimista: chips e editor leem a MESMA lista, que muda no clique.
@@ -872,8 +620,8 @@ export function CRMSidePanel({ conversation }: Props) {
     () =>
       !erro &&
       (summaryContactId !== contactId ||
-        (leads === null && orders === null && activities === null && demandas === null)),
-    [erro, summaryContactId, contactId, leads, orders, activities, demandas],
+        (leads === null && orders === null && activities === null)),
+    [erro, summaryContactId, contactId, leads, orders, activities],
   );
 
   if (!conversation) {
@@ -1043,145 +791,9 @@ export function CRMSidePanel({ conversation }: Props) {
         />
       )}
 
-      {/* ANTES dos negócios de propósito (doutrina cap. 5): lead é o negócio,
-          conversa é o canal, demanda é o que precisa acabar. Quem abre esta
-          conversa está atendendo alguém que pediu alguma coisa — a primeira
-          pergunta a responder é o que ainda está pendente, não quanto vale. */}
-      <BlocoRecolhivel
-        id="inbox-demandas"
-        data-testid="inbox-demandas"
-        titulo={t("Demandas abertas")}
-        icone={<Flag size={14} aria-hidden />}
-        contagem={demandas?.length ?? null}
-      >
-        {sectionsLoading ? (
-          <Skeleton className="h-14 w-full" />
-        ) : demandas && demandas.length > 0 ? (
-          <ul className="space-y-1.5">
-            {demandas.map((d) => {
-              const semPasso = !d.proximo_passo;
-              return (
-                <li
-                  key={d.id}
-                  data-testid={semPasso ? "demanda-sem-proximo-passo" : "demanda-com-proximo-passo"}
-                  className={cn(
-                    "rounded-md border p-2 text-xs",
-                    semPasso ? "border-warning-border bg-warning-bg/40" : "border-border",
-                  )}
-                >
-                  <div className="flex items-baseline justify-between gap-2">
-                    <span className="truncate font-medium">
-                      {t(ESTADO_LEGIVEL[d.estado] ?? d.estado)}
-                    </span>
-                    <span className="shrink-0 text-muted-foreground tabular-nums">
-                      {t("há {tempo}").replace("{tempo}", `${horasDesde(d.aberta_em)}h`)}
-                    </span>
-                  </div>
-                  {/* O invariante 4 na frase, não só na cor: quem enxerga mal
-                      cor precisa ler a mesma informação. */}
-                  <div className={cn("mt-0.5", semPasso ? "font-medium" : "text-muted-foreground")}>
-                    {d.proximo_passo === PROXIMO_PASSO_DA_MENSAGEM_NOVA
-                      ? t("Responder à nova mensagem do cliente")
-                      : (d.proximo_passo ?? t("Sem próximo passo definido"))}
-                  </div>
-                  {/* A SAÍDA. Sem ela esta seção só denunciava: o atendente via o
-                      vazamento e tinha de sair da tela para resolver — peça que
-                      só recebe é ilha pelo invariante 1, e foi o gate dos mapas
-                      de arquitetura que apontou isso. */}
-                  {d.id === conversation.current_demanda_id && (
-                    <Badge variant="outline">{t("Demanda vigente neste canal")}</Badge>
-                  )}
-                  {!readonly && (
-                    <EncerrarDemanda
-                      draft={
-                        desfechoDraft?.conversationId === conversation.id &&
-                        desfechoDraft.contactId === contactId &&
-                        desfechoDraft.demandaId === d.id
-                          ? desfechoDraft
-                          : null
-                      }
-                      onAbrir={() => {
-                        if (contactId)
-                          setDesfechoDraft({
-                            conversationId: conversation.id,
-                            contactId,
-                            demandaId: d.id,
-                            revision: d.revision,
-                            desfecho: "resolvida",
-                            salvando: false,
-                          });
-                      }}
-                      onAlterar={(patch) =>
-                        setDesfechoDraft((current) =>
-                          current?.conversationId === conversation.id &&
-                          current.contactId === contactId &&
-                          current.demandaId === d.id
-                            ? { ...current, ...patch }
-                            : current,
-                        )
-                      }
-                      onFechar={() =>
-                        setDesfechoDraft((current) =>
-                          current?.conversationId === conversation.id &&
-                          current.contactId === contactId &&
-                          current.demandaId === d.id
-                            ? null
-                            : current,
-                        )
-                      }
-                      onPronto={recarregar}
-                    />
-                  )}
-                  {semPasso && !readonly ? (
-                    <MarcarProximoPasso demandaId={d.id} onPronto={recarregar} />
-                  ) : null}
-                </li>
-              );
-            })}
-          </ul>
-        ) : (
-          <SemLista
-            vazio="Nenhuma demanda aberta."
-            erro={erro}
-            onTentarDeNovo={() => setTentativa((n) => n + 1)}
-          />
-        )}
-      </BlocoRecolhivel>
-
-      <BlocoRecolhivel
-        id="inbox-memoria"
-        data-testid="inbox-memoria"
-        titulo={t("Memória do contato")}
-        icone={<Brain size={14} aria-hidden />}
-        contagem={fatos.length}
-      >
-        <p className="text-xs text-muted-foreground">
-          {t("Fatos duráveis registrados nas notas. Pendências pertencem à demanda vigente.")}
-        </p>
-        {!sectionsLoading &&
-          fatos.map((f) => (
-            <details key={f.id} className="mt-2 text-xs">
-              <summary className="wrap-anywhere">{f.headline}</summary>
-              <p className="mt-1 wrap-anywhere whitespace-pre-wrap">{f.body}</p>
-            </details>
-          ))}
-        {!sectionsLoading && fatos.length === 0 && (
-          <p className="mt-2 text-xs text-muted-foreground">
-            {t("Nenhum fato durável registrado.")}
-          </p>
-        )}
-        {!sectionsLoading && historico.length > 0 && (
-          <div className="mt-3 text-xs">
-            <h4>{t("Histórico encerrado — sem tarefas pendentes")}</h4>
-            {historico.map((h) => (
-              <p key={h.id}>
-                {t(DESFECHO_LEGIVEL[h.desfecho] ?? h.desfecho)}
-                {h.fechada_em ? ` · ${shortDate(h.fechada_em, localeDaData)}` : ""}
-              </p>
-            ))}
-          </div>
-        )}
-      </BlocoRecolhivel>
+      {contactId && (
+        <TarefasPendentesDoContato contactId={contactId} usuarioId={user.id} podeEditar={podeFechar} />
+      )}
 
       {/* O que os roteiros de atendimento coletaram (módulo opcional; desligado
           ou sem roteiro, não desenha nada). */}
@@ -1272,21 +884,6 @@ export function CRMSidePanel({ conversation }: Props) {
         )}
       </BlocoRecolhivel>
 
-      {/* Perguntar ao acervo — a MESMA busca que a IA faz, com a origem de cada
-          trecho. Não é busca própria: o componente só pergunta e mostra, e quem
-          decide limiar/top-K é a rota, que chama `buscarConhecimento`. Colocada
-          DEPOIS das seções de trabalho: é consulta, não é o que o atendente abre
-          a conversa para fazer. */}
-      <BlocoRecolhivel
-        id="inbox-acervo"
-        titulo={t("Acervo")}
-        icone={<BookOpen size={14} aria-hidden />}
-      >
-        <p className="mb-2 text-xs text-muted-foreground">
-          {t("Pergunte como a IA perguntaria — a resposta vem com a origem de cada trecho.")}
-        </p>
-        <AcervoSearch />
-      </BlocoRecolhivel>
     </aside>
   );
 }

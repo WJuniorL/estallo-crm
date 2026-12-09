@@ -126,12 +126,15 @@ test("fechar canal preserva demanda, desfecho explícito e nova entrada volta à
         }),
       ),
     );
+    // A segunda conversa é de rede social: no WhatsApp a conversa é uma por
+    // contato (migration 0725), e o caso precisa de duas do mesmo contato.
     const conversations = await Promise.all(
-      channels.map((session) =>
+      channels.map((session, i) =>
         insert("conversations", {
           organization_id: org,
           contact_id: contact,
           channel_session_id: session,
+          channel: i === 0 ? "whatsapp" : "instagram",
           status: "open",
         }),
       ),

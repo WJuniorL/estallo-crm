@@ -37,6 +37,12 @@ import type { Idioma } from "./idiomas";
 type Traducoes = Record<string, Partial<Record<Exclude<Idioma, "pt-BR">, string>>>;
 
 export const DICIONARIO: Traducoes = {
+  "enviada por este número": { es: "enviada por este número" },
+  "recebida por este número": { es: "recibida por este número" },
+  "outra conexão": { es: "otra conexión" },
+  "Enviar por": { es: "Enviar por" },
+  "Trocar a conexão de envio": { es: "Cambiar la conexión de envío" },
+  "Conexão alterada para": { es: "Conexión cambiada a" },
   "Canal para enviar os lembretes": { es: "Canal para enviar los recordatorios" },
   "Automático — conversa da reserva ou único canal disponível": { es: "Automático — conversación de la reserva o único canal disponible" },
   "Canal configurado indisponível — escolha outro": { es: "Canal configurado no disponible — elige otro" },

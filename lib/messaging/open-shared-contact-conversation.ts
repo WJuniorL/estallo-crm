@@ -21,6 +21,8 @@ export interface OpenSharedContactInput {
 export interface OpenSharedContactResult {
   conversation_id: string;
   contact_id: string;
+  /** Número por onde a conversa enviava antes, quando este pedido o trocou. */
+  canal_anterior?: string;
 }
 
 /**
@@ -109,11 +111,26 @@ export async function openSharedContactConversation(
   if ((alvo as { is_personal?: boolean } | null)?.is_personal === true) {
     throw new Error("contact_personal");
   }
+  // Conversa de WhatsApp é uma por contato (migration 0725): abrir por outro
+  // número troca a conexão de envio da conversa que já existe.
+  const { data: antes } = await admin
+    .from("conversations")
+    .select("channel_session_id")
+    .eq("organization_id", organizationId)
+    .eq("contact_id", contactId)
+    .eq("is_group", false)
+    .eq("channel", "whatsapp")
+    .maybeSingle();
   const conversationId = await ensureConversation(
     admin,
     organizationId,
     contactId,
     sessionId,
   );
-  return { conversation_id: conversationId, contact_id: contactId };
+  const anterior = (antes as { channel_session_id: string } | null)?.channel_session_id;
+  return {
+    conversation_id: conversationId,
+    contact_id: contactId,
+    ...(anterior && anterior !== sessionId ? { canal_anterior: anterior } : {}),
+  };
 }

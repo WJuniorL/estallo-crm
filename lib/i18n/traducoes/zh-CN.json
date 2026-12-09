@@ -1,4 +1,10 @@
 {
+  "enviada por este número": "由此号码发送",
+  "recebida por este número": "由此号码接收",
+  "outra conexão": "另一个连接",
+  "Enviar por": "发送方式",
+  "Trocar a conexão de envio": "切换发送连接",
+  "Conexão alterada para": "连接已切换为",
   "números de teste autorizados": "已授权的测试号码",
   "1 número de teste autorizado": "1 个已授权的测试号码",
   "Nenhum número autorizado — a IA não responde ninguém neste canal.": "没有已授权的号码——AI 不会在此渠道回复任何人。",

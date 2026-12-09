@@ -304,8 +304,10 @@ O não-negociável, em quatro linhas:
    `docker compose pull` e imune a `up -d` sem `--build` — ele não é só caro de
    instalar, ele **nunca é atualizado**.
 2. **Publicação é ato do CI.** Nunca da sua máquina: o CI publica as imagens
-   nativas para linux/amd64 e linux/arm64, e a falha de arquitetura precisa
-   aparecer antes do `up -d` do cliente. O job
+   nativas — **neste fork, só linux/amd64** desde 09/12/2026 (a VPS da Estallo é
+   x86 e o cliente não instala; o arm64 segurava o deploy por 11 min; para voltar,
+   ver o comentário da matriz em `publish-image.yml`) —, e a falha de arquitetura
+   precisa aparecer antes do `up -d`. O job
    `imagens-ok` reprova quando qualquer uma das três imagens não constrói, e
    **é status check obrigatório desde 2026-08-13** — a branch protection tem
    `verify, build-and-size, invariants, e2e, imagens-ok`. (Este parágrafo dizia

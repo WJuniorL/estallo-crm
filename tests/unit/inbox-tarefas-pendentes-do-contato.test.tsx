@@ -75,9 +75,11 @@ beforeEach(() => {
   vi.clearAllMocks();
 });
 
+const abrirLead = vi.fn((_id: string) => true);
+
 describe("TarefasPendentesDoContato", () => {
   it("pede as tarefas do contato e dos negócios dele, só as abertas", () => {
-    render(<TarefasPendentesDoContato contactId="c-1" usuarioId={EU} podeEditar />);
+    render(<TarefasPendentesDoContato contactId="c-1" usuarioId={EU} podeEditar onAbrirLead={abrirLead} />);
     expect(hook.chamadas.at(-1)).toEqual([{ do_contato: "c-1", aberto: true }]);
   });
 
@@ -88,7 +90,7 @@ describe("TarefasPendentesDoContato", () => {
       tarefa({ id: "t-c", title: "Já feita", status: "done" }),
       tarefa({ id: "t-d", title: "Desistida", status: "cancelled" }),
     ];
-    render(<TarefasPendentesDoContato contactId="c-1" usuarioId={EU} podeEditar />);
+    render(<TarefasPendentesDoContato contactId="c-1" usuarioId={EU} podeEditar onAbrirLead={abrirLead} />);
 
     expect(screen.getByText("Enviar proposta")).toBeTruthy();
     expect(screen.getByText("Confirmar visita")).toBeTruthy();
@@ -101,20 +103,20 @@ describe("TarefasPendentesDoContato", () => {
 
   it("concluir chama a mutação e a tarefa some assim que o cache diz done", async () => {
     hook.tarefas = [tarefa({ id: "t-a", title: "Ligar amanhã" })];
-    const { rerender } = render(<TarefasPendentesDoContato contactId="c-1" usuarioId={EU} podeEditar />);
+    const { rerender } = render(<TarefasPendentesDoContato contactId="c-1" usuarioId={EU} podeEditar onAbrirLead={abrirLead} />);
 
     await userEvent.click(screen.getByTestId("inbox-tarefa-concluir-t-a"));
     expect(hook.alternarConcluida).toHaveBeenCalledWith(expect.objectContaining({ id: "t-a" }));
 
     hook.tarefas = [tarefa({ id: "t-a", title: "Ligar amanhã", status: "done" })];
-    rerender(<TarefasPendentesDoContato contactId="c-1" usuarioId={EU} podeEditar />);
+    rerender(<TarefasPendentesDoContato contactId="c-1" usuarioId={EU} podeEditar onAbrirLead={abrirLead} />);
     expect(screen.queryByText("Ligar amanhã")).toBeNull();
     expect(screen.getByText("Nenhuma tarefa pendente.")).toBeTruthy();
   });
 
   it("apagar pede confirmação em dois toques", async () => {
     hook.tarefas = [tarefa({ id: "t-a", title: "Ligar amanhã" })];
-    render(<TarefasPendentesDoContato contactId="c-1" usuarioId={EU} podeEditar />);
+    render(<TarefasPendentesDoContato contactId="c-1" usuarioId={EU} podeEditar onAbrirLead={abrirLead} />);
 
     await userEvent.click(screen.getByRole("button", { name: "Apagar a tarefa" }));
     expect(hook.apagarTarefa).not.toHaveBeenCalled();
@@ -124,9 +126,20 @@ describe("TarefasPendentesDoContato", () => {
 
   it("sem permissão de escrita, não há botões de ação", () => {
     hook.tarefas = [tarefa({ id: "t-a", title: "Ligar amanhã" })];
-    render(<TarefasPendentesDoContato contactId="c-1" usuarioId={EU} podeEditar={false} />);
+    render(<TarefasPendentesDoContato contactId="c-1" usuarioId={EU} podeEditar={false} onAbrirLead={abrirLead} />);
     expect(screen.getByText("Ligar amanhã")).toBeTruthy();
     expect(screen.queryByRole("checkbox")).toBeNull();
     expect(screen.queryByRole("button", { name: "Editar a tarefa" })).toBeNull();
+  });
+  it("o negócio da tarefa abre o card ali mesmo, sem sair do Inbox", async () => {
+    hook.tarefas = [
+      tarefa({ id: "t-a", title: "Enviar proposta", lead_id: "l-1", contact_id: null, lead: { id: "l-1", title: "Plano anual" } }),
+    ];
+    render(<TarefasPendentesDoContato contactId="c-1" usuarioId={EU} podeEditar onAbrirLead={abrirLead} />);
+    const link = screen.getByTestId("inbox-tarefa-lead-t-a");
+    const evento = new MouseEvent("click", { bubbles: true, cancelable: true });
+    link.dispatchEvent(evento);
+    expect(abrirLead).toHaveBeenCalledWith("l-1");
+    expect(evento.defaultPrevented).toBe(true);
   });
 });

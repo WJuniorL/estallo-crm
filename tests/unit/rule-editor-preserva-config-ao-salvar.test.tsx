@@ -74,6 +74,12 @@ vi.mock("@/hooks/webhooks/useWebhookSources", () => ({
 import { RuleEditor } from "@/app/app/webhooks/_components/RuleEditor";
 import type { AutomationRuleRow } from "@/hooks/webhooks/useAutomationRules";
 
+// O seletor de tags lê o cadastro de etiquetas da organização; aqui ele vem vazio.
+vi.mock("@/components/tags/CoresDasEtiquetas", async (importOriginal) => ({
+  ...(await importOriginal<Record<string, unknown>>()),
+  useEtiquetasDaEntidade: () => [],
+}));
+
 /**
  * A regra como a API a gravou: o filtro mora em `trigger_config`, e a tela não
  * tem campo para ele ainda — é exatamente por isso que ele não pode ser

@@ -153,7 +153,6 @@ describe("o documento e o exemplo de telefone seguem o país da organização", 
     orgAtiva.atual = { currency: "EUR", country: "XI" };
     render(<NewContactDialog open onOpenChange={() => {}} />);
     expect(screen.getByText(/Bilhete \(opcional\)/)).toBeTruthy();
-    expect(screen.getByPlaceholderText("+999123456789")).toBeTruthy();
     expect(screen.getByPlaceholderText("003862011LA042")).toBeTruthy();
   });
 
@@ -165,28 +164,33 @@ describe("o documento e o exemplo de telefone seguem o país da organização", 
     const usuario = userEvent.setup();
     render(<NewContactDialog open onOpenChange={() => {}} />);
 
-    await usuario.type(screen.getByLabelText(/Telefone/i), "+351912345678");
+    await usuario.type(screen.getByLabelText(/^Telefone$/), "+351912345678");
     await usuario.type(screen.getByLabelText(/Bilhete/i), "003862011LA042");
     await usuario.click(screen.getByRole("button", { name: /Criar contato/i }));
 
     await waitFor(() => expect(api.post).toHaveBeenCalled());
   });
 
-  it("e o erro de telefone ensina o DDI do país, não o do Brasil", async () => {
-    orgAtiva.atual = { currency: "EUR", country: "XI" };
+  // O telefone tem seletor de país (bandeira + DDI): o país da organização é o
+  // ponto de partida, então o número digitado sem DDI não vira brasileiro.
+  it("o telefone começa no país da organização, não no Brasil", async () => {
+    orgAtiva.atual = { currency: "EUR", country: "PT" };
+    api.post.mockResolvedValue({ data: { contact: { id: "c1" }, action: "created" } });
     const usuario = userEvent.setup();
     render(<NewContactDialog open onOpenChange={() => {}} />);
 
-    await usuario.type(screen.getByLabelText(/Telefone/i), "912345678");
+    expect(screen.getByLabelText(/País e DDI/).textContent).toContain("+351");
+    await usuario.type(screen.getByLabelText(/^Telefone$/), "912345678");
+    await usuario.type(screen.getByLabelText(/Nome/i), "Rita");
     await usuario.click(screen.getByRole("button", { name: /Criar contato/i }));
 
-    expect(await screen.findByText(/\+999123456789/)).toBeTruthy();
-    expect(screen.queryByText(/\+5511999998888/)).toBeNull();
+    await waitFor(() => expect(api.post).toHaveBeenCalled());
+    expect(JSON.stringify(api.post.mock.calls.at(-1))).toContain("+351912345678");
+    expect(JSON.stringify(api.post.mock.calls.at(-1))).not.toContain("+55");
   });
 
-  it("a EDIÇÃO do contato usa a mesma régua, e não a brasileira", async () => {
-    orgAtiva.atual = { currency: "EUR", country: "XI" };
-    const usuario = userEvent.setup();
+  it("a EDIÇÃO do contato também começa no país da organização", () => {
+    orgAtiva.atual = { currency: "EUR", country: "PT" };
     render(
       <EditContactDialog
         open
@@ -194,14 +198,16 @@ describe("o documento e o exemplo de telefone seguem o país da organização", 
         contact={{ id: "c1", display_name: "Rita", name: "Rita", phone_number: null, email: null, tags: [], custom_fields: {} } as never}
       />,
     );
+    expect(screen.getByLabelText(/País e DDI/).textContent).toContain("+351");
+  });
 
-    const telefone = screen.getByLabelText(/Telefone/i);
-    await usuario.clear(telefone);
-    await usuario.type(telefone, "912345678");
-    await usuario.click(screen.getByRole("button", { name: /Salvar/i }));
-
-    expect(await screen.findByText(/\+999123456789/)).toBeTruthy();
-    expect(screen.queryByText(/\+5511999998888/)).toBeNull();
+  it("número que não existe no país é recusado antes de ir ao servidor", async () => {
+    orgAtiva.atual = { currency: "BRL", country: "BR" };
+    const usuario = userEvent.setup();
+    render(<NewContactDialog open onOpenChange={() => {}} />);
+    await usuario.type(screen.getByLabelText(/^Telefone$/), "1234");
+    await usuario.click(screen.getByRole("button", { name: /Criar contato/i }));
+    expect(await screen.findByText(/Telefone inválido/)).toBeTruthy();
   });
 
   it("o campo personalizado de telefone também mostra o exemplo do país", () => {
@@ -221,7 +227,8 @@ describe("o documento e o exemplo de telefone seguem o país da organização", 
     orgAtiva.atual = { currency: "BRL", country: null };
     render(<NewContactDialog open onOpenChange={() => {}} />);
     expect(screen.getByText(/CPF \(opcional\)/)).toBeTruthy();
-    expect(screen.getByPlaceholderText("+5511999998888")).toBeTruthy();
+    expect(screen.getByLabelText(/País e DDI/).textContent).toContain("+55");
+    expect(screen.getByPlaceholderText("(00) 00000-0000")).toBeTruthy();
   });
 });
 

@@ -57,6 +57,8 @@ export const AUDIT_ACTIONS = [
   "lead.imported",
   "contact.created",
   "contact.updated",
+  "contact.bulk_action",
+  "contact.exported",
   "contacts.imported",
   "contact.anonymized",
   "contact.merge_pending",

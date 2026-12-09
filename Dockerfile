@@ -78,6 +78,15 @@ RUN PDFJS_DIR=$(basename node_modules/.pnpm/pdfjs-dist@*) && \
     cp "node_modules/.pnpm/$PDFJS_DIR/node_modules/pdfjs-dist/legacy/build/pdf.worker.mjs" \
        ".next/standalone/.next/server/chunks/pdf.worker.mjs"
 
+# Separa as dependências do código para a VPS baixar só o que mudou. Camada de
+# registro é endereçada pelo conteúdo: com `COPY standalone ./` numa peça só, o
+# código muda a cada merge e arrasta ~500 MB de node_modules junto. Tirando
+# `node_modules` do standalone e copiando-o numa camada própria, ela só muda
+# quando uma dependência muda. O `touch` fixa o mtime, que o Next regrava a cada
+# build e entraria no tar (e, portanto, no digest) mesmo com o conteúdo igual.
+RUN mv .next/standalone/node_modules /app/standalone-node_modules && \
+    find /app/standalone-node_modules -exec touch -h -d @0 {} +
+
 # ---- runner: imagem slim de produção ----
 FROM node:22-alpine AS runner
 WORKDIR /app
@@ -124,6 +133,8 @@ ARG APP_VERSION=dev
 ENV APP_VERSION=$APP_VERSION
 # O output standalone NÃO inclui public/ nem .next/static — copiar explicitamente,
 # senão CSS/JS/assets retornam 404 (app "sem estilo").
+# node_modules ANTES do código: camada pesada e estável (ver o estágio build).
+COPY --from=build --chown=nextjs:nodejs /app/standalone-node_modules ./node_modules
 COPY --from=build --chown=nextjs:nodejs /app/.next/standalone ./
 COPY --from=build --chown=nextjs:nodejs /app/.next/static ./.next/static
 COPY --from=build --chown=nextjs:nodejs /app/public ./public

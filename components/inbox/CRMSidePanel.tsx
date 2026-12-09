@@ -3,6 +3,7 @@
 import { RoteirosDoContato } from "@/components/contacts/RoteirosDoContato";
 import { TarefasPendentesDoContato } from "./TarefasPendentesDoContato";
 import { LeadEnrichment } from "./LeadEnrichment";
+import { EditarContatoPorId } from "@/components/contacts/EditarContatoPorId";
 import type { ProspectEnrichment } from "@/lib/prospecting/schema";
 import { useAuth } from "@/hooks/auth/AuthProvider";
 import { useLocaleDeData } from "@/hooks/i18n/useLocaleDeData";
@@ -19,6 +20,7 @@ import {
   Tag,
   Receipt,
   ArrowRight,
+  PencilSimple,
   Check,
   X,
   UserCircle,
@@ -487,11 +489,11 @@ export function CRMSidePanel({ conversation }: Props) {
   const localeDaData = useLocaleDeData();
   const t = useT();
   const contact = conversation?.contacts ?? null;
+  const [editarContatoAberto, setEditarContatoAberto] = useState(false);
   const contactId = contact?.id ?? null;
   const [enrichment, setEnrichment] = useState<
     (ProspectEnrichment & { collected_at: string }) | null
   >(null);
-  const [enrichmentError, setEnrichmentError] = useState(false);
   const [leads, setLeads] = useState<LeadRow[] | null>(null);
   const [orders, setOrders] = useState<OrderRow[] | null>(null);
   const [activities, setActivities] = useState<ActivityRow[] | null>(null);
@@ -560,7 +562,6 @@ export function CRMSidePanel({ conversation }: Props) {
         if (cancelled) return;
         setSummaryContactId(contactId);
         setEnrichment(r.data.enrichment ?? null);
-        setEnrichmentError(r.data.enrichment_error ?? false);
         setLeads(r.data.leads);
         setLeadsTotal(r.data.leads_total ?? r.data.leads.length);
         setOrders(r.data.orders);
@@ -638,6 +639,21 @@ export function CRMSidePanel({ conversation }: Props) {
         id="inbox-contato"
         titulo={t("Contato")}
         icone={<UserCircle size={14} aria-hidden />}
+        acoes={
+          contactId && !readonly ? (
+            <Button
+              size="icon"
+              variant="ghost"
+              className="h-6 w-6"
+              title={t("Editar contato")}
+              aria-label={t("Editar contato")}
+              data-testid="inbox-editar-contato"
+              onClick={() => setEditarContatoAberto(true)}
+            >
+              <PencilSimple size={13} aria-hidden />
+            </Button>
+          ) : null
+        }
       >
         <div className="space-y-2 text-sm">
           <div className="font-medium">{displayName}</div>
@@ -689,6 +705,13 @@ export function CRMSidePanel({ conversation }: Props) {
           {tagEditorOpen && contactId && <ContactTagsEditor tags={tags} onChange={aplicarTags} />}
         </div>
       </BlocoRecolhivel>
+      {contactId && (
+        <EditarContatoPorId
+          contactId={contactId}
+          open={editarContatoAberto}
+          onOpenChange={setEditarContatoAberto}
+        />
+      )}
 
       <BlocoRecolhivel
         id="inbox-leads"
@@ -773,9 +796,6 @@ export function CRMSidePanel({ conversation }: Props) {
         data={
           summaryContactId === contactId && !erro && !contact?.is_anonymized ? enrichment : null
         }
-        loading={sectionsLoading}
-        error={erro || (summaryContactId === contactId && enrichmentError)}
-        onRetry={recarregar}
       />
 
       {contactId && defaultPipeline.data && (
@@ -792,7 +812,16 @@ export function CRMSidePanel({ conversation }: Props) {
       )}
 
       {contactId && (
-        <TarefasPendentesDoContato contactId={contactId} usuarioId={user.id} podeEditar={podeFechar} />
+        <TarefasPendentesDoContato
+          contactId={contactId}
+          usuarioId={user.id}
+          podeEditar={podeFechar}
+          onAbrirLead={(id) => {
+            const lead = leads?.find((l) => l.id === id);
+            if (lead) setLeadAberto(lead);
+            return Boolean(lead);
+          }}
+        />
       )}
 
       {/* O que os roteiros de atendimento coletaram (módulo opcional; desligado

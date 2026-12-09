@@ -184,7 +184,9 @@ test.describe("webhooks & automações — fluxo completo", () => {
 
       await ruleSheet.getByRole("combobox").filter({ hasText: "Adicionar ação" }).click();
       await page.getByRole("option", { name: "Adicionar tag" }).click();
-      await page.getByPlaceholder("boas-vindas, novo-lead").fill(TAG);
+      // O mesmo seletor "Buscar ou criar tag" do card do lead: digita e confirma.
+      await page.getByLabel("Tags", { exact: true }).fill(TAG);
+      await page.getByLabel("Tags", { exact: true }).press("Enter");
 
       await Promise.all([
         page.waitForResponse(

@@ -1,5 +1,7 @@
 "use client";
 
+import { SeletorDeTags } from "@/components/tags/SeletorDeTags";
+import { normalizarTag } from "@/lib/contacts/tag-normalizada";
 import { useT } from "@/hooks/i18n/useT";
 
 import { useQuery } from "@tanstack/react-query";
@@ -190,10 +192,7 @@ function toTriggerConfig(form: TriggerFormState): Record<string, unknown> {
   if (form.kind === "webhook") return { kind: "webhook", ...cancelOnReply };
   if (form.kind === "lead_created") return { kind: "lead_created", ...cancelOnReply };
 
-  const segments = form.segments
-    .split(",")
-    .map((s) => s.trim())
-    .filter(Boolean);
+  const segments = listaDeSegmentos(form.segments);
 
   if (form.kind === "inbound_after_silence") {
     const minutes = minutosDoLimiar(form.thresholdValor, form.thresholdUnidade);
@@ -534,12 +533,13 @@ export function TriggerConfigControl({ flowId, triggerConfig }: Props) {
                 )}
               </p>
               <div className="space-y-2">
-                <Label htmlFor="trigger-retorno-segments">{t("Segmentos (tags, opcional)")}</Label>
-                <Input
-                  id="trigger-retorno-segments"
-                  placeholder={t("ex: vip, carrinho-abandonado")}
-                  value={form.segments}
-                  onChange={(e) => setForm((f) => ({ ...f, segments: e.target.value }))}
+                <Label>{t("Segmentos (tags, opcional)")}</Label>
+                <SeletorDeTags
+                  entidade="contact"
+                  valor={listaDeSegmentos(form.segments)}
+                  onChange={(tags) => setForm((f) => ({ ...f, segments: tags.join(", ") }))}
+                  normalizar={normalizarTag}
+                  rotulo={t("Segmentos (tags, opcional)")}
                 />
               </div>
             </>
@@ -583,12 +583,13 @@ export function TriggerConfigControl({ flowId, triggerConfig }: Props) {
                 </p>
               </div>
               <div className="space-y-2">
-                <Label htmlFor="trigger-segments">Segmentos (tags, opcional)</Label>
-                <Input
-                  id="trigger-segments"
-                  placeholder={t("ex: vip, carrinho-abandonado")}
-                  value={form.segments}
-                  onChange={(e) => setForm((f) => ({ ...f, segments: e.target.value }))}
+                <Label>{t("Segmentos (tags, opcional)")}</Label>
+                <SeletorDeTags
+                  entidade="contact"
+                  valor={listaDeSegmentos(form.segments)}
+                  onChange={(tags) => setForm((f) => ({ ...f, segments: tags.join(", ") }))}
+                  normalizar={normalizarTag}
+                  rotulo={t("Segmentos (tags, opcional)")}
                 />
               </div>
               <div className="space-y-2">
@@ -652,4 +653,12 @@ export function TriggerConfigControl({ flowId, triggerConfig }: Props) {
       </PopoverContent>
     </Popover>
   );
+}
+
+/** As tags do segmento, guardadas no formulário como texto (o mesmo que o `saved` compara). */
+function listaDeSegmentos(texto: string): string[] {
+  return texto
+    .split(",")
+    .map((s) => s.trim())
+    .filter(Boolean);
 }

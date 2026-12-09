@@ -69,7 +69,7 @@ async function main(): Promise<void> {
     await p.waitForTimeout(600);
     linhas.push(
       (await p.evaluate(`(() => {
-        var sec = document.querySelector('[data-testid="inbox-demandas"]');
+        var sec = document.querySelector('[data-testid="inbox-campos-lead"]');
         if (!sec) return { viewport: window.innerWidth, sem_painel: true };
         var aside = sec.closest("aside");
         var grid = aside.parentElement;

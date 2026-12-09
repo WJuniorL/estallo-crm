@@ -29,9 +29,9 @@ async function insert(table: string, values: Record<string, unknown>) {
  * Medido em 11/09/2026, com o CI saturado, em DOIS PRs diferentes e em
  * asserções diferentes do mesmo arquivo:
  *
- *   linha 142  getByTestId('inbox-demandas').getByText('Demanda vigente…')
+ *   uma asserção no card de demandas (removido em 12/2026)
  *              → "waiting for navigation to finish"
- *   linha 223  getByTestId('inbox-memoria') toContainText('Histórico encerrado')
+ *   uma asserção no card de memória (removido em 12/2026)
  *              → "3 × locator resolved to <section …>" — existia e estava vazio
  *
  * Duas asserções distintas quebrando no mesmo ponto do fluxo não são duas
@@ -65,7 +65,7 @@ const PRAZO_DA_RECARGA = { timeout: 15_000 };
 async function abrirConversa(page: Page, conversation: string): Promise<void> {
   await page.goto(`/app/inbox/${conversation}`);
   await page.waitForURL(new RegExp(`/app/inbox\\?id=${conversation}`));
-  // A ficha do contato (demandas, memória) é gaveta abaixo da faixa 2xl: abre como a pessoa abriria.
+  // A ficha do contato (tarefas, leads) é gaveta abaixo da faixa 2xl: abre como a pessoa abriria.
   await abrirFichaDoContato(page);
 }
 
@@ -178,11 +178,33 @@ test("fechar canal preserva demanda, desfecho explícito e nova entrada volta à
         service_revision: 1,
       });
     if (link.error) throw link.error;
-    await insert("lead_notes", {
+    // Tarefa presa a um NEGÓCIO do contato, sem `contact_id` próprio: é o caso
+    // que o filtro `do_contato` existe para alcançar.
+    const pipeline = await insert("crm_pipelines", {
       organization_id: org,
+      name: "Funil encerramento",
+      slug: `encerramento-${randomUUID().slice(0, 8)}`,
+    });
+    const stage = await insert("crm_stages", {
+      organization_id: org,
+      pipeline_id: pipeline,
+      name: "Entrada",
+      slug: "entrada",
+      position: 1,
+    });
+    const lead = await insert("crm_leads", {
+      organization_id: org,
+      pipeline_id: pipeline,
+      stage_id: stage,
       contact_id: contact,
-      headline: "Preferência de horário",
-      body: "Prefere conversar pela manhã.",
+      title: "Negócio do encerramento",
+    });
+    const task = await insert("crm_tasks", {
+      organization_id: org,
+      lead_id: lead,
+      title: "Ligar para confirmar",
+      status: "pending",
+      due_date: new Date(Date.now() - 3_600_000).toISOString(),
     });
     await page.goto("/login");
     await page.getByLabel(/e-?mail/i).fill(email);
@@ -190,9 +212,16 @@ test("fechar canal preserva demanda, desfecho explícito e nova entrada volta à
     await page.getByRole("button", { name: "Entrar", exact: true }).click();
     await page.waitForURL(/\/app(?:\/|$)/);
     await abrirConversa(page, conversation);
-    const panel = page.getByTestId("inbox-demandas");
-    await expect(panel.getByText("Demanda vigente neste canal")).toBeVisible(PRAZO_DA_RECARGA);
-    await expect(page.getByTestId("inbox-memoria")).toContainText("Preferência de horário");
+    // Card "Tarefas pendentes": concluir some na hora, sem recarregar.
+    const tarefas = page.getByTestId("inbox-tarefas");
+    await expect(tarefas).toContainText("Ligar para confirmar", PRAZO_DA_RECARGA);
+    await page.screenshot({ path: `${evidence}/tarefas-pendentes-do-contato.png`, fullPage: true });
+    await tarefas.getByTestId(`inbox-tarefa-concluir-${task}`).click();
+    await expect(tarefas).not.toContainText("Ligar para confirmar");
+    await expect(tarefas).toContainText("Nenhuma tarefa pendente.");
+    await expect
+      .poll(async () => (await db.from("crm_tasks").select("status").eq("id", task).single()).data?.status)
+      .toBe("done");
     // DoD 12 para a issue #908: o rótulo do botão que CRIA o lead provado pela
     // tela, não só em jsdom. O painel é `flex flex-wrap` e o rótulo ficou mais
     // longo — se ele quebrar a fileira ou sumir, é aqui que aparece. Cabe nesta
@@ -222,31 +251,22 @@ test("fechar canal preserva demanda, desfecho explícito e nova entrada volta à
       (await db.from("conversations").select("status").eq("id", conversations[1]).single()).data
         ?.status,
     ).toBe("open");
-    await expect(
-      panel.getByRole("button", { name: "Encerrar demanda", exact: true }),
-    ).toBeVisible();
-    await page.screenshot({
-      path: `${evidence}/task4-conversa-fechada-demanda-aberta.png`,
-      fullPage: true,
+    // O card de demandas saiu da tela (12/2026); a demanda segue como
+    // engrenagem interna. Encerrá-la pela MESMA função que a rota usava mantém
+    // provada a fronteira de atendimento que o resto desta spec mede.
+    const revisao = (await db.from("demandas").select("revision").eq("id", demand).single()).data?.revision;
+    const encerrada = await db.rpc("fn_demanda_encerrar", {
+      p_org: org,
+      p_demanda: demand,
+      p_expected: revisao,
+      p_desfecho: "resolvida",
+      p_actor: user,
     });
-    await panel.getByRole("button", { name: "Encerrar demanda", exact: true }).click();
-    await panel.getByLabel("Desfecho da demanda").selectOption("resolvida");
-    await panel.getByRole("button", { name: "Confirmar desfecho", exact: true }).click();
-    await expect(panel).toContainText("Nenhuma demanda aberta.");
-    await expect(page.getByTestId("inbox-memoria")).toContainText("Histórico encerrado");
+    if (encerrada.error) throw encerrada.error;
     await inbound("Voltei para novo atendimento");
-    // Aqui a tela não navega, só o realtime atualiza. Quando isto falhou (run
-    // 37320609105), o que separou a falha do controle aprovado (run 37329560310,
-    // com a MESMA rajada de buscas canceladas) foi o servidor demorando ~4s em
-    // pedidos que nunca são cancelados — causa não explicada, issue #2399.
-    // O prazo explícito ainda reprova o painel que nunca atualiza.
-    await expect(panel.getByText("Demanda vigente neste canal")).toBeVisible(PRAZO_DA_RECARGA);
     await page.goto("/app/inbox?filter=unassigned");
-    await page.getByText("Voltei para novo atendimento", { exact: true }).first().click();
+    await page.getByText("Voltei para novo atendimento", { exact: true }).first().click(PRAZO_DA_RECARGA);
     await abrirFichaDoContato(page); // a navegação fecha a gaveta da ficha
-    await expect(
-      page.getByTestId("inbox-demandas").getByText("Demanda vigente neste canal"),
-    ).toBeVisible(PRAZO_DA_RECARGA);
     const current = await db
       .from("conversations")
       .select("current_demanda_id,status")
@@ -265,7 +285,7 @@ test("fechar canal preserva demanda, desfecho explícito e nova entrada volta à
     await expect(
       page.getByText("Olá, vamos cuidar deste novo atendimento.", { exact: true }).first(),
     ).toBeVisible();
-    const box = await page.getByTestId("inbox-demandas").boundingBox();
+    const box = await page.getByTestId("inbox-tarefas").boundingBox();
     expect(box?.width).toBeGreaterThan(150);
     await page.screenshot({ path: `${evidence}/task4-reaberto-respondido.png`, fullPage: true });
     await page.getByRole("button", { name: "Fechar", exact: true }).click();
@@ -322,13 +342,12 @@ test("fechar canal preserva demanda, desfecho explícito e nova entrada volta à
     await expect(page.getByTestId("inbox-item")).toContainText("Resposta registrada; atendimento mudou");
     await page.screenshot({ path: `${evidence}/task4-caso-obsoleto-aviso.png`, fullPage: true });
     await abrirConversa(page, conversation);
-    await expect(page.getByTestId("inbox-memoria")).toContainText("Histórico encerrado", PRAZO_DA_RECARGA);
+    await expect(page.getByTestId("inbox-tarefas")).toContainText("Tarefas pendentes", PRAZO_DA_RECARGA);
     const language = await db.auth.admin.updateUserById(user, { user_metadata: { locale: "es" } });
     if (language.error) throw language.error;
     await page.reload();
     await abrirFichaDoContato(page); // o reload fecha a gaveta da ficha
-    await expect(page.getByTestId("inbox-memoria")).toContainText("Historial cerrado — sin tareas pendientes", PRAZO_DA_RECARGA);
-    await expect(page.getByTestId("inbox-memoria")).toContainText("Resuelto");
+    await expect(page.getByTestId("inbox-tarefas")).toContainText("Tareas pendientes", PRAZO_DA_RECARGA);
     await page.screenshot({ path: `${evidence}/task4-historico-es.png`, fullPage: true });
     await page.getByRole("button", { name: "Reabrir", exact: true }).click();
     await expect.poll(async () => {

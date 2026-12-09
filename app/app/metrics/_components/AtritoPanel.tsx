@@ -154,12 +154,12 @@ export function AtritoPanel({ podeEditarRegua }: { podeEditarRegua: boolean }) {
         <p className="text-sm text-muted-foreground">
           {t("O que o resultado custou para os dois lados.")}{" "}
           {escopo.demandas === 0 ? (
-            <>{t("Nenhuma demanda encerrada no período — os números abaixo ainda não têm base.")}</>
+            <>{t("Nenhum atendimento encerrado no período — os números abaixo ainda não têm base.")}</>
           ) : (
             <>
               {t("Base:")} {escopo.demandas}{" "}
-              {escopo.demandas === 1 ? t("demanda encerrada") : t("demandas encerradas")}{" "}
-              {t("nos últimos 30 dias, e")} {escopo.demandas_abertas} {t("ainda abertas.")}
+              {escopo.demandas === 1 ? t("atendimento encerrado") : t("atendimentos encerrados")}{" "}
+              {t("nos últimos 30 dias, e")} {escopo.demandas_abertas} {t("ainda abertos.")}
             </>
           )}
         </p>

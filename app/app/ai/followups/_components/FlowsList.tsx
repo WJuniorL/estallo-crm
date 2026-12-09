@@ -46,7 +46,7 @@ export function FlowsList({ initialData, canWrite, surface }: Props) {
 
   const flows = data ?? [];
   // Cada superfície tem a SUA rota de editor: abrir um fluxo de atendimento não
-  // pode jogar o usuário na lista de Follow-ups.
+  // pode jogar o usuário na lista da Automação.
   const baseHref = deAtendimento ? "/app/ai/atendimento" : "/app/ai/followups";
 
   // ⚠️ "Começar de um modelo" vem ANTES de "Novo fluxo", e na tela vazia é o
@@ -107,7 +107,7 @@ export function FlowsList({ initialData, canWrite, surface }: Props) {
                   "Os fluxos de atendimento cadastram as perguntas que a IA faz durante a conversa e o que acontece ao concluir — os dados ficam guardados por cliente.",
                 )
               : t(
-                  "Follow-ups reengajam contatos após silêncio, mudança de etapa, uma regra em Webhooks ou a resposta do contato — sem depender de alguém lembrar de mandar mensagem.",
+                  "A Automação reengaja contatos após silêncio, mudança de etapa, uma regra em Webhooks ou a resposta do contato — sem depender de alguém lembrar de mandar mensagem.",
                 )}
           </p>
           {canWrite && (

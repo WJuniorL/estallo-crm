@@ -27,6 +27,8 @@ export interface FiltrosDeTarefa {
   priority?: string;
   lead_id?: string;
   contact_id?: string;
+  /** As tarefas do contato E as de todos os negócios dele (painel do Inbox). */
+  do_contato?: string;
   /** `true` = só o que ainda pede ação (pendente ou em andamento). */
   aberto?: boolean;
 }
@@ -56,6 +58,7 @@ export function useTasks(filtros: FiltrosDeTarefa = {}, opcoes: OpcoesDeTarefas 
   if (filtros.priority) params.set("priority", filtros.priority);
   if (filtros.lead_id) params.set("lead_id", filtros.lead_id);
   if (filtros.contact_id) params.set("contact_id", filtros.contact_id);
+  if (filtros.do_contato) params.set("do_contato", filtros.do_contato);
   if (filtros.aberto) params.set("aberto", "true");
   const qs = params.toString();
 

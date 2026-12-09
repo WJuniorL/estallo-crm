@@ -156,7 +156,7 @@
       "col": 6,
       "type": "route",
       "label": "GET /v1/leads/at-risk",
-      "sublabel": "leads frios + demandas sem próximo passo"
+      "sublabel": "leads frios · a contagem de demandas sem próximo passo não aparece mais na tela"
     },
     {
       "id": "radar",
@@ -180,7 +180,7 @@
       "col": 7,
       "type": "frontend",
       "label": "CRMSidePanel (inbox)",
-      "sublabel": "demandas ANTES dos negócios · só campos do funil editáveis no lugar"
+      "sublabel": "tarefas pendentes do contato · só campos do funil editáveis no lugar"
     },
     {
       "id": "crmleads",
@@ -237,14 +237,6 @@
       "type": "table",
       "label": "cron_jobs (one-shot)",
       "sublabel": "o próximo passo vira compromisso datado"
-    },
-    {
-      "id": "rotademanda",
-      "lane": "humano",
-      "col": 8,
-      "type": "route",
-      "label": "PATCH /v1/demandas/:id",
-      "sublabel": "piso agent — quem atende é quem sabe o que vem a seguir"
     },
     {
       "id": "passagens",
@@ -377,12 +369,6 @@
       "label": "MESMA fonte — tela e agente não podem discordar"
     },
     {
-      "id": "e21",
-      "from": "demandas",
-      "to": "rotasummary",
-      "label": "abertas do contato, com o próximo passo"
-    },
-    {
       "id": "e22",
       "from": "rotasummary",
       "to": "inbox",
@@ -419,28 +405,10 @@
       "label": "o retorno dispara e a conversa continua — o laço fecha"
     },
     {
-      "id": "e28",
-      "from": "fnatrito",
-      "to": "painelatrito",
-      "label": "demandas_sem_proximo_passo — o invariante 4 como NÚMERO"
-    },
-    {
       "id": "e29",
       "from": "libradar",
       "to": "radar",
       "label": "e como LISTA acionável — contagem sem lugar de agir viola o invariante 5"
-    },
-    {
-      "id": "e30",
-      "from": "inbox",
-      "to": "rotademanda",
-      "label": "marcar o próximo passo SEM sair da conversa"
-    },
-    {
-      "id": "e31",
-      "from": "rotademanda",
-      "to": "demandas",
-      "label": "update com filtro de org e `fechada_em is null` · audit"
     },
     {
       "id": "e32",
@@ -478,7 +446,7 @@
       "dot": "amber",
       "title": "O laço de retorno (invariante 7): o que muda no sistema quando isto erra",
       "items": [
-        "uma demanda fica aberta sem `proximo_passo` e o número **sobe em três lugares ao mesmo tempo**: contagem no `AtritoPanel`, lista no `RiskRadarList`, e a demanda em destaque no painel do inbox",
+        "desde 12/2026 a demanda é engrenagem interna: a tela não mostra mais demandas abertas nem a contagem sem `proximo_passo` (o card do Inbox virou \"Tarefas pendentes\"); o número segue na rota do Radar e no MCP",
         "é o único número deste subsistema cujo alvo é ZERO — os outros são leitura, este é dívida",
         "antes da migration 0119 isso não era sequer enumerável: a unidade não existia no modelo"
       ]

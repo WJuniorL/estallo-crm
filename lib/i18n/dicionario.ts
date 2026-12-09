@@ -37,6 +37,28 @@ import type { Idioma } from "./idiomas";
 type Traducoes = Record<string, Partial<Record<Exclude<Idioma, "pt-BR">, string>>>;
 
 export const DICIONARIO: Traducoes = {
+  "IA nas regras de automação": { es: "IA en las reglas de automatización" },
+  "A Automação reengaja contatos após silêncio, mudança de etapa, uma regra em Webhooks ou a resposta do contato — sem depender de alguém lembrar de mandar mensagem.": { es: "La Automatización reactiva la conversación con los contactos tras un silencio, un cambio de etapa, una regla en Webhooks o una respuesta del contacto, sin depender de que alguien se acuerde de escribir." },
+  "Nenhum fluxo ativo. Publique um fluxo em Automação para usá-lo aqui.": { es: "Ningún flujo activo. Publica un flujo en Automatización para usarlo aquí." },
+  "Não está rodando: nenhum follow-up publicado tem o passo “Classificar (IA)” com duas saídas ou mais. O Jev só lê a resposta do cliente onde a sua IA principal escolhe entre saídas. Publique um fluxo com esse passo em Automação.": { es: "No se ejecuta ahora: ningún seguimiento publicado tiene el paso “Clasificar (IA)” con dos salidas o más. Jev solo lee la respuesta del cliente donde tu IA de siempre elige entre salidas: publica, en Automatización, un flujo con ese paso." },
+  "Abrir a Automação": { es: "Abrir la Automatización" },
+  "Fila da automação": { es: "Cola de la automatización" },
+  "ainda abertos.": { es: "todavía abiertas." },
+  "atendimentos encerrados": { es: "atenciones cerradas" },
+  "atendimento encerrado": { es: "atención cerrada" },
+  "Nenhum atendimento encerrado no período — os números abaixo ainda não têm base.": { es: "Ninguna atención cerrada en el período. Las cifras de abajo todavía no tienen base." },
+  "Atendimentos que precisaram subir de nível": { es: "Atenciones que tuvieron que escalarse" },
+  "Intervenções humanas por atendimento": { es: "Intervenciones humanas por atención" },
+  "Atendimentos encerrados": { es: "Atenciones cerradas" },
+  "atendimentos que passaram por uma pessoa da equipe.": { es: "atenciones que pasaron por una persona del equipo." },
+  "Sobre os atendimentos encerrados no período.": { es: "Sobre las atenciones cerradas en el período." },
+  "Atendimentos que esfriaram e precisam de você. Se o assistente já agendou um retorno, aparece como “em voo”.": { es: "Atenciones que se enfriaron y necesitan tu atención. Si el asistente ya programó un seguimiento, aparecen como “En seguimiento”." },
+  "Você assumiu o atendimento": { es: "Tomaste la atención" },
+  "Todo atendimento aberto teve atividade recente ou já tem um retorno agendado.": { es: "Toda atención abierta tuvo actividad reciente o ya tiene un seguimiento programado." },
+  "Nenhum atendimento em risco": { es: "Ninguna atención en riesgo" },
+  "Não foi possível apagar a tarefa.": { es: "No se pudo eliminar la tarea." },
+  "Nenhuma tarefa pendente.": { es: "Ninguna tarea pendiente." },
+  "Tarefas pendentes": { es: "Tareas pendientes" },
   "Canal para enviar os lembretes": { es: "Canal para enviar los recordatorios" },
   "Automático — conversa da reserva ou único canal disponível": { es: "Automático — conversación de la reserva o único canal disponible" },
   "Canal configurado indisponível — escolha outro": { es: "Canal configurado no disponible — elige otro" },
@@ -1351,23 +1373,7 @@ export const DICIONARIO: Traducoes = {
   "Não foi possível atualizar os avisos. A lista abaixo pode estar desatualizada.": { es: "No se pudieron actualizar los avisos. La lista de abajo puede estar desactualizada." },
   "Não foi possível carregar os avisos. Tente novamente.": { es: "No se pudieron cargar los avisos. Inténtalo de nuevo." },
   "Não foi possível atualizar este aviso. Tente novamente.": { es: "No se pudo actualizar este aviso. Inténtalo de nuevo." },
-  "Encerrar demanda": { es: "Cerrar caso" },
-  "Desfecho registrado.": { es: "Resultado registrado." },
-  "Não foi possível encerrar. Cancele esta edição e abra novamente para revisar o desfecho.": { es: "No se pudo cerrar. Cancela esta edición y vuelve a abrirla para revisar el resultado." },
-  "Desfecho da demanda": { es: "Resultado del caso" },
   "Resolvida": { es: "Resuelto" },
-  "Convertida": { es: "Convertido" },
-  "Não procede": { es: "No procede" },
-  "Encerrada pelo cliente": { es: "Cerrado por el cliente" },
-  "Perdida": { es: "Perdido" },
-  "Expirada sem resposta": { es: "Vencido sin respuesta" },
-  "Registra o resultado desta demanda. As conversas dos outros canais permanecem disponíveis.": { es: "Registra el resultado de este caso. Las conversaciones de los otros canales siguen disponibles." },
-  "Confirmar desfecho": { es: "Confirmar resultado" },
-  "Demanda vigente neste canal": { es: "Caso vigente en este canal" },
-  "Memória do contato": { es: "Memoria del contacto" },
-  "Fatos duráveis registrados nas notas. Pendências pertencem à demanda vigente.": { es: "Hechos duraderos registrados en las notas. Los pendientes corresponden al caso vigente." },
-  "Nenhum fato durável registrado.": { es: "No hay hechos duraderos registrados." },
-  "Histórico encerrado — sem tarefas pendentes": { es: "Historial cerrado — sin tareas pendientes" },
 
   "Interface": { es: "Interfaz" },
   "Perfil de interface": { es: "Perfil de interfaz" },
@@ -1587,8 +1593,6 @@ export const DICIONARIO: Traducoes = {
   "Nova tag…": { es: "Nueva etiqueta…" },
   // lib/atendimento/proximo-passo-padrao.ts — o texto que o banco grava na demanda nova
   "Responder à nova mensagem do cliente": { es: "Responder al nuevo mensaje del cliente" },
-  "Sem próximo passo definido": { es: "Sin siguiente paso definido" },
-  "Marcar próximo passo": { es: "Definir siguiente paso" },
   Lead: { es: "Lead" },
   Tag: { es: "Etiqueta" },
 
@@ -3234,7 +3238,6 @@ export const DICIONARIO: Traducoes = {
   "Cole uma chave para testar, ou grave uma antes.": { es: "Pega una clave para probarla, o guarda una antes." },
   // A marca do endereço que o Google deu ao pino (cartão do pino na conversa).
   "aprox.": { es: "aprox." },
-  "Fila de follow-ups": { es: "Cola de seguimientos" },
   "Fluxo removido": { es: "Flujo eliminado" },
   Agente: { es: "Agente" },
   "Nenhum agente fixado": { es: "Ningún agente fijado" },
@@ -5108,12 +5111,6 @@ export const DICIONARIO: Traducoes = {
   },
   "dias, o Jev e a sua IA principal puseram a resposta do cliente na mesma saída do fluxo em": {
     es: "días, Jev y tu IA de siempre pusieron la respuesta del cliente en la misma salida del flujo en",
-  },
-  "Não está rodando: nenhum follow-up publicado tem o passo “Classificar (IA)” com duas saídas ou mais. O Jev só lê a resposta do cliente onde a sua IA principal escolhe entre saídas. Publique um fluxo com esse passo em Follow-ups.": {
-    es: "No se ejecuta ahora: ningún seguimiento publicado tiene el paso “Clasificar (IA)” con dos salidas o más. Jev solo lee la respuesta del cliente donde tu IA de siempre elige entre salidas: publica, en Seguimientos, un flujo con ese paso.",
-  },
-  "Abrir os follow-ups": {
-    es: "Abrir los seguimientos",
   },
   "Começou sozinha, só observando: nada muda para o cliente.": {
     es: "Empezó por su cuenta, solo observando: nada cambia para el cliente.",
@@ -7800,14 +7797,8 @@ export const DICIONARIO: Traducoes = {
 
   // ─── Inbox: painel lateral CRM (demandas, leads, pedidos, atividade) ───
   "Nenhuma demanda aberta.": { es: "No hay casos abiertos." },
-  "Demandas abertas": { es: "Casos abiertos" },
   "Leads recentes": { es: "Leads recientes" },
   "Pedidos recentes": { es: "Pedidos recientes" },
-  "O que acontece a seguir?": { es: "¿Qué pasa a continuación?" },
-  "Próximo passo desta demanda": { es: "Siguiente paso de este caso" },
-  "Não consegui salvar o próximo passo. Tente de novo.": {
-    es: "No pude guardar el siguiente paso. Intenta de nuevo.",
-  },
   "Nenhum funil configurado nesta organização.": {
     es: "No hay ningún embudo configurado en esta organización.",
   },
@@ -10172,12 +10163,8 @@ export const DICIONARIO: Traducoes = {
   "Erro ao carregar o índice de atrito.": { es: "Error al cargar el índice de fricción." },
   "Atrito": { es: "Fricción" },
   "O que o resultado custou para os dois lados.": { es: "Lo que costó el resultado a ambas partes." },
-  "Nenhuma demanda encerrada no período — os números abaixo ainda não têm base.": { es: "Ningún caso cerrado en el período. Las cifras de abajo todavía no tienen base." },
   "Base:": { es: "Base:" },
-  "demanda encerrada": { es: "caso cerrado" },
-  "demandas encerradas": { es: "casos cerrados" },
   "nos últimos 30 dias, e": { es: "en los últimos 30 días, y" },
-  "ainda abertas.": { es: "todavía abiertas." },
   "\"—\" significa que não houve dado suficiente para medir, e não que o valor seja zero.": { es: "\"—\" significa que no hubo datos suficientes para medir, no que el valor sea cero." },
   "Erro ao carregar métricas.": { es: "Error al cargar las métricas." },
   "Todos os atendentes": { es: "Todos los asesores" },
@@ -10209,18 +10196,11 @@ export const DICIONARIO: Traducoes = {
   "Etapa desconhecida": { es: "Etapa desconocida" },
   "sem moeda": { es: "sin moneda" },
   "Atrito, seu funil e sua performance nos últimos 30 dias.": { es: "Fricción, tu embudo y tu rendimiento en los últimos 30 días." },
-  "Nenhuma demanda em risco": { es: "Ningún caso en riesgo" },
-  "Toda demanda aberta teve atividade recente ou já tem um retorno agendado.": { es: "Todos los casos abiertos tuvieron actividad reciente o ya tienen un seguimiento programado." },
-  "demanda aberta sem próximo passo": { es: "caso abierto sin siguiente paso" },
-  "demandas abertas sem próximo passo": { es: "casos abiertos sin siguiente paso" },
-  "Ninguém marcou o que acontece a seguir. Cada uma é alguém esperando sem que nada esteja combinado.": { es: "Nadie definió qué sigue. Cada caso es alguien esperando sin que haya nada acordado." },
-  "aberta há": { es: "abierto hace" },
   "informativo": { es: "informativo" },
   "crítico": { es: "crítico" },
   "em risco": { es: "en riesgo" },
   "em voo": { es: "en seguimiento" },
   "Radar de risco": { es: "Radar de riesgo" },
-  "Demandas abertas que esfriaram e precisam de você. Se o assistente já agendou um retorno, aparece como “em voo”; sem próximo passo, é risco de perder o cliente.": { es: "Casos abiertos que se enfriaron y necesitan tu atención. Si el asistente ya programó un seguimiento, aparecen como “En seguimiento”. Los que no tienen un siguiente paso corren el riesgo de perder al cliente." },
   "Scripts salvos para responder mais rápido no atendimento.": { es: "Plantillas guardadas para responder más rápido durante la atención." },
   "Saudação inicial": { es: "Saludo inicial" },
   "Use": { es: "Usa" },
@@ -10258,15 +10238,11 @@ export const DICIONARIO: Traducoes = {
   "Contenção": { es: "Contención" },
   "Conversão": { es: "Conversión" },
   "Custo humano": { es: "Costo humano" },
-  "Demandas abertas sem próximo passo": { es: "Casos abiertos sin siguiente paso" },
-  "Demandas encerradas": { es: "Casos cerrados" },
-  "Demandas que precisaram subir de nível": { es: "Casos que tuvieron que escalarse" },
   "Descadastros no período": { es: "Bajas en el período" },
   "Espera na fila humana (mediana)": { es: "Espera en la cola humana (mediana)" },
   "Espera na fila humana (p90)": { es: "Espera en la cola humana (p90)" },
   "Insistência do agente (média de retornos)": { es: "Insistencia del agente (promedio de seguimientos)" },
   "Insistência no pior caso": { es: "Insistencia en el peor caso" },
-  "Intervenções humanas por demanda": { es: "Intervenciones humanas por caso" },
   "Mensagens enviadas por automação": { es: "Mensajes enviados por automatización" },
   "Mensagens enviadas por integração": { es: "Mensajes enviados por integración" },
   "Envios feitos por um sistema de fora com token de servidor. Como a automação, não entram no número do agente — e é por isso que ele cai onde há integração.": { es: "Envíos que hace un sistema externo con un token de servidor. Igual que los de la automatización, no cuentan en la cifra del agente, y por eso esa cifra baja donde hay integraciones." },
@@ -10383,7 +10359,6 @@ export const DICIONARIO: Traducoes = {
   "até": { es: "hasta" },
   "voltas": { es: "vueltas" },
   "Inscrições e versões deste fluxo são apagadas junto. Não é possível desfazer.": { es: "Las inscripciones y versiones de este flujo también se borran. No se puede deshacer." },
-  "Follow-ups reengajam contatos após silêncio, mudança de etapa, uma regra em Webhooks ou a resposta do contato — sem depender de alguém lembrar de mandar mensagem.": { es: "Los seguimientos reactivan la conversación con los contactos tras un silencio, un cambio de etapa, una regla en Webhooks o una respuesta del contacto, sin depender de que alguien se acuerde de escribir." },
   "Fluxos automáticos de reengajamento — silêncio, etapa, webhook ou resposta do contato, sem intervenção em cada mensagem.": { es: "Flujos automáticos para reactivar contactos: silencio, etapa, webhook o respuesta del contacto, sin intervenir en cada mensaje." },
   "Nenhum material ainda.": { es: "Todavía no hay materiales." },
   "O agente ainda não conhece o seu negócio": { es: "El agente todavía no conoce tu negocio" },
@@ -10410,7 +10385,6 @@ export const DICIONARIO: Traducoes = {
   "Só gerentes e administradores editam os horários de atendimento da equipe. Para publicar os seus, peça a um gerente que abra esta aba e use o botão &ldquo;Editar horário&rdquo; ao lado do seu nome.": { es: "Solo los gerentes y administradores pueden editar los horarios de atención del equipo. Para publicar los tuyos, pide a un gerente que abra esta pestaña y use el botón “Editar horario” junto a tu nombre." },
   " — não publicado": { es: " — no publicado" },
   "Escolha um fluxo publicado": { es: "Elige un flujo publicado" },
-  "Nenhum fluxo ativo. Publique um follow-up em Follow-ups para usá-lo aqui.": { es: "Ningún flujo activo. Publica un seguimiento en Seguimientos para usarlo aquí." },
   "Só entram fluxos publicados e ativos.": { es: "Solo se muestran los flujos publicados y activos." },
   "Sem eles ninguém consegue marcar — nem você, nem o agente.": { es: "Sin ellos nadie puede agendar citas, ni tú ni el agente." },
   "Configurar meus horários de atendimento": { es: "Configurar mis horarios de atención" },
@@ -10511,12 +10485,8 @@ export const DICIONARIO: Traducoes = {
   // que é a que a spec de tela e o guarda de AST asseguram — as duas dizem a
   // mesma coisa em espanhol, então a escolha é de consistência, não de mérito.
   "Buscar…": { es: "Buscar…" },
-  "Sobre as demandas encerradas no período.": { es: "Sobre los casos cerrados en el período." },
   "Quantas vezes o agente voltou ao cliente por conta própria. Medido sobre as": {
     es: "Cuántas veces el agente retomó el contacto con el cliente por iniciativa propia. Se mide sobre los",
-  },
-  "demandas que passaram por atendimento humano.": {
-    es: "casos que pasaron por atención humana.",
   },
   "Conversas que morreram no silêncio (após": {
     es: "Conversaciones que se apagaron en silencio (después de",
@@ -10533,9 +10503,6 @@ export const DICIONARIO: Traducoes = {
   },
   "O p90 é a experiência de quem espera mais — a mediana a esconde.": {
     es: "El p90 refleja la experiencia de quienes esperan más, algo que la mediana oculta.",
-  },
-  "abertas agora. Cada uma é alguém esperando sem que nada esteja marcado para acontecer.": {
-    es: "abiertas ahora. Cada una es alguien que espera sin que haya nada programado que vaya a suceder.",
   },
   "Esperas sem nenhuma resposta por mais de": {
     es: "Esperas sin ninguna respuesta por más de",
@@ -10602,7 +10569,6 @@ export const DICIONARIO: Traducoes = {
   "Com atendente": { es: "Con asesor" },
   "Assistente na conversa": { es: "Asistente en la conversación" },
   "Sem dono": { es: "Sin responsable" },
-  "Você assumiu a demanda": { es: "Tomaste el caso" },
   "Assistente retorna": { es: "El asistente dará seguimiento" },
 
   // ─── Merge PR #365 (Web Push, relógio HTTP e follow-up reativo) — i18n ───
@@ -10708,7 +10674,6 @@ export const DICIONARIO: Traducoes = {
   "CSV vazio ou sem linhas de dados.": { es: "CSV vacío o sin filas de datos." },
   "decision é obrigatório (accept | dismiss).": { es: "decision es obligatorio (accept | dismiss)." },
   "decision e proposal_id são obrigatórios.": { es: "decision y proposal_id son obligatorios." },
-  "Demanda não encontrada, ou já encerrada.": { es: "Caso no encontrado o ya cerrado." },
   "Destino não é um atendente desta organização.": { es: "El destino no es un asesor de esta organización." },
   "Dê um nome à etapa — é o que aparece no topo da coluna.": {
     es: "Ponle un nombre a la etapa. Es lo que aparece arriba de la columna.",
@@ -11264,25 +11229,10 @@ export const DICIONARIO: Traducoes = {
   // e a rota app/api/v1/ai/knowledge/busca). A chave é o texto em português;
   // espanhol é idioma "completo", então faltar `es` reprova i18n-espanhol-cobre-a-tela. ───
   "Acervo": { es: "Acervo" },
-  "Pergunte ao acervo…": { es: "Pregunta al acervo…" },
-  "Perguntar ao acervo": { es: "Preguntar al acervo" },
-  "Buscando…": { es: "Buscando…" },
-  "Semelhança com a pergunta": { es: "Similitud con la pregunta" },
   // Evolução (#1877): a busca da equipe tem série própria, fora dos números do agente.
   "Consultas da equipe ao acervo": { es: "Consultas del equipo al acervo" },
   "Quantas vezes alguém da equipe perguntou ao acervo pela caixa ao lado da conversa. Não entra nos números do agente.": { es: "Cuántas veces alguien del equipo le preguntó al acervo desde el cuadro junto a la conversación. No entra en los números del agente." },
   "Ninguém da equipe consultou o acervo pela conversa neste período.": { es: "Nadie del equipo consultó el acervo desde la conversación en este período." },
-  "Esta organização ainda não tem chave de embedding. Cadastre uma chave OpenAI ou OpenRouter em Credenciais para consultar o acervo.": { es: "Esta organización todavía no tiene clave de embeddings. Registra una clave de OpenAI u OpenRouter en Credenciales para consultar el acervo." },
-  "Materiais consultados": { es: "Materiales consultados" },
-  "limiar": { es: "umbral" },
-  "A mesma busca que a IA faz — com a mesma origem de cada trecho.": { es: "La misma búsqueda que hace la IA, con el origen de cada fragmento." },
-  "Pergunte como a IA perguntaria — a resposta vem com a origem de cada trecho.": { es: "Pregunta como lo haría la IA: la respuesta trae el origen de cada fragmento." },
-  "Não consegui consultar o acervo.": { es: "No pude consultar el acervo." },
-  "Não foi possível ler o acervo.": { es: "No fue posible leer el acervo." },
-  "Não foi possível consultar o acervo.": { es: "No fue posible consultar el acervo." },
-  "Este acervo ainda não tem material publicado.": { es: "Este acervo todavía no tiene material publicado." },
-  "A base não tem essa informação.": { es: "La base no tiene esa información." },
-  "Há algo parecido no acervo, mas ainda abaixo do limiar — tente outras palavras.": { es: "Hay algo parecido en el acervo, pero todavía bajo el umbral: prueba con otras palabras." },
   // ─── Acervo: a listagem (app/app/ai/knowledge/sources/_client.tsx) ───
   //
   // Este arquivo escapou das DUAS varreduras do merge: não é arquivo NOVO (a
@@ -12164,7 +12114,6 @@ export const DICIONARIO: Traducoes = {
   "O caso não está aguardando resposta do atendente (awaiting_human).": { es: "El caso no está esperando respuesta del asesor (awaiting_human)." },
   "O funil que você escolheu como vizinho não está mais na lista. Recarregue a página.": { es: "El embudo que has elegido como vecino ya no está en la lista. Recarga la página." },
   "O modelo em uso não sabe usar as ferramentas do CRM — o agente conversa, mas não registra nada no funil.": { es: "El modelo en uso no puede usar las herramientas del CRM: el agente conversa, pero no registra nada en el embudo." },
-  "O próximo passo precisa ter de 3 a 500 caracteres.": { es: "El próximo paso debe tener de 3 a 500 caracteres." },
   "O router precisa estar ativo (is_active=true) para ser testado.": { es: "El enrutador debe estar activo (is_active=true) para poder probarlo." },
   "Os funis desta lista estão empatados na ordenação. Recarregue a página e mova o funil para outro lugar.": { es: "Hay embudos con la misma posición en esta lista. Recarga la página y mueve el embudo a otra posición." },
   "Payload inválido.": { es: "Payload inválido." },

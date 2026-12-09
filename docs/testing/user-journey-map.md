@@ -1347,6 +1347,10 @@ empresa). A segunda metade do relato do mantenedor é sobre essa fragmentação.
 
 ## J36 — Perguntar ao acervo sem sair da conversa `[P1]` (2026-09-28)
 
+> **Removido em 2026-12-09** a pedido do dono do produto: a caixa "Acervo" saiu do
+> painel do Inbox, com a rota `/api/v1/ai/knowledge/busca` e o teste dela. A busca
+> da IA (`lib/ai/knowledge/busca.ts`) continua. A tabela abaixo é histórica.
+
 **Origem:** #1869 (F1+F2), contribuição de @webtecnica no #1877. O atendente
 consulta o material da empresa pela caixa "Acervo" no painel da conversa, com a
 mesma busca que a IA usa; a pergunta vira linha em `knowledge_searches` com
@@ -3073,7 +3077,7 @@ fontes externas HTTP(S); superfície/porta = conversa existente no Inbox; config
 = busca de prospecção existente; continuidade = contexto da IA disponível ao humano.
 Leitura pura: não emite mutação/auditoria, não agenda ação nem altera o agente.
 Retorno de erro = estado explícito e nova leitura. Mapa: prospeccao-nativa.
-Cobertura: inbox-enrichment-route.test.ts e inbox-demandas-abertas.test.tsx.
+Cobertura: inbox-enrichment-route.test.ts.
 
 ## J28 — Uma pessoa assume uma conversa que a IA passou `[P0]` (2026-09-18)
 
@@ -3511,3 +3515,18 @@ Spec: `tests/e2e/automacoes-retencao.spec.ts`. Estado: **aprovada em 18/10/2026*
 - Manager abre a configuração na lista de fluxos, salva prazos, recarrega a página e encontra os valores persistidos. A jornada registra screenshots em desktop/mobile e claro/escuro e restaura os prazos anteriores pela interface. Quatro capturas revisadas e preservadas em `evidence/automacoes-fundacao/2026-10-18/`.
 - Viewer não encontra o controle; a API recusa tanto a leitura quanto a escrita da política.
 - Os testes de componente cobrem erro de escrita sem perda da edição, prazo inválido, configuração corrompida, espanhol e troca de organização. Esses testes não representam prova visual no aplicativo real.
+
+## J-tarefas-no-inbox — Tarefas pendentes do contato no painel do Inbox `[P1]` (2026-12-09)
+
+O card "Tarefas pendentes" substituiu "Demandas abertas", "Memória do contato" e "Acervo"
+no `CRMSidePanel`. Lê `GET /api/v1/tasks?do_contato=<id>&aberto=true`, que junta as
+tarefas presas ao contato e as de todos os negócios dele (tarefa criada a partir de um
+negócio pode ter `contact_id` nulo).
+
+| Caso | Spec | Estado |
+| --- | --- | --- |
+| Tarefa de um negócio do contato aparece; concluir pelo card a faz sumir sem recarregar e grava `done` | `tests/e2e/encerramento-atendimento.spec.ts` | CI (PARTE_3) |
+| Consulta com `do_contato`; só pendentes; negócio e responsável; apagar em dois toques; sem botões para quem só lê | `tests/unit/inbox-tarefas-pendentes-do-contato.test.tsx` | unit |
+
+**Não coberto:** editar pelo card em tela (o formulário é o mesmo da tela de Tarefas, já coberto lá).
+

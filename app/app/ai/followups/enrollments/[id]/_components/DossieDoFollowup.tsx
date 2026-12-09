@@ -205,7 +205,7 @@ export function DossieDoFollowup({ id, canWrite }: Props) {
           href="/app/ai/followups"
           className="inline-flex w-fit items-center gap-1 text-sm text-text-muted hover:text-text"
         >
-          <CaretLeft size={14} aria-hidden /> {t("Fila de follow-ups")}
+          <CaretLeft size={14} aria-hidden /> {t("Fila da automação")}
         </Link>
         <div className="flex flex-wrap items-center gap-3">
           <h1 className="text-2xl font-semibold tracking-tight">{data.contact.name}</h1>

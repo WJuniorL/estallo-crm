@@ -37,6 +37,7 @@ import type { Idioma } from "./idiomas";
 type Traducoes = Record<string, Partial<Record<Exclude<Idioma, "pt-BR">, string>>>;
 
 export const DICIONARIO: Traducoes = {
+  "A IA não respondeu e não vai responder sozinha às conversas recebidas durante a suspensão: procure-as no Inbox, nas abas Fila e Automático. Os agendamentos e passos de follow-up citados neste aviso também não voltam sozinhos: confira em IA › Automação.": { es: "La IA no respondió ni responderá sola a las conversaciones que llegaron durante la suspensión: abre el Inbox y búscalas en las pestañas Cola y Automático. Las programaciones y los pasos de seguimiento que cita este aviso tampoco vuelven solos: revísalos en IA › Automatización." },
   "IA nas regras de automação": { es: "IA en las reglas de automatización" },
   "A Automação reengaja contatos após silêncio, mudança de etapa, uma regra em Webhooks ou a resposta do contato — sem depender de alguém lembrar de mandar mensagem.": { es: "La Automatización reactiva la conversación con los contactos tras un silencio, un cambio de etapa, una regla en Webhooks o una respuesta del contacto, sin depender de que alguien se acuerde de escribir." },
   "Nenhum fluxo ativo. Publique um fluxo em Automação para usá-lo aqui.": { es: "Ningún flujo activo. Publica un flujo en Automatización para usarlo aquí." },
@@ -15302,7 +15303,6 @@ export const DICIONARIO: Traducoes = {
   "Tudo o que se liga e desliga, se está ligado e onde se ajusta.": { es: "Todo lo que se activa y desactiva, si está activado y dónde se ajusta." },
   // ─── Cobrança do revendedor — aviso da volta (PR 2) ───
   "A conta foi reativada — há o que revisar": { es: "La cuenta fue reactivada — hay algo para revisar" },
-  "A IA não respondeu e não vai responder sozinha às conversas recebidas durante a suspensão: procure-as no Inbox, nas abas Fila e Automático. Os agendamentos e passos de follow-up citados neste aviso também não voltam sozinhos: confira em IA › Follow-ups.": { es: "La IA no respondió ni responderá sola a las conversaciones que llegaron durante la suspensión: abre el Inbox y búscalas en las pestañas Cola y Automático. Las programaciones y los pasos de seguimiento que cita este aviso tampoco vuelven solos: revísalos en IA › Seguimientos." },
   // ─── Limites do plano de cobrança (spec cobrança do revendedor §5) ───
   "A empresa que te convidou atingiu o limite de pessoas do plano. Avise quem te convidou.": { es: "La empresa que te invitó alcanzó el límite de personas de su plan. Avisa a quien te invitó." },
   "Abrir plano e cobrança": { es: "Abrir plan y facturación" },

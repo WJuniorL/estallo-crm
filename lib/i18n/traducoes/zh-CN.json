@@ -1,4 +1,5 @@
 {
+  "A IA não respondeu e não vai responder sozinha às conversas recebidas durante a suspensão: procure-as no Inbox, nas abas Fila e Automático. Os agendamentos e passos de follow-up citados neste aviso também não voltam sozinhos: confira em IA › Automação.": "暂停期间收到的对话，AI 没有回复，也不会自动回复：请在收件箱的“队列”和“自动”标签中查找。本通知中提到的预约和跟进步骤也不会自动恢复：请在 IA › 自动化 中查看。",
   "IA nas regras de automação": "自动化规则中的 AI",
   "Automação": "自动化",
   "A Automação reengaja contatos após silêncio, mudança de etapa, uma regra em Webhooks ou a resposta do contato — sem depender de alguém lembrar de mandar mensagem.": "自动化会在沉默、阶段变更、Webhooks 规则或联系人回复后重新激活联系人——无需依赖有人记得发送消息。",

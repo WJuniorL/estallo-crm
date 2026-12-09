@@ -160,7 +160,7 @@ function LinhaDaTarefa({
           title={t("Marcar como concluída")}
           data-testid={`inbox-tarefa-concluir-${tarefa.id}`}
           onClick={() => void aoConcluir()}
-          className="mt-0.5 flex h-4 w-4 shrink-0 items-center justify-center rounded-md border border-muted-foreground/40 text-transparent transition-colors hover:border-primary hover:text-primary"
+          className="mt-0.5 flex h-4 w-4 shrink-0 items-center justify-center rounded-md border border-muted-foreground/40 text-transparent transition-colors hover:border-primary hover:text-accent-text"
         >
           <Check size={11} weight="bold" aria-hidden />
         </button>

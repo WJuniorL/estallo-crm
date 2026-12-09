@@ -1,4 +1,5 @@
 {
+  "A IA não respondeu e não vai responder sozinha às conversas recebidas durante a suspensão: procure-as no Inbox, nas abas Fila e Automático. Os agendamentos e passos de follow-up citados neste aviso também não voltam sozinhos: confira em IA › Automação.": "The AI didn't reply and won't reply on its own to conversations received during the suspension: find them in the Inbox, in the Queue and Automatic tabs. The appointments and follow-up steps mentioned in this notice don't come back on their own either: check IA › Automation.",
   "IA nas regras de automação": "AI in automation rules",
   "Automação": "Automation",
   "A Automação reengaja contatos após silêncio, mudança de etapa, uma regra em Webhooks ou a resposta do contato — sem depender de alguém lembrar de mandar mensagem.": "Automation re-engages contacts after silence, a stage change, a rule in Webhooks, or the contact's reply — without depending on someone remembering to send a message.",

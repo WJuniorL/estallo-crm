@@ -12,6 +12,12 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 
 import { NovaCampanha } from "./_client";
 
+// O seletor de tags lê o cadastro de etiquetas da organização; aqui ele vem vazio.
+vi.mock("@/components/tags/CoresDasEtiquetas", async (importOriginal) => ({
+  ...(await importOriginal<Record<string, unknown>>()),
+  useEtiquetasDaEntidade: () => [],
+}));
+
 const previa = vi.hoisted(() => ({
   isPending: false,
   mutate: vi.fn(),

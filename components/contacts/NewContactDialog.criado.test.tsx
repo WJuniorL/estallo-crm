@@ -29,6 +29,12 @@ import type { ApiSuccess } from "@/lib/api/wrappers";
 import type { Contact } from "@/lib/types/contacts";
 import { NewContactDialog } from "@/components/contacts/NewContactDialog";
 
+// O seletor de tags lê o cadastro de etiquetas da organização; aqui ele vem vazio.
+vi.mock("@/components/tags/CoresDasEtiquetas", async (importOriginal) => ({
+  ...(await importOriginal<Record<string, unknown>>()),
+  useEtiquetasDaEntidade: () => [],
+}));
+
 vi.mock("@/hooks/auth/AuthProvider", () => ({
   useActiveOrg: () => ({ currency: "BRL", country: null }),
 }));
@@ -103,7 +109,7 @@ describe("NewContactDialog · onCriado", () => {
       <NewContactDialog open onOpenChange={vi.fn()} nomeInicial="Joana Prado" onCriado={onCriado} />,
     );
 
-    await user.type(screen.getByLabelText(/Telefone/i), "+5511999998888");
+    await user.type(screen.getByLabelText("Telefone"), "+5511999998888");
     await user.click(screen.getByRole("button", { name: /Criar contato/i }));
 
     await waitFor(() => expect(onCriado).toHaveBeenCalledTimes(1));
@@ -133,7 +139,7 @@ describe("NewContactDialog · onCriado", () => {
     const user = userEvent.setup();
     envolver(<NewContactDialog open onOpenChange={vi.fn()} onCriado={onCriado} />);
 
-    await user.type(screen.getByLabelText(/Telefone/i), "+5511999998888");
+    await user.type(screen.getByLabelText("Telefone"), "+5511999998888");
     await user.click(screen.getByRole("button", { name: /Criar contato/i }));
 
     await waitFor(() => expect(global.fetch).toHaveBeenCalled());

@@ -22,6 +22,8 @@ interface Props {
   usuarioId: string | undefined;
   /** agent+ e fora do suporte só-leitura: a mesma régua das rotas de tarefa. */
   podeEditar: boolean;
+  /** Abre o card do negócio ali mesmo no Inbox; `false` quando o painel não o conhece. */
+  onAbrirLead: (leadId: string) => boolean;
 }
 
 /**
@@ -31,7 +33,7 @@ interface Props {
  * A lista filtra `estaEncerrada` no cliente de propósito: `alternarConcluida`
  * é otimista, então a tarefa concluída some na hora, sem esperar a releitura.
  */
-export function TarefasPendentesDoContato({ contactId, usuarioId, podeEditar }: Props) {
+export function TarefasPendentesDoContato({ contactId, usuarioId, podeEditar, onAbrirLead }: Props) {
   const t = useT();
   const { tarefas, carregando, falhou, recarregar, editarTarefa, apagarTarefa, alternarConcluida } =
     useTasks({ do_contato: contactId, aberto: true });
@@ -86,6 +88,7 @@ export function TarefasPendentesDoContato({ contactId, usuarioId, podeEditar }: 
               tarefa={tarefa}
               podeEditar={podeEditar}
               responsavel={nomeDoResponsavel(tarefa)}
+              onAbrirLead={onAbrirLead}
               aoConcluir={() =>
                 alternarConcluida(tarefa).catch(() =>
                   toast.error(t("Não foi possível salvar a tarefa.")),
@@ -130,10 +133,12 @@ function LinhaDaTarefa({
   aoConcluir,
   aoEditar,
   aoApagar,
+  onAbrirLead,
 }: {
   tarefa: Tarefa;
   podeEditar: boolean;
   responsavel: string | null;
+  onAbrirLead: (leadId: string) => boolean;
   aoConcluir: () => Promise<unknown>;
   aoEditar: () => void;
   aoApagar: () => Promise<unknown>;
@@ -188,8 +193,14 @@ function LinhaDaTarefa({
         {tarefa.lead && (
           <Link
             href={`/app/leads/${tarefa.lead.id}`}
+            // O card do negócio abre aqui mesmo; o link fica para o negócio que o
+            // painel não lista (e para abrir em outra aba).
+            onClick={(e) => {
+              if (!e.metaKey && !e.ctrlKey && tarefa.lead && onAbrirLead(tarefa.lead.id)) e.preventDefault();
+            }}
             className="mt-0.5 flex min-w-0 items-center gap-1 text-[11px] text-muted-foreground hover:text-foreground hover:underline"
             title={tarefa.lead.title}
+            data-testid={`inbox-tarefa-lead-${tarefa.id}`}
           >
             <Kanban size={11} aria-hidden className="shrink-0" />
             <span className="truncate">{tarefa.lead.title}</span>

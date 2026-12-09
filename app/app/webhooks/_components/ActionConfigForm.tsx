@@ -1,5 +1,7 @@
 "use client";
 
+import { SeletorDeTags } from "@/components/tags/SeletorDeTags";
+import { normalizarTag } from "@/lib/contacts/tag-normalizada";
 import { useT } from "@/hooks/i18n/useT";
 import * as React from "react";
 import { useQuery } from "@tanstack/react-query";
@@ -340,24 +342,18 @@ function AddTagForm({
   onChange,
 }: FormProps<{ tags: string[]; destino?: "card" | "contato" }>) {
   const t = useT();
-  const [text, setText] = React.useState(config.tags.join(", "));
   return (
     <div className="space-y-2">
       <div className="space-y-1">
-        <Label>{t("Tags (separadas por vírgula)")}</Label>
-        <Input
-          value={text}
-          onChange={(e) => {
-            setText(e.target.value);
-            const tags = e.target.value
-              .split(",")
-              .map((t) => t.trim())
-              .filter(Boolean);
-            // `...config` preserva o destino escolhido: escrever `{ tags }`
-            // aqui apagaria a metade da tela que o operador acabou de preencher.
-            onChange({ ...config, tags });
-          }}
-          placeholder="boas-vindas, novo-lead"
+        <Label>{t("Tags")}</Label>
+        <SeletorDeTags
+          entidade={config.destino === "contato" ? "contact" : "lead"}
+          valor={config.tags}
+          // `...config` preserva o destino escolhido: escrever `{ tags }`
+          // aqui apagaria a metade da tela que o operador acabou de preencher.
+          onChange={(tags) => onChange({ ...config, tags })}
+          {...(config.destino === "contato" ? { normalizar: normalizarTag } : {})}
+          rotulo={t("Tags")}
         />
       </div>
       <div className="space-y-1">

@@ -1231,6 +1231,7 @@ jobs:
       SPECS_PARTE_7: >-
         agenda-presenca-recuperacao.spec.ts
         automacoes-blocos-de-integracao.spec.ts
+        contatos-em-massa.spec.ts
         followup-builder.spec.ts
         followup-dossie.spec.ts
         followup-journey.spec.ts

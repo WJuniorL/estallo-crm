@@ -43,6 +43,12 @@ import {
   type ActionItem,
 } from "@/app/app/webhooks/_components/ActionConfigForm";
 
+// O seletor de tags lê o cadastro de etiquetas da organização; aqui ele vem vazio.
+vi.mock("@/components/tags/CoresDasEtiquetas", async (importOriginal) => ({
+  ...(await importOriginal<Record<string, unknown>>()),
+  useEtiquetasDaEntidade: () => [],
+}));
+
 /** O formulário CONTROLADO — como o editor real, que re-renderiza a cada troca. */
 function montar(inicial: ActionItem) {
   const onChange = vi.fn();
@@ -114,7 +120,8 @@ describe("o editor de automações expõe o destino da etiqueta", () => {
 
     const opcoes = await abrirDestino(user);
     await user.click(opcoes.contato);
-    await user.type(screen.getByRole("textbox"), "origem, quente");
+    // O campo é o seletor "Buscar ou criar tag": digita e confirma com Enter.
+    await user.type(screen.getByRole("textbox"), "origem{Enter}");
 
     const ultimo = onChange.mock.calls.at(-1)?.[0] as {
       config: { tags: string[]; destino?: string };
@@ -123,7 +130,7 @@ describe("o editor de automações expõe o destino da etiqueta", () => {
     // descarta o destino que o Select acabou de gravar — a tela mostra
     // "Contato do lead" e o payload salva card.
     expect(ultimo.config.destino).toBe("contato");
-    expect(ultimo.config.tags).toEqual(["origem", "quente"]);
+    expect(ultimo.config.tags).toEqual(["origem"]);
   });
 
   it("o aviso de 'sem contato' só aparece com o destino contato", async () => {

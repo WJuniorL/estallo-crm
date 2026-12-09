@@ -1,4 +1,11 @@
 {
+  "Editar o nome": "Edit name",
+  "Editar o nome de": "Edit the name of",
+  "Ex.: Comercial, Suporte": "E.g. Sales, Support",
+  "Opcional. O nome aparece no Inbox para a equipe saber por qual número está falando. Sem nome, aparece o número.": "Optional. The name shows in the Inbox so the team knows which number they're using. Without a name, the number is shown.",
+  "Dê um nome a esta conexão": "Name this connection",
+  "Não foi possível salvar o nome da conexão.": "Couldn't save the connection name.",
+  "Nome da conexão salvo.": "Connection name saved.",
   "A IA não respondeu e não vai responder sozinha às conversas recebidas durante a suspensão: procure-as no Inbox, nas abas Fila e Automático. Os agendamentos e passos de follow-up citados neste aviso também não voltam sozinhos: confira em IA › Automação.": "The AI didn't reply and won't reply on its own to conversations received during the suspension: find them in the Inbox, in the Queue and Automatic tabs. The appointments and follow-up steps mentioned in this notice don't come back on their own either: check IA › Automation.",
   "IA nas regras de automação": "AI in automation rules",
   "Automação": "Automation",

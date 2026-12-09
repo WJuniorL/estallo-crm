@@ -37,6 +37,13 @@ import type { Idioma } from "./idiomas";
 type Traducoes = Record<string, Partial<Record<Exclude<Idioma, "pt-BR">, string>>>;
 
 export const DICIONARIO: Traducoes = {
+  "Editar o nome": { es: "Editar el nombre" },
+  "Editar o nome de": { es: "Editar el nombre de" },
+  "Ex.: Comercial, Suporte": { es: "Ej.: Ventas, Soporte" },
+  "Opcional. O nome aparece no Inbox para a equipe saber por qual número está falando. Sem nome, aparece o número.": { es: "Opcional. El nombre aparece en la bandeja de entrada para que el equipo sepa por qué número está hablando. Sin nombre, aparece el número." },
+  "Dê um nome a esta conexão": { es: "Ponle un nombre a esta conexión" },
+  "Não foi possível salvar o nome da conexão.": { es: "No se pudo guardar el nombre de la conexión." },
+  "Nome da conexão salvo.": { es: "Nombre de la conexión guardado." },
   "A IA não respondeu e não vai responder sozinha às conversas recebidas durante a suspensão: procure-as no Inbox, nas abas Fila e Automático. Os agendamentos e passos de follow-up citados neste aviso também não voltam sozinhos: confira em IA › Automação.": { es: "La IA no respondió ni responderá sola a las conversaciones que llegaron durante la suspensión: abre el Inbox y búscalas en las pestañas Cola y Automático. Las programaciones y los pasos de seguimiento que cita este aviso tampoco vuelven solos: revísalos en IA › Automatización." },
   "IA nas regras de automação": { es: "IA en las reglas de automatización" },
   "A Automação reengaja contatos após silêncio, mudança de etapa, uma regra em Webhooks ou a resposta do contato — sem depender de alguém lembrar de mandar mensagem.": { es: "La Automatización reactiva la conversación con los contactos tras un silencio, un cambio de etapa, una regla en Webhooks o una respuesta del contacto, sin depender de que alguien se acuerde de escribir." },

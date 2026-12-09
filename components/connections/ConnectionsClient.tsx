@@ -29,6 +29,7 @@ import { PairingOptions } from "./PairingOptions";
 import { ChannelAcervo } from "./ChannelAcervo";
 import { ChannelAiAccess } from "./ChannelAiAccess";
 import { ParaIntegrar } from "./ParaIntegrar";
+import { BotaoRenomearConexao, NomearConexao, nomeSalvo } from "./NomearConexao";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
@@ -215,7 +216,9 @@ export function ConnectionsClient({ wahaConfigured }: { wahaConfigured: boolean 
   const routing = useQuery({ queryKey: ["channel-routing-settings"], queryFn: () => apiClient.get<{ data: ChannelRoutingSettings }>("/api/v1/settings/routing/channels") });
   const [creating, setCreating] = useState(false);
   const [checking, setChecking] = useState(false);
-  const [qr, setQr] = useState<{ sessionId: string; title: string } | null>(null);
+  const [qr, setQr] = useState<{ sessionId: string; title: string; novo?: boolean } | null>(null);
+  // Conexão a nomear: logo depois de conectar uma nova (`aposConectar`) ou pelo lápis.
+  const [nomeando, setNomeando] = useState<{ id: string; nome: string | null; aposConectar: boolean } | null>(null);
   const [gruposId, setGruposId] = useState<string | null>(null);
   const [toDelete, setToDelete] = useState<ChannelSession | null>(null);
 
@@ -268,7 +271,7 @@ export function ConnectionsClient({ wahaConfigured }: { wahaConfigured: boolean 
       );
       invalidate();
       createKey.current = null;
-      setQr({ sessionId: res.data.id, title: t("Conectar novo WhatsApp") });
+      setQr({ sessionId: res.data.id, title: t("Conectar novo WhatsApp"), novo: true });
     } catch (err) {
       toast.error(errMsg(err, "Não foi possível iniciar a conexão.", t));
       if (err instanceof ApiError) setConnectionDetail(JSON.stringify({ code: err.code, request_id: err.requestId, ...err.details }, null, 2));
@@ -369,9 +372,11 @@ export function ConnectionsClient({ wahaConfigured }: { wahaConfigured: boolean 
 
   const handleConnected = useCallback(() => {
     toast.success(t("WhatsApp conectado!"));
+    // Só a conexão NOVA pede nome; reconectar não reabre a pergunta.
+    if (qr?.novo) setNomeando({ id: qr.sessionId, nome: null, aposConectar: true });
     setQr(null);
     invalidate();
-  }, [invalidate, t]);
+  }, [invalidate, t, qr]);
 
   return (
     <div className="flex flex-col gap-4">
@@ -564,6 +569,10 @@ export function ConnectionsClient({ wahaConfigured }: { wahaConfigured: boolean 
                     <div className="flex items-center gap-2">
                       <Phone size={16} className="text-muted-foreground" aria-hidden />
                       <span className="truncate text-sm font-medium">{channelLabel(c, t)}</span>
+                      <BotaoRenomearConexao
+                        rotulo={channelLabel(c, t)}
+                        onClick={() => setNomeando({ id: c.id, nome: nomeSalvo(c), aposConectar: false })}
+                      />
                       {ehCanalOficial(c) && (
                         <Badge variant="default" className="shrink-0">
                           {t("API oficial")}
@@ -664,6 +673,17 @@ export function ConnectionsClient({ wahaConfigured }: { wahaConfigured: boolean 
           canal={toDelete}
           onCancel={() => setToDelete(null)}
           onDeleted={handleDeleted}
+        />
+      )}
+
+      {nomeando && (
+        <NomearConexao
+          key={nomeando.id}
+          sessionId={nomeando.id}
+          nomeAtual={nomeando.nome}
+          aposConectar={nomeando.aposConectar}
+          aoFechar={() => setNomeando(null)}
+          aoSalvar={invalidate}
         />
       )}
 

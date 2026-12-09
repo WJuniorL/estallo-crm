@@ -13,6 +13,7 @@ import { copyToClipboard } from "@/lib/clipboard";
 import { nomeDoCanal } from "@/lib/channels/estado";
 import { useT } from "@/hooks/i18n/useT";
 import { ChannelAiAccess } from "./ChannelAiAccess";
+import { BotaoRenomearConexao, NomearConexao, nomeSalvo } from "./NomearConexao";
 
 /**
  * Conectar um número pelo parceiro que espelha a Cloud API — recorte do PR
@@ -84,6 +85,8 @@ export function CanalGraphParceiroClient() {
   const [token, setToken] = useState("");
   const [segredo, setSegredo] = useState("");
   const [salvando, setSalvando] = useState<"token" | "segredo" | null>(null);
+  // Nome da conexão: pedido logo depois de conectar ("apos") ou pelo lápis ("editar").
+  const [nomeando, setNomeando] = useState<"apos" | "editar" | null>(null);
 
   const carregar = () => qc.invalidateQueries({ queryKey: ["canal-graph-parceiro"] });
 
@@ -95,6 +98,7 @@ export function CanalGraphParceiroClient() {
       setToken("");
       toast.success(t("Canal conectado."));
       await carregar();
+      setNomeando("apos");
     } catch (e) {
       toast.error(e instanceof Error ? t(e.message) : t("Não foi possível conectar."));
     } finally {
@@ -121,6 +125,15 @@ export function CanalGraphParceiroClient() {
 
   return (
     <div className="flex flex-col gap-4" data-testid="canal-graph-parceiro">
+      {nomeando && estado?.channel_session_id && (
+        <NomearConexao
+          sessionId={estado?.channel_session_id}
+          nomeAtual={nomeando === "editar" ? nomeSalvo(estado) : null}
+          aposConectar={nomeando === "apos"}
+          aoFechar={() => setNomeando(null)}
+          aoSalvar={() => void carregar()}
+        />
+      )}
       <Card className="flex flex-col gap-4 p-4">
         <div className="flex items-start justify-between gap-3">
           <div>
@@ -142,7 +155,12 @@ export function CanalGraphParceiroClient() {
 
         {conectado && (
           <div className="rounded-md border border-border bg-muted/40 p-3 text-sm">
-            <p className="font-medium">{nomeDoCanal(estado ?? {}, t)}</p>
+            <div className="flex items-center gap-1">
+              <p className="font-medium">{nomeDoCanal(estado ?? {}, t)}</p>
+              {estado?.channel_session_id ? (
+                <BotaoRenomearConexao rotulo={nomeDoCanal(estado, t)} onClick={() => setNomeando("editar")} />
+              ) : null}
+            </div>
             <p className="text-xs text-muted-foreground">
               {estado?.phone_number ?? t("sem número informado")} · {estado?.status ?? "—"}
             </p>

@@ -1,4 +1,11 @@
 {
+  "Editar o nome": "编辑名称",
+  "Editar o nome de": "编辑名称：",
+  "Ex.: Comercial, Suporte": "例如：销售、客服",
+  "Opcional. O nome aparece no Inbox para a equipe saber por qual número está falando. Sem nome, aparece o número.": "可选。名称会显示在收件箱中，方便团队知道正在使用哪个号码。没有名称时显示号码。",
+  "Dê um nome a esta conexão": "为此连接命名",
+  "Não foi possível salvar o nome da conexão.": "无法保存连接名称。",
+  "Nome da conexão salvo.": "连接名称已保存。",
   "A IA não respondeu e não vai responder sozinha às conversas recebidas durante a suspensão: procure-as no Inbox, nas abas Fila e Automático. Os agendamentos e passos de follow-up citados neste aviso também não voltam sozinhos: confira em IA › Automação.": "暂停期间收到的对话，AI 没有回复，也不会自动回复：请在收件箱的“队列”和“自动”标签中查找。本通知中提到的预约和跟进步骤也不会自动恢复：请在 IA › 自动化 中查看。",
   "IA nas regras de automação": "自动化规则中的 AI",
   "Automação": "自动化",

@@ -2,8 +2,9 @@ import { z } from "zod";
 
 /**
  * Body para conectar um novo canal WhatsApp. `display_name` é opcional —
- * um rótulo amigável ("Vendas", "Suporte") que o WAHA sobrescreve com o
- * nome do perfil quando a sessão fica WORKING.
+ * um rótulo amigável ("Vendas", "Suporte"). Nada o sobrescreve depois: a
+ * tela pede o nome logo após conectar e o edita pelo lápis
+ * (`PATCH /api/v1/channel-sessions/:id/name`).
  */
 export const createChannelSchema = z.object({
   display_name: z.string().trim().min(1).max(80).optional(),

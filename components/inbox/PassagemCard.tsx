@@ -79,7 +79,7 @@ export function PassagemCard({ cartao, contatoId, onAssumir, assumindo }: Props)
         >
           <summary className="cursor-pointer text-xs text-muted-foreground">
             {t(cartao.motivo)}
-            {cartao.percebidoPeloJev && <> {t("(percebido pelo Jev)")}</>} · {hora}
+            {" "}· {hora}
           </summary>
           <div className="mt-2">
             <Corpo cartao={cartao} tituloId={tituloId} />
@@ -148,7 +148,6 @@ function Corpo({ cartao, tituloId }: { cartao: CartaoDaPassagem; tituloId: strin
       <Secao rotulo={t("Motivo")}>
         <p className="whitespace-pre-wrap break-words" data-testid="passagem-motivo">
           {cartao.textoDeQuemPassou ?? t(cartao.motivo)}
-          {cartao.percebidoPeloJev && <> {t("(percebido pelo Jev)")}</>}
         </p>
       </Secao>
 

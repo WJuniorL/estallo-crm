@@ -5,14 +5,10 @@ import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { Plus } from "@/lib/ui/icons";
 import {
-  ehProvedorDeDecisao,
-  ehProvedorSuportado,
   PROVEDORES_COM_CHAVE,
   type ProvedorComChave,
 } from "@/lib/ai/pontos/provedores";
-import { credentialStatus, useCredentialsList, type CredentialRow } from "@/hooks/ai/useCredentials";
-import { credencialEmUsoPeloJev } from "@/lib/ai/decisao/credencial";
-import { avisoAoExcluirAChaveDoJev } from "@/lib/ai/decisao/textos";
+import { useCredentialsList, type CredentialRow } from "@/hooks/ai/useCredentials";
 import { useT } from "@/hooks/i18n/useT";
 import { CredentialCard } from "./CredentialCard";
 import { AddCredentialDialog } from "./AddCredentialDialog";
@@ -21,34 +17,17 @@ interface Props {
   initialData: CredentialRow[];
   canWrite: boolean;
   usageMap: Record<string, number>;
-  /**
-   * O Jev LIGADO: as tarefas dele e se há IA principal para medir sem ele
-   * (`page.tsx`). Qual chave ele usa sai da lista viva, aqui — ver `doJev`.
-   */
-  jev?: { tarefas: readonly string[]; temIaPrincipal: boolean } | null;
-  /**
-   * A instalação trouxe chave de IA no `.env` (a do provedor ou a do gateway)?
-   * É o caso mais comum do kit, e essa chave não é linha desta lista.
-   */
-  instalacaoTemIa?: boolean;
 }
 
-// Rótulo e ordem saem das listas — provedor novo aparece na tela sem que
-// alguém precise lembrar de acrescentá-lo em três lugares. A UNIÃO, porque a
-// chave do Jev (que só decide) também mora aqui.
+// Rótulo e ordem saem da lista — provedor novo aparece na tela sem que alguém
+// precise lembrar de acrescentá-lo em três lugares.
 const PROVIDER_LABELS: Record<string, string> = Object.fromEntries(
   PROVEDORES_COM_CHAVE.map((p) => [p.id, p.rotulo]),
 );
 
 const PROVIDER_ORDER: ProvedorComChave[] = PROVEDORES_COM_CHAVE.map((p) => p.id);
 
-export function CredentialsList({
-  initialData,
-  canWrite,
-  usageMap,
-  jev = null,
-  instalacaoTemIa = false,
-}: Props) {
+export function CredentialsList({ initialData, canWrite, usageMap }: Props) {
   const t = useT();
   const { data } = useCredentialsList({ initialData });
   const [addOpen, setAddOpen] = useState(false);
@@ -65,31 +44,6 @@ export function CredentialsList({
     grouped[c.provider]?.push(c);
   }
 
-  // A chave que o Jev usa, pela mesma regra que a escolhe para a rede, sobre a
-  // lista que a tela relê: trocar a chave tira a linha "Usada em" enquanto a
-  // nova é testada (ela não sai para a rede) e a devolve quando passa.
-  const doJev = jev ? credencialEmUsoPeloJev(credentials) : null;
-  const avisoAoExcluirOJev =
-    !doJev || !jev
-      ? undefined
-      : avisoAoExcluirAChaveDoJev({
-          temOutraChave: credencialEmUsoPeloJev(credentials.filter((c) => c.id !== doJev.id)) !== null,
-          tarefas: jev.tarefas,
-          temIaPrincipal: jev.temIaPrincipal,
-        });
-
-  // Só a chave do Jev não faz o atendimento funcionar: ele decide, não conversa.
-  // Sem este aviso a tela sairia do estado vazio e pareceria pronta. Mas quem
-  // atende com a chave que veio na instalação JÁ tem a IA principal: avisar ali
-  // seria alarme falso sobre o que está funcionando.
-  const soDecisao =
-    !instalacaoTemIa &&
-    credentials.some((c) => ehProvedorDeDecisao(c.provider)) &&
-    // A chave de conversa RECUSADA não atende ninguém. A que ainda está em
-    // teste conta: sem isso o aviso piscaria nos segundos depois de colar.
-    !credentials.some(
-      (c) => c.is_active && ehProvedorSuportado(c.provider) && credentialStatus(c) !== "invalid",
-    );
 
   if (credentials.length === 0) {
     return (
@@ -114,13 +68,6 @@ export function CredentialsList({
 
   return (
     <div className="flex flex-col gap-6">
-      {soDecisao && (
-        <Card className="border-amber-500/40 bg-amber-500/5 p-4" data-testid="aviso-so-decisao">
-          <p className="text-sm">
-            {t("O Jev não conversa com o cliente — falta a chave da sua IA principal.")}
-          </p>
-        </Card>
-      )}
       <div className="flex sm:justify-end">
         {canWrite && (
           <Button onClick={() => setAddOpen(true)} className="w-full sm:w-auto">
@@ -146,8 +93,6 @@ export function CredentialsList({
                     credential={row}
                     canWrite={canWrite}
                     usageCount={usageMap[row.id] ?? 0}
-                    usadaEm={row.id === doJev?.id ? jev?.tarefas : undefined}
-                    avisoAoExcluir={row.id === doJev?.id ? avisoAoExcluirOJev : undefined}
                   />
                 </li>
               ))}

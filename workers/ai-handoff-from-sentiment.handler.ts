@@ -10,7 +10,7 @@ import { serviceFromMessage } from "@/lib/atendimento/origem-mensagem";
  */
 
 import type { EventHandler, HandlerResult } from "@/lib/event-log/dispatcher";
-import { CHAVES_DO_CLIMA } from "@/lib/ai/decisao/metadados-do-clima";
+import { CHAVES_DO_CLIMA } from "@/lib/ai/clima/metadados";
 import { triggerHandoff } from "@/lib/ai/handoff/orchestrator";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { logger } from "@/lib/logger";
@@ -28,7 +28,7 @@ export const aiHandoffFromSentimentHandler: EventHandler = {
       (row.payload?.["conversation_id"] as string | undefined) ?? null;
     const sentimentScore =
       (row.payload?.["sentiment_score"] as number | undefined) ?? null;
-    /** Qual motor mediu — a passagem marca "(percebido pelo Jev)" quando foi ele. */
+    /** Qual motor mediu o clima. */
     const sentimentEngine =
       (row.payload?.[CHAVES_DO_CLIMA.motor] as string | undefined) ?? null;
 

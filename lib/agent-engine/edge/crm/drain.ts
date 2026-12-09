@@ -326,9 +326,8 @@ async function processEvent(
   // foram todos pausados — exatamente o caso que o parágrafo acima diz estar
   // cobrindo, entrando pela outra porta.
   //
-  // A pergunta mora em `haQuemAtendaASessao` porque o worker de clima faz a
-  // MESMA antes de perguntar ao Jev pelos pedidos do cliente: ele só conta um
-  // pedido que a regra de hoje deixou passar onde este turno rodaria.
+  // A pergunta mora em `haQuemAtendaASessao` porque já teve um segundo
+  // chamador, e as duas cópias divergiram uma vez neste repositório.
   const haQuem = await haQuemAtendaASessao(pool, event.organization_id, p.channel_session_id);
   if (haQuem === false) {
     log.info('drain: nenhum agente publicado para a sessão — turno pulado (sem gasto)', {

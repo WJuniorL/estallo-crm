@@ -316,11 +316,6 @@ const schema = z.object({
   // da OpenAI da organização — assim como `TRANSCRIPTION_MODEL`. Leitura
   // tolerante em `idiomasDaTranscricao` (grafia errada não derruba o worker).
   TRANSCRIPTION_LANGUAGES: z.string().optional().default(""),
-  // Endereço da API do Jev (TypeSafe AI). Vazio é ausente: vale
-  // https://api.typesafe.ai. Existe para o dublê do e2e — a CHAVE nunca vem
-  // daqui, é por organização (BYOK). Quem lê é `baseDaApiDoJev()`, em
-  // lib/ai/decisao/cliente.ts.
-  JEV_API_BASE_URL: z.string().optional().default(""),
   // Endereço de TESTE da API do provedor de cobrança. Existe só para o dublê
   // do e2e (tests/e2e/fixtures/provedor-de-cobranca.ts, porta 3995). Quem lê é
   // `baseDeTesteDaCobranca()` (lib/cobranca/provedores/base-de-teste.ts), que
@@ -519,10 +514,11 @@ const schema = z.object({
    */
   PROSPECCAO_RETENTION_DAYS: z.string().optional().default(""),
   /**
-   * Observações do Jev (migration 0421): o par Jev × mecanismo de hoje que o
-   * cartão compara, sem texto de cliente. `z.string()` pela MESMA razão das
-   * irmãs acima — quem interpreta é `lib/retencao/politica.ts`. Padrão 90, piso
-   * 30 (a janela da concordância).
+   * Decisões de roteamento guardadas para revisão humana
+   * (`jev_router_decisions`, migration 0421). O nome da variável é histórico e
+   * fica: renomeá-la obrigaria todo operador de VPS a editar o `.env` à mão.
+   * `z.string()` pela MESMA razão das irmãs acima — quem interpreta é
+   * `lib/retencao/politica.ts`. Padrão 90, piso 30.
    */
   JEV_OBSERVACOES_RETENTION_DAYS: z.string().optional().default(""),
   /**

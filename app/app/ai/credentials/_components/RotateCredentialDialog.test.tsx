@@ -2,8 +2,8 @@
  * Trocar a chave zera o veredito, e o teste da chave nova roda depois da
  * resposta. A lista não se relê sozinha para uma chave antiga trocada (o
  * "validando" sai de `created_at`), então quem relê é o diálogo. Com uma
- * releitura só, aos 3 s, um teste mais lento deixava o card — e o "Usada em"
- * do Jev — parado até recarregar a página.
+ * releitura só, aos 3 s, um teste mais lento deixava o card parado até
+ * recarregar a página.
  */
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { act, fireEvent, render, screen } from "@testing-library/react";
@@ -21,8 +21,8 @@ vi.mock("sonner", () => ({ toast: avisos }));
 const antiga: CredentialRow = {
   id: "c1",
   organization_id: "o1",
-  provider: "typesafe",
-  label: "Jev (TypeSafe AI)",
+  provider: "openai",
+  label: "OpenAI (GPT)",
   api_key_last4: "cdef",
   validated_at: null,
   validation_error: null,
@@ -66,7 +66,7 @@ describe("RotateCredentialDialog — depois de trocar a chave", () => {
     // O teste da chave nova termina aos 4 s — depois da releitura dos 3 s.
     await act(() => vi.advanceTimersByTimeAsync(4000));
     expect(screen.getByTestId("status")).toHaveTextContent(/^unvalidated$/);
-    linha = { ...antiga, validated_at: new Date().toISOString(), models_available: ["jev-latest"] };
+    linha = { ...antiga, validated_at: new Date().toISOString(), models_available: ["gpt-5"] };
 
     await act(() => vi.advanceTimersByTimeAsync(3000));
     expect(screen.getByTestId("status")).toHaveTextContent(/^validated$/);

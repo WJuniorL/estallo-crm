@@ -44,9 +44,7 @@ Retorne SOMENTE o JSON, sem texto adicional.`;
  * Abaixo desta nota o cliente conta como irritado e a conversa passa para um
  * humano (`ai.sentiment_alert`, em `workers/ai-sentiment-worker.ts`), quando o
  * agente não define `sentiment_threshold` próprio. Mora aqui, junto da escala
- * que ele corta, porque tem dois leitores: o worker, que dispara a passagem, e a
- * concordância do Jev (`app/api/v1/ai/jev/route.ts`), que mede se as duas notas
- * caíram do mesmo lado DESTE corte.
+ * que ele corta, porque o worker que dispara a passagem não é o único a lê-lo.
  *
  * É também o default declarado em `agentConfigSchema` (issue #2209): o valor que
  * a tela mostra quando o agente nunca configurou o limiar tem de ser o mesmo que

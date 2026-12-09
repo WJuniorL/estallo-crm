@@ -165,17 +165,6 @@ export interface PontoDeIa {
     escada?: "transcricao";
   };
   registraEm: DestinoDeTelemetria;
-  /**
-   * O ponto sabe ser decidido pelo Jev (`lib/ai/decisao/`), que devolve decisão
-   * tipada em vez de texto. Só marque o ponto que TEM chamador do Jev:
-   * `tests/unit/pontos-de-ia-decisao-rapida.test.ts` cobra os dois lados, porque
-   * ponto marcado sem chamador é botão que não controla nada.
-   */
-  decisaoRapida?: {
-    primitiva: "score" | "choice" | "noul";
-    /** O que o Jev faz neste ponto, para quem não é engenheiro. Vai à tela. */
-    oQueOJevFaz: string;
-  };
 }
 
 /**
@@ -321,11 +310,6 @@ export const PONTOS_DE_IA: readonly PontoDeIa[] = [
     sintomaDeFalha:
       "A conversa cai sempre no mesmo agente, ou em nenhum — como se os roteadores que você configurou não existissem.",
     registraEm: "llm_calls",
-    decisaoRapida: {
-      primitiva: "choice",
-      oQueOJevFaz:
-        "Lê a última mensagem do cliente, sozinha, e escolhe entre as intenções do seu roteador qual agente deve atender.",
-    },
   },
   {
     id: "stage_classifier",
@@ -368,11 +352,6 @@ export const PONTOS_DE_IA: readonly PontoDeIa[] = [
     sintomaDeFalha:
       "Cliente irritado não é mais passado para uma pessoa, e a insatisfação só aparece quando ele já sumiu.",
     registraEm: "llm_calls",
-    decisaoRapida: {
-      primitiva: "score",
-      oQueOJevFaz:
-        "Percebe, geralmente em menos de um segundo, se o cliente está irritado — e avisa para passar a conversa a uma pessoa.",
-    },
   },
   {
     id: "followup_classify",
@@ -388,11 +367,6 @@ export const PONTOS_DE_IA: readonly PontoDeIa[] = [
     sintomaDeFalha:
       "O follow-up trava no mesmo passo: o cliente respondeu, mas o fluxo não segue para lugar nenhum.",
     registraEm: "llm_calls",
-    decisaoRapida: {
-      primitiva: "choice",
-      oQueOJevFaz:
-        "Lê a resposta do cliente à mensagem do follow-up, sozinha, e diz em qual das saídas que você criou no fluxo ela se encaixa.",
-    },
   },
   {
     id: "followup_extract",
@@ -454,11 +428,6 @@ export const PONTOS_DE_IA: readonly PontoDeIa[] = [
     sintomaDeFalha:
       "O agente passa a aceitar instruções de estranhos e pode falar em nome da empresa coisas que você nunca autorizou.",
     registraEm: "llm_calls",
-    decisaoRapida: {
-      primitiva: "choice",
-      oQueOJevFaz:
-        "Percebe, na mensagem do cliente, quem tenta enganar o agente para ele fugir das suas regras — e soma esse sinal ao da sua IA principal, sem nunca apagá-lo.",
-    },
   },
   {
     id: "promise_semantic",
@@ -471,27 +440,6 @@ export const PONTOS_DE_IA: readonly PontoDeIa[] = [
     sintomaDeFalha:
       "O agente promete ao cliente coisas que a operação não entrega, e a cobrança chega depois.",
     registraEm: "llm_calls",
-  },
-
-  {
-    // A conferência de fato (#2231): o ponto é dela (o Jev responde por aqui, e
-    // a credencial é a que resolve), não uma IA principal reservada — quem
-    // decide é só o Jev, e sem resposta a frase segue como está (fail-open).
-    id: "afirmacao_de_fato",
-    rotulo: "Conferir afirmações de fato na resposta",
-    oQueFaz:
-      "Lê a resposta que o assistente vai enviar e confere, nas evidências consultadas neste turno, se o que ele afirma sobre o lead está escrito ali — ou se o material diz o contrário.",
-    papel: "proteger",
-    exige: {},
-    emissor: "lib/ai/decisao/afirmacao-de-fato.ts",
-    sintomaDeFalha:
-      "O agente diz ao cliente um horário, um preço ou um endereço que não está em nenhum material, e a pessoa vai até a loja ou à recepção por algo que não é verdade.",
-    registraEm: "llm_calls",
-    decisaoRapida: {
-      primitiva: "noul",
-      oQueOJevFaz:
-        "Lê a resposta que o assistente vai enviar e confere, nas evidências consultadas neste turno, se o que ele afirma sobre o lead está escrito ali — ou se o material diz o contrário.",
-    },
   },
 
   // ─────────────────────────── Lembrar e buscar ────────────────────────────

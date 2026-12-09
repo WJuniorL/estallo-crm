@@ -39211,103 +39211,27 @@ create trigger trg_apagar_rascunhos_ao_anonimizar
   when (new.is_anonymized is true and old.is_anonymized is distinct from true)
   execute function public.fn_apagar_rascunhos_do_contato_anonimizado();
 
--- ---- as observações do Jev, tarefa a tarefa (migration 0421) ----
+-- ---- o Jev sai: a tabela de observações (migration 0726) ----
 --
--- O Jev ao lado do mecanismo de hoje: o rótulo de cada um e se concordaram, sem
--- texto de cliente. ANTES da varredura de anon (cria função) e, por isso também,
--- antes da reaplicação de módulos e das proteções e travas do fim do arquivo,
--- que precisam ver a tabela nova. Racional inteiro na migration 0421.
-create table if not exists public.jev_observacoes (
-  id uuid primary key default gen_random_uuid(),
-  organization_id uuid not null references public.organizations(id) on delete cascade,
-  -- `TAREFAS_DO_JEV` (lib/ai/decisao/tarefas.ts). Vocabulário ABERTO, sem CHECK:
-  -- cada tarefa nova seria uma migration só para caber aqui.
-  tarefa text not null,
-  -- O estado da tarefa quando o Jev respondeu. Desligada não pergunta nada.
-  estado text not null
-    constraint jev_observacoes_estado_check check (estado in ('observando', 'decidindo')),
-  -- Ponteiros, SEM FK de propósito: uma FK para messages/contacts travaria a
-  -- anonimização ou apagaria a observação junto do histórico, e a linha não
-  -- guarda nada da pessoa para redigir.
-  conversation_id uuid,
-  message_id uuid,
-  job_id uuid,
-  rotulo_jev text,
-  probabilidade_jev numeric,
-  confianca_jev numeric,
-  -- O que o mecanismo de hoje decidiu. NULL = ele não decidiu (falhou): sem par.
-  rotulo_atual text,
-  -- NULL quando falta um dos lados — "sem par" não é discordância.
-  concordou boolean generated always as (
-    case when rotulo_jev is null or rotulo_atual is null then null
-         else rotulo_jev = rotulo_atual end
-  ) stored,
-  modelo text,
-  latencia_ms integer,
-  created_at timestamptz not null default now()
-);
-
-comment on table public.jev_observacoes is
-  'O Jev ao lado do mecanismo de hoje, tarefa a tarefa: o rótulo de cada um e se concordaram. Sem texto de cliente. Escrita só pelo servidor (lib/ai/decisao); lida pelo cartão do Jev (GET /api/v1/ai/jev). Expurgada por fn_expurgar_observacoes_do_jev (cron data-retention).';
-
--- A leitura do cartão: uma organização, uma tarefa, os últimos 30 dias.
-create index if not exists jev_observacoes_org_tarefa_criada_idx
-  on public.jev_observacoes (organization_id, tarefa, created_at desc);
--- A poda: a ponta mais velha, de todas as organizações.
-create index if not exists jev_observacoes_criada_idx
-  on public.jev_observacoes (created_at);
--- Uma resposta por tarefa e mensagem: o retry do job pergunta de novo sobre a
--- mesma, e a segunda contaria em dobro na concordância. Sem deduplicar antes:
--- a tabela nasce nesta migration, sem linha nenhuma.
-create unique index if not exists jev_observacoes_uma_por_mensagem_idx
-  on public.jev_observacoes (organization_id, tarefa, message_id)
-  where message_id is not null;
-
--- Leitura por qualquer membro da organização (é concordância, não dado de
--- pessoa); escrita só do servidor, que passa por cima da RLS. Sem policy ALL:
--- `authenticated` não tem por que escrever aqui.
-alter table public.jev_observacoes enable row level security;
-drop policy if exists tenant_isolation_jev_observacoes_select on public.jev_observacoes;
-create policy tenant_isolation_jev_observacoes_select on public.jev_observacoes
-  for select using (organization_id in (select public.fn_user_org_ids()));
-
--- O ALTER DEFAULT PRIVILEGES do baseline dá GRANT ALL em TABLES a `anon`: toda
--- tabela nova nasce exposta e revoga por conta própria.
-revoke all on public.jev_observacoes from anon, authenticated;
-grant select on public.jev_observacoes to authenticated;
-grant all on public.jev_observacoes to service_role;
-
--- O prazo: padrão 90 dias (JEV_OBSERVACOES_RETENTION_DAYS), piso 30 — a janela
--- da concordância no cartão. Abaixo dela o cartão diria "30 dias" contando
--- menos. O piso mora NO CORPO, para valer contra qualquer chamador.
-create or replace function public.fn_expurgar_observacoes_do_jev(
-  p_retencao_dias int default null,
-  p_limite int default null
-) returns int
-language plpgsql
-security definer
-set search_path = public, pg_temp
-as $$
-declare
-  v_dias int := greatest(coalesce(p_retencao_dias, 90), 30);
-  v_limite int := least(greatest(coalesce(p_limite, 1000), 1), 10000);
-  v_apagadas int;
-begin
-  with vencidas as (
-    select o.id from public.jev_observacoes o
-     where o.created_at < now() - make_interval(days => v_dias)
-     order by o.created_at
-     limit v_limite
-  )
-  delete from public.jev_observacoes o using vencidas v where o.id = v.id;
-  get diagnostics v_apagadas = row_count;
-  return v_apagadas;
-end;
-$$;
-revoke all    on function public.fn_expurgar_observacoes_do_jev(int,int) from public;
-revoke execute on function public.fn_expurgar_observacoes_do_jev(int,int) from anon;
-revoke execute on function public.fn_expurgar_observacoes_do_jev(int,int) from authenticated;
-grant  execute on function public.fn_expurgar_observacoes_do_jev(int,int) to service_role;
+-- A segunda camada de decisão (System One / TypeSafe) saiu do produto. A tabela
+-- `jev_observacoes` só respondia "posso deixar o Jev decidir esta tarefa?", e sem
+-- o Jev a pergunta não existe. Medido em produção antes de apagar: zero linhas,
+-- zero credenciais do provedor, zero chamadas dele em `llm_calls`.
+--
+-- `if exists` porque este mesmo apêndice a CRIAVA, logo aqui, até a 0726: o
+-- clone que aplicou um baseline anterior tem a tabela, e o que aplica este pela
+-- primeira vez não tem. As duas situações passam.
+--
+-- O que NÃO sai: `jev_router_decisions`, que apesar do nome guarda o resultado
+-- real do roteamento e a REVISÃO HUMANA dele (`revisao`, `agent_id_esperado`,
+-- `revisado_por`) — a tela de Resultados de roteamento vive dela. E
+-- `fn_expurgar_observacoes_do_jev`, que segue existindo com o MESMO nome e a
+-- mesma assinatura, varrendo só aquela tabela: o cron a chama por nome e o
+-- operador já tem o knob no `.env`.
+-- A constraint cai nomeada, antes da tabela: a cerca que compara cadeia e baseline
+-- lê `drop constraint` como a morte da constraint, e `drop table` ela não lê.
+alter table if exists public.jev_observacoes drop constraint if exists jev_observacoes_estado_check;
+drop table if exists public.jev_observacoes;
 
 -- ---- os candidatos ao golden set viram linha de rótulo (migration 0428) ----
 --
@@ -45732,9 +45656,6 @@ notify pgrst,'reload schema';
 -- ---- as decisões do roteador do Jev (migration 0547, #2061) ----
 -- Uma decisão por mensagem do roteador, sem conteúdo da conversa. Mantém a
 -- distinção entre comparação integral e reserva acionada sob demanda.
-alter table public.jev_observacoes add column if not exists intencao_jev text;
-alter table public.jev_observacoes add column if not exists intencao_atual text;
-
 create table if not exists public.jev_router_decisions (
   id uuid primary key default gen_random_uuid(),
   organization_id uuid not null references public.organizations(id) on delete cascade,
@@ -45788,24 +45709,21 @@ as $$
 declare
   v_dias int := greatest(coalesce(p_retencao_dias, 90), 30);
   v_limite int := least(greatest(coalesce(p_limite, 1000), 1), 10000);
-  v_observacoes int;
   v_decisoes int;
 begin
-  with vencidas as (
-    select id from public.jev_observacoes
-     where created_at < now() - make_interval(days => v_dias)
-     order by created_at limit v_limite
-  )
-  delete from public.jev_observacoes o using vencidas v where o.id = v.id;
-  get diagnostics v_observacoes = row_count;
+  -- A varredura das observações do Jev saiu com a tabela (migration 0726). O
+  -- NOME e a ASSINATURA desta função não mudam de propósito: o cron
+  -- `data-retention` a chama por nome e o operador já tem o knob no `.env` —
+  -- renomear qualquer um dos dois obrigaria a editar arquivo à mão numa
+  -- atualização, o que a doutrina de packaging proíbe.
   with vencidas as (
     select id from public.jev_router_decisions
      where created_at < now() - make_interval(days => v_dias)
-     order by created_at limit (v_limite - v_observacoes)
+     order by created_at limit v_limite
   )
   delete from public.jev_router_decisions d using vencidas v where d.id = v.id;
   get diagnostics v_decisoes = row_count;
-  return v_observacoes + v_decisoes;
+  return v_decisoes;
 end;
 $$;
 revoke all on function public.fn_expurgar_observacoes_do_jev(int,int) from public;

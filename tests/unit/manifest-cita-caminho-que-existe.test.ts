@@ -82,6 +82,12 @@ const EXTENSOES = [".ts", ".tsx", ".sql", ".md", ".sh", ".yml", ".yaml", ".json"
 const REMOVIDOS_DE_PROPOSITO = new Set([
   "lib/agent-engine/agent/aviso-de-escalacao.test.ts",
   "tests/unit/janela-de-resposta-nos-tres-caminhos.test.ts",
+  // O Jev (segunda camada de decisão) saiu do produto na migration 0726, e levou
+  // o módulo e os invariantes das migrations 0421-0500 que o MANIFEST histórico cita.
+  "lib/ai/decisao/aviso.ts",
+  "tests/invariants/jev-aviso-fecha-sozinho-e-e-unico.test.ts",
+  "tests/invariants/jev-aviso-na-central.test.ts",
+  "tests/invariants/jev-parar-de-receber-sobrevive-a-assumir.test.ts",
 ]);
 
 function manifesto(): string {

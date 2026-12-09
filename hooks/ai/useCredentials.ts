@@ -15,7 +15,7 @@ export interface CredentialRow {
   id: string;
   organization_id: string;
   /**
-   * A união, não `Provider`: a linha pode ser a chave do Jev, que não conversa.
+   * A união, não `Provider`: a linha pode ser de um provedor que não conversa.
    * `Provider` segue sendo só quem conversa — é o que o agente escolhe.
    */
   provider: ProvedorComChave;

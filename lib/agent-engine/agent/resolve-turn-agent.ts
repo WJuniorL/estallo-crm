@@ -60,12 +60,9 @@ import type pg from 'pg';
 
 import { CLASSIFIER_CONTEXT_MESSAGES, MAX_CLASSIFIER_CONTEXT_MESSAGES, contextoDoClassificador } from '@/lib/ai/classifier-context';
 
-import { consultarJevNoRoteador } from '@/lib/ai/decisao/roteador';
-import type { DependenciasDoPonto } from '@/lib/ai/decisao/ponto';
 
 import type { Logger } from '../obs/logger';
 import type { LlmEdgeConfig } from '../edge/llm/run-model-call';
-import { temIaDeSempre } from '../edge/llm/credentials';
 import { agenteDaCampanhaDaConversa } from './agente-da-campanha';
 import { registrarDecisaoDoRoteador } from './router-decision-log';
 import { loadActiveRouter, type LoadedRouter, type RouterMember } from './router-config';
@@ -117,24 +114,17 @@ export interface ResolveTurnAgentDeps {
   loadPublishedAgentConfigById?: typeof loadPublishedAgentConfigById;
   loadPublishedAgentConfig?: typeof loadPublishedAgentConfig;
   classifyIntent?: typeof classifyIntent;
-  /** O Jev ao lado do classificador (`lib/ai/decisao/roteador.ts`). */
-  consultarJev?: typeof consultarJevNoRoteador;
-  /** Chave e `fetch` do Jev — dublês só no teste. Default: a chave da organização e o egress com allowlist. */
-  jev?: DependenciasDoPonto;
   registrarDecisao?: typeof registrarDecisaoDoRoteador;
-  /** Default: a mesma resolução de chave que a IA principal faz antes de sair. */
-  temIaDeSempre?: typeof temIaDeSempre;
 }
 
 /**
  * Regras 2 a 5 sobre UM veredito, sem carregar agente nenhum: o membro que ele
  * escolhe (e com que desfecho), ou o caminho da reserva. É a régua única do
- * roteamento — o turno a aplica ao veredito que decide, e a observação do Jev
- * a aplica aos DOIS vereditos para saber se levariam ao mesmo agente.
+ * roteamento — o turno a aplica ao veredito que decide.
  *
  * Um `intentName` fora de `router.members` não casa com ninguém: vale como
- * "nenhuma". O classificador de sempre e o Jev já recusam intenção inventada;
- * isto só impede que um veredito torto vire exceção no meio do turno.
+ * "nenhuma". O classificador já recusa intenção inventada; isto só impede que
+ * um veredito torto vire exceção no meio do turno.
  */
 export type DestinoDoVeredito =
   | {
@@ -145,7 +135,7 @@ export type DestinoDoVeredito =
     }
   | { membro: null; outcome: 'no_match' | 'classifier_failed'; confidence: number | null };
 
-/** Mesma condição para dispensar a reserva no turno e na prévia do painel. */
+/** O veredito casa com um membro e passa a confiança mínima do roteador. */
 export function vereditoConfiavelDoRoteador(router: LoadedRouter, verdict: IntentVerdict | null): boolean {
   return verdict !== null && verdict.falhou !== true && verdict.intentName !== null &&
     verdict.confidence >= router.minConfidence &&
@@ -187,18 +177,6 @@ export function destinoDoVeredito(
   return { membro: null, outcome: 'no_match', confidence: verdict.confidence };
 }
 
-/**
- * O agente a que o destino leva, para comparar o Jev com a IA principal: o do
- * membro, senão o de reserva do roteador, senão `fallback` — o publicado da
- * sessão, o mesmo para os dois lados.
- * ponytail: sem carregar a versão publicada (regra 7). Um membro sem versão
- * publicada cai na reserva no turno e conta aqui pelo id dele; os dois lados
- * erram igual, e só o caso "um escolheu esse membro, o outro a reserva" sai
- * como discordância. Carregar os dois agentes a cada turno custaria mais que isso.
- */
-export function agenteDoDestino(router: LoadedRouter, destino: DestinoDoVeredito): string {
-  return destino.membro?.agentId ?? router.fallbackAgentId ?? 'fallback';
-}
 
 export async function resolveTurnAgent(
   db: pg.Pool,
@@ -210,9 +188,7 @@ export async function resolveTurnAgent(
     channelSessionId: string;
     conversationId: string;
     signal: string | null;
-    /** Texto que o cliente digitou na última inbound ('' para mídia) — o Jev, R4. */
-    signalBody?: string | null;
-    /** A mensagem de onde o `signal` saiu — amarra a observação do Jev a ela. */
+    /** A mensagem de onde o `signal` saiu — amarra a decisão registrada a ela. */
     signalMessageId?: string | null;
     stickyAgentId: string | null;
     stickyIntent: string | null;
@@ -226,7 +202,6 @@ export async function resolveTurnAgent(
   const _loadAgentById = deps.loadPublishedAgentConfigById ?? loadPublishedAgentConfigById;
   const _loadAgentBySession = deps.loadPublishedAgentConfig ?? loadPublishedAgentConfig;
   const _classifyIntent = deps.classifyIntent ?? classifyIntent;
-  const _consultarJev = deps.consultarJev ?? consultarJevNoRoteador;
 
   try {
     // ─── Degrau 0: a campanha que criou esta conversa ───
@@ -350,92 +325,24 @@ export async function resolveTurnAgent(
       return resolveFallback('no_match', null);
     }
 
-    // O Jev pergunta o mesmo (onda 2 do Jev, bloco 2.2): só a mensagem, sem o
-    // contexto (R4) — o histórico do Jev espera a TypeSafe (DEC-012, escolha 2).
-    // A janela do roteador vale só para a IA principal. Observando, o turno não
-    // espera por ele.
-    // A mensagem é apenas o que o cliente digitou (`signalBody`), '' para mídia:
-    // a transcrição estaria no `signal` composto e não vai ao Jev (R4).
     const recentMessages = contextoDoClassificador(input.recentMessages ?? [], router.contextMessageCount ?? CLASSIFIER_CONTEXT_MESSAGES);
-    const jev = _consultarJev(
-      db,
-      {
-        organizationId: input.tenantId,
-        mensagem: input.signalBody === undefined ? input.signal : (input.signalBody ?? ''),
-        membros: router.members,
-        contactId: input.leadId,
-        jobId: input.jobId,
-      },
-      deps.jev,
-    );
-
-    // Em comparação, a classificação da IA principal começa em paralelo com o Jev.
-    // Sob demanda, só há esta chamada se o Jev não trouxer intenção confiável.
-    const modo = await (jev.modo ?? Promise.resolve('comparacao'));
-    const estadoLido = await jev.estado;
-    const classificar = () => _classifyIntent(
+    const verdict = await _classifyIntent(
       db, llmCfg,
       { tenantId: input.tenantId, leadId: input.leadId, jobId: input.jobId, router, signal: input.signal!, recentMessages },
       { log: deps.log },
     );
-    // Decisão B (doc 89): o Jev só roteia sozinho onde a empresa tem a IA de
-    // sempre, a reserva dele. Sem ela, vale a regra de hoje (R2): comparação,
-    // e a escolha do Jev só vale com a IA principal tendo respondido. A pergunta
-    // é feita aqui, por roteador e com o provedor dele, porque a chave pode sumir
-    // depois de o modo ser escolhido na tela.
-    const independente = modo === 'sob_demanda' && estadoLido === 'decidindo' &&
-      await (deps.temIaDeSempre ?? temIaDeSempre)(db, llmCfg, input.tenantId, router.classifierProvider);
-    const comparacao = independente ? null : classificar();
-    const escolhaIndependente = independente ? await jev.escolha : null;
-    const jevConfiavel = vereditoConfiavelDoRoteador(router, escolhaIndependente?.veredito ?? null);
-    const verdict = comparacao !== null ? await comparacao : jevConfiavel ? null : await classificar();
 
-    // Decidindo, vale a escolha do Jev, e a IA principal é a reserva. Sem a IA
-    // de sempre (a chamada falhou, a saída não era resposta, ou a empresa não
-    // tem uma), vale a regra de hoje, nunca o Jev (R2) — e aí nem se espera por
-    // ele. A saída ilegível segue sendo "nenhuma" para o roteamento de hoje
-    // (sticky ou `no_match`); só não conta como a IA ter respondido: um modelo
-    // que nunca devolve JSON deixaria o Jev rotear sozinho, sem alarme.
-    const iaRespondeu = verdict !== null && verdict.falhou !== true;
-    const estadoDoJev = independente ? 'decidindo' : iaRespondeu ? await jev.estado : null;
-    const doJev = independente
-      ? jevConfiavel ? escolhaIndependente : null
-      : estadoDoJev === 'decidindo' ? await jev.escolha : null;
-    const destino = destinoDoVeredito(router, stickyMember, input.stickyIntent, doJev?.veredito ?? verdict);
-
-    jev.observar({
-      conversationId: input.conversationId,
-      messageId: input.signalMessageId ?? null,
-      rotuloDe: (v) => agenteDoDestino(router, destinoDoVeredito(router, stickyMember, input.stickyIntent, v)),
-      // Sem resposta da IA não há par: a linha fica sem o lado dela, fora da concordância.
-      // Reservas são uma amostra selecionada por falha/baixa confiança, não
-      // um par comparativo. Também ficam fora do indicador antigo do cartão.
-      vereditoDaIa: !independente && iaRespondeu ? verdict : null,
-      decidiu: doJev !== null,
-      // Decidindo, sem a escolha dele, valeu a da IA principal: é cobertura, e ela deixa rastro.
-      aIaCobriu: estadoDoJev === 'decidindo' && doJev === null && iaRespondeu,
-    });
-
+    // A saída ilegível vale como "nenhuma" para o roteamento (sticky ou
+    // `no_match`) — é o desfecho de sempre, e `destinoDoVeredito` é a régua.
+    const destino = destinoDoVeredito(router, stickyMember, input.stickyIntent, verdict);
     const resultado = await (destino.membro !== null
       ? loadMatchedOrFallback(destino.outcome, destino.membro, destino.intentName, destino.confidence)
       : resolveFallback(destino.outcome, destino.confidence));
-    const motivoReserva = !independente || jevConfiavel ? null
-      : escolhaIndependente === null ? 'falha_jev'
-      : escolhaIndependente.veredito.intentName === null ? 'sem_intencao'
-      : escolhaIndependente.veredito.confidence < router.minConfidence ? 'baixa_confianca'
-      : 'intencao_invalida';
     await (deps.registrarDecisao ?? registrarDecisaoDoRoteador)(db, {
       organizationId: input.tenantId, routerId: router.id, conversationId: input.conversationId,
       messageId: input.signalMessageId ?? null, jobId: input.jobId,
-      modo: independente ? 'jev_sob_demanda' : estadoLido === 'decidindo' ? 'jev_comparacao' : 'tradicional_comparacao',
       contextMessageCount: recentMessages.length,
-      origem: independente ? doJev ? 'jev' : 'reserva' : doJev ? 'jev' : 'tradicional',
-      motivoReserva,
-      intentJev: escolhaIndependente?.veredito.intentName ?? doJev?.veredito.intentName ?? null,
       intentTradicional: verdict?.intentName ?? null,
-      jev: escolhaIndependente ?? doJev,
-      jevSolicitado: estadoLido !== 'desligada',
-      chamouTradicional: comparacao !== null || !jevConfiavel,
       resultado,
       tempoTotalMs: Date.now() - inicioDoRoteamento,
     });
@@ -489,8 +396,6 @@ export async function resolveConversationTurn(
     signalRow !== null && (signalRow.body !== null || (signalRow.media_derived_text ?? '').trim() !== '')
       ? corpoDaMensagem(signalRow)
       : null;
-  // O que o cliente DIGITOU, cru — o Jev recebe só isso (R4), nunca a transcrição.
-  const signalBody = signalRow?.body ?? null;
 
   // Contexto curto pro CLASSIFICADOR (regra 2 abaixo desambigua resposta
   // curta em meio a fluxo) — nunca o histórico completo. Só busca quando há
@@ -512,7 +417,6 @@ export async function resolveConversationTurn(
   return resolveTurnAgent(db, llmCfg, {
     ...input,
     signal,
-    signalBody,
     signalMessageId: signalRow?.id ?? null,
     recentMessages,
     stickyAgentId: rows[0]?.active_ai_agent_id ?? null,

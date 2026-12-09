@@ -2,9 +2,9 @@
  * GET /api/v1/ai/providers — as credenciais do painel são só as de quem CONVERSA.
  *
  * O painel mostra "Você ainda não cadastrou nenhuma chave de provedor" quando a
- * lista vem vazia, e cada ponto dele escolhe modelo de linguagem. A chave do Jev
- * (que só decide) contada aqui apagaria esse aviso numa empresa sem IA para
- * atender — e apareceria como opção de chave num ponto que não sabe usá-la.
+ * lista vem vazia, e cada ponto dele escolhe modelo de linguagem. Uma chave de
+ * provedor que a instalação não oferece, contada aqui, apagaria esse aviso numa
+ * empresa sem IA para atender — e apareceria como opção num ponto que não sabe usá-la.
  */
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
@@ -54,14 +54,14 @@ beforeEach(() => {
 });
 
 describe("GET /api/v1/ai/providers — credenciais", () => {
-  it("só a chave do Jev: a lista vem vazia, e o aviso de 'sem chave' continua de pé", async () => {
-    banco.credenciais = [linha("typesafe")];
+  it("só a chave de um provedor que saiu: a lista vem vazia, e o aviso de 'sem chave' continua de pé", async () => {
+    banco.credenciais = [linha("fornecedor-que-saiu")];
     expect(await credenciaisDoPainel()).toEqual([]);
   });
 
-  it("chave de quem conversa passa; a do Jev fica de fora", async () => {
+  it("chave de quem conversa passa; a do provedor que saiu fica de fora", async () => {
     // Controle positivo: sem ele, uma rota que devolvesse sempre [] passaria.
-    banco.credenciais = [linha("typesafe"), linha("anthropic"), linha("openai")];
+    banco.credenciais = [linha("fornecedor-que-saiu"), linha("anthropic"), linha("openai")];
     expect(await credenciaisDoPainel()).toEqual(["anthropic", "openai"]);
   });
 });

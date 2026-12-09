@@ -67,7 +67,6 @@ import type { ProviderRegistry } from '../edge/llm/providers';
 import { HANDOFF_REASON_ORCAMENTO } from '../edge/llm/orcamento';
 import { abreAvisoDoEspelhoRecusado, mirrorLeadStageToCrm } from '../edge/crm/move-lead-stage';
 import { insertInboxItem } from '../db/repository';
-import { criarConferidorDeAfirmacoes } from '@/lib/ai/decisao/afirmacao-de-fato';
 import { createAdminClient } from '@/lib/supabase/admin';
 import { moverLeadParaEtapaDeHandoff } from '@/lib/leads/handoff-stage-move';
 import { buildNativeMediaParts } from './media-parts';
@@ -218,13 +217,6 @@ import {
   type JailbreakLevel,
 } from '../guardrails/jailbreak/classifier';
 import { camadaLigada, lerCamadasDaOrg } from '../guardrails/camadas-da-org';
-import {
-  nivelFinalDaManipulacao,
-  perguntarManipulacaoAoJev,
-  registrarManipulacaoDoJev,
-  type ManipulacaoDoJev,
-} from '@/lib/ai/decisao/manipulacao';
-import type { DependenciasDoPonto } from '@/lib/ai/decisao/ponto';
 import { fusoDaOrganizacao } from './fuso-da-org';
 import { renderAgora } from '@/lib/tempo/agora';
 import { decidirElegibilidadeDaConversa } from '@/lib/ai/elegibilidade/consulta-pg';
@@ -1316,12 +1308,6 @@ export interface InboundTurnDeps {
    * anti-ban observável no artefato de trace de forma determinística.
    */
   sleep?: (ms: number) => Promise<void>;
-  /**
-   * O Jev no turno — na camada anti-manipulação e no roteador de intenção.
-   * Injetável só para teste (chave e `fetch` dublês). Default = a chave da
-   * organização e o egress com allowlist (`lib/ai/decisao/ponto.ts`).
-   */
-  jev?: DependenciasDoPonto;
 }
 
 /** Checkpoint mais recente do lead — a memória que atravessa sessões. */
@@ -2011,7 +1997,7 @@ async function executarTurnoDoAgente(
         channelSessionId: input.channelSessionId,
         conversationId: input.conversationId,
         inbound: liveJob().kind === 'inbound_turn',
-      }, { log: runLog, jev: deps.jev });
+      }, { log: runLog });
   const agentConfig = routed.config;
   // #2155 — o destino do card. `in` porque o ramo de preview/campanha devolve um
   // objeto literal SEM estes campos: sem a guarda, o tipo da união recusa a leitura.
@@ -2160,11 +2146,10 @@ async function executarTurnoDoAgente(
           [tenantId, input.conversationId, agentConfig.agentId, routed.intentName],
         );
       }
-      // A intenção e a confiança que ROTEARAM — do classificador, ou do Jev
-      // quando a tarefa do roteador dele decide (`resolve-turn-agent.ts`). Quem
-      // decidiu mora em `llm_calls` do mesmo `job_id` (purpose `intent_router`,
-      // `origem_da_escolha = 'jev'`); o único leitor desta tabela
-      // (`app/api/v1/ai/evolution`) conta roteamento, não quem o fez.
+      // A intenção e a confiança que ROTEARAM, do classificador. Quem decidiu
+      // mora em `llm_calls` do mesmo `job_id` (purpose `intent_router`); o
+      // único leitor desta tabela (`app/api/v1/ai/evolution`) conta
+      // roteamento, não quem o fez.
       await pool.query(
         `insert into ai_router_decisions
            (organization_id, router_id, conversation_id, intent_name, confidence, agent_id, outcome, job_id)
@@ -2740,21 +2725,6 @@ async function executarTurnoDoAgente(
     await recuperarEvidencias(candidate);
     return classificadorMemoizado(candidate);
   };
-  // Conferência de fato (#2231): a TERCEIRA camada do before_send, depois da
-  // F4-01/F4-02. A evidência é lida NA HORA (nasce no meio do turno) e a
-  // chamada tem UMA requisição por turno fechada aqui: os re-runs dos
-  // fail-safes reaproveitam o resultado em cache, sem pagar de novo.
-  const conferirAfirmacoes = criarConferidorDeAfirmacoes(
-    createAdminClient(),
-    {
-      organizationId: tenantId,
-      conversationId: input.conversationId || null,
-      contactId: leadId || null,
-      agentId: agentConfig?.agentId ?? null,
-      lerEvidencias: () => evidenciasComerciais.ler(),
-    },
-    deps.jev ?? {},
-  );
   let outOfTablePromiseAttempted = false;
   // Spec 15 (Wave 4 lê este flag): true quando open_human_case abriu um caso NESTE
   // turno — aqui só declara e seta; o consumo (ex.: guardrail de promessa) é da Wave 4.
@@ -3309,10 +3279,6 @@ async function executarTurnoDoAgente(
             ...(semanticClassifier !== undefined
               ? { classifyPromiseSemantic: semanticClassifier }
               : {}),
-            // Conferência de fato (#2231): só o `send_message` arma, pelo mesmo
-            // motivo do vocabulário interno — é o único corpo escrito pelo
-            // modelo. Um `null` devolvido (não conferido) é fail-open.
-            conferirAfirmacoes,
             // Pausa humana do turno, paga FORA do lock do número (issue #654). Antes ela
             // era paga dentro do `send` logo abaixo (via `antesDaPrimeira`), e o `send`
             // só acontece com o `pg_advisory_xact_lock` do canal na mão — cada turno
@@ -4245,51 +4211,7 @@ async function executarTurnoDoAgente(
     // concorrente entre turnos de leads diferentes), nenhuma decisão de
     // guardrail depende de ordem entre os dois, e o `jailbreak` segue sem vetar
     // o inbound — só flagra o turno no trace.
-    //
-    // A TERCEIRA perna é o Jev na mesma pergunta do jailbreak
-    // (`lib/ai/decisao/manipulacao.ts`), e só existe onde ela tem com quem
-    // comparar e o que medir: a camada ligada para a organização, fora da
-    // prévia — simulação não vira concordância (R5) — e no turno da mensagem
-    // NOVA (`inbound_turn`): o `case_reply_turn` responde a ação de um humano
-    // sobre uma mensagem que o turno dela já perguntou. A tarefa desligada, o
-    // interruptor e o aceite são conferidos lá dentro. Em paralelo, o turno só
-    // espera por ele o que ele passar do mais lento dos dois.
-    //
-    // O Jev recebe o que o CLIENTE digitou, e não o `skillSignal`: numa mídia, o
-    // `skillSignal` leva a transcrição, a descrição ou o texto do PDF e a moldura
-    // de instrução do agente, que o aceite ("cada mensagem, sozinha") não cobre
-    // (R4). Mídia fica de fora da pergunta dele.
     const manipulacaoLigada = camadaLigada(camadas.jailbreak, deps.knobs.jailbreak !== undefined);
-    const perguntaAoJev =
-      manipulacaoLigada && !preview && job?.kind === 'inbound_turn'
-        ? perguntarManipulacaoAoJev(
-            pool,
-            {
-              organizationId: tenantId,
-              mensagem: textoDoClienteNaUltimaMensagem(effectiveContext.messages),
-              contactId: leadId || null,
-              jobId: job.id,
-            },
-            deps.jev,
-          )
-        : Promise.resolve(null);
-    const gravarOJev = async (
-      doJev: ManipulacaoDoJev | null,
-      nivelDaIa: JailbreakLevel | null,
-      nivelFinal: JailbreakLevel,
-    ): Promise<void> => {
-      if (doJev === null) return;
-      await registrarManipulacaoDoJev(pool, {
-        organizationId: tenantId,
-        contactId: leadId || null,
-        conversationId: input.conversationId || null,
-        messageId: input.inboundMessageId ?? null,
-        jobId: job?.id ?? null,
-        jev: doJev,
-        nivelDaIa,
-        nivelFinal,
-      });
-    };
     // Só classifica quando há mensagem nova e quem use a resposta (ver
     // `classificadores-do-turno.ts`).
     const vaiClassificar = classificadoresDoTurno({
@@ -4299,7 +4221,7 @@ async function executarTurnoDoAgente(
       manipulacaoLigada,
       ultimaMensagemDoCliente: skillSignal,
     });
-    const [stageResultado, jailbreakVerdict, manipulacaoDoJev] = await Promise.all([
+    const [stageResultado, jailbreakVerdict] = await Promise.all([
       deps.knobs.stageClassifier !== undefined && vaiClassificar.estagio
         ? classifyStage(
             pool,
@@ -4332,37 +4254,22 @@ async function executarTurnoDoAgente(
             { registry: deps.registry, log: runLog },
           )
         : Promise.resolve(null),
-      perguntaAoJev,
-    ]).catch(async (err: unknown) => {
-      // O teto de orçamento derruba o classificador de sempre (`LlmBudgetExceededError`
-      // sobe para a escolta do turno), mas não o Jev (R8): a chamada dele já saiu
-      // e foi cobrada, e o custo entra em `llm_calls` — a observação vai sem par,
-      // porque a IA principal não decidiu. `perguntaAoJev` nunca rejeita.
-      await gravarOJev(await perguntaAoJev, null, 'none');
-      throw err;
-    });
+    ]);
 
     stageSuggestion = stageResultado;
     if (stageSuggestion !== null) {
       stageHintBlock = renderStageHint(stageSuggestion, currentStage);
     }
 
-    // Observando, vale o nível da IA principal; decidindo, o maior dos dois; e
-    // sem veredito da IA principal, `none` — nunca o Jev no lugar dela (R2).
-    jailbreakLevel = nivelFinalDaManipulacao(jailbreakVerdict, manipulacaoDoJev);
+    // Sem veredito da IA, `none`: não há segunda opinião para somar.
+    jailbreakLevel = jailbreakVerdict === null || jailbreakVerdict.falhou ? 'none' : jailbreakVerdict.level;
     if (jailbreakLevel !== 'none') {
       // trace do turno: só flag/level (não PII) — a mensagem e o reason nunca são logados.
       runLog.warn('jailbreak: sinal detectado na mensagem do lead', {
         jailbreak_flag: true,
         jailbreak_level: jailbreakLevel,
-        ...(jailbreakLevel !== jailbreakVerdict?.level ? { jailbreak_somado_pelo_jev: true } : {}),
       });
     }
-    await gravarOJev(
-      manipulacaoDoJev,
-      jailbreakVerdict === null || jailbreakVerdict.falhou ? null : jailbreakVerdict.level,
-      jailbreakLevel,
-    );
 
     // Spec 16 §4: a projeção arma quando NENHUMA ferramenta de catálogo entrou —
     // é exatamente o turno em que os ids do contexto não têm uso, e portanto o
@@ -5029,9 +4936,7 @@ export function createInboundTurnHandler(deps: InboundTurnDeps) {
     if (!job.contact_id) throw new Error('reply_without_contact');
     // AS TRAVAS VÊM ANTES DE ESCOLHER O AGENTE, e é aqui que elas precisam estar.
     //
-    // Escolher o agente pergunta à IA principal e, com a tarefa do roteador do
-    // Jev rodando, manda a mensagem ao Jev — um fornecedor nos EUA, com aceite
-    // próprio — e grava a observação. Com as travas depois, a conversa que
+    // Escolher o agente pergunta à IA principal. Com as travas depois, a conversa que
     // nenhum agente vai atender (lead em handoff, `force_human`, bot
     // silenciado, dono humano, número fora da lista de teste no pré-go-live)
     // saía mesmo assim: o drain só barra a conversa não elegível quando NÃO há
@@ -5046,7 +4951,7 @@ export function createInboundTurnHandler(deps: InboundTurnDeps) {
     //
     // ponytail: o caminho automático refaz as duas em `runAgentTurn` (que
     // também serve follow-up e caso) — duas consultas a mais por turno, contra
-    // a IA principal e o Jev que elas poupam numa conversa calada.
+    // a IA principal que elas poupam numa conversa calada.
     if (await isLeadInHandoff(pool, job.organization_id, job.contact_id)) {
       deps.log.info('turno pulado — lead em handoff humano (bot silenciado)', {
         job_id: job.id,
@@ -5085,7 +4990,7 @@ export function createInboundTurnHandler(deps: InboundTurnDeps) {
       conversationId: payload.conversation_id,
       channelSessionId: payload.channel_session_id,
       inbound: true,
-    }, { log: deps.log, jev: deps.jev });
+    }, { log: deps.log });
     const operationAgent = resolvedAgent.config;
     if (operationAgent?.operationMode === 'assisted') {
       // As travas do assistido (handoff e elegibilidade) já rodaram acima, antes

@@ -124,14 +124,14 @@ describe("o teste de conectividade antes de salvar", () => {
     expect(r).toEqual({ ok: false, error: "provider_status_404" });
     if (r.ok) throw new Error("esperava a falha do /models para descrever o erro");
 
-    const descrito = descreverErroDeValidacao(r.error, "custom");
+    const descrito = descreverErroDeValidacao(r.error);
     expect(descrito.generico).toBe(false);
     expect(descrito.chaveErrada).toBe(false);
     expect(descrito.frase).toMatch(/base URL/);
   });
 
   it("endereço ausente também vira frase legível no cartão", () => {
-    const descrito = descreverErroDeValidacao("base_url_ausente", "custom");
+    const descrito = descreverErroDeValidacao("base_url_ausente");
     expect(descrito.generico).toBe(false);
     expect(descrito.frase).toMatch(/base URL/);
   });
@@ -167,7 +167,7 @@ describe("o endereço da empresa não alcança a rede interna do servidor", () =
     if (r.ok) return;
     expect(r.error).toMatch(/^unsafe_url:/);
     expect(espiao, "a chave saiu para a rede interna").not.toHaveBeenCalled();
-    const descrito = descreverErroDeValidacao(r.error, "custom");
+    const descrito = descreverErroDeValidacao(r.error);
     expect(descrito.generico).toBe(false);
     expect(descrito.chaveErrada).toBe(false);
   });

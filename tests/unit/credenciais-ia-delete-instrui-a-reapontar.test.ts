@@ -169,8 +169,7 @@ describe("DELETE /api/v1/ai/credentials/:id instrui a repontar", () => {
     const body = await res.json();
 
     expect(res.status).toBe(200);
-    // `jev_desligado` só é `true` na chave do Jev (credenciais-ia-delete-desliga-o-jev).
-    expect(body.data).toEqual({ id, deleted: true, jev_desligado: false });
+    expect(body.data).toEqual({ id, deleted: true });
     expect(audit).toHaveBeenCalledWith(
       expect.objectContaining({ action: "ai.credential_deleted", resourceId: id }),
     );

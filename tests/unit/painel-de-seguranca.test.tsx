@@ -155,8 +155,8 @@ describe("painel de segurança — o que se confere antes de enviar", () => {
   it("cada conferência sem escolha DIZ por que não se desliga", () => {
     renderPainel();
 
-    // A conferência de fato (#2231) não tem interruptor AQUI, mas se liga no
-    // cartão do Jev: dizer "não se desliga" sobre ela seria mentira.
+    // A conferência de fato (#2231) não tem interruptor AQUI, mas se liga em
+    // outra tela: dizer "não se desliga" sobre ela seria mentira.
     const fixas = CONFERENCIAS_DE_SAIDA.filter(
       (c) => c.escolha === null && c.escolhaEmOutraTela === undefined,
     );
@@ -170,13 +170,6 @@ describe("painel de segurança — o que se confere antes de enviar", () => {
       // Proibição sem razão é o que faz alguém procurar como contornar.
       expect(linha.textContent?.length ?? 0).toBeGreaterThan(50);
     }
-  });
-
-  it("a conferência de fato diz ONDE se liga, e não que não se desliga", () => {
-    renderPainel();
-    const linha = screen.getByTestId("conferencia-factual_claim-fixa");
-    expect(linha.textContent).toContain("cartão do Jev");
-    expect(linha.textContent).not.toContain("não se desliga");
   });
 
   it("as configuráveis dizem o CUSTO — é o que torna a escolha uma escolha", () => {

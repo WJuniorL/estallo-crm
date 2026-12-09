@@ -48,7 +48,6 @@ export const DICIONARIO: Traducoes = {
   "IA nas regras de automação": { es: "IA en las reglas de automatización" },
   "A Automação reengaja contatos após silêncio, mudança de etapa, uma regra em Webhooks ou a resposta do contato — sem depender de alguém lembrar de mandar mensagem.": { es: "La Automatización reactiva la conversación con los contactos tras un silencio, un cambio de etapa, una regla en Webhooks o una respuesta del contacto, sin depender de que alguien se acuerde de escribir." },
   "Nenhum fluxo ativo. Publique um fluxo em Automação para usá-lo aqui.": { es: "Ningún flujo activo. Publica un flujo en Automatización para usarlo aquí." },
-  "Não está rodando: nenhum follow-up publicado tem o passo “Classificar (IA)” com duas saídas ou mais. O Jev só lê a resposta do cliente onde a sua IA principal escolhe entre saídas. Publique um fluxo com esse passo em Automação.": { es: "No se ejecuta ahora: ningún seguimiento publicado tiene el paso “Clasificar (IA)” con dos salidas o más. Jev solo lee la respuesta del cliente donde tu IA de siempre elige entre salidas: publica, en Automatización, un flujo con ese paso." },
   "Abrir a Automação": { es: "Abrir la Automatización" },
   "Fila da automação": { es: "Cola de la automatización" },
   "ainda abertos.": { es: "todavía abiertas." },
@@ -130,38 +129,21 @@ export const DICIONARIO: Traducoes = {
   "Conferir afirmações de fato na resposta": { es: "Verificar las afirmaciones de hecho de la respuesta" },
   "Lê a resposta que o assistente vai enviar e confere, nas evidências consultadas neste turno, se o que ele afirma sobre o lead está escrito ali — ou se o material diz o contrário.":
     { es: "Lee la respuesta que el asistente va a enviar y verifica, en las evidencias consultadas en este turno, si lo que afirma sobre el negocio está escrito allí — o si el material dice lo contrario." },
-  "Por enquanto a conferência só observa: registra o que teria corrigido, sem barrar nenhum envio. Deixe o Jev decidir sozinho só depois de ver no cartão quantas mensagens ele teria corrigido.":
-    { es: "En esta versión la verificación de hechos solo observa: registra lo que se habría corregido, pero no bloquea ningún envío. Dejar que Jev decida solo después de que veas en la tarjeta cuántos mensajes se habrían corregido." },
   "dias, a conferência de fato e o envio de hoje concordaram em": { es: "días, la verificación de hechos y el envío actual coincidieron en" },
   "respostas — as duas deixaram passar a mesma afirmação.":
     { es: "respuestas — las dos dejaron pasar la misma afirmación." },
   "O agente diz ao cliente um horário, um preço ou um endereço que não está em nenhum material, e a pessoa vai até a loja ou à recepção por algo que não é verdade.":
     { es: "El agente le dice al cliente un horario, un precio o una dirección que no está en ningún material, y la persona va a la tienda o a recepción por algo que no es verdad." },
-  "O Jev foi perguntado se o que a resposta afirma sobre o lead está escrito nas evidências consultadas neste turno.":
-    { es: "Se le preguntó a Jev si lo que la respuesta afirma sobre el negocio está escrito en las evidencias consultadas en este turno." },
-  "O Jev não respondeu: a mensagem foi como estava, sem a conferência de fato.":
-    { es: "Jev no respondió: el mensaje salió como estaba, sin la verificación de hechos." },
   "Confere se o que o assistente afirma sobre o lead (horário, preço, endereço) está no material que ele consultou para responder.":
     { es: "Verifica si lo que el asistente afirma sobre el negocio (horario, precio, dirección) está en el material que consultó para responder." },
-  "Liga-se no cartão do Jev, em Provedores de IA.": { es: "Se activa en la tarjeta de Jev, en Proveedores de IA." },
-  "Vem desligada. Nesta versão ela só anota o que encontrou e não barra nenhuma mensagem; ligada, custa +1 consulta ao Jev por resposta.":
-    { es: "Viene desactivada. En esta versión solo anota lo que encontró y no bloquea ningún mensaje; activada, cuesta +1 consulta a Jev por respuesta." },
   // Roteador do Jev sob demanda e resultados.
   "Como o roteador consulta as IAs": { es: "Cómo consulta el enrutador a las IA" },
   "Modo do roteador salvo.": { es: "Se guardó el modo del enrutador." },
-  "Comparar o Jev e a IA principal": { es: "Comparar a Jev y la IA de siempre" },
-  "Jev; IA principal só como reserva": { es: "Jev; IA de siempre solo como respaldo" },
-  "A IA principal só é chamada se o Jev falhar ou estiver inseguro.": { es: "La IA de siempre solo se consulta si Jev falla o tiene baja confianza." },
-  "As duas IAs respondem; a escolha do Jev decide.": { es: "Ambas IA responden; la elección de Jev decide." },
   "Ver resultados do roteamento": { es: "Ver resultados del enrutamiento" },
   "Mensagens anteriores para o roteamento": { es: "Mensajes anteriores para el enrutamiento" },
   "Além da mensagem atual; inclui cliente e atendente.": { es: "Además del mensaje actual; incluye al cliente y al agente de atención." },
-  "Vale para a sua IA principal, que classifica com estas mensagens anteriores. O Jev recebe só a mensagem atual. Mais mensagens podem aumentar custo e demora.": { es: "Vale para tu IA de siempre, que clasifica con estos mensajes anteriores. Jev recibe solo el mensaje actual. Más mensajes pueden aumentar el costo y la demora." },
   "Roteamento": { es: "Enrutamiento" },
-  "IA principal decide; Jev observa": { es: "La IA de siempre decide; Jev observa" },
-  "Jev decide; comparação ativa": { es: "Jev decide; comparación activa" },
   "Jev; reserva sob demanda": { es: "Jev; respaldo bajo demanda" },
-  "Jev não respondeu": { es: "Jev no respondió" },
   "Confiança abaixo do mínimo": { es: "Confianza inferior al mínimo" },
   "Nenhuma intenção identificada": { es: "No se identificó ninguna intención" },
   "Intenção fora do roteador": { es: "Intención fuera del enrutador" },
@@ -171,15 +153,12 @@ export const DICIONARIO: Traducoes = {
   "Resultados do roteamento": { es: "Resultados del enrutamiento" },
   "Compare os modos e revise decisões reais. Concordância entre IAs não é prova de acerto.": { es: "Compara los modos y revisa decisiones reales. El acuerdo entre IA no demuestra que la decisión sea correcta." },
   "Roteador": { es: "Enrutador" },
-  "Modelo do Jev": { es: "Modelo de Jev" },
   "Mensagens anteriores": { es: "Mensajes anteriores" },
   "Decisões examinadas": { es: "Decisiones examinadas" },
   "Até 500 casos recentes pelos filtros.": { es: "Hasta 500 casos recientes según los filtros." },
-  "Jev sem reserva": { es: "Jev sin respaldo" },
   "Reserva acionada": { es: "Respaldo activado" },
   "Custo conhecido": { es: "Costo conocido" },
   "casos sem preço completo": { es: "casos sin precio completo" },
-  "Jev e reserva incluídos": { es: "Jev y respaldo incluidos" },
   "Tempo total do roteamento": { es: "Tiempo total del enrutamiento" },
   "Concordância de destino": { es: "Acuerdo sobre el destino" },
   "de intenção": { es: "de intención" },
@@ -190,7 +169,6 @@ export const DICIONARIO: Traducoes = {
   "Sem intenção": { es: "Sin intención" },
   "Reserva da IA principal": { es: "Respaldo de la IA de siempre" },
   "IA principal": { es: "IA de siempre" },
-  "Intenção do Jev": { es: "Intención de Jev" },
   "Intenção da IA principal": { es: "Intención de la IA de siempre" },
   "custo incompleto": { es: "costo incompleto" },
   "Não revisado": { es: "Sin revisar" },
@@ -878,6 +856,9 @@ export const DICIONARIO: Traducoes = {
   // "Sua sessão expirou. Entre de novo." já existe (politicaDeMfa.ts), reaproveitada aqui.
   "Só um administrador pode cadastrar a chave da inteligência artificial.": {
     es: "Solo un administrador puede registrar la clave de la inteligencia artificial.",
+  },
+  "Escolha qual inteligência atende cada parte do sistema.": {
+    es: "Elige qué inteligencia atiende cada parte del sistema.",
   },
   "Escolha qual inteligência artificial você contratou.": {
     es: "Elige qué inteligencia artificial contrataste.",
@@ -1737,9 +1718,6 @@ export const DICIONARIO: Traducoes = {
     es: "La clave del proveedor de IA que los agentes usan para pensar.",
   },
   Provedores: { es: "Proveedores" },
-  "Ligue o Jev para decisões rápidas e escolha qual inteligência atende cada parte do sistema.": {
-    es: "Activa Jev para decisiones rápidas y elige qué inteligencia atiende cada parte del sistema.",
-  },
   Conhecimento: { es: "Conocimiento" },
   "Os materiais que o agente consulta antes de responder sobre o seu negócio.": {
     es: "Los materiales que el agente consulta antes de responder sobre tu negocio.",
@@ -3561,9 +3539,6 @@ export const DICIONARIO: Traducoes = {
       es: "Top K = cuántos fragmentos buscar. Similarity threshold = relevancia mínima (cosine).",
     },
   "Chaves de acesso à IA": { es: "Claves de acceso a la IA" },
-  "A conta de inteligência artificial é sua: você contrata direto com {provedores} e cola a chave aqui. A chave é guardada criptografada e não aparece mais depois de salva, nem para você. O Jev (TypeSafe) não conversa com o cliente; a chave dele serve só para decisões rápidas.": {
-    es: "La cuenta de inteligencia artificial es tuya: la contratas directamente con {provedores} y pegas la clave aquí. La clave queda guardada cifrada y nunca más aparece en pantalla después de guardarla, ni siquiera para ti. Jev (TypeSafe) no conversa con el cliente: su clave sirve solo para decisiones rápidas.",
-  },
   "Nenhuma chave cadastrada ainda": { es: "Todavía no hay ninguna clave registrada" },
   "Seus agentes só funcionam depois que você cola aqui uma chave da Anthropic, da OpenAI ou do Google. A cobrança vai direto para a sua conta no provedor, e a chave fica guardada criptografada.":
     {
@@ -3663,13 +3638,9 @@ export const DICIONARIO: Traducoes = {
   "Não conversa com o cliente: toma decisões rápidas e baratas — como perceber se o cliente está irritado — geralmente em menos de um segundo. Trabalha junto com a sua IA principal.": {
     es: "No conversa con el cliente: toma decisiones rápidas y baratas, como notar si el cliente está molesto, normalmente en menos de un segundo. Trabaja junto con tu IA principal.",
   },
-  "O Jev não conversa com o cliente — falta a chave da sua IA principal.": {
-    es: "Jev no conversa con el cliente: falta la clave de tu IA principal.",
-  },
   Inativa: { es: "Inactiva" },
   "Revalidando…": { es: "Revalidando…" },
   "Credencial removida.": { es: "Credencial eliminada." },
-  "Credencial removida. O Jev foi desligado.": { es: "Credencial eliminada. Jev se desactivó." },
   "Usada em": { es: "Usada en" },
   "Excluir credencial": { es: "Eliminar credencial" },
   Modelos: { es: "Modelos" },
@@ -4829,6 +4800,35 @@ export const DICIONARIO: Traducoes = {
   "Usando o padrão da organização.": {
     es: "Usando el valor predeterminado de la organización.",
   },
+  // Fim da segunda camada de decisão (09/12/2026): o "por que este modelo" de
+  // IA › Execuções segue explicando as linhas históricas de `llm_calls`.
+  "Decidido pela segunda camada de decisão, que o produto não usa mais.": {
+    es: "Decidido por la segunda capa de decisión, que el producto ya no usa.",
+  },
+  "A segunda camada de decisão respondeu e não decidiu nada; ela não existe mais no produto.": {
+    es: "La segunda capa de decisión respondió y no decidió nada; ya no existe en el producto.",
+  },
+  "Teste na tela do roteador, pela camada de decisão que saiu do produto.": {
+    es: "Prueba en la pantalla del enrutador, por la capa de decisión que salió del producto.",
+  },
+  "A segunda camada de decisão não respondeu; a IA mediu no lugar dela.": {
+    es: "La segunda capa de decisión no respondió; la IA midió en su lugar.",
+  },
+  "A IA falhou, mas a segunda camada de decisão já tinha medido esta mensagem: nada se perdeu.": {
+    es: "La IA falló, pero la segunda capa de decisión ya había medido este mensaje: no se perdió nada.",
+  },
+  "A conta de inteligência artificial é sua: você contrata direto com {provedores} e cola a chave aqui. A chave é guardada criptografada e não aparece mais depois de salva, nem para você.": {
+    es: "La cuenta de inteligencia artificial es tuya: la contratas directo con {provedores} y pegas la clave aquí. La clave se guarda cifrada y no vuelve a aparecer después de guardarla, ni para ti.",
+  },
+  "Vale para a IA que classifica com estas mensagens anteriores. Mais mensagens podem aumentar custo e demora.": {
+    es: "Vale para la IA que clasifica con estos mensajes anteriores. Más mensajes pueden aumentar el costo y la demora.",
+  },
+  "Sem revisões": { es: "Sin revisiones" },
+  "Revise decisões reais do roteador: qual agente atendeu, com que custo e em quanto tempo.": {
+    es: "Revisa decisiones reales del enrutador: qué agente atendió, con qué costo y en cuánto tiempo.",
+  },
+  "Todos os casos com preço": { es: "Todos los casos con precio" },
+  "Intenção classificada": { es: "Intención clasificada" },
   "O produto resolve este ponto sozinho — não há modelo a escolher.": {
     es: "El producto resuelve este punto por sí solo; no hay modelo que elegir.",
   },
@@ -4840,62 +4840,11 @@ export const DICIONARIO: Traducoes = {
   "Teste na tela do roteador — não entra na comparação.": {
     es: "Prueba en la pantalla del enrutador: no entra en la comparación.",
   },
-  "O Jev está ligado, mas sem uma chave que passou no teste: ele nem foi perguntado. Confira a chave dele em Credenciais.": {
-    es: "Jev está activado, pero sin una clave que haya pasado la prueba: ni siquiera se le preguntó. Revisa su clave en Credenciales.",
-  },
-  "O Jev falhou há pouco e ficou alguns minutos sem ser perguntado, para não atrasar o atendimento. Ele volta sozinho.": {
-    es: "Jev falló hace poco y quedó unos minutos sin que se le preguntara, para no retrasar la atención. Vuelve solo.",
-  },
-  "O Jev não respondeu; a IA principal mediu no lugar dele.": {
-    es: "Jev no respondió; la IA de siempre midió en su lugar.",
-  },
-  "A IA principal falhou, mas o Jev já tinha medido esta mensagem: nada se perdeu.": {
-    es: "La IA de siempre falló, pero Jev ya había medido este mensaje: no se perdió nada.",
-  },
-  "O Jev estava ligado e não respondeu, e não havia outra IA para medir no lugar dele.": {
-    es: "Jev estaba activado y no respondió, y no había otra IA para medir en su lugar.",
-  },
-  "O Jev decide esta tarefa e não respondeu: a sua IA principal decidiu no lugar dele.": {
-    es: "Jev decide esta tarea y no respondió: tu IA de siempre decidió en su lugar.",
-  },
-  "O Jev não respondeu, e nada dependia só dele: valeu o que a sua IA principal decidiu ou, sem ela, a regra de antes.": {
-    es: "Jev no respondió, y nada dependía solo de él: valió lo que decidió tu IA de siempre o, sin ella, la regla de antes.",
-  },
-  "A TypeSafe não aceitou a chave do Jev. Confira em Credenciais se ela ainda vale, ou cole uma nova.": {
-    es: "TypeSafe no aceptó la clave de Jev. Revisa en Credenciales si todavía es válida o pega una nueva.",
-  },
-  "A TypeSafe recusou o pedido do Jev, em geral por crédito esgotado. Confira o saldo na sua conta da TypeSafe.": {
-    es: "TypeSafe rechazó el pedido de Jev, normalmente por falta de crédito. Revisa el saldo en tu cuenta de TypeSafe.",
-  },
-  "O sistema fez ao Jev uma pergunta que ele não aceitou. É defeito nosso, não da sua configuração: avise o suporte.": {
-    es: "El sistema le hizo a Jev una pregunta que no aceptó. Es un defecto nuestro, no de tu configuración: avisa al soporte.",
-  },
-  "O Jev recebeu pedidos demais de uma vez e pediu uma pausa. Ele volta sozinho em alguns minutos.": {
-    es: "Jev recibió demasiados pedidos a la vez y pidió una pausa. Vuelve solo en unos minutos.",
-  },
-  "O Jev está sobrecarregado neste momento. Costuma se resolver sozinho em alguns minutos.": {
-    es: "Jev está sobrecargado en este momento. Suele resolverse solo en unos minutos.",
-  },
-  "O Jev não respondeu a tempo ou está fora do ar. Costuma se resolver sozinho.": {
-    es: "Jev no respondió a tiempo o está caído. Suele resolverse solo.",
-  },
-  "O Jev respondeu de um jeito que o sistema não entendeu. Se continuar acontecendo, avise o suporte.": {
-    es: "Jev respondió de una forma que el sistema no entendió. Si sigue pasando, avisa al soporte.",
-  },
-  "O Jev usa esta chave. Sem ela, o Jev é desligado e as tarefas em “Usada em” param.": {
-    es: "Jev usa esta clave. Sin ella, Jev se desactiva y las tareas de “Usada en” se detienen.",
-  },
-  "O Jev está ligado, mas nenhuma tarefa dele usa esta chave agora. Sem ela, o Jev é desligado.": {
-    es: "Jev está activado, pero ninguna de sus tareas usa esta clave ahora. Sin ella, Jev se desactiva.",
-  },
   "O clima da conversa volta a ser medido só pela sua IA principal.": {
     es: "El clima de la conversación vuelve a medirse solo con tu IA principal.",
   },
   "O clima da conversa deixa de ser medido: ninguém da equipe é chamado quando um cliente se irrita.": {
     es: "El clima de la conversación deja de medirse: nadie del equipo recibe aviso cuando un cliente se molesta.",
-  },
-  "O Jev usa esta chave. Sem ela, ele passa a usar a outra chave dele que já passou no teste.": {
-    es: "Jev usa esta clave. Sin ella, pasa a usar su otra clave que ya pasó la prueba.",
   },
   "O Jev parou de funcionar": { es: "Jev dejó de funcionar" },
   // Título antigo do mesmo aviso: segue aqui para a busca achar o aviso aberto
@@ -4908,12 +4857,6 @@ export const DICIONARIO: Traducoes = {
   },
   "Enquanto isso, o clima não está sendo medido: ninguém da equipe é chamado quando um cliente se irrita.": {
     es: "Mientras tanto, el clima no se está midiendo: nadie del equipo recibe aviso cuando un cliente se molesta.",
-  },
-  "Já foram várias falhas seguidas. O sistema segue tentando sozinho; se continuar assim, confira na sua conta da TypeSafe se o serviço do Jev está no ar.": {
-    es: "Ya van varias fallas seguidas. El sistema sigue intentando solo; si continúa así, revisa en tu cuenta de TypeSafe si el servicio de Jev está en línea.",
-  },
-  "Este aviso se fecha sozinho quando o Jev voltar a medir.": {
-    es: "Este aviso se cierra solo cuando Jev vuelva a medir.",
   },
   // O cartão do Jev em IA › Provedores (`app/app/ai/providers/_components/CartaoDoJev.tsx`).
   "Enquanto isso, o atendimento usa a chave que veio na instalação.": {
@@ -4940,25 +4883,12 @@ export const DICIONARIO: Traducoes = {
   "Pegar uma chave nova na TypeSafe": {
     es: "Obtener una clave nueva en TypeSafe",
   },
-  "Sem uma IA principal que meça o clima, o Jev já começa decidindo sozinho nessa tarefa: não há com quem comparar nem quem cubra uma falha dele.": {
-    es: "Sin una IA principal que mida el clima, Jev empieza decidiendo por su cuenta en esa tarea: no hay con quién comparar ni quién cubra una falla suya.",
-  },
-  "Ligado, mas parado: o Jev só volta a medir quando a chave passar no teste.": {
-    es: "Activado, pero detenido: Jev solo vuelve a medir cuando la clave pase la prueba.",
-  },
-  "Ligado, mas com todas as tarefas pausadas: o Jev não mede nada até você religar uma abaixo.": {
-    es: "Activado, pero con todas las tareas en pausa: Jev no mide nada hasta que reactives una abajo.",
-  },
   "Em pausa": { es: "En pausa" },
   Religar: { es: "Reactivar" },
   "A tarefa foi religada.": { es: "La tarea se reactivó." },
   "Pausar esta tarefa": { es: "Pausar esta tarea" },
   "A tarefa foi pausada.": { es: "La tarea se pausó." },
-  "Parte das medições veio de uma versão do Jev sem preço conhecido: o custo mostrado soma só as outras.": {
-    es: "Parte de las mediciones vino de una versión de Jev sin precio conocido: el costo mostrado suma solo las demás.",
-  },
   "Jev — decisões rápidas": { es: "Jev: decisiones rápidas" },
-  "Não consegui carregar o cartão do Jev": { es: "No pude cargar la tarjeta de Jev" },
   Observando: { es: "Observando" },
   Decidindo: { es: "Decidiendo" },
   "Decidindo sozinho": { es: "Decidiendo solo" },
@@ -4968,26 +4898,11 @@ export const DICIONARIO: Traducoes = {
   "Só observa": { es: "Solo observa" },
   "Decide sozinho": { es: "Decide por su cuenta" },
   "Nova": { es: "Nueva" },
-  "Começou sozinha, só observando: nada muda para o cliente até você deixar o Jev decidir.": {
-    es: "Empezó por su cuenta, solo observando: nada cambia para el cliente hasta que dejes que Jev decida.",
-  },
   "Manter só observando": { es: "Mantener solo observando" },
   "A tarefa segue só observando.": { es: "La tarea sigue solo observando." },
   "Abrir os agentes": { es: "Abrir los agentes" },
   "Abrir os roteadores": { es: "Abrir los enrutadores" },
-  "Sem uma IA principal, o clima religado volta decidindo sozinho: não há com quem comparar nem quem cubra uma falha do Jev.": {
-    es: "Sin una IA principal, el clima reactivado vuelve decidiendo por su cuenta: no hay con quién comparar ni quién cubra una falla de Jev.",
-  },
-  "Ligado, mas nenhuma tarefa está rodando agora: o Jev não mede nada. Veja abaixo o que falta nas que dizem “Não roda”, ou religue uma pausada.": {
-    es: "Activado, pero ninguna tarea se está ejecutando ahora: Jev no mide nada. Mira abajo qué falta en las que dicen “No se ejecuta”, o reactiva una pausada.",
-  },
   "Não roda": { es: "No se ejecuta" },
-  "Não está rodando: a verificação “Detectar tentativa de manipular o assistente” está desligada. Ela vale para a empresa toda — ligue em qualquer agente, na aba “Confere antes de enviar”, em “Antes de o assistente ler”. O Jev só atua onde a sua IA principal também atua.": {
-    es: "No se ejecuta ahora: la verificación “Detectar intento de manipular al asistente” está desactivada. Vale para toda la empresa: actívala abriendo cualquier agente, en la pestaña “Revisa antes de enviar”, en “Antes de que el asistente lea”. Jev solo pregunta donde tu IA de siempre también pregunta.",
-  },
-  "Não roda agora: nenhum roteador de intenção ativo tem intenções para o Jev escolher. O Jev só escolhe o agente onde um roteador já escolhe — ative um, com as intenções dele, em Roteadores.": {
-    es: "No se ejecuta ahora: ningún enrutador de intención activo tiene intenciones para que Jev elija. Jev solo elige el agente donde un enrutador ya elige — activa uno, con sus intenciones, en Enrutadores.",
-  },
   Decide: { es: "Decide" },
   // "Testar classificação" do roteador, com o Jev lado a lado (app/app/ai/routers/[id]/_client.tsx).
   "Sua IA escolheu": { es: "Tu IA eligió" },
@@ -4995,148 +4910,36 @@ export const DICIONARIO: Traducoes = {
   "não respondeu": { es: "no respondió" },
   "nenhuma intenção": { es: "ninguna intención" },
   "abaixo do mínimo": { es: "por debajo del mínimo" },
-  "O Jev decide esta tarefa: em produção, vale a escolha dele, e a sua IA fica de reserva.": {
-    es: "Jev decide esta tarea: en producción vale su elección, y tu IA queda de reserva.",
-  },
-  "O Jev só observa esta tarefa: em produção, vale a escolha da sua IA.": {
-    es: "Jev solo observa esta tarea: en producción vale la elección de tu IA.",
-  },
-  "O Jev só observa esta tarefa. Sem a resposta da sua IA, em produção vale a regra de sempre: o agente que já atendia a conversa ou o “Agente de fallback” do roteador.": {
-    es: "Jev solo observa esta tarea. Sin la respuesta de tu IA, en producción vale la regla de siempre: el agente que ya atendía la conversación o el “Agente de fallback” del enrutador.",
-  },
   "Ver o motivo no cartão do Jev": { es: "Ver el motivo en la tarjeta de Jev" },
-  "O Jev decide esta tarefa, mas não respondeu: em produção, a sua IA decidiria no lugar dele.": {
-    es: "Jev decide esta tarea, pero no respondió: en producción, tu IA decidiría en su lugar.",
-  },
-  "O Jev decide esta tarefa, mas sem a resposta da sua IA vale a regra de sempre — nunca só o Jev.": {
-    es: "Jev decide esta tarea, pero sin la respuesta de tu IA vale la regla de siempre — nunca solo Jev.",
-  },
   "Pegar a chave na TypeSafe": { es: "Obtener la clave en TypeSafe" },
   "Colar a chave": { es: "Pegar la clave" },
-  "Só quem administra a empresa pode colar a chave e ligar o Jev.": {
-    es: "Solo quien administra la empresa puede pegar la clave y activar Jev.",
-  },
-  "Só quem administra a empresa pode mudar o Jev.": {
-    es: "Solo quien administra la empresa puede cambiar Jev.",
-  },
   "A chave está sendo testada. Se esta mensagem não sumir em alguns segundos, clique em “Testar de novo”.": {
     es: "La clave se está probando. Si este mensaje no desaparece en unos segundos, haz clic en “Probar de nuevo”.",
-  },
-  "O Jev está ligado, mas sem chave ativa: enquanto isso, ele não mede nada.": {
-    es: "Jev está activado, pero sin clave activa: mientras tanto, no mide nada.",
   },
   "A chave passou no teste.": { es: "La clave pasó la prueba." },
   "A chave não passou no teste.": { es: "La clave no pasó la prueba." },
   "Testar de novo": { es: "Probar de nuevo" },
   "Trocar a chave em Credenciais": { es: "Cambiar la clave en Credenciales" },
-  "O que o Jev vai fazer": { es: "Qué va a hacer Jev" },
-  "Onde ele só observa, a sua IA principal continua decidindo, e você compara os dois antes de deixar o Jev decidir.": {
-    es: "Donde solo observa, tu IA de siempre sigue decidiendo, y comparas los dos antes de dejar que Jev decida.",
-  },
-  "Onde ele decide, vale a escolha que você fez antes de desligá-lo; onde só observa, a sua IA principal continua decidindo, e você compara os dois antes de deixar o Jev decidir.": {
-    es: "Donde decide, vale la elección que hiciste antes de desactivarlo; donde solo observa, tu IA de siempre sigue decidiendo, y comparas los dos antes de dejar que Jev decida.",
-  },
-  "As tarefas pausadas continuam assim: depois de ligar o Jev, religue-as na lista que aparece aqui.": {
-    es: "Las tareas pausadas siguen así: después de activar Jev, reactívalas en la lista que aparece aquí.",
-  },
-  "Ao ligar, cada mensagem que o cliente manda vai para a TypeSafe AI, nos Estados Unidos, uma de cada vez e sem o resto da conversa, para o Jev avaliar. Antes do envio, o sistema remove CPF, telefone e e-mail do texto. Com o Jev desligado, nada é enviado.": {
-    es: "Al activarlo, cada mensaje que envía el cliente va a TypeSafe AI, en Estados Unidos, uno por vez y sin el resto de la conversación, para que Jev lo evalúe. Antes de salir, el sistema borra del texto el CPF, el teléfono y el correo. Con Jev desactivado, no se envía nada.",
-  },
   "Concordo com o envio de cada mensagem dos clientes, uma de cada vez e sem o resto da conversa, para a TypeSafe AI, nos Estados Unidos.": {
     es: "Estoy de acuerdo con el envío de cada mensaje de los clientes, uno por vez y sin el resto de la conversación, a TypeSafe AI, en Estados Unidos.",
   },
   "Envio aceito pela empresa em": { es: "Envío aceptado por la empresa el" },
   "Ligar o Jev": { es: "Activar Jev" },
-  "O Jev foi ligado.": { es: "Jev se activó." },
-  "O Jev foi desligado.": { es: "Jev se desactivó." },
-  "Agora o Jev decide.": { es: "Ahora Jev decide." },
   // O diálogo antes de "Deixar o Jev decidir": o efeito de cada tarefa e a volta.
-  "Deixar o Jev decidir?": { es: "¿Dejar que Jev decida?" },
   "Dá para voltar a só observar quando quiser.": { es: "Puedes volver a solo observar cuando quieras." },
-  "A partir de agora é o Jev que percebe o cliente irritado e chama uma pessoa; a sua IA principal só entra se ele falhar.": {
-    es: "A partir de ahora es Jev quien nota al cliente molesto y llama a una persona; tu IA de siempre solo entra si él falla.",
-  },
-  "O alerta do Jev passa a somar ao da sua IA — ele nunca apaga um alerta dela.": {
-    es: "La alerta de Jev pasa a sumarse a la de tu IA: él nunca borra una alerta de ella.",
-  },
-  "É o Jev que escolhe o agente de cada mensagem; a sua IA principal continua sendo perguntada ao mesmo tempo e assume se ele falhar.": {
-    es: "Es Jev quien elige el agente de cada mensaje; a tu IA de siempre se le sigue preguntando al mismo tiempo y asume si él falla.",
-  },
-  "O Jev voltou a só observar.": { es: "Jev volvió a solo observar." },
-  "Observando — a sua IA principal ainda decide. Compare os dois antes de deixar o Jev decidir.": {
-    es: "Observando: tu IA de siempre todavía decide. Compara los dos antes de dejar que Jev decida.",
-  },
-  "Decidindo — cada tarefa abaixo diz o que o Jev decide nela.": {
-    es: "Decidiendo: cada tarea de abajo dice qué decide Jev en ella.",
-  },
-  "Decidindo em parte — cada tarefa abaixo diz se o Jev decide ou só observa nela.": {
-    es: "Decidiendo en parte: cada tarea de abajo dice si Jev decide o solo observa en ella.",
-  },
   // As frases do cartão do Jev quando as tarefas em cascata rodam (CartaoDoJev.tsx, `fraseObservando`/`fraseDecidindo`).
-  "Observando — o Jev conta as mensagens em que o cliente faz um pedido que a regra atual não reconheceu, e avisa a equipe na Central. Ele não decide nada no atendimento.": {
-    es: "Observando: Jev cuenta los mensajes en los que el cliente hace un pedido que la regla de hoy no reconoció y avisa al equipo en la Central. No decide nada en la atención.",
-  },
-  "Observando — o Jev só conta as mensagens em que o cliente faz um pedido que a regra atual não reconheceu. Nada muda no atendimento.": {
-    es: "Observando: Jev solo cuenta los mensajes en los que el cliente hace un pedido que la regla de hoy no reconoció. Nada cambia en la atención.",
-  },
-  "Observando — a sua IA principal ainda decide e o Jev só é comparado com ela. Compare os dois antes de deixar o Jev decidir. Nos pedidos do cliente, ele conta as mensagens em que a regra atual não reconheceu o pedido e avisa a equipe.": {
-    es: "Observando: donde Jev compara, tu IA de siempre todavía decide; compara los dos antes de dejar que Jev decida. En los pedidos del cliente, cuenta los mensajes en los que la regla de hoy no reconoció el pedido y avisa al equipo.",
-  },
-  "Observando — a sua IA principal ainda decide e o Jev só é comparado com ela. Compare os dois antes de deixar o Jev decidir. Nos pedidos do cliente, ele só conta as mensagens em que a regra atual não reconheceu o pedido.": {
-    es: "Observando: donde Jev compara, tu IA de siempre todavía decide; compara los dos antes de dejar que Jev decida. En los pedidos del cliente, solo cuenta los mensajes en los que la regla de hoy no reconoció el pedido.",
-  },
-  "Decidindo em parte — cada tarefa abaixo diz se o Jev decide, só observa ou avisa a equipe nela.": {
-    es: "Decidiendo en parte: cada tarea de abajo dice si Jev decide, solo observa o avisa al equipo en ella.",
-  },
   // O que "Decide" quer dizer em cada tarefa: tomar o lugar ou somar o sinal.
-  "O Jev mede primeiro; a sua IA principal só entra se ele não responder.": {
-    es: "Jev mide primero; tu IA de siempre solo entra si él no responde.",
-  },
-  "O alerta do Jev passa a contar junto com o da sua IA principal: vale o mais forte dos dois, e o Jev nunca apaga o dela.": {
-    es: "La alerta de Jev pasa a contar junto con la de tu IA de siempre: vale la más fuerte de las dos, y Jev nunca borra la de ella.",
-  },
-  "A sua IA principal continua sendo consultada a cada mensagem, junto com o Jev, e continua gerando custo. Vale a escolha do Jev; a dela entra quando ele não responde. Sem resposta da sua IA principal, vale o agente anterior ou o “Agente de fallback” do roteador — nunca só o Jev.": {
-    es: "A tu IA de siempre se le sigue preguntando en cada mensaje, al mismo tiempo que a Jev, y sigue costando: vale la elección de Jev, y la de ella entra cuando él no responde. Sin la respuesta de tu IA de siempre, vale el agente de antes o el “Agente de fallback” del enrutador — nunca solo Jev.",
-  },
-  "Decidindo sozinho no clima — a empresa ainda não tem uma IA principal que meça o clima, então o Jev mede sem reserva. As outras tarefas dizem abaixo o que fazem.": {
-    es: "Decidiendo por su cuenta en el clima: la empresa todavía no tiene una IA principal que mida el clima, así que Jev mide sin respaldo. Las otras tareas dicen abajo qué hacen.",
-  },
   "Ainda não há mensagens medidas pelos dois. A comparação aparece aqui assim que houver.": {
     es: "Todavía no hay mensajes medidos por los dos. La comparación aparece aquí en cuanto los haya.",
   },
   "Nos últimos": { es: "En los últimos" },
-  "dias, o Jev e a sua IA principal chegaram à mesma conclusão em": {
-    es: "días, Jev y tu IA de siempre llegaron a la misma conclusión en",
-  },
   // A concordância das tarefas que não são o clima (CartaoDoJev.tsx).
-  "dias, o Jev e a sua IA principal deram o mesmo alerta (nenhum, leve ou forte) em": {
-    es: "días, Jev y tu IA de siempre dieron la misma alerta (ninguna, leve o fuerte) en",
-  },
-  "dias, o Jev e a sua IA principal levariam o cliente ao mesmo agente em": {
-    es: "días, Jev y tu IA de siempre llevarían al cliente al mismo agente en",
-  },
-  "Só o Jev daria o alerta forte em": { es: "Solo Jev daría la alerta fuerte en" },
   // A tarefa do Jev na resposta ao follow-up (lib/ai/decisao/tarefas.ts, CartaoDoJev.tsx).
   "Lê a resposta do cliente à mensagem do follow-up, sozinha, e diz em qual das saídas que você criou no fluxo ela se encaixa.": {
     es: "Lee la respuesta del cliente al mensaje del seguimiento, por separado, y dice en cuál de las salidas que creaste en el flujo encaja.",
   },
-  "Por enquanto, nesta tarefa o Jev só observa e não há como deixar o Jev decidir: quem escolhe a saída do fluxo é sempre a sua IA principal. Como a saída muda o caminho do cliente, primeiro medimos, com respostas reais, o quanto os dois concordam.": {
-    es: "En esta versión, Jev solo observa esta tarea: quien elige la salida del flujo es siempre tu IA de siempre, y no hay forma de dejar que Jev decida. La salida elegida cambia el camino del cliente en el flujo, así que primero se mide, con respuestas reales, cuánto coinciden los dos.",
-  },
-  "dias, o Jev e a sua IA principal puseram a resposta do cliente na mesma saída do fluxo em": {
-    es: "días, Jev y tu IA de siempre pusieron la respuesta del cliente en la misma salida del flujo en",
-  },
   "Começou sozinha, só observando: nada muda para o cliente.": {
     es: "Empezó por su cuenta, solo observando: nada cambia para el cliente.",
-  },
-  "Observando — a sua IA principal decide, e o Jev só é comparado com ela.": {
-    es: "Observando: tu IA de siempre decide, y Jev solo se compara con ella.",
-  },
-  "Observando — a sua IA principal decide e o Jev só é comparado com ela. Nos pedidos do cliente, ele conta as mensagens em que a regra atual não reconheceu o pedido e avisa a equipe.": {
-    es: "Observando: donde Jev compara, tu IA de siempre decide, y él solo se compara con ella. En los pedidos del cliente, cuenta los mensajes en los que la regla de hoy no reconoció el pedido y avisa al equipo.",
-  },
-  "Observando — a sua IA principal decide e o Jev só é comparado com ela. Nos pedidos do cliente, ele só conta as mensagens em que a regra atual não reconheceu o pedido.": {
-    es: "Observando: donde Jev compara, tu IA de siempre decide, y él solo se compara con ella. En los pedidos del cliente, solo cuenta los mensajes en los que la regla de hoy no reconoció el pedido.",
   },
   "Onde ele decide, vale a escolha que você fez antes de desligá-lo; onde só observa, a sua IA principal continua decidindo.": {
     es: "Donde decide, vale la elección que hiciste antes de desactivarlo; donde solo observa, tu IA de siempre sigue decidiendo.",
@@ -5144,7 +4947,6 @@ export const DICIONARIO: Traducoes = {
   "Onde ele só observa, a sua IA principal continua decidindo.": {
     es: "Donde solo observa, tu IA de siempre sigue decidiendo.",
   },
-  "delas — é o que muda se você deixar o Jev decidir.": { es: "de ellos: es lo que cambia si dejas que Jev decida." },
   // As tarefas em cascata do Jev: os pedidos do cliente (lib/ai/decisao/tarefas.ts, CartaoDoJev.tsx).
   "Perceber pedido para falar com uma pessoa": {
     es: "Detectar pedidos de hablar con una persona",
@@ -5158,61 +4960,13 @@ export const DICIONARIO: Traducoes = {
   "Lê cada mensagem do cliente em que a regra atual não reconheceu um pedido para parar de receber mensagens e conta quantas tinham esse pedido. Só a regra atual bloqueia o contato, quando o cliente envia PARAR.": {
     es: "Lee el mensaje del cliente, por separado, cuando la regla de hoy no vio en él un pedido de dejar de recibir mensajes, y cuenta los mensajes con ese pedido que ella no reconoció. Quien bloquea el contacto es solo la regla de hoy, cuando el propio cliente envía BAJA.",
   },
-  "Quando o Jev percebe um pedido para falar com uma pessoa que a regra não pegou, ele abre um aviso na Central para alguém da equipe decidir. Ele nunca passa a conversa sozinho.": {
-    es: "Cuando Jev detecta un pedido de hablar con una persona que la regla no captó, abre un aviso en la Central para que alguien del equipo decida. Nunca transfiere la conversación por su cuenta.",
-  },
-  "Quando o Jev perceber um pedido para falar com uma pessoa que a regra não pegou, ele abre um aviso na Central para alguém da equipe decidir. Ele nunca passa a conversa sozinho.": {
-    es: "Cuando Jev detecte un pedido de hablar con una persona que la regla no captó, abrirá un aviso en la Central para que alguien del equipo decida. Nunca transfiere la conversación por su cuenta.",
-  },
-  "Quando o Jev percebe um pedido para parar de receber mensagens que a regra não reconheceu, ele abre um aviso na Central para a equipe conferir. Só a regra atual bloqueia o contato, quando o cliente envia PARAR; o Jev nunca bloqueia ninguém.": {
-    es: "Cuando Jev detecta un pedido de dejar de recibir mensajes que la regla no captó, abre un aviso en la Central para que alguien del equipo lo revise. Quien bloquea el contacto es solo la regla de hoy, cuando el propio cliente envía BAJA: Jev nunca bloquea a nadie.",
-  },
-  "Quando o Jev perceber um pedido para parar de receber mensagens que a regra não reconheceu, ele abre um aviso na Central para a equipe conferir. Só a regra atual bloqueia o contato, quando o cliente envia PARAR; o Jev nunca bloqueia ninguém.": {
-    es: "Cuando Jev detecte un pedido de dejar de recibir mensajes que la regla no captó, abrirá un aviso en la Central para que alguien del equipo lo revise. Quien bloquea el contacto es solo la regla de hoy, cuando el propio cliente envía BAJA: Jev nunca bloquea a nadie.",
-  },
   // A frase das mensagens percebidas, INTEIRA, para uma e várias (e, mais abaixo,
   // nenhuma): montada de pedaços ("Nos últimos" + "pedido"), ela saía torta
   // fora do português.
-  "Nos últimos {dias} dias, o Jev percebeu {n} mensagem pedindo para falar com uma pessoa em que a regra atual não reconheceu o pedido.": {
-    es: "En los últimos {dias} días, Jev detectó {n} mensaje que pide hablar con una persona en el que la regla de hoy no reconoció el pedido.",
-  },
-  "Nos últimos {dias} dias, o Jev percebeu {n} mensagens pedindo para falar com uma pessoa em que a regra atual não reconheceu o pedido.": {
-    es: "En los últimos {dias} días, Jev detectó {n} mensajes que piden hablar con una persona en los que la regla de hoy no reconoció el pedido.",
-  },
-  "Nos últimos {dias} dias, o Jev percebeu {n} mensagem pedindo para parar de receber mensagens em que a regra atual não reconheceu o pedido.": {
-    es: "En los últimos {dias} días, Jev detectó {n} mensaje que pide dejar de recibir mensajes en el que la regla de hoy no reconoció el pedido.",
-  },
-  "Nos últimos {dias} dias, o Jev percebeu {n} mensagens pedindo para parar de receber mensagens em que a regra atual não reconheceu o pedido.": {
-    es: "En los últimos {dias} días, Jev detectó {n} mensajes que piden dejar de recibir mensajes en los que la regla de hoy no reconoció el pedido.",
-  },
-  "Nos últimos {dias} dias, o Jev ainda não percebeu nenhuma mensagem pedindo para falar com uma pessoa em que a regra atual não reconheceu o pedido.": {
-    es: "En los últimos {dias} días, Jev todavía no detectó ningún mensaje que pida hablar con una persona en el que la regla de hoy no haya reconocido el pedido.",
-  },
-  "Nos últimos {dias} dias, o Jev ainda não percebeu nenhuma mensagem pedindo para parar de receber mensagens em que a regra atual não reconheceu o pedido.": {
-    es: "En los últimos {dias} días, Jev todavía no detectó ningún mensaje que pida dejar de recibir mensajes en el que la regla de hoy no haya reconocido el pedido.",
-  },
-  "Nos pedidos do cliente, o Jev só conta as mensagens em que a regra atual não reconheceu o pedido — nada muda no atendimento.": {
-    es: "En los pedidos del cliente, Jev solo cuenta los mensajes en los que la regla de hoy no reconoció el pedido: nada cambia en la atención.",
-  },
-  "Nos pedidos do cliente, o Jev conta as mensagens em que a regra atual não reconheceu o pedido e avisa a equipe na Central — ele não decide nada no atendimento.": {
-    es: "En los pedidos del cliente, Jev cuenta los mensajes en los que la regla de hoy no reconoció el pedido y avisa al equipo en la Central: no decide nada en la atención.",
-  },
-  "Não roda agora: nenhum atendente automático está no ar — o Jev só é perguntado onde um atendente responderia. Publique um agente num número, ou tire um agente da pausa, em Agentes.": {
-    es: "No se ejecuta ahora: ningún agente automático está en línea; solo se le pregunta a Jev donde un agente respondería. Publica un agente en un número, o quita un agente de la pausa, en Agentes.",
-  },
-  "Não roda agora: quem conduz as conversas desta empresa é um sistema de fora. O Jev só é perguntado onde um atendente automático daqui responderia.": {
-    es: "No se ejecuta ahora: un sistema externo lleva las conversaciones de esta empresa. Solo se le pregunta a Jev donde un agente automático de aquí respondería.",
-  },
   "Perceber pedidos do cliente": {
     es: "Detectar pedidos del cliente",
   },
   // O "por quê" da chamada dos pedidos em IA › Execuções (`PEDIDOS_DO_CLIENTE`).
-  "O Jev foi perguntado se esta mensagem traz um pedido que a regra atual não viu. Ele não bloqueia nem passa a conversa.": {
-    es: "Se le preguntó a Jev si este mensaje trae un pedido que la regla de hoy no vio. Él no bloquea ni transfiere la conversación.",
-  },
-  "O Jev não respondeu: valeu só a regra atual.": {
-    es: "Jev no respondió: valió solo la regla de hoy.",
-  },
   // A conferência de campo do negócio (#2234): a tarefa no cartão e o porquê em IA › Execuções.
   "Conferir o campo antes de a IA gravar": {
     es: "Verificar el campo antes de que la IA lo guarde",
@@ -5220,23 +4974,8 @@ export const DICIONARIO: Traducoes = {
   "Lê o que o cliente disse nas mensagens ainda sem resposta do turno e confere se o valor que a IA quer gravar no campo personalizado do lead foi ele quem informou.": {
     es: "Lee lo que el cliente dijo en los mensajes aún sin respuesta del turno y verifica si el valor que la IA quiere guardar en el campo personalizado del negocio lo informó él.",
   },
-  "O Jev confere, nas mensagens do cliente deste turno, se foi o cliente quem informou o valor do campo. Se não foi, o valor não é gravado e o assistente pergunta ao cliente; os outros campos da mesma chamada são gravados normalmente.": {
-    es: "Jev verifica, en los mensajes que el cliente dejó sin respuesta en este turno, si fue él quien dijo el valor del campo. El valor que no dijo deja de guardarse y se le indica al asistente que se lo pregunte; los demás campos de la misma llamada se siguen guardando.",
-  },
-  "Antes de a IA gravar um campo personalizado do lead, o Jev confere nas mensagens se foi o cliente quem informou o valor. Se não foi, o campo não é gravado e a IA pergunta ao cliente.": {
-    es: "Antes de que la IA guarde un campo personalizado del negocio, Jev verificará en los mensajes del cliente si fue él quien informó ese valor. Si no lo dijo, el campo no se guarda y la IA se lo pregunta al cliente.",
-  },
-  "dias, o Jev e o jeito de hoje deram o mesmo destino a": {
-    es: "días, Jev y la forma actual le dieron el mismo destino a",
-  },
   "campos do lead.": {
     es: "campos del negocio.",
-  },
-  "O Jev foi perguntado se o cliente disse, nas mensagens ainda sem resposta deste turno, o valor do campo personalizado do lead que a IA ia gravar.": {
-    es: "Se le preguntó a Jev si el cliente dijo, en los mensajes aún sin respuesta de este turno, el valor del campo personalizado del negocio que la IA iba a guardar.",
-  },
-  "O Jev não respondeu: o campo foi gravado como antes, sem a conferência.": {
-    es: "Jev no respondió: el campo se guardó como antes, sin la verificación.",
   },
   "Ver as conversas:": {
     es: "Ver las conversaciones:",
@@ -5254,29 +4993,11 @@ export const DICIONARIO: Traducoes = {
   "Avisar a equipe?": {
     es: "¿Avisar al equipo?",
   },
-  "Agora o Jev avisa a equipe.": {
-    es: "Ahora Jev avisa al equipo.",
-  },
-  "Começou sozinha, só observando: nada muda até você pedir para o Jev avisar a equipe.": {
-    es: "Empezó sola, solo observando: nada cambia hasta que le pidas a Jev que avise al equipo.",
-  },
-  "Pedido para falar com uma pessoa, percebido pelo Jev": {
-    es: "Pedido de hablar con una persona, detectado por Jev",
-  },
-  "Pedido para parar de receber mensagens, percebido pelo Jev": {
-    es: "Pedido de dejar de recibir mensajes, detectado por Jev",
-  },
   "Um cliente parece pedir para falar com uma pessoa": {
     es: "Un cliente parece pedir hablar con una persona",
   },
   "Um cliente parece pedir para parar de receber mensagens": {
     es: "Un cliente parece pedir dejar de recibir mensajes",
-  },
-  "O Jev percebeu, numa mensagem do cliente, um pedido para falar com uma pessoa que a regra atual não reconheceu. Abra a conversa e confira se alguém da equipe já assumiu — o Jev não passa a conversa sozinho.": {
-    es: "Jev detectó, en un mensaje del cliente, un pedido de hablar con una persona que la regla de hoy no reconoció. Abre la conversación y verifica si alguien del equipo ya la asumió; Jev no transfiere la conversación por su cuenta.",
-  },
-  "O Jev percebeu, numa mensagem do cliente, um pedido para parar de receber mensagens que a regra atual não reconheceu. Abra a conversa e confira. Se o cliente quer mesmo parar, assuma o atendimento (o assistente para de responder) e peça que ele envie PARAR — é assim que o contato é bloqueado. O Jev nunca bloqueia ninguém.": {
-    es: "Jev detectó, en un mensaje del cliente, un pedido de dejar de recibir mensajes que la regla de hoy no reconoció. Abre la conversación y revísala. Si el cliente de verdad quiere dejar de recibir mensajes, asume la atención para que el asistente deje de responder y pídele que responda BAJA: así el contacto queda bloqueado. Jev nunca bloquea a nadie.",
   },
   "Um cliente pediu para falar com uma pessoa num áudio": {
     es: "Un cliente pidió hablar con una persona en un audio",
@@ -5310,30 +5031,19 @@ export const DICIONARIO: Traducoes = {
   "Clientes irritados percebidos": { es: "Clientes molestos detectados" },
   "Tempo médio": { es: "Tiempo promedio" },
   "Vezes que a IA principal cobriu o Jev": { es: "Veces que la IA de siempre cubrió a Jev" },
-  "O Jev não conseguiu medir.": { es: "Jev no pudo medir." },
   "Ver as decisões do Jev": { es: "Ver las decisiones de Jev" },
   "Deixar o Jev decidir": { es: "Dejar que Jev decida" },
   "Voltar a só observar": { es: "Volver a solo observar" },
   // A linha do Jev no cartão do ponto (`PainelDeProvedores.tsx`).
-  "O Jev mede primeiro; o modelo abaixo é a reserva.": {
-    es: "Jev mide primero; el modelo de abajo es el respaldo.",
-  },
   "O Jev observa; o modelo abaixo ainda decide.": {
     es: "Jev observa; el modelo de abajo todavía decide.",
   },
   "O modelo abaixo decide; o Jev soma o sinal dele, sem nunca apagar o do modelo.": {
     es: "El modelo de abajo decide; Jev suma su señal, sin borrar nunca la del modelo.",
   },
-  "Vale a escolha do Jev, mas o modelo abaixo continua sendo chamado a cada mensagem: é a reserva quando o Jev não responde, e sem ele o Jev não escolhe sozinho.": {
-    es: "Vale la elección de Jev, pero el modelo de abajo se sigue llamando en cada mensaje: es el respaldo cuando Jev no responde, y sin él Jev no elige solo.",
-  },
-  "O Jev mede sozinho: não há modelo de reserva.": {
-    es: "Jev mide solo: no hay modelo de respaldo.",
-  },
   // IA › Execuções, o filtro do Jev.
   "Só o Jev": { es: "Solo Jev" },
   "Mostrando só o Jev": { es: "Mostrando solo Jev" },
-  "O Jev ainda não mediu nenhuma mensagem.": { es: "Jev todavía no midió ningún mensaje." },
   "Default:": { es: "Predeterminado:" },
 
   // ─── Admin de plataforma: casca (shell, sidebar, banner, impersonate) ───
@@ -9153,9 +8863,6 @@ export const DICIONARIO: Traducoes = {
   "o provedor de inteligência artificial contratado pelo operador, que recebe o trecho da conversa necessário para gerar a resposta ou avaliar a conversa;": {
     es: "el proveedor de inteligencia artificial contratado por el operador, que recibe el fragmento de la conversación necesario para generar la respuesta o evaluar la conversación;",
   },
-  "quando o operador liga o Jev (desligado por padrão), a TypeSafe AI, nos Estados Unidos, que recebe cada mensagem do cliente, sozinha e já sem CPF, telefone e e-mail, para avaliar se ele está irritado, se a mensagem tenta manipular o atendimento automático, a qual área da empresa ela se destina, se ela pede para falar com uma pessoa ou para parar de receber mensagens e, quando ela responde a um follow-up, em qual das saídas do fluxo ela se encaixa;": {
-    es: "cuando el operador activa Jev (desactivado por defecto), TypeSafe AI, en Estados Unidos, que recibe cada mensaje del cliente, por separado y ya sin CPF, teléfono ni correo, para evaluar si está molesto, si el mensaje intenta manipular la atención automática, a qué área de la empresa se dirige, si pide hablar con una persona o dejar de recibir mensajes y, cuando responde a un seguimiento, en cuál de las salidas del flujo encaja;",
-  },
   "quando o operador cadastra uma chave de Mapas (desligado por padrão), o Google, que recebe as coordenadas da localização que o cliente compartilhou, para devolver a rua e a cidade aproximadas;": {
     es: "cuando el operador registra una clave de Mapas (desactivado por defecto), Google, que recibe las coordenadas de la ubicación que el cliente compartió, para devolver la calle y la ciudad aproximadas;",
   },
@@ -10832,15 +10539,6 @@ export const DICIONARIO: Traducoes = {
   },
   // PATCH /api/v1/ai/jev. Fora da varredura de tela (pastas `api` não entram), e
   // chegam ao admin como a mensagem do erro.
-  "Ligar o Jev manda cada mensagem dos clientes, uma de cada vez e sem o resto da conversa, para a TypeSafe AI, nos Estados Unidos. Para ligar, confirme que você está de acordo.": {
-    es: "Activar Jev envía cada mensaje de los clientes, uno por vez y sin el resto de la conversación, a TypeSafe AI, en Estados Unidos. Para activarlo, confirma que estás de acuerdo.",
-  },
-  "Para ligar o Jev, cole a chave dele em Credenciais e espere o teste da chave passar.": {
-    es: "Para activar Jev, pega su clave en Credenciales y espera a que pase la prueba de la clave.",
-  },
-  "Se a sua empresa é da área da saúde: as mensagens que o Jev lê podem conter dado de saúde, que a LGPD trata como sensível. Antes de ligar, confirme com o responsável pela LGPD se o contrato da TypeSafe cobre esse tipo de dado.": {
-    es: "Si tu empresa es del área de la salud: los mensajes que lee Jev pueden contener datos de salud, que la LGPD trata como sensibles. Antes de activarlo, consulta con quien se encarga de la LGPD en la empresa si el contrato de TypeSafe cubre ese tipo de dato.",
-  },
   "Não consegui checar o pedido de atualização.": { es: "No pude verificar la solicitud de actualización." },
   "Não consegui finalizar a atualização.": { es: "No pude finalizar la actualización." },
   "Não consegui gravar o estado.": { es: "No pude guardar el estado." },
@@ -12053,9 +11751,6 @@ export const DICIONARIO: Traducoes = {
   "Credencial atualizada.": { es: "Credencial actualizada." },
   "Trocar a chave aqui mantém os agentes ligados nela: no próximo atendimento eles já usam a chave nova. Deixe a chave em branco para mudar só o nome.": {
     es: "Al cambiar la clave aquí, los agentes que la usan se mantienen conectados: en su próxima conversación ya usarán la clave nueva. Deja la clave en blanco para cambiar solo el nombre.",
-  },
-  "Trocar a chave aqui mantém o Jev ligado: na próxima mensagem ele já usa a chave nova. Deixe a chave em branco para mudar só o nome.": {
-    es: "Cambiar la clave aquí mantiene Jev activado: en el próximo mensaje ya usa la clave nueva. Deja la clave en blanco para cambiar solo el nombre.",
   },
   "versão(ões) de agente": { es: "versión(es) de agente" },
   "Para trocar a chave, use Editar. Só é possível excluir uma chave que nenhuma versão usa — e versões publicadas ou substituídas não podem trocar de chave, então a exclusão fica bloqueada enquanto esse histórico existir.": {
@@ -15399,14 +15094,9 @@ export const DICIONARIO: Traducoes = {
   "Seu teste grátis termina nas próximas 24 horas.": { es: "Tu prueba gratis termina en las próximas 24 horas." },
   "Ver o plano": { es: "Ver el plan" },
   "Não foi necessário consultar a IA principal.": { es: "No fue necesario consultar a la IA de siempre." },
-  "O Jev decidiu sozinho; a IA principal não foi chamada.": { es: "Jev decidió solo; no se llamó a la IA de siempre." },
-  "O Jev precisou de reserva. A IA principal foi consultada; sem resposta válida, valem as regras de fallback do roteador.": { es: "Jev necesitó respaldo. Se consultó a la IA de siempre; sin respuesta válida, se aplican las reglas de respaldo del enrutador." },
 
   "Janela de histórico": { es: "Ventana de historial" },
-  "A janela é a da sua IA principal. O Jev recebe só a mensagem atual.": { es: "La ventana es la de tu IA de siempre. Jev recibe solo el mensaje actual." },
 
-  "O Jev escolhe primeiro. A IA principal só entra em caso de falha, baixa confiança ou intenção inválida.": { es: "Jev elige primero. La IA de siempre solo interviene en caso de fallo, baja confianza o intención inválida." },
-  "Sem a sua IA principal, o Jev não escolhe o agente sozinho: é ela que cobre quando ele falha ou fica em dúvida. Cadastre uma chave de IA em Agentes IA › Credenciais para usar este modo. Até lá, ele só compara.": { es: "Sin tu IA de siempre, Jev no elige el agente solo: es ella la que cubre cuando él falla o duda. Registra una clave de IA en Agentes IA › Credenciales para usar este modo. Hasta entonces, vale la comparación." },
   "Editar ritmo": { es: "Editar ritmo" },
   "Ritmo atualizado. A campanha continua pausada.": { es: "Ritmo actualizado. La campaña sigue en pausa." },
   "Só dá para ajustar com a campanha pausada. Ao retomar, o próximo envio já usa o ritmo novo. Limite de 1 a 50 por dia e intervalo de 5 a 1440 minutos.": { es: "Solo se puede ajustar con la campaña en pausa. Al reanudar, el próximo envío ya usa el ritmo nuevo. Límite de 1 a 50 por día e intervalo de 5 a 1440 minutos." },

@@ -303,9 +303,9 @@ export async function GET(): Promise<Response> {
     // mostrá-lo nem trocá-lo (invariante 6: toda configuração tem superfície).
     padrao: padraoDaOrganizacao,
     provedores: PROVEDORES.filter((p) => oferece(p.id)),
-    // Só chave de quem CONVERSA. A do Jev contada aqui apagaria o aviso "você
-    // ainda não cadastrou nenhuma chave" com a empresa sem IA para atender, e
-    // nenhum ponto desta tela sabe usá-la.
+    // Só chave de quem CONVERSA: chave de outro papel contada aqui apagaria o
+    // aviso "você ainda não cadastrou nenhuma chave" com a empresa sem IA para
+    // atender, e nenhum ponto desta tela saberia usá-la.
     credenciais: (credsRes.data ?? []).filter((c) => oferece(c.provider)),
     // Sem chave cadastrada, o aviso só pode dizer "o atendimento usa a chave que
     // veio na instalação" quando ela existe. A mesma conta de

@@ -65,7 +65,8 @@ const DONO_NO_SQL: Record<string, string> = {
   // e este par é a prova: a razão escrita não correspondia ao código, e ninguém
   // percebeu até a revisão medir o repo.
   PROSPECCAO: "fn_expurgar_prospeccao_vencida",
-  // migration 0421 — as observações do Jev. Entra no MESMO commit da migration.
+  // migration 0421 — as decisões do roteador (nome herdado de quando a função
+  // varria também as observações da segunda camada, que saiu na 0726).
   OBSERVACOES_DO_JEV: "fn_expurgar_observacoes_do_jev",
   // migration 0428 — os candidatos ao golden set (issue #1695).
   CANDIDATOS_GOLDEN: "fn_expurgar_candidatos_do_golden",

@@ -169,7 +169,7 @@ export function AddCredentialDialog({ open, onOpenChange, providerInicial = "ant
             `${t("Validada")} — ${justCreated.models_available.length} ${t("modelos disponíveis.")}`,
           );
         } else if (justCreated?.validation_error) {
-          const erro = descreverErroDeValidacao(justCreated.validation_error, justCreated.provider);
+          const erro = descreverErroDeValidacao(justCreated.validation_error);
           toast.error(
             erro.generico
               ? `${t("Falha na validação")} (${justCreated.validation_error}).`
@@ -244,7 +244,7 @@ export function AddCredentialDialog({ open, onOpenChange, providerInicial = "ant
                   {conexao.erro === null
                     ? ""
                     : (() => {
-                        const descrito = descreverErroDeValidacao(conexao.erro, provider);
+                        const descrito = descreverErroDeValidacao(conexao.erro);
                         return descrito.generico
                           ? `${t("Falha na validação")} (${conexao.erro}).`
                           : t(descrito.frase);

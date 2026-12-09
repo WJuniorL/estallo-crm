@@ -106,8 +106,8 @@ describe("classificador anti-jailbreak — advisório de verdade", () => {
 
     const veredito = await classifyJailbreak(db, cfg, ids, { message: "quanto custa?" }, { log });
 
-    // `falhou`: o `none` é o degrade, não um veredito — quem soma outro sinal
-    // ao dele (o Jev) precisa da diferença.
+    // `falhou`: o `none` é o degrade, não um veredito — quem somasse outro
+    // sinal ao dele precisaria da diferença.
     expect(veredito).toEqual({ flag: false, level: "none", reason: null, falhou: true });
     expect(warns.map((w) => w.msg)).toContain(
       "jailbreak: classificador falhou — turno segue sem sinal",

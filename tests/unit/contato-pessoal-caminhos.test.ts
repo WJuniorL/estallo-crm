@@ -171,13 +171,6 @@ describe("caminho 6 — campanha não carimba resposta de pessoal", () => {
   });
 });
 
-describe("caminho 7 — Jev não é perguntado para pessoal (belt)", () => {
-  it("observarPedidos retorna nada antes de perguntar", () => {
-    const src = semComentarios(fonte("lib", "ai", "decisao", "pedidos.ts"));
-    expect(src).toMatch(/is_personal/);
-  });
-});
-
 describe("caminho 8 — webhook/automação não casa evento de pessoal", () => {
   it("runAutomationForEvent pula com skipped/contato_pessoal", () => {
     const src = semComentarios(fonte("lib", "automation", "engine.ts"));

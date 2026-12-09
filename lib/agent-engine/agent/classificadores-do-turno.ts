@@ -8,7 +8,7 @@
  * Os dois auxiliares leem a MENSAGEM NOVA do cliente. No `followup_turn` e no
  * `case_reply_turn` não há mensagem nova: a última do cliente já foi
  * classificada no turno dela, e reclassificá-la pagava duas chamadas de modelo
- * para devolver a mesma resposta. É o critério que o Jev já usava. A prévia
+ * para devolver a mesma resposta. A prévia
  * (`jobKind === null`) simula uma mensagem nova e continua classificando.
  *
  * Perda aceita, por escrito: a escalação "manipulação alta + promessa fora de

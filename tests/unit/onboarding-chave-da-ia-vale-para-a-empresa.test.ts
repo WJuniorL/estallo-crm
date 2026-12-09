@@ -314,13 +314,13 @@ describe("onboarding: a IA escolhida no passo da chave vale para a empresa intei
     expect(r.ok && r.aviso).toBe("nao_gravou");
   });
 
-  it("a chave do Jev NÃO vira a IA da empresa: ele decide, não conversa", async () => {
+  it("chave de provedor que o produto não oferece NÃO vira a IA da empresa", async () => {
     // O passo responde "qual IA vai atender seus clientes" e grava o padrão da
-    // empresa inteira. O Jev tem chave, mas não escreve: aceito aqui, todo
-    // ponto sem escolha própria passaria a pedir texto a quem só devolve nota.
+    // empresa inteira. Provedor fora da lista aceito aqui deixaria o padrão
+    // apontando para quem ninguém sabe chamar.
     montarBanco();
 
-    const r = await salvarChaveDaIa(formulario({ provider: "typesafe", api_key: "apikey_de_teste_1234567" }));
+    const r = await salvarChaveDaIa(formulario({ provider: "fornecedor-que-saiu", api_key: "apikey_de_teste_1234567" }));
 
     expect(r.ok).toBe(false);
     expect(guardarCredencial).not.toHaveBeenCalled();

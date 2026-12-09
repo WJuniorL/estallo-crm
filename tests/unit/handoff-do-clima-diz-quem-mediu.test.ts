@@ -1,11 +1,11 @@
 /**
- * O ELO DO MEIO DO D11: o alerta de clima diz qual motor mediu, e o handler o
- * repassa à passagem.
+ * O ELO DO MEIO: o alerta de clima diz qual motor mediu, e o handler o repassa
+ * à passagem.
  *
  * O worker grava `sentiment_engine` no alerta (`clima-da-conversa-no-worker`) e
- * o orquestrador escreve "(percebido pelo Jev)" quando o recebe
- * (`passagem-registro-e-dedup`). Sem este arquivo, apagar a linha do handler
- * que liga os dois deixaria os dois testes verdes e a marca sumida da tela.
+ * a passagem o guarda no metadata (`passagem-registro-e-dedup`). Sem este
+ * arquivo, apagar a linha do handler que liga os dois deixaria os dois testes
+ * verdes e o dado perdido no caminho.
  */
 import { describe, expect, it, vi } from "vitest";
 
@@ -35,12 +35,12 @@ describe("handler do alerta de clima", () => {
     await aiHandoffFromSentimentHandler.handle({
       organization_id: "org-1",
       entity_id: "msg-1",
-      payload: { message_id: "msg-1", conversation_id: "conv-1", sentiment_score: 0, sentiment_engine: "jev" },
+      payload: { message_id: "msg-1", conversation_id: "conv-1", sentiment_score: 0, sentiment_engine: "llm" },
     } as unknown as EventRow);
 
     expect(vi.mocked(triggerHandoff).mock.calls[0]![0].metadata).toMatchObject({
       sentiment_score: 0,
-      sentiment_engine: "jev",
+      sentiment_engine: "llm",
     });
   });
 });

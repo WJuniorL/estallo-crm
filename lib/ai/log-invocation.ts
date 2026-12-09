@@ -50,7 +50,7 @@ export interface LogInvocationInput {
   completion_tokens: number;
   latency_ms: number;
   /**
-   * Gravado como veio — sem arredondar. Quem cota em fração (o Jev) chega aqui em
+   * Gravado como veio — sem arredondar. Quem cota em fração chega aqui em
    * fração. `null` = preço desconhecido, que a coluna aceita e é mais honesto que 0.
    */
   cost_cents: number | null;
@@ -60,7 +60,7 @@ export interface LogInvocationInput {
   origem_da_escolha?: OrigemDaEscolha;
   finish_reason?: string | null;
   /**
-   * Quando quem chama já tem o código canônico da falha (o Jev devolve o seu).
+   * Quando quem chama já tem o código canônico da falha.
    * Sem ele, o código sai de `error_payload` pela régua do motor.
    */
   error_code?: string;
@@ -176,7 +176,9 @@ export function providerDoModelo(model: string): string {
   if (m.startsWith("openai/") || m.startsWith("gpt") || m.startsWith("text-embedding")) return "openai";
   if (m.startsWith("google/") || m.startsWith("gemini")) return "google";
   // ANTES do ramo da barra: `typesafe/jev-1.13.0` tem barra e seria atribuído à
-  // OpenRouter, jogando o custo do Jev na conta de outro provedor.
+  // OpenRouter, jogando o custo na conta de outro provedor. Nada emite mais
+  // esses modelos (a segunda camada de decisão saiu em 09/12/2026); a régua
+  // fica pelas linhas históricas de `llm_calls`, que a tela de Uso soma.
   if (m.startsWith("typesafe/") || m.startsWith("jev")) return "typesafe";
   if (m.includes("/")) return "openrouter";
   return "desconhecido";

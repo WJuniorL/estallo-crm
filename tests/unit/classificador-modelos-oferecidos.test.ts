@@ -78,11 +78,11 @@ describe("listClassifierModels", () => {
     expect(out[0]?.origem).toBe("org");
   });
 
-  it("a chave do Jev (que não conversa) não abre o catálogo dele como classificador", async () => {
+  it("a chave de um provedor que o produto não oferece não abre o catálogo dele como classificador", async () => {
     let pedidos: unknown = null;
     const out = await listClassifierModels(
       db({
-        creds: { data: [{ provider: "typesafe" }, { provider: "openai" }] },
+        creds: { data: [{ provider: "fornecedor-que-saiu" }, { provider: "openai" }] },
         models: { data: [{ provider: "openai", model_id: "gpt-5-mini", display_name: "GPT-5 mini" }] },
         onIn: (v) => (pedidos = v),
       }),

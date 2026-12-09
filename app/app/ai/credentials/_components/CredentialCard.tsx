@@ -35,7 +35,7 @@ import {
   type CredentialStatus,
 } from "@/hooks/ai/useCredentials";
 import { useT } from "@/hooks/i18n/useT";
-import { ehProvedorDeDecisao, PROVEDORES_COM_CHAVE } from "@/lib/ai/pontos/provedores";
+import { PROVEDORES_COM_CHAVE } from "@/lib/ai/pontos/provedores";
 import { descreverErroDeValidacao } from "@/lib/ai/credenciais/erro-de-validacao";
 import { RotateCredentialDialog } from "./RotateCredentialDialog";
 
@@ -43,13 +43,6 @@ interface Props {
   credential: CredentialRow;
   canWrite: boolean;
   usageCount: number;
-  /**
-   * As tarefas em que a chave trabalha fora dos agentes (hoje, as do Jev). Não
-   * trava a exclusão como `usageCount`: excluir desliga o Jev, e o diálogo avisa.
-   */
-  usadaEm?: readonly string[];
-  /** As frases do diálogo de exclusão para a chave do Jev em uso (`avisoAoExcluirAChaveDoJev`). */
-  avisoAoExcluir?: readonly string[];
 }
 
 const STATUS_LABEL: Record<CredentialStatus, string> = {
@@ -68,7 +61,7 @@ const STATUS_VARIANT: Record<CredentialStatus, "default" | "secondary" | "destru
   inactive: "outline",
 };
 
-export function CredentialCard({ credential, canWrite, usageCount, usadaEm = [], avisoAoExcluir }: Props) {
+export function CredentialCard({ credential, canWrite, usageCount }: Props) {
   const t = useT();
   const router = useRouter();
   const qc = useQueryClient();
@@ -79,7 +72,7 @@ export function CredentialCard({ credential, canWrite, usageCount, usadaEm = [],
   const status = credentialStatus(credential);
   const last4 = credential.api_key_last4 ?? "????";
   const inUse = usageCount > 0;
-  const erro = descreverErroDeValidacao(credential.validation_error, credential.provider);
+  const erro = descreverErroDeValidacao(credential.validation_error);
   const provedor = PROVEDORES_COM_CHAVE.find((p) => p.id === credential.provider);
 
   const onRevalidate = () => {
@@ -97,14 +90,8 @@ export function CredentialCard({ credential, canWrite, usageCount, usadaEm = [],
   const onDelete = () => {
     startTransition(async () => {
       try {
-        const res = await apiClient.delete<{ data?: { jev_desligado?: boolean } }>(
-          `/api/v1/ai/credentials/${credential.id}`,
-        );
-        toast.success(
-          res?.data?.jev_desligado
-            ? t("Credencial removida. O Jev foi desligado.")
-            : t("Credencial removida."),
-        );
+        await apiClient.delete(`/api/v1/ai/credentials/${credential.id}`);
+        toast.success(t("Credencial removida."));
         setDeleteOpen(false);
         await qc.invalidateQueries({ queryKey: credentialsListQueryKey });
         await refreshCredentialsView();
@@ -172,28 +159,16 @@ export function CredentialCard({ credential, canWrite, usageCount, usadaEm = [],
         </p>
       )}
 
-      {/* "Em uso por" conta versões de agente, e nenhuma aponta para a chave do
-          Jev: o "0" dela, colado no "Usada em" logo abaixo, dizia que dava para
-          excluí-la sem efeito. */}
-      {!ehProvedorDeDecisao(credential.provider) && (
-        <dl className="grid grid-cols-2 gap-2 text-xs">
-          <div>
-            <dt className="text-muted-foreground">{t("Modelos")}</dt>
-            <dd className="font-mono">{credential.models_available?.length ?? "—"}</dd>
-          </div>
-          <div>
-            <dt className="text-muted-foreground">{t("Em uso por")}</dt>
-            <dd className="font-mono">{usageCount}</dd>
-          </div>
-        </dl>
-      )}
-
-      {usadaEm.length > 0 && (
-        <p className="text-xs" data-testid="credencial-usada-em">
-          <span className="text-muted-foreground">{t("Usada em")}:</span>{" "}
-          {usadaEm.map((tarefa) => t(tarefa)).join(", ")}
-        </p>
-      )}
+      <dl className="grid grid-cols-2 gap-2 text-xs">
+        <div>
+          <dt className="text-muted-foreground">{t("Modelos")}</dt>
+          <dd className="font-mono">{credential.models_available?.length ?? "—"}</dd>
+        </div>
+        <div>
+          <dt className="text-muted-foreground">{t("Em uso por")}</dt>
+          <dd className="font-mono">{usageCount}</dd>
+        </div>
+      </dl>
 
       {canWrite && (
         <div className="flex items-center justify-end gap-1 pt-1">
@@ -254,9 +229,7 @@ export function CredentialCard({ credential, canWrite, usageCount, usadaEm = [],
               {/* O diálogo só abre com `usageCount === 0` (a chave em uso tem o
                   botão desabilitado), então não há agente a avisar — a frase
                   antiga ("agents vão falhar") descrevia um caso que não chega
-                  aqui. O que sobra é o irreversível — e, na chave do Jev, que
-                  não trava, o efeito de excluí-la (a rota o desliga). */}
-              {avisoAoExcluir && <>{avisoAoExcluir.map((frase) => t(frase)).join(" ")} </>}
+                  aqui. O que sobra é o irreversível. */}
               {t("Esta ação não pode ser desfeita.")}
             </AlertDialogDescription>
           </AlertDialogHeader>

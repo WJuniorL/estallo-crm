@@ -67,7 +67,6 @@ import {
   type EsperaParaPlanejar,
   type PropostaDeEsperaBruta,
 } from './followup-flow-classify';
-import { consultarJevNoFollowup } from '@/lib/ai/decisao/followup';
 
 const DAY_MS = 86_400_000;
 const HOUR_MS = 3_600_000;
@@ -808,24 +807,6 @@ async function runFlowDrivenTurn(
       await complete(pool, { jobId: job.id, jobClaim: claimOfJob(job), organizationId: target.tenantId, enrollmentId, nodeId, result: { kind: 'awaiting_reply' } });
       return;
     }
-    // O Jev lê a MESMA resposta, ao mesmo tempo, e só observa: a saída que move
-    // o fluxo é sempre a da IA principal, e ninguém espera por ele. Vai só o que
-    // o cliente digitou — resposta em mídia (transcrição, texto lido) não sai.
-    const conversaDaResposta = context.context.conversation_id;
-    const jev = consultarJevNoFollowup(
-      pool,
-      {
-        organizationId: target.tenantId,
-        contactId: target.leadId,
-        jobId: job.id,
-        conversationId: conversaDaResposta,
-        mensagem: textoDoClienteNaUltimaMensagem([resposta]),
-        classes,
-        ...(input.hint !== undefined ? { dica: input.hint } : {}),
-        idDaMensagem: () => idDaResposta(pool, target.tenantId, conversaDaResposta, resposta),
-      },
-      deps.jev,
-    );
     const cls = await classifyFollowupReply(
       pool,
       deps.llmCfg,
@@ -837,22 +818,8 @@ async function runFlowDrivenTurn(
         ...(deps.knobs.followupAi?.model !== undefined ? { model: deps.knobs.followupAi.model } : {}),
       },
       { ...(deps.registry !== undefined ? { registry: deps.registry } : {}), log: runLog },
-    ).catch((erro: unknown) => {
-      // Sem a saída dela o job vai ser repetido: o Jev fica sem par agora, e a
-      // repetição completa o par (`registrarFollowupDoJev`).
-      jev.observar(null);
-      throw erro;
-    });
-    // O par só leva a saída DEPOIS de ela concluir o passo: se a conclusão cair,
-    // o retry classifica de novo — e pode escolher outra —, e o par tem de ser
-    // com a saída que moveu o fluxo, não com a desta tentativa.
-    // ponytail: a conclusão que o motor descarta calada (o nó já andou por
-    // outro job) ainda observa; o par que fica é o de quem gravou primeiro.
-    await complete(pool, { jobId:job.id,jobClaim:claimOfJob(job), organizationId: target.tenantId, enrollmentId, nodeId, result: { kind: 'classified', class: cls } }).catch((erro: unknown) => {
-      jev.observar(null);
-      throw erro;
-    });
-    jev.observar(cls);
+    );
+    await complete(pool, { jobId:job.id,jobClaim:claimOfJob(job), organizationId: target.tenantId, enrollmentId, nodeId, result: { kind: 'classified', class: cls } });
     return;
   }
 

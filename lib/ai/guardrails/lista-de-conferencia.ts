@@ -58,9 +58,8 @@ export interface ConferenciaDeSaida {
   /** Por que não se desliga. Vazio quando há escolha. */
   porQueNaoSeDesliga: string;
   /**
-   * Sem interruptor NESTA tela, mas com escolha em outra (a conferência de fato
-   * liga no cartão do Jev). Toma o lugar do "Isto não se desliga.", que ali
-   * seria mentira.
+   * Sem interruptor NESTA tela, mas com escolha em outra. Toma o lugar do
+   * "Isto não se desliga.", que ali seria mentira.
    */
   escolhaEmOutraTela?: string;
   /**
@@ -128,17 +127,6 @@ export const CONFERENCIAS_DE_SAIDA: readonly ConferenciaDeSaida[] = [
     escolha: { custo: "+1 consulta ao modelo por mensagem enviada", consultaModelo: true },
     porQueNaoSeDesliga: "",
     camada: "promessa_semantica",
-  },
-  {
-    nome: "factual_claim",
-    rotulo: "Conferir afirmações de fato na resposta",
-    oQueProtege:
-      "Confere se o que o assistente afirma sobre o lead (horário, preço, endereço) está no material que ele consultou para responder.",
-    escolha: null,
-    escolhaEmOutraTela: "Liga-se no cartão do Jev, em Provedores de IA.",
-    porQueNaoSeDesliga:
-      "Vem desligada. Nesta versão ela só anota o que encontrou e não barra nenhuma mensagem; ligada, custa +1 consulta ao Jev por resposta.",
-    camada: null,
   },
   {
     nome: "case_promise",

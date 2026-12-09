@@ -1,16 +1,15 @@
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import pg from "pg";
 
-import { AVISO_DO_JEV } from "@/lib/ai/decisao/textos";
 
 /**
  * OS AVISOS DA CENTRAL CUJA CHAVE É O TÍTULO NÃO ABREM EM DOBRO.
  *
  * Quatro escritores de `kind='other'` deduplicam por (organização, título) com
- * PERGUNTA e ESCRITA separadas — o aviso do Jev (`lib/ai/decisao/aviso.ts`), o
+ * PERGUNTA e ESCRITA separadas — o aviso da camada de decisão que saiu do produto, o
  * saldo (`espera-de-saldo.ts`), a recusa por endereço sem chave da empresa
  * (`run-model-call.ts`) e o laço do event-log (`aviso-do-laco.ts`). Eles rodam
- * concorrentes: o worker roda jobs em PARALELO, e o aviso do Jev é aberto por
+ * concorrentes: o worker roda jobs em PARALELO, e aquele aviso era aberto por
  * dois drenos. A nota do próprio `aviso.ts` já pedia este índice ("Fecha de vez
  * só com índice único parcial (org, título) em `kind='other' and status='open'`)
  * — a migration 0539 o entrega.
@@ -18,7 +17,7 @@ import { AVISO_DO_JEV } from "@/lib/ai/decisao/textos";
  * Este arquivo mede contra Postgres porque SQL não se prova com dublê. Cada
  * direção sozinha passaria por um motivo errado:
  *
- *   1. o aviso do Jev (sem ref própria) ⇒ uma linha aberta, e a segunda leva
+ *   1. o aviso sem ref própria ⇒ uma linha aberta, e a segunda leva
  *      `23505` — o desfecho que o escritor trata como "já havia aviso";
  *   2. o de saldo, com a credencial de IA como ref: a chave é o TÍTULO, então
  *      DUAS credenciais diferentes não abrem dois avisos na mesma organização;
@@ -48,8 +47,11 @@ const CASE_2 = "ed0c0000-0000-4000-8000-0000000000d4";
 const CRED_1 = "ed0c0000-0000-4000-8000-0000000000e1";
 const CRED_2 = "ed0c0000-0000-4000-8000-0000000000e2";
 
-/** O título REAL do aviso do Jev (a chave do dedupe dele). */
-const JEV = AVISO_DO_JEV.titulo;
+
+// Um dos títulos que já deduplicaram por (organização, título). A camada que
+// o emitia saiu em 09/12/2026; o título serve de amostra, e o índice que este
+// arquivo mede vale para os outros três escritores de `kind=other`.
+const TITULO = "A segunda camada de decisão não está respondendo";
 /** O título REAL do aviso de saldo (`espera-de-saldo.ts`). */
 const SALDO = "A IA está sem saldo no provedor";
 /** Título de grão próprio: o espelho de stage abre um por negócio. */
@@ -113,16 +115,16 @@ afterAll(async () => {
 });
 
 describe("os avisos `other` de grão título não abrem em dobro", () => {
-  it("o aviso do Jev (sem ref própria): o segundo é recusado com 23505 e sobra UMA linha aberta", async () => {
-    const primeiro = await tentar(ORG_A, JEV);
-    const segundo = await tentar(ORG_A, JEV);
+  it("o aviso sem ref própria: o segundo é recusado com 23505 e sobra UMA linha aberta", async () => {
+    const primeiro = await tentar(ORG_A, TITULO);
+    const segundo = await tentar(ORG_A, TITULO);
 
     expect(
       primeiro.code,
       "o primeiro aviso foi recusado — o índice está barrando o caso legítimo",
     ).toBeNull();
-    expect(segundo.code, "o segundo aviso passou: a corrida do Jev continua aberta").toBe("23505");
-    expect(await abertos(ORG_A, JEV)).toBe(1);
+    expect(segundo.code, "o segundo aviso passou: a corrida continua aberta").toBe("23505");
+    expect(await abertos(ORG_A, TITULO)).toBe(1);
   });
 
   it("o aviso de saldo: a chave é o TÍTULO — duas credenciais diferentes não abrem dois", async () => {
@@ -161,24 +163,24 @@ describe("os avisos `other` de grão título não abrem em dobro", () => {
     expect(await abertos(ORG_A, "A IA pediu ajuda à equipe")).toBe(2);
   });
 
-  it("a trava é por ORGANIZAÇÃO — o aviso do Jev de uma não cala a vizinha", async () => {
-    const daVizinha = await tentar(ORG_B, JEV);
+  it("a trava é por ORGANIZAÇÃO — o aviso de uma não cala a vizinha", async () => {
+    const daVizinha = await tentar(ORG_B, TITULO);
     expect(daVizinha.code, "o índice está global em vez de por organização").toBeNull();
-    expect(await abertos(ORG_B, JEV)).toBe(1);
+    expect(await abertos(ORG_B, TITULO)).toBe(1);
   });
 
   it("resolvido o aviso, o próximo abre outro — dedupe não é 'nunca mais'", async () => {
     await pool.query(
       `update agent_inbox_items set status = 'resolved', resolved_at = now()
         where organization_id = $1 and kind = 'other' and title = $2 and status = 'open'`,
-      [ORG_A, JEV],
+      [ORG_A, TITULO],
     );
-    const depois = await tentar(ORG_A, JEV);
+    const depois = await tentar(ORG_A, TITULO);
     expect(
       depois.code,
-      "o aviso do Jev não reabre depois de resolvido — o dedupe virou mordaça",
+      "o aviso não reabre depois de resolvido — o dedupe virou mordaça",
     ).toBeNull();
-    expect(await abertos(ORG_A, JEV)).toBe(1);
+    expect(await abertos(ORG_A, TITULO)).toBe(1);
   });
 
   it("o índice é o mesmo dos dois artefatos: o nome que a migration cria está no banco aplicado", async () => {

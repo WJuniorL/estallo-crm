@@ -305,44 +305,20 @@
       "sublabel": "Texto autorizado, fronteira e aquisição originais; recibo e liquidação recuperáveis, sem novo LLM"
     },
     {
-      "id": "jevRoteador",
-      "lane": "router",
-      "col": 2,
-      "type": "external",
-      "label": "Jev no roteador",
-      "sublabel": "lib/ai/decisao/roteador.ts — só a mensagem atual (R4; o histórico espera a TypeSafe, DEC-012); comparação paralela ou Jev primeiro com a IA de sempre só em reserva, e só onde a empresa a tem (R2); min_confidence e sticky preservados"
-    },
-    {
-      "id": "jevObservacoesRoteador",
-      "lane": "router",
-      "col": 3,
-      "type": "database",
-      "label": "jev_observacoes (roteador)",
-      "sublabel": "o par: agente a que o Jev levaria × agente a que a IA de sempre levou — mesmo agente final = concordou; + custo em llm_calls (intent_router, typesafe)"
-    },
-    {
-      "id": "jevCartaoRoteador",
-      "lane": "router",
-      "col": 4,
-      "type": "frontend",
-      "label": "Cartão do Jev (/app/ai/providers)",
-      "sublabel": "'Escolher qual agente atende': concordou em X de Y (30 dias); modo comparação ou sob demanda quando decide; link para resultados"
-    },
-    {
-      "id": "jevDecisoesRoteador",
+      "id": "decisoesDoRoteador",
       "lane": "router",
       "col": 3,
       "type": "database",
       "label": "jev_router_decisions",
-      "sublabel": "uma decisão por mensagem; modo, origem, motivo da reserva, contexto, custo, tempo e revisão humana, sem texto da conversa"
+      "sublabel": "uma decisão por mensagem; contexto, custo, tempo e revisão humana, sem texto da conversa"
     },
     {
-      "id": "jevResultadosRoteador",
+      "id": "resultadosDoRoteador",
       "lane": "router",
       "col": 4,
       "type": "frontend",
       "label": "IA › Execuções › Roteamento",
-      "sublabel": "até 500 casos; custo e latência por modo, concordância separada de acurácia revisada; administrador marca acerto"
+      "sublabel": "até 500 casos; custo e latência, acurácia revisada por pessoa; administrador marca acerto"
     },
     {
       "id": "contextoRevisor",
@@ -773,61 +749,16 @@
       "route": "drop"
     },
     {
-      "id": "routerconfig-jevroteador",
-      "from": "routerconfig",
-      "to": "jevRoteador",
-      "label": "as intenções (1 a 254) viram as opções da escolha; a mesma régua de sticky e min_confidence (destinoDoVeredito)"
-    },
-    {
-      "id": "jevroteador-turn",
-      "from": "jevRoteador",
-      "to": "turn",
-      "label": "decidindo: a escolha dele decide o agente do turno",
-      "variant": "dashed"
-    },
-    {
-      "id": "routerscreen-jevroteador",
-      "from": "routerscreen",
-      "to": "jevRoteador",
-      "label": "Testar classificação: as duas escolhas lado a lado, sem observação (R5)"
-    },
-    {
-      "id": "jevroteador-observacoes",
-      "from": "jevRoteador",
-      "to": "jevObservacoesRoteador",
-      "label": "gravado quando ele responde, depois de o turno seguir"
-    },
-    {
-      "id": "observacoes-cartao",
-      "from": "jevObservacoesRoteador",
-      "to": "jevCartaoRoteador",
-      "label": "concordância por tarefa, contada no banco — o laço de retorno"
-    },
-    {
-      "id": "cartao-jevroteador",
-      "from": "jevCartaoRoteador",
-      "to": "jevRoteador",
-      "label": "Deixar o Jev decidir / Pausar; comparação ou sob demanda (settings.jev.modo_roteador), só com a IA de sempre",
-      "variant": "emphasis"
-    },
-    {
-      "id": "turn-jevdecisoesroteador",
+      "id": "turn-decisoesdoroteador",
       "from": "turn",
-      "to": "jevDecisoesRoteador",
+      "to": "decisoesDoRoteador",
       "label": "registra a decisão e o motivo da reserva depois de resolver o turno"
     },
     {
-      "id": "jevdecisoes-resultados",
-      "from": "jevDecisoesRoteador",
-      "to": "jevResultadosRoteador",
+      "id": "decisoes-resultados",
+      "from": "decisoesDoRoteador",
+      "to": "resultadosDoRoteador",
       "label": "lê casos, custos e revisões por organização"
-    },
-    {
-      "id": "resultados-jevconfig",
-      "from": "jevResultadosRoteador",
-      "to": "jevCartaoRoteador",
-      "label": "resultado permite escolher o modo e rever o comportamento",
-      "variant": "dashed"
     },
     {
       "id": "evidencias-comerciais-gates",
@@ -858,6 +789,20 @@
       "from": "bloqueioProvedor",
       "to": "execucoesFalhas",
       "label": "llm_calls e mensagem sanitizada no teste"
+    },
+    {
+      "id": "resultados-decisoes",
+      "from": "resultadosDoRoteador",
+      "to": "decisoesDoRoteador",
+      "label": "a revisão do administrador volta gravada na própria decisão — o laço de retorno",
+      "variant": "emphasis"
+    },
+    {
+      "id": "resultados-execucoes",
+      "from": "resultadosDoRoteador",
+      "to": "execucoesFalhas",
+      "label": "a aba leva de volta a Execuções, onde o custo de cada chamada aparece",
+      "variant": "dashed"
     }
   ],
   "cards": [

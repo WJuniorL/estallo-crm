@@ -131,13 +131,6 @@ const USD_PER_MTOK: Record<string, Preco> = {
   'gemini-2.5-flash-lite': { input: 0.1, output: 0.4, cacheRead: 0.01, cacheWrite5m: 0.1, cacheWrite1h: 0.1 },
   'gemini-2.0-flash': { input: 0.1, output: 0.4, cacheRead: 0.1, cacheWrite5m: 0.1, cacheWrite1h: 0.1 },
 
-  // Jev (TypeSafe AI), a versão FIXADA em lib/ai/decisao/cliente.ts. Fonte:
-  // docs.typesafe.ai/models.md, conferida em 23/09/2026 — "Charged per input
-  // token. Output tokens are free." A API devolve output_tokens > 0 mesmo assim:
-  // grava-se o real e cobra-se zero. Sem cache no fornecedor: cache = entrada.
-  // Id exato de propósito: quando a versão fixada subir, esta linha sobe junto,
-  // e até lá a versão nova sai com custo NULL — nunca com o preço de outra.
-  'jev-1.13.0': { input: 0.042, output: 0, cacheRead: 0.042, cacheWrite5m: 0.042, cacheWrite1h: 0.042 },
 };
 
 export interface TokenUsage {

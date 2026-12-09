@@ -38,7 +38,7 @@ export interface JailbreakClassification {
   /**
    * O classificador NÃO decidiu (fornecedor caiu, saída ilegível): o `none` acima é o
    * degrade, não um veredito. Quem soma outro sinal ao dele precisa da diferença — sem
-   * veredito vale `none`, e o Jev não entra no lugar (`lib/ai/decisao/manipulacao.ts`).
+   * veredito vale `none`, e nada entra no lugar.
    */
   falhou?: true;
 }

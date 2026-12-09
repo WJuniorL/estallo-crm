@@ -28,8 +28,8 @@ export interface IntentVerdict {
    * A saída não era uma resposta: sem JSON, JSON inválido, sem intenção, ou uma
    * intenção fora da lista. O roteamento de hoje a lê como "nenhuma" (sticky ou
    * `no_match`), e isso não muda; o que muda é que ninguém a trata como uma
-   * escolha da IA — o Jev decidindo não vale no lugar dela (R2), como na
-   * manipulação (`classifyJailbreak`, `falhou`).
+   * escolha da IA — nada vale no lugar dela, como na manipulação
+   * (`classifyJailbreak`, `falhou`).
    */
   falhou?: true;
 }

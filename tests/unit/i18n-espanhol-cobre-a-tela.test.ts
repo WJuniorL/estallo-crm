@@ -1407,13 +1407,6 @@ const CHAVE_DE_RUNTIME_CONGELADA: { arquivo: string; expressao: string; motivo: 
       "conserto (literal em cada ramo, claro/escuro) é decisão de produto declarada na issue #603",
   },
   {
-    arquivo: "app/api/v1/ai/jev/route.ts",
-    expressao: "soObserva",
-    motivo:
-      "valor lido de TAREFAS_DO_JEV no corpo da rota (linha 654), não é const de topo: é a recusa da " +
-      "própria rota, não frase de tela",
-  },
-  {
     arquivo: "app/api/v1/conversations/[id]/drafts/route.ts",
     expressao: "mensagem",
     motivo:
@@ -1467,34 +1460,6 @@ const CHAVE_DE_RUNTIME_CONGELADA: { arquivo: string; expressao: string; motivo: 
     motivo:
       "fraseDoErro(entrega.erro_codigo), helper chamado dentro do componente (linha 101): o código vem " +
       "do servidor, não do código",
-  },
-  {
-    arquivo: "app/app/ai/providers/_components/CartaoDoJev.tsx",
-    expressao: "aoDecidir",
-    motivo:
-      "registro?.aoDecidir lido dentro do componente (linha 857): frase do registro do Jev, e o índice " +
-      "do registro é dado de runtime",
-  },
-  {
-    arquivo: "app/app/ai/providers/_components/CartaoDoJev.tsx",
-    expressao: "oQueFazer",
-    motivo:
-      "frasesDeFalha[falha.motivo] atribuído dentro do componente (linha 829): tabela fechada usada " +
-      "como variável local",
-  },
-  {
-    arquivo: "app/app/ai/providers/_components/CartaoDoJev.tsx",
-    expressao: "efeito",
-    motivo:
-      "doRegistro(tarefa.id)?.aoConfirmarDecidir (linha 1183): texto do registro da tarefa, origem de " +
-      "runtime para o resolvedor",
-  },
-  {
-    arquivo: "app/app/ai/providers/_components/CartaoDoJev.tsx",
-    expressao: "escolhida",
-    motivo:
-      "frase escolhida pela contagem de mensagens (linha 1288) e passada por t() antes do replace de " +
-      "{dias}: a chave existe só depois da escolha",
   },
   {
     arquivo: "app/app/metrics/_components/PerdasPanel.tsx",

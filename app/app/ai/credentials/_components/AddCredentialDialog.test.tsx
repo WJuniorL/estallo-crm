@@ -41,14 +41,14 @@ describe("AddCredentialDialog — ajuda ao escolher", () => {
     // Medido em campo: o leigo colava só a chave e era barrado num "Nome"
     // obrigatório que não entendia.
     api.post.mockResolvedValue({ data: { id: "c1" } });
-    montar("typesafe");
+    montar("openai");
     expect(screen.getByLabelText("Nome")).not.toBeRequired();
     fireEvent.change(screen.getByLabelText("Chave"), { target: { value: "apikey_0123456789abcdef" } });
     fireEvent.click(screen.getByRole("button", { name: "Salvar e validar" }));
     await waitFor(() => expect(api.post).toHaveBeenCalledTimes(1));
     expect(api.post).toHaveBeenCalledWith("/api/v1/ai/credentials", {
-      provider: "typesafe",
-      label: "Jev (TypeSafe AI)",
+      provider: "openai",
+      label: "OpenAI (GPT)",
       api_key: "apikey_0123456789abcdef",
     });
   });

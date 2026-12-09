@@ -162,14 +162,8 @@ NEXT_PUBLIC_APP_URL=http://localhost:$E2E_PORT
 # quando o aplicativo também é local; o ambiente do produto deixa isto vazio.
 EXTENSIONS_LOCAL_CATALOG_ORIGIN=http://127.0.0.1:56331
 
-# O Jev (\`lib/ai/decisao\`) fala com o dublê \`scripts/duble-jev-e2e.mjs\`, que a
-# spec \`jev-decisoes-rapidas\` sobe nesta porta — a 3996, vizinha do dublê dos
-# SaaS (3997), do Redis HTTP (3998) e do WAHA (3999). Fora daquela spec nada
-# escuta aqui, e não precisa: o Jev nasce desligado em toda organização.
-JEV_API_BASE_URL=http://127.0.0.1:3996
-
 # O provedor de cobranca (Stripe) fala com o duble tests/e2e/fixtures/provedor-de-cobranca.ts,
-# que a spec cobranca-revendedor sobe nesta porta, vizinha da do Jev. O servidor
+# que a spec cobranca-revendedor sobe nesta porta (3995). O servidor
 # sob teste precisa NASCER com ela: a URL e lida a cada chamada, mas o ambiente
 # e do next start.
 COBRANCA_API_BASE_URL_TESTE=http://127.0.0.1:3995

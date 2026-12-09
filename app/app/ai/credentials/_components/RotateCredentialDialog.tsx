@@ -24,7 +24,7 @@ import {
   credentialsListQueryKey,
   type CredentialRow,
 } from "@/hooks/ai/useCredentials";
-import { ehProvedorDeDecisao, PROVEDORES_COM_CHAVE } from "@/lib/ai/pontos/provedores";
+import { PROVEDORES_COM_CHAVE } from "@/lib/ai/pontos/provedores";
 import { descreverErroDeValidacao } from "@/lib/ai/credenciais/erro-de-validacao";
 import { useT } from "@/hooks/i18n/useT";
 
@@ -126,7 +126,7 @@ export function RotateCredentialDialog({ open, onOpenChange, credential }: Props
             const fresh = qc.getQueryData<CredentialRow[]>(credentialsListQueryKey);
             const atual = fresh?.find((c) => c.id === credential.id);
             if (atual?.validation_error) {
-              const erro = descreverErroDeValidacao(atual.validation_error, credential.provider);
+              const erro = descreverErroDeValidacao(atual.validation_error);
               toast.error(
                 erro.generico
                   ? `${t("Falha na validação")} (${atual.validation_error}).`
@@ -167,14 +167,9 @@ export function RotateCredentialDialog({ open, onOpenChange, credential }: Props
         <DialogHeader>
           <DialogTitle>{t("Editar credencial")}</DialogTitle>
           <DialogDescription>
-            {/* A chave do Jev não tem agente ligado nela: quem a usa é ele. */}
-            {ehProvedorDeDecisao(credential.provider)
-              ? t(
-                  "Trocar a chave aqui mantém o Jev ligado: na próxima mensagem ele já usa a chave nova. Deixe a chave em branco para mudar só o nome.",
-                )
-              : t(
-                  "Trocar a chave aqui mantém os agentes ligados nela: no próximo atendimento eles já usam a chave nova. Deixe a chave em branco para mudar só o nome.",
-                )}
+            {t(
+              "Trocar a chave aqui mantém os agentes ligados nela: no próximo atendimento eles já usam a chave nova. Deixe a chave em branco para mudar só o nome.",
+            )}
           </DialogDescription>
         </DialogHeader>
         <form onSubmit={onSubmit} className="space-y-4">

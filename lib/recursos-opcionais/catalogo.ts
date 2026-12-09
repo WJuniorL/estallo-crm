@@ -33,7 +33,6 @@ import type { Role } from "@/lib/auth/types";
 import { MODULOS_OPCIONAIS, MODULOS_OPCIONAIS_POR_FLAG, MODULOS_SO_DA_INSTALACAO, type ModuloOpcional } from "@/lib/instalacao/modulos";
 import { NAV_CATALOG, type NavMetadata } from "@/lib/navigation/catalogo";
 import { vendaPeloCanalLigada } from "@/lib/conversoes/venda-pelo-canal";
-import { lerConfigDoJev } from "@/lib/ai/decisao/config";
 import { capacidadesLigadas, type CapacidadeDaOrganizacao } from "@/lib/organizacao/capacidades";
 import { conversaFicaComQuemAtendeu } from "@/lib/schemas/routing";
 import { configAssinatura } from "@/lib/messaging/assinatura";
@@ -537,16 +536,6 @@ const DA_EMPRESA: RecursoOpcional[] = [
     padrao: "desligado",
     quemDecide: "admin",
     href: "/app/settings/voip-trunk",
-  },
-  {
-    id: "jev",
-    nome: "Decisões rápidas por outro provedor",
-    oQueFaz: "Uma segunda inteligência decide as partes rápidas do atendimento.",
-    nivel: "organizacao",
-    padrao: "desligado",
-    quemDecide: "manager",
-    href: "/app/ai/providers",
-    ler: peloSettings((s) => lerConfigDoJev(s).ligado),
   },
   {
     id: "base_com_google",

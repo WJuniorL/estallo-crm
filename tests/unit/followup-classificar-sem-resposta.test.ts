@@ -28,7 +28,7 @@ import type { JobRow } from "@/lib/agent-engine/queue/queue";
 const getLeadContext = vi.fn();
 const runModelCall = vi.fn();
 
-// Só o contexto é dublê: a leitura do que o cliente digitou (o que vai ao Jev) é a de produção.
+// Só o contexto é dublê: a leitura do que o cliente digitou é a de produção.
 vi.mock("@/lib/agent-engine/edge/crm/get-lead-context", async (original) => ({
   ...(await original<typeof GetLeadContext>()),
   getLeadContext,

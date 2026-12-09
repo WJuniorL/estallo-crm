@@ -8,7 +8,6 @@
  *
  * Timeout 5s, sem retry. Erros 401 são distintos de erros de rede.
  */
-import { baseDaApiDoJev } from "@/lib/ai/decisao/cliente";
 import { PROVEDOR_POR_ASSINATURA, type ProvedorComChave } from "@/lib/ai/pontos/provedores";
 import { motivoDaRecusaDeDestino } from "@/lib/automation/destinos-internos-autorizados";
 import { env } from "@/lib/env";
@@ -279,32 +278,6 @@ export async function validateRequestyKey(apiKey: string): Promise<ValidationRes
   }
 }
 
-/**
- * O Jev (TypeSafe AI) prova a chave pelo `GET /v1/models`, que EXIGE a
- * credencial (medido: 401 com chave falsa, 403 sem chave, 200 com a real) e não
- * gasta token. O formato do catálogo é `{ models: [{ name }] }`, diferente do
- * `{ data: [{ id }] }` dos outros. A base é a mesma que o cliente usa, para o
- * dublê do e2e validar pelo mesmo caminho.
- */
-export async function validateTypeSafeKey(apiKey: string): Promise<ValidationResult> {
-  try {
-    const res = await timedFetch(`${baseDaApiDoJev()}/v1/models`, {
-      method: "GET",
-      headers: { Authorization: `Bearer ${apiKey}` },
-    });
-    if (res.status === 401 || res.status === 403) {
-      return { ok: false, error: "auth_failed_401" };
-    }
-    if (!res.ok) {
-      return { ok: false, error: `provider_status_${res.status}` };
-    }
-    const json = (await res.json()) as { models?: { name?: string }[] };
-    const models = (json.models ?? []).map((m) => m.name ?? "").filter(Boolean);
-    return { ok: true, models };
-  } catch (err) {
-    return { ok: false, error: err instanceof Error ? err.name : "network_error" };
-  }
-}
 
 /**
  * O provedor personalizado (#1642) não tem endpoint canônico: o endereço vem
@@ -361,8 +334,7 @@ export async function validateCustomKey(
 }
 
 /**
- * Valida a CHAVE de qualquer natureza — de quem conversa E de quem só decide (o
- * Jev). Chave é chave: as duas se cadastram na mesma tela.
+ * Valida a CHAVE de um provedor.
  *
  * O tipo é `ProvedorComChave` pelo nome, sem apelido: um `Provider` exportado
  * daqui com o sentido da UNIÃO convivia com o `Provider` de
@@ -392,8 +364,7 @@ export function validateProviderKey(
       return validateRequestyKey(apiKey);
     case "custom":
       return validateCustomKey(apiKey, baseUrl);
-    case "typesafe":
-      return validateTypeSafeKey(apiKey);
+
     case PROVEDOR_POR_ASSINATURA:
       // NÃO É CHAVE. Este provedor nasce do login por PKCE no painel de
       // Credenciais, e a linha que ele grava em `ai_provider_credentials` guarda

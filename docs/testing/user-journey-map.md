@@ -3511,3 +3511,17 @@ Spec: `tests/e2e/automacoes-retencao.spec.ts`. Estado: **aprovada em 18/10/2026*
 - Manager abre a configuração na lista de fluxos, salva prazos, recarrega a página e encontra os valores persistidos. A jornada registra screenshots em desktop/mobile e claro/escuro e restaura os prazos anteriores pela interface. Quatro capturas revisadas e preservadas em `evidence/automacoes-fundacao/2026-10-18/`.
 - Viewer não encontra o controle; a API recusa tanto a leitura quanto a escrita da política.
 - Os testes de componente cobrem erro de escrita sem perda da edição, prazo inválido, configuração corrompida, espanhol e troca de organização. Esses testes não representam prova visual no aplicativo real.
+
+## J-conversa-unica — Uma conversa por contato no WhatsApp (2026-12-09)
+
+Migration 0725: a conversa 1:1 de WhatsApp é única por (organização, contato).
+`conversations.channel_session_id` é a conexão de envio atual; cada mensagem guarda a sua.
+
+| Caso | Onde | Estado |
+| --- | --- | --- |
+| Fusão das duplicatas: nenhuma mensagem perdida, cada uma mantém a conexão, a outra organização intacta, idempotente | `tests/invariants/conversa-unica-por-contato.test.ts` | invariante |
+| Mensagem por outro número cai na mesma conversa e troca a conexão; `fn_service_begin` troca de volta; rede social fica à parte | idem | invariante |
+| Separador "Conexão alterada para…" só na mensagem que muda de conexão | `lib/inbox/trocas-de-conexao.test.ts` | unit |
+
+**Não coberto pela tela:** o menu de troca no cabeçalho e o separador no fio (precisa de duas sessões WhatsApp conectadas).
+

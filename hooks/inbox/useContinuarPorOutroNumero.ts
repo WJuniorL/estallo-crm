@@ -17,10 +17,9 @@ interface Args {
 /**
  * Continua o atendimento do MESMO contato por outro número da organização.
  *
- * A conversa é o fio com aquele contato naquele número (índice único por
- * org, contato e sessão), então trocar de número não é mover a conversa: é abrir
- * — ou reabrir — a do outro número. `open-with-contact` já faz exatamente isso;
- * esta tela só dá a porta que faltava quando o telefone da conversa cai.
+ * A conversa de WhatsApp é uma por contato (migration 0725): `open-with-contact`
+ * com outro número troca a conexão de envio da MESMA conversa, e o histórico
+ * mostra a troca. Esta tela dá a porta quando o telefone da conversa cai.
  *
  * Depois de abrir, quem pediu assume: `claim` grava o dono e o silêncio do bot
  * numa transação só. Abrir e assumir são DOIS pedidos, então há três desfechos:

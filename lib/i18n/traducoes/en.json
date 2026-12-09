@@ -1,4 +1,10 @@
 {
+  "enviada por este número": "sent from this number",
+  "recebida por este número": "received on this number",
+  "outra conexão": "another connection",
+  "Enviar por": "Send via",
+  "Trocar a conexão de envio": "Change the sending connection",
+  "Conexão alterada para": "Connection changed to",
   "Arquivo": "File",
   "Atualizado": "Updated",
   "Buscar por nome ou CNPJ": "Search by name or CNPJ",

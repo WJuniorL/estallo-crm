@@ -18,11 +18,13 @@ const pool = new pg.Pool({
 });
 const contact = randomUUID();
 let conversation: string;
-async function makeConversation(session = GOV_SESSION) {
+// `channel`: a segunda conversa do contato é de rede social — no WhatsApp a
+// conversa é uma por contato (migration 0725).
+async function makeConversation(session = GOV_SESSION, channel = "whatsapp") {
   const id = randomUUID();
   await pool.query(
-    `insert into conversations(id,organization_id,contact_id,channel_session_id,status) values($1,$2,$3,$4,'open')`,
-    [id, GOV_ORG, contact, session],
+    `insert into conversations(id,organization_id,contact_id,channel_session_id,status,channel) values($1,$2,$3,$4,'open',$5)`,
+    [id, GOV_ORG, contact, session, channel],
   );
   return id;
 }
@@ -100,7 +102,7 @@ describe("transição real de atendimento", () => {
       "insert into channel_sessions(id,organization_id,waha_session_name,webhook_secret_encrypted) values($1,$2,$3,'\\x00'::bytea)",
       [session, GOV_ORG, session],
     );
-    const second = await makeConversation(session);
+    const second = await makeConversation(session, "instagram");
     await pool.query(
       "insert into demanda_conversas(organization_id,demanda_id,conversation_id,service_revision) values($1,$2,$3,1)",
       [GOV_ORG, c.current_demanda_id, second],

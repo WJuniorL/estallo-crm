@@ -29,7 +29,7 @@ import { PairingOptions } from "./PairingOptions";
 import { ChannelAcervo } from "./ChannelAcervo";
 import { ChannelAiAccess } from "./ChannelAiAccess";
 import { ParaIntegrar } from "./ParaIntegrar";
-import { BotaoRenomearConexao, NomearConexao } from "./NomearConexao";
+import { BotaoRenomearConexao, NomearConexao, nomeSalvo } from "./NomearConexao";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
@@ -571,7 +571,7 @@ export function ConnectionsClient({ wahaConfigured }: { wahaConfigured: boolean 
                       <span className="truncate text-sm font-medium">{channelLabel(c, t)}</span>
                       <BotaoRenomearConexao
                         rotulo={channelLabel(c, t)}
-                        onClick={() => setNomeando({ id: c.id, nome: c.display_name ?? null, aposConectar: false })}
+                        onClick={() => setNomeando({ id: c.id, nome: nomeSalvo(c), aposConectar: false })}
                       />
                       {ehCanalOficial(c) && (
                         <Badge variant="default" className="shrink-0">

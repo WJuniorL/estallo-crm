@@ -23,7 +23,7 @@ import { apiClient } from "@/lib/api/client";
 import { canalDesativado } from "@/lib/channels/desativado";
 import { useT } from "@/hooks/i18n/useT";
 import { ChannelAiAccess } from "./ChannelAiAccess";
-import { BotaoRenomearConexao, NomearConexao } from "./NomearConexao";
+import { BotaoRenomearConexao, NomearConexao, nomeSalvo } from "./NomearConexao";
 
 type Account = {
   id: string;
@@ -174,7 +174,7 @@ export function RedesSociaisClient() {
       {nomeando && contaNomeada?.channel && (
         <NomearConexao
           sessionId={contaNomeada.channel.id}
-          nomeAtual={nomeando.aposConectar ? null : (contaNomeada.channel.display_name ?? null)}
+          nomeAtual={nomeando.aposConectar ? null : nomeSalvo(contaNomeada.channel)}
           aposConectar={nomeando.aposConectar}
           aoFechar={() => setNomeando(null)}
           aoSalvar={() => void load()}
@@ -324,9 +324,9 @@ export function RedesSociaisClient() {
                     <h3 className="font-semibold">{account.username}</h3>
                     {account.channel && (
                       <div className="flex items-center gap-1 text-xs text-muted-foreground">
-                        <span>{account.channel.display_name ?? account.username}</span>
+                        <span>{nomeSalvo(account.channel) ?? account.username}</span>
                         <BotaoRenomearConexao
-                          rotulo={account.channel.display_name ?? account.username}
+                          rotulo={nomeSalvo(account.channel) ?? account.username}
                           onClick={() => setNomeando({ accountId: account.id, aposConectar: false })}
                         />
                       </div>

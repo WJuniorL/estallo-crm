@@ -1,6 +1,6 @@
 "use client";
 import { useEffect, useState } from "react";
-import { BotaoRenomearConexao, NomearConexao } from "./NomearConexao";
+import { BotaoRenomearConexao, NomearConexao, nomeSalvo } from "./NomearConexao";
 import { toast } from "sonner";
 
 import { Badge } from "@/components/ui/badge";
@@ -136,7 +136,7 @@ export function CanalParceiroClient() {
       {nomeando && estado?.channel_session_id && (
         <NomearConexao
           sessionId={estado?.channel_session_id}
-          nomeAtual={nomeando === "editar" ? (estado?.display_name ?? null) : null}
+          nomeAtual={nomeando === "editar" ? nomeSalvo(estado) : null}
           aposConectar={nomeando === "apos"}
           aoFechar={() => setNomeando(null)}
           aoSalvar={() => void carregar()}
@@ -167,7 +167,7 @@ export function CanalParceiroClient() {
               <p className="font-medium">{estado?.display_name ?? t("Número conectado")}</p>
               {estado?.channel_session_id ? (
                 <BotaoRenomearConexao
-                  rotulo={estado.display_name ?? t("Número conectado")}
+                  rotulo={nomeSalvo(estado) ?? t("Número conectado")}
                   onClick={() => setNomeando("editar")}
                 />
               ) : null}

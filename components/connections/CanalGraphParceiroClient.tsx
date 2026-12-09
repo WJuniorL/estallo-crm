@@ -13,7 +13,7 @@ import { copyToClipboard } from "@/lib/clipboard";
 import { nomeDoCanal } from "@/lib/channels/estado";
 import { useT } from "@/hooks/i18n/useT";
 import { ChannelAiAccess } from "./ChannelAiAccess";
-import { BotaoRenomearConexao, NomearConexao } from "./NomearConexao";
+import { BotaoRenomearConexao, NomearConexao, nomeSalvo } from "./NomearConexao";
 
 /**
  * Conectar um número pelo parceiro que espelha a Cloud API — recorte do PR
@@ -128,7 +128,7 @@ export function CanalGraphParceiroClient() {
       {nomeando && estado?.channel_session_id && (
         <NomearConexao
           sessionId={estado?.channel_session_id}
-          nomeAtual={nomeando === "editar" ? (estado?.display_name ?? null) : null}
+          nomeAtual={nomeando === "editar" ? nomeSalvo(estado) : null}
           aposConectar={nomeando === "apos"}
           aoFechar={() => setNomeando(null)}
           aoSalvar={() => void carregar()}

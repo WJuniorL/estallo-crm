@@ -114,3 +114,9 @@ export function BotaoRenomearConexao({ onClick, rotulo }: { onClick: () => void;
     </button>
   );
 }
+
+/** O nome salvo da conexão, ou null quando não há (a tela mostra o número). */
+export function nomeSalvo(c: { display_name?: string | null } | null | undefined): string | null {
+  const nome = c?.display_name;
+  return nome ? nome : null;
+}

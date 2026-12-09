@@ -54,6 +54,7 @@ const DRAIN_KNOBS = {
 
 /** Um cenário completo e isolado: uma sessão de canal só dele. */
 interface Cenario {
+  contact: string;
   session: string;
   conv: string;
   msg: string;
@@ -69,6 +70,12 @@ async function montarCenario(nome: string): Promise<Cenario> {
   const session = proximoId();
   const conv = proximoId();
   const msg = proximoId();
+  // Um contato por cenário: no WhatsApp a conversa é uma por contato (0725).
+  const contact = proximoId();
+  await pool.query(
+    `insert into contacts (id, organization_id, name, phone_number) values ($1, $2, 'Lead Portão', null)`,
+    [contact, ORG],
+  );
   await pool.query(
     `insert into channel_sessions (id, organization_id, waha_session_name, status, webhook_secret_encrypted)
      values ($1, $2, $3, 'WORKING', '\\x00'::bytea)`,
@@ -77,15 +84,15 @@ async function montarCenario(nome: string): Promise<Cenario> {
   await pool.query(
     `insert into conversations (id, organization_id, contact_id, channel_session_id, status, is_group)
      values ($1, $2, $3, $4, 'open', false)`,
-    [conv, ORG, CONTACT, session],
+    [conv, ORG, contact, session],
   );
   await pool.query(
     `insert into messages (id, organization_id, conversation_id, channel_session_id, contact_id,
                            type, direction, status, body, sent_via, sent_at)
      values ($1, $2, $3, $4, $5, 'text', 'inbound', 'delivered', 'oi', 'external_device', now())`,
-    [msg, ORG, conv, session, CONTACT],
+    [msg, ORG, conv, session, contact],
   );
-  return { session, conv, msg };
+  return { contact, session, conv, msg };
 }
 
 /**
@@ -165,7 +172,7 @@ async function drenaEGeraJob(c: Cenario): Promise<boolean> {
                                 'inbound_message_id', $2::text),
              'pending')
      returning id`,
-    [ORG, c.msg, c.conv, CONTACT, c.session],
+    [ORG, c.msg, c.conv, c.contact, c.session],
   );
   const eventId = rows[0]!.id;
 
@@ -277,7 +284,7 @@ describe("palavras de passagem de quem pode atender a conversa", () => {
     await pool.query(
       `insert into campaign_recipients (organization_id, campaign_id, contact_id, conversation_id, recipient_address, rendered_body)
        values ($1, $2, $3, $4, '+5511900000099', 'oi')`,
-      [ORG, campanha, CONTACT, c.conv],
+      [ORG, campanha, c.contact, c.conv],
     );
 
     expect((await palavrasDeQuemPodeAtender(pool, ORG, c.session, c.conv)).sort()).toEqual([

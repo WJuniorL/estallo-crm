@@ -22,6 +22,7 @@ import {
 import { Badge } from "@/components/ui/badge";
 import { JanelaSelo } from "@/components/inbox/JanelaSelo";
 import { ChannelLogo } from "@/components/inbox/ChannelLogo";
+import { ConexaoDaConversa } from "@/components/inbox/ConexaoDaConversa";
 import {
   ArrowRight,
   ArrowsLeftRight,
@@ -279,14 +280,16 @@ export function ConversationHeader({
             {/* #2383: por onde a conversa entrou — o mesmo texto da lista e da
                 tela de canais. Sem canal, não existe. */}
             {rotuloCanal && (
-              <Badge
-                variant="outline"
-                className="h-4 min-w-0 max-w-[9rem] truncate px-1.5 text-[10px]"
-                title={`${t("Entrou por")} ${rotuloCanal}`}
-                data-testid="canal-da-conversa"
-              >
-                <span className="truncate">{rotuloCanal}</span>
-              </Badge>
+              <ConexaoDaConversa
+                contactId={c?.id ?? null}
+                channelSessionId={conversation.channel_session_id}
+                rotulo={rotuloCanal}
+                podeTrocar={
+                  !conversation.is_group &&
+                  ((user.is_platform_admin && !user.support) ||
+                    (activeOrg != null && ROLE_RANK[activeOrg.role] >= ROLE_RANK.agent))
+                }
+              />
             )}
           </div>
           <div className="ibx-chat-subtitle">

@@ -3,7 +3,7 @@
 import { useLocaleDeData } from "@/hooks/i18n/useLocaleDeData";
 
 import type { Locale } from "date-fns";
-import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
+import { Fragment, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { useT } from "@/hooks/i18n/useT";
 import { format, isToday, isYesterday } from "date-fns";
 import { Button } from "@/components/ui/button";
@@ -28,6 +28,9 @@ import { capabilitiesOf, transportaMensagem, type ChannelProvider } from "@/lib/
 import { montarCartoesDaPassagem, type CartaoDaPassagem } from "@/lib/escalacao/cartao-da-passagem";
 import type { Message, Note } from "@/lib/types/messaging";
 import { compararMensagens } from "@/lib/inbox/ordem-do-fio";
+import { trocasDeConexao } from "@/lib/inbox/trocas-de-conexao";
+import { useChannelSessions } from "@/hooks/channels/useChannelSessions";
+import { nomeDoCanal } from "@/lib/channels/estado";
 
 interface Props {
   conversationId: string | null;
@@ -153,6 +156,7 @@ export function ChatThread({
     && capabilitiesOf(provider as ChannelProvider).alteraMensagemEnviada;
   const { enabled: debugCitations } = useDebugToggle(activeOrg?.role ?? null);
 
+  const { data: sessoes } = useChannelSessions();
   const messages: Message[] = useMemo(
     () => q.data?.pages.flatMap((p) => p.data) ?? [],
     [q.data],
@@ -436,6 +440,16 @@ export function ChatThread({
     );
   }
 
+  // Troca de conexão entre duas mensagens: a linha discreta antes da primeira
+  // que veio ou saiu pelo outro número.
+  const trocas = trocasDeConexao(
+    items.flatMap((i) => (i.kind === "message" ? [i.data] : [])),
+  );
+  const nomeDaConexao = (id: string) => {
+    const s = sessoes?.find((x) => x.id === id);
+    return s ? nomeDoCanal(s, t) : t("outra conexão");
+  };
+
   // Group by day for separators (usa o timestamp do item — sent_at pra mensagem, created_at pra nota).
   const groups: { key: string; date: Date; items: ThreadItem[] }[] = [];
   for (const item of items) {
@@ -509,8 +523,17 @@ export function ChatThread({
                   }
                 />
               ) : (
+                <Fragment key={`msg-${item.data.id}`}>
+                {trocas.has(item.data.id) && (
+                  <div className="ibx-day" data-testid="troca-de-conexao">
+                    {t("Conexão alterada para")} {nomeDaConexao(item.data.channel_session_id)} ·{" "}
+                    {format(new Date(item.data.sent_at), "HH:mm")} ·{" "}
+                    {item.data.direction === "inbound"
+                      ? t("recebida por este número")
+                      : t("enviada por este número")}
+                  </div>
+                )}
                 <MessageBubble
-                  key={`msg-${item.data.id}`}
                   message={item.data}
                   searchMatch={resultados.has(item.data.id)}
                   debugCitations={debugCitations}
@@ -538,6 +561,7 @@ export function ChatThread({
                     ? () => restaurar.mutateAsync(item.data.id).then(() => undefined)
                     : undefined}
                 />
+                </Fragment>
               ),
             )}
           </div>

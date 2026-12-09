@@ -3529,4 +3529,17 @@ negócio pode ter `contact_id` nulo).
 | Consulta com `do_contato`; só pendentes; negócio e responsável; apagar em dois toques; sem botões para quem só lê | `tests/unit/inbox-tarefas-pendentes-do-contato.test.tsx` | unit |
 
 **Não coberto:** editar pelo card em tela (o formulário é o mesmo da tela de Tarefas, já coberto lá).
+## J-conversa-unica — Uma conversa por contato no WhatsApp (2026-12-09)
+
+Migration 0725: a conversa 1:1 de WhatsApp é única por (organização, contato).
+`conversations.channel_session_id` é a conexão de envio atual; cada mensagem guarda a sua.
+
+| Caso | Onde | Estado |
+| --- | --- | --- |
+| Fusão das duplicatas: nenhuma mensagem perdida, cada uma mantém a conexão, a outra organização intacta, idempotente | `tests/invariants/conversa-unica-por-contato.test.ts` | invariante |
+| Mensagem por outro número cai na mesma conversa e troca a conexão; `fn_service_begin` troca de volta; rede social fica à parte | idem | invariante |
+| Separador "Conexão alterada para…" só na mensagem que muda de conexão | `lib/inbox/trocas-de-conexao.test.ts` | unit |
+
+**Não coberto pela tela:** o menu de troca no cabeçalho e o separador no fio (precisa de duas sessões WhatsApp conectadas).
+
 

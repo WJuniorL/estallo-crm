@@ -69,9 +69,10 @@ beforeAll(() => {
          values ('${OUTRO_NUMERO}', '${GOV_ORG}', 'gov-inv-0426', '\\x00'::bytea);
        insert into public.contacts (id, organization_id, display_name)
          values ('${CONTATO_QUE_PARA}', '${GOV_ORG}', 'Contato que pede para parar');
-       insert into public.conversations (id, organization_id, contact_id, channel_session_id, status)
-         values ('${CONVERSA_1}', '${GOV_ORG}', '${CONTATO_QUE_PARA}', '${GOV_SESSION}', 'open'),
-                ('${CONVERSA_2}', '${GOV_ORG}', '${CONTATO_QUE_PARA}', '${OUTRO_NUMERO}', 'open');`);
+       -- a segunda conversa é de rede social: no WhatsApp a conversa é uma por contato (0725)
+       insert into public.conversations (id, organization_id, contact_id, channel_session_id, status, channel)
+         values ('${CONVERSA_1}', '${GOV_ORG}', '${CONTATO_QUE_PARA}', '${GOV_SESSION}', 'open', 'whatsapp'),
+                ('${CONVERSA_2}', '${GOV_ORG}', '${CONTATO_QUE_PARA}', '${OUTRO_NUMERO}', 'open', 'instagram');`);
   // Controle: as duas conversas existem (um insert recusado deixaria o caso do bloqueio passar vazio).
   expect(sql(`select count(*) from public.conversations where contact_id = '${CONTATO_QUE_PARA}';`)).toBe("2");
 });

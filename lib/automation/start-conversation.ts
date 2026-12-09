@@ -4,8 +4,9 @@ import { beginServiceAtOrigin } from "@/lib/atendimento/origem";
  * sessão, REABRE a fechada, ou cria uma nova. Distinto da ingestão WAHA (que
  * usa RPCs de identidade) — aqui contato e sessão já são conhecidos.
  *
- * Por que reabrir: o índice uniq_conversations_1to1_per_contact_session é
- * único por (org, contato, sessão) SEM filtro de status — um contato cuja
+ * Por que reabrir: o índice uniq_conversations_1to1_whatsapp_per_contact é
+ * único por (org, contato) no WhatsApp, SEM filtro de status (migration 0725;
+ * a sessão pedida vira a conexão de envio da conversa) — um contato cuja
  * única conversa está closed/archived tornaria o INSERT impossível (23505) e
  * o envio automatizado falharia pra sempre. Reabrir é também o comportamento
  * certo de produto: a conversa É o thread com aquele contato naquele número.

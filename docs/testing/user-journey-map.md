@@ -3523,4 +3523,17 @@ Rota: `PATCH /api/v1/channel-sessions/:id/name` (admin, audita `channel.renamed`
 | Grava aparado, filtra pela organização da sessão, audita; vazio vira null; >80 e campo extra 422; outra organização 404 | `app/api/v1/channel-sessions/[id]/name/route.test.ts` | unit |
 
 **Não coberto:** o diálogo em tela depois do pareamento por QR (precisa de WAHA pareado de verdade).
+## J-conversa-unica — Uma conversa por contato no WhatsApp (2026-12-09)
+
+Migration 0725: a conversa 1:1 de WhatsApp é única por (organização, contato).
+`conversations.channel_session_id` é a conexão de envio atual; cada mensagem guarda a sua.
+
+| Caso | Onde | Estado |
+| --- | --- | --- |
+| Fusão das duplicatas: nenhuma mensagem perdida, cada uma mantém a conexão, a outra organização intacta, idempotente | `tests/invariants/conversa-unica-por-contato.test.ts` | invariante |
+| Mensagem por outro número cai na mesma conversa e troca a conexão; `fn_service_begin` troca de volta; rede social fica à parte | idem | invariante |
+| Separador "Conexão alterada para…" só na mensagem que muda de conexão | `lib/inbox/trocas-de-conexao.test.ts` | unit |
+
+**Não coberto pela tela:** o menu de troca no cabeçalho e o separador no fio (precisa de duas sessões WhatsApp conectadas).
+
 

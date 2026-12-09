@@ -248,9 +248,11 @@ beforeAll(async () => {
     [CONV_WAHA, SESSION_WAHA],
   ] as const) {
     await pool.query(
-      `insert into conversations (id, organization_id, contact_id, channel_session_id, status, is_group)
-       values ($1,$2,$3,$4,'open',false) on conflict (id) do nothing`,
-      [conv, ORG, CONTACT, sessao],
+      // A conversa da WAHA é marcada como rede social só para coexistir com a
+      // da Meta: no WhatsApp a conversa é uma por contato (0725).
+      `insert into conversations (id, organization_id, contact_id, channel_session_id, status, is_group, channel)
+       values ($1,$2,$3,$4,'open',false,$5) on conflict (id) do nothing`,
+      [conv, ORG, CONTACT, sessao, conv === CONV ? "whatsapp" : "instagram"],
     );
   }
   // 30 HORAS: a janela de 24h está FECHADA. É o que dá sentido ao template — e o que

@@ -126,9 +126,11 @@ describe("recibo imutável da origem do evento", () => {
   });
   it("A mais recente e B configurada: destinos explícitos independentes, default fixo e continuação sem salto", async () => {
     const { contact } = await fixture();
+    // B é conta de rede social: no WhatsApp a conversa é uma por contato
+    // (migration 0725) e um destino explícito troca o número da MESMA conversa.
     const channelB = randomUUID();
     await pool.query(
-      "insert into channel_sessions(id,organization_id,waha_session_name,webhook_secret_encrypted) values($1,$2,$3,'\\x00')",
+      "insert into channel_sessions(id,organization_id,waha_session_name,zernio_account_id,provider,webhook_secret_encrypted) values($1,$2,$3,$3,'zernio_social','\\x00')",
       [channelB, GOV_ORG, channelB],
     );
     const a = (

@@ -10,6 +10,7 @@ import { type NextRequest } from "next/server";
 
 import { resolveAuthDual, tetoDeEscritaDoToken } from "@/lib/api/auth-dual";
 import { ApiError } from "@/lib/api/types";
+import { audit } from "@/lib/audit";
 import { ok, fail } from "@/lib/api/wrappers";
 import { openSharedContactConversation } from "@/lib/messaging/open-shared-contact-conversation";
 import { openConversationWithContactSchema, validateRequest } from "@/lib/schemas";
@@ -58,6 +59,18 @@ export async function POST(req: NextRequest): Promise<Response> {
   try {
     const admin = createAdminClient();
     const result = await openSharedContactConversation(admin, authz.organizationId, input);
+    if (result.canal_anterior) {
+      await audit({
+        actorUserId: authz.actor.type === "user" ? authz.actor.id : null,
+        actorApiTokenId: authz.apiTokenId ?? null,
+        action: "conversation.channel_switched",
+        organizationId: authz.organizationId,
+        resourceType: "conversation",
+        resourceId: result.conversation_id,
+        metadata: { de: result.canal_anterior, para: input.channel_session_id ?? null },
+        requestId,
+      });
+    }
     return ok(result, { requestId });
   } catch (err) {
     const msg = err instanceof Error ? err.message : "open_failed";

@@ -82,9 +82,10 @@ function semear(org: string, tag: string): Semente {
     -- (organization_id, contact_id, channel_session_id) para \`is_group=false\`,
     -- e o \`on conflict (id)\` abaixo não cobre colisão nesse índice — o INSERT
     -- estouraria 23505 aqui no \`beforeAll\` e o arquivo inteiro seria pulado.
-    insert into public.conversations (id, organization_id, contact_id, channel_session_id)
-      values ('${s.conversa}', '${org}', '${s.contato}', '${s.sess}'),
-             ('${s.conversa2}', '${org}', '${s.contato}', '${s.sessEco}')
+    -- a segunda conversa é de rede social: no WhatsApp a conversa é uma por contato (0725)
+    insert into public.conversations (id, organization_id, contact_id, channel_session_id, channel)
+      values ('${s.conversa}', '${org}', '${s.contato}', '${s.sess}', 'whatsapp'),
+             ('${s.conversa2}', '${org}', '${s.contato}', '${s.sessEco}', 'instagram')
       on conflict (id) do nothing;
   `);
 

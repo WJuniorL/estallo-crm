@@ -88,7 +88,9 @@ export function EditContactDialog({ contact, open, onOpenChange, customFieldDefs
     if (values.name?.trim()) payload.name = values.name.trim();
     if (values.email?.trim()) payload.email = values.email.trim();
     if (values.phone_number?.trim()) {
-      if (!telefoneValido(values.phone_number.trim())) {
+      // Só o número que a pessoa mudou passa pela régua do país: o já gravado
+      // (inclusive formato antigo, sem o 9) não pode travar a edição do resto.
+      if (values.phone_number.trim() !== (contact.phone_number ?? "") && !telefoneValido(values.phone_number.trim())) {
         setServerError(t("Telefone inválido: confira o país e o número."));
         return;
       }

@@ -3511,3 +3511,16 @@ Spec: `tests/e2e/automacoes-retencao.spec.ts`. Estado: **aprovada em 18/10/2026*
 - Manager abre a configuração na lista de fluxos, salva prazos, recarrega a página e encontra os valores persistidos. A jornada registra screenshots em desktop/mobile e claro/escuro e restaura os prazos anteriores pela interface. Quatro capturas revisadas e preservadas em `evidence/automacoes-fundacao/2026-10-18/`.
 - Viewer não encontra o controle; a API recusa tanto a leitura quanto a escrita da política.
 - Os testes de componente cobrem erro de escrita sem perda da edição, prazo inválido, configuração corrompida, espanhol e troca de organização. Esses testes não representam prova visual no aplicativo real.
+
+## J-nome-da-conexao — Dar nome a uma conexão `[P0]` (2026-12-09)
+
+Primeira impressão: logo depois de conectar o primeiro número, o CRM pergunta o nome da
+conexão (opcional, "Pular" mantém o número). O lápis ao lado do nome reabre o mesmo diálogo.
+Rota: `PATCH /api/v1/channel-sessions/:id/name` (admin, audita `channel.renamed`).
+
+| Caso | Spec | Estado |
+| --- | --- | --- |
+| Grava aparado, filtra pela organização da sessão, audita; vazio vira null; >80 e campo extra 422; outra organização 404 | `app/api/v1/channel-sessions/[id]/name/route.test.ts` | unit |
+
+**Não coberto:** o diálogo em tela depois do pareamento por QR (precisa de WAHA pareado de verdade).
+

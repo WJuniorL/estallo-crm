@@ -1,5 +1,7 @@
 "use client";
 import Link from "next/link";
+import { BotaoRenomearConexao, NomearConexao } from "./NomearConexao";
+import { useQueryClient } from "@tanstack/react-query";
 import { useState } from "react";
 import { toast } from "sonner";
 
@@ -68,6 +70,9 @@ export function CanalOficialClient() {
   const conectar = useConnectOfficialChannel();
   const registrarWebhook = useRegistrarWebhookOficial();
   const [form, setForm] = useState({ phone_number_id: "", waba_id: "", token: "" });
+  // Nome da conexão: pedido logo depois de conectar ("apos") ou pelo lápis ("editar").
+  const [nomeando, setNomeando] = useState<"apos" | "editar" | null>(null);
+  const qc = useQueryClient();
 
   const estado = data?.data;
 
@@ -78,16 +83,29 @@ export function CanalOficialClient() {
     // O token some do formulário assim que grava — deixá-lo na tela seria mantê-lo
     // em memória do navegador sem motivo, e ele não volta em nenhum GET.
     setForm((f) => ({ ...f, token: "" }));
+    setNomeando("apos");
   }
 
   if (isPending) return <p className="text-sm text-muted-foreground">{t("Carregando…")}</p>;
 
   return (
     <div className="flex flex-col gap-4" data-testid="canal-oficial-root">
+      {nomeando && estado?.channel_session_id && (
+        <NomearConexao
+          sessionId={estado?.channel_session_id}
+          nomeAtual={nomeando === "editar" ? (estado?.displayName ?? null) : null}
+          aposConectar={nomeando === "apos"}
+          aoFechar={() => setNomeando(null)}
+          aoSalvar={() => void qc.invalidateQueries()}
+        />
+      )}
       {estado?.connected ? (
         <Card className="p-4" data-testid="canal-conectado">
           <div className="flex flex-wrap items-center gap-2">
             <span className="font-medium">{estado.displayName}</span>
+            {estado.channel_session_id ? (
+              <BotaoRenomearConexao rotulo={estado.displayName ?? ""} onClick={() => setNomeando("editar")} />
+            ) : null}
             {estado.phoneNumber ? (
               <Badge variant="outline" className="font-mono text-xs">
                 {estado.phoneNumber}

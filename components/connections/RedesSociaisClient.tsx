@@ -23,6 +23,7 @@ import { apiClient } from "@/lib/api/client";
 import { canalDesativado } from "@/lib/channels/desativado";
 import { useT } from "@/hooks/i18n/useT";
 import { ChannelAiAccess } from "./ChannelAiAccess";
+import { BotaoRenomearConexao, NomearConexao } from "./NomearConexao";
 
 type Account = {
   id: string;
@@ -30,7 +31,12 @@ type Account = {
   username: string;
   active: boolean;
   inbox_supported: boolean;
-  channel: { id: string; status: string; metadata?: Record<string, unknown> | null } | null;
+  channel: {
+    id: string;
+    status: string;
+    display_name?: string | null;
+    metadata?: Record<string, unknown> | null;
+  } | null;
 };
 type Orphaned = {
   channel_id: string;
@@ -58,6 +64,8 @@ export function RedesSociaisClient() {
   const [key, setKey] = useState("");
   const [profiles, setProfiles] = useState<{ id: string; name: string }[]>([]);
   const [profile, setProfile] = useState("");
+  // Nome da conexão: pedido logo depois de ligar o recebimento ou pelo lápis.
+  const [nomeando, setNomeando] = useState<{ accountId: string; aposConectar: boolean } | null>(null);
   const [platform, setPlatform] = useState("instagram");
   const [editing, setEditing] = useState(false);
   const [health, setHealth] = useState<Record<string, string>>({});
@@ -152,14 +160,26 @@ export function RedesSociaisClient() {
         toast.success(t("Configuração salva."));
         await load();
       }
+      return true;
     } catch (e) {
       setError(e instanceof Error ? e.message : "Não foi possível concluir a conexão.");
+      return false;
     } finally {
       setBusy(null);
     }
   }
+  const contaNomeada = nomeando ? state?.accounts.find((a) => a.id === nomeando.accountId) : undefined;
   return (
     <div className="flex flex-col gap-4">
+      {nomeando && contaNomeada?.channel && (
+        <NomearConexao
+          sessionId={contaNomeada.channel.id}
+          nomeAtual={nomeando.aposConectar ? null : (contaNomeada.channel.display_name ?? null)}
+          aposConectar={nomeando.aposConectar}
+          aoFechar={() => setNomeando(null)}
+          aoSalvar={() => void load()}
+        />
+      )}
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
           <h2 className="text-lg font-semibold">{t("Redes sociais")}</h2>
@@ -302,6 +322,15 @@ export function RedesSociaisClient() {
                         account.platform}
                     </p>
                     <h3 className="font-semibold">{account.username}</h3>
+                    {account.channel && (
+                      <div className="flex items-center gap-1 text-xs text-muted-foreground">
+                        <span>{account.channel.display_name ?? account.username}</span>
+                        <BotaoRenomearConexao
+                          rotulo={account.channel.display_name ?? account.username}
+                          onClick={() => setNomeando({ accountId: account.id, aposConectar: false })}
+                        />
+                      </div>
+                    )}
                   </div>
                   <Badge variant={account.active ? "secondary" : "outline"}>
                     {account.active ? t("Vinculada") : t("Reconectar")}
@@ -334,7 +363,9 @@ export function RedesSociaisClient() {
                       <Button
                         disabled={!!busy || !account.active}
                         onClick={() =>
-                          void perform(account.id, { action: "inbox", account_id: account.id })
+                          void perform(account.id, { action: "inbox", account_id: account.id }).then(
+                            (deuCerto) => deuCerto && setNomeando({ accountId: account.id, aposConectar: true }),
+                          )
                         }
                       >
                         {t("Receber no atendimento")}

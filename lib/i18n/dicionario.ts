@@ -37,6 +37,13 @@ import type { Idioma } from "./idiomas";
 type Traducoes = Record<string, Partial<Record<Exclude<Idioma, "pt-BR">, string>>>;
 
 export const DICIONARIO: Traducoes = {
+  "Editar o nome": { es: "Editar el nombre" },
+  "Editar o nome de": { es: "Editar el nombre de" },
+  "Ex.: Comercial, Suporte": { es: "Ej.: Ventas, Soporte" },
+  "Opcional. O nome aparece no Inbox para a equipe saber por qual número está falando. Sem nome, aparece o número.": { es: "Opcional. El nombre aparece en la bandeja de entrada para que el equipo sepa por qué número está hablando. Sin nombre, aparece el número." },
+  "Dê um nome a esta conexão": { es: "Ponle un nombre a esta conexión" },
+  "Não foi possível salvar o nome da conexão.": { es: "No se pudo guardar el nombre de la conexión." },
+  "Nome da conexão salvo.": { es: "Nombre de la conexión guardado." },
   "Canal para enviar os lembretes": { es: "Canal para enviar los recordatorios" },
   "Automático — conversa da reserva ou único canal disponível": { es: "Automático — conversación de la reserva o único canal disponible" },
   "Canal configurado indisponível — escolha outro": { es: "Canal configurado no disponible — elige otro" },

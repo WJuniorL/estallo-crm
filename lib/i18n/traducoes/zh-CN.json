@@ -1,4 +1,11 @@
 {
+  "Editar o nome": "编辑名称",
+  "Editar o nome de": "编辑名称：",
+  "Ex.: Comercial, Suporte": "例如：销售、客服",
+  "Opcional. O nome aparece no Inbox para a equipe saber por qual número está falando. Sem nome, aparece o número.": "可选。名称会显示在收件箱中，方便团队知道正在使用哪个号码。没有名称时显示号码。",
+  "Dê um nome a esta conexão": "为此连接命名",
+  "Não foi possível salvar o nome da conexão.": "无法保存连接名称。",
+  "Nome da conexão salvo.": "连接名称已保存。",
   "números de teste autorizados": "已授权的测试号码",
   "1 número de teste autorizado": "1 个已授权的测试号码",
   "Nenhum número autorizado — a IA não responde ninguém neste canal.": "没有已授权的号码——AI 不会在此渠道回复任何人。",

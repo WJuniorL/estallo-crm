@@ -1,4 +1,11 @@
 {
+  "Editar o nome": "Edit name",
+  "Editar o nome de": "Edit the name of",
+  "Ex.: Comercial, Suporte": "E.g. Sales, Support",
+  "Opcional. O nome aparece no Inbox para a equipe saber por qual número está falando. Sem nome, aparece o número.": "Optional. The name shows in the Inbox so the team knows which number they're using. Without a name, the number is shown.",
+  "Dê um nome a esta conexão": "Name this connection",
+  "Não foi possível salvar o nome da conexão.": "Couldn't save the connection name.",
+  "Nome da conexão salvo.": "Connection name saved.",
   "Arquivo": "File",
   "Atualizado": "Updated",
   "Buscar por nome ou CNPJ": "Search by name or CNPJ",

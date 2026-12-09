@@ -1,5 +1,6 @@
 "use client";
 import { useEffect, useState } from "react";
+import { BotaoRenomearConexao, NomearConexao } from "./NomearConexao";
 import { toast } from "sonner";
 
 import { Badge } from "@/components/ui/badge";
@@ -104,6 +105,8 @@ export function CanalParceiroClient() {
     void carregar();
   }, []);
 
+  // Nome da conexão: pedido logo depois de conectar ("apos") ou pelo lápis ("editar").
+  const [nomeando, setNomeando] = useState<"apos" | "editar" | null>(null);
   const conectar = async () => {
     setSalvando(true);
     try {
@@ -117,6 +120,7 @@ export function CanalParceiroClient() {
       setApiKey("");
       toast.success(t("Canal conectado."));
       await carregar();
+      setNomeando("apos");
     } catch (e) {
       toast.error(e instanceof Error ? t(e.message) : t("Não foi possível conectar."));
     } finally {
@@ -129,6 +133,15 @@ export function CanalParceiroClient() {
 
   return (
     <div className="flex flex-col gap-4">
+      {nomeando && estado?.channel_session_id && (
+        <NomearConexao
+          sessionId={estado?.channel_session_id}
+          nomeAtual={nomeando === "editar" ? (estado?.display_name ?? null) : null}
+          aposConectar={nomeando === "apos"}
+          aoFechar={() => setNomeando(null)}
+          aoSalvar={() => void carregar()}
+        />
+      )}
       <Card className="flex flex-col gap-4 p-4">
         <div className="flex items-start justify-between gap-3">
           <div>
@@ -150,7 +163,15 @@ export function CanalParceiroClient() {
 
         {conectado && (
           <div className="rounded-md border border-border bg-muted/40 p-3 text-sm">
-            <p className="font-medium">{estado?.display_name ?? t("Número conectado")}</p>
+            <div className="flex items-center gap-1">
+              <p className="font-medium">{estado?.display_name ?? t("Número conectado")}</p>
+              {estado?.channel_session_id ? (
+                <BotaoRenomearConexao
+                  rotulo={estado.display_name ?? t("Número conectado")}
+                  onClick={() => setNomeando("editar")}
+                />
+              ) : null}
+            </div>
             <p className="text-xs text-muted-foreground">
               {estado?.phone_number ?? t("sem número informado")} · {estado?.status ?? "—"}
             </p>

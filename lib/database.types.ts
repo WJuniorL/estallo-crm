@@ -4479,6 +4479,7 @@ export type Database = {
         Row: {
           arquivado_em: string | null
           created_at: string
+          franquia_coins: number | null
           id: string
           intervalo: string
           max_assentos: number | null
@@ -4497,6 +4498,7 @@ export type Database = {
         Insert: {
           arquivado_em?: string | null
           created_at?: string
+          franquia_coins?: number | null
           id?: string
           intervalo: string
           max_assentos?: number | null
@@ -4514,6 +4516,7 @@ export type Database = {
         Update: {
           arquivado_em?: string | null
           created_at?: string
+          franquia_coins?: number | null
           id?: string
           intervalo?: string
           max_assentos?: number | null
@@ -10548,6 +10551,76 @@ export type Database = {
         }
         Relationships: []
       }
+      otis_movimentos: {
+        Row: {
+          chave_idem: string
+          coins: number
+          created_at: string
+          id: string
+          organization_id: string
+          tipo: string
+        }
+        Insert: {
+          chave_idem: string
+          coins: number
+          created_at?: string
+          id?: string
+          organization_id: string
+          tipo: string
+        }
+        Update: {
+          chave_idem?: string
+          coins?: number
+          created_at?: string
+          id?: string
+          organization_id?: string
+          tipo?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "otis_movimentos_organization_id_fkey"
+            columns: ["organization_id"]
+            isOneToOne: false
+            referencedRelation: "organizations"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      otis_saldos: {
+        Row: {
+          ciclo_inicio: string
+          franquia_coins: number
+          franquia_concedida: number
+          organization_id: string
+          recarga_coins: number
+          updated_at: string
+        }
+        Insert: {
+          ciclo_inicio?: string
+          franquia_coins?: number
+          franquia_concedida?: number
+          organization_id: string
+          recarga_coins?: number
+          updated_at?: string
+        }
+        Update: {
+          ciclo_inicio?: string
+          franquia_coins?: number
+          franquia_concedida?: number
+          organization_id?: string
+          recarga_coins?: number
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "otis_saldos_organization_id_fkey"
+            columns: ["organization_id"]
+            isOneToOne: true
+            referencedRelation: "organizations"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       passagens_de_atendimento: {
         Row: {
           aviso_motivo_codigo: string | null
@@ -14507,6 +14580,8 @@ export type Database = {
         Args: Record<PropertyKey, never>
         Returns: string[]
       }
+      fn_otis_conceder_franquia: { Args: { p_org: string }; Returns: boolean }
+      fn_otis_virar_ciclos: { Args: never; Returns: number }
       fn_passagem_devolvida: {
         Args: { p_conversation_id: string; p_organization_id: string }
         Returns: number

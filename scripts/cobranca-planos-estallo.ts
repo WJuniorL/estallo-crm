@@ -41,6 +41,7 @@ async function main() {
       intervalo,
       trial_dias: TRIAL_DIAS,
       oferecido_ao_cliente: true,
+      franquia_coins: n.franquia_coins,
       ...n.limites,
     })),
   );

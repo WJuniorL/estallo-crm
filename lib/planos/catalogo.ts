@@ -30,6 +30,8 @@ export interface NivelDoCatalogo {
   /** Preço de cada intervalo, em centavos, do período inteiro. */
   precos: Record<Intervalo, number>;
   limites: LimitesDoNivel;
+  /** Otis Coins incluídos por mês, em qualquer intervalo. */
+  franquia_coins: number;
 }
 
 export const DESCONTO_DO_INTERVALO: Record<Intervalo, number> = { mes: 0, semestre: 17, ano: 28 };
@@ -51,6 +53,7 @@ const precos = (mensalCents: number): Record<Intervalo, number> => ({
 export const NIVEIS_DA_ESTALLO: readonly NivelDoCatalogo[] = [
   {
     nome: "Essencial",
+    franquia_coins: 2_500,
     descricao: "Para começar a organizar o comercial.",
     destaque: false,
     precos: precos(24_700),
@@ -61,6 +64,7 @@ export const NIVEIS_DA_ESTALLO: readonly NivelDoCatalogo[] = [
   },
   {
     nome: "Profissional",
+    franquia_coins: 11_500,
     descricao: "Para equipes em crescimento que precisam integrar ferramentas.",
     destaque: true,
     precos: precos(44_700),
@@ -71,6 +75,7 @@ export const NIVEIS_DA_ESTALLO: readonly NivelDoCatalogo[] = [
   },
   {
     nome: "Escala",
+    franquia_coins: 30_000,
     descricao: "Para operações que escalam com volume.",
     destaque: false,
     precos: precos(94_700),

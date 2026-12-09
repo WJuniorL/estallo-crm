@@ -28,7 +28,9 @@ async function handle(req: NextRequest) {
   if (!(await moduloLigado(admin, "cobranca"))) return ok({ pulado: "modulo_desligado" }, { requestId });
 
   const resumo = await rodadaDaCobranca(admin);
-  const efeito = resumo.relidas + resumo.avisos + resumo.suspensas + resumo.reativadas + resumo.canceladas + resumo.avisosDeIa;
+  const { data: otisCiclos, error: eOtis } = await admin.rpc("fn_otis_virar_ciclos");
+  if (eOtis) logger.warn("otis.virada_falhou", { requestId, error: eOtis.message });
+  const efeito = resumo.relidas + resumo.avisos + resumo.suspensas + resumo.reativadas + resumo.canceladas + resumo.avisosDeIa + (otisCiclos ?? 0);
   if (efeito > 0) {
     await audit({
       action: "cobranca.rodada",
@@ -36,7 +38,7 @@ async function handle(req: NextRequest) {
       bypassedRls: true,
       resourceType: "cobranca",
       requestId,
-      metadata: { ...resumo },
+      metadata: { ...resumo, otisCiclos: otisCiclos ?? 0 },
     });
   }
   if (resumo.falhas > 0) logger.warn("cobranca.rodada_com_falhas", { falhas: resumo.falhas });

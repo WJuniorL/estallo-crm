@@ -111,5 +111,13 @@ export async function GET(req: NextRequest): Promise<Response> {
 
   const payload = montarPayloadDeUso(uso.data, range);
 
-  return ok(payload, { requestId });
+  const { data: saldo, error: eSaldo } = await supabase
+    .from("otis_saldos")
+    .select("franquia_coins, recarga_coins, franquia_concedida, ciclo_inicio")
+    .eq("organization_id", activeOrg.orgId)
+    .maybeSingle();
+  // Saldo ilegível não derruba a tela de uso: o card só não aparece.
+  if (eSaldo) logger.warn("ai_usage.saldo_falhou", { requestId, error: eSaldo.message });
+
+  return ok({ ...payload, saldo: saldo ?? null }, { requestId });
 }

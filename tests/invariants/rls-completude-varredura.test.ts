@@ -356,6 +356,20 @@ const PROVA_PROPRIA: readonly Excecao[] = [
       "agent), promovido a admin passa a ler (controle), e UPDATE/INSERT/DELETE " +
       "pela sessão e qualquer leitura por anon dão permission denied. Migration 0510.",
   },
+  {
+    tabela: "otis_saldos",
+    razao:
+      "tests/invariants/otis-coins-saldo.test.ts: com saldo REAL em duas " +
+      "organizações, a pessoa de A por JWT só enxerga a linha de A; UPDATE pela " +
+      "sessão e leitura por anon dão permission denied. Migration 0728.",
+  },
+  {
+    tabela: "otis_movimentos",
+    razao:
+      "tests/invariants/otis-coins-saldo.test.ts: com movimento REAL em duas " +
+      "organizações, o admin de A por JWT lê os de A e 0 de B; anon recebe " +
+      "permission denied. Migration 0728.",
+  },
 ];
 
 /**

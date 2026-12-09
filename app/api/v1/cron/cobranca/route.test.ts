@@ -1,12 +1,12 @@
 import { NextRequest } from "next/server";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
-const h = vi.hoisted(() => ({ autorizado: true, ligada: true, rodada: vi.fn(), audit: vi.fn() }));
+const h = vi.hoisted(() => ({ autorizado: true, ligada: true, rodada: vi.fn(), audit: vi.fn(), ciclos: 0 }));
 vi.mock("@/lib/auth/cron-auth", () => ({ autorizaCron: () => h.autorizado }));
 vi.mock("@/lib/instalacao/modulos", () => ({ moduloLigado: async () => h.ligada }));
 vi.mock("@/lib/cobranca/rodada", () => ({ rodadaDaCobranca: h.rodada }));
 vi.mock("@/lib/audit", () => ({ audit: h.audit }));
-vi.mock("@/lib/supabase/admin", () => ({ createAdminClient: () => ({}) }));
+vi.mock("@/lib/supabase/admin", () => ({ createAdminClient: () => ({ rpc: async () => ({ data: h.ciclos, error: null }) }) }));
 
 import { GET } from "./route";
 
@@ -17,6 +17,7 @@ beforeEach(() => {
   vi.clearAllMocks();
   h.autorizado = true;
   h.ligada = true;
+  h.ciclos = 0;
   h.rodada.mockResolvedValue(VAZIA);
 });
 
@@ -39,7 +40,13 @@ describe("cron da cobrança", () => {
     h.rodada.mockResolvedValue({ ...VAZIA, relidas: 3, suspensas: 1 });
     await chamar();
     expect(h.audit).toHaveBeenCalledOnce();
-    expect(h.audit).toHaveBeenCalledWith(expect.objectContaining({ action: "cobranca.rodada", metadata: { ...VAZIA, relidas: 3, suspensas: 1 } }));
+    expect(h.audit).toHaveBeenCalledWith(expect.objectContaining({ action: "cobranca.rodada", metadata: { ...VAZIA, relidas: 3, suspensas: 1, otisCiclos: 0 } }));
+  });
+
+  it("virar o ciclo de Otis Coins é efeito: audita", async () => {
+    h.ciclos = 2;
+    await chamar();
+    expect(h.audit).toHaveBeenCalledWith(expect.objectContaining({ metadata: { ...VAZIA, otisCiclos: 2 } }));
   });
 
   it("rodada vazia (ou só com leituras que falharam) não audita", async () => {

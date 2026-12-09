@@ -27,6 +27,12 @@ function formatCentsUSDFino(cents: number): string {
   });
 }
 
+function proximaRenovacao(cicloInicio: string): string {
+  const d = new Date(cicloInicio);
+  d.setUTCMonth(d.getUTCMonth() + 1);
+  return d.toLocaleDateString("pt-BR");
+}
+
 function StatCard({
   label,
   value,
@@ -101,6 +107,13 @@ export function UsageDashboardClient({ agents, initial }: Props) {
       ) : (
         <>
           <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
+            {q.data.saldo && (
+              <StatCard
+                label={t("Saldo de Otis Coins")}
+                value={(q.data.saldo.franquia_coins + q.data.saldo.recarga_coins).toLocaleString("pt-BR")}
+                hint={`${t("o plano inclui")} ${q.data.saldo.franquia_concedida.toLocaleString("pt-BR")} ${t("por mês; renova em")} ${proximaRenovacao(q.data.saldo.ciclo_inicio)}`}
+              />
+            )}
             <StatCard
               label={t("Otis Coins no período")}
               value={q.data.totals.coins.toLocaleString("pt-BR")}

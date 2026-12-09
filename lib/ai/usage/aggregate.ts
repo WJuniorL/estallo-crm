@@ -66,6 +66,8 @@ export interface UsagePayload {
     handoff_rate: Array<{ day: string; value: number }>;
   };
   by_kind: Record<string, number>;
+  /** Saldo atual de Otis Coins; ausente quando a organização é isenta. */
+  saldo?: { franquia_coins: number; recarga_coins: number; franquia_concedida: number; ciclo_inicio: string } | null;
 }
 
 /** Format a Date as YYYY-MM-DD in UTC. */

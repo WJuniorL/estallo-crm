@@ -75,7 +75,7 @@ test("conversões: instalação sem credenciais explica a ausência e permite re
     await page.goto("/app/settings/conversoes");
     await expect(page.getByRole("heading", { name: "Conversões", exact: true })).toBeVisible();
     await expect(page.getByTestId("google-ads-nao-configurado")).toBeVisible();
-    await expect(page.getByText(/Aceite da API não confirma atribuição/)).toBeVisible();
+    await expect(page.getByText(/A API ter aceitado não confirma a atribuição/)).toBeVisible();
     const linha = page.getByRole("row").filter({ hasText: titulo });
     await expect(linha.getByRole("cell", { name: "Google Ads", exact: true })).toBeVisible();
     const resposta = page.waitForResponse(

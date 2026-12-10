@@ -218,4 +218,31 @@ describe("PATCH .../versions/:vid — atualização parcial", () => {
       },
     ]);
   });
+
+  // Teto do plano (migration 0730): quem recusa é o servidor, não a tela.
+  it.each([
+    ["acima do teto do plano: 409 e nada gravado", 10, 409, 0],
+    ["empresa isenta (sem teto): grava", null, 200, 1],
+  ])("%s", async (_nome, teto, status, gravacoes) => {
+    vi.mocked(createAdminClient).mockReturnValue({
+      ...adminStub(atualizacoes),
+      rpc: async (_fn: string, args: { p_recurso: string }) => ({
+        data: args.p_recurso === "agente_passos" ? teto : null,
+        error: null,
+      }),
+    } as never);
+    const { PATCH } = await import("./route");
+    const request = new NextRequest("http://localhost/api/v1/ai/agents/x/versions/y", {
+      method: "PATCH",
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify({ max_steps: 11 }),
+    });
+
+    const response = await PATCH(request, {
+      params: Promise.resolve({ id: AGENT, vid: VERSION }),
+    });
+
+    expect(response.status).toBe(status);
+    expect(atualizacoes).toHaveLength(gravacoes);
+  });
 });

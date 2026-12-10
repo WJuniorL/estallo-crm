@@ -4484,6 +4484,10 @@ export type Database = {
           intervalo: string
           max_assentos: number | null
           max_canais: number | null
+          max_mensagens_historico: number | null
+          max_passos_agente: number | null
+          max_tokens_historico: number | null
+          max_trechos_base: number | null
           moeda: string
           nome: string
           oferecido_ao_cliente: boolean
@@ -4503,6 +4507,10 @@ export type Database = {
           intervalo: string
           max_assentos?: number | null
           max_canais?: number | null
+          max_mensagens_historico?: number | null
+          max_passos_agente?: number | null
+          max_tokens_historico?: number | null
+          max_trechos_base?: number | null
           moeda?: string
           nome: string
           oferecido_ao_cliente?: boolean
@@ -4521,6 +4529,10 @@ export type Database = {
           intervalo?: string
           max_assentos?: number | null
           max_canais?: number | null
+          max_mensagens_historico?: number | null
+          max_passos_agente?: number | null
+          max_tokens_historico?: number | null
+          max_trechos_base?: number | null
           moeda?: string
           nome?: string
           oferecido_ao_cliente?: boolean

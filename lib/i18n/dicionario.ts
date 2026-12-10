@@ -15997,6 +15997,13 @@ export const DICIONARIO: Traducoes = {
   "Alguém da equipe mencionou você numa conversa.": { es: "Alguien del equipo te mencionó en una conversación." },
   "Abrir negócio": { es: "Abrir negocio" },
   "Para parar de receber, desligue o e-mail em Configurações › Notificações.": { es: "Para dejar de recibirlos, desactiva el correo en Configuración › Notificaciones." },
+  "Seu plano permite até {n} ações por atendimento. Um plano maior libera mais.": { es: "Tu plan permite hasta {n} acciones por atención. Un plan mayor libera más." },
+  "Seu plano permite até {n} mensagens anteriores. Um plano maior libera mais.": { es: "Tu plan permite hasta {n} mensajes anteriores. Un plan mayor libera más." },
+  "Seu plano permite histórico de até {n} de tamanho. Um plano maior libera mais.": { es: "Tu plan permite un historial de hasta {n} de tamaño. Un plan mayor libera más." },
+  "Seu plano permite até {n} trechos da base de conhecimento por consulta. Um plano maior libera mais.": { es: "Tu plan permite hasta {n} fragmentos de la base de conocimiento por consulta. Un plan mayor libera más." },
+  "Seu plano limita ações e histórico por atendimento. Um plano maior libera mais.": { es: "Tu plan limita las acciones y el historial por atención. Un plan mayor libera más." },
+  "Ações por atendimento": { es: "Acciones por atención" },
+  "Ver planos": { es: "Ver planes" },
 };
 
 /**

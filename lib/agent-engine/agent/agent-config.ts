@@ -17,6 +17,7 @@ import type pg from 'pg';
 
 import { lerJanelaDeAtendimento, type JanelaDeAtendimento } from './janela-de-atendimento';
 import { lerTextoDoAvisoForaDoHorario } from './aviso-fora-do-horario';
+import { logger } from '@/lib/logger';
 
 export interface PublishedAgentConfig {
   operationMode?: 'automatic' | 'assisted';
@@ -304,7 +305,50 @@ export async function loadPublishedAgentConfig(
   );
   const r = rows[0];
   if (r === undefined) return null;
-  return mapAgentConfigRow(r);
+  return comTetosDoPlano(db, organizationId, mapAgentConfigRow(r));
+}
+
+/**
+ * O teto do plano como CLAMP (migration 0730): agente salvo antes do teto, ou
+ * empresa que desceu de plano, continua atendendo, dentro do limite. Sem
+ * assinatura ou com a cobrança desligada, a função devolve nulo e nada muda.
+ * Falha de leitura segue com a config como está: nunca derruba o turno.
+ */
+async function comTetosDoPlano(
+  db: pg.Pool,
+  organizationId: string,
+  config: PublishedAgentConfig,
+): Promise<PublishedAgentConfig> {
+  try {
+    const { rows } = await db.query<{
+      passos: number | null;
+      mensagens: number | null;
+      tokens: number | null;
+      trechos: number | null;
+    }>(
+      `select public.fn_limite_do_plano($1, 'agente_passos') as passos,
+              public.fn_limite_do_plano($1, 'agente_mensagens') as mensagens,
+              public.fn_limite_do_plano($1, 'agente_tokens_historico') as tokens,
+              public.fn_limite_do_plano($1, 'agente_trechos') as trechos`,
+      [organizationId],
+    );
+    const t = rows[0];
+    const ate = (valor: number, teto: unknown) =>
+      typeof teto === 'number' ? Math.min(valor, teto) : valor;
+    return {
+      ...config,
+      maxSteps: ate(config.maxSteps, t?.passos),
+      historyMessageWindow: ate(config.historyMessageWindow, t?.mensagens),
+      historyTokenWindow: ate(config.historyTokenWindow, t?.tokens),
+      ragTopK: ate(config.ragTopK, t?.trechos),
+    };
+  } catch (e) {
+    logger.warn('tetos do agente: leitura falhou, turno segue sem teto', {
+      organization_id: organizationId,
+      error: e instanceof Error ? e.message.slice(0, 160) : String(e),
+    });
+    return config;
+  }
 }
 
 /**
@@ -330,7 +374,7 @@ export async function loadPublishedAgentConfigById(
   );
   const r = rows[0];
   if (r === undefined) return null;
-  return mapAgentConfigRow(r);
+  return comTetosDoPlano(db, organizationId, mapAgentConfigRow(r));
 }
 
 /**
@@ -366,7 +410,7 @@ export async function loadAgentVersionConfig(
  where a.organization_id=$1 and a.id=$2 and v.id=$3 and a.archived_at is null`,
     [organizationId, agentId, versionId],
   );
-  return rows[0] ? mapAgentConfigRow(rows[0]) : null;
+  return rows[0] ? comTetosDoPlano(db, organizationId, mapAgentConfigRow(rows[0])) : null;
 }
 
 /** Read-only selection for assistance: honor an existing conversation owner. */

@@ -12,6 +12,7 @@ import { resolveAuthDual, tetoDeEscritaDoToken } from "@/lib/api/auth-dual";
 import { ok, fail } from "@/lib/api/wrappers";
 import { audit } from "@/lib/audit";
 import { createAdminClient } from "@/lib/supabase/admin";
+import { recusaDoTeto } from "@/lib/planos/tetos-do-agente";
 import { versionPatchSchema } from "@/lib/ai/agents/validation";
 import { codigoDoEscopo, mensagemDoEscopo, validarEscopoDaVersao } from "@/lib/ai/agents/escopo";
 import { traduzir } from "@/lib/i18n/dicionario";
@@ -115,6 +116,9 @@ export async function PATCH(req: NextRequest, ctx: Ctx): Promise<Response> {
       details: { current_status: existing.status },
     });
   }
+
+  const acima = await recusaDoTeto(admin, organizationId, patch, authz.idioma ?? "pt-BR");
+  if (acima) return fail("plan_limit_reached", acima.message, 409, { requestId, details: acima });
 
   const escopo = await validarEscopoDaVersao(admin, organizationId, {
     provider: patch.provider,

@@ -28,6 +28,7 @@ import { resolveAuthDual, tetoDeEscritaDoToken } from "@/lib/api/auth-dual";
 import { ok, fail } from "@/lib/api/wrappers";
 import { audit } from "@/lib/audit";
 import { createAdminClient } from "@/lib/supabase/admin";
+import { recusaDoTeto } from "@/lib/planos/tetos-do-agente";
 import { mcpAgentDraftRecords } from "@/lib/ai/agents/create-draft";
 import { codigoDoEscopo, mensagemDoEscopo, validarEscopoDaVersao } from "@/lib/ai/agents/escopo";
 import { agentCreateSchema } from "@/lib/ai/guardrails-schema";
@@ -168,6 +169,9 @@ export async function POST(req: NextRequest): Promise<Response> {
     });
   }
   const input = parsed.data;
+
+  const acima = await recusaDoTeto(admin, organizationId, input.version, authz.idioma ?? "pt-BR");
+  if (acima) return fail("plan_limit_reached", acima.message, 409, { requestId, details: acima });
 
   // Validate scope before the first write; a rejected form leaves no orphan.
   const escopo = await validarEscopoDaVersao(admin, organizationId, input.version);

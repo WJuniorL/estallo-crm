@@ -5,6 +5,7 @@ import { ROLE_RANK } from "@/lib/auth/types";
 import { listSelectableChannels } from "@/lib/channels/selectable";
 import { createClient } from "@/lib/supabase/server";
 import { createAdminClient } from "@/lib/supabase/admin";
+import { lerTetosDoAgente } from "@/lib/planos/tetos-do-agente";
 import { idsDosProvedoresOferecidos } from "@/lib/ai/pontos/provedores-oferecidos";
 import type { CredentialRow } from "@/hooks/ai/useCredentials";
 
@@ -63,6 +64,7 @@ export default async function NewAgentPage() {
     <div className="flex h-full flex-col gap-6 p-6">
       <AgentForm
         mode="create"
+        tetos={await lerTetosDoAgente(createAdminClient(), activeOrg.orgId)}
         credentials={credentials}
         provedoresDaInstalacao={provedoresDaInstalacao()}
         provedoresOferecidos={await idsDosProvedoresOferecidos(createAdminClient())}

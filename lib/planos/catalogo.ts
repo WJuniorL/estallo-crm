@@ -32,6 +32,13 @@ export interface NivelDoCatalogo {
   limites: LimitesDoNivel;
   /** Otis Coins incluídos por mês, em qualquer intervalo. */
   franquia_coins: number;
+  /** Até onde um agente pode ser configurado (lib/planos/tetos-do-agente.ts). */
+  tetos_do_agente: {
+    max_passos_agente: number;
+    max_mensagens_historico: number;
+    max_tokens_historico: number;
+    max_trechos_base: number;
+  };
 }
 
 export const DESCONTO_DO_INTERVALO: Record<Intervalo, number> = { mes: 0, semestre: 17, ano: 28 };
@@ -53,6 +60,7 @@ const precos = (mensalCents: number): Record<Intervalo, number> => ({
 export const NIVEIS_DA_ESTALLO: readonly NivelDoCatalogo[] = [
   {
     nome: "Essencial",
+    tetos_do_agente: { max_passos_agente: 10, max_mensagens_historico: 20, max_tokens_historico: 8_000, max_trechos_base: 5 },
     franquia_coins: 2_500,
     descricao: "Para começar a organizar o comercial.",
     destaque: false,
@@ -64,6 +72,7 @@ export const NIVEIS_DA_ESTALLO: readonly NivelDoCatalogo[] = [
   },
   {
     nome: "Profissional",
+    tetos_do_agente: { max_passos_agente: 15, max_mensagens_historico: 50, max_tokens_historico: 16_000, max_trechos_base: 10 },
     franquia_coins: 11_500,
     descricao: "Para equipes em crescimento que precisam integrar ferramentas.",
     destaque: true,
@@ -75,6 +84,7 @@ export const NIVEIS_DA_ESTALLO: readonly NivelDoCatalogo[] = [
   },
   {
     nome: "Escala",
+    tetos_do_agente: { max_passos_agente: 25, max_mensagens_historico: 100, max_tokens_historico: 32_000, max_trechos_base: 20 },
     franquia_coins: 30_000,
     descricao: "Para operações que escalam com volume.",
     destaque: false,

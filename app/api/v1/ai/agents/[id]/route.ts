@@ -13,6 +13,7 @@ import { resolveAuthDual, tetoDeEscritaDoToken } from "@/lib/api/auth-dual";
 import { ok, fail } from "@/lib/api/wrappers";
 import { audit } from "@/lib/audit";
 import { createAdminClient } from "@/lib/supabase/admin";
+import { recusaDoTeto } from "@/lib/planos/tetos-do-agente";
 import { traduzir } from "@/lib/i18n/dicionario";
 import {
   agentPatchSchema,
@@ -177,6 +178,14 @@ export async function PATCH(req: NextRequest, ctx: RouteCtx): Promise<Response> 
         },
       );
     }
+  }
+
+  // Só quando o valor MUDA: a tela devolve o `config` inteiro, e quem desceu de
+  // plano precisa conseguir salvar o resto (o motor já corta no teto).
+  const trechos = patch.config?.rag_top_k;
+  if (trechos !== undefined && trechos !== (existing.config as { rag_top_k?: unknown } | null)?.rag_top_k) {
+    const acima = await recusaDoTeto(admin, organizationId, { rag_top_k: trechos }, authz.idioma ?? "pt-BR");
+    if (acima) return fail("plan_limit_reached", acima.message, 409, { requestId, details: acima });
   }
 
   // Build UPDATE payload. Para `config`, faz merge preservando defaults.

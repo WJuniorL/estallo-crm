@@ -33,6 +33,8 @@ import {
 import { TokenCounter } from "@/lib/ui/TokenCounter";
 import { Info } from "@/lib/ui/icons";
 import { useT } from "@/hooks/i18n/useT";
+import { useIdioma } from "@/lib/i18n/IdiomaProvider";
+import { acimaDoTeto, mensagemDoTeto, type TetosDoAgente } from "@/lib/planos/tetos-do-agente";
 import Link from "next/link";
 
 import { TETO_TOOLS_POR_AGENTE } from "@/lib/mcp/tools/selecao-por-pacote";
@@ -169,6 +171,8 @@ type Props = (EditProps | CreateProps) & {
    * algo importante.
    */
   materiais?: MaterialDoAcervo[];
+  /** Tetos do plano (`lib/planos/tetos-do-agente.ts`). Vazio = sem teto. O servidor recusa de novo. */
+  tetos?: TetosDoAgente;
 };
 
 interface FormState {
@@ -389,6 +393,7 @@ function toVersionPayload(s: FormState) {
 
 export function AgentForm(props: Props) {
   const t = useT();
+  const idioma = useIdioma();
   const funis = props.funis ?? [];
   const materiais = props.materiais ?? [];
   const router = useRouter();
@@ -411,7 +416,21 @@ export function AgentForm(props: Props) {
     });
   }, [isEdit, props, t]);
 
-  const [form, setForm] = React.useState<FormState>(baseline);
+  const tetos = props.tetos ?? {};
+  // Quem desceu de plano abre o formulário já dentro do teto: fica "não salvo"
+  // contra o baseline, e salvar grava o valor que o motor já está usando.
+  const [form, setForm] = React.useState<FormState>(() => ({
+    ...baseline,
+    max_steps: Math.min(baseline.max_steps, tetos.max_steps ?? Infinity),
+    history_message_window: Math.min(
+      baseline.history_message_window,
+      tetos.history_message_window ?? Infinity,
+    ),
+    history_token_window: Math.min(
+      baseline.history_token_window,
+      tetos.history_token_window ?? Infinity,
+    ),
+  }));
   const [saving, setSaving] = React.useState(false);
   const [publishing, setPublishing] = React.useState(false);
   const [confirmOpen, setConfirmOpen] = React.useState(false);
@@ -501,6 +520,9 @@ export function AgentForm(props: Props) {
     if (form.tool_ids.length > TETO_TOOLS_POR_AGENTE)
       errors.tool_ids = `${t("Máximo de")} ${TETO_TOOLS_POR_AGENTE} ${t("capacidades por agente.")}`;
 
+    const acima = acimaDoTeto(form, props.tetos ?? {});
+    if (acima) errors[acima.campo] = mensagemDoTeto(acima.campo, acima.teto, idioma);
+
     // Tenta o schema completo:
     if (Object.keys(errors).length === 0) {
       const parsed = versionCreateSchema.safeParse(toVersionPayload(form));
@@ -511,7 +533,7 @@ export function AgentForm(props: Props) {
       }
     }
     return errors;
-  }, [form, t]);
+  }, [form, t, idioma, props.tetos]);
 
   const isValid = Object.keys(validation).length === 0;
 
@@ -1036,18 +1058,31 @@ export function AgentForm(props: Props) {
           {/* Limits */}
           <Card className="space-y-3 p-4">
             <h3 className="text-sm font-medium">{t("Freios de segurança")}</h3>
+            {Object.keys(tetos).length > 0 ? (
+              <p className="text-xs text-muted-foreground">
+                {t("Seu plano limita ações e histórico por atendimento. Um plano maior libera mais.")}{" "}
+                <Link href="/app/settings/billing" className="underline">
+                  {t("Ver planos")}
+                </Link>
+              </p>
+            ) : null}
             <div className="grid grid-cols-2 gap-3">
               <div className="space-y-1">
-                <Label htmlFor="max_steps">{t("Ações por atendimento (1 a 25)")}</Label>
+                <Label htmlFor="max_steps">
+                  {t("Ações por atendimento")} (1–{tetos.max_steps ?? 25})
+                </Label>
                 <Input
                   id="max_steps"
                   type="number"
                   min={1}
-                  max={25}
+                  max={tetos.max_steps ?? 25}
                   value={form.max_steps}
                   onChange={(e) => patch({ max_steps: Number(e.target.value) })}
                   disabled={disabled}
                 />
+                {validation.max_steps ? (
+                  <p className="text-xs text-destructive">{validation.max_steps}</p>
+                ) : null}
               </div>
               <div className="space-y-1">
                 <Label htmlFor="token_budget">{t("Volume de texto por atendimento")}</Label>
@@ -1080,13 +1115,16 @@ export function AgentForm(props: Props) {
                   id="history_message_window"
                   type="number"
                   min={0}
-                  max={200}
+                  max={tetos.history_message_window ?? 200}
                   value={form.history_message_window}
                   onChange={(e) =>
                     patch({ history_message_window: Number(e.target.value) })
                   }
                   disabled={disabled}
                 />
+                {validation.history_message_window ? (
+                  <p className="text-xs text-destructive">{validation.history_message_window}</p>
+                ) : null}
               </div>
               <div className="col-span-2 space-y-1">
                 <Label htmlFor="history_token_window">{t("Tamanho máximo desse histórico")}</Label>
@@ -1094,7 +1132,7 @@ export function AgentForm(props: Props) {
                   id="history_token_window"
                   type="number"
                   min={0}
-                  max={50000}
+                  max={tetos.history_token_window ?? 50000}
                   step={500}
                   value={form.history_token_window}
                   onChange={(e) =>
@@ -1102,6 +1140,9 @@ export function AgentForm(props: Props) {
                   }
                   disabled={disabled}
                 />
+                {validation.history_token_window ? (
+                  <p className="text-xs text-destructive">{validation.history_token_window}</p>
+                ) : null}
               </div>
               <div className="col-span-2 space-y-1">
                 <Label htmlFor="inbound_debounce_ms">

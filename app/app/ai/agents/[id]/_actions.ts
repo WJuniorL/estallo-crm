@@ -23,6 +23,8 @@ import { audit } from "@/lib/audit";
 import { loadAuthUser, resolveActiveOrg } from "@/lib/auth/server";
 import { ROLE_RANK } from "@/lib/auth/types";
 import { createAdminClient } from "@/lib/supabase/admin";
+import { normalizarIdioma } from "@/lib/i18n/idiomas";
+import { recusaDoTeto, type ValoresDoAgente } from "@/lib/planos/tetos-do-agente";
 import { codigoDoEscopo, mensagemDoEscopo, validarEscopoDaVersao } from "@/lib/ai/agents/escopo";
 import {
   agentMcpCreateSchema,
@@ -54,6 +56,16 @@ async function ensureAdmin() {
     return { ok: false as const, error: "forbidden_role" };
   }
   return { ok: true as const, authUser, activeOrg };
+}
+
+/** O teto do plano, no formato de recusa das actions. */
+async function recusaPeloPlano(
+  admin: ReturnType<typeof createAdminClient>,
+  org: { orgId: string; locale?: string | null },
+  valores: ValoresDoAgente,
+) {
+  const acima = await recusaDoTeto(admin, org.orgId, valores, normalizarIdioma(org.locale));
+  return acima ? { ok: false as const, error: "plan_limit_reached", message: acima.message } : null;
 }
 
 // ---------------------------------------------------------------------------
@@ -163,6 +175,9 @@ export async function saveAgentDraftAction(
     .maybeSingle();
   if (!agent) return { ok: false, error: "not_found" };
   if (agent.archived_at) return { ok: false, error: "agent_archived" };
+
+  const acima = await recusaPeloPlano(admin, activeOrg, v);
+  if (acima) return acima;
 
   // O escopo aponta para coisas que EXISTEM nesta organização. Marcar um
   // material apagado (ou de outra organização) produz uma configuração muda: a
@@ -394,7 +409,7 @@ export async function publishAgentAction(
   const valid = new Set<string>(VALID_TOOL_IDS as readonly string[]);
   const { data: targetV } = await admin
     .from("ai_agent_versions")
-    .select("id, agent_id, tool_ids")
+    .select("id, agent_id, tool_ids, max_steps, history_message_window, history_token_window")
     .eq("id", versionId)
     .eq("organization_id", activeOrg.orgId)
     .maybeSingle();
@@ -406,6 +421,9 @@ export async function publishAgentAction(
   if (invalid.length > 0) {
     return { ok: false, error: "tool_id_invalid", details: { invalid } };
   }
+
+  const acima = await recusaPeloPlano(admin, activeOrg, targetV);
+  if (acima) return acima;
 
   const result = await publishAgentVersion(admin, {
     orgId: activeOrg.orgId,
@@ -721,6 +739,9 @@ export async function createMcpAgentAction(
   const admin = createAdminClient();
 
   // Antes da primeira escrita: recusado aqui, não sobra agente órfão.
+  const acima = await recusaPeloPlano(admin, activeOrg, parsed.data.version);
+  if (acima) return acima;
+
   const escopo = await validarEscopoDaVersao(admin, activeOrg.orgId, parsed.data.version);
   if (!escopo.ok) {
     return { ok: false, error: codigoDoEscopo(escopo), message: mensagemDoEscopo(escopo) };

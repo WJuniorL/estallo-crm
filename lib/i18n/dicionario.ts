@@ -2023,7 +2023,6 @@ export const DICIONARIO: Traducoes = {
   "Nenhum número conectado": { es: "Ningún número conectado" },
   "Freios de segurança": { es: "Límites de seguridad" },
   "Ações por atendimento (1 a 25)": { es: "Acciones por atención (1 a 25)" },
-  "Volume de texto por atendimento": { es: "Volumen de texto por atención" },
   "Mensagens anteriores que ele lê": { es: "Mensajes anteriores que lee" },
   "Esperar antes de responder (segundos)": { es: "Esperar antes de responder (segundos)" },
   "Mensagens do mesmo contato dentro desse tempo viram uma resposta só. Vazio usa a janela padrão da instalação (máximo 60 segundos).": {
@@ -15724,7 +15723,6 @@ export const DICIONARIO: Traducoes = {
   "Você alterou este lead e ainda não salvou. Se sair agora, as alterações serão descartadas.": { es: "Modificaste este lead y aún no lo guardaste. Si sales ahora, los cambios se descartarán." },
   "Continuar editando": { es: "Seguir editando" },
   "Salvar e fechar": { es: "Guardar y cerrar" },
-  "Custo máximo por atendimento (US$)": { es: "Costo máximo por atención (US$)" },
   "Número excluído e histórico de conversas apagado.": { es: "Número eliminado e historial de conversaciones borrado." },
   "Apagar também todo o histórico de conversas e mensagens deste número": { es: "Borrar también todo el historial de conversaciones y mensajes de este número" },
   "Esta ação não pode ser desfeita. Os contatos continuam cadastrados.": { es: "Esta acción no se puede deshacer. Los contactos siguen registrados." },

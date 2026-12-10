@@ -78,8 +78,6 @@ import type { CredentialRow, Provider } from "@/hooks/ai/useCredentials";
 import { credentialStatus } from "@/hooks/ai/useCredentials";
 import type { FunilDaResposta } from "@/hooks/pipelines/usePipelines";
 import { callbacksHabilitados } from "@/lib/followup/callback-policy";
-import { CampoDeDinheiro } from "@/components/ui/campo-de-dinheiro";
-import { centavosParaCampo, parseReaisToCents } from "@/lib/money";
 
 /**
  * O canal oferecido no seletor é exatamente o que `listSelectableChannels`
@@ -1083,31 +1081,6 @@ export function AgentForm(props: Props) {
                 {validation.max_steps ? (
                   <p className="text-xs text-destructive">{validation.max_steps}</p>
                 ) : null}
-              </div>
-              <div className="space-y-1">
-                <Label htmlFor="token_budget">{t("Volume de texto por atendimento")}</Label>
-                <Input
-                  id="token_budget"
-                  type="number"
-                  min={1000}
-                  max={500000}
-                  step={1000}
-                  value={form.token_budget}
-                  onChange={(e) => patch({ token_budget: Number(e.target.value) })}
-                  disabled={disabled}
-                />
-              </div>
-              <div className="space-y-1">
-                <Label htmlFor="cost_budget_cents">{t("Custo máximo por atendimento (US$)")}</Label>
-                {/* O custo do modelo é cotado em dólar (\`computeCostCents\`): o campo
-                    mostra US$ e grava centavos de dólar, como antes. */}
-                <CampoDeDinheiro
-                  id="cost_budget_cents"
-                  moeda="USD"
-                  value={centavosParaCampo(form.cost_budget_cents)}
-                  onChange={(e) => patch({ cost_budget_cents: parseReaisToCents(e.target.value) ?? 0 })}
-                  disabled={disabled}
-                />
               </div>
               <div className="space-y-1">
                 <Label htmlFor="history_message_window">{t("Mensagens anteriores que ele lê")}</Label>

@@ -168,7 +168,7 @@ it("a guarda da prévia recebe o acervo consultado, mas não o de outra organiza
   agent.knowledgeSourceIds = [knowledge.source];
   const prompts: string[] = [];
   const d = deps(prompts);
-  d.knobs.promiseSemantic = { enabled: true, model: "claude-haiku-4-5" };
+  d.knobs.promiseSemantic = { enabled: true };
   const result = newPreviewResult();
   const preview: TurnPreview = {
     kind: "sandbox",

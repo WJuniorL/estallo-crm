@@ -102,7 +102,6 @@ function renderEditor(initialState: { router: typeof ROTEADOR; members: typeof M
         initialState={initialState}
         agents={[{ id: "a1", name: "Agente" }]}
         channelSessions={[]}
-        classifierModels={[]}
       />
     </QueryClientProvider>,
   );

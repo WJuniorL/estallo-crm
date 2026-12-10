@@ -4,7 +4,7 @@ import { requireAuth, resolveActiveOrg } from "@/lib/auth/server";
 import { createClient } from "@/lib/supabase/server";
 import { lerRetratoDaInstalacao } from "@/lib/instalacao/retrato";
 import { SetupAiForm } from "./_form";
-import { InteligenciaDele } from "./_inteligencia";
+import { IA_NAO_CONFIGURADA } from "@/lib/ai/modelo-da-plataforma";
 import { capacidadesPadraoDoOnboarding } from "@/lib/ai/agents/capacidades-padrao";
 import { TOOL_CATALOG } from "@/lib/mcp/tools/catalog";
 import { CONFERENCIAS_DE_SAIDA } from "@/lib/ai/guardrails/lista-de-conferencia";
@@ -51,19 +51,11 @@ export default async function SetupAiPage() {
           {traduzir("Quem ele é, como fala e o que pode prometer. Dá para mudar tudo depois.", idioma)}
         </p>
       </header>
-      {/*
-        O cérebro vem ANTES do resto do formulário: sem chave, nada do que a
-        pessoa preencher abaixo produz um funcionário que responde. E é aqui que
-        a chave passa a importar — um clique antes de ele ser criado com ela.
-      */}
-      <InteligenciaDele
-        inicial={{
-          origem: retrato.inteligencia.origemDaChave,
-          provedor: retrato.inteligencia.provedor,
-          rotulo: retrato.inteligencia.rotulo,
-          final: retrato.inteligencia.chaveDaOrg?.final ?? null,
-        }}
-      />
+      {!retrato.inteligencia.configurada && (
+        <p role="alert" className="rounded-md border border-amber-300/60 bg-amber-50 p-4 text-sm dark:border-amber-500/30 dark:bg-amber-950/20">
+          {traduzir(IA_NAO_CONFIGURADA, idioma)}
+        </p>
+      )}
 
       <SetupAiForm capacidades={capacidades} conferencias={conferencias} />
     </div>

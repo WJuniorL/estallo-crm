@@ -158,13 +158,11 @@ function configResolvida(over: Partial<OrgLlmConfig> = {}): OrgLlmConfig {
   return {
     provider: "google",
     apiKey: CHAVE_GOOGLE,
-    origemDaChave: "credencial_da_organizacao",
+    origemDaChave: "chave_da_instalacao",
     defaultModel: "gemini-3.5-flash",
     params: {},
-    enabledModels: [],
     orcamento: { modo: "off", tetoCents: 0, efetivoEm: null, limiarPct: 80 },
     orcamentoIndisponivelPorque: null,
-    baseUrl: null,
     ...over,
   };
 }
@@ -182,17 +180,6 @@ function eventRow(attempts = 0) {
     attempts,
   };
 }
-
-/** O degrau OpenAI da escada: existe para uma org SEM chave alguma da OpenAI. */
-const semChaveOpenAi = () =>
-  resolveMock.mockImplementation(
-    async (_pool: unknown, _cfg: unknown, _org: unknown, override?: { provider?: string }) => {
-      if (override?.provider === "openai") {
-        throw new Error("Nenhuma credencial padrão encontrada para a organização");
-      }
-      return configResolvida();
-    },
-  );
 
 /** A forma real do `generateText`: o `usage` vem sempre, e o worker grava os tokens dele. */
 function respostaDoModelo(text: string) {
@@ -221,7 +208,7 @@ describe("transcricao_de_audio — quem ouve o áudio (#2171)", () => {
     messageRow.media_derived_status = null;
     messageRow.metadata = {};
     bindingDeVisao = null;
-    semChaveOpenAi();
+    resolveMock.mockReset().mockResolvedValue(configResolvida());
   });
 
   it("o modelo de conversa da org que declara audio transcreve, sem nenhuma chave OpenAI", async () => {
@@ -260,10 +247,7 @@ describe("transcricao_de_audio — quem ouve o áudio (#2171)", () => {
     // Conversa em um modelo que NÃO declara audio, sem chave OpenAI em lugar
     // nenhum: não há quem ouça o áudio, e essa constatação não pode virar
     // silêncio (o drain esperaria 8 minutos por uma leitura que nunca vem).
-    resolveMock.mockImplementation(async (_p, _c, _o, override) => {
-      if (override?.provider === "openai") throw new Error("sem credencial openai nesta organização");
-      return configResolvida({ provider: "anthropic", defaultModel: "claude-sonnet-5" });
-    });
+    resolveMock.mockResolvedValue(configResolvida({ provider: "anthropic", defaultModel: "claude-sonnet-5" }));
 
     const r = await deriveMessageMedia(eventRow());
 
@@ -296,13 +280,10 @@ describe("transcricao_de_audio — quem ouve o áudio (#2171)", () => {
   });
 
   describe("Otis Coins: a transcrição pelo serviço também passa pelo saldo", () => {
-    const comChaveOpenAi = () =>
-      resolveMock.mockImplementation(
-        async (_pool: unknown, _cfg: unknown, _org: unknown, override?: { provider?: string }) =>
-          override?.provider === "openai"
-            ? configResolvida({ provider: "openai", apiKey: CHAVE_OPENAI, defaultModel: "whisper-1" })
-            : configResolvida({ provider: "anthropic", apiKey: CHAVE_ANTHROPIC, defaultModel: "claude-sonnet-5" }),
-      );
+    const comChaveOpenAi = () => {
+      vi.stubEnv("OPENAI_API_KEY", CHAVE_OPENAI);
+      resolveMock.mockResolvedValue(configResolvida({ provider: "anthropic", apiKey: CHAVE_ANTHROPIC, defaultModel: "claude-sonnet-5" }));
+    };
     const saldo = (coins: number) =>
       poolQueryMock.mockImplementation(async (sql: string) => ({
         rows: sql.includes("from otis_saldos") ? [{ saldo: coins, ja_cobrada: false }] : [],
@@ -339,13 +320,11 @@ describe("transcricao_de_audio — quem ouve o áudio (#2171)", () => {
   });
 
   describe("controles — nada muda para quem já funciona", () => {
-    it("organização SEM capacidade audio continua no padrão OpenAI-compatível", async () => {
-      resolveMock.mockImplementation(
-        async (_pool: unknown, _cfg: unknown, _org: unknown, override?: { provider?: string }) =>
-          override?.provider === "openai"
-            ? configResolvida({ provider: "openai", apiKey: CHAVE_OPENAI, defaultModel: "whisper-1" })
-            : configResolvida({ provider: "anthropic", apiKey: CHAVE_ANTHROPIC, defaultModel: "claude-sonnet-5" }),
-      );
+    afterEach(() => vi.unstubAllEnvs());
+
+    it("modelo SEM capacidade audio usa o padrão OpenAI-compatível com a chave da instalação", async () => {
+      vi.stubEnv("OPENAI_API_KEY", CHAVE_OPENAI);
+      resolveMock.mockResolvedValue(configResolvida({ provider: "anthropic", apiKey: CHAVE_ANTHROPIC, defaultModel: "claude-sonnet-5" }));
 
       const r = await deriveMessageMedia(eventRow());
 
@@ -371,16 +350,8 @@ describe("transcricao_de_audio — quem ouve o áudio (#2171)", () => {
       );
     });
 
-    it("org com Gemini que TAMBÉM tem chave OpenAI segue no whisper-1 — ninguém troca de fornecedor numa atualização", async () => {
-      // A ordem da escada é a de `lib/ai/embeddings/chave.ts` (degraus 5 e 7):
-      // a chave OpenAI vem antes do modelo da organização. Quem já transcrevia
-      // pelo Whisper continua nele; o Gemini só ouve quem não tem chave OpenAI.
-      resolveMock.mockImplementation(
-        async (_pool: unknown, _cfg: unknown, _org: unknown, override?: { provider?: string }) =>
-          override?.provider === "openai"
-            ? configResolvida({ provider: "openai", apiKey: CHAVE_OPENAI, defaultModel: "gpt-5" })
-            : configResolvida(),
-      );
+    it("com OPENAI_API_KEY o áudio segue no whisper-1, mesmo que o modelo da conversa ouça", async () => {
+      vi.stubEnv("OPENAI_API_KEY", CHAVE_OPENAI);
 
       const r = await deriveMessageMedia(eventRow());
 

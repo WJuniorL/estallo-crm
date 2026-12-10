@@ -109,8 +109,7 @@ export function escolhaDasLinhas(rows: ReadonlyArray<{ layer: string; enabled: b
  * telas do servidor web) dizer o que o motor faz.
  *
  *  - `jailbreak`: ligada. O worker monta `knobs.jailbreak` em todo boot
- *    (`turnKnobsFromEnv`, `../agent/turn-knobs.ts`) — `JAILBREAK_CLASSIFIER_MODEL`
- *    só escolhe o modelo —, e o turno roda a camada quando o knob existe. A tela
+ *    (`turnKnobsFromEnv`, `../agent/turn-knobs.ts`), e o turno roda a camada quando o knob existe. A tela
  *    de Segurança lia a PRESENÇA da variável e dizia "Desligada" a quem pagava a
  *    consulta a cada mensagem. Cobrado contra o `turnKnobsFromEnv` de verdade em
  *    `./camadas-da-org.test.ts`.

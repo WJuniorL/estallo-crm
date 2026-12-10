@@ -246,8 +246,8 @@ set_env_var "$app_env" OWNER_EMAIL "$owner_email"
 set_env_var "$app_env" OWNER_PASSWORD "$owner_password"
 set_env_var "$app_env" APP_NAME Estallo CRM
 set_env_var "$app_env" APP_LOCALE pt-BR
-# IA: nenhuma chave e gravada, entao ela nasce sem credencial (desligada) e o
-# fim do install.sh aponta o caminho em IA > Credenciais. Chaves NAO sao
+# IA: nenhuma chave e gravada, entao ela nasce desligada e o fim do
+# install.sh diz qual variavel preencher. Chaves NAO sao
 # zeradas: re-rodar este script nao pode apagar uma chave posta depois.
 set_env_var "$app_env" SENTRY_DSN off
 

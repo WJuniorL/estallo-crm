@@ -441,31 +441,31 @@ describe("GET — ia_configurada pergunta ao MESMO resolvedor que o POST usa", (
   };
   const agente = { agentId: AGENT_ID, agentName: "Ana", provider: "openai", credentialId: "cred-1" };
 
-  it("persona do agente do caso: o resolvedor recebe o provider E a credencial do agente → true", async () => {
+  it("persona do agente do caso: a instalação tem a chave → true", async () => {
     ambiente.llmCfg = {};
     sessaoComVisibilidade([CONV_ID]);
     poolFalso({ caso: { ...CASO_GET, agent_id: AGENT_ID } });
     vi.mocked(resolverPersona).mockResolvedValueOnce({ fonte: "agente_do_caso", agente, nome: "Ana" } as never);
     expect((await estado()).ia_configurada).toBe(true);
-    expect(vi.mocked(resolveOrgLlmConfig)).toHaveBeenCalledWith(expect.anything(), {}, ORG_ID, { provider: "openai", credentialId: "cred-1" });
+    expect(vi.mocked(resolveOrgLlmConfig)).toHaveBeenCalledWith(expect.anything(), {}, ORG_ID);
   });
 
-  it("caso SEM agente e org com IA configurada: o padrão da organização responde → true (a régua paralela dizia false)", async () => {
+  it("caso SEM agente e instalação com IA configurada → true", async () => {
     ambiente.llmCfg = {};
     sessaoComVisibilidade([CONV_ID]);
     poolFalso();
     expect((await estado()).ia_configurada).toBe(true);
-    expect(vi.mocked(resolveOrgLlmConfig)).toHaveBeenCalledWith(expect.anything(), {}, ORG_ID, undefined);
+    expect(vi.mocked(resolveOrgLlmConfig)).toHaveBeenCalledWith(expect.anything(), {}, ORG_ID);
   });
 
-  it("agente PAUSADO: a credencial dele não conta — o resolvedor vê o padrão da organização, sem override", async () => {
+  it("instalação sem a chave → false, com o agente pausado também", async () => {
     ambiente.llmCfg = {};
     sessaoComVisibilidade([CONV_ID]);
     poolFalso({ caso: { ...CASO_GET, agent_id: AGENT_ID } });
     vi.mocked(resolverPersona).mockResolvedValueOnce({ fonte: "padrao_da_organizacao", motivo: "pausado" });
     vi.mocked(resolveOrgLlmConfig).mockRejectedValueOnce(new LlmNotConfiguredError());
     expect((await estado()).ia_configurada).toBe(false);
-    expect(vi.mocked(resolveOrgLlmConfig)).toHaveBeenCalledWith(expect.anything(), {}, ORG_ID, undefined);
+    expect(vi.mocked(resolveOrgLlmConfig)).toHaveBeenCalledWith(expect.anything(), {}, ORG_ID);
   });
 
   it("resolvedor diz LlmNotConfiguredError → false (a tela mostra onde configurar)", async () => {

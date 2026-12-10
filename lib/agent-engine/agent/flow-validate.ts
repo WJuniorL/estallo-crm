@@ -44,7 +44,6 @@ import { runModelCall, type LlmEdgeConfig } from '../edge/llm/run-model-call';
 import { respostaTemLastro, valorBateComTipo } from '@/lib/followup/captura-do-fluxo';
 import type { ContactFlowFieldType } from '@/lib/followup/graph-schema';
 import { extrairObjetoJsonDoTexto } from '@/lib/agent-engine/texto/extrair-json-do-texto';
-import type { AuxModelArgs } from './aux-model-args';
 
 /** O que o validador enxerga de uma pergunta do fluxo. */
 export interface PerguntaDoFluxo {
@@ -203,13 +202,6 @@ export async function validarRespostaDoFluxo(
   deps: {
     registry?: ProviderRegistry;
     log: Logger;
-    /**
-     * Modelo e credencial das chamadas auxiliares do turno (`auxModelArgs`).
-     * Sem isto, a instalação configurada só pela tela (sem `default_model` na
-     * organização) nunca teria validador: a chamada falharia por "modelo não
-     * definido" e todo turno cairia em `indefinido` — calado.
-     */
-    aux?: AuxModelArgs;
   },
 ): Promise<LeituraDaResposta> {
   // Sem pergunta pendente, sem corrigível e sem encerrado, não há o que validar.
@@ -230,7 +222,6 @@ export async function validarRespostaDoFluxo(
         leadId: ids.leadId,
         jobId: ids.jobId,
         purpose: 'flow_validate',
-        ...(deps.aux ?? {}),
         messages: [
           {
             role: 'user',

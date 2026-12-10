@@ -9,41 +9,21 @@
  *
  * Os dois caminhos que a DeepSeek atravessa e que este arquivo trava:
  *
- *  - ESCRITA: `versionCreateSchema` (e todas as portas que derivam de
- *    `IDS_DE_PROVEDOR` — rota de credenciais, diálogo, hook da tela) `aceita
- *    provider=deepseek`. Antes da 0127 o `z.enum` de três recusava a OpenRouter
- *    aqui, e é este mesmo formato de porta.
  *  - EXECUÇÃO: o registry de produção e o runtime de ensaio sabem instanciar
  *    deepseek como OpenAI-compatível (base URL própria, sem SDK novo).
  */
-import { afterEach, describe, expect, it, vi } from "vitest";
+import { describe, expect, it } from "vitest";
 
 import { createDefaultRegistry } from "@/lib/agent-engine/edge/llm/providers";
-import { versionCreateSchema } from "@/lib/ai/agents/validation";
 import { ehProvedorSuportado, IDS_DE_PROVEDOR, PROVEDOR_POR_ID } from "@/lib/ai/pontos/provedores";
-import { validateProviderKey } from "@/lib/ai/provider-validators";
 import { buildModel } from "@/lib/ai/runtime/agent";
 
-afterEach(() => {
-  vi.unstubAllGlobals();
-});
-
-describe("DeepSeek é aceita na ESCRITA", () => {
-  it("está na lista única de que derivam todas as portas de escrita", () => {
+describe("DeepSeek está na lista", () => {
+  it("está na lista única de provedores", () => {
     expect(IDS_DE_PROVEDOR).toContain("deepseek");
     expect(ehProvedorSuportado("deepseek")).toBe(true);
   });
 
-  it("o schema de versão de agente aceita provider=deepseek", () => {
-    const r = versionCreateSchema.safeParse({
-      system_prompt: "Você é um atendente útil e cordial.",
-      provider: "deepseek",
-      model: "deepseek-flash",
-      credential_id: null,
-      channel_session_id: null,
-    });
-    expect(r.success, r.success ? "" : JSON.stringify(r.error.issues)).toBe(true);
-  });
 });
 
 describe("DeepSeek é executável", () => {
@@ -75,23 +55,4 @@ describe("DeepSeek é executável", () => {
     expect(() => buildModel("deepseek", "sk-de-teste", "deepseek-flash")).not.toThrow();
   });
 
-  it("o validador de chave conhece deepseek (não cai em unknown_provider)", async () => {
-    // A prova tem de ser um endpoint AUTENTICADO — 401 é a resposta honesta de
-    // chave ruim, e é o que separa "conheço o provedor" de "cai no default".
-    vi.stubGlobal(
-      "fetch",
-      vi.fn(
-        async () =>
-          ({
-            ok: false,
-            status: 401,
-            json: async () => ({}),
-          }) as unknown as Response,
-      ),
-    );
-    const r = await validateProviderKey("deepseek", "");
-    expect(r.ok).toBe(false);
-    expect(r.ok === false && r.error.startsWith("unknown_provider")).toBe(false);
-    expect(r.ok === false && r.error).toBe("auth_failed_401");
-  });
 });

@@ -963,13 +963,6 @@ const DADO_DO_OPERADOR_CONGELADO: { arquivo: string; expressao: string; motivo: 
       "rótulo de opção de MODOS_DE_ESPERA, tabela fechada do módulo, iterada via opcoes() na linha 79",
   },
   {
-    arquivo: "app/app/ai/providers/_components/PainelDeProvedores.tsx",
-    expressao: "a",
-    motivo:
-      "aviso que o servidor devolve em ponto.avisos (catálogo fechado do backend), iterado na linha 538: " +
-      "texto de produto, não frase do operador",
-  },
-  {
     arquivo: "app/app/metrics/_components/PerdasPanel.tsx",
     expressao: "titulo",
     motivo: "prop titulo do bloco interno, preenchida com literal na chamada (linhas 108-109)",
@@ -1028,12 +1021,6 @@ const DADO_DO_OPERADOR_CONGELADO: { arquivo: string; expressao: string; motivo: 
     motivo:
       "tipo do compromisso cadastrado pelo operador — é EXATAMENTE o defeito do #600 (08257eed, " +
       '"Retorno" virando "Seguimiento"); o conserto por literal em cada ramo segue pendente',
-  },
-  {
-    arquivo: "components/ai/ChaveDeConhecimento.tsx",
-    expressao: "a",
-    motivo:
-      "aviso do servidor de catálogo fechado, como o próprio código declara nas linhas 127-130",
   },
   {
     arquivo: "components/branding/CampoDeLogo.tsx",
@@ -1378,21 +1365,6 @@ const CHAVE_DE_RUNTIME_CONGELADA: { arquivo: string; expressao: string; motivo: 
       "e não pode ser chave de dicionário; virar literal com placeholder é decisão de escopo (issue #603)",
   },
   {
-    arquivo: "app/api/v1/ai/providers/route.ts",
-    expressao: "`\"${corpo.default_model}\" não está no catálogo de ${corpo.provider}`",
-    motivo:
-      "rota de API que monta o erro com modelo e provedor vindos do CORPO da requisição: dado de runtime " +
-      "no meio da frase, e app/api não renderiza tela",
-  },
-  {
-    arquivo: "app/api/v1/ai/providers/route.ts",
-    expressao:
-      "`o catálogo de ${corpo.provider} ainda não foi sincronizado nesta instalação, então não deu para conferir \"${corpo.default_model}\" — se o identificador estiver errado, todo ponto que herda o padrão vai falhar.`",
-    motivo:
-      "mesma rota: aviso montado com corpo.provider e corpo.default_model — nenhum valor está escrito no " +
-      "código, então nenhuma entrada do dicionário pode conter a frase inteira",
-  },
-  {
     arquivo: "app/api/v1/proposals/[id]/send/route.ts",
     expressao: "`Item sem preço definido: ${semPreco.join(\", \")}. Defina o preço antes de enviar.`",
     motivo:
@@ -1589,7 +1561,7 @@ describe("chave construída em runtime: t() não recebe o que o código não esc
     expect(
       varredura.sitios.filter((s) => s.forma === "template").length,
       "template com interpolação deixou de ser forma de runtime",
-    ).toBeGreaterThanOrEqual(5);
+    ).toBeGreaterThanOrEqual(3);
   });
 
   it("nenhuma chave construída em runtime passa por t() fora da dívida congelada", () => {

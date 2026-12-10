@@ -21,7 +21,7 @@
 
 import { embedText } from "@/lib/ai/embed";
 import { registrarUsoDeEmbedding } from "@/lib/ai/embeddings/registrar-uso";
-import { modeloDeEmbedding, resolverChaveDeEmbedding } from "@/lib/ai/embeddings/chave";
+import { MODELO_DE_EMBEDDING, resolverChaveDeEmbedding } from "@/lib/ai/embeddings/chave";
 import { anonymize, detectResidualPii, padroesDaIngestao } from "@/lib/ai/anonymize";
 import { perfilDaOrganizacao } from "@/lib/legal/perfil-do-pais";
 import { chunkText, computeContentHash } from "@/lib/ai/rag/chunker";
@@ -163,10 +163,7 @@ export async function ingestConversationsBatch(
   const cap = args.cap ?? 50;
   const admin = createAdminClient();
 
-  // A chave é resolvida UMA vez por lote, e POR ORGANIZAÇÃO: a versão anterior
-  // perguntava ao `process.env`, então uma organização que tivesse cadastrado a
-  // chave pela tela era tratada como se não tivesse nenhuma.
-  const chave = await resolverChaveDeEmbedding(organizationId, "embedding_indexar");
+  const chave = await resolverChaveDeEmbedding();
   if (!chave) {
     console.warn(
       "[kb-conversations] organização sem chave de embedding; lote adiado",
@@ -217,7 +214,7 @@ export async function ingestConversationsBatch(
       knowledgeSourceId: sourceId,
       agentId,
       sourceType: "conversas",
-      embeddingModel: modeloDeEmbedding(chave.provedor),
+      embeddingModel: MODELO_DE_EMBEDDING,
     });
     versionId = v.versionId;
   } catch (err) {

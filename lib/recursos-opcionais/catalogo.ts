@@ -128,11 +128,6 @@ const TEXTO_DO_MODULO: Record<ModuloOpcional, { nome: string; oQueFaz: string }>
     nome: "Cobrança dos seus clientes",
     oQueFaz: "Você cria planos e cobra as empresas desta instalação, com teste grátis e suspensão de quem não paga.",
   },
-  login_codex: {
-    nome: "Login do Codex por assinatura",
-    oQueFaz:
-      "Conecta a assinatura do ChatGPT (o mesmo login do Codex): cada empresa conecta a própria conta, em Credenciais, com a chave de API da mesma empresa como reserva. Desligado por padrão.",
-  },
 };
 
 /**
@@ -538,21 +533,6 @@ const DA_EMPRESA: RecursoOpcional[] = [
     href: "/app/settings/voip-trunk",
   },
   {
-    id: "base_com_google",
-    nome: "Base de conhecimento com o Google",
-    oQueFaz: "Prepara a base de conhecimento com a chave do Google em vez da OpenAI. Trocar refaz a base.",
-    nivel: "organizacao",
-    padrao: "desligado",
-    quemDecide: "manager",
-    href: "/app/ai/knowledge/sources",
-    // Sem escolha gravada, a família vem da chave cadastrada — e esta lista não lê chave.
-    ler: (f) => {
-      if (f.settings === null) return "nao_lido";
-      const familia = objeto(f.settings.base_de_conhecimento)?.familia;
-      return familia === "google" ? "ligado" : familia === "openai" ? "desligado" : "nao_verificado";
-    },
-  },
-  {
     id: "mapas",
     nome: "Endereço aproximado do pino",
     oQueFaz: "Com uma chave do Google, o pino de localização do cliente chega com rua e cidade aproximadas.",
@@ -560,7 +540,7 @@ const DA_EMPRESA: RecursoOpcional[] = [
     padrao: "desligado",
     quemDecide: "admin",
     // A chave mora em `map_provider_credentials`, e esta lista não lê chave: o estado fica na tela.
-    href: "/app/ai/providers",
+    href: "/app/settings/tenant",
   },
   {
     id: "teto_de_gasto",

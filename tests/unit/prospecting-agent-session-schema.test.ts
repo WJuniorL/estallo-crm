@@ -28,6 +28,16 @@ describe("durable agent setup input", () => {
       needs_continuity: false,
     });
   });
+  it("lê sessão antiga que gravou o nome do motor, sem devolvê-lo", () => {
+    const completed = { agent: { id: campaign, name: "Clara" }, version_id: campaign };
+    const lida = agentSetupSessionSchema.parse({
+      ...session,
+      model_label: "x",
+      completed: { ...completed, model_label: "x" },
+    });
+    expect(lida).not.toHaveProperty("model_label");
+    expect(lida.completed).toEqual(completed);
+  });
   it("rejects invalid revisions and server-owned tenant input", () => {
     expect(
       agentSessionPatchSchema.safeParse({ campaign_id: campaign, revision: 0, session }).success,

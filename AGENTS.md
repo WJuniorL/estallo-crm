@@ -44,7 +44,7 @@ Playwright 1 · Sentry 11 · WAHA 2026.11.1 (engine NOWEB) · Upstash Redis · V
   `lib/auth/politica-mfa.ts`.
 - **Filas** — event sourcing leve: `event_log` + workers drenados por cron. Trigger Postgres
   **nunca** faz HTTP.
-- **IA** — Vercel AI Gateway (Anthropic primário; embeddings pela OpenAI ou pelo Google, escolha da organização), RAG por tenant,
+- **IA** — motor único da plataforma com a chave da instalação (`lib/ai/modelo-da-plataforma.ts`; a organização não cadastra chave nem escolhe modelo), embeddings pela OpenAI, RAG por tenant,
   guardrails before-send.
 - **Tempo real** — Supabase Realtime (`postgres_changes` para inbox/kanban, `broadcast` para
   sinais leves). **Storage** — bucket privado `whatsapp-media`, URL assinada.

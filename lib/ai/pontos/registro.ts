@@ -587,7 +587,7 @@ export const PONTOS_DE_IA: readonly PontoDeIa[] = [
   },
   {
     id: "connection_test",
-    rotulo: "Testar a conexão com o provedor",
+    rotulo: "Testar a conexão da inteligência artificial",
     oQueFaz:
       "Faz uma chamada de verdade ao provedor para confirmar que a chave e o modelo escolhidos funcionam.",
     papel: "melhorar",

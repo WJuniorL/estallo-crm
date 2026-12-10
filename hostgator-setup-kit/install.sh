@@ -1272,7 +1272,7 @@ escolher_provedor() {
   fi
 
   if [ "$NONINTERACTIVE" = 1 ]; then
-    AI_PROVIDER="${atual:-anthropic}"
+    AI_PROVIDER="${atual:-openai}"
     return 0
   fi
 
@@ -1283,10 +1283,10 @@ escolher_provedor() {
   printf '                    %s\n' "$(t "as ferramentas do CRM. (console.anthropic.com)")"
   printf '  %s\n' "$(t "[3] OpenAI      — o GPT. (platform.openai.com/api-keys)")"
   printf '\n'
-  printf '  %s\n\n' "$(t "Dá para trocar depois, e por parte do sistema, em Agente de IA → Provedores.")"
+  printf '  %s\n\n' "$(t "Para trocar depois, rode o instalador de novo.")"
 
-  local padrao_num=2
-  case "$atual" in openrouter) padrao_num=1;; openai) padrao_num=3;; esac
+  local padrao_num=3
+  case "$atual" in openrouter) padrao_num=1;; anthropic) padrao_num=2;; esac
 
   while :; do
     if ! read -r -p "$(t "Escolha (Enter = {1}): " "$padrao_num")" escolha; then escolha=""; fi
@@ -1304,18 +1304,13 @@ escolher_provedor
 # O campo da chave do provedor ESCOLHIDO — e só dele. Pedir as três faria a
 # pessoa achar que precisa das três.
 #
-# O campo é `opcional` (issue #670). `docs/deploy-selfhost` promete que dá para
-# "deixar vazio e cadastrar a chave depois", e o runtime concorda (`lib/env.ts`
-# trata as três chaves como opcionais; faltar todas é `warn`, não erro) — mas o
-# instalador exigia uma chave que PASSASSE numa chamada real, e não havia
-# caminho para subir o produto sem antes abrir conta num provedor de IA. Quem
-# pula instala, e o caminho de volta sai na tela final (`pendencia_da_ia`, no
-# fecho). O validador continua valendo para quem digita uma chave — o que
-# mudou é que pular deixou de ser erro.
+# O campo é `opcional` (issue #670): faltar a chave é `warn` no runtime, não
+# erro. Quem pula instala, e o caminho de volta sai na tela final
+# (`pendencia_da_ia`). O validador continua valendo para quem digita uma chave.
 case "$AI_PROVIDER" in
-  openrouter) CAMPO_IA="OPENROUTER_API_KEY|Chave da OpenRouter — a IA que atende (openrouter.ai/keys; Enter pula: dá para cadastrar depois pela tela, em IA › Credenciais)||v_openrouter|secret|opcional";;
-  openai)     CAMPO_IA="OPENAI_API_KEY|Chave da OpenAI — a IA que atende (platform.openai.com/api-keys; Enter pula: dá para cadastrar depois pela tela, em IA › Credenciais)||v_openai|secret|opcional";;
-  *)          CAMPO_IA="ANTHROPIC_API_KEY|Chave da Anthropic — a IA que atende (console.anthropic.com; Enter pula: dá para cadastrar depois pela tela, em IA › Credenciais)||v_anthropic|secret|opcional";;
+  openrouter) CAMPO_IA="OPENROUTER_API_KEY|Chave da OpenRouter — a IA que atende (openrouter.ai/keys; Enter pula: para preencher depois, rode o instalador de novo)||v_openrouter|secret|opcional";;
+  openai)     CAMPO_IA="OPENAI_API_KEY|Chave da OpenAI — a IA que atende (platform.openai.com/api-keys; Enter pula: para preencher depois, rode o instalador de novo)||v_openai|secret|opcional";;
+  *)          CAMPO_IA="ANTHROPIC_API_KEY|Chave da Anthropic — a IA que atende (console.anthropic.com; Enter pula: para preencher depois, rode o instalador de novo)||v_anthropic|secret|opcional";;
 esac
 
 # A chave da OpenAI é pedida À PARTE quando ela NÃO é o provedor de conversa,
@@ -1327,7 +1322,7 @@ esac
 if [ "$AI_PROVIDER" = "openai" ]; then
   CAMPO_OPENAI_EXTRA=""
 else
-  CAMPO_OPENAI_EXTRA="OPENAI_API_KEY|Chave da OpenAI — para ouvir áudios; a base de conhecimento aceita OpenRouter (Enter pula: dá para cadastrar depois pela tela, em IA › Credenciais)||v_openai|secret|opcional"
+  CAMPO_OPENAI_EXTRA="OPENAI_API_KEY|Chave da OpenAI — para ouvir áudios; a base de conhecimento aceita OpenRouter (Enter pula: para preencher depois, rode o instalador de novo)||v_openai|secret|opcional"
 fi
 
 # ── A versão que esta instalação vai rodar ───────────────────────────────────
@@ -1821,10 +1816,10 @@ esac
   envq SMTP_PASSWORD "${SMTP_PASSWORD:-}"
   envq SMTP_FROM_EMAIL "${SMTP_FROM_EMAIL:-}"
   envq SMTP_FROM_NAME "${SMTP_FROM_NAME:-}"
-  printf '# Qual provedor você escolheu na instalação. É o que faz a 2ª execução do\n'
-  printf '# install.sh já vir com a sua escolha como padrão, em vez de re-adivinhar\n'
-  printf '# pelas chaves presentes. A app não lê esta variável.\n'
-  envq AI_PROVIDER "${AI_PROVIDER:-anthropic}"
+  printf '# O provedor de IA da instalação (openai, anthropic ou openrouter): o\n'
+  printf '# servidor usa a chave dele para todas as empresas. AI_MODEL troca o modelo.\n'
+  envq AI_PROVIDER "${AI_PROVIDER:-openai}"
+  envq AI_MODEL "${AI_MODEL:-}"
   # `${ANTHROPIC_API_KEY:-}`, não `$ANTHROPIC_API_KEY`: quem escolhe OpenRouter
   # ou OpenAI nunca passa pelo campo da Anthropic, e sob `set -u` (linha 12) a
   # variável não associada derrubava o script AQUI — no meio da escrita do
@@ -2133,32 +2128,25 @@ PEND
 # que a IA ainda não atende e ONDE cadastrar depois. Este bloco repete o
 # caminho na TELA FINAL, que é a única tela que a pessoa lê inteira.
 #
-# Critério: nenhuma credencial DE AMBIENTE preenchida — nem a do provedor
-# escolhido, nem o AI Gateway (que tem precedência na resolução do chat, ver
-# `.env.hostgator.example`). Credencial cadastrada pela tela (banco) não dá
-# para ver daqui; quem já cadastrou reconhece o aviso e ignora.
+# Critério: a chave do provedor escolhido está vazia no ambiente.
 pendencia_da_ia() {
-  local chave="" rotulo=""
-  case "${AI_PROVIDER:-anthropic}" in
-    openrouter) chave="${OPENROUTER_API_KEY:-}"; rotulo="OpenRouter" ;;
-    openai)     chave="${OPENAI_API_KEY:-}";     rotulo="OpenAI" ;;
-    *)          chave="${ANTHROPIC_API_KEY:-}";  rotulo="Anthropic" ;;
+  local var="OPENAI_API_KEY"
+  case "${AI_PROVIDER:-openai}" in
+    openrouter) var="OPENROUTER_API_KEY" ;;
+    anthropic)  var="ANTHROPIC_API_KEY" ;;
   esac
-  [ -n "$chave" ] && return 0
-  [ -n "${AI_GATEWAY_API_KEY:-}" ] && return 0
+  [ -n "${!var:-}" ] && return 0
 
   cat <<PEND
 
 $(c_ylw "  ─── $(t "A IA ainda não atende — falta cadastrar a chave") ───")
 
   $(t "Você deixou a chave de IA para depois, e o CRM está no ar sem ela. O que")
-  $(t "ainda não funciona é o agente: ele responde quando uma credencial existir.")
+  $(t "ainda não funciona é o agente: ele responde quando a chave existir.")
 
-  $(t "Quando tiver a chave da {1}, cadastre em:" "$rotulo")
+  $(t "Quando tiver a chave ({1}), rode o instalador de novo:" "$var")
 
-      IA › Credenciais
-
-  $(t "A chave fica CIFRADA no banco — não precisa mexer no .env nem reiniciar nada.")
+      bash hostgator-setup-kit/install.sh
 PEND
 }
 
@@ -2256,41 +2244,6 @@ begin
     update public.organizations
        set locale = '${APP_LOCALE:-pt-BR}'
      where id = v_org and coalesce(locale, 'pt-BR') = 'pt-BR';
-  end if;
-  -- O provedor que a pessoa ESCOLHEU passa a valer no banco. O trigger
-  -- fn_seed_org_llm_defaults semeia 'anthropic' fixo — o que estava certo
-  -- enquanto a Anthropic era a única chave que este script pedia. Desde que
-  -- ele pergunta qual IA vai atender, ignorar a resposta significava: quem
-  -- escolhe OpenRouter instala, cadastra a chave, e todo caminho que passa
-  -- pelo agent-engine resolve 'anthropic' — sem chave da Anthropic, erro de
-  -- "IA não configurada" em tudo, mandando cadastrar a chave que ele decidiu
-  -- não usar.
-  --
-  -- O par vai INTEIRO: o trigger semeia provider E default_model da Anthropic
-  -- juntos, e trocar só o provider deixava openai com claude-sonnet-5, um id
-  -- que a OpenAI não conhece, pedido por todo ponto que cai no padrão da
-  -- empresa. O modelo é o curado do provedor escolhido no catálogo (a mesma
-  -- régua de escolherModeloDoProvedor para os provedores que o baseline semeia
-  -- com curado), e só entra quando o modelo gravado NÃO é desse provedor: quem
-  -- re-roda o instalador não perde o modelo escolhido pela tela. Sem curado (a
-  -- OpenRouter chega com o catálogo vazio até o primeiro sync) fica só o
-  -- provider, e lib/ai/gateway-binding.ts resolve o par na leitura.
-  if '${AI_PROVIDER}' not in ('', 'anthropic') then
-    update public.organizations
-       set settings = jsonb_set(
-             coalesce(settings, '{}'::jsonb), '{llm,provider}',
-             to_jsonb('${AI_PROVIDER}'::text), true)
-     where id = v_org;
-    update public.organizations o
-       set settings = jsonb_set(o.settings, '{llm,default_model}', to_jsonb(c.model_id), true)
-      from (select m.model_id from public.ai_models m
-             where m.provider = '${AI_PROVIDER}' and m.is_default_for_provider
-               and m.supports_tools and m.deprecated_at is null
-             limit 1) c
-     where o.id = v_org
-       and not exists (select 1 from public.ai_models a
-                        where a.provider = '${AI_PROVIDER}'
-                          and a.model_id = o.settings->'llm'->>'default_model');
   end if;
   insert into public.user_organizations (user_id, organization_id, role, accepted_at)
   values (v_uid, v_org, 'admin', now())

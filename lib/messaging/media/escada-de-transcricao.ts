@@ -18,34 +18,17 @@
  *     falar com o modelo de conversa seria trocar o fornecedor de quem já
  *     transcreve por outro, sem avisar (a mesma cautela do degrau 5 da escada
  *     de embedding, que protege quem já pagava por um provedor).
- *  2. **Padrão OpenAI-compatível** — a chave OpenAI resolvida como sempre
- *     (credencial da organização, senão a da instalação), com `whisper-1` ou
+ *  2. **Padrão OpenAI-compatível** — a chave OpenAI da instalação, com
+ *     `whisper-1` ou
  *     `TRANSCRIPTION_MODEL`. Vem ANTES do modelo da organização pelo motivo
  *     escrito em `lib/ai/embeddings/chave.ts` (degraus 5 e 7): quem já
  *     transcrevia pela OpenAI não troca de fornecedor — nem de conta que paga —
  *     numa atualização. Vale para nota de voz e para a trilha de áudio do
  *     vídeo, que usa o mesmo transcriber.
- *  3. **Modelo de conversa da organização, quando declarar `audio`** — paga
- *     com a mesma credencial BYOK da conversa, que a organização já validou.
- *     É o degrau da #2171: a organização SEM chave OpenAI passa a ouvir o
- *     áudio. `transcreveAudio` é o registro de capacidades (`capabilities.ts`).
+ *  3. **Modelo da plataforma, quando declarar `audio`** (#2171): a instalação
+ *     SEM chave OpenAI ainda ouve o áudio. `transcreveAudio` é o registro de capacidades (`capabilities.ts`).
  *  4. **Nada** — resposta legítima, com o motivo. É o que o item 2 da issue
  *     pede: hoje "ninguém tentou" e "tentou e não deu" são o mesmo nulo.
- *
- * ── Quem ANUNCIA esta escada (#2190) ────────────────────────────────────────
- *
- * A tela de Provedores precisa dizer o MESMO que aqui se decide — e não
- * dizia: o registro fixava `provider: "openai"` / `modelId: "whisper-1"` no
- * ponto, então a organização da #2190 (Gemini, sem conta OpenAI, transcrevendo
- * pelo próprio modelo de conversa) via `whisper-1` na tela, ao lado de um texto
- * dizendo que "exige uma chave desse serviço". Dois caminhos anunciados para um
- * mesmo áudio.
- *
- * Por isso cada degrau devolve, junto do transcriber, o `anuncio` — provider e
- * modelo daquele degrau. A rota do painel roda esta escada e entrega a decisão
- * ao resolvedor (`lib/ai/pontos/resolver.ts`), que é quem fala com o operador:
- * UM lugar decide, os dois lados leem o mesmo lugar, e a régua em
- * `tests/unit/a-tela-e-o-motor-concordam-sobre-imagem.test.ts` compara os dois.
  *
  * Os knobs TRANSCRIPTION_* são lidos pela régua `env` de `lib/env.ts`, nunca
  * pelo `process.env` cru (#855/#964): a guarda de destino do worker
@@ -95,16 +78,12 @@ export interface AnuncioDaTranscricao {
  * precisa de tradução: `tests/unit/i18n-provedores-e-pontos.test.ts` cobra.
  */
 export const MOTIVOS_DA_TRANSCRICAO = {
-  servicoDaInstalacao:
-    "o serviço de transcrição configurado nesta instalação (TRANSCRIPTION_API_KEY) é o que ouve os áudios",
-  chaveOpenai: "a chave OpenAI desta organização ou instalação usa o padrão de transcrição de sempre",
-  modeloDaOrganizacao:
-    "o modelo de conversa da organização declara a capacidade audio e transcreve com a própria chave",
-  semModeloDeConversa:
-    "não consegui resolver o modelo de conversa desta organização e não há chave OpenAI para transcrever",
-  modeloSemAudio:
-    "o modelo de conversa da organização não declara a capacidade audio, e não há chave OpenAI para o serviço de transcrição",
-  ninguem: "não há chave OpenAI nem modelo de conversa com capacidade audio nesta organização",
+  servicoDaInstalacao: "o serviço de transcrição desta instalação ouve os áudios",
+  chaveOpenai: "a transcrição padrão desta instalação ouve os áudios",
+  modeloDaOrganizacao: "a inteligência artificial desta instalação ouve os áudios",
+  semModeloDeConversa: "a transcrição de áudio não está configurada nesta instalação",
+  modeloSemAudio: "a inteligência artificial desta instalação não transcreve áudio",
+  ninguem: "não há quem transcreva áudio nesta instalação",
 } as const;
 
 /** O modelo de CONVERSA da organização, já resolvido pelo worker. */

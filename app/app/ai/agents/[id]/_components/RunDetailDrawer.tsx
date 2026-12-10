@@ -87,14 +87,11 @@ export function RunDetailDrawer({ run, open, onOpenChange }: Props) {
               <Cell label={t("Steps")}>{run.steps_count ?? 0}</Cell>
             </dl>
 
-            {run.error_code || run.error_message ? (
+            {run.error_code ? (
               <div className="rounded-md border border-destructive/40 bg-destructive/10 p-2 text-xs">
                 <p className="font-medium text-destructive">
-                  {run.error_code ?? t("error")}
+                  {run.error_code}
                 </p>
-                {run.error_message ? (
-                  <p className="mt-1 whitespace-pre-wrap">{run.error_message}</p>
-                ) : null}
               </div>
             ) : null}
 

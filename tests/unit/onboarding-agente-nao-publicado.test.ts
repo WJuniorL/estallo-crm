@@ -111,19 +111,10 @@ function clienteFalso() {
         c.filtros[`in:${coluna}`] = [...valores];
         return b;
       },
-      // A busca da credencial da organização usa `.not("validated_at","is",null)`:
-      // credencial que o provedor ainda não confirmou não é utilizável pelo turno.
-      not: (coluna: string, _op: string, valor: unknown) => {
-        c.filtros[`not:${coluna}`] = valor;
-        return b;
-      },
       order: () => b,
       limit: () => b,
       single: () => resolver(),
-      // `single`/`maybeSingle` prometem UMA linha; quando o dublê da tabela
-      // responde lista (é o caso de `ai_provider_credentials`, que passou a ter
-      // consulta de mais de uma), quem chamou `maybeSingle` recebe a primeira —
-      // e `null` quando não há nenhuma, que é o contrato do PostgREST.
+      // Quem chamou `maybeSingle` sobre lista recebe a primeira, ou `null`.
       maybeSingle: () =>
         resolver().then((r) => ({
           ...r,
@@ -153,30 +144,7 @@ interface Estado {
 
 interface Mundo {
   /**
-   * A credencial VALIDADA da organização para o provedor escolhido. `null` =
-   * não tem nenhuma, e aí a versão nasce com `credential_id: null`, que
-   * significa "usa a chave da instalação".
-   */
-  credencial?: { id: string } | null;
-  /**
-   * As credenciais da organização COMO O PASSO "CONFIGURAR IA" GRAVA: cada uma
-   * com o provedor da chave colada e com `validated_at` — nulo enquanto o
-   * provedor não confirmar.
-   *
-   * A #1007 depende disso: o defeito é a busca presa ao provedor da instalação,
-   * e um dublê que devolvesse a mesma credencial para qualquer provedor pedido
-   * esconderia o defeito (o teste passaria verde ANTES do conserto).
-   */
-  credenciais?: {
-    id: string;
-    provider?: string;
-    validated_at?: string | null;
-    is_active?: boolean;
-    created_at?: string;
-  }[];
-  /**
-   * A instalação tem chave deste provedor no ambiente? É o caso mais comum do
-   * kit — a pessoa cola a chave no `.env` e nunca abre a tela de Credenciais.
+   * A instalação tem a chave de IA no ambiente?
    */
   chaveDaInstalacao?: boolean;
   /** O que a consulta de canais responde — é aqui que mora o defeito. */
@@ -185,22 +153,6 @@ interface Mundo {
   erroVersao?: ErroDb;
   agentes?: Record<string, unknown>[];
   versoes?: Record<string, unknown>[];
-  /**
-   * O que o instalador gravou em `organizations.settings`. Numa VPS que
-   * escolheu OpenRouter no menu, é `{llm:{provider:"openrouter", ...}}`.
-   * Ausente = organização que nunca passou pelo instalador.
-   */
-  settings?: Record<string, unknown>;
-  /** Erro ao LER o settings da org (só essa leitura, não o estado do wizard). */
-  erroSettings?: ErroDb;
-  /**
-   * O modelo curado (`is_default_for_provider`) de cada provedor. O default
-   * cobre só a Anthropic de propósito: é o retrato do catálogo que o
-   * `baseline.sql` semeia, onde a OpenRouter tem ZERO linhas até o cron diário
-   * rodar. Um dublê que respondesse modelo para qualquer provedor esconderia
-   * exatamente o estado de uma instalação nova.
-   */
-  modelosPorProvedor?: Record<string, string>;
   /**
    * O funil de entrada da organização. Toda org nasce com um (criado por
    * gatilho no INSERT de `organizations`); `null` cobre a instalação em que a
@@ -235,8 +187,6 @@ function montarBanco(mundo: Mundo = {}): Estado {
     onboardingState: {},
   };
   const canais = mundo.canais ?? { data: [CANAL], error: null };
-
-  const modelos = mundo.modelosPorProvedor ?? { anthropic: "claude-sonnet-9" };
 
   responderRpc = (nome, args) => {
     if (nome !== "fn_publish_ai_agent_version") {
@@ -273,8 +223,7 @@ function montarBanco(mundo: Mundo = {}): Estado {
     };
   };
 
-  // A chave da instalação é lida do `process.env` por `chaveDePlataforma`. O
-  // default é TER a chave, que é o retrato de quem instalou pelo kit — e é a
+  // O default é TER a chave, que é o retrato de quem instalou pelo kit — e é a
   // precondição dos casos que exercitam OUTRA coisa. Um teste que rodasse sem
   // ela mediria "publicação sem chave" achando que mede o canal.
   const temChave = mundo.chaveDaInstalacao !== false;
@@ -285,32 +234,6 @@ function montarBanco(mundo: Mundo = {}): Estado {
 
   responder = (c) => {
     if (c.table === "channel_sessions") return canais;
-    if (c.table === "ai_models") {
-      // Consciente do filtro: antes respondia o MESMO modelo para qualquer
-      // provedor, e por isso um agente publicado em OpenRouter com um id da
-      // Anthropic passava verde aqui.
-      //
-      // Devolve LISTA porque a escolha do modelo deixou de ser "pegue o
-      // marcado como padrão" — a OpenRouter chega com centenas de modelos e
-      // NENHUM marcado, e a regra agora olha ferramentas e preço.
-      const provider = String(c.filtros.provider ?? "");
-      const modelId = modelos[provider];
-      return {
-        data: modelId
-          ? [
-              {
-                model_id: modelId,
-                is_default_for_provider: true,
-                supports_tools: true,
-                input_price_per_million_cents: 100,
-                output_price_per_million_cents: 200,
-              },
-            ]
-          : [],
-        error: null,
-      };
-    }
-
     if (c.table === "ai_agents") {
       if (c.op === "insert") {
         const linha = { id: `agente-${estado.agentes.length + 1}`, published_version_id: null, ...c.payload };
@@ -372,14 +295,6 @@ function montarBanco(mundo: Mundo = {}): Estado {
         estado.onboardingState = (c.payload?.onboarding_state as Record<string, unknown>) ?? {};
         return { data: null, error: null };
       }
-      // A leitura do provedor da instalação é OUTRA consulta, com outras
-      // colunas, e pode falhar sozinha — é o caso em que não se sabe qual
-      // provedor usar, e publicar com um chute seria o defeito original de
-      // roupa nova.
-      if (c.colunas.includes("settings")) {
-        if (mundo.erroSettings) return { data: null, error: mundo.erroSettings };
-        return { data: { settings: mundo.settings ?? null }, error: null };
-      }
       return { data: { onboarding_state: estado.onboardingState, onboarded_at: mundo.onboardedAt ?? null }, error: null };
     }
 
@@ -404,50 +319,6 @@ function montarBanco(mundo: Mundo = {}): Estado {
     }
 
 
-
-    if (c.table === "ai_provider_credentials") {
-      // Filtro a filtro, como o PostgREST faria — e não "a mesma credencial para
-      // qualquer provedor pedido", que é justamente o dublê complacente que
-      // esconderia a #1007 (o defeito é a busca presa ao provedor da instalação:
-      // com um dublê assim, o teste passa verde ANTES do conserto).
-      //
-      // `credencial` (singular) é o atalho dos casos que já existiam: UMA
-      // credencial, que vale para o provedor que for perguntado. `credenciais`
-      // (lista) é o retrato de quem colou a chave no passo "Configurar IA":
-      // cada uma com o SEU provedor e com o SEU `validated_at`.
-      const QUALQUER_PROVEDOR = "qualquer-provedor-perguntado";
-      const linhas = (
-        mundo.credenciais ??
-        (mundo.credencial
-          ? [{ id: mundo.credencial.id, provider: QUALQUER_PROVEDOR, validated_at: "2026-09-10T00:00:00.000Z" }]
-          : [])
-      ).map((l) => ({
-        id: l.id,
-        provider: l.provider ?? QUALQUER_PROVEDOR,
-        validated_at: l.validated_at ?? null,
-        is_active: l.is_active ?? true,
-        created_at: l.created_at ?? "2026-09-10T00:00:00.000Z",
-      }));
-
-      let filtradas = linhas;
-      if (c.filtros.provider !== undefined) {
-        filtradas = filtradas.filter(
-          (l) => l.provider === QUALQUER_PROVEDOR || l.provider === c.filtros.provider,
-        );
-      }
-      if (c.filtros.is_active !== undefined) {
-        filtradas = filtradas.filter((l) => l.is_active === c.filtros.is_active);
-      }
-      if ("validated_at" in c.filtros) {
-        filtradas = filtradas.filter((l) => l.validated_at === c.filtros.validated_at);
-      }
-      if ("not:validated_at" in c.filtros) {
-        filtradas = filtradas.filter((l) => l.validated_at !== c.filtros["not:validated_at"]);
-      }
-      // `.order("created_at", { ascending: false })`: a colada mais recente primeiro.
-      filtradas = [...filtradas].sort((a, b) => b.created_at.localeCompare(a.created_at));
-      return { data: filtradas, error: null };
-    }
 
     if (c.table === "crm_pipelines") {
       const funil = mundo.funilPadrao === undefined ? { id: "funil-1" } : mundo.funilPadrao;
@@ -643,89 +514,12 @@ describe("onboarding: publicação impossível não pode terminar em silêncio",
   });
 });
 
-/**
- * O PROVEDOR DA INSTALAÇÃO — o passo publicava sempre "anthropic".
- *
- * O instalador pergunta qual IA vai atender e grava a escolha em
- * `organizations.settings.llm.provider`. O onboarding ignorava: buscava o
- * modelo com `.eq("provider","anthropic")` e gravava `provider:"anthropic"`
- * literal na versão publicada. Como o provider da VERSÃO vence o da
- * organização em `resolveOrgLlmConfig`, quem escolheu OpenRouter — a opção [1]
- * do menu — terminava o wizard com um agente "Publicado" que morria em TODA
- * mensagem, pedindo uma chave da Anthropic que ele nunca teve.
- *
- * O par provider+model vem sempre da MESMA origem. Emprestar só o id do modelo
- * de outro provedor é o defeito que `lib/ai/pontos/resolver.ts` documenta.
- */
-describe("onboarding: o agente nasce no provedor que a instalação escolheu", () => {
-  it("instalação em OpenRouter publica em OpenRouter — com o modelo DELE", async () => {
-    const estado = montarBanco({
-      settings: { llm: { provider: "openrouter", default_model: "claude-sonnet-5" } },
-      modelosPorProvedor: { anthropic: "claude-sonnet-9", openrouter: "z-ai/glm-4.7" },
-    });
-
-    const res = await clicar();
-
-    expect(res).toBe("redirecionou");
-    expect(estado.versoes).toHaveLength(1);
-    expect(estado.versoes[0]).toMatchObject({
-      provider: "openrouter",
-      model: "z-ai/glm-4.7",
-      status: "published",
-    });
-  });
-
-  it("o `default_model` do settings NÃO é a fonte do modelo", async () => {
-    // Numa instalação OpenRouter ele vale um id da ANTHROPIC: o gatilho do
-    // banco semeia o default da Anthropic e o instalador só sobrescreve
-    // `{llm,provider}`. Usá-lo mandaria "claude-sonnet-5" ao endpoint da
-    // OpenRouter — texto plausível, nenhum lead criado.
-    // O `default_model` aqui é um id PLAUSÍVEL para a OpenRouter — e não o
-    // curado. Fosse "claude-sonnet-5", este caso passaria por vacuidade: o
-    // código de hoje já grava outro valor, e a implementação errada
-    // ("lê o modelo do settings") não seria reprovada por ele.
-    const estado = montarBanco({
-      settings: { llm: { provider: "openrouter", default_model: "algum/modelo-do-settings" } },
-      modelosPorProvedor: { anthropic: "claude-sonnet-9", openrouter: "z-ai/glm-4.7" },
-    });
-
-    await clicar();
-
-    expect(estado.versoes[0]?.model).toBe("z-ai/glm-4.7");
-    expect(estado.versoes[0]?.model).not.toBe("algum/modelo-do-settings");
-  });
-
-  it("VPS fresca em OpenRouter: sem modelo no catálogo, fica rascunho e DIZ por quê", async () => {
-    // O estado real de uma instalação nova: o baseline semeia zero linhas de
-    // OpenRouter e o catálogo só chega no cron diário. Publicar aqui exigiria
-    // inventar um id de modelo — e um id inventado é o mesmo agente mudo com
-    // outro carimbo.
-    const estado = montarBanco({
-      settings: { llm: { provider: "openrouter" } },
-      modelosPorProvedor: { anthropic: "claude-sonnet-9" },
-    });
-
-    const res = await clicar();
-
-    expect(res).not.toBe("redirecionou");
-    const r = res as CreateAgentResult;
-    expect(r.ok).toBe(true);
-    expect(r.ok && r.publish_blocked_by).toBe("modelo");
-    expect(estado.versoes).toHaveLength(0);
-    expect(estado.agentes[0]?.published_version_id ?? null).toBeNull();
-    // O wizard não avança calado: a tela é a única pista que a pessoa tem.
-    expect(redirects).toEqual([]);
-  });
-
-  it("controle: instalação sem escolha registrada segue na Anthropic, e publica", async () => {
-    // Sem este caso, um conserto que simplesmente parasse de publicar sempre
-    // passaria nos três acima.
+describe("onboarding: com o que o agente nasce", () => {
+  it("nasce no motor da plataforma e publicado", async () => {
     const estado = montarBanco();
 
-    const res = await clicar();
-
-    expect(res).toBe("redirecionou");
-    expect(estado.versoes[0]).toMatchObject({ provider: "anthropic", model: "claude-sonnet-9" });
+    expect(await clicar()).toBe("redirecionou");
+    expect(estado.versoes[0]).toMatchObject({ provider: "openai", model: "gpt-6-luna", status: "published" });
   });
 
   it("nasce podendo mexer no CRM: capacidades ligadas e funil no escopo", async () => {
@@ -763,18 +557,6 @@ describe("onboarding: o agente nasce no provedor que a instalação escolheu", (
     expect((estado.versoes[0] as { pipeline_ids?: string[] }).pipeline_ids).toEqual([]);
   });
 
-  it("não dá para LER o provedor: não publica — publicar com chute é o defeito de origem", async () => {
-    const estado = montarBanco({
-      erroSettings: { code: "42501", message: "permission denied for table organizations" },
-    });
-
-    const res = await clicar();
-
-    expect(res).not.toBe("redirecionou");
-    const r = res as CreateAgentResult;
-    expect(r.ok && r.publish_error).toMatch(/permission denied for table organizations/);
-    expect(estado.versoes).toHaveLength(0);
-  });
 });
 
 /**
@@ -856,136 +638,24 @@ describe("onboarding: o que o funcionário sabe sobre o lead", () => {
   });
 });
 
-describe("onboarding: qual chave o funcionário usa", () => {
-  it("sem credencial cadastrada, a versão usa a chave da INSTALAÇÃO", () => {
-    // `credential_id: null` é o contrato de "usa a do `.env`" — o caso mais
-    // comum do kit, e o que fazia o editor novo recusar o formulário antes.
-    const estado = montarBanco({ credencial: null, chaveDaInstalacao: true });
-    return clicar().then(() => {
-      expect(estado.versoes).toHaveLength(1);
-      expect(estado.versoes[0]!.credential_id).toBeNull();
-    });
-  });
-
-  it("com credencial validada da organização, é ELA que a versão aponta", async () => {
-    // Quem colou a chave no wizard tem credencial e pode NÃO ter chave no
-    // ambiente: apontar para a instalação publicaria um agente que morre em
-    // toda mensagem.
-    const estado = montarBanco({ credencial: { id: "cred-9" }, chaveDaInstalacao: false });
+describe("onboarding: a chave é a da instalação", () => {
+  it("a versão nasce sem credencial", async () => {
+    const estado = montarBanco();
     await clicar();
     expect(estado.versoes).toHaveLength(1);
-    expect(estado.versoes[0]!.credential_id).toBe("cred-9");
-  });
-
-  it("sem NENHUMA das duas, não publica — e a tela recebe a causa certa", async () => {
-    // Falha fechada na ação, aberta na informação. Publicar aqui entregaria um
-    // funcionário "no ar" que erra em toda mensagem, e o dono só descobriria com
-    // o primeiro cliente de verdade.
-    const estado = montarBanco({ credencial: null, chaveDaInstalacao: false });
-    const r = await clicar();
-    expect(r).not.toBe("redirecionou");
-    const res = r as Exclude<CreateAgentResult, { ok: false }>;
-    expect(res.publish_blocked_by).toBe("chave");
-    expect(res.provider).toBe("anthropic");
-    // O agente EXISTE (o passo aconteceu); o que não existe é a versão.
-    expect(estado.agentes).toHaveLength(1);
-    expect(estado.versoes).toHaveLength(0);
-  });
-
-  it("#1007: chave colada em OUTRO provedor NÃO publica — vale o provedor DA ORGANIZAÇÃO", async () => {
-    // A decisão do dono: a IA escolhida no onboarding vale para a EMPRESA
-    // inteira. Quem cola a chave de outro provedor grava a escolha em
-    // `organizations.settings.llm` no passo da chave; publicar aqui ADOTANDO a
-    // credencial validada de openai poria o atendente num provedor em que a
-    // empresa não está (o provider da versão vence o da organização em
-    // `resolveOrgLlmConfig`).
-    //
-    // Caso INVERTIDO de propósito: era este o comportamento antigo ("adota a
-    // credencial que existir") e é esta a guarda da decisão — no dia em que
-    // alguém "consertar" isso voltando a adotar, o caso reprova e diz por quê.
-    const estado = montarBanco({
-      chaveDaInstalacao: false,
-      credenciais: [
-        { id: "cred-openai", provider: "openai", validated_at: "2026-09-15T10:00:00.000Z" },
-      ],
-      modelosPorProvedor: { anthropic: "claude-sonnet-9", openai: "gpt-5-mini" },
-    });
-
-    const r = await clicar();
-
-    expect(r).not.toBe("redirecionou");
-    const res = r as Exclude<CreateAgentResult, { ok: false }>;
-    expect(res.publish_blocked_by).toBe("chave");
-    // O provedor nomeado na resposta é o DA ORGANIZAÇÃO, nunca o da chave colada.
-    expect(res.provider).toBe("anthropic");
-    // E a credencial de openai nem como pendência aparece: não é do provedor
-    // que a empresa escolheu.
-    expect(res.chave_em_verificacao).toBeUndefined();
-    // Rascunho: o agente EXISTE (o passo aconteceu); a versão, não.
-    expect(estado.versoes).toHaveLength(0);
-    expect(estado.agentes[0]?.published_version_id ?? null).toBeNull();
-    expect(redirects).toEqual([]);
-  });
-
-  it("#1007 (controle): com chave da INSTALAÇÃO o provedor dela segue vencendo", async () => {
-    // A adoção não pode roubar o caminho que já funcionava: quem instalou pelo
-    // kit tem chave no ambiente, e uma credencial colada para OUTRO provedor não
-    // é motivo para trocar o provedor do atendente.
-    const estado = montarBanco({
-      chaveDaInstalacao: true,
-      credenciais: [
-        { id: "cred-openai", provider: "openai", validated_at: "2026-09-15T10:00:00.000Z" },
-      ],
-      modelosPorProvedor: { anthropic: "claude-sonnet-9", openai: "gpt-5-mini" },
-    });
-
-    await clicar();
-
-    expect(estado.versoes).toHaveLength(1);
-    expect(estado.versoes[0]!.provider).toBe("anthropic");
-    expect(estado.versoes[0]!.model).toBe("claude-sonnet-9");
     expect(estado.versoes[0]!.credential_id).toBeNull();
   });
 
-  it("#1007: chave colada e ainda NÃO confirmada — o aviso nomeia o provedor DA ORGANIZAÇÃO", async () => {
-    // `chave_em_verificacao` existe para a tela trocar "cole a chave" por
-    // "espere um instante". Depois da decisão, quem pode estar pendente é só a
-    // chave do provedor da EMPRESA — é nele que a publicação procura.
-    //
-    // Caso INVERTIDO: aqui a pendência é de OUTRO provedor (openai numa empresa
-    // anthropic) e nomeá-la era o defeito antigo. Se a busca voltar a ser "de
-    // qualquer provedor", o campo reaparece como "openai" e este caso reprova.
-    const outroProvedor = montarBanco({
-      chaveDaInstalacao: false,
-      credenciais: [{ id: "cred-openai", provider: "openai", validated_at: null }],
-      modelosPorProvedor: { anthropic: "claude-sonnet-9" },
-    });
-
-    const r1 = await clicar();
-
-    expect(r1).not.toBe("redirecionou");
-    const res1 = r1 as Exclude<CreateAgentResult, { ok: false }>;
-    expect(res1.publish_blocked_by).toBe("chave");
-    expect(res1.provider).toBe("anthropic");
-    expect(res1.chave_em_verificacao).toBeUndefined();
-    expect(outroProvedor.versoes).toHaveLength(0);
-
-    // A outra metade: a pendência NO provedor da empresa (o que acontece de
-    // verdade no passo da chave, que grava `settings.llm` e cria a credencial
-    // sem `validated_at`) continua nomeada — senão a tela perde o aviso certo.
-    const provedorDaEmpresa = montarBanco({
-      chaveDaInstalacao: false,
-      credenciais: [{ id: "cred-anthropic", provider: "anthropic", validated_at: null }],
-      modelosPorProvedor: { anthropic: "claude-sonnet-9" },
-    });
-
-    const r2 = await clicar();
-
-    expect(r2).not.toBe("redirecionou");
-    const res2 = r2 as Exclude<CreateAgentResult, { ok: false }>;
-    expect(res2.publish_blocked_by).toBe("chave");
-    expect(res2.chave_em_verificacao).toBe("anthropic");
-    expect(provedorDaEmpresa.versoes).toHaveLength(0);
+  it("sem a chave da instalação, não publica — e a tela recebe a causa certa", async () => {
+    // Falha fechada na ação, aberta na informação. Publicar aqui entregaria um
+    // funcionário "no ar" que erra em toda mensagem.
+    const estado = montarBanco({ chaveDaInstalacao: false });
+    const r = await clicar();
+    expect(r).not.toBe("redirecionou");
+    expect((r as Exclude<CreateAgentResult, { ok: false }>).publish_blocked_by).toBe("chave");
+    // O agente EXISTE (o passo aconteceu); o que não existe é a versão.
+    expect(estado.agentes).toHaveLength(1);
+    expect(estado.versoes).toHaveLength(0);
   });
 
   it("o funcionário nasce no formato ATUAL do produto, não no legado", async () => {
@@ -993,7 +663,7 @@ describe("onboarding: qual chave o funcionário usa", () => {
     // tinha o formato antigo. Nascendo assim, o agente abria no editor legado
     // (Temperature, Top K, Similarity threshold) e as capacidades que ele
     // recebeu ligadas ficavam INVISÍVEIS para o dono.
-    const estado = montarBanco({ credencial: null, chaveDaInstalacao: true });
+    const estado = montarBanco();
     await clicar();
     expect(estado.agentes).toHaveLength(1);
     expect(estado.agentes[0]!.kind).toBe("mcp_agent");

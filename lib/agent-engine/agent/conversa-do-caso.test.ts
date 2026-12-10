@@ -49,27 +49,15 @@ describe("responderSobreOCaso — o que chega ao seam de modelo", () => {
     expect(objetoDoSeam().purpose).toBe("case_chat");
   });
 
-  it("com persona do caso, `model` E `llmOverride` vêm no MESMO objeto", async () => {
-    // A lição do PR #151: emprestar só a string do modelo e deixar
-    // provider/credencial no padrão da organização manda `gpt-5-mini` para o
-    // endpoint da Anthropic e mata a chamada inteira. Os três campos juntos.
-    await responderSobreOCaso({} as never, {} as never, { ...ENTRADA, persona: COM_AGENTE });
-    expect(objetoDoSeam()).toMatchObject({
-      agentId: "a-1",
-      model: "gpt-5.6-luna",
-      llmOverride: { provider: "openai", credentialId: "cred-openai" },
-    });
-  });
-
-  it("sem persona do caso, os TRÊS saem `undefined` juntos", async () => {
-    // A recíproca, e ela é a que importa: `undefined` faz o seam seguir a
-    // cadeia normal (binding → env → padrão da organização). Um `model` sozinho
-    // com provider herdado é o defeito de novo, virado do avesso.
-    await responderSobreOCaso({} as never, {} as never, { ...ENTRADA, persona: SEM_AGENTE });
-    const o = objetoDoSeam();
-    expect(o.model).toBeUndefined();
-    expect(o.llmOverride).toBeUndefined();
-    expect(o.agentId).toBeNull();
+  it("a persona do caso atribui o agente e não escolhe modelo — com ou sem ela", async () => {
+    for (const [persona, agentId] of [[COM_AGENTE, "a-1"], [SEM_AGENTE, null]] as const) {
+      runModelCall.mockClear();
+      await responderSobreOCaso({} as never, {} as never, { ...ENTRADA, persona });
+      const o = objetoDoSeam();
+      expect(o.agentId).toBe(agentId);
+      expect(o).not.toHaveProperty("model");
+      expect(o).not.toHaveProperty("llmOverride");
+    }
   });
 
   it("NENHUMA tool e NENHUM `maxSteps` — é o que impede o modelo de tentar agir", async () => {

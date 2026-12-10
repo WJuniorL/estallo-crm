@@ -18,11 +18,8 @@ const oWorkerRodaAManipulacao = (env: Partial<Env>) =>
   camadaLigada(null, turnKnobsFromEnv(env as Env).jailbreak !== undefined);
 
 describe("padrão das camadas fora do worker", () => {
-  it.each([
-    ["sem JAILBREAK_CLASSIFIER_MODEL", {}],
-    ["com JAILBREAK_CLASSIFIER_MODEL", { JAILBREAK_CLASSIFIER_MODEL: "anthropic/claude-haiku-4-5" }],
-  ])("a manipulação, %s: a tela diz o que o worker faz", (_caso, env) => {
-    expect(padraoDasCamadasNoAmbiente(env).jailbreak).toBe(oWorkerRodaAManipulacao(env));
+  it("a manipulação: a tela diz o que o worker faz", () => {
+    expect(padraoDasCamadasNoAmbiente({}).jailbreak).toBe(oWorkerRodaAManipulacao({}));
   });
 
   it("a escolha da organização vence o padrão, e camada desconhecida é ignorada", () => {

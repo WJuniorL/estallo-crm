@@ -1,22 +1,10 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 /**
- * O BOOT SÓ SABE O QUE ESTÁ NO AMBIENTE.
- *
- * A credencial que uma organização cadastra em IA › Credenciais mora no banco e
- * só é resolvida quando o turno conhece a organização. Logo, três variáveis
- * vazias não autorizam `lib/env.ts` a concluir que o agente ficará mudo.
- *
- * Este teste prende as duas metades da regra: sem chave no ambiente o aviso é
- * informativo e não anuncia o desfecho do worker; com QUALQUER chave que o
- * produto usa no ambiente o aviso específico continua silencioso.
- *
- * `OPENAI_API_KEY` entrou nessa lista com a issue #1181: o catálogo serve o id
- * do modelo da OpenAI SEM prefixo, e a chave do ambiente passou a atender o
- * ponto pelo provedor da organização — uma instalação que responde pelo OpenAI
- * não pode ler no boot que "nenhuma chave de IA" está configurada.
+ * A IA é a da instalação: faltar a chave do motor escolhido deixa todo agente
+ * mudo, e o boot diz o nome da variável a quem opera o servidor.
  */
-const PREFIXO = "[env] Nenhuma chave de IA";
+const AVISO = "a inteligência artificial desta instalação não responde";
 
 function ambienteMinimo(): void {
   vi.stubEnv("NODE_ENV", "test");
@@ -24,6 +12,7 @@ function ambienteMinimo(): void {
   vi.stubEnv("NEXT_PUBLIC_SUPABASE_ANON_KEY", "anon-teste");
   vi.stubEnv("SUPABASE_SERVICE_ROLE_KEY", "service-role-teste");
 
+  vi.stubEnv("AI_PROVIDER", "");
   vi.stubEnv("AI_GATEWAY_API_KEY", "");
   vi.stubEnv("ANTHROPIC_API_KEY", "");
   vi.stubEnv("OPENROUTER_API_KEY", "");
@@ -53,30 +42,20 @@ afterEach(() => {
 });
 
 describe("aviso de chave de IA no boot", () => {
-  it("sem chave no ambiente, diz apenas o que o boot sabe", async () => {
-    const avisos = await avisosDoBoot();
-    const aviso = avisos.find((texto) => texto.startsWith(PREFIXO));
-
-    expect(aviso).toBeDefined();
-    expect(aviso).toContain("no ambiente");
-    expect(aviso).toContain("IA › Credenciais");
-    expect(aviso).not.toContain("o agente vai pular toda resposta");
-    expect(aviso).not.toContain("ai_gateway_key_missing");
+  it("sem a chave, nomeia a variável do provedor padrão", async () => {
+    const aviso = (await avisosDoBoot()).find((texto) => texto.includes(AVISO));
+    expect(aviso).toContain("OPENAI_API_KEY");
   });
 
-  it("com chave no ambiente, não emite o aviso de ausência", async () => {
-    vi.stubEnv("OPENROUTER_API_KEY", "openrouter-teste");
-
-    const avisos = await avisosDoBoot();
-
-    expect(avisos.some((texto) => texto.startsWith(PREFIXO))).toBe(false);
-  });
-
-  it("com só OPENAI_API_KEY no ambiente, também não emite", async () => {
+  it("com a chave do provedor em vigor, não avisa", async () => {
     vi.stubEnv("OPENAI_API_KEY", "openai-teste");
+    expect((await avisosDoBoot()).some((texto) => texto.includes(AVISO))).toBe(false);
+  });
 
-    const avisos = await avisosDoBoot();
-
-    expect(avisos.some((texto) => texto.startsWith(PREFIXO))).toBe(false);
+  it("chave de outro provedor não serve: AI_PROVIDER decide qual falta", async () => {
+    vi.stubEnv("OPENAI_API_KEY", "openai-teste");
+    vi.stubEnv("AI_PROVIDER", "openrouter");
+    const aviso = (await avisosDoBoot()).find((texto) => texto.includes(AVISO));
+    expect(aviso).toContain("OPENROUTER_API_KEY");
   });
 });

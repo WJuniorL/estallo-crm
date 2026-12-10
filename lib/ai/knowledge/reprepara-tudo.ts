@@ -1,12 +1,7 @@
 /**
  * Põe TODO material ativo da organização na fila do indexador.
  *
- * Dois chamadores: "Preparar tudo de novo" (`POST /api/v1/ai/knowledge/reindex-all`)
- * e a troca de provedor da base (`PUT /api/v1/ai/knowledge/provedor`). Na troca,
- * refazer a base NÃO é opcional — a busca só compara com trechos do mesmo modelo,
- * e até o indexador passar o agente não acha o material calculado pelo outro.
- * Por isso a fila sai no mesmo pedido que troca o provedor, e não num segundo
- * clique que a pessoa poderia não dar.
+ * Chamador: "Preparar tudo de novo" (`POST /api/v1/ai/knowledge/reindex-all`).
  *
  * Emite `knowledge_source.updated` por fonte (nada é apagado). O worker pula a
  * fonte cujo conteúdo E modelo não mudaram (`content_hash`, migration 0409).
@@ -36,7 +31,7 @@ export async function enfileirarTodosOsMateriais(p: {
   admin: SupabaseClient;
   organizationId: string;
   requestId: string;
-  motivo: "manual_reindex_all" | "troca_de_provedor";
+  motivo: "manual_reindex_all";
 }): Promise<ResultadoDaFila> {
   const { data, error } = await p.leitura
     .from("ai_knowledge_sources")

@@ -2,7 +2,7 @@ import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import pg from "pg";
 
 /**
- * Fase 4B (robustez BYOK) — turno SEM credencial nenhuma (nem env, nem BYOK).
+ * Fase 4B — turno SEM a chave de IA da instalação.
  *
  * Roda o HANDLER REAL do turno (createInboundTurnHandler) contra o PG efêmero,
  * pelo MESMO contrato de execução do worker (runJob de main.ts: handler → catch
@@ -98,7 +98,7 @@ afterAll(async () => {
   await pool.end();
 });
 
-describe("4B — turno sem credencial NENHUMA (nem env, nem BYOK)", () => {
+describe("4B — turno sem a chave de IA da instalação", () => {
   it("falha EXPLÍCITA e ISOLADA: dead + inbox critical + fila viva + zero envio", async () => {
     const log = m.createLogger();
     const handler = m.createInboundTurnHandler({
@@ -168,8 +168,9 @@ describe("4B — turno sem credencial NENHUMA (nem env, nem BYOK)", () => {
 
     // 1. erro CLARO e instrutivo (nunca stack críptico)
     expect(turnError).not.toBeNull();
-    expect(turnError!.message).toMatch(/credencial LLM/);
-    expect(turnError!.message).toMatch(/ai_provider_credentials|ANTHROPIC_API_KEY/);
+    expect(turnError!.message).toMatch(/não está configurada nesta instalação/);
+    // a organização lê esta mensagem: sem nome de provedor nem de variável
+    expect(turnError!.message).not.toMatch(/anthropic|openai|_API_KEY/i);
 
     // 2. job dead (max_attempts=1), com o erro gravado
     const { rows: jobs } = await pool.query(
@@ -177,7 +178,7 @@ describe("4B — turno sem credencial NENHUMA (nem env, nem BYOK)", () => {
       [job.id],
     );
     expect(jobs[0]!.status).toBe("dead");
-    expect(jobs[0]!.last_error).toMatch(/credencial LLM/);
+    expect(jobs[0]!.last_error).toMatch(/não está configurada/);
 
     // 3. trilha humana: inbox item crítico
     const { rows: inbox } = await pool.query(

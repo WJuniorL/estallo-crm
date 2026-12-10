@@ -45,6 +45,9 @@ import {
 } from "@/lib/agent-engine/edge/llm/run-model-call";
 import { esquecerMemoDosModulos } from "@/lib/instalacao/modulos";
 
+// O motor da plataforma precisa ser o provedor da chave que o `cfg` daqui traz.
+process.env.AI_PROVIDER = "anthropic";
+
 // A chave da cobrança é lida com memo de processo (MEMO_DO_MODULO_MS): sem
 // esquecer, o primeiro caso decidiria a chave de todos os outros.
 beforeEach(() => esquecerMemoDosModulos());
@@ -76,8 +79,6 @@ interface Estado {
   resolvedorQuebrado?: boolean;
   /** O statement do teto do PLANO. Ausente = sem teto (a cobrança desligada). */
   plano?: { teto: number | null; gasto?: string } | "42883";
-  /** A organização tem credencial própria: a chave NÃO é a da instalação. */
-  byok?: boolean;
   /** A chave MODULO_COBRANCA (`fn_cobranca_ligada`). Ausente = ligada. */
   cobranca?: boolean | "erro";
 }
@@ -134,14 +135,6 @@ function poolFalso(estado: Estado) {
     if (sql.includes("settings->'llm'")) {
       // A query LEGADA — só alcançada quando a joinada levantou.
       return { rows: [{ llm: { provider: "anthropic", default_model: "claude-padrao" } }] };
-    }
-    if (sql.includes("ai_purpose_bindings")) return { rows: [] };
-    if (sql.includes("ai_provider_credentials")) {
-      return {
-        rows: estado.byok
-          ? [{ id: "cred-1", api_key_encrypted: Buffer.alloc(1), api_key_iv: Buffer.alloc(1), api_key_tag: Buffer.alloc(1) }]
-          : [],
-      };
     }
     if (sql.includes("insert into agent_inbox_items")) {
       inboxInserts.push(params);
@@ -408,12 +401,6 @@ describe("o gate de orçamento lê ai_budgets e executa o veredito", () => {
 
     it("AI_BUDGET_ENFORCEMENT=off desliga o teto do plano e nem o consulta (D-9)", async () => {
       const r = await chamar({ plano: ESTOURADO }, { budgetEnforcement: "off" });
-      expect(r.lancou).toBe(SENTINELA);
-      expect(r.sqls.some((s) => s.includes("fn_limite_do_plano"))).toBe(false);
-    });
-
-    it("BYOK: a chave da organização nunca consulta o teto do plano", async () => {
-      const r = await chamar({ byok: true, config: { modo: "off" }, plano: ESTOURADO });
       expect(r.lancou).toBe(SENTINELA);
       expect(r.sqls.some((s) => s.includes("fn_limite_do_plano"))).toBe(false);
     });

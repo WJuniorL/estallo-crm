@@ -45,7 +45,6 @@ interface Creds {
   elegibilidade?: {
     channel_session_id: string;
     waha_path_token: string;
-    credential_id: string;
     webhook_source_token: string;
   };
 }

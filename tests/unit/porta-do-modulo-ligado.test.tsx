@@ -26,7 +26,7 @@ import {
   sobeAoMenuLateral,
   type NavMetadata,
 } from "@/lib/navigation/catalogo";
-import { caminhoDaPorta, ondeOModuloAparece } from "@/lib/navigation/onde-o-modulo-aparece";
+import { ondeOModuloAparece } from "@/lib/navigation/onde-o-modulo-aparece";
 import { MODULOS_NA_TELA } from "@/app/admin/(protected)/sistema/_form";
 import { combinarInterfaces, destinosDaInterface, permitidos } from "@/lib/navigation/interface";
 import { MODULOS_OPCIONAIS, type ModuloOpcional } from "@/lib/instalacao/modulos";
@@ -109,8 +109,7 @@ describe("módulo ligado acende a porta mesmo no preset simplificada", () => {
  * O dado para dizer isso já existia — `portaDoModuloNaEmpresa()` sai do próprio
  * menu — e tinha UM consumidor só: `/app/settings/recursos`, a tela da EMPRESA.
  * Quem liga o módulo é quem administra a instalação, em `/admin/sistema`, e ali
- * a informação não chegava. Dois dos módulos por interruptor (`cobranca`,
- * `login_codex`) não criam porta nenhuma no CRM — ligar e procurar no menu é
+ * a informação não chegava. O módulo `cobranca` não cria porta nenhuma no CRM — ligar e procurar no menu é
  * procurar o que não existe.
  */
 describe("ondeOModuloAparece: a tela pode dizer o que ligar vai mudar", () => {
@@ -126,7 +125,6 @@ describe("ondeOModuloAparece: a tela pode dizer o que ligar vai mudar", () => {
     // deixa a tela dizer isso. Inventar uma porta mandaria o operador procurar
     // no lugar errado.
     expect(ondeOModuloAparece("cobranca")).toEqual([]);
-    expect(ondeOModuloAparece("login_codex")).toEqual([]);
   });
 
   it("o grupo vem do CATÁLOGO do menu, não de uma segunda lista escrita à mão", () => {
@@ -158,7 +156,6 @@ describe("ondeOModuloAparece: a tela pode dizer o que ligar vai mudar", () => {
     expect(MODULOS_NA_TELA.length).toBeGreaterThan(0);
     expect(MODULOS_NA_TELA.filter((m) => m.foraDoMenu).map((m) => m.modulo)).toEqual([
       "cobranca",
-      "login_codex",
     ]);
   });
 });
@@ -352,14 +349,6 @@ describe("a spec de e2e cita o caminho que a fonte produz", () => {
  * o caminho passa a ser DERIVADO do catálogo, e o texto livre fica proibido de conter `›`.
  */
 describe("nenhum caminho de menu é escrito à mão", () => {
-  it("⭐ o painel do login por assinatura declara o caminho DERIVADO, com o passo do hub", () => {
-    const onde = caminhoDaPorta("/app/ai/credentials");
-    expect(onde).not.toBeNull();
-    expect(onde!.grupo).toBe("Agente de IA");
-    expect(onde!.hub).toBe("Central IA");
-    expect(onde!.label).toBe("Credenciais");
-  });
-
   it("⭐ nenhum texto de `foraDoMenu` contém `›` — caminho ali seria escrito à mão", () => {
     const comCaminhoNaMao = MODULOS_NA_TELA.filter((m) => m.foraDoMenu?.includes("›")).map(
       (m) => m.modulo,

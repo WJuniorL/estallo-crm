@@ -6,15 +6,12 @@ import { traduzir } from "@/lib/i18n/dicionario";
  * A primeira coisa que a pessoa lê no wizard: o que ela JÁ tem.
  *
  * Quem chega aqui acabou de instalar o sistema num servidor — escolheu a
- * inteligência artificial, colou a chave, subiu o WhatsApp — e era recebido por
+ * inteligência artificial, subiu o WhatsApp — e era recebido por
  * um formulário em branco, como se tivesse acabado de chegar. Começar pelo que
  * já está pronto muda a pergunta de "quanto trabalho me espera?" para "o que
  * falta?".
  *
- * Cada linha é MEDIDA, nunca presumida. É o oposto do aviso que o painel de
- * provedores dá hoje ("tudo usa a chave que veio na instalação"), disparado sem
- * verificar se existe chave — a frase que tranquiliza enquanto o funcionário
- * está mudo.
+ * Cada linha é MEDIDA, nunca presumida.
  */
 export function JaEstaPronto({
   retrato,
@@ -30,17 +27,10 @@ export function JaEstaPronto({
       texto: t("Servidor no ar e banco de dados instalado"),
     },
     {
-      // Três estados, não dois: cadastrada-e-confirmada, cadastrada-e-sendo-
-      // conferida, e nenhuma. A do meio existe porque a validação roda em
-      // segundo plano — e dizer "falta a chave" a quem acabou de colá-la é a
-      // frase que manda a pessoa cadastrar de novo o que já está lá.
-      pronto: retrato.inteligencia.origemDaChave !== "nenhuma",
-      texto:
-        retrato.inteligencia.origemDaChave !== "nenhuma"
-          ? `${t("Inteligência contratada:")} ${retrato.inteligencia.rotulo}`
-          : retrato.inteligencia.chaveEmVerificacao
-            ? t("Chave cadastrada — conferindo com a empresa de IA")
-            : t("Falta a chave da inteligência artificial"),
+      pronto: retrato.inteligencia.configurada,
+      texto: retrato.inteligencia.configurada
+        ? t("Inteligência artificial pronta")
+        : t("A inteligência artificial não está configurada nesta instalação. Avise o administrador da plataforma."),
     },
     {
       pronto: retrato.whatsapp.transporteApontado,

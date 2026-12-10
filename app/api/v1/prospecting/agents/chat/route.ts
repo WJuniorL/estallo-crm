@@ -5,8 +5,6 @@ import { getRequestPool } from "@/lib/agent-engine/db/request-pool";
 import { ok, fail } from "@/lib/api/wrappers";
 import { agentChatInputSchema } from "@/lib/prospecting/agent-chat-schema";
 import { chatAboutAgent } from "@/lib/prospecting/agent-chat";
-import { provedorOferecido } from "@/lib/ai/pontos/provedores-oferecidos";
-import { createAdminClient } from "@/lib/supabase/admin";
 import { AgentSetupError } from "@/lib/prospecting/agent-setup";
 import { beginAgentChat, finishAgentChat } from "@/lib/prospecting/agent-session";
 
@@ -30,13 +28,7 @@ export async function POST(req: Request) {
     req.signal.throwIfAborted();
     const pending =
       parsed.data.revision === undefined ? null : await beginAgentChat(pool, actor, parsed.data);
-    const data = await chatAboutAgent(
-      pool,
-      auth.org.orgId,
-      parsed.data,
-      await provedorOferecido(createAdminClient()),
-      req.signal,
-    );
+    const data = await chatAboutAgent(pool, auth.org.orgId, parsed.data, req.signal);
     const saved = pending
       ? await finishAgentChat(
           pool,
@@ -53,7 +45,7 @@ export async function POST(req: Request) {
       "prospecting_agent_chat_failed",
       error instanceof AgentSetupError
         ? error.message
-        : "Não consegui conversar com a IA agora. Confira a credencial e o orçamento de IA; sua conversa foi mantida.",
+        : "Não consegui conversar com a IA agora. Confira o orçamento de IA; sua conversa foi mantida.",
       error instanceof AgentSetupError ? error.status : req.signal.aborted ? 499 : 503,
       { requestId, headers: { "Cache-Control": "no-store" } },
     );

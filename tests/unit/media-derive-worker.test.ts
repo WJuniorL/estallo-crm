@@ -12,19 +12,9 @@ const messageRow = {
 };
 
 /**
- * O dublê PRECISA saber em que tabela está.
- *
- * A versão anterior devolvia `messageRow` para qualquer `from(...)` e encadeava
- * exatamente dois `.eq`. Isso a tornava frágil nos dois eixos: o worker passou a
- * consultar `ai_purpose_bindings` (com três filtros) e o stub quebrava no
- * terceiro `.eq` — falha que aparece como "status error" e aponta para o lugar
- * errado. O Proxy devolve o chain para qualquer filtro, e a linha vem por
- * tabela: mensagem para `messages`, NENHUM binding para `ai_purpose_bindings`
- * (o caso "ninguém configurou nada", que é o comportamento anterior que estes
- * casos existem para preservar).
+ * O dublê PRECISA saber em que tabela está: o Proxy devolve o chain para
+ * qualquer filtro, e a linha vem por tabela.
  */
-let bindingDeVisao: { provider: string; model_id: string; credential_id: string | null } | null = null;
-
 /**
  * A Central: o que ela JÁ TEM aberto, e o que o worker manda inserir.
  *
@@ -43,9 +33,7 @@ vi.mock("@/lib/supabase/admin", () => ({
   createAdminClient: () => ({
     from: (tabela: string) => {
       const linha =
-        tabela === "ai_purpose_bindings"
-          ? bindingDeVisao
-          : tabela === "agent_inbox_items"
+        tabela === "agent_inbox_items"
             ? avisoAbertoNaCentral
             : tabela === "ai_agent_versions"
               ? agenteComVideo
@@ -101,7 +89,6 @@ vi.mock("@/lib/agent-engine/edge/llm/credentials", () => ({
     apiKey: "sk-test",
     defaultModel: "gpt-5",
     params: {},
-    enabledModels: [],
     orcamento: { modo: "off", tetoCents: 0, efetivoEm: null, limiarPct: 80 },
     orcamentoIndisponivelPorque: null,
     baseUrl: null,
@@ -110,22 +97,17 @@ vi.mock("@/lib/agent-engine/edge/llm/credentials", () => ({
 
 import { deriveMessageMedia, MARCADOR_NAO_LIDA } from "@/workers/media-derive-worker";
 import { deriveMediaText } from "@/lib/messaging/media/derive";
-import { DETALHE_TECNICO } from "@/lib/event-log/aviso-de-evento-morto";
 import { resolveOrgLlmConfig, type OrgLlmConfig } from "@/lib/agent-engine/edge/llm/credentials";
 
 function configResolvida(over: Partial<OrgLlmConfig> = {}): OrgLlmConfig {
   return {
     provider: "openai",
     apiKey: "sk-test",
-    origemDaChave: "credencial_da_organizacao",
+    origemDaChave: "chave_da_instalacao",
     defaultModel: "gpt-5",
     params: {},
-    enabledModels: [],
     orcamento: { modo: "off", tetoCents: 0, efetivoEm: null, limiarPct: 80 },
     orcamentoIndisponivelPorque: null,
-    // Coluna nova da credencial do provedor personalizado (#1642): nula aqui
-    // como é em todo provedor nativo.
-    baseUrl: null,
     ...over,
   };
 }
@@ -153,40 +135,10 @@ describe("deriveMessageMedia", () => {
     messageRow.type = "audio";
     messageRow.media_storage_path = "org1/conv1/msg1.ogg";
     agenteComVideo = { id: "v1" };
-    bindingDeVisao = null;
+    vi.stubEnv("OPENAI_API_KEY", "sk-test");
     messageRow.media_mime = "audio/ogg";
     vi.mocked(resolveOrgLlmConfig).mockReset().mockResolvedValue(configResolvida());
     vi.mocked(deriveMediaText).mockReset().mockResolvedValue("transcrição do áudio real");
-  });
-
-  it("usa binding da visão quando a organização não tem credencial padrão (#1591)", async () => {
-    messageRow.type = "image";
-    messageRow.media_mime = "image/jpeg";
-    bindingDeVisao = { provider: "openai", model_id: "gpt-4o", credential_id: "cred-vision" };
-
-    // Sem override (padrão da org) rejeita; com override (binding) resolve com sucesso
-    vi.mocked(resolveOrgLlmConfig).mockImplementation(async (_pool, _cfg, _orgId, override) => {
-      if (override?.credentialId === "cred-vision") {
-        return configResolvida({ apiKey: "sk-vision", defaultModel: "gpt-4o" });
-      }
-      throw new Error("Nenhuma credencial padrão encontrada para a organização");
-    });
-
-    const r = await deriveMessageMedia(eventRow());
-    expect(r.status).toBe("ok");
-    expect(resolveOrgLlmConfig).toHaveBeenCalledTimes(1);
-    expect(resolveOrgLlmConfig).toHaveBeenCalledWith(
-      expect.anything(),
-      expect.anything(),
-      "org1",
-      { provider: "openai", credentialId: "cred-vision" },
-    );
-    expect(deriveMediaText).toHaveBeenCalledWith(
-      "image",
-      expect.anything(),
-      "image/jpeg",
-      expect.anything(),
-    );
   });
 
   it("baixa a mídia, deriva e grava ready", async () => {
@@ -283,7 +235,7 @@ describe("deriveMessageMedia", () => {
     const RECUSA_DO_PROVEDOR =
       "The model `claude-sonnet-5` does not exist or you do not have access to it.";
 
-    it("no último attempt abre `midia_nao_lida` com a frase do provedor", async () => {
+    it("no último attempt abre `midia_nao_lida` sem a frase do provedor", async () => {
       messageRow.type = "image";
       messageRow.media_mime = "image/jpeg";
       vi.mocked(deriveMediaText).mockRejectedValue(new Error(RECUSA_DO_PROVEDOR));
@@ -297,9 +249,8 @@ describe("deriveMessageMedia", () => {
         kind: "midia_nao_lida",
         severity: "warn",
       });
-      // A frase do PROVEDOR precisa chegar: é ela que distingue "chave errada"
-      // de "modelo que sua conta não assina" — duas ações diferentes.
-      expect(String(aviso.body)).toContain("claude-sonnet-5");
+      // A frase crua do motor (nome de modelo, provedor) fica só no log.
+      expect(String(aviso.body)).not.toContain("claude-sonnet-5");
       // E o tipo tem que ser o que o operador chama de "isto", não `msg.type`.
       expect(String(aviso.title)).toContain("imagem");
       // O turno que já correu seguiu sem o texto — isso o aviso continua
@@ -307,13 +258,7 @@ describe("deriveMessageMedia", () => {
       // do próximo turno em diante o agente sabe que houve arquivo ilegível.
       expect(String(aviso.body)).toContain("O conteúdo do arquivo não chegou ao agente.");
       expect(String(aviso.body)).toContain("responde avisando");
-      // E a frase do provedor vem no FIM, rotulada: é inglês de API, e quem lê
-      // a Central não programa.
-      const corpo = String(aviso.body);
-      const rotulo = corpo.indexOf(DETALHE_TECNICO);
-      expect(rotulo, "a frase do provedor sem o rótulo de detalhe técnico").toBeGreaterThan(0);
-      expect(corpo.slice(0, rotulo)).not.toContain("does not exist");
-      expect(corpo.slice(rotulo)).toContain(RECUSA_DO_PROVEDOR);
+      expect(String(aviso.body)).not.toContain("does not exist");
     });
 
     it("tentativa que ainda VAI tentar de novo não avisa (controle)", async () => {

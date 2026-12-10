@@ -1116,6 +1116,8 @@ export const AUDIT_ACTIONS = [
   "ai.login_codex_conectado",
   // A conta da empresa foi desconectada pela própria tela de Credenciais.
   "ai.login_codex_desconectado",
+  // Migration 0733: as chaves próprias de IA foram apagadas; a linha guarda quantas.
+  "ai.byok_removed",
 
   // Contato pessoal (spec 21): marcar e desmarcar, no padrão de
   // `contact.blocked` / `contact.unblocked`. Eventos NOVOS de propósito — nunca

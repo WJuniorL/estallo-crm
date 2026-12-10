@@ -53,7 +53,7 @@ const CREDS_PATH = path.join(process.cwd(), ".e2e-creds.json");
 
 interface Creds {
   org_id: string;
-  followup_agent_fixtures?: { credential_id: string; channel_session_id: string };
+  followup_agent_fixtures?: { channel_session_id: string };
 }
 
 function loadCreds(): Creds {
@@ -71,8 +71,7 @@ async function main(): Promise<void> {
   try {
     switch (cmd) {
       // ---- prepara os fixtures de agente pra PUBLICAR (não só salvar draft)
-      // ---- — a credential nasce sem validated_at e a sessão nasce 'STARTING'
-      // ---- (seed-e2e-followup-agent.ts, Task 7.2 — não precisava publicar).
+      // ---- — a sessão nasce 'STARTING' (seed-e2e-followup-agent.ts).
       case "prepare-agent-fixtures": {
         const creds = loadCreds();
         const fixtures = creds.followup_agent_fixtures;
@@ -80,9 +79,6 @@ async function main(): Promise<void> {
           throw new Error(
             "followup_agent_fixtures ausente em .e2e-creds.json — rode seed-e2e-followup-agent.ts antes",
           );
-        await pool.query(`update ai_provider_credentials set validated_at = now() where id = $1`, [
-          fixtures.credential_id,
-        ]);
         await pool.query(`update channel_sessions set status = 'WORKING' where id = $1`, [
           fixtures.channel_session_id,
         ]);

@@ -97,9 +97,6 @@ describe("janela própria do follow-up", () => {
 describe("contrato versionado do agente", () => {
   const base = {
     system_prompt: "Você é um atendente de teste.",
-    provider: "openai" as const,
-    model: "gpt-test",
-    credential_id: null,
     channel_session_id: null,
   };
 

@@ -23,14 +23,11 @@ import { useAgent, useUpdateAgent, type AgentRow } from "@/hooks/ai/useAgent";
 import { useT } from "@/hooks/i18n/useT";
 import {
   AGENT_CONFIG_DEFAULTS,
-  AGENT_MODELS,
-  AGENT_VOICE_MODEL_OPTIONS,
   AGENT_VOICE_OPTIONS,
   agentConfigSchema,
   agentPatchSchema,
   guardrailsSchema,
   type AgentConfig,
-  type AgentModel,
   type AgentPatch,
   type GuardrailItem,
 } from "@/lib/ai/guardrails-schema";
@@ -45,7 +42,6 @@ interface FormState {
   name: string;
   description: string;
   is_active: boolean;
-  model: AgentModel;
   system_prompt: string;
   config: AgentConfig;
   guardrails: GuardrailItem[];
@@ -60,14 +56,10 @@ function buildFormState(agent: AgentRow): FormState {
   const grParsed = guardrailsSchema.safeParse(grRaw);
   const guardrails: GuardrailItem[] = grParsed.success ? grParsed.data : [];
 
-  const modelOk = (AGENT_MODELS as readonly string[]).includes(agent.model);
-  const model: AgentModel = (modelOk ? agent.model : "anthropic/claude-sonnet-4-6") as AgentModel;
-
   return {
     name: agent.name,
     description: agent.description ?? "",
     is_active: agent.is_active,
-    model,
     system_prompt: agent.system_prompt,
     config,
     guardrails,
@@ -81,7 +73,6 @@ function diffPatch(initial: FormState, current: FormState): AgentPatch {
     patch.description = current.description.trim() === "" ? null : current.description;
   }
   if (initial.is_active !== current.is_active) patch.is_active = current.is_active;
-  if (initial.model !== current.model) patch.model = current.model;
   if (initial.system_prompt !== current.system_prompt)
     patch.system_prompt = current.system_prompt;
   if (JSON.stringify(initial.config) !== JSON.stringify(current.config)) {
@@ -196,7 +187,7 @@ export function AgentEditor({ agentId, initialData, readOnly = false }: Props) {
       <Tabs defaultValue="general">
         <TabsList>
           <TabsTrigger value="general">{t("Geral")}</TabsTrigger>
-          <TabsTrigger value="model">{t("Modelo")}</TabsTrigger>
+          <TabsTrigger value="model">{t("Instruções")}</TabsTrigger>
           <TabsTrigger value="rag">RAG</TabsTrigger>
           {agent.channel === "voice" && <TabsTrigger value="voz">{t("Voz")}</TabsTrigger>}
           <TabsTrigger value="guardrails">Guardrails</TabsTrigger>
@@ -243,34 +234,6 @@ export function AgentEditor({ agentId, initialData, readOnly = false }: Props) {
 
         <TabsContent value="model">
           <Card className="space-y-4 p-4">
-            {agent.channel === "voice" ? (
-              <p className="rounded-md bg-muted/40 p-3 text-xs text-muted-foreground">
-                {t(
-                  "Este agente fala pela Realtime API da OpenAI -- o modelo de voz se escolhe na aba Voz, não aqui.",
-                )}
-              </p>
-            ) : (
-              <div className="space-y-1">
-                <Label>{t("Modelo")}</Label>
-                <Select
-                  value={formState.model}
-                  onValueChange={(v) => patchForm({ model: v as AgentModel })}
-                  disabled={disabled}
-                >
-                  <SelectTrigger>
-                    <SelectValue />
-                  </SelectTrigger>
-                  <SelectContent>
-                    {AGENT_MODELS.map((m) => (
-                      <SelectItem key={m} value={m}>
-                        {m}
-                      </SelectItem>
-                    ))}
-                  </SelectContent>
-                </Select>
-              </div>
-            )}
-
             <SystemPromptEditor
               value={formState.system_prompt}
               onChange={(v) => patchForm({ system_prompt: v })}
@@ -369,28 +332,9 @@ export function AgentEditor({ agentId, initialData, readOnly = false }: Props) {
         {agent.channel === "voice" && (
           <TabsContent value="voz">
             <Card className="space-y-4 p-4">
-              <div className="space-y-1">
-                <Label>{t("Modelo de voz")}</Label>
-                <Select
-                  value={formState.config.voice_model}
-                  onValueChange={(v) => patchConfig({ voice_model: v as AgentConfig["voice_model"] })}
-                  disabled={disabled}
-                >
-                  <SelectTrigger>
-                    <SelectValue />
-                  </SelectTrigger>
-                  <SelectContent>
-                    {AGENT_VOICE_MODEL_OPTIONS.map((m) => (
-                      <SelectItem key={m} value={m}>
-                        {m}
-                      </SelectItem>
-                    ))}
-                  </SelectContent>
-                </Select>
-              </div>
               <div className="grid grid-cols-1 gap-3 md:grid-cols-2">
                 <div className="space-y-1">
-                  <Label>{t("Voz do modelo")}</Label>
+                  <Label>{t("Voz")}</Label>
                   <Select
                     value={formState.config.voice}
                     onValueChange={(v) => patchConfig({ voice: v as AgentConfig["voice"] })}
@@ -423,7 +367,7 @@ export function AgentEditor({ agentId, initialData, readOnly = false }: Props) {
               </div>
               <p className="text-xs text-muted-foreground">
                 {t(
-                  "1,0 é a velocidade padrão do modelo — abaixo disso fala mais devagar, acima fala mais rápido. Vale a partir da próxima ligação.",
+                  "1,0 é a velocidade padrão — abaixo disso fala mais devagar, acima fala mais rápido. Vale a partir da próxima ligação.",
                 )}
               </p>
             </Card>

@@ -15,6 +15,7 @@ import { createAnthropic } from "@ai-sdk/anthropic";
 import { createOpenAI } from "@ai-sdk/openai";
 import type { LanguageModel } from "ai";
 
+import { chaveDaPlataforma, motorDaPlataforma } from "@/lib/ai/modelo-da-plataforma";
 import { env } from "@/lib/env";
 
 /** Endpoint da OpenRouter. Compatível com a API da OpenAI, então o provider
@@ -88,6 +89,24 @@ export function resolveLanguageModel(model: ModelId): LanguageModel | null {
   }
 
   return null;
+}
+
+/**
+ * O modelo da PLATAFORMA pronto para o `ai` SDK, e o id `provedor/modelo` que
+ * vai para o custo e para a auditoria. `null` quando falta a chave da instalação.
+ * Para quem chama o SDK fora do seam (`runModelCall`).
+ */
+export function modeloDaPlataforma(): { model: LanguageModel; modelId: string } | null {
+  const { provider, model } = motorDaPlataforma();
+  const apiKey = chaveDaPlataforma();
+  if (!apiKey) return null;
+  const sdk =
+    provider === "anthropic"
+      ? createAnthropic({ apiKey })(model)
+      : provider === "openrouter"
+        ? createOpenAI({ apiKey, baseURL: env.OPENROUTER_BASE_URL || OPENROUTER_BASE_URL }).chat(model)
+        : createOpenAI({ apiKey })(model);
+  return { model: sdk, modelId: model.includes("/") ? model : `${provider}/${model}` };
 }
 
 export function isEmbeddingProviderConfigured(): boolean {

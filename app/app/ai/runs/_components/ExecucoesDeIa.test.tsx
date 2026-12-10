@@ -3,7 +3,7 @@
  * inteira), somar ao filtro de falhas, e a linha tem de dizer o nome do
  * provedor, não o id da coluna.
  */
-import { render, screen, waitFor, fireEvent } from "@testing-library/react";
+import { render, screen } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { ExecucoesDeIa } from "./ExecucoesDeIa";
@@ -57,24 +57,15 @@ beforeEach(() => {
 
 afterEach(() => vi.unstubAllGlobals());
 
-describe("ExecucoesDeIa — o filtro por provedor", () => {
-  it("o ?provider= da URL chega à rota, e a linha nomeia o provedor", async () => {
+describe("ExecucoesDeIa — a linha não diz o motor", () => {
+  it("não nomeia provedor nem modelo, e fração de centavo não vira zero", async () => {
     busca = "provider=anthropic";
     render(<ExecucoesDeIa />);
     await screen.findByTestId("execucao-r1");
-    expect(pedidas).toEqual(["/api/v1/ai/runs?provider=anthropic"]);
-    expect(screen.getByTestId("execucao-r1")).toHaveTextContent(
-      "Anthropic (Claude) · anthropic/claude-haiku-4-5",
-    );
-    // Fração de centavo não vira "US$ 0,00": 0,000168 centavo = US$ 0,000002.
+    expect(pedidas).toEqual(["/api/v1/ai/runs"]);
+    expect(screen.getByTestId("execucao-r1")).not.toHaveTextContent(/anthropic|claude/i);
+    // 0,000168 centavo = US$ 0,000002.
     expect(screen.getByTestId("execucao-r1")).not.toHaveTextContent(/US\$\s?0,00(?!0)/);
     expect(screen.getByTestId("execucao-r1")).toHaveTextContent(/US\$\s?0,000002/);
-  });
-
-  it("o filtro de falhas soma ao do provedor, não o substitui", async () => {
-    busca = "provider=anthropic";
-    render(<ExecucoesDeIa />);
-    fireEvent.click(await screen.findByTestId("filtro-erros"));
-    await waitFor(() => expect(pedidas).toContain("/api/v1/ai/runs?status=erro&provider=anthropic"));
   });
 });

@@ -154,6 +154,9 @@ vi.mock("@/lib/escalacao/retomada", () => ({
 
 import { deriveMessageMedia } from "@/workers/media-derive-worker";
 
+// A transcrição usa a chave de IA da instalação.
+process.env.OPENAI_API_KEY = "chave-da-instalacao";
+
 function eventRow() {
   return {
     id: "ev1",

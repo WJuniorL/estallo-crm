@@ -87,11 +87,11 @@ const FORA_DO_SEAM: Record<string, { arquivo: string; marcador: string }> = {
   // vivo — não que ele continua sendo chamado do mesmo jeito.
   sentiment_classify: {
     arquivo: "workers/ai-sentiment-worker.ts",
-    marcador: "resolverModeloDoPonto",
+    marcador: "modeloDaPlataforma",
   },
   bot_respond: {
     arquivo: "workers/ai-response-worker.ts",
-    marcador: "resolverModeloDoPonto",
+    marcador: "modeloDaPlataforma",
   },
   embedding_indexar: { arquivo: "lib/ai/embed.ts", marcador: "embed(" },
   embedding_consultar: {

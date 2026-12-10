@@ -4,7 +4,7 @@ import { requireAuth, resolveActiveOrg } from "@/lib/auth/server";
 import { traduzir } from "@/lib/i18n/dicionario";
 import { ROLE_RANK } from "@/lib/auth/types";
 import { createClient } from "@/lib/supabase/server";
-import { montarEstadoDaChave } from "@/lib/ai/embeddings/estado";
+import { resolverChaveDeEmbedding } from "@/lib/ai/embeddings/chave";
 import { listarAgentesQueUsam } from "@/lib/ai/knowledge/agentes-que-usam";
 import type { SourceRow } from "@/hooks/ai/useKnowledgeSources";
 import { AcervoClient } from "./_client";
@@ -22,10 +22,6 @@ export const dynamic = "force-dynamic";
  * Desde a 0181 o acervo é da organização e cada assistente escolhe, na versão
  * publicada dele, o que consulta. Esta tela é a biblioteca; a escolha mora na
  * tela do agente.
- *
- * O estado da CHAVE vem do servidor junto com a lista, e não por fetch depois:
- * ele decide o que a tela pode prometer, e prometer primeiro para desmentir
- * depois é o defeito que esta página tinha.
  */
 export default async function AcervoPage() {
   const user = await requireAuth();
@@ -42,7 +38,7 @@ export default async function AcervoPage() {
 
   const supabase = await createClient();
 
-  const [{ data: sourcesRaw }, { agentes }, estadoDaChave] = await Promise.all([
+  const [{ data: sourcesRaw }, { agentes }] = await Promise.all([
     supabase
       .from("ai_knowledge_sources")
       .select("*")
@@ -53,7 +49,6 @@ export default async function AcervoPage() {
     // um tiro no escuro. O embed nomeia a FK e o erro não é engolido; quem sabe
     // disto é `lib/ai/knowledge/agentes-que-usam.ts`.
     listarAgentesQueUsam(supabase, activeOrg.orgId),
-    montarEstadoDaChave(supabase, activeOrg.orgId),
   ]);
 
   const initialSources = (sourcesRaw ?? []) as unknown as SourceRow[];
@@ -71,7 +66,7 @@ export default async function AcervoPage() {
 
       <AcervoClient
         initialSources={initialSources}
-        initialChave={estadoDaChave}
+        podeIndexar={resolverChaveDeEmbedding() !== null}
         agentes={agentes}
       />
     </div>

@@ -2,7 +2,7 @@
  * ai-sentiment-worker — classifies the sentiment of inbound messages.
  *
  * Consumes `message.received` events (parallel to ai-response-worker).
- * Uses `anthropic/claude-haiku-4-5` via Vercel AI Gateway with generateObject
+ * Usa o modelo da plataforma com generateObject
  * and a strict Zod schema so the result is always typed.
  *
  * Design principles (CLAUDE.md):
@@ -23,8 +23,7 @@ import { computeCost } from "@/lib/ai/cost";
 import { CHAVES_DO_CLIMA, type MotorDoClima } from "@/lib/ai/clima/metadados";
 import { decidirElegibilidadeDaConversaViaSupabase } from "@/lib/ai/elegibilidade/consulta-supabase";
 import { ttlDaAutorizacaoMs, type DecisaoDeElegibilidade } from "@/lib/ai/elegibilidade/gate";
-import { DEFAULT_CLASSIFIER_MODEL } from "@/lib/ai/gateway";
-import { resolverModeloDoPonto } from "@/lib/ai/gateway-binding";
+import { modeloDaPlataforma } from "@/lib/ai/gateway";
 import { logInvocation, type LogInvocationInput } from "@/lib/ai/log-invocation";
 import { DEFAULT_SENTIMENT_THRESHOLD, SENTIMENT_SYSTEM_PROMPT } from "@/lib/ai/prompts/sentiment";
 import type { EventRow } from "@/lib/event-log/dispatcher";
@@ -32,7 +31,6 @@ import { MENSAGEM_REDIGIDA } from "@/lib/lgpd/cascata";
 import { logger } from "@/lib/logger";
 import { createAdminClient } from "@/lib/supabase/admin";
 
-const SENTIMENT_MODEL = DEFAULT_CLASSIFIER_MODEL; // "anthropic/claude-haiku-4-5"
 const CLASSIFY_TIMEOUT_MS = 5_000;
 
 // As descrições NÃO são decoração: viram o JSON Schema da ferramenta que o
@@ -179,35 +177,9 @@ export async function processSentiment(event: EventRow): Promise<SentimentResult
     }
 
     // ── O modelo do clima, depois das guardas baratas ─────────────────────
-    // Três leituras e uma decifragem: fica atrás de tudo que pula sem ele.
-    //
-    // Sem portão de `.env` na frente: `isAiGatewayConfigured()` só olhava três
-    // variáveis de ambiente e barrava a chave colada pela tela (IA ›
-    // Credenciais) e a OpenAI. Quem sabe se existe modelo é o resolver abaixo,
-    // que devolve `null` quando nada existe.
-    //
-    // Passar SENTIMENT_MODEL como string cai no gateway da Vercel mesmo sem
-    // chave (plano anônimo) e devolve "Unauthenticated ... Configure
-    // AI_GATEWAY_API_KEY" — o que quebrava este worker em toda instalação que
-    // só tem ANTHROPIC_API_KEY, ou seja, o padrão do install.sh. O resolver
-    // devolve o provider certo para a chave que existir.
-    // O painel de provedores manda AQUI também. Sem esta linha, a tela
-    // oferecia "Medir o clima da conversa", aceitava a escolha e dizia
-    // "salvo" — e este worker seguia usando o modelo padrão. Botão que não
-    // controla nada é pior que botão ausente: gasta a confiança de quem clicou.
-    // O id padrão é da Anthropic: numa empresa que atende pela OpenAI, Google
-    // ou DeepSeek sem modelo escolhido para o clima, ninguém o executa, e o
-    // clima ficava mudo enquanto o painel dizia "Usando o padrão da
-    // organização". A queda para o padrão da organização é o que torna isso
-    // verdade.
-    const resolvido = await resolverModeloDoPonto(
-      "sentiment_classify",
-      event.organization_id,
-      SENTIMENT_MODEL,
-      { naFaltaUsarOPadraoDaOrganizacao: true },
-    );
+    const resolvido = modeloDaPlataforma();
 
-    // Sem IA de linguagem não há quem meça.
+    // Sem a chave da instalação não há quem meça.
     if (!resolvido) {
       return { skipped: true, reason: "ai_gateway_key_missing" };
     }

@@ -1,3 +1,4 @@
+import { motorDaPlataforma, NAO_REVELE_O_MOTOR } from '@/lib/ai/modelo-da-plataforma';
 import { prospectingConversationContext } from "@/lib/prospecting/context";
 import { setExecutionAgentOperation } from '@/lib/atendimento/fronteira-server';
 import { TIPOS_DE_CASO, TIPOS_DE_CASO_PARA_A_IA } from "@/lib/ai/case-copy";
@@ -37,7 +38,6 @@ import { currentExecutionBoundary, guardServiceEffect } from '@/lib/atendimento/
  */
 import type pg from 'pg';
 import { z } from 'zod';
-import { auxModelArgs, type AuxModelArgs } from './aux-model-args';
 import type { ChannelAdapter, ChannelSendResult } from '../channel-adapter';
 
 import { withFields, type Logger } from '../obs/logger';
@@ -1274,13 +1274,12 @@ export interface InboundTurnKnobs {
    * a preenche pelo env (PROMISE_SEMANTIC_*). `enabled=false` também mantém o gate no-op.
    * CUSTO: com enabled, é UMA chamada de modelo auxiliar POR TENTATIVA DE ENVIO (não por turno).
    */
-  promiseSemantic?: { enabled: boolean; model?: string };
+  promiseSemantic?: { enabled: boolean };
   /**
    * Onda 5 (Task 5.1) — modelo auxiliar dos turnos `classify`/`decide_timing` do
    * sistema de fluxos de follow-up (lib/agent-engine/agent/followup-flow-classify.ts).
    * Ausente = usa o defaultModel da org (mesma convenção de stageClassifier/jailbreak).
    */
-  followupAi?: { model?: string };
   /**
    * Janela de validade da autorização de IA de um contato (gate opt-in
    * `channel_sessions.metadata.ai_gate = 'allowlist'`). Só consultada quando o
@@ -2078,7 +2077,6 @@ async function executarTurnoDoAgente(
     runLog.info('config do agente publicada em uso', {
       agent_id: agentConfig.agentId,
       agent_version_id: agentConfig.versionId,
-      model: agentConfig.model,
       router_outcome: routed.outcome,
       intent: routed.intentName,
     });
@@ -2233,17 +2231,6 @@ async function executarTurnoDoAgente(
   }
   // Knobs por-turno: a versão publicada vence o env; sem ela, env (main.ts).
   const maxSteps = agentConfig?.maxSteps ?? deps.knobs.maxSteps;
-  // Fallback de modelo das chamadas AUXILIARES (classificadores/compaction/promessa):
-  // knob de env → modelo do agente PUBLICADO na tela → organizations.settings.llm.
-  // Sem isso, self-host que configurou tudo pela tela (que não preenche default_model)
-  // morria no primeiro classificador: "modelo LLM não definido".
-  // A regra de ONDE o classificador auxiliar tira modelo + provider + credencial
-  // mora em `aux-model-args.ts`, fora daqui, para poder ser exercitada por unit:
-  // esta função precisa de banco, job e registry para rodar. Ver o defeito que a
-  // originou (PR #151) no cabeçalho de lá.
-  const argsAux = (configuredModel: string | undefined): AuxModelArgs =>
-    auxModelArgs(configuredModel, agentConfig);
-
   /**
    * Os DOIS limites do histórico vêm da versão publicada — e o segundo vinha da
    * env, que é o defeito.
@@ -2331,7 +2318,7 @@ async function executarTurnoDoAgente(
   // Agenda segue o mesmo padrão, condicionado a `crm_book_appointment` estar entre as
   // tools publicadas — ver comentário de `agendaSystemBlock`. `TRANSPARENCIA_SYSTEM_BLOCK`
   // não depende de nenhuma feature — todo agente publicado o recebe.
-  const blocosResidentes = [systemWithMemory, TRANSPARENCIA_SYSTEM_BLOCK];
+  const blocosResidentes = [systemWithMemory, TRANSPARENCIA_SYSTEM_BLOCK, NAO_REVELE_O_MOTOR];
   if (agentConfig !== null && agentConfig.casesEnabled) blocosResidentes.push(CASES_SYSTEM_BLOCK);
   // Spec 15 §5.2 / doutrina da Agenda: a régua é o que o agente TEM — ver
   // `blocosDeAgendaResidentes`, que decidiu isto num lugar só para poder ser
@@ -2526,7 +2513,7 @@ async function executarTurnoDoAgente(
                 deps.llmCfg,
                 { tenantId, leadId, jobId: liveJob().id },
                 args,
-                { registry: deps.registry, log: runLog, aux: argsAux(undefined) },
+                { registry: deps.registry, log: runLog },
               ),
             log: runLog,
           },
@@ -2560,11 +2547,7 @@ async function executarTurnoDoAgente(
       {
         context: openingContext.context,
         previousSummary: previous?.rolling_summary ?? '',
-        // A compactação é o QUARTO call site da mesma regra, e o #151 só cobriu
-        // três: ela também pedia o modelo do agente ao provider default da org.
-        // Mesmo 404, mesma morte de turno — só que num caminho que roda quando a
-        // conversa já é longa, ou seja, mais tarde e com menos gente olhando.
-        knobs: { ...deps.knobs.compaction, ...argsAux(deps.knobs.compaction.model) },
+        knobs: deps.knobs.compaction,
         notesIndexMaxTokens: deps.knobs.notesIndexMaxTokens,
       },
       {
@@ -2724,7 +2707,6 @@ async function executarTurnoDoAgente(
               effectiveContext.messages, effectivePrevious?.rolling_summary,
               (deps.clock?.() ?? new Date()).toISOString(), fusoDaOrg,
             ),
-            ...argsAux(deps.knobs.promiseSemantic?.model),
           },
           { ...(deps.registry !== undefined ? { registry: deps.registry } : {}), log: runLog },
         ),
@@ -4243,7 +4225,6 @@ async function executarTurnoDoAgente(
               context: effectiveContext,
               currentStage,
               resumo: effectivePrevious?.rolling_summary ?? null,
-              ...argsAux(deps.knobs.stageClassifier.model),
             },
             { registry: deps.registry, log: runLog },
           )
@@ -4259,9 +4240,6 @@ async function executarTurnoDoAgente(
             { tenantId, leadId: leadId || null, jobId: job?.id },
             {
               message: skillSignal,
-              // Knob ausente + organização ligando = roda com o modelo padrão dela,
-              // que é a convenção já usada pelo stageClassifier.
-              ...argsAux(deps.knobs.jailbreak?.model),
             },
             { registry: deps.registry, log: runLog },
           )
@@ -4358,8 +4336,7 @@ async function executarTurnoDoAgente(
         ? []
         : await buildNativeMediaParts({
             messages: effectiveContext.messages,
-            provider: agentConfig?.provider ?? 'anthropic',
-            model: agentConfig?.model ?? '',
+            ...motorDaPlataforma(),
             multimodalInput: agentConfig?.multimodalInput ?? false,
             admin: deps.crmCfg.supabase,
           });
@@ -4409,15 +4386,6 @@ async function executarTurnoDoAgente(
         // before_send volta ao modelo para ele reescrever (o 1º veto ensina).
         ...(preview?.kind === 'assisted'
           ? { pararQuando: () => preview.result.candidates.length > 0 }
-          : {}),
-        ...(agentConfig !== null
-          ? {
-              model: agentConfig.model,
-              llmOverride: {
-                provider: agentConfig.provider,
-                credentialId: agentConfig.credentialId,
-              },
-            }
           : {}),
       },
       { registry: deps.registry, log: runLog },
@@ -4486,15 +4454,6 @@ async function executarTurnoDoAgente(
           messages: [...openingMessages, ...turn.result.responseMessages, pedidoDeCorrecao],
           tools,
           maxSteps: Math.min(maxSteps, 3),
-          ...(agentConfig !== null
-            ? {
-                model: agentConfig.model,
-                llmOverride: {
-                  provider: agentConfig.provider,
-                  credentialId: agentConfig.credentialId,
-                },
-              }
-            : {}),
         },
         { registry: deps.registry, log: runLog },
       );
@@ -4632,15 +4591,6 @@ async function executarTurnoDoAgente(
             leadId: leadId || null,
             jobId: job?.id,
             purpose: 'checkpoint',
-            ...(agentConfig !== null
-              ? {
-                  model: agentConfig.model,
-                  llmOverride: {
-                    provider: agentConfig.provider,
-                    credentialId: agentConfig.credentialId,
-                  },
-                }
-              : {}),
             system,
             messages: [
               // prune: o checkpoint reusa a abertura só como texto — a mídia nativa (cara) já

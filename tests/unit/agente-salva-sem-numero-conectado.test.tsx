@@ -127,8 +127,7 @@ function abrirEditor(
         agent={AGENTE_ROW as never}
         // Instalação fresca: NENHUMA credencial cadastrada na tela de IA, e a
         // chave da Anthropic vindo do ambiente.
-        credentials={[] as never}
-        provedoresDaInstalacao={["anthropic"]}
+        iaConfigurada
         channelSessions={(opcoes.canais ?? []) as never}
         draft={versao as never}
         published={null}
@@ -217,9 +216,6 @@ describe("editor do agente sem número conectado", () => {
 describe("versionCreateSchema — o número é opcional, o resto não", () => {
   const base = {
     system_prompt: RASCUNHO.system_prompt,
-    provider: "anthropic",
-    model: "claude-sonnet-5",
-    credential_id: null,
   };
 
   it("aceita channel_session_id nulo", () => {

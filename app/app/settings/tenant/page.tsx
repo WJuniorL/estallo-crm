@@ -1,5 +1,6 @@
 import { redirect } from "next/navigation";
 
+import { CartaoDeMapas } from "@/components/mapas/CartaoDeMapas";
 import { requireAuth, resolveActiveOrg } from "@/lib/auth/server";
 import { ROLE_RANK } from "@/lib/auth/types";
 import { normalizarIdioma } from "@/lib/i18n/idiomas";
@@ -103,6 +104,7 @@ export default async function TenantSettingsPage() {
           role={activeOrg.role}
         />
       )}
+      {row && <CartaoDeMapas />}
       {row && <ZonaDePerigoDaOrganizacao displayName={row.display_name} />}
     </div>
   );

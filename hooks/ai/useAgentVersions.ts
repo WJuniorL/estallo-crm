@@ -2,17 +2,12 @@
 import { useQuery } from "@tanstack/react-query";
 import { apiClient } from "@/lib/api/client";
 
-export type Provider = "anthropic" | "openai" | "google";
-
 export interface AgentVersionRow {
   id: string;
   organization_id: string;
   agent_id: string;
   version_number: number;
   system_prompt: string;
-  provider: Provider;
-  model: string;
-  credential_id: string;
   tool_ids: string[];
   trigger_config: Record<string, unknown> | null;
   channel_session_id: string;
@@ -28,7 +23,6 @@ export interface AgentVersionRow {
   proposal_ai_draft_enabled: boolean;
   cases_enabled: boolean;
   operator_enabled: boolean;
-  operator_model: string | null;
   operator_tool_ids: string[];
   pipeline_ids: string[];
   knowledge_source_ids: string[];

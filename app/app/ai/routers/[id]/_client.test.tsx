@@ -71,7 +71,6 @@ function renderizar() {
       }}
       agents={[{ id: "a1", name: "Agente" }]}
       channelSessions={[]}
-      classifierModels={[]}
     />,
   );
 }
@@ -188,7 +187,6 @@ describe("destino do funil/etapa do roteador (#2415)", () => {
         initialState={{ router: ROTEADOR, members: [MEMBRO_SEM_DESTINO] }}
         agents={[{ id: "a1", name: "Agente" }]}
         channelSessions={[]}
-        classifierModels={[]}
       />
     );
   }

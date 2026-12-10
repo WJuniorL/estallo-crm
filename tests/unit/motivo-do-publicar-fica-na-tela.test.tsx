@@ -113,7 +113,7 @@ function renderizarEditorComPublicacaoBloqueada(locale?: string) {
       <AgentForm
         mode="edit"
         agent={AGENTE as never}
-        credentials={CREDENCIAIS as never}
+        iaConfigurada
         channelSessions={SESSOES as never}
         draft={null}
         published={versao(7, "published") as never}

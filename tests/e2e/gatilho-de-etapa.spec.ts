@@ -44,7 +44,7 @@ interface Creds {
   password: string;
   users: Record<string, { email: string }>;
   admin_totp?: { factor_id: string; secret: string };
-  followup_agent_fixtures?: { credential_id: string; channel_session_id: string };
+  followup_agent_fixtures?: { channel_session_id: string };
 }
 
 /**
@@ -286,9 +286,6 @@ test.describe("gatilho de etapa do funil", () => {
           name: `E2E Agente Gatilho ${marca}`,
           version: {
             system_prompt: "Agente de teste E2E do gatilho de etapa.",
-            provider: "anthropic",
-            model: "claude-sonnet-4-6",
-            credential_id: fixtures.credential_id,
             channel_session_id: fixtures.channel_session_id,
             followup: { enabled: true, flow_pointer_ids: [flowId] },
           },

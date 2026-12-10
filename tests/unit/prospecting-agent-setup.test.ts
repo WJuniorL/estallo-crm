@@ -5,12 +5,10 @@ const mocks = vi.hoisted(() => ({
   publish: vi.fn(),
   create: vi.fn(),
   audit: vi.fn(),
-  platform: vi.fn(),
 }));
 vi.mock("@/lib/ai/agents/publish", () => ({ publishAgentVersion: mocks.publish }));
 vi.mock("@/lib/ai/agents/create-draft", () => ({ createMcpAgentDraft: mocks.create }));
 vi.mock("@/lib/audit", () => ({ audit: mocks.audit }));
-vi.mock("@/lib/ai/runtime/agent", () => ({ chaveDePlataforma: mocks.platform }));
 vi.mock("@/lib/ai/agents/capacidades-padrao", () => ({
   capacidadesPadraoDoOnboarding: () => [
     "crm_get_lead",
@@ -24,7 +22,6 @@ vi.mock("@/lib/ai/agents/capacidades-padrao", () => ({
 import {
   setupProspectingAgent,
   setupAgentId,
-  resolveSetupModel,
   prospectingAgentPrompt,
 } from "@/lib/prospecting/agent-setup";
 import { prospectingAgentSetupSchema } from "@/lib/prospecting/agent-setup-schema";
@@ -106,17 +103,6 @@ function database() {
         return { rows: state.router ? [state.router] : [] };
       if (sql.startsWith("select a.id from ai_agents"))
         return { rows: state.incumbent ? [{ id: "incumbent" }] : [] };
-      if (sql.startsWith("select v.provider"))
-        return {
-          rows: [
-            {
-              provider: "openai",
-              model: "model-tools",
-              credential_id: null,
-              display_name: "Modelo configurado",
-            },
-          ],
-        };
       if (sql.startsWith("select published_version_id"))
         return { rows: [{ published_version_id: state.agent?.published_version_id ?? null }] };
       if (sql.startsWith("select * from ai_agent_versions"))
@@ -160,7 +146,6 @@ function database() {
 }
 beforeEach(() => {
   vi.clearAllMocks();
-  mocks.platform.mockReturnValue("configured");
   mocks.audit.mockResolvedValue(undefined);
 });
 const admin = {} as SupabaseClient;
@@ -329,44 +314,7 @@ describe("inline prospecting agent setup", () => {
   });
 });
 
-describe("model and router prerequisites", () => {
-  it("fails closed when there is no usable credential or platform key", async () => {
-    mocks.platform.mockReturnValue(null);
-    const db = { query: vi.fn().mockResolvedValue({ rows: [] }) } as unknown as pg.PoolClient;
-    await expect(resolveSetupModel(db, org, null, () => true)).rejects.toThrow("Configure uma chave");
-  });
-  // #2458: o modelo escolhido aqui é GRAVADO na versão. Um agente publicado com a
-  // assinatura do ChatGPT, com o módulo desligado, é pulado — e a escolha segue
-  // para a próxima credencial utilizável, em vez de recriar a assinatura.
-  it("skips a provider the installation does not offer and keeps choosing", async () => {
-    mocks.platform.mockReturnValue(null);
-    const db = {
-      query: vi.fn(async (sql: string, params?: unknown[]) => {
-        if (sql.includes("from ai_agents a"))
-          return {
-            rows: [
-              { provider: "openai-assinatura", model: "gpt-5.5", credential_id: "cred-assinatura", display_name: "GPT" },
-            ],
-          };
-        if (sql.includes("from organizations")) return { rows: [{ settings: {} }] };
-        if (sql.includes("from ai_provider_credentials"))
-          return { rows: [{ id: "cred-assinatura", provider: "openai-assinatura" }, { id: "cred-claude", provider: "anthropic" }] };
-        // Modelo para QUALQUER provedor: quem pula a assinatura é `oferece`, não o catálogo.
-        if (sql.includes("from ai_models"))
-          return {
-            rows: [
-              { model_id: `modelo-${String(params?.[0])}`, display_name: "M", is_default_for_provider: true, supports_tools: true },
-            ],
-          };
-        return { rows: [] };
-      }),
-    } as unknown as pg.PoolClient;
-    const semAssinatura = (id: string) => id !== "openai-assinatura";
-    expect(await resolveSetupModel(db, org, null, semAssinatura)).toMatchObject({
-      provider: "anthropic",
-      credential_id: "cred-claude",
-    });
-  });
+describe("router prerequisites", () => {
   it("validates all replacement agents before deleting existing router members", async () => {
     const db = {
       query: vi.fn(async (sql: string) => ({

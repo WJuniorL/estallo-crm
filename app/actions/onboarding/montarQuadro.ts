@@ -13,8 +13,8 @@ import { generateText } from "ai";
 
 import { audit } from "@/lib/audit";
 import { createAdminClient } from "@/lib/supabase/admin";
-import { buildModel, chaveDePlataforma } from "@/lib/ai/runtime/agent";
-import { loadCredential } from "@/lib/ai/credentials";
+import { buildModel } from "@/lib/ai/runtime/agent";
+import { chaveDaPlataforma, motorDaPlataforma } from "@/lib/ai/modelo-da-plataforma";
 import { computeCost } from "@/lib/ai/cost";
 import { registrarChamadaDeIa } from "@/lib/ai/usage/registrar-chamada";
 import { slugDeNome } from "@/lib/leads/stage-editing";
@@ -35,11 +35,8 @@ export interface QuadroAtual {
 }
 
 /**
- * A versão publicada do funcionário criado no passo anterior.
- *
- * A sugestão sai DAQUI e não de uma configuração própria: é a chave que a pessoa
- * acabou de confirmar, e uma sugestão que funcionasse com outro modelo esconderia
- * justamente o defeito que ela precisa descobrir agora.
+ * O motor da plataforma, e só quando o funcionário criado no passo anterior já
+ * está no ar.
  */
 async function cerebroDoFuncionario(
   admin: ReturnType<typeof createAdminClient>,
@@ -59,33 +56,9 @@ async function cerebroDoFuncionario(
     return { erro: "seu funcionário ainda não está no ar" };
   }
 
-  const { data: versao } = await admin
-    .from("ai_agent_versions")
-    .select("provider, model, credential_id")
-    .eq("id", versionId)
-    .eq("organization_id", orgId)
-    .maybeSingle();
-  if (!versao) return { erro: "não achei a configuração do seu funcionário" };
-
-  const provider = String(versao.provider ?? "");
-  const model = String(versao.model ?? "");
-  if (!provider || !model) return { erro: "seu funcionário está sem modelo definido" };
-
-  // Mesma ordem do turno de produção e do ensaio: a credencial cadastrada vence,
-  // e na falta dela vale a chave que veio na instalação.
-  const credentialId = versao.credential_id as string | null;
-  if (credentialId) {
-    try {
-      const cred = await loadCredential(credentialId, orgId);
-      return { provider, model, apiKey: cred.apiKey };
-    } catch {
-      return { erro: "não consegui usar a chave cadastrada" };
-    }
-  }
-
-  const daInstalacao = chaveDePlataforma(provider);
-  if (!daInstalacao) return { erro: `esta instalação não tem chave de ${provider}` };
-  return { provider, model, apiKey: daInstalacao };
+  const apiKey = chaveDaPlataforma();
+  if (!apiKey) return { erro: "a inteligência artificial não está configurada nesta instalação" };
+  return { ...motorDaPlataforma(), apiKey };
 }
 
 async function carregarQuadroAtual(
@@ -161,8 +134,7 @@ export async function dadosDoPasso(orgId: string, negocio: string): Promise<Dado
       system,
       prompt,
       // Teto baixo de propósito: são sete linhas de JSON. Um modelo que resolva
-      // discursar bate no teto em vez de queimar o crédito de quem acabou de
-      // colar a chave.
+      // discursar bate no teto em vez de queimar crédito.
       maxOutputTokens: 900,
     });
     const entrada = r.usage.inputTokens ?? 0;

@@ -641,7 +641,6 @@ jobs:
         conversa-vira-lead.spec.ts contato-salva-email.spec.ts
         contato-pessoal-sai-da-operacao.spec.ts
         confirmar-dado-do-contato.spec.ts
-        credenciais-de-ia.spec.ts
         invite-lifecycle.spec.ts
         agente-novo-e-uso.spec.ts
         agente-papeis-operador.spec.ts
@@ -843,12 +842,6 @@ jobs:
       # ambiente, o lugar dela é aqui embaixo COM o motivo medido, nunca uma
       # exclusão preventiva "por garantia" — que é exatamente a dívida entrando
       # pela porta de serviço que este bloco existe para barrar.
-      #
-      # `prova-painel-provedores` esteve aqui e SAIU: em 2026-08-08 o caso F3 exigia
-      # mais de 50 modelos da OpenRouter e o catálogo chegava ao CI com 2 linhas — a
-      # spec media a sorte do ambiente. `scripts/seed-e2e-catalogo-openrouter.ts`
-      # (main, 2026-08-09) semeia o catálogo no job, então a condição que a excluía
-      # deixou de existir e ela voltou para a lista de execução.
       #
       # `inbox-tempo-real` entrou aqui em 2026-08-26, no dia seguinte ao merge, e o
       # motivo é medido nos dois eixos que importam — não é "está flaky, tira".
@@ -1167,7 +1160,6 @@ jobs:
         mapas-em-provedores.spec.ts
         modulo-de-dados-na-ficha-do-contato.spec.ts
         painel-de-configuracao-da-instalacao.spec.ts
-        prova-painel-provedores.spec.ts
         qa-l12-inbox.spec.ts
         recursos-opcionais.spec.ts
         redes-sociais-volta-nao-desloga.spec.ts
@@ -1969,10 +1961,10 @@ jobs:
       # A maioria das specs roda o próprio seed num `beforeAll`. Estas TRÊS não
       # — ou o cabeçalho manda rodar à mão, ou a fixture é de outra spec.
       #
-      # `seed-e2e-followup-agent` (credencial de IA + sessão de canal) é o caso
+      # `seed-e2e-followup-agent` (sessão de canal) é o caso
       # sutil: `followup-builder` o roda no próprio `beforeAll`, mas
       # `agente-novo-e-uso` PRECISA das mesmas fixtures e vem ANTES na ordem
-      # alfabética — em banco fresco os comboboxes de credencial e canal abrem
+      # alfabética — em banco fresco o combobox de canal abre
       # com a opção desabilitada e o clique estoura por timeout. Medido: o
       # ensaio local passou porque o banco tinha as fixtures de uma rodada
       # anterior; o CI, fresco, reprovou. Rodar aqui torna a precondição
@@ -1988,11 +1980,12 @@ jobs:
           pnpm exec tsx scripts/seed-e2e-escalacao.ts
           pnpm exec tsx --env-file=.env.local scripts/seed-e2e-capacidades-ausentes.ts
           pnpm exec tsx scripts/seed-e2e-followup-agent.ts
-          # O catálogo da OpenRouter não existe em banco fresco (o baseline
-          # semeia só anthropic/openai/google; os demais vêm do cron diário, que
-          # busca na internet). Sem esta linha, `prova-painel-provedores` mede a
-          # sorte do ambiente em vez da tela.
-          pnpm exec tsx scripts/seed-e2e-catalogo-openrouter.ts
+          # Publicar um agente exige a chave de IA da instalação. É placeholder:
+          # nenhuma spec destas partes depende de resposta do modelo. Os caminhos
+          # que chamam o provedor (teste do agente, quadro do onboarding, clima no
+          # dreno) levam 401 e caem no desvio de falha. A parte 4 (VPS fresca) fica
+          # sem a chave, de propósito.
+          echo "OPENAI_API_KEY=sk-e2e-placeholder-nao-e-segredo" >> .env.e2e
 
       # O que ficou DE FORA (e por quê) é declarado no passo de summary —
       # cobertura parcial silenciosa se lê como cobertura total.

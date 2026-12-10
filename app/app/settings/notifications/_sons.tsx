@@ -29,7 +29,7 @@ const ROTULO: Record<TipoDeSom, { titulo: string; quando: string }> = {
   },
   pessoa: {
     titulo: "Precisa de uma pessoa",
-    quando: "Quando o assistente passa a conversa para alguém da equipe, ou fica sem saldo no provedor de IA.",
+    quando: "Quando o assistente passa a conversa para alguém da equipe, ou a inteligência artificial fica indisponível.",
   },
 };
 

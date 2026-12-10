@@ -20,7 +20,7 @@ function renderizarEditorNovo() {
     <QueryClientProvider client={qc}>
       <AgentForm
         mode="create"
-        credentials={[] as never}
+        iaConfigurada
         channelSessions={[] as never}
       />
     </QueryClientProvider>,

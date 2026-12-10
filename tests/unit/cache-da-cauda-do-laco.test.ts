@@ -38,6 +38,6 @@ describe("cacheDaCauda", () => {
     // `cfgUsada` é a config de QUEM responde: a da assinatura, ou a da reserva
     // quando ela assume (#1672). Amarrar à config usada, e não à inicial, é o
     // que mantém a regra certa depois da queda.
-    expect(fonte).toContain("...cacheDaCauda(cfgUsada.provider, input.maxSteps),");
+    expect(fonte).toContain("...cacheDaCauda(config.provider, input.maxSteps),");
   });
 });

@@ -57,9 +57,8 @@ test.beforeEach(async ({ page }) => {
  * aqui, não pressuposta de outra spec nem do seed.
  *
  * Sem chave escolhida e sem número, o botão nasce desabilitado em qualquer
- * ambiente: `credential_id: null` é "usar a chave da instalação" (pode estar no
- * `.env` do job, pode não estar) e `channel_session_id: null` é rascunho
- * legítimo — a publicação é que não passa sem número.
+ * ambiente: `channel_session_id: null` é rascunho legítimo — a publicação é
+ * que não passa sem número.
  */
 async function criarAgenteBloqueado(page: Page): Promise<string> {
   const criado = await page.request.post("/api/v1/ai/agents", {
@@ -67,9 +66,6 @@ async function criarAgenteBloqueado(page: Page): Promise<string> {
       name: `E2E Motivo do Publicar ${Date.now()}`,
       version: {
         system_prompt: "Você é um atendente de teste E2E. Responda de forma clara, em pt-BR.",
-        provider: "anthropic",
-        model: "claude-sonnet-4-6",
-        credential_id: null,
         channel_session_id: null,
       },
     },

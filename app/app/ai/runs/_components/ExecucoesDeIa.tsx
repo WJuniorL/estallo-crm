@@ -10,10 +10,8 @@ import { useTagDeIdioma } from "@/hooks/i18n/useLocaleDeData";
  * de log para de ser aberto. A lista completa fica logo abaixo, para quem já
  * sabe o que procura.
  *
- * Cada falha mostra três coisas, nesta ordem: o que o CLIENTE viu acontecer, o
- * que fazer a respeito, e só então a mensagem crua do provedor. A ordem é a
- * decisão de desenho mais importante aqui — invertê-la faz a tela abrir com
- * jargão e devolve ao operador o trabalho de adivinhação que ela veio acabar.
+ * Cada falha mostra o que o CLIENTE viu acontecer e depois o que fazer. A tela
+ * não nomeia o motor de IA: isso é assunto de quem administra a plataforma.
  */
 import { useSearchParams } from "next/navigation";
 import { useCallback, useEffect, useState } from "react";
@@ -41,16 +39,10 @@ interface Execucao {
   id: string;
   purpose: string;
   pontoRotulo: string;
-  provider: string;
-  provedorRotulo: string;
-  model: string;
   status: string;
   error_code: string | null;
-  error_message: string | null;
-  http_status: number | null;
   consequencia: string | null;
   oQueFazer: string | null;
-  porQueEsteModelo: string | null;
   input_tokens: number;
   output_tokens: number;
   cost_cents: number | null;
@@ -71,11 +63,7 @@ export function ExecucoesDeIa() {
   const [resumo, setResumo] = useState<Resumo | null>(null);
   const [erro, setErro] = useState<string | null>(null);
   const [soErros, setSoErros] = useState(false);
-  // O provedor mora na URL, e não em estado: é por ela que um link externo
-  // traz a pessoa já filtrada.
-  const parametros = useSearchParams();
-  const provider = parametros.get("provider");
-  const abaRoteamento = parametros.get("tab") === "roteamento";
+  const abaRoteamento = useSearchParams().get("tab") === "roteamento";
 
   const carregar = useCallback(async () => {
     // Mesmo tratamento do painel de provedores, e pela mesma razão medida lá:
@@ -84,7 +72,6 @@ export function ExecucoesDeIa() {
     try {
       const busca = new URLSearchParams();
       if (soErros) busca.set("status", "erro");
-      if (provider) busca.set("provider", provider);
       const res = await fetch(`/api/v1/ai/runs${busca.toString() ? `?${busca}` : ""}`);
       const texto = await res.text();
       let json: { data?: { execucoes: Execucao[]; resumo: Resumo }; error?: { message?: string } };
@@ -106,7 +93,7 @@ export function ExecucoesDeIa() {
     } catch (e) {
       setErro(e instanceof Error ? e.message : t("não consegui falar com o servidor"));
     }
-  }, [soErros, provider, t]);
+  }, [soErros, t]);
 
   useEffect(() => {
     void carregar();
@@ -206,9 +193,6 @@ export function ExecucoesDeIa() {
                     </Badge>
                   )}
                 </div>
-                <span className="font-mono text-xs text-muted-foreground">
-                  {e.provedorRotulo} · {e.model}
-                </span>
               </div>
 
               {e.status === "erro" ? (
@@ -224,16 +208,6 @@ export function ExecucoesDeIa() {
                     <p className="text-muted-foreground" data-testid="o-que-fazer">
                       <span className="font-medium">{t("O que fazer:")}</span> {t(e.oQueFazer)}
                     </p>
-                  )}
-                  {/* 3º: só então, o texto cru — para quem for investigar. */}
-                  {e.error_message && (
-                    <details className="text-xs text-muted-foreground">
-                      <summary className="cursor-pointer">{t("Mensagem técnica do provedor")}</summary>
-                      <pre className="mt-1 overflow-x-auto whitespace-pre-wrap break-words rounded-md bg-muted p-2">
-                        {e.error_message}
-                        {e.http_status ? `\n(${t("código")} ${e.http_status})` : ""}
-                      </pre>
-                    </details>
                   )}
                 </div>
               ) : (
@@ -251,7 +225,6 @@ export function ExecucoesDeIa() {
 
               <p className="mt-2 text-xs text-muted-foreground">
                 {new Date(e.created_at).toLocaleString(tagDoIdioma)}
-                {e.porQueEsteModelo ? ` · ${t(e.porQueEsteModelo)}` : ""}
               </p>
             </Card>
           ))}

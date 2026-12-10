@@ -31,7 +31,7 @@ import { ok, fail } from "@/lib/api/wrappers";
 import { requireRole } from "@/lib/auth/require-role";
 import { createClient } from "@/lib/supabase/server";
 import { createAdminClient } from "@/lib/supabase/admin";
-import { temChaveDeEmbedding } from "@/lib/ai/embeddings/chave";
+import { resolverChaveDeEmbedding } from "@/lib/ai/embeddings/chave";
 import { traduzir } from "@/lib/i18n/dicionario";
 import {
   BUCKET_DE_CONHECIMENTO,
@@ -228,7 +228,7 @@ export async function POST(req: NextRequest): Promise<Response> {
     console.warn("[conhecimento-upload] emit_event falhou (não bloqueia):", emitErr.message);
   }
 
-  const temChave = await temChaveDeEmbedding(activeOrg.orgId);
+  const temChave = resolverChaveDeEmbedding() !== null;
 
   return ok(
     { id: ksId, blob_path: blobPath, indexacao_habilitada: temChave },

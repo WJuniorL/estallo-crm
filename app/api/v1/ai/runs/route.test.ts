@@ -1,15 +1,11 @@
 /**
- * GET /api/v1/ai/runs — o filtro por provedor existe de verdade, e a linha
- * chega à tela com nome de gente.
- *
- * O cabeçalho da rota prometia filtrar por provedor desde o primeiro dia, e o
- * `?provider=` era descartado: a lista voltava inteira, sem erro.
+ * GET /api/v1/ai/runs — a linha chega à tela com o nome do ponto e o que fazer,
+ * sem fornecedor, modelo nem mensagem crua.
  */
 import { NextRequest } from "next/server";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 import { PONTO_POR_ID } from "@/lib/ai/pontos/registro";
-import { EXPLICACAO_DA_ORIGEM } from "@/lib/ai/pontos/resolver";
 import { requireRole } from "@/lib/auth/require-role";
 import { createClient } from "@/lib/supabase/server";
 
@@ -75,25 +71,20 @@ async function pedir(query = "") {
 }
 
 describe("GET /api/v1/ai/runs", () => {
-  it("?provider= vira filtro na consulta, e a organização é a da sessão", async () => {
+  it("a organização é a da sessão, e ?provider= não filtra nada", async () => {
     const { status } = await pedir("?provider=anthropic");
     expect(status).toBe(200);
-    expect(filtros).toContainEqual(["provider", "anthropic"]);
     expect(filtros).toContainEqual(["organization_id", ORG]);
-  });
-
-  it("controle: sem ?provider=, nenhum filtro de provedor", async () => {
-    await pedir();
     expect(filtros.some(([coluna]) => coluna === "provider")).toBe(false);
   });
 
-  it("o provedor chega com nome de gente; desconhecido sai como está", async () => {
-    linhas = [linha({ provider: "anthropic" }), linha({ provider: "fornecedor-que-saiu" })];
+  it("nenhuma linha leva nome de fornecedor, rótulo dele ou origem da escolha", async () => {
+    linhas = [linha({})];
     const { corpo } = await pedir();
-    expect(corpo.data.execucoes.map((e: { provedorRotulo: string }) => e.provedorRotulo)).toEqual([
-      "Anthropic (Claude)",
-      "fornecedor-que-saiu",
-    ]);
+    const e = corpo.data.execucoes[0];
+    expect(e).not.toHaveProperty("provedorRotulo");
+    expect(e).not.toHaveProperty("porQueEsteModelo");
+    expect(e).not.toHaveProperty("origem_da_escolha");
   });
 
   it("o ponto desconhecido sai como está, e o conhecido com nome de gente", async () => {
@@ -119,13 +110,5 @@ describe("GET /api/v1/ai/runs", () => {
     expect(falha.oQueFazer).not.toBeNull();
     expect(coberta.consequencia, "a mesma chamada se repetiu no modelo de antes").toBeNull();
     expect(corpo.data.resumo.erros).toBe(2);
-  });
-
-  it("a origem da escolha vira o 'por que este modelo', inclusive em linha histórica", async () => {
-    linhas = [linha({ origem_da_escolha: "reserva_do_jev" }), linha({ origem_da_escolha: null })];
-    const { corpo } = await pedir();
-    const [historica, semOrigem] = corpo.data.execucoes;
-    expect(historica.porQueEsteModelo).toBe(EXPLICACAO_DA_ORIGEM.reserva_do_jev);
-    expect(semOrigem.porQueEsteModelo).toBeNull();
   });
 });

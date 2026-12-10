@@ -20,6 +20,9 @@ import { describe, expect, it, vi } from "vitest";
 
 import { runModelCall } from "@/lib/agent-engine/edge/llm/run-model-call";
 
+// O motor da plataforma precisa ser o provedor da chave que o `cfg` daqui traz.
+process.env.AI_PROVIDER = "anthropic";
+
 const ORG = "22222222-2222-4222-8222-222222222222";
 
 function poolQueGrava(paramsDaOrg: Record<string, unknown> = {}) {
@@ -243,12 +246,12 @@ describe("a origem da escolha viaja com o log", () => {
       { tenantId: ORG, purpose: "compaction", messages: [{ role: "user", content: "oi" }] },
       { registry: okRegistry },
     );
-    expect(inserts[0]!.params).toContain("padrao_da_organizacao");
+    expect(inserts[0]!.params).toContain("plataforma");
   });
 
   it("a falha também registra a origem", async () => {
     const { linhaDeErro } = await chamarComErro(new Error("boom"));
-    expect(linhaDeErro!.params).toContain("padrao_da_organizacao");
+    expect(linhaDeErro!.params).toContain("plataforma");
   });
 });
 

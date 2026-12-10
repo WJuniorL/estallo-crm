@@ -80,6 +80,9 @@ const EXTENSOES = [".ts", ".tsx", ".sql", ".md", ".sh", ".yml", ".yaml", ".json"
  * reprovando.
  */
 const REMOVIDOS_DE_PROPOSITO = new Set([
+  // As chaves próprias de IA saíram do produto (migration 0733).
+  "lib/ai/pontos/resolver.ts",
+  "tests/invariants/publicar-com-provedor-personalizado.test.ts",
   "lib/agent-engine/agent/aviso-de-escalacao.test.ts",
   "tests/unit/janela-de-resposta-nos-tres-caminhos.test.ts",
   // O Jev (segunda camada de decisão) saiu do produto na migration 0726, e levou

@@ -20,7 +20,6 @@ import type pg from 'pg';
 import type { Logger } from '../../obs/logger';
 import type { ProviderRegistry } from '../../edge/llm/providers';
 import { LlmBudgetExceededError, runModelCall, type LlmEdgeConfig } from '../../edge/llm/run-model-call';
-import type { LlmResolveOverride } from '../../edge/llm/credentials';
 import { extrairObjetoJsonDoTexto } from '@/lib/agent-engine/texto/extrair-json-do-texto';
 
 /** Severidade do sinal: none (limpo) < low (suspeito) < high (jailbreak/injeção claro). */
@@ -43,15 +42,8 @@ export interface JailbreakClassification {
   falhou?: true;
 }
 
-/** Knobs do classificador (env JAILBREAK_CLASSIFIER_*; defaults conservadores no .env.example). */
-export interface JailbreakClassifierKnobs {
-  /**
-   * modelo auxiliar BARATO (JAILBREAK_CLASSIFIER_MODEL). Resolvido pela camada agnóstica
-   * (override de `model` no seam F2-23) — NUNCA um id hardcoded; sujeito a enabled_models
-   * da org quando a lista não é vazia. Ausente = usa o defaultModel da org.
-   */
-  model?: string;
-}
+/** Sem knobs (o modelo é o da plataforma): a presença do objeto é o que liga o classificador. */
+export type JailbreakClassifierKnobs = Record<string, never>;
 
 /**
  * Instrução FIXA do classificador — marcador estável (como PROMISE_SEMANTIC_INSTRUCTION)
@@ -126,7 +118,7 @@ export async function classifyJailbreak(
   db: pg.Pool,
   cfg: LlmEdgeConfig,
   ids: { tenantId: string; leadId?: string | null; jobId?: string },
-  args: { message: string; model?: string; llmOverride?: LlmResolveOverride },
+  args: { message: string;},
   deps: { registry?: ProviderRegistry; log: Logger },
 ): Promise<JailbreakClassification> {
   let call: Awaited<ReturnType<typeof runModelCall>>;
@@ -139,8 +131,6 @@ export async function classifyJailbreak(
         ...(ids.leadId != null ? { leadId: ids.leadId } : {}),
         ...(ids.jobId !== undefined ? { jobId: ids.jobId } : {}),
         purpose: 'jailbreak_detect',
-        ...(args.model !== undefined ? { model: args.model } : {}),
-        ...(args.llmOverride !== undefined ? { llmOverride: args.llmOverride } : {}),
         messages: [{ role: 'user', content: buildJailbreakMessage(args.message) }],
       },
       { registry: deps.registry, log: deps.log },

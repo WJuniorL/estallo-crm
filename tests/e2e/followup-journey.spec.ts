@@ -54,7 +54,7 @@ interface Creds {
   password: string;
   users: Record<string, { email: string }>;
   admin_totp?: { factor_id: string; secret: string };
-  followup_agent_fixtures?: { credential_id: string; channel_session_id: string };
+  followup_agent_fixtures?: { channel_session_id: string };
 }
 
 function loadCreds(): Creds {
@@ -359,7 +359,7 @@ test.describe("followup — jornada completa (Task 8.3)", () => {
       //    PUBLICADO com followup.enabled=true habilita o gatilho automático
       //    (isPointerEnabledForAutomaticTrigger, Task 7.2/8.1).
       // =========================================================================
-      runHelper(["prepare-agent-fixtures"]); // credential.validated_at + channel_session=WORKING
+      runHelper(["prepare-agent-fixtures"]); // channel_session=WORKING
       const fixtures = creds.followup_agent_fixtures!;
       const agentName = `E2E Agente Jornada ${stamp}`;
       const createAgentRes = await page.request.post("/api/v1/ai/agents", {
@@ -367,9 +367,6 @@ test.describe("followup — jornada completa (Task 8.3)", () => {
           name: agentName,
           version: {
             system_prompt: "Você é um atendente de teste E2E. Responda de forma clara em pt-BR.",
-            provider: "anthropic",
-            model: "claude-sonnet-4-6",
-            credential_id: fixtures.credential_id,
             channel_session_id: fixtures.channel_session_id,
           },
         },

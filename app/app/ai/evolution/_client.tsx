@@ -601,7 +601,7 @@ function Conteudo({ payload }: { payload: NonNullable<ReturnType<typeof useEvolu
           <StatCard
             rotulo={t("Custo da IA no período")}
             valor={usd.format(outcome.cost_cents / 100)}
-            significa={t("O que você pagou aos provedores de IA para tudo isto acontecer.")}
+            significa={t("O que a inteligência artificial custou para tudo isto acontecer.")}
           />
         </div>
       </Bloco>

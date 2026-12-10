@@ -184,6 +184,7 @@ describe("deriveMessageMedia — LGPD: não grava transcrição em mensagem já 
     messageRow.media_storage_path = "org1/conv1/msg1.ogg";
     messageRow.media_mime = "audio/ogg";
     messageRow.body = null;
+    vi.stubEnv("OPENAI_API_KEY", "sk-test");
     bindingDeVisao = null;
     agenteComVideo = { id: "v1" };
     vi.mocked(deriveMediaText).mockReset().mockResolvedValue("transcrição do áudio real");

@@ -4,9 +4,8 @@
  * A tela de uso (`/app/ai/usage`) responde "quanto gastei". Esta responde "o que
  * aconteceu, e por que falhou" — que é outra pergunta e não tinha lugar nenhum.
  *
- * Filtros: ponto (`purpose`), status, provedor. O eixo principal é o ponto,
- * porque é assim que o operador pensa depois de configurar o painel: "troquei o
- * modelo do classificador de estágio, está funcionando?".
+ * Filtros: ponto (`purpose`) e status. Provedor, modelo e mensagem crua ficam
+ * em `llm_calls` para quem administra a plataforma e não saem por aqui.
  */
 import { z } from "zod";
 import type { NextRequest } from "next/server";
@@ -14,9 +13,7 @@ import type { NextRequest } from "next/server";
 import { fail, ok } from "@/lib/api/wrappers";
 import { requireRole } from "@/lib/auth/require-role";
 
-import { rotuloDoProvedor } from "@/lib/ai/pontos/provedores";
 import { PONTO_POR_ID } from "@/lib/ai/pontos/registro";
-import { EXPLICACAO_DA_ORIGEM, type OrigemDaEscolha } from "@/lib/ai/pontos/resolver";
 import { createClient } from "@/lib/supabase/server";
 import { traduzir } from "@/lib/i18n/dicionario";
 
@@ -30,17 +27,17 @@ export const dynamic = "force-dynamic";
  * para por aí devolve ao operador o mesmo trabalho de adivinhação que ele tinha
  * antes de a tela existir.
  */
+const AVISE_A_PLATAFORMA =
+  "A inteligência artificial desta instalação não está configurada corretamente. Avise o administrador da plataforma.";
+
 const O_QUE_FAZER: Record<string, string> = {
-  credencial_recusada:
-    "O provedor não aceitou a chave. Confira se ela ainda é válida em Credenciais — chaves são revogadas ou expiram.",
-  modelo_inexistente:
-    "O modelo escolhido não existe mais nesse provedor. Escolha outro no painel de Provedores.",
+  credencial_recusada: AVISE_A_PLATAFORMA,
+  modelo_inexistente: AVISE_A_PLATAFORMA,
+  modelo_sem_ferramentas: AVISE_A_PLATAFORMA,
   limite_ou_saldo:
-    "O provedor recusou por limite de uso ou saldo. Verifique o faturamento na conta do provedor.",
+    "O serviço de inteligência artificial recusou por limite de uso. Avise o administrador da plataforma.",
   provedor_indisponivel:
-    "O provedor está fora do ar ou demorou demais. Costuma se resolver sozinho; se persistir, troque de provedor nesse ponto.",
-  modelo_sem_ferramentas:
-    "O modelo escolhido não sabe usar as ferramentas do CRM. Troque por um que saiba, no painel de Provedores.",
+    "O serviço de inteligência artificial está fora do ar ou demorou demais. Costuma se resolver sozinho; se persistir, avise o administrador da plataforma.",
   // A única linha desta tabela em que o produto parou de propósito. Ela existe
   // porque o `throw` do gate de orçamento caía FORA do `try` que grava a falha:
   // a tela que nasceu para explicar o silêncio da IA nunca mostrava o único
@@ -49,24 +46,15 @@ const O_QUE_FAZER: Record<string, string> = {
     "A IA parou porque o gasto do mês atingiu o limite que você definiu. Ajuste o limite (ou desligue a parada) em Uso de IA › Orçamento.",
   otis_coins_esgotados:
     "A IA parou porque os Otis Coins acabaram. Veja o saldo em Uso de IA; se você não administra a empresa, fale com o administrador.",
-  // A outra recusa deliberada: o ponto aponta para um endereço escolhido pela
-  // empresa, e a chave que ia junto era a da instalação (decisão 22-a).
-  endereco_exige_chave_da_empresa:
-    "Chamada recusada: este ponto usa um endereço próprio e a empresa não tem chave cadastrada para ele (a chave da instalação não é enviada a endereços definidos pela empresa). Cadastre a chave da empresa em Agente de IA › Provedores ou remova o endereço próprio do ponto.",
   erro_desconhecido:
-    "Não conseguimos classificar esta falha. A mensagem original do provedor está abaixo.",
-
+    "Não conseguimos classificar esta falha. Se ela continuar, avise o administrador da plataforma.",
 };
 
 interface LinhaDeExecucao {
   id: string;
   purpose: string;
-  provider: string;
-  model: string;
   status: string;
   error_code: string | null;
-  error_message: string | null;
-  http_status: number | null;
   origem_da_escolha: string | null;
   input_tokens: number;
   output_tokens: number;
@@ -78,9 +66,6 @@ interface LinhaDeExecucao {
 const filtrosDaQuery = z.object({
   purpose: z.string().min(1).max(64).optional(),
   status: z.enum(["ok", "erro"]).optional(),
-  // O cabeçalho desta rota prometia o filtro por provedor desde o primeiro dia,
-  // e ele não existia: `?provider=` era descartado e a lista vinha inteira.
-  provider: z.string().min(1).max(64).optional(),
   limit: z.coerce.number().int().min(1).max(200).default(100),
 });
 
@@ -98,13 +83,13 @@ export async function GET(req: NextRequest): Promise<Response> {
   if (!filtros.success) {
     return fail("invalid_query", t("filtros inválidos"), 422, { details: filtros.error.issues });
   }
-  const { purpose, status, provider, limit: limite } = filtros.data;
+  const { purpose, status, limit: limite } = filtros.data;
 
   const db = await createClient();
   let q = db
     .from("llm_calls")
     .select(
-      "id, purpose, provider, model, status, error_code, error_message, http_status, origem_da_escolha, input_tokens, output_tokens, cost_cents, latency_ms, created_at",
+      "id, purpose, status, error_code, origem_da_escolha, input_tokens, output_tokens, cost_cents, latency_ms, created_at",
     )
     .eq("organization_id", org.orgId)
     .order("created_at", { ascending: false })
@@ -112,32 +97,27 @@ export async function GET(req: NextRequest): Promise<Response> {
 
   if (purpose) q = q.eq("purpose", purpose);
   if (status) q = q.eq("status", status);
-  if (provider) q = q.eq("provider", provider);
 
   const { data, error } = await q;
   if (error) return fail("query_failed", error.message, 500);
 
-  const execucoes = ((data ?? []) as LinhaDeExecucao[]).map((l) => {
+  const execucoes = ((data ?? []) as LinhaDeExecucao[]).map(({ origem_da_escolha, ...l }) => {
     const ponto = PONTO_POR_ID.get(l.purpose);
     return {
       ...l,
       // O nome de gente do ponto. Sem isto a tela mostraria `flywheel_judge`, e
       // o operador não tem por que saber o que é isso.
       pontoRotulo: ponto?.rotulo ?? l.purpose,
-      provedorRotulo: rotuloDoProvedor(l.provider) ?? l.provider,
       // A consequência daquele ponto falhar, que é o que liga uma linha de log
       // a algo que a pessoa já viu acontecer no negócio dela. Só em `erro`, e
       // só quando alguém ficou sem decisão — e não ficou quando
       // `economico_coberto_pela_reserva`: o modelo econômico foi recusado e a
       // mesma chamada se repetiu no modelo de antes.
       consequencia:
-        l.status === "erro" && l.origem_da_escolha !== "economico_coberto_pela_reserva"
+        l.status === "erro" && origem_da_escolha !== "economico_coberto_pela_reserva"
           ? (ponto?.sintomaDeFalha ?? null)
           : null,
       oQueFazer: l.status === "erro" ? (O_QUE_FAZER[l.error_code ?? ""] ?? null) : null,
-      porQueEsteModelo: l.origem_da_escolha
-        ? (EXPLICACAO_DA_ORIGEM[l.origem_da_escolha as OrigemDaEscolha] ?? null)
-        : null,
     };
   });
 

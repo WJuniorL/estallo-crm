@@ -29,10 +29,6 @@ export const REFERENCIAS_DE_AVISO = {
   // sobre um fluxo que não tem inscrição nenhuma — é exatamente essa a queixa.
   // `manager` é a mesma régua da aba Fluxos (`canWrite` em FlowsList).
   followup_flow: { tabela: "followup_flow_pointers", papel: "manager", rotulo: "Abrir o fluxo", href: (id: string) => `/app/ai/followups/${id}` },
-  // A credencial do provedor que ficou sem saldo (`lib/agent-engine/queue/espera-de-saldo.ts`).
-  // O remédio é recarregar na conta do provedor, fora do CRM; a tela de
-  // credenciais é onde se confere QUAL chave é, e onde se troca por outra.
-  ai_provider_credential: { tabela: "ai_provider_credentials", papel: "admin", rotulo: "Revisar credencial", href: () => "/app/ai/credentials" },
 } satisfies Record<string, Alvo>;
 
 export type InboxRefKind = keyof typeof REFERENCIAS_DE_AVISO | "organization" | "ai_budget" | "plano" | "job_queue" | "cron_jobs";
@@ -77,7 +73,7 @@ export const POLITICAS_DE_AVISO = {
   reactivation_expired: { refs: ["organization"], orientacao: "Revise no Radar se ainda cabe retomar os leads indicados." },
   capabilities_missing: { refs: ["conversation"], orientacao: "Peça ao gestor para revisar as ferramentas habilitadas para o assistente deste atendimento." },
   message_send_stuck: { refs: ["conversation"], orientacao: "Confira a resposta que não chegou antes de decidir se precisa enviar novamente." },
-  midia_nao_lida: { refs: [], orientacao: "Peça ao gestor para revisar o provedor e as credenciais de leitura de fotos e áudios.", geral: { papel: "manager", href: "/app/ai/providers", rotulo: "Revisar provedores de IA" } },
+  midia_nao_lida: { refs: [], orientacao: "Avise o administrador da plataforma que fotos e áudios não estão sendo lidos." },
   channel_template_review: { refs: [], orientacao: "Confira os modelos na conexão WhatsApp via Parceiro. Este aviso não identifica um modelo específico.", geral: { papel: "admin", href: "/app/connections?aba=parceiro&sub=templates", rotulo: "Revisar modelos do canal" } },
   channel_number_alert: { refs: ["channel_session"], orientacao: "Peça a quem administra para revisar a situação do número nas conexões.", geral: CONEXOES },
   // Sem `geral`, ao contrário do vizinho acima: o `canal-mudo-watcher` SEMPRE
@@ -173,7 +169,7 @@ export const POLITICAS_DE_AVISO = {
   otis_coins_baixo: { refs: [], orientacao: "Confira o saldo em Uso de IA. Se você não administra a empresa, fale com o administrador.", geral: USO_DE_IA },
   otis_coins_zerado: { refs: [], orientacao: "Confira o saldo em Uso de IA. Se você não administra a empresa, fale com o administrador.", geral: USO_DE_IA },
   otis_coins_retomado: { refs: [], orientacao: "Confira na caixa de entrada se algum cliente ficou sem resposta.", geral: { papel: "agent", href: "/app/inbox", rotulo: "Abrir a caixa de entrada" } },
-  other: { refs: ["agenda_reminder_sender", "lead", "channel_session", "appointment", "ai_agent", "ai_provider_credential", "agent_case"], orientacao: "Confira a situação descrita neste aviso com a pessoa responsável." },
+  other: { refs: ["agenda_reminder_sender", "lead", "channel_session", "appointment", "ai_agent", "agent_case"], orientacao: "Confira a situação descrita neste aviso com a pessoa responsável." },
 } satisfies Record<InboxKind, Politica>;
 
 /**

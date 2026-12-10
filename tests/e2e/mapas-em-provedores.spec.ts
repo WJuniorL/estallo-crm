@@ -1,5 +1,5 @@
 /**
- * A CHAVE DE MAPAS, PELA TELA (Agente de IA › Provedores, cartão "Mapas").
+ * A CHAVE DE MAPAS, PELA TELA (Configurações › Organização, cartão "Mapas").
  *
  * Pedido de uma loja (28/09/2026): o pino de localização chegava só com
  * coordenadas e o agente não sabia a cidade. Com a chave da Geocoding API, o
@@ -59,7 +59,7 @@ test.describe("Mapas em Provedores", () => {
     await admin.from("map_provider_credentials").delete().eq("organization_id", c.org_id);
 
     await loginComTotp(page, c.users.admin!.email, c.password);
-    await page.goto("/app/ai/providers");
+    await page.goto("/app/settings/tenant");
     const cartao = page.getByTestId("cartao-de-mapas");
     await cartao.scrollIntoViewIfNeeded({ timeout: 60_000 });
     await expect(cartao.getByTestId("mapas-estado")).toHaveText("Sem chave", { timeout: 30_000 });

@@ -11,7 +11,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { createDefaultAgent, skipAi } from "@/app/actions/onboarding/createDefaultAgent";
 import type { PromptTemplate } from "@/lib/schemas/onboarding";
 import { cn } from "@/lib/utils";
-import { PROVEDOR_POR_ID } from "@/lib/ai/pontos/provedores";
+import { IA_NAO_CONFIGURADA } from "@/lib/ai/modelo-da-plataforma";
 
 /**
  * O jeito de falar, não o "estilo de prompt".
@@ -21,12 +21,6 @@ import { PROVEDOR_POR_ID } from "@/lib/ai/pontos/provedores";
  * de adopters roda em clínica, imobiliária e infoproduto. Os identificadores
  * continuam os mesmos porque já existem gravados; só a fala mudou.
  */
-/** "openrouter" no meio de uma frase é identificador vazando para a tela. */
-function provedorLegivel(id: string | null, t: (texto: string) => string): string {
-  if (!id) return t("da inteligência escolhida na instalação");
-  return `${t("da")} ${PROVEDOR_POR_ID.get(id)?.rotulo ?? id}`;
-}
-
 const JEITOS: { id: PromptTemplate; titulo: string; desc: string }[] = [
   {
     id: "ecommerce_friendly",
@@ -58,13 +52,7 @@ export function SetupAiForm({ capacidades, conferencias }: Props) {
   const [jeito, setJeito] = useState<PromptTemplate>("ecommerce_friendly");
   const [regras, setRegras] = useState("");
   const [naoPublicado, setNaoPublicado] = useState<string | null>(null);
-  const [causa, setCausa] = useState<"canal" | "modelo" | "chave" | null>(null);
-  const [provedor, setProvedor] = useState<string | null>(null);
-  // Provedor cuja chave a pessoa JÁ colou e que o provedor ainda não confirmou.
-  const [chaveEmVerificacao, setChaveEmVerificacao] = useState<string | null>(null);
-  const [motivoDoModelo, setMotivoDoModelo] = useState<
-    "catalogo_vazio" | "nenhum_com_ferramentas" | null
-  >(null);
+  const [causa, setCausa] = useState<"canal" | "chave" | null>(null);
   const [regrasNaoSalvas, setRegrasNaoSalvas] = useState<string | null>(null);
   const [pending, startTransition] = useTransition();
 
@@ -75,9 +63,6 @@ export function SetupAiForm({ capacidades, conferencias }: Props) {
         startTransition(async () => {
           setNaoPublicado(null);
           setCausa(null);
-          setProvedor(null);
-          setChaveEmVerificacao(null);
-          setMotivoDoModelo(null);
           setRegrasNaoSalvas(null);
           const res = await createDefaultAgent(formData);
           if (res && !res.ok) {
@@ -85,21 +70,8 @@ export function SetupAiForm({ capacidades, conferencias }: Props) {
             return;
           }
           if (res?.regras_nao_salvas) setRegrasNaoSalvas(res.regras_nao_salvas);
-          // Sem chave utilizável não há o que publicar — e o conselho é outro:
-          // não é esperar o catálogo nem trocar de provedor, é cadastrar a chave.
           if (res?.publish_blocked_by === "chave") {
             setCausa("chave");
-            setProvedor(res.provider ?? null);
-            // A chave colada (e ainda não confirmada) tem provedor PRÓPRIO: sem
-            // isto a tela pediria de novo uma chave que a pessoa já colou.
-            setChaveEmVerificacao(res.chave_em_verificacao ?? null);
-            toast.warning(t("Atendente criado, mas ainda não está no ar."));
-            return;
-          }
-          if (res?.publish_blocked_by === "modelo") {
-            setCausa("modelo");
-            setProvedor(res.provider ?? null);
-            setMotivoDoModelo(res.motivo_do_modelo ?? null);
             toast.warning(t("Atendente criado, mas ainda não está no ar."));
             return;
           }
@@ -232,21 +204,7 @@ export function SetupAiForm({ capacidades, conferencias }: Props) {
             {t("Seu atendente foi criado, mas ficou como")} <strong>{t("rascunho")}</strong>{" "}
             {t("— ele ainda não tem com o que pensar.")}
           </p>
-          {chaveEmVerificacao ? (
-            // A chave EXISTE, está gravada, e o que falta é o provedor confirmar.
-            // Dizer "não achei chave" aqui é falso — e manda a pessoa colar de
-            // novo o que ela acabou de colar (#1007).
-            <p className="text-sm">
-              {t("A chave que você colou ainda não foi confirmada pelo provedor.")}{" "}
-              {t("Assim que ela for confirmada, publique de novo — não precisa colar outra.")}
-            </p>
-          ) : (
-            <p className="text-sm">
-              {t("Não achei chave")} {provedorLegivel(provedor, t)}{" "}
-              {t("nem cadastrada aqui, nem vinda da instalação. Cole a chave no campo acima («o cérebro dele») e crie o atendente de novo — ou cadastre em")}{" "}
-              <strong>{t("IA › Credenciais")}</strong>.
-            </p>
-          )}
+          <p className="text-sm">{t(IA_NAO_CONFIGURADA)}</p>
           {/*
             ⚠️ SEM ESTA SAÍDA O PASSO É UM BECO. O aviso irmão (o de modelo) já
             oferecia seguir, e este nasceu sem — quem instala sem chave nenhuma
@@ -255,51 +213,6 @@ export function SetupAiForm({ capacidades, conferencias }: Props) {
             o que falta é o cérebro, e isso se resolve depois sem travar o resto
             do wizard.
           */}
-          <div className="flex sm:justify-end">
-            <Button
-              type="button"
-              variant="outline"
-              onClick={() => {
-                window.location.href = "/onboarding";
-              }}
-              className="w-full sm:w-auto"
-            >
-              {t("Continuar sem publicar")}
-            </Button>
-          </div>
-        </div>
-      )}
-
-      {causa === "modelo" && (
-        <div
-          role="alert"
-          className="space-y-3 rounded-md border border-amber-300/60 bg-amber-50 p-4 dark:border-amber-500/30 dark:bg-amber-950/20"
-        >
-          <p className="text-sm font-medium">
-            {t("Seu atendente foi criado, mas ficou como")} <strong>{t("rascunho")}</strong>{" "}
-            {t("— e rascunho não responde mensagem.")}
-          </p>
-          {/*
-            As duas causas pedem conselhos OPOSTOS, e dar o errado custa caro:
-            mandar esperar a sincronização diária quem já tem o catálogo
-            completo é mandar esperar para sempre. Foi o que a tela fazia, e só
-            apareceu percorrendo o wizard num ambiente com 400 modelos baixados.
-          */}
-          {motivoDoModelo === "nenhum_com_ferramentas" ? (
-            <p className="text-sm">
-              {t("Os modelos")} {provedorLegivel(provedor, t)}{" "}
-              {t(
-                "que esta instalação conhece não sabem usar ferramentas — sem isso ele conversaria bem e nunca criaria um cliente nem moveria um lead no funil. Escolha outra empresa de IA em",
-              )}{" "}
-              <strong>{t("IA › Provedores")}</strong>.
-            </p>
-          ) : (
-            <p className="text-sm">
-              {t("Esta instalação ainda não tem a lista de modelos")} {provedorLegivel(provedor, t)}.{" "}
-              {t("Ela é baixada automaticamente uma vez por dia; depois disso, publique em")}{" "}
-              <strong>{t("IA › Agentes")}</strong>.
-            </p>
-          )}
           <div className="flex sm:justify-end">
             <Button
               type="button"

@@ -35,10 +35,10 @@
  */
 
 import { embedText, SemChaveDeEmbeddingError } from "@/lib/ai/embed";
+import { IA_NAO_CONFIGURADA } from "@/lib/ai/modelo-da-plataforma";
 import { registrarUsoDeEmbedding } from "@/lib/ai/embeddings/registrar-uso";
 import {
-  FamiliaDaBaseIlegivelError,
-  modeloDeEmbedding,
+  MODELO_DE_EMBEDDING,
   resolverChaveDeEmbedding,
   type ChaveDeEmbedding,
 } from "@/lib/ai/embeddings/chave";
@@ -389,7 +389,7 @@ export async function indexarFonte(
   // o MESMO modelo de embedding, não há nada a fazer — e "Preparar tudo" deixa de
   // reembedar o que não mudou. Trocar de modelo cai fora da condição e reindexa:
   // é isto que faz a troca de provedor refazer a base inteira.
-  const modelo = modeloDeEmbedding(chave.provedor);
+  const modelo = MODELO_DE_EMBEDDING;
   const hashDoConteudo = computeContentHash(pedacos.map((p) => p.content).join("\n---\n"));
   if (
     fonte.content_hash === hashDoConteudo &&
@@ -630,20 +630,17 @@ export async function processRagIndexer(row: EventRow): Promise<HandlerResult> {
     }
 
     // A chave é resolvida UMA vez por indexação — não uma vez por trecho.
-    const chave = await resolverChaveDeEmbedding(row.organization_id, "embedding_indexar");
+    const chave = resolverChaveDeEmbedding();
     if (!chave) {
       await marcarFonte(row.organization_id, fonte.id, {
         last_index_status: "sem_credencial",
-        last_index_error:
-          "Falta uma chave de embedding para indexar. Cadastre uma chave OpenAI ou OpenRouter " +
-          "em IA › Credenciais e este material entra sozinho.",
+        last_index_error: `${IA_NAO_CONFIGURADA} Este material entra sozinho depois disso.`,
       });
       await avisarNaCentral(
         row.organization_id,
         fonte,
         `"${fonte.name}" ainda não entrou na base de conhecimento`,
-        "Falta uma chave de embedding para preparar o material. Cadastre uma em IA › Credenciais " +
-          "e a indexação recomeça sozinha — nada do que você enviou foi perdido.",
+        `${IA_NAO_CONFIGURADA} A preparação recomeça sozinha depois disso; nada do que você enviou foi perdido.`,
       );
       // `retry` e não `skipped`: o drain conta `skipped` como sucesso e marca o
       // evento consumido para sempre. Quem cadastrasse a chave amanhã não teria
@@ -720,11 +717,6 @@ export async function processRagIndexer(row: EventRow): Promise<HandlerResult> {
     // o lote inteiro de eventos.
     if (err instanceof SemChaveDeEmbeddingError) {
       return { consumer_key: consumerKey, status: "retry", detail: "sem_chave_de_embedding" };
-    }
-    // Sem saber a família, indexar com qualquer chave pode ativar uma versão da
-    // OUTRA família. Nada é indexado; o evento volta quando o banco responder.
-    if (err instanceof FamiliaDaBaseIlegivelError) {
-      return { consumer_key: consumerKey, status: "retry", detail: "familia_da_base_ilegivel" };
     }
     const detalhe = err instanceof Error ? err.message : String(err);
     console.error("[rag-indexer] erro não tratado:", detalhe);

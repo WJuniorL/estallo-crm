@@ -23,6 +23,7 @@
  * devolve o que o hook espera: os hooks aqui são mocados, e quem prova o
  * contrato do wire é `tests/unit/conversa-do-caso-rota.test.ts`.
  */
+import { IA_NAO_CONFIGURADA } from "@/lib/ai/modelo-da-plataforma";
 import { render, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { beforeEach, describe, expect, it, vi } from "vitest";
@@ -155,7 +156,7 @@ describe("CaseChatPanel — instalação fresca, sem chave de IA", () => {
    * que sempre termina em bolha vermelha é pior que campo nenhum: gasta o
    * clique e não diz onde configurar.
    */
-  it("some com o campo e com as sugestões, e diz onde configurar", () => {
+  it("some com o campo e com as sugestões, e diz a quem avisar", () => {
     comChat(dados({ estado: { ...ESTADO_BOM, ia_configurada: false } }));
     pintar();
 
@@ -167,13 +168,9 @@ describe("CaseChatPanel — instalação fresca, sem chave de IA", () => {
 
     expect(
       screen.getByText(
-        "Nenhum provedor de IA está configurado. Peça a quem administra para configurar em IA › Provedores.",
+        IA_NAO_CONFIGURADA,
       ),
     ).toBeInTheDocument();
-    expect(screen.getByRole("link", { name: "Abrir IA › Provedores" })).toHaveAttribute(
-      "href",
-      "/app/ai/providers",
-    );
   });
 });
 
@@ -343,7 +340,7 @@ describe("CaseChatPanel — a thread", () => {
 
     expect(
       screen.getByText(
-        "Nenhum provedor de IA está configurado. Peça a quem administra para configurar em IA › Provedores.",
+        IA_NAO_CONFIGURADA,
       ),
     ).toBeInTheDocument();
     expect(screen.queryByText("llm_not_configured")).not.toBeInTheDocument();

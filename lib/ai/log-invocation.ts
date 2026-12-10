@@ -7,7 +7,6 @@
 
 import { normalizarErro } from "@/lib/agent-engine/edge/llm/run-model-call";
 import type { ProvedorComChave } from "@/lib/ai/pontos/provedores";
-import type { OrigemDaEscolha } from "@/lib/ai/pontos/resolver";
 import { logger } from "@/lib/logger";
 import { coinsDaChamada } from "@/lib/otis/precos";
 import { createAdminClient } from "@/lib/supabase/admin";
@@ -57,8 +56,6 @@ export interface LogInvocationInput {
   cost_cents: number | null;
   /** Quando quem chama SABE o provedor. Sem ele, vale `providerDoModelo(model)`. */
   provider?: ProvedorComChave;
-  /** Quem decidiu usar este modelo — a coluna "por que este modelo" da tela de Execuções. */
-  origem_da_escolha?: OrigemDaEscolha;
   finish_reason?: string | null;
   /**
    * Quando quem chama já tem o código canônico da falha.
@@ -98,7 +95,7 @@ export function logInvocation(row: LogInvocationInput): void {
           // estatística, e estatística errada é pior que lacuna declarada.
           provider: row.provider ?? providerDoModelo(row.model),
           model: row.model,
-          origem_da_escolha: row.origem_da_escolha ?? null,
+          origem_da_escolha: null,
           input_tokens: row.prompt_tokens,
           output_tokens: row.completion_tokens,
           cost_cents: row.cost_cents,

@@ -49,7 +49,7 @@ vi.mock("@/lib/env", () => ({
 vi.mock("@/lib/supabase/admin", () => ({ createAdminClient: vi.fn() }));
 vi.mock("@/lib/ai/log-invocation", () => ({ logInvocation: vi.fn() }));
 vi.mock("@/lib/ai/cost", () => ({ computeCost: vi.fn(async () => 1) }));
-vi.mock("@/lib/ai/gateway-binding", () => ({ resolverModeloDoPonto: vi.fn() }));
+vi.mock("@/lib/ai/gateway", () => ({ modeloDaPlataforma: vi.fn() }));
 vi.mock("ai", () => ({ generateObject: vi.fn() }));
 
 import { generateObject } from "ai";
@@ -57,7 +57,7 @@ import { generateObject } from "ai";
 import { processSentiment } from "@/workers/ai-sentiment-worker";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { logInvocation } from "@/lib/ai/log-invocation";
-import { resolverModeloDoPonto } from "@/lib/ai/gateway-binding";
+import { modeloDaPlataforma } from "@/lib/ai/gateway";
 import type { EventRow } from "@/lib/event-log/dispatcher";
 
 const ORG = "11111111-1111-4111-8111-111111111111";
@@ -287,10 +287,10 @@ async function rodar(c: Cenario): Promise<{
 
 beforeEach(() => {
   vi.clearAllMocks();
-  vi.mocked(resolverModeloDoPonto).mockResolvedValue({
+  vi.mocked(modeloDaPlataforma).mockReturnValue({
     model: "modelo-dublê",
     modelId: "anthropic/claude-haiku-4-5",
-  } as unknown as Awaited<ReturnType<typeof resolverModeloDoPonto>>);
+  } as unknown as ReturnType<typeof modeloDaPlataforma>);
   vi.mocked(generateObject).mockResolvedValue({
     object: { sentiment_score: NOTA, reasoning_short: "cliente reclamando de recorrência" },
     usage: { inputTokens: 10, outputTokens: 5 },

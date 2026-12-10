@@ -31,7 +31,6 @@ import { classifyStage } from "../../lib/agent-engine/agent/stage-classifier";
 import { classifyJailbreak } from "../../lib/agent-engine/guardrails/jailbreak/classifier";
 import {
   LlmBudgetExceededError,
-  LlmModelNotEnabledError,
   runModelCall,
 } from "../../lib/agent-engine/edge/llm/run-model-call";
 import type * as SeamDeModelo from "../../lib/agent-engine/edge/llm/run-model-call";
@@ -72,7 +71,7 @@ beforeEach(() => {
 
 describe("classificador de estágio — advisório de verdade", () => {
   it("falha do fornecedor degrada para null (sem sugestão) em vez de subir", async () => {
-    chamada.mockRejectedValue(new LlmModelNotEnabledError("modelo-que-sumiu-do-painel"));
+    chamada.mockRejectedValue(new Error("modelo-que-sumiu-do-painel"));
     const { log, warns } = logSpy();
 
     const sugestao = await classifyStage(

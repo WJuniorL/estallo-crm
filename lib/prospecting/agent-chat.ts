@@ -5,7 +5,7 @@ import { capabilitiesOf } from "@/lib/channels/capabilities";
 import type { ChannelProvider } from "@/lib/channels/types";
 import { runModelCall } from "@/lib/agent-engine/edge/llm/run-model-call";
 import { llmEdgeConfigFromEnv } from "@/lib/agent-engine/edge/llm/credentials";
-import { AgentSetupError, resolveSetupModel } from "./agent-setup";
+import { AgentSetupError } from "./agent-setup";
 import {
   agentChatDraftSchema,
   agentProposalSchema,
@@ -89,7 +89,6 @@ export function refreshChatDraft(draft: AgentChatDraft, context: AgentChatContex
 export function parseAgentChatReply(
   text: string,
   context: AgentChatContext,
-  modelLabel: string,
 ): AgentChatResponse {
   let raw: unknown;
   try {
@@ -130,7 +129,6 @@ export function parseAgentChatReply(
     draft,
     choices,
     ready: agentProposalSchema.safeParse(draft).success,
-    model_label: modelLabel,
     needs_continuity: channel?.needs_continuity ?? false,
   };
 }
@@ -140,8 +138,6 @@ export async function chatAboutAgent(
   pool: pg.Pool,
   orgId: string,
   input: AgentChatInput,
-  /** `provedorOferecido` — a mesma escolha de modelo que a montagem do agente fará. */
-  oferece: (provider: string) => boolean,
   signal?: AbortSignal,
 ): Promise<AgentChatResponse> {
   const db = await pool.connect();
@@ -150,7 +146,6 @@ export async function chatAboutAgent(
   let erroNaTransacao: Error | undefined;
   let context: AgentChatContext;
   let draft: AgentChatDraft;
-  let model: Awaited<ReturnType<typeof resolveSetupModel>>;
   try {
     const campaign = (
       await db.query(
@@ -208,7 +203,6 @@ export async function chatAboutAgent(
       stages: stages.map((s) => ({ ...s, pipeline_name: pipelineNames.get(s.pipeline_id)! })),
     };
     draft = refreshChatDraft(input.draft ?? {}, context);
-    model = await resolveSetupModel(db, orgId, draft.channel_session_id ?? null, oferece);
   } catch (err) {
     // #2624: a consulta que falhou rejeita sem destruir o socket; liberado sem
     // erro este cliente volta ao pool e é reemprestado pelo próximo dono.
@@ -221,8 +215,6 @@ export async function chatAboutAgent(
     abortSignal: signal,
     tenantId: orgId,
     purpose: "prospecting_agent_setup_chat",
-    model: model.model,
-    llmOverride: { provider: model.provider, credentialId: model.credential_id },
     maxSteps: 1,
     maxOutputTokens: 2200,
     system: AGENT_CHAT_SYSTEM,
@@ -234,5 +226,5 @@ export async function chatAboutAgent(
       ...input.messages,
     ],
   });
-  return parseAgentChatReply(result.text ?? "", context, model.label);
+  return parseAgentChatReply(result.text ?? "", context);
 }

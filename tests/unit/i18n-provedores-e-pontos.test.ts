@@ -15,7 +15,6 @@ import { describe, expect, it } from "vitest";
 
 import { PROVEDORES_COM_CHAVE } from "@/lib/ai/pontos/provedores";
 import { PAPEIS, PONTOS_DE_IA } from "@/lib/ai/pontos/registro";
-import { EXPLICACAO_DA_ORIGEM, decidirBinding } from "@/lib/ai/pontos/resolver";
 import { DICIONARIO } from "@/lib/i18n/dicionario";
 import { MOTIVOS_DA_TRANSCRICAO } from "@/lib/messaging/media/escada-de-transcricao";
 
@@ -46,24 +45,8 @@ describe("espanhol dos textos que vêm de lista, não de literal", () => {
     expect(semEspanhol(textos)).toEqual([]);
   });
 
-  it("toda explicação de origem — o \"por que este modelo\" de IA › Execuções", () => {
-    expect(semEspanhol(Object.values(EXPLICACAO_DA_ORIGEM))).toEqual([]);
-  });
-
-  it("todo motivo da escada de transcrição — o \"por quê\" do cartão \"Ouvir o áudio do cliente\" (#2205)", () => {
-    // A rota põe `decisao.motivo` em `efetivo.porQue`, e o cartão faz
-    // `t(ponto.efetivo.porQue)`. Inclui o "—" do resolvedor quando ninguém
-    // lhe entregou a escada.
-    const semEscada = decidirBinding({
-      pontoId: "transcricao_de_audio",
-      binding: null,
-      agentePublicado: null,
-      modeloDeAmbiente: undefined,
-      padraoDaOrganizacao: { provider: "anthropic", defaultModel: null },
-      transcricao: null,
-    }).motivo;
-    expect(semEscada, "o resolvedor deixou de dar motivo sem a escada").toBeDefined();
-    const textos = [...Object.values(MOTIVOS_DA_TRANSCRICAO), semEscada!];
+  it("todo motivo da escada de transcrição", () => {
+    const textos = Object.values(MOTIVOS_DA_TRANSCRICAO);
     expect(textos.length).toBeGreaterThan(5);
     expect(semEspanhol(textos)).toEqual([]);
   });

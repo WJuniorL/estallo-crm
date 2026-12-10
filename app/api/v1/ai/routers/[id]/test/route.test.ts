@@ -127,8 +127,6 @@ describe("POST /api/v1/ai/routers/:id/test", () => {
     vi.mocked(loadActiveRouter).mockResolvedValue({
       id: ROUTER_ID,
       name: "Roteador",
-      classifierModel: "claude-haiku-4-5",
-      classifierProvider: null,
       sticky: true,
       minConfidence: 0.6,
       fallbackAgentId: null,
@@ -175,8 +173,6 @@ describe("POST /api/v1/ai/routers/:id/test", () => {
     vi.mocked(loadActiveRouter).mockResolvedValue({
       id: ROUTER_ID,
       name: "Roteador",
-      classifierModel: "claude-haiku-4-5",
-      classifierProvider: null,
       sticky: true,
       minConfidence: 0.6,
       fallbackAgentId: null,
@@ -201,8 +197,6 @@ describe("POST /api/v1/ai/routers/:id/test", () => {
     vi.mocked(loadActiveRouter).mockResolvedValue({
       id: ROUTER_ID,
       name: "Roteador",
-      classifierModel: "claude-haiku-4-5",
-      classifierProvider: null,
       sticky: true,
       minConfidence: 0.6,
       fallbackAgentId: AGENT_ID,

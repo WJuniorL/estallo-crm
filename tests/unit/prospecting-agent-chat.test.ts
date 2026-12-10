@@ -1,9 +1,8 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
-const mocks = vi.hoisted(() => ({ call: vi.fn(), model: vi.fn() }));
+const mocks = vi.hoisted(() => ({ call: vi.fn() }));
 vi.mock("@/lib/env", () => ({ env: {} }));
 vi.mock("@/lib/agent-engine/edge/llm/run-model-call", () => ({ runModelCall: mocks.call }));
 vi.mock("@/lib/prospecting/agent-setup", () => ({
-  resolveSetupModel: mocks.model,
   AgentSetupError: class extends Error {
     constructor(
       message: string,
@@ -53,12 +52,6 @@ const input = {
 
 beforeEach(() => {
   vi.clearAllMocks();
-  mocks.model.mockResolvedValue({
-    provider: "openai",
-    model: "modelo-do-crm",
-    credential_id: null,
-    label: "Modelo configurado",
-  });
   mocks.call.mockResolvedValue({
     result: {
       text: JSON.stringify({ message: "Revise a configuração proposta.", draft: proposal }),
@@ -102,7 +95,6 @@ describe("criação conversacional apenas propõe", () => {
     const reply = parseAgentChatReply(
       JSON.stringify({ message: "Está pronto para revisar.", draft: proposal }),
       context,
-      "Modelo",
     );
     expect(reply.ready).toBe(true);
     expect(reply.needs_continuity).toBe(true);
@@ -115,7 +107,6 @@ describe("criação conversacional apenas propõe", () => {
         draft: { instruction: proposal.instruction, qualification: proposal.qualification },
       }),
       context,
-      "Modelo",
     );
     expect(reply.ready).toBe(false);
     expect(reply.choices).toEqual([
@@ -129,11 +120,11 @@ describe("criação conversacional apenas propõe", () => {
     { ...proposal, enable_router_continuity: true },
   ])("recusa IDs inventados, etapas repetidas e autorização gerada pelo modelo", (draft) => {
     expect(() =>
-      parseAgentChatReply(JSON.stringify({ message: "Pronto", draft }), context, "Modelo"),
+      parseAgentChatReply(JSON.stringify({ message: "Pronto", draft }), context),
     ).toThrow();
   });
   it("não inventa uma proposta de sucesso quando a IA responde fora do contrato", () => {
-    expect(() => parseAgentChatReply("Criei o agente!", context, "Modelo")).toThrow(
+    expect(() => parseAgentChatReply("Criei o agente!", context)).toThrow(
       /n[aã]o consegui/i,
     );
   });
@@ -170,7 +161,7 @@ describe("criação conversacional apenas propõe", () => {
     });
     const release = vi.fn();
     const pool = { connect: vi.fn().mockResolvedValue({ query, release }) };
-    const result = await chatAboutAgent(pool as never, org, input, () => true);
+    const result = await chatAboutAgent(pool as never, org, input);
     expect(result.ready).toBe(true);
     expect(query.mock.calls.every((call) => /^select/.test(call[0].trim()))).toBe(true);
     for (const call of query.mock.calls) expect(call[1]).toContain(org);
@@ -191,7 +182,7 @@ describe("criação conversacional apenas propõe", () => {
         .fn()
         .mockResolvedValue({ query: vi.fn().mockResolvedValue({ rows: [] }), release }),
     };
-    await expect(chatAboutAgent(pool as never, org, input, () => true)).rejects.toThrow(
+    await expect(chatAboutAgent(pool as never, org, input)).rejects.toThrow(
       "Campanha não encontrada",
     );
     expect(mocks.call).not.toHaveBeenCalled();

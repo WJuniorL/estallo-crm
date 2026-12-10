@@ -41,6 +41,5 @@ export interface AgentChatResponse {
   draft: AgentChatDraft;
   ready: boolean;
   choices: { label: string; value: string }[];
-  model_label: string;
   needs_continuity: boolean;
 }

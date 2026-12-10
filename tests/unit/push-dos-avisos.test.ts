@@ -112,20 +112,20 @@ describe("aviso da Central → celular", () => {
     });
   });
 
-  it("IA sem saldo: o título da Central e o remédio, levando às credenciais", async () => {
+  it("IA indisponível: o título da Central e o remédio, levando ao Uso de IA", async () => {
     vi.mocked(createAdminClient).mockReturnValue(banco({
       agent_inbox_items: {
-        id: "i4", kind: "other", ref_kind: "ai_provider_credential", ref_id: "cred-1",
-        title: "La IA se quedó sin saldo en el proveedor", body: "…",
+        id: "i4", kind: "other", ref_kind: null, ref_id: null,
+        title: "La inteligencia artificial no está disponible", body: "…",
       },
       organizations: { locale: "es" },
     }) as never);
     await webPushInboundHandler.handle(evento("central.aviso_criado", { item_id: "i4" }));
     expect(vi.mocked(enviarPushDaOrg).mock.calls[0]![1]).toEqual({
-      title: "La IA se quedó sin saldo en el proveedor",
-      body: "Recarga el saldo en la cuenta del proveedor: las respuestas salen solas cuando vuelva.",
+      title: "La inteligencia artificial no está disponible",
+      body: "Avisa al administrador de la plataforma: las respuestas salen solas cuando vuelva el servicio.",
       tag: "aviso:i4",
-      href: "/app/ai/credentials",
+      href: "/app/ai/usage",
     });
   });
 

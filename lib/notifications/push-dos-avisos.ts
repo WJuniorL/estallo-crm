@@ -6,7 +6,7 @@
  * pedem uma pessoa esperavam sem ninguém saber. Três momentos vão ao celular:
  *
  *   - a IA passou a conversa para uma pessoa (aviso `handoff`);
- *   - a IA ficou sem saldo no provedor e as respostas estão esperando a
+ *   - a IA ficou indisponível e as respostas estão esperando a
  *     recarga (`lib/agent-engine/queue/espera-de-saldo.ts`);
  *   - a IA rascunhou uma proposta que só uma pessoa pode revisar e enviar
  *     (`lib/propostas/aviso-de-revisao.ts`);
@@ -32,7 +32,7 @@ import { traduzir } from "@/lib/i18n/dicionario";
 import { normalizarIdioma, type Idioma } from "@/lib/i18n/idiomas";
 
 import { truncar, type PushPayload } from "./push_payload";
-import { somDoAviso } from "./sons-da-org";
+import { ehAvisoDeIaParada, somDoAviso } from "./sons-da-org";
 
 /** Sem destino próprio, o push abre a Central — onde o aviso está. */
 const CENTRAL = "/app/ai/inbox";
@@ -111,14 +111,13 @@ export async function pushDoAvisoDaCentral(
     };
   }
 
-  // Sem saldo no provedor: o título já nasceu no idioma da organização
-  // (`espera-de-saldo.ts`); o corpo diz o remédio, que fica fora do CRM.
-  if (item.kind === "other" && item.ref_kind === "ai_provider_credential") {
+  // IA parada: o título já nasceu no idioma da organização (`espera-de-saldo.ts`).
+  if (ehAvisoDeIaParada(item)) {
     return {
       title: truncar(item.title),
-      body: traduzir("Recarregue o saldo na conta do provedor: as respostas saem sozinhas quando ele voltar.", idioma),
+      body: traduzir("Avise o administrador da plataforma: as respostas saem sozinhas quando o serviço voltar.", idioma),
       tag,
-      href: REFERENCIAS_DE_AVISO.ai_provider_credential.href(),
+      href: USO_DE_IA,
     };
   }
 

@@ -13,10 +13,7 @@
  */
 import type { SupabaseClient } from "@supabase/supabase-js";
 
-import {
-  MENSAGEM_PROVEDOR_DESLIGADO,
-  provedorDesligadoNaInstalacao,
-} from "@/lib/ai/pontos/provedores-oferecidos";
+import { motorDaPlataforma } from "@/lib/ai/modelo-da-plataforma";
 
 import { mcpAgentDraftRecords } from "./create-draft";
 import { corpoLegadoComoCorpoDeCriacao } from "./legado-para-versao";
@@ -33,14 +30,14 @@ export const DUPLICATE_AGENT_COLUMNS =
  * basta, se o INSERT não a escreve a cópia nasce com o default do banco.
  */
 export const DUPLICATE_VERSION_COLUMNS =
-  "id, organization_id, agent_id, version_number, system_prompt, provider, model, credential_id, tool_ids, trigger_config, channel_session_id, max_steps, token_budget, cost_budget_cents, history_message_window, history_token_window, handoff_keywords, handoff_tool_enabled, handoff_legal_enabled, proposal_ai_draft_enabled, cases_enabled, split_messages, split_max_chars, followup, operator_enabled, operator_model, operator_tool_ids, status, published_at, superseded_at, created_at, created_by,pipeline_ids,knowledge_source_ids,provisioning_origin,inbound_debounce_ms";
+  "id, organization_id, agent_id, version_number, system_prompt, tool_ids, trigger_config, channel_session_id, max_steps, token_budget, cost_budget_cents, history_message_window, history_token_window, handoff_keywords, handoff_tool_enabled, handoff_legal_enabled, proposal_ai_draft_enabled, cases_enabled, split_messages, split_max_chars, followup, operator_enabled, operator_tool_ids, status, published_at, superseded_at, created_at, created_by,pipeline_ids,knowledge_source_ids,provisioning_origin,inbound_debounce_ms";
 
 export type DuplicateAgentError =
   | "not_found"
   | "no_version_to_duplicate"
   | "agent_insert_failed"
   | "version_insert_failed"
-  | "provedor_desligado";
+;
 
 export type DuplicateAgentResult =
   | {
@@ -72,9 +69,10 @@ export type DuplicateAgentResult =
 export function versionPayloadFrom(src: Record<string, unknown>) {
   return {
     system_prompt: src.system_prompt,
-    provider: src.provider,
-    model: src.model,
-    credential_id: src.credential_id,
+    // O motor é o da plataforma: a cópia não herda o que a origem gravou.
+    provider: motorDaPlataforma().provider,
+    model: motorDaPlataforma().model,
+    credential_id: null,
     tool_ids: src.tool_ids,
     trigger_config: src.trigger_config,
     channel_session_id: src.channel_session_id,
@@ -95,7 +93,7 @@ export function versionPayloadFrom(src: Record<string, unknown>) {
     // inteiro: sem estas três, a cópia nasce com o Operador desligado e o dono
     // descobre isso quando o clone não organiza nada.
     operator_enabled: src.operator_enabled,
-    operator_model: src.operator_model,
+    operator_model: null,
     operator_tool_ids: src.operator_tool_ids,
     split_messages: src.split_messages,
     split_max_chars: src.split_max_chars,
@@ -188,7 +186,6 @@ export async function duplicateAgentWithVersion(
     ? agentMcpCreateSchema.safeParse(
         corpoLegadoComoCorpoDeCriacao({
           system_prompt: (src.system_prompt as string | null) ?? null,
-          model: (src.model as string | null) ?? null,
           name: nomeDaCopia,
           description: (src.description as string | null) ?? null,
           priority: (src.priority as number | null) ?? 0,
@@ -201,16 +198,6 @@ export async function duplicateAgentWithVersion(
   const receitaLegada = corpoLegado
     ? mcpAgentDraftRecords({ orgId, userId: actorUserId }, corpoLegado.data)
     : null;
-
-  // A cópia GRAVA o provedor da origem, e gravar passa pela mesma régua do
-  // editor (#2458): com o módulo `login_codex` desligado, a assinatura do
-  // ChatGPT não volta por aqui. Recusar, e não trocar de provedor em silêncio:
-  // quem duplica espera uma cópia, e uma cópia que fala com outra IA seria
-  // surpresa descoberta no primeiro atendimento. Antes do primeiro insert, para
-  // a recusa não deixar agente órfão.
-  if (await provedorDesligadoNaInstalacao(admin, srcVersion?.provider as string | undefined)) {
-    return { ok: false, error: "provedor_desligado", message: MENSAGEM_PROVEDOR_DESLIGADO };
-  }
 
   const { data: newAgent, error: agentErr } = await admin
     .from("ai_agents")

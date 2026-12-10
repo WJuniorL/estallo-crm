@@ -21,7 +21,7 @@ import { orgAtivaDaApi, requireRole } from "@/lib/auth/require-role";
 import { createClient } from "@/lib/supabase/server";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { parseFaqMarkdown } from "@/lib/ai/rag/ingest/faq";
-import { temChaveDeEmbedding } from "@/lib/ai/embeddings/chave";
+import { resolverChaveDeEmbedding } from "@/lib/ai/embeddings/chave";
 import {
   aceitaTextoColado,
   canonizarTipoDeFonte,
@@ -316,7 +316,7 @@ export async function POST(req: NextRequest): Promise<Response> {
   // A resposta DIZ se a indexação vai acontecer. Sem isto a tela prometia
   // "começa em instantes" para uma organização sem chave de embedding, e o
   // material ficava parado sem que nada na tela mudasse.
-  const temChave = await temChaveDeEmbedding(activeOrg.orgId);
+  const temChave = resolverChaveDeEmbedding() !== null;
 
   return ok(
     { id: ksId, items_count: itemsCount, indexacao_habilitada: temChave },

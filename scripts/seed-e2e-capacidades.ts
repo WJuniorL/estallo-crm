@@ -43,7 +43,7 @@ const NOME_DO_AGENTE = "E2E Capacidades";
 
 interface Creds {
   org_id: string;
-  followup_agent_fixtures?: { credential_id: string; channel_session_id: string };
+  followup_agent_fixtures?: { channel_session_id: string };
   capacidades?: { agent_id: string; version_id: string };
 }
 
@@ -201,7 +201,6 @@ async function main(): Promise<void> {
         system_prompt: "Você atende clientes da clínica com educação e objetividade.",
         provider: "anthropic",
         model: "claude-sonnet-4-6",
-        credential_id: fixtures.credential_id,
         channel_session_id: fixtures.channel_session_id,
         status: "draft",
         // Ligadas de propósito: o painel só mostra a mistura real (uma

@@ -133,7 +133,7 @@ it("o turno recupera a oferta antes do revisor mesmo sem chamar search_knowledge
   );
   delete knobs.stageClassifier;
   delete knobs.jailbreak;
-  knobs.promiseSemantic = { enabled: true, model: "claude-haiku-4-5" };
+  knobs.promiseSemantic = { enabled: true };
   const classifierPrompts: string[] = [];
   const candidate = "Temos matrícula grátis no período anual. Qual período prefere?";
   const registry = createFakeRegistry(async (options) => {

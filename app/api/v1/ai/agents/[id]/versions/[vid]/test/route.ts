@@ -235,7 +235,7 @@ export async function POST(req: NextRequest, ctx: Ctx): Promise<Response> {
     });
     return fail(
       "preview_failed",
-      err instanceof LlmConteudoBloqueadoError ? err.message : t("Não foi possível executar o teste. Confira modelo, credencial e materiais do agente."),
+      err instanceof LlmConteudoBloqueadoError ? err.message : t("Não foi possível executar o teste. Confira os materiais do agente; se continuar, avise o administrador da plataforma."),
       422,
       { requestId },
     );

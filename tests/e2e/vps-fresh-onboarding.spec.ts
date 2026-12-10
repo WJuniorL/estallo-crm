@@ -18,7 +18,6 @@ import * as path from "node:path";
 import { test, expect, type Page } from "./helpers/test";
 import { createClient } from "@supabase/supabase-js";
 
-import { PROVEDOR_POR_ID } from "@/lib/ai/pontos/provedores";
 
 import { generateTotp, msUntilNextTotpWindow } from "./utils/totp";
 
@@ -249,23 +248,10 @@ test.describe("J1 — onboarding do dono numa instalação fresca", () => {
     // `select` lê de TODAS as organizações do banco, e as asserções deixam de
     // medir a instalação que o wizard acabou de configurar.
     const orgDoDono = await orgRow();
-    const { data: org } = await svc
-      .from("organizations")
-      .select("settings")
-      .eq("id", orgDoDono.id)
-      .maybeSingle();
-    const escolhido =
-      (org?.settings as { llm?: { provider?: string } } | null)?.llm?.provider ?? "anthropic";
-
-    // O aviso nomeia a empresa de IA que a INSTALAÇÃO escolheu. É o que sobra,
-    // sem chave, da guarda da regressão do provedor: o passo publicava
-    // "anthropic" literal para quem tinha escolhido outra, e o `provider` deste
-    // aviso sai da mesma leitura de `settings.llm.provider` que a versão usaria.
-    // Comparar com uma string fixa não provaria nada — passaria justamente na
-    // instalação Anthropic, a única em que o defeito não aparecia.
     const aviso = page.getByRole("alert").filter({ hasText: /rascunho/i });
     await expect(aviso).toBeVisible({ timeout: 20_000 });
-    await expect(aviso).toContainText(PROVEDOR_POR_ID.get(escolhido)?.rotulo ?? escolhido);
+    await expect(aviso).toContainText(/não está configurada nesta instalação/i);
+    await expect(aviso).not.toContainText(/anthropic|openai|openrouter/i);
     await snap(page, "j1.7-sem-chave-rascunho");
 
     // Sem esta saída o passo é um beco: o diagnóstico está certo e nenhum botão.

@@ -57,15 +57,11 @@ describe("atribuição da OpenRouter sai da instalação, nunca do código", () 
     expect(cabecalhosDeAtribuicaoOpenRouter()).toEqual({ "X-Title": "CRM da Exemplo" });
   });
 
-  it("nenhum dos três caminhos de OpenRouter carrega host ou marca literal", () => {
-    // Os TRÊS call sites de OPENROUTER_ENDPOINT no repositório. O #266 tocava
-    // dois e esquecia o terceiro (a prova de crédito da instalação) — que é a
-    // evidência de que os cabeçalhos são atribuição e não requisito: ele
-    // funciona hoje sem eles.
+  it("nenhum caminho de OpenRouter carrega host ou marca literal", () => {
+    // Os call sites de OPENROUTER_ENDPOINT no repositório.
     const arquivos = [
       "lib/agent-engine/edge/llm/providers.ts",
       "lib/ai/runtime/agent.ts",
-      "lib/instalacao/prova-de-credito.ts",
     ];
     for (const rel of arquivos) {
       // eslint-disable-next-line @typescript-eslint/no-require-imports

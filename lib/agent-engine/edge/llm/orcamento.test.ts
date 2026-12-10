@@ -28,13 +28,6 @@ describe("decidirTetoDoPlano", () => {
     expect(decidirTetoDoPlano(ESTOURADO)).toEqual({ acao: "bloquear", porque: "teto_do_plano" });
   });
 
-  it("BYOK nunca bloqueia — a chave própria é paga pela empresa", () => {
-    expect(decidirTetoDoPlano({ ...ESTOURADO, origemDaChave: "credencial_da_organizacao" })).toEqual({
-      acao: "seguir",
-      porque: "chave_da_organizacao",
-    });
-  });
-
   it.each(PURPOSES_ISENTOS)("purpose isento %s segue — diagnóstico e guardrail não são cortados", (purpose) => {
     expect(decidirTetoDoPlano({ ...ESTOURADO, purpose }).acao).toBe("seguir");
   });

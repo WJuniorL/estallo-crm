@@ -62,7 +62,7 @@ describe("CommandPalette", () => {
   it("o texto de apoio do item destacado usa a cor de frente do destaque, não o cinza", async () => {
     const user = userEvent.setup();
     abrir();
-    await user.type(screen.getByRole("combobox"), "provedores");
+    await user.type(screen.getByRole("combobox"), "roteadores");
     const destacada = screen.getByRole("option", { selected: true });
     // Cinza sobre o verde do destaque dava 1,2:1. Sem opacidade: o piso de
     // 4,5:1 de lib/branding/contraste.ts só vale para a cor de frente INTEIRA.

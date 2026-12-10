@@ -79,8 +79,6 @@ interface FieldChange {
 
 function buildFieldChanges(a: AgentVersionRow, b: AgentVersionRow): FieldChange[] {
   const fields: Array<[keyof AgentVersionRow, string]> = [
-    ["provider", "Provider"],
-    ["model", "Model"],
     ["channel_session_id", "Canal"],
     ["max_steps", "max_steps"],
     ["history_message_window", "history_message_window"],

@@ -32,6 +32,9 @@ export default defineConfig({
     // inteira. audit()/emit_event reais nunca são alcançados (fetch falha
     // rápido contra porta fechada, engolido pelo try/catch de audit()).
     env: {
+      // Os turnos daqui rodam com modelo dublê e `llmCfg.anthropicApiKey` falsa: o
+      // motor da plataforma precisa ser o mesmo provedor da chave.
+      AI_PROVIDER: "anthropic",
       NEXT_PUBLIC_SUPABASE_URL: "http://127.0.0.1:1",
       NEXT_PUBLIC_SUPABASE_ANON_KEY: "test-anon-key",
       SUPABASE_SERVICE_ROLE_KEY:

@@ -81,7 +81,7 @@ const MOTIVO_DA_PARADA: Record<string, string> = {
   sem_agente_publicado:
     "O agente escolhido não tem versão publicada. Publique-o em Agentes de IA para a automação poder usá-lo.",
   ia_indisponivel:
-    "A IA não está configurada nesta instalação — cadastre uma chave em Provedores de IA.",
+    "A IA não está configurada nesta instalação. Avise o administrador da plataforma.",
   texto_vazio: "A IA não devolveu texto. Revise o contexto que você escreveu para ela.",
   /*
    * Os motivos abaixo chegam à tela pelos mesmos dois canais que os de cima

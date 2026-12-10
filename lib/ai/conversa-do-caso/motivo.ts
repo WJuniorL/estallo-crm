@@ -11,7 +11,7 @@
  * ## Por que esta tradução é OBRIGATÓRIA e não cosmética
  *
  * Os três primeiros erros abaixo acontecem ANTES do `try` de `runModelCall` —
- * sem chave de IA, modelo não habilitado, provider desconhecido — e por isso
+ * sem chave de IA, motor desconhecido — e por isso
  * **não geram linha em `llm_calls`**. A tela de Execuções não os mostra. Se a
  * rota não traduzir, a instalação FRESCA sem chave de IA mostra "Não foi
  * possível responder agora" e ninguém descobre que falta configurar — que é
@@ -26,7 +26,6 @@
  */
 import {
   LlmBudgetExceededError,
-  LlmModelNotEnabledError,
   LlmNotConfiguredError,
   LlmProviderUnknownError,
   OtisSaldoInsuficienteError,
@@ -50,7 +49,7 @@ export function motivoDaConversaDoCaso(erro: unknown): MotivoDaConversa {
   if (erro instanceof LlmNotConfiguredError) return motivo("llm_not_configured");
   if (erro instanceof OtisSaldoInsuficienteError) return motivo("otis_coins_esgotados");
   if (erro instanceof LlmBudgetExceededError) return motivo("orcamento_esgotado");
-  if (erro instanceof LlmModelNotEnabledError || erro instanceof LlmProviderUnknownError) {
+  if (erro instanceof LlmProviderUnknownError) {
     return motivo("modelo_indisponivel");
   }
   // Diz o GESTO, não o estado do servidor: a pessoa que lê ia decidir o caso.

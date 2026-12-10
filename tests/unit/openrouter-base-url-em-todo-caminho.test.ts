@@ -21,31 +21,6 @@ vi.mock("@/lib/env", () => ({
   },
 }));
 
-// Só o 4º caso lê banco: binding da organização em openrouter, sem `base_url`
-// no painel. `@/lib/ai/gateway` fica REAL — é a constante dele que está em jogo.
-vi.mock("@/lib/supabase/admin", () => ({
-  createAdminClient: () => ({
-    from: (tabela: string) => {
-      const linha =
-        tabela === "ai_purpose_bindings"
-          ? { provider: "openrouter", credential_id: "cred-1", model_id: "qwen3.8-flash", base_url: null }
-          : { api_key_encrypted: "x", api_key_iv: "y", api_key_tag: "z" };
-      const chain = {
-        select: () => chain,
-        eq: () => chain,
-        not: () => chain,
-        maybeSingle: async () => ({ data: linha }),
-      };
-      return chain;
-    },
-  }),
-}));
-
-vi.mock("@/lib/crypto/aes_gcm", () => ({
-  decryptKey: () => "chave-decifrada-da-organizacao",
-  byteaToBuffer: (v: unknown) => v,
-}));
-
 const PROXY = "https://meu-proxy.example.com/v1";
 
 let fetchOriginal: typeof globalThis.fetch;
@@ -106,19 +81,17 @@ describe("OPENROUTER_BASE_URL em todo caminho", () => {
     expect(await destinoDe(model)).toEqual(["meu-proxy.example.com"]);
   });
 
-  it("credencial da organização, sem base_url no painel, vai ao gateway da variável", async () => {
-    // Caminho de `lib/ai/gateway-binding.ts` (`instanciar`), que lê a constante
-    // `OPENROUTER_BASE_URL` de `lib/ai/gateway.ts` — e não o `env` do módulo.
-    vi.stubEnv("OPENROUTER_BASE_URL", PROXY);
-    vi.resetModules();
-    const { resolverModeloDoPonto } = await import("@/lib/ai/gateway-binding");
-    const r = await resolverModeloDoPonto(
-      "sentiment_classify",
-      "33333333-3333-4333-8333-333333333333",
-      "anthropic/claude-haiku-4-5",
-    );
-    expect(r?.origem).toBe("binding");
-    expect(await destinoDe(r!.model)).toEqual(["meu-proxy.example.com"]);
+  it("modelo da plataforma (workers fora do seam) vai ao gateway da variável", async () => {
+    vi.stubEnv("AI_PROVIDER", "openrouter");
+    vi.stubEnv("OPENROUTER_API_KEY", "sk-or-x");
+    envMock.OPENROUTER_BASE_URL = PROXY;
+    try {
+      vi.resetModules();
+      const { modeloDaPlataforma } = await import("@/lib/ai/gateway");
+      expect(await destinoDe(modeloDaPlataforma()!.model)).toEqual(["meu-proxy.example.com"]);
+    } finally {
+      delete envMock.OPENROUTER_BASE_URL;
+    }
   });
 
   it("sem a variável, continua na OpenRouter", async () => {
@@ -157,15 +130,12 @@ describe("OpenRouter fala chat/completions em todo caminho", () => {
     expect(caminhos).toEqual(["/api/v1/chat/completions"]);
   });
 
-  it("credencial da organização (pontos de IA)", async () => {
+  it("modelo da plataforma", async () => {
+    vi.stubEnv("AI_PROVIDER", "openrouter");
+    vi.stubEnv("OPENROUTER_API_KEY", "sk-or-x");
     vi.resetModules();
-    const { resolverModeloDoPonto } = await import("@/lib/ai/gateway-binding");
-    const r = await resolverModeloDoPonto(
-      "sentiment_classify",
-      "33333333-3333-4333-8333-333333333333",
-      "anthropic/claude-haiku-4-5",
-    );
-    await destinoDe(r!.model);
+    const { modeloDaPlataforma } = await import("@/lib/ai/gateway");
+    await destinoDe(modeloDaPlataforma()!.model);
     expect(caminhos).toEqual(["/api/v1/chat/completions"]);
   });
 

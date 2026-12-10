@@ -31,14 +31,12 @@ import type { Socket } from "node:net";
 import { pcm16ToUlaw, ulawToPcm16 } from "@/lib/voip/ulaw";
 import { somarUsoDaResposta, usoVazio, type UsoDaSessao } from "./uso-da-sessao";
 
-// Fallback só pra quem ainda não configurou nada na aba Voz do agente
-// (config.voice_model) -- normalmente this.ctx.voiceModel já vem preenchido
-// pelo worker, que lê do agente antes de instanciar esta classe.
+// O modelo de voz é decisão da instalação, igual para toda organização.
 // `??` NÃO serve aqui: o `.env.example` entrega `OPENAI_REALTIME_MODEL=` VAZIA,
 // e quem copia o exemplo receberia a string vazia no lugar do padrão — o nome
 // do modelo iria vazio para a API. Vazio (ou só espaço) conta como ausente,
 // mesma regra de `graphVersion()` em lib/graph-version.ts.
-const REALTIME_MODEL_FALLBACK = process.env.OPENAI_REALTIME_MODEL?.trim() || "gpt-realtime";
+const REALTIME_MODEL = process.env.OPENAI_REALTIME_MODEL?.trim() || "gpt-realtime";
 
 const FRAME_TYPE = { HANGUP: 0x00, UUID: 0x01, DTMF: 0x03, AUDIO: 0x10 } as const;
 
@@ -75,8 +73,6 @@ export interface AudioSocketCallContext {
   voice: string;
   /** 0.25-1.5, 1.0 = padrao do modelo. */
   voiceSpeed: number;
-  /** Modelo Realtime (gpt-realtime, gpt-realtime-2.1, ...) -- ver guardrails-schema.ts. */
-  voiceModel?: string;
   /** Chave da OpenAI pra esta org -- ver resolverChaveOpenAiDaVoz em lib/ai/agents.ts. */
   apiKey?: string;
   onTranscriptTurn: (turn: { speaker: "agent" | "customer"; text: string }) => void;
@@ -168,7 +164,7 @@ export class AudioSocketCallBridge {
     private socket: Socket,
     private ctx: AudioSocketCallContext,
   ) {
-    this.realtimeModel = ctx.voiceModel ?? REALTIME_MODEL_FALLBACK;
+    this.realtimeModel = REALTIME_MODEL;
     const apiKey = ctx.apiKey || process.env.OPENAI_API_KEY!;
     const realtimeUrl = `wss://api.openai.com/v1/realtime?model=${this.realtimeModel}`;
     this.realtimeWs = new WebSocket(realtimeUrl, {

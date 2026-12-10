@@ -477,7 +477,7 @@ export async function startWorker(
           error: errMsg(err),
         });
         try {
-          await avisarFaltaDeSaldo(pool, job.organization_id, err);
+          await avisarFaltaDeSaldo(pool, job.organization_id);
         } catch (avisoErr) {
           log.error("aviso de falta de saldo não entrou na Central", { job_id: job.id, error: errMsg(avisoErr) });
         }

@@ -31,7 +31,7 @@ Estallo CRM é o SaaS comercial da Estallo para atendimento e vendas por WhatsAp
 - **WhatsApp:** WAHA Plus, engine NOWEB
 - **Filas/eventos:** `event_log` table + workers (não usar Inngest/Trigger no MVP)
 - **Rate limit:** Upstash Redis sliding window
-- **AI:** Vercel AI Gateway (Anthropic primário; embeddings pela OpenAI ou, por escolha da organização, pelo Google — `lib/ai/embeddings/chave.ts`); strings tipo `"anthropic/claude-sonnet-4-6"`
+- **AI:** motor único da plataforma, escolhido no servidor (`lib/ai/modelo-da-plataforma.ts`: `AI_PROVIDER`, padrão `openai`, e `AI_MODEL`, padrão `gpt-6-luna`), com a chave da instalação. A organização não cadastra chave nem escolhe modelo. Embeddings em `openai/text-embedding-3-small` (`lib/ai/embeddings/chave.ts`)
 - **Validação:** Zod em todo input externo (request body, webhook payload, env)
 - **Observability:** Sentry com `beforeSend` sanitizado
 

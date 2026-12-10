@@ -169,16 +169,6 @@ describe("a sétima cópia não nasce", () => {
       motivo: "mesmo rótulo de CANAL, no resumo da configuração da campanha",
     },
     {
-      arquivo: "lib/prospecting/agent-setup.ts",
-      trecho: "label: `${row.provider} · ${row.display_name ?? row.model}`,",
-      motivo: "nome do MODELO de IA (ai_models.display_name), não de pessoa",
-    },
-    {
-      arquivo: "lib/prospecting/agent-setup.ts",
-      trecho: "?.display_name ?? selected.modelId}`,",
-      motivo: "o mesmo rótulo de modelo, no caminho em que a escolha já veio da tela",
-    },
-    {
       arquivo: "app/api/v1/channels/official/route.ts",
       trecho: "displayName: data?.display_name ?? null,",
       motivo: "nome do NÚMERO no canal oficial da Meta, não de contato",
@@ -212,11 +202,6 @@ describe("a sétima cópia não nasce", () => {
       arquivo: "components/connections/RedesSociaisClient.tsx",
       trecho: "{orfao.display_name ?? orfao.account_id}",
       motivo: "rótulo do CANAL órfão (channel_sessions), não de contato",
-    },
-    {
-      arquivo: "lib/ai/classifier-models.ts",
-      trecho: "display_name: m.display_name ?? m.model_id,",
-      motivo: "nome de MODELO de IA",
     },
     {
       arquivo: "components/chat-suspenso/ChatSuspenso.tsx",

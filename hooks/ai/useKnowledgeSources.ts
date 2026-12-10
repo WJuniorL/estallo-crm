@@ -4,7 +4,6 @@ import { toast } from "sonner";
 import { apiClient } from "@/lib/api/client";
 import { showApiError } from "@/components/feedback/ApiErrorToast";
 import { useT } from "@/hooks/i18n/useT";
-import type { EstadoDaChave } from "@/components/ai/ChaveDeConhecimento";
 
 export interface SourceRow {
   id: string;
@@ -41,7 +40,6 @@ interface ListResponse {
 }
 
 export const sourcesQueryKey = () => ["ai", "knowledge", "sources"] as const;
-export const chaveQueryKey = () => ["ai", "knowledge", "chave"] as const;
 
 /**
  * Os materiais da ORGANIZAÇÃO.
@@ -63,38 +61,6 @@ export function useKnowledgeSources(opts?: { initialData?: SourceRow[] }) {
       }
     },
     ...(opts?.initialData ? { initialData: opts.initialData } : {}),
-  });
-}
-
-/**
- * Dá para indexar? Com qual chave? É o que a tela precisa dizer ANTES do cadastro.
- *
- * ## Por que isto tem `refetchInterval`
- *
- * A validação da chave com o provedor acontece EM SEGUNDO PLANO — `guardarCredencial`
- * responde assim que cifra e grava, e só depois confirma com o provedor. Entre os
- * dois momentos a chave existe e ainda não é utilizável, então a tela continua
- * dizendo "falta uma chave" para quem acabou de colá-la. Medido na prova de
- * tela: a credencial estava no banco e validada, e a tela seguia mostrando o
- * aviso — só um F5 mudava.
- *
- * O intervalo é ligado APENAS nesse estado transitório: existe credencial de embedding
- * e ela ainda não serve. Fora dele o polling seria custo sem informação.
- */
-export function useEstadoDaChave(initial?: EstadoDaChave) {
-  return useQuery({
-    queryKey: chaveQueryKey(),
-    queryFn: async () => {
-      const res = await apiClient.get<{ data: EstadoDaChave }>("/api/v1/ai/knowledge/chave");
-      return res.data;
-    },
-    refetchInterval: (query) => {
-      const d = query.state.data;
-      if (!d) return false;
-      const esperandoValidacao = !d.pode_indexar && d.credenciais_embedding.length > 0;
-      return esperandoValidacao ? 2_000 : false;
-    },
-    ...(initial ? { initialData: initial } : {}),
   });
 }
 

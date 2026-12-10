@@ -318,6 +318,7 @@ describe("a visão de imagem respeita o teto de gasto", () => {
 
   it("os degraus 1 e 2 da transcrição ficam fora do gate: com o teto estourado o áudio ainda vira texto", async () => {
     armarTeto();
+    vi.stubEnv("OPENAI_API_KEY", "chave-da-instalacao");
     linhaDaMensagem = { ...linhaDaMensagem, type: "audio", media_mime: "audio/ogg", media_storage_path: "org1/conv1/msg1.ogg" };
 
     await deriveMessageMedia(eventRow());

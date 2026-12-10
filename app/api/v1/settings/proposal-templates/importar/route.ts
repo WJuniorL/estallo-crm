@@ -8,7 +8,7 @@ import { requireRole } from "@/lib/auth/require-role";
 import { requireSupportWrite } from "@/lib/impersonate/support";
 import { env } from "@/lib/env";
 import { llmEdgeConfigFromEnv } from "@/lib/agent-engine/edge/llm/credentials";
-import { LlmBudgetExceededError, LlmModelNotEnabledError, LlmProviderUnknownError } from "@/lib/agent-engine/edge/llm/run-model-call";
+import { LlmBudgetExceededError, LlmProviderUnknownError } from "@/lib/agent-engine/edge/llm/run-model-call";
 import { getSkillsPool } from "@/lib/ai/skills/db";
 import { PdfExtractError, extractPdfText } from "@/lib/ai/rag/extractors/pdf";
 import { extractMarkdownText } from "@/lib/ai/rag/extractors/markdown";
@@ -85,7 +85,7 @@ export async function POST(req: NextRequest): Promise<Response> {
     });
     return ok({ disponivel: true, modelo, erros }, { requestId });
   } catch (err) {
-    if (err instanceof LlmBudgetExceededError || err instanceof LlmProviderUnknownError || err instanceof LlmModelNotEnabledError) {
+    if (err instanceof LlmBudgetExceededError || err instanceof LlmProviderUnknownError) {
       return ok({ disponivel: false, motivo: err.message }, { requestId });
     }
     throw err;

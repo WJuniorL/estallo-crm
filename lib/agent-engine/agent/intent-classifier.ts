@@ -1,6 +1,6 @@
 /**
- * Classificador de intenção do Intent Router (Fase 3 — Task 3). Roda um modelo
- * BARATO (router.classifierModel, config da org via ai_routers) pelo MESMO seam
+ * Classificador de intenção do Intent Router (Fase 3 — Task 3). Roda o modelo da
+ * plataforma pelo MESMO seam
  * agnóstico (runModelCall, purpose 'intent_router') pra decidir pra qual agente
  * do router o turno deve ir. Mesmo padrão de stage-classifier.ts: o classificador
  * SUGERE, nunca escreve estado — quem decide o roteamento é o chamador (Task 4).
@@ -9,7 +9,7 @@
  * JSON malformado, campo faltando, intenção alucinada (fora da lista de members
  * do router) ou confidence fora de [0,1]/não-numérico tudo vira veredito nulo
  * ({ intentName: null, confidence: 0 }). classifyIntent embrulha tudo em
- * try/catch: qualquer erro (falha do modelo, LlmModelNotEnabledError, timeout)
+ * try/catch: qualquer erro (falha do modelo, timeout)
  * vira log.warn + null — o chamador cai no fallbackAgentId do router.
  */
 import type pg from 'pg';
@@ -141,15 +141,6 @@ export async function classifyIntent(
         leadId: input.leadId,
         jobId: input.jobId,
         purpose: 'intent_router',
-        // Sem modelo próprio ("Automático"), não passa nenhum: o seam resolve
-        // pelo painel de provedores ou pelo padrão da organização.
-        ...(input.router.classifierModel ? { model: input.router.classifierModel } : {}),
-        // Sem isto, o modelo do roteador viaja para o provedor da ORG: escolher
-        // um modelo OpenAI numa org configurada como Anthropic mandava o id para
-        // o lugar errado, e a classificação falhava sempre.
-        ...(input.router.classifierProvider
-          ? { llmOverride: { provider: input.router.classifierProvider } }
-          : {}),
         messages: [
           {
             role: 'user',

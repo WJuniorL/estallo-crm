@@ -16,14 +16,12 @@
  *   pnpm exec tsx --env-file=.env.local scripts/provoke-agent-turn.ts \
  *     [--text "..."] [--session <waha_session_name>] [--app-url http://localhost:3002]
  *
- * O `--env-file` não é opcional: `lib/crypto/aes_gcm` importa `lib/env`, que
- * valida o ambiente do PROCESSO (o parser de .env.local daqui alimenta só este
- * script).
+ * Exige a chave de IA da instalação no `.env.local` (a mesma do app e do worker).
  */
 
 import { createClient } from "@supabase/supabase-js";
 
-import { bufToBytea, encryptKey } from "@/lib/crypto/aes_gcm";
+import { chaveDaPlataforma, motorDaPlataforma, VARIAVEL_DA_CHAVE } from "@/lib/ai/modelo-da-plataforma";
 import { carregarEnvLocal } from "../scripts/lib/env-de-teste";
 
 const env = carregarEnvLocal();
@@ -42,80 +40,6 @@ const SESSION_NAME = arg("session", "e2e-radar-session");
 const TEXT = arg("text", "Oi! Vi o anuncio de voces. Quanto custa e como funciona a entrega?");
 const FROM = arg("from", "5531988887777");
 
-/**
- * Garante uma credencial BYOK REAL para a org.
- *
- * Sem isto o turno morre com `Invalid authentication tag length: 1`: os seeds de
- * e2e criam `ai_provider_credentials` com bytea placeholder (`\x00`) e um dos
- * specs marca `validated_at` — a resolução de credencial prefere a BYOK mais
- * recente ativa+validada e tenta decifrar o placeholder. Inserimos uma linha NOVA
- * (não mexemos na fixture alheia): mais recente vence o `order by created_at desc`.
- */
-async function ensureRealCredential(orgId: string): Promise<void> {
-  const key = env.ANTHROPIC_API_KEY;
-  if (!key) throw new Error("ANTHROPIC_API_KEY ausente no .env.local — sem ela não há turno real");
-  const label = "Baseline Canais (chave real de plataforma)";
-  const { data: existing } = await admin
-    .from("ai_provider_credentials")
-    .select("id")
-    .eq("organization_id", orgId)
-    .eq("label", label)
-    .maybeSingle();
-  if (existing) {
-    console.log(`[provoke] credencial real já existe: ${(existing as { id: string }).id}`);
-    return;
-  }
-  const enc = encryptKey(key);
-  const { data, error } = await admin
-    .from("ai_provider_credentials")
-    .insert({
-      organization_id: orgId,
-      provider: "anthropic",
-      label,
-      api_key_encrypted: bufToBytea(enc.ciphertext),
-      api_key_iv: bufToBytea(enc.iv),
-      api_key_tag: bufToBytea(enc.tag),
-      api_key_last4: key.slice(-4),
-      is_active: true,
-      validated_at: new Date().toISOString(),
-    } as never)
-    .select("id")
-    .single();
-  if (error || !data) throw new Error(`insert ai_provider_credentials: ${error?.message}`);
-  console.log(`[provoke] credencial real criada: ${(data as { id: string }).id}`);
-}
-
-/**
- * `organizations.settings.llm.default_model` — sem ele o turno morre com
- * "modelo LLM não definido". Numa instalação real quem preenche é a tela de
- * setup de IA; num banco fresco de baseline, preenchemos aqui.
- */
-async function ensureDefaultModel(orgId: string): Promise<void> {
-  const { data: org, error } = await admin
-    .from("organizations")
-    .select("settings")
-    .eq("id", orgId)
-    .single();
-  if (error || !org) throw new Error(`select organizations: ${error?.message}`);
-  const settings = ((org as { settings: Record<string, unknown> | null }).settings ?? {}) as Record<
-    string,
-    unknown
-  >;
-  const llm = (settings.llm ?? {}) as Record<string, unknown>;
-  if (typeof llm.default_model === "string" && llm.default_model.length > 0) {
-    console.log(`[provoke] default_model já definido: ${llm.default_model}`);
-    return;
-  }
-  const model = arg("model", "claude-sonnet-4-5");
-  const next = { ...settings, llm: { ...llm, provider: "anthropic", default_model: model } };
-  const { error: upErr } = await admin
-    .from("organizations")
-    .update({ settings: next } as never)
-    .eq("id", orgId);
-  if (upErr) throw new Error(`update organizations.settings: ${upErr.message}`);
-  console.log(`[provoke] default_model definido: ${model}`);
-}
-
 async function main(): Promise<void> {
   const { data: session, error } = await admin
     .from("channel_sessions")
@@ -131,8 +55,10 @@ async function main(): Promise<void> {
     webhook_path_token: string;
   };
 
-  await ensureRealCredential(s.organization_id);
-  await ensureDefaultModel(s.organization_id);
+  // O turno usa o motor e a chave da instalação (env do app e do worker).
+  if (!chaveDaPlataforma(env)) {
+    throw new Error(`${VARIAVEL_DA_CHAVE[motorDaPlataforma(env).provider]} ausente no .env.local — sem ela não há turno real`);
+  }
 
   const externalId = `false_${FROM}@c.us_BASELINE${Date.now()}`;
   const body = {

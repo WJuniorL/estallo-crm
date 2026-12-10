@@ -38,10 +38,8 @@ import { acimaDoTeto, mensagemDoTeto, type TetosDoAgente } from "@/lib/planos/te
 import Link from "next/link";
 
 import { TETO_TOOLS_POR_AGENTE } from "@/lib/mcp/tools/selecao-por-pacote";
-import { PROVEDOR_POR_ASSINATURA, PROVEDORES } from "@/lib/ai/pontos/provedores";
+import { IA_NAO_CONFIGURADA } from "@/lib/ai/modelo-da-plataforma";
 
-import { ModelPicker, useModelMeta } from "./ModelPicker";
-import { CHAVE_DA_INSTALACAO, CredentialPicker, STATUS_LABEL, findCredential } from "./CredentialPicker";
 import { rotuloDoEstadoDoCanal } from "@/lib/channels/estado";
 import { bloqueioDePublicacao } from "@/lib/ai/agents/bloqueio-de-publicacao";
 import { mesmoRascunho } from "@/lib/ai/agents/mesmo-rascunho";
@@ -74,8 +72,6 @@ import {
 import type { SelectableChannel as ChannelSessionLite } from "@/lib/channels/selectable";
 import type { AgentRow } from "@/hooks/ai/useAgent";
 import type { AgentVersionRow } from "@/hooks/ai/useAgentVersions";
-import type { CredentialRow, Provider } from "@/hooks/ai/useCredentials";
-import { credentialStatus } from "@/hooks/ai/useCredentials";
 import type { FunilDaResposta } from "@/hooks/pipelines/usePipelines";
 import { callbacksHabilitados } from "@/lib/followup/callback-policy";
 
@@ -99,30 +95,8 @@ export type { ChannelSessionLite };
 const ID_DO_MOTIVO_DO_PUBLICAR = "motivo-do-publicar";
 
 interface BaseProps {
-  credentials: CredentialRow[];
-  /**
-   * Provedores cujas chaves vieram na INSTALAÇÃO (o `.env`), e não da tela de
-   * Credenciais. Sem isto, o editor exigia uma linha em `ai_provider_credentials`
-   * que a instalação pelo kit nunca cria — e o dono caía numa tela onde não
-   * conseguia salvar nada.
-   */
-  provedoresDaInstalacao?: string[];
-  /**
-   * O provedor que a organização já usa — `organizations.settings.llm.provider`,
-   * lido pela página de CRIAÇÃO junto com as credenciais.
-   *
-   * É o defeito do "agente novo já nasce Anthropic": o formulário oferecia
-   * `anthropic` (e "Cadastrar credencial anthropic") para uma organização cuja
-   * única chave é da OpenAI. Aqui só o valor chega; quem lê `settings` é a
-   * página server component, do mesmo jeito que as credenciais.
-   */
-  provedorPadrao?: string;
-  /**
-   * Os provedores que ESTA instalação oferece — o servidor filtra por
-   * `idsDosProvedoresOferecidos` (a assinatura do ChatGPT só com o módulo
-   * `login_codex` ligado). Ausente = sem a assinatura (falha fechada).
-   */
-  provedoresOferecidos?: readonly string[];
+  /** A instalação tem a chave de IA? Sem ela o agente não vai ao ar. */
+  iaConfigurada: boolean;
   channelSessions: ChannelSessionLite[];
   routerMembership?: { routerId: string; routerName: string } | null;
   readOnly?: boolean;
@@ -177,9 +151,6 @@ interface FormState {
   name: string;
   description: string;
   priority: number;
-  provider: Provider;
-  model: string;
-  credential_id: string;
   channel_session_id: string;
   system_prompt: string;
   tool_ids: string[];
@@ -206,8 +177,6 @@ interface FormState {
   followup: FollowupValue;
   // Papel OPERADOR (spec 16 §3.2) — o que mexe no sistema depois da conversa.
   operator_enabled: boolean;
-  /** "" = herda o modelo do Conversador (vira null no payload). */
-  operator_model: string;
   operator_tool_ids: string[];
   pipeline_ids: string[];
   knowledge_source_ids: string[];
@@ -239,54 +208,16 @@ const DEFAULT_TRIGGER: TriggerValue = {
   concurrency: "one_per_conversation",
 };
 
-const SEM_A_ASSINATURA: readonly string[] = PROVEDORES.map((p) => p.id).filter(
-  (id) => id !== PROVEDOR_POR_ASSINATURA,
-);
-
-/**
- * O provedor inicial de um agente que ainda não tem versão.
- *
- * Só a lista que o seletor OFERECE vale como resposta: `settings.llm` é jsonb
- * gravado por várias telas, e um id que `PROVEDORES` não conhece cairia num
- * `<Select>` sem opção correspondente — o campo abrindo em branco e o
- * formulário pedindo para escolher de novo. Fora da lista, `anthropic` (o que
- * o seed da instalação sempre teve).
- */
-export function provedorInicial(
-  provedorPadrao?: string,
-  oferecidos: readonly string[] = SEM_A_ASSINATURA,
-): Provider {
-  if (provedorPadrao && oferecidos.includes(provedorPadrao)) {
-    return provedorPadrao as Provider;
-  }
-  return "anthropic";
-}
-
 export function buildState(args: {
   agent?: AgentRow;
   version: AgentVersionRow | null;
   t: (texto: string) => string;
-  /**
-   * O provedor que a ORGANIZAÇÃO já usa (`organizations.settings.llm.provider`).
-   *
-   * Sem isto, um agente NOVO nascia `anthropic` — e o formulário mostrava
-   * "Cadastrar credencial anthropic" para uma organização que só tem chave da
-   * OpenAI. A escolha passa a herdar o que a instalação já decidiu; o `anthropic`
-   * continua sendo o último degrau, para instalação que ainda não escolheu nada.
-   */
-  provedorPadrao?: string;
-  provedoresOferecidos?: readonly string[];
 }): FormState {
-  const { agent, version, t, provedorPadrao, provedoresOferecidos } = args;
+  const { agent, version, t } = args;
   return {
     name: agent?.name ?? "",
     description: agent?.description ?? "",
     priority: agent?.priority ?? 0,
-    provider: (version?.provider as Provider) ?? provedorInicial(provedorPadrao, provedoresOferecidos),
-    model: version?.model ?? "",
-    // `null` gravado = a versão usa a chave da instalação. Sem esta tradução,
-    // reabrir o agente mostraria o campo em branco e pediria para escolher de novo.
-    credential_id: version ? (version.credential_id ?? CHAVE_DA_INSTALACAO) : "",
     channel_session_id: version?.channel_session_id ?? "",
     // O DEFAULT vira o prompt real do agente se ninguém editar — por isso é
     // traduzido de verdade (não só a interface): em espanhol ele instrui a IA
@@ -321,9 +252,6 @@ export function buildState(args: {
         }
       : DEFAULT_FOLLOWUP,
     operator_enabled: version?.operator_enabled ?? false,
-    // O form usa "" onde o banco usa null — Select controlado não aceita null.
-    // A conversão de volta acontece em `toVersionPayload`, num ponto só.
-    operator_model: version?.operator_model ?? "",
     operator_tool_ids: version?.operator_tool_ids ?? [],
     // `?? []` = nenhum funil. Agente novo nasce fechado, como o banco.
     pipeline_ids: version?.pipeline_ids ?? [],
@@ -355,10 +283,6 @@ function toCadastroPayload(s: FormState) {
 function toVersionPayload(s: FormState) {
   return {
     system_prompt: s.system_prompt,
-    provider: s.provider,
-    model: s.model,
-    // O token é da TELA; o contrato da versão é `null` = chave da instalação.
-    credential_id: s.credential_id === CHAVE_DA_INSTALACAO ? null : s.credential_id,
     // "" na tela é "ainda não escolhi o número", e no contrato da versão isso é
     // `null`. Sem a tradução, o Zod recusaria a string vazia e o rascunho de
     // quem ainda não conectou o WhatsApp não salvaria — o defeito de origem.
@@ -380,9 +304,6 @@ function toVersionPayload(s: FormState) {
     inbound_debounce_ms: s.inbound_debounce_ms,
     followup: s.followup,
     operator_enabled: s.operator_enabled,
-    // "" (não escolheu) → null (herda o do Conversador). São o mesmo conceito em
-    // camadas diferentes, e o mapeamento vive AQUI para não se espalhar.
-    operator_model: s.operator_model.trim() === "" ? null : s.operator_model.trim(),
     operator_tool_ids: s.operator_tool_ids,
     pipeline_ids: s.pipeline_ids,
     knowledge_source_ids: s.knowledge_source_ids,
@@ -406,12 +327,7 @@ export function AgentForm(props: Props) {
       const ref = props.base ?? props.draft ?? props.published;
       return buildState({ agent: props.agent, version: ref, t });
     }
-    return buildState({
-      version: null,
-      t,
-      provedorPadrao: props.provedorPadrao,
-      provedoresOferecidos: props.provedoresOferecidos,
-    });
+    return buildState({ version: null, t });
   }, [isEdit, props, t]);
 
   const tetos = props.tetos ?? {};
@@ -457,15 +373,7 @@ export function AgentForm(props: Props) {
     setForm((prev) => ({ ...prev, ...p }));
   }
 
-  // Quando provider muda, limpa credential e modelo (eles dependem do provider).
-  function changeProvider(p: Provider) {
-    patch({ provider: p, credential_id: "", model: "" });
-  }
-
-  const cred = findCredential(props.credentials, form.credential_id);
-  const credSt = cred ? credentialStatus(cred) : null;
   const channelSession = props.channelSessions.find((c) => c.id === form.channel_session_id);
-  const modelMeta = useModelMeta(form.provider, form.model);
 
   // ---------------------------------------------------------------------
   // Validação (espelha versionCreateSchema, no client; server revalida).
@@ -493,17 +401,6 @@ export function AgentForm(props: Props) {
       errors.system_prompt =
         `${t("As instruções têm")} ${tamanhoDoPrompt.toLocaleString("pt-BR")} ${t("caracteres, e o máximo é 20.000. Corte")} ` +
         `${(tamanhoDoPrompt - 20000).toLocaleString("pt-BR")} ${t("para conseguir salvar.")}`;
-    if (!form.model) errors.model = t("Escolha o modelo de inteligência artificial.");
-    if (!form.credential_id)
-      errors.credential_id = t("Escolha a chave de acesso da empresa de inteligência artificial.");
-    // Escolher "a chave desta instalação" para um provedor que a instalação NÃO
-    // tem seria publicar um agente que morre em toda mensagem. A mesma recusa
-    // existe no servidor (rota de versões); aqui ela chega antes do clique.
-    if (
-      form.credential_id === CHAVE_DA_INSTALACAO &&
-      !(props.provedoresDaInstalacao ?? []).includes(form.provider)
-    )
-      errors.credential_id = `${t("Esta instalação não tem chave de")} ${form.provider}. ${t("Escolha outra empresa de IA ou cadastre uma chave.")}`;
     // ⚠️ O NÚMERO NÃO ENTRA AQUI — de propósito, e não por esquecimento.
     //
     // Esta lista é o que impede de SALVAR. Exigir o número aqui travava o
@@ -536,14 +433,8 @@ export function AgentForm(props: Props) {
   const isValid = Object.keys(validation).length === 0;
 
   /**
-   * A dica do botão "Publicar" — uma frase, vinda de UM motivo.
-   *
-   * A régua é `lib/ai/agents/bloqueio-de-publicacao.ts`, e ela saiu daqui porque
-   * aqui ela estava errada para o caso mais comum do produto: perguntava por uma
-   * LINHA de credencial (`cred`), e "a chave desta instalação" não é uma linha —
-   * é `credential_id: null`. Quem instalou pelo kit e nunca abriu a tela de
-   * Credenciais via o botão desabilitado para sempre, pedindo para escolher a
-   * chave que tinha acabado de escolher.
+   * A dica do botão "Publicar" — uma frase, vinda de UM motivo
+   * (`lib/ai/agents/bloqueio-de-publicacao.ts`).
    */
   const publishBlockReason = React.useMemo(() => {
     if (!isEdit) return t("Salve o agent antes de publicar.");
@@ -551,14 +442,7 @@ export function AgentForm(props: Props) {
       temRascunhoVigente: !!props.draft,
       formularioValido: isValid,
       alteracoesNaoSalvas: dirty,
-      provedor: form.provider,
-      chave: {
-        daInstalacao: form.credential_id === CHAVE_DA_INSTALACAO,
-        instalacaoTemChaveDoProvedor: (props.provedoresDaInstalacao ?? []).includes(
-          form.provider,
-        ),
-        estadoDaCredencialDaOrg: credSt,
-      },
+      iaConfigurada: props.iaConfigurada,
       numero: { estado: channelSession?.status ?? null },
     });
     if (!motivo) return null;
@@ -569,12 +453,8 @@ export function AgentForm(props: Props) {
         return t("Resolva os erros do formulário.");
       case "alteracoes_nao_salvas":
         return t("Salve o rascunho antes de publicar.");
-      case "instalacao_sem_chave_do_provedor":
-        return `${t("Esta instalação não tem chave de")} ${motivo.provedor}. ${t("Escolha outra empresa de IA ou cadastre uma chave.")}`;
-      case "sem_chave":
-        return t("Escolha a chave de acesso da empresa de inteligência artificial.");
-      case "chave_nao_utilizavel":
-        return `${t("Credencial")} ${motivo.provedor} ${motivo.estado === "invalid" ? t("inválida") : t("ainda não validada")}.`;
+      case "ia_nao_configurada":
+        return t(IA_NAO_CONFIGURADA);
       case "sem_numero":
         return t(
           "Escolha por qual número de WhatsApp ele atende. O rascunho está salvo; conecte um número em Conexões e volte aqui para publicar.",
@@ -582,7 +462,7 @@ export function AgentForm(props: Props) {
       case "numero_desconectado":
         return `${t("Número WhatsApp não está conectado (status:")} ${motivo.estado}).`;
     }
-  }, [isEdit, props, isValid, dirty, credSt, form.provider, form.credential_id, channelSession, t]);
+  }, [isEdit, props, isValid, dirty, channelSession, t]);
 
   // ---------------------------------------------------------------------
   // Handlers
@@ -825,12 +705,8 @@ export function AgentForm(props: Props) {
         <PainelDoOperador
           enabled={form.operator_enabled}
           onEnabledChange={(v) => patch({ operator_enabled: v })}
-          model={form.operator_model}
-          onModelChange={(v) => patch({ operator_model: v })}
-          provider={form.provider}
           toolIds={form.operator_tool_ids}
           onToolIdsChange={(ids) => patch({ operator_tool_ids: ids })}
-          modeloDoConversador={form.model}
           agentId={props.mode === "edit" ? props.agent.id : null}
           disabled={disabled}
         />
@@ -903,77 +779,6 @@ export function AgentForm(props: Props) {
                 )}
               </p>
             </div>
-          </Card>
-
-          {/* Provider + credential + model */}
-          <Card className="space-y-3 p-4">
-            <h3 className="text-sm font-medium">{t("A inteligência que ele usa")}</h3>
-            <div className="space-y-1">
-              <Label htmlFor="provider">{t("Empresa de inteligência artificial")}</Label>
-              <Select
-                value={form.provider}
-                onValueChange={(v) => changeProvider(v as Provider)}
-                disabled={disabled}
-              >
-                <SelectTrigger id="provider">
-                  <SelectValue />
-                </SelectTrigger>
-                <SelectContent>
-                  {/*
-                    Derivado de PROVEDORES, nunca escrito à mão: esta lista tinha
-                    três itens fixos enquanto o sistema executava quatro, e a
-                    OpenRouter — a opção [1] do instalador — não aparecia. Um
-                    agente publicado nela abria com o campo em BRANCO, porque
-                    nenhum item casava com o valor, e o primeiro save silencioso
-                    trocava o provedor do dono por outro.
-                  */}
-                  {/*
-                    Só o que a instalação oferece — mais o provedor já gravado,
-                    para o campo não abrir em branco (o mesmo defeito acima); a
-                    gravação é que recusa um desligado.
-                  */}
-                  {PROVEDORES.filter(
-                    (p) =>
-                      (props.provedoresOferecidos ?? SEM_A_ASSINATURA).includes(p.id) ||
-                      p.id === form.provider,
-                  ).map((p) => (
-                    <SelectItem key={p.id} value={p.id}>
-                      {p.rotulo}
-                    </SelectItem>
-                  ))}
-                </SelectContent>
-              </Select>
-            </div>
-
-            <ModelPicker
-              provider={form.provider}
-              value={form.model}
-              onChange={(modelId) => patch({ model: modelId })}
-              disabled={disabled}
-              id="model"
-            />
-            {validation.model ? (
-              <p className="text-xs text-destructive">{validation.model}</p>
-            ) : null}
-
-            <CredentialPicker
-              provider={form.provider}
-              credentials={props.credentials}
-              value={form.credential_id}
-              onChange={(id) => patch({ credential_id: id })}
-              disabled={disabled}
-              id="credential_id"
-              instalacaoTemChave={(props.provedoresDaInstalacao ?? []).includes(form.provider)}
-            />
-            {validation.credential_id ? (
-              <p className="text-xs text-destructive">{validation.credential_id}</p>
-            ) : null}
-            {cred && credSt && credSt !== "validated" ? (
-              <p className="text-xs text-amber-600 dark:text-amber-400">
-                {t("Credencial selecionada está com status")} {t(STATUS_LABEL[credSt])}
-                {t(". Publish bloqueado até validar.")}
-              </p>
-            ) : null}
           </Card>
 
           {/* WhatsApp session */}
@@ -1179,7 +984,7 @@ export function AgentForm(props: Props) {
                 </span>
                 <TokenCounter
                   text={form.system_prompt}
-                  contextWindow={modelMeta?.context_window ?? null}
+                  contextWindow={null}
                   className="text-xs"
                 />
               </div>

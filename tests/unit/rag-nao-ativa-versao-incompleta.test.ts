@@ -32,7 +32,7 @@ vi.mock("@/lib/ai/embed", () => ({
 }));
 vi.mock("@/lib/ai/embeddings/chave", () => ({
   resolverChaveDeEmbedding: vi.fn(),
-  modeloDeEmbedding: () => "openai/text-embedding-3-small",
+  MODELO_DE_EMBEDDING: "openai/text-embedding-3-small",
 }));
 vi.mock("@/lib/ai/rag/debounce", () => ({ acquireDebounce: vi.fn() }));
 // O documento puxa os extratores (pdf); o caminho exercitado aqui é o de FAQ.

@@ -3,27 +3,15 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type * as ModuloDeTranscricao from "@/lib/messaging/media/transcription";
 
 /**
- * Issue #855 — o worker de mídia ignorava a `base_url` do binding de visão.
- *
- * O ponto `visao_de_imagem` aceita um endpoint próprio (é o que o painel de
- * Provedores oferece para quem aponta para um gateway compatível) e o turno do
- * agente honra esse endereço: `run-model-call` chama
- * `factory(config.apiKey, model, decisao.baseUrl ?? undefined)`. O worker de
- * mídia montava o mesmo binding e chamava `factory(apiKey, model)` — sem o
- * terceiro argumento —, então a derivação caía no endpoint padrão do provedor
- * (no roteador, `OPENROUTER_ENDPOINT`) enquanto o chat do mesmo binding
- * funcionava.
- *
- * O que estes casos exercitam: as deps que o worker entrega ao
- * `deriveMediaText` recebem a `base_url` do binding, e é ELA que chega ao
- * factory. Sem a correção, o primeiro caso fica vermelho.
+ * O worker de mídia e o ENDEREÇO do serviço de transcrição do `.env`: a chamada
+ * leva a chave no cabeçalho, então destino interno é recusado antes de ela sair,
+ * salvo o que o dono da instalação autorizou (#964, #1004). O motivo técnico vai
+ * para o log; a Central só diz a quem avisar.
  */
 
 const downloadMock = vi.fn();
 const updateEqMock = vi.fn();
 const inboxInsertMock = vi.fn();
-/** O factory do provedor — é o que a issue diz estar sem o endereço do binding. */
-const factoryMock = vi.fn(() => "modelo-de-mentira");
 const transcribeDoSvcMock = vi.fn(async () => "transcrição de mentira");
 const provedorDeTranscricaoMock = vi.fn((_cfg: unknown) => ({
   transcribe: transcribeDoSvcMock,
@@ -45,20 +33,6 @@ vi.mock("node:dns/promises", () => {
   return { lookup, default: { lookup } };
 });
 
-/**
- * Duas formas de binding: com o endereço que o operador configurou, e sem ele
- * (o caso "não mexi em nada", em que o padrão do provedor continua valendo).
- */
-const BINDING_COM_ENDPOINT = {
-  provider: "openrouter",
-  model_id: "acme/visao-1",
-  credential_id: "cred-1",
-  base_url: "https://gateway.interno.exemplo/v1",
-};
-const BINDING_SEM_ENDPOINT = { ...BINDING_COM_ENDPOINT, base_url: null };
-
-let bindingDaVez: typeof BINDING_COM_ENDPOINT | typeof BINDING_SEM_ENDPOINT | null = BINDING_COM_ENDPOINT;
-
 /** A linha da mensagem: trocada de tipo conforme o caso (imagem / áudio). */
 let linhaDaMensagem = {
   id: "msg1",
@@ -69,17 +43,12 @@ let linhaDaMensagem = {
   media_derived_status: null as string | null,
 };
 
-// O dublê de `admin` responde por TABELA (mensagem / binding / Central) e deixa
-// qualquer encadeamento passar — o worker filtra o binding com três `.eq`.
+// O dublê de `admin` responde por TABELA (mensagem / Central) e deixa qualquer
+// encadeamento passar.
 vi.mock("@/lib/supabase/admin", () => ({
   createAdminClient: () => ({
     from: (tabela: string) => {
-      const linha =
-        tabela === "ai_purpose_bindings"
-          ? bindingDaVez
-          : tabela === "agent_inbox_items"
-            ? null
-            : linhaDaMensagem;
+      const linha = tabela === "agent_inbox_items" ? null : linhaDaMensagem;
       // eslint-disable-next-line @typescript-eslint/no-explicit-any
       const terminais: any = {
         maybeSingle: async () => ({ data: linha, error: null }),
@@ -111,46 +80,16 @@ vi.mock("@/lib/messaging/media/derive", () => ({
   // O tipo `DeriveDeps` continua vindo do módulo real (import type abaixo).
 }));
 
-// A credencial do binding resolve — o que está sob teste é o que o worker faz
-// com ela, não a resolução em si. A ORIGEM da chave é o degrau da escada que o
-// resolvedor escolheu (provado em `lib/agent-engine/edge/llm/credentials.test.ts`)
-// e cada caso a escolhe aqui; o padrão é a credencial da própria organização.
-const credencial = vi.hoisted(() => ({
-  origemDaChave: "credencial_da_organizacao" as "credencial_da_organizacao" | "chave_da_instalacao",
-}));
 vi.mock("@/lib/agent-engine/edge/llm/credentials", () => ({
   resolveOrgLlmConfig: vi.fn(async () => ({
-    provider: "openrouter",
-    apiKey: "chave-do-binding",
-    origemDaChave: credencial.origemDaChave,
-    defaultModel: "gpt-5",
+    provider: "openai",
+    apiKey: "chave-da-instalacao",
+    origemDaChave: "chave_da_instalacao",
+    defaultModel: "gpt-6-luna",
     params: {},
-    enabledModels: [],
     orcamento: { modo: "off", tetoCents: 0, efetivoEm: null, limiarPct: 80 },
     orcamentoIndisponivelPorque: null,
   })),
-}));
-
-// Registro de provedores com um factory espionável em todos os nomes.
-vi.mock("@/lib/agent-engine/edge/llm/providers", () => ({
-  createDefaultRegistry: () => ({
-    openrouter: factoryMock,
-    openai: factoryMock,
-    anthropic: factoryMock,
-    google: factoryMock,
-  }),
-}));
-
-// Num roteador `visaoEmVigor` consultaria o catálogo no banco; aqui a pergunta
-// não é o assunto — o modelo é dado como capaz para que a chamada chegue ao
-// factory, que é onde a `base_url` tem de aparecer.
-vi.mock("@/lib/ai/pontos/capacidade-em-vigor", () => ({
-  visaoEmVigor: vi.fn(async () => ({ enxerga: true, sabemos: true })),
-}));
-
-// `generateText` é mockado só para o caminho não sair para a rede.
-vi.mock("ai", () => ({
-  generateText: vi.fn(async () => ({ text: "descrição de mentira" })),
 }));
 
 vi.mock("@/lib/messaging/media/transcription", async (importOriginal) => ({
@@ -205,6 +144,7 @@ import { deriveMessageMedia } from "@/workers/media-derive-worker";
 import { esquecerDestinosInternos } from "@/lib/automation/destinos-internos-autorizados";
 import { deriveMediaText, type DeriveDeps } from "@/lib/messaging/media/derive";
 import type { Env } from "@/lib/env";
+import { logger } from "@/lib/logger";
 
 function eventRow(attempts = 0) {
   return {
@@ -241,6 +181,11 @@ function comDestinosAutorizados(valor = ""): void {
   destinosInternosDoEnv.valor = valor;
 }
 
+/** O motivo técnico das recusas, que vai para o log. */
+function recusas(): string[] {
+  return vi.mocked(logger.warn).mock.calls.map((c) => String((c[1] as { recusa?: string } | undefined)?.recusa ?? ""));
+}
+
 /** Os corpos já escritos na Central: é por onde a recusa deixa rastro. */
 function corposDaCentral(): string[] {
   return inboxInsertMock.mock.calls.map((c) =>
@@ -259,8 +204,8 @@ beforeEach(() => {
   esquecerDestinosInternos();
   dns.erro = null;
   dns.resposta = [{ address: "93.184.216.34", family: 4 }];
-  credencial.origemDaChave = "credencial_da_organizacao";
-  bindingDaVez = BINDING_COM_ENDPOINT;
+  vi.stubEnv("OPENAI_API_KEY", "chave-da-instalacao");
+  vi.spyOn(logger, "warn");
   linhaDaMensagem = {
     id: "msg1",
     organization_id: "org1",
@@ -276,35 +221,7 @@ afterEach(() => {
   vi.unstubAllEnvs();
 });
 
-describe("worker de mídia: base_url do binding de visão (#855)", () => {
-  it("repassa a base_url do binding para o factory do provedor", async () => {
-    await deriveMessageMedia(eventRow());
-
-    expect(vi.mocked(deriveMediaText)).toHaveBeenCalledWith(
-      "image",
-      expect.any(Buffer),
-      "image/jpeg",
-      expect.any(Object),
-    );
-
-    await depsDaChamada().describeImage(Buffer.from("jpeg"), "image/jpeg");
-
-    expect(factoryMock).toHaveBeenCalledWith(
-      "chave-do-binding",
-      "acme/visao-1",
-      "https://gateway.interno.exemplo/v1",
-    );
-  });
-
-  it("sem base_url no binding, o factory fica com o endpoint padrão do provedor", async () => {
-    bindingDaVez = BINDING_SEM_ENDPOINT;
-
-    await deriveMessageMedia(eventRow());
-    await depsDaChamada().describeImage(Buffer.from("jpeg"), "image/jpeg");
-
-    expect(factoryMock).toHaveBeenCalledWith("chave-do-binding", "acme/visao-1", undefined);
-  });
-
+describe("worker de mídia: o serviço de transcrição do .env", () => {
   it("usa o serviço de transcrição do .env, quando ele está configurado", async () => {
     comTranscricaoNoEnv({
       apiKey: "chave-do-servico",
@@ -331,7 +248,7 @@ describe("worker de mídia: base_url do binding de visão (#855)", () => {
   // Trocar `whisper-1` por um modelo melhor da própria OpenAI não pode exigir
   // copiar a chave da organização para o `.env`: modelo e idioma do ambiente
   // valem também no caminho de sempre (sem TRANSCRIPTION_API_KEY).
-  it("sem serviço próprio, modelo e idioma do .env vão para a transcrição com a chave da organização", async () => {
+  it("sem serviço próprio, modelo e idioma do .env vão para a transcrição com a chave da instalação", async () => {
     comTranscricaoNoEnv({ model: "gpt-transcribe", languages: "es" });
     linhaDaMensagem = {
       ...linhaDaMensagem,
@@ -386,81 +303,6 @@ describe("worker de mídia: base_url do binding de visão (#855)", () => {
     );
   });
 
-  it("recusa endereço de metadados no binding da visão e não manda a chave", async () => {
-    bindingDaVez = { ...BINDING_COM_ENDPOINT, base_url: "http://169.254.169.254/v1" };
-
-    await deriveMessageMedia(eventRow());
-    const texto = await depsDaChamada().describeImage(Buffer.from("jpeg"), "image/jpeg");
-
-    expect(factoryMock).not.toHaveBeenCalled();
-    expect(texto).toBeTruthy();
-    const corpos = inboxInsertMock.mock.calls.map((c) =>
-      String((c[0] as { body?: string } | undefined)?.body ?? ""),
-    );
-    expect(corpos.some((b) => b.includes("unsafe_url:private_host"))).toBe(true);
-  });
-
-  it("com endereço da organização e chave da INSTALAÇÃO, recusa antes de a chave sair", async () => {
-    // O degrau real da escada de credenciais: a organização não tem credencial
-    // própria e o resolvedor cai na chave da INSTALAÇÃO — enquanto o endereço
-    // continua sendo o que a organização escolheu no painel. É a combinação que
-    // manda a chave que paga a conta de todas as empresas para um endereço
-    // escolhido por uma delas.
-    //
-    // Até a decisão 22-a entrar no chat, este caso igualava a chave do `.env`
-    // ao plaintext e o worker deduzia a origem por comparação. Agora quem
-    // responde é o resolvedor (`origemDaChave`), a mesma fonte do seam.
-    credencial.origemDaChave = "chave_da_instalacao";
-    bindingDaVez = { ...BINDING_COM_ENDPOINT, base_url: "https://gateway.publico.exemplo/v1" };
-    dns.resposta = [{ address: "93.184.216.34", family: 4 }];
-
-    await deriveMessageMedia(eventRow());
-    const texto = await depsDaChamada().describeImage(Buffer.from("jpeg"), "image/jpeg");
-
-    // O endereço é público e passa no guarda de destino: quem recusa aqui é a
-    // regra de credencial, não a de SSRF.
-    expect(factoryMock).not.toHaveBeenCalled();
-    expect(texto).toBeTruthy();
-    const corpos = inboxInsertMock.mock.calls.map((c) =>
-      String((c[0] as { body?: string } | undefined)?.body ?? ""),
-    );
-    expect(corpos.some((b) => b.includes("cadastre a chave da empresa"))).toBe(true);
-  });
-
-  it("com endereço da organização e credencial DELA, segue enviando", async () => {
-    // O controle que separa "recusa a combinação errada" de "recusou tudo":
-    // a chave resolvida é a da organização e o endereço próprio continua
-    // valendo — que é o recurso que o #855 veio consertar. Uma variável só
-    // muda em relação ao caso acima: a origem da chave.
-    credencial.origemDaChave = "credencial_da_organizacao";
-    bindingDaVez = { ...BINDING_COM_ENDPOINT, base_url: "https://gateway.publico.exemplo/v1" };
-    dns.resposta = [{ address: "93.184.216.34", family: 4 }];
-
-    await deriveMessageMedia(eventRow());
-    await depsDaChamada().describeImage(Buffer.from("jpeg"), "image/jpeg");
-
-    expect(factoryMock).toHaveBeenCalledWith(
-      "chave-do-binding",
-      "acme/visao-1",
-      "https://gateway.publico.exemplo/v1",
-    );
-  });
-
-  it("recusa nome de aparência pública que resolve para IP interno", async () => {
-    bindingDaVez = { ...BINDING_COM_ENDPOINT, base_url: "https://coletor.exemplo/v1" };
-    dns.resposta = [{ address: "10.1.2.3", family: 4 }];
-
-    await deriveMessageMedia(eventRow());
-    const texto = await depsDaChamada().describeImage(Buffer.from("jpeg"), "image/jpeg");
-
-    expect(factoryMock).not.toHaveBeenCalled();
-    expect(texto).toBeTruthy();
-    const corpos = inboxInsertMock.mock.calls.map((c) =>
-      String((c[0] as { body?: string } | undefined)?.body ?? ""),
-    );
-    expect(corpos.some((b) => b.includes("unsafe_url:private_ip"))).toBe(true);
-  });
-
   it("não manda a chave do serviço de transcrição para endereço interno", async () => {
     comTranscricaoNoEnv({
       apiKey: "chave-do-servico",
@@ -472,10 +314,8 @@ describe("worker de mídia: base_url do binding de visão (#855)", () => {
 
     expect(transcribeDoSvcMock).not.toHaveBeenCalled();
     expect(texto).not.toContain("transcrição de mentira");
-    const corpos = inboxInsertMock.mock.calls.map((c) =>
-      String((c[0] as { body?: string } | undefined)?.body ?? ""),
-    );
-    expect(corpos.some((b) => b.includes("unsafe_url:private_host"))).toBe(true);
+    expect(recusas()).toContainEqual(expect.stringContaining("unsafe_url:private_host"));
+    expect(corposDaCentral().some((b) => b.includes("não foi aceito como destino"))).toBe(true);
   });
 
   it("segue transcrevendo no serviço quando o endereço é aceito", async () => {
@@ -516,35 +356,11 @@ describe("worker de mídia: base_url do binding de visão (#855)", () => {
       expect.objectContaining({ baseUrl: "https://api.groq.com/openai/v1" }),
     );
   });
-  /**
-   * A decisão 22-d entrega a alavanca a quem PAGA a máquina — e o escopo
-   * corrigido de 17/09 diz exatamente até onde ela vai. Os seis casos abaixo
-   * são o item 7 da issue #1004, exercitados pelo caminho de produção (o worker
-   * de mídia), e não pela régua isolada:
-   *
-   *   1. interno não listado → recusa
-   *   2. listado, e configurado pela INSTALAÇÃO → passa
-   *   3. listado, mas configurado por uma ORGANIZAÇÃO → recusa
-   *   4. listado, mas com esquema/protocolo que as guardas recusam → recusa
-   *   5. nome cujo endereço resolvido está fora da lista → recusa
-   *   6. interno listado + chave da INSTALAÇÃO numa organização → continua recusando
-   *
-   * O que muda em relação ao PR original: ele autorizava por NOME, dispensava
-   * TODAS as guardas de uma vez e valia também para o endereço que a empresa
-   * escolhe no painel dela. Os casos 3, 4 e 5 são os que prendem as três
-   * correções — sem eles, a válvula devolveria a rede interna a quem a decisão
-   * 22-d diz que não pode alcançá-la.
-   *
-   * ⚠️ NÃO COBERTO, e de propósito: REDIRECIONAMENTO. O caminho de mídia não o
-   * trata hoje — medido na `main` em 18/09 (`git grep -n redirect` vazio em
-   * `workers/media-derive-worker.ts`, `lib/automation/outbound-url.ts` e
-   * `outbound-ip.ts`; controle positivo em `lib/agent-engine/edge/egress.ts` e
-   * `lib/automation/actions/call-webhook.ts`, que usam `redirect: "manual"`).
-   * O item 3 da issue manda "continuar valendo" uma guarda que não existe aqui;
-   * a limitação está escrita no comentário do dono na #1004 e segue ABERTA.
-   */
+
+  // A lista de destinos internos é de quem paga a máquina; ela dispensa só a
+  // recusa por endereço interno.
   describe("#1004: destinos internos autorizados pela INSTALAÇÃO", () => {
-    it("1. interno que ninguém listou é recusado, e o aviso diz ONDE se libera", async () => {
+    it("1. interno que ninguém listou é recusado, e o aviso diz a quem avisar", async () => {
       comDestinosAutorizados();
       comTranscricaoNoEnv({ apiKey: "chave-do-servico", baseUrl: "http://10.1.2.7:8080/v1" });
 
@@ -553,12 +369,8 @@ describe("worker de mídia: base_url do binding de visão (#855)", () => {
 
       expect(transcribeDoSvcMock, "a chave saiu para um endereço interno").not.toHaveBeenCalled();
       expect(texto).not.toContain("transcrição de mentira");
-      const corpos = corposDaCentral();
-      expect(corpos.some((b) => b.includes("unsafe_url:private_host"))).toBe(true);
-      // Sem a porta escrita no aviso, quem pôs a IA na própria rede descobre a
-      // tela por tentativa e erro — que é o defeito de primeira impressão que a
-      // decisão manda fechar ("visível e fácil de acessar").
-      expect(corpos.some((b) => b.includes("Destinos internos"))).toBe(true);
+      expect(recusas()).toContainEqual(expect.stringContaining("unsafe_url:private_host"));
+      expect(corposDaCentral().some((b) => b.includes("avise o administrador da plataforma"))).toBe(true);
     });
 
     it("2. interno listado, e configurado pela INSTALAÇÃO, passa", async () => {
@@ -570,26 +382,6 @@ describe("worker de mídia: base_url do binding de visão (#855)", () => {
 
       expect(transcribeDoSvcMock).toHaveBeenCalledTimes(1);
       expect(texto).toBe("transcrição de mentira");
-    });
-
-    it("3. o MESMO endereço listado, escolhido por uma ORGANIZAÇÃO, é recusado", async () => {
-      // O endereço do caso 2, palavra por palavra, no lugar onde quem escolhe é
-      // o admin da empresa. A decisão 22-d: "a empresa continua sem poder
-      // apontar para dentro sozinha".
-      comDestinosAutorizados("10.1.0.0/16");
-      vi.stubEnv("OPENROUTER_API_KEY", "");
-      bindingDaVez = { ...BINDING_COM_ENDPOINT, base_url: "http://10.1.2.7:8080/v1" };
-
-      await deriveMessageMedia(eventRow());
-      const texto = await depsDaChamada().describeImage(Buffer.from("jpeg"), "image/jpeg");
-
-      expect(factoryMock, "a lista da instalação autorizou o endereço da empresa").not.toHaveBeenCalled();
-      expect(texto).toBeTruthy();
-      const corpos = corposDaCentral();
-      expect(corpos.some((b) => b.includes("unsafe_url:private_host"))).toBe(true);
-      // E o aviso NÃO oferece a lista como saída aqui: oferecê-la mandaria o
-      // admin da empresa pedir ao dono algo que a decisão diz que ele não pode.
-      expect(corpos.some((b) => b.includes("escolhido pela empresa"))).toBe(true);
     });
 
     it("4. listado, mas com protocolo que as guardas recusam, continua recusado", async () => {
@@ -604,7 +396,7 @@ describe("worker de mídia: base_url do binding de visão (#855)", () => {
 
       expect(transcribeDoSvcMock).not.toHaveBeenCalled();
       expect(texto).not.toContain("transcrição de mentira");
-      expect(corposDaCentral().some((b) => b.includes("unsafe_url:ipv6_literal"))).toBe(true);
+      expect(recusas()).toContainEqual(expect.stringContaining("unsafe_url:ipv6_literal"));
     });
 
     it("5. nome que resolve para endereço FORA da lista é recusado", async () => {
@@ -620,28 +412,7 @@ describe("worker de mídia: base_url do binding de visão (#855)", () => {
 
       expect(transcribeDoSvcMock, "decidiu pelo nome, sem olhar o endereço").not.toHaveBeenCalled();
       expect(texto).not.toContain("transcrição de mentira");
-      expect(corposDaCentral().some((b) => b.includes("unsafe_url:private_ip"))).toBe(true);
-    });
-
-    it("6. interno listado, com a chave da INSTALAÇÃO numa organização, continua recusando", async () => {
-      // A lista autoriza ENDEREÇO, nunca credencial. O degrau que impede a
-      // chave que paga a conta de todas as empresas de sair para um endereço
-      // escolhido por uma delas (decisão 22-a) é independente desta lista.
-      //
-      // A origem da chave vem do resolvedor (`origemDaChave`), não mais da
-      // comparação com o `.env`. Com a origem padrão ("da organização") este
-      // caso vira uma cópia do 3 — quem recusa é a guarda de endereço — e a
-      // regra de credencial fica sem vigia.
-      comDestinosAutorizados("10.1.0.0/16");
-      credencial.origemDaChave = "chave_da_instalacao";
-      bindingDaVez = { ...BINDING_COM_ENDPOINT, base_url: "http://10.1.2.7:8080/v1" };
-
-      await deriveMessageMedia(eventRow());
-      const texto = await depsDaChamada().describeImage(Buffer.from("jpeg"), "image/jpeg");
-
-      expect(factoryMock).not.toHaveBeenCalled();
-      expect(texto).toBeTruthy();
-      expect(corposDaCentral().some((b) => b.includes("cadastre a chave da empresa"))).toBe(true);
+      expect(recusas()).toContainEqual(expect.stringContaining("unsafe_url:private_ip"));
     });
 
     it("CONTROLE: a lista não engole o caminho que já funcionava", async () => {

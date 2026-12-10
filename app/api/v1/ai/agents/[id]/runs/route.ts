@@ -54,7 +54,7 @@ export const dynamic = "force-dynamic";
 const UUID_RX = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
 const CALL_COLUMNS =
-  "id, organization_id, agent_id, contact_id, purpose, status, error_code, error_message, " +
+  "id, organization_id, agent_id, contact_id, purpose, status, error_code, " +
   "input_tokens, output_tokens, cost_cents, latency_ms, created_at";
 
 /**
@@ -81,7 +81,6 @@ interface LlmCallRow {
   purpose: string | null;
   status: string | null;
   error_code: string | null;
-  error_message: string | null;
   input_tokens: number | null;
   output_tokens: number | null;
   cost_cents: number | null;
@@ -109,7 +108,8 @@ export function paraLinhaDeExecucao(c: LlmCallRow): Record<string, unknown> {
     status: STATUS_DO_BANCO_PARA_A_TELA[c.status ?? ""] ?? (c.status ?? "completed"),
     abort_reason: null,
     error_code: c.error_code,
-    error_message: c.error_message,
+    // O texto cru do erro cita o fornecedor de IA: fica em `llm_calls`, não vai à tela.
+    error_message: null,
     tokens_in: c.input_tokens,
     tokens_out: c.output_tokens,
     cost_cents: c.cost_cents,

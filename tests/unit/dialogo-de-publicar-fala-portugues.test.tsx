@@ -5,7 +5,7 @@
  * "A versão atual (nenhuma) será marcada como **superseded**", "**Provider:**
  * openai" e "Prompt: **+65 chars**" — inglês e id cru para o dono da clínica.
  *
- * Este teste guarda as três frases novas E as três que sumiram: o vermelho
+ * Este teste guarda as frases novas E as que sumiram: o vermelho
  * abaixo é o jargão voltando à tela.
  */
 import { render, screen } from "@testing-library/react";
@@ -20,8 +20,6 @@ function versao(campo: Partial<AgentVersionRow>): AgentVersionRow {
   return {
     id: "v7",
     version_number: 7,
-    provider: "anthropic",
-    model: "claude-sonnet-5",
     // 100 caracteres: o delta de 65 vem do rascunho de 165.
     system_prompt: "p".repeat(100),
     tool_ids: [],
@@ -59,18 +57,6 @@ describe("Publicar v? — o texto que o operador lê", () => {
     expect(texto, "a v1 não tem versão atual para 'deixar de atender'").not.toContain("(nenhuma)");
     expect(texto).not.toContain("deixa de atender");
     expect(texto).toContain("É a primeira publicação deste agente.");
-  });
-
-  it("mostra a EMPRESA pelo nome que o operador conhece, não o id cru", () => {
-    const texto = abrir(
-      versao({ version_number: 8, provider: "openai", model: "gpt-5-mini" }),
-      versao({}),
-    );
-
-    expect(texto, "o rótulo em inglês voltou").not.toContain("Provider:");
-    expect(texto).not.toMatch(/\bprovider\b/i);
-    expect(texto).toContain("Empresa:");
-    expect(texto).toContain("Anthropic (Claude) → OpenAI (GPT)");
   });
 
   it("o delta do prompt vira 'caracteres a mais', não '+65 chars'", () => {

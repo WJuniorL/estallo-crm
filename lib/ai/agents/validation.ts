@@ -3,7 +3,7 @@
  * Spec 10 §3.2 + §4.3 + §4.5.
  *
  * Convention: "shape" schemas (no business rules) ship from here; cross-row
- * checks (credential.validated_at, channel_session.status, model exists) live
+ * checks (channel_session.status) live
  * in `validateVersionReferences` and run BEFORE save AND inside the publish
  * Postgres function (defense in depth).
  */
@@ -11,16 +11,6 @@ import { z } from "zod";
 import { ehToolIdRemoto } from "@/lib/mcp/servidor-externo/ids";
 import { VALID_TOOL_IDS } from "@/lib/mcp/tools/catalog";
 import { TETO_TOOLS_POR_AGENTE } from "@/lib/mcp/tools/selecao-por-pacote";
-import { IDS_DE_PROVEDOR } from "@/lib/ai/pontos/provedores";
-
-/**
- * Derivado de `lib/ai/pontos/provedores.ts` (a lista única desde a 0127). Como
- * cópia à mão, esta constante mantinha `agent_turn`/`operator_turn` fora do
- * alcance da OpenRouter — justamente os dois pontos que a abertura do
- * vocabulário existia para atender.
- */
-export const PROVIDERS = IDS_DE_PROVEDOR;
-export type Provider = (typeof PROVIDERS)[number];
 
 const UUID = z.string().uuid();
 
@@ -108,29 +98,11 @@ const followupPatchSchema = followupConfigObjectSchema
 
 export type FollowupConfig = z.infer<typeof followupConfigSchema>;
 
+// Sem `provider`, `model`, `credential_id` nem `operator_model`: o motor é o da
+// plataforma (`lib/ai/modelo-da-plataforma.ts`) e o `.strict()` recusa quem mandar.
 const versionShapeSchema = z
   .object({
     system_prompt: z.string().trim().min(10).max(20000),
-    provider: z.enum(PROVIDERS),
-    model: z.string().trim().min(1).max(120),
-    /**
-     * `null` = usar a chave que veio na INSTALAÇÃO.
-     *
-     * Era UUID obrigatório, e isso trancava a porta para o cenário mais comum do
-     * produto: quem instala pelo kit cola a chave no `.env` e nunca abre a tela
-     * de Credenciais — não existe uma única linha em `ai_provider_credentials`.
-     * O runtime SEMPRE soube lidar com isso (`chaveDePlataforma` em
-     * `lib/ai/runtime/agent.ts`, mesma precedência de `resolveOrgLlmConfig`); só
-     * o editor não deixava salvar. O efeito: o agente do onboarding tinha de
-     * nascer `rag_bot`, no editor legado, e as capacidades ficavam invisíveis
-     * para o dono.
-     *
-     * ⚠️ QUEM ACEITA `null` PRECISA CONFERIR QUE A CHAVE EXISTE. O schema é de
-     * FORMA, não de ambiente: nulo aqui significa "usa a da instalação", e se ela
-     * não existir o agente é publicado para morrer em toda mensagem. A guarda
-     * mora na rota de versões, que é quem conhece o `process.env` do servidor.
-     */
-    credential_id: UUID.nullable(),
     tool_ids: z
       .array(z.string().min(1).max(120))
       // O mesmo teto que a tela mostra ("13 de 20") é o que o servidor recusa —
@@ -200,9 +172,6 @@ const versionShapeSchema = z
     // version que já existem, e qualquer payload que não conheça o papel,
     // seguem válidos e leem o papel como DESLIGADO.
     operator_enabled: z.boolean().default(false),
-    // `.nullable()` e não opcional: null é o valor que SIGNIFICA "herda o modelo
-    // do Conversador". Omitir seria indistinguível de "ainda não decidi".
-    operator_model: z.string().trim().min(1).max(120).nullable().default(null),
     // Teto PRÓPRIO, não compartilhado com `tool_ids`: o Operador tem as 25 vagas
     // dele, o Conversador as dele, e nenhum come a lista do outro.
     //
@@ -273,7 +242,6 @@ export const versionPatchSchema = versionShapeSchema
     split_max_chars: versionShapeSchema.shape.split_max_chars.removeDefault(),
     followup: followupPatchSchema,
     operator_enabled: versionShapeSchema.shape.operator_enabled.removeDefault(),
-    operator_model: versionShapeSchema.shape.operator_model.removeDefault(),
     operator_tool_ids: versionShapeSchema.shape.operator_tool_ids.removeDefault(),
     pipeline_ids: versionShapeSchema.shape.pipeline_ids.removeDefault(),
     knowledge_source_ids: versionShapeSchema.shape.knowledge_source_ids.removeDefault(),

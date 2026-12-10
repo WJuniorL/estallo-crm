@@ -1,6 +1,8 @@
 import { beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 import type { Pool } from "pg";
 
+process.env.OPENAI_API_KEY = "chave-da-instalacao";
+
 /**
  * O contato do turno (`contatoDoTurno`) tem de chegar às ferramentas nos DOIS
  * montadores do agente: o do motor (`buildMcpTurnTools`) e o do runtime antigo

@@ -1,38 +1,15 @@
 /**
  * O CLIMA DA CONVERSA PELO WORKER DE VERDADE — `processSentiment`, não o medidor.
  *
- * Aqui roda o worker inteiro, com o resolvedor de modelo REAL (`resolverModeloDoPonto`) e o log
- * REAL (`logInvocation`) gravando num banco de brinquedo — as linhas de
- * `llm_calls` que a tela de Execuções lê são afirmadas como ficaram, não como o
- * worker pediu que ficassem.
- *
- * ## A chave colada pela tela (D12)
- *
- * O worker desistia logo na entrada com `isAiGatewayConfigured()`, que só olha
- * três variáveis do `.env`. A instalação cuja chave foi colada em IA ›
- * Credenciais (o `install.sh` deixa a chave opcional: "dá para cadastrar depois
- * pela tela") nunca media o clima — e, sem clima, ninguém era chamado quando o
- * cliente se irritava. O resolvedor que vem logo depois já sabia achar essa
- * chave; o portão na frente dele é que não deixava chegar lá.
- *
- * Em todos os casos o `.env` está VAZIO de chave de IA: um verde aqui só pode
- * ter vindo da credencial da organização.
+ * Aqui roda o worker inteiro, com o modelo da plataforma REAL (`modeloDaPlataforma`)
+ * e o log REAL (`logInvocation`) gravando num banco de brinquedo — as linhas de
+ * `llm_calls` são afirmadas como ficaram, não como o worker pediu que ficassem.
  */
 import { randomUUID } from "node:crypto";
 
-import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { beforeEach, describe, expect, it, vi } from "vitest";
 
-const envMock: Record<string, string> = {
-  ANTHROPIC_API_KEY: "",
-  AI_GATEWAY_API_KEY: "",
-  OPENROUTER_API_KEY: "",
-  OPENAI_API_KEY: "",
-};
-vi.mock("@/lib/env", () => ({
-  get env() {
-    return envMock;
-  },
-}));
+vi.mock("@/lib/env", () => ({ env: {} }));
 vi.mock("@/lib/supabase/admin", () => ({ createAdminClient: vi.fn() }));
 // O Postgres direto, que a cola dos pedidos usa para as MESMAS perguntas do
 // dreno e do turno (há quem atenda o número, a pessoa com o contato, as
@@ -40,19 +17,10 @@ vi.mock("@/lib/supabase/admin", () => ({ createAdminClient: vi.fn() }));
 vi.mock("@/lib/agent-engine/db/request-pool", () => ({ getRequestPool: vi.fn() }));
 vi.mock("@/lib/ai/cost", () => ({ computeCost: vi.fn(async () => 1) }));
 vi.mock("ai", () => ({ generateObject: vi.fn() }));
-// A chave "cifrada" do banco de brinquedo é o próprio texto: o que se prova
-// aqui é QUAL credencial foi lida, não a criptografia.
-vi.mock("@/lib/crypto/aes_gcm", () => ({
-  byteaToBuffer: (v: unknown) => v,
-  decryptKey: (c: { ciphertext: unknown }) => String(c.ciphertext),
-}));
-
 import { generateObject } from "ai";
 
 import { getRequestPool } from "@/lib/agent-engine/db/request-pool";
-import { DEFAULT_SENTIMENT_THRESHOLD } from "@/lib/ai/prompts/sentiment";
 import { createAdminClient } from "@/lib/supabase/admin";
-import { traduzir } from "@/lib/i18n/dicionario";
 import type { EventRow } from "@/lib/event-log/dispatcher";
 import { processSentiment } from "@/workers/ai-sentiment-worker";
 
@@ -69,8 +37,6 @@ interface Banco {
 let ORG = "";
 const MSG = "22222222-2222-4222-8222-222222222222";
 const CONV = "33333333-3333-4333-8333-333333333333";
-const CRED_ANTHROPIC = "44444444-4444-4444-8444-444444444444";
-const CRED_OPENAI = "55555555-5555-4555-8555-555555555555";
 
 // ── Banco de brinquedo: filtra, ordena, grava e conta ────────────────────────
 //
@@ -175,18 +141,9 @@ function fazerAdmin(banco: Banco, rpcs: Linha[]) {
   };
 }
 
-interface Cenario {
-  /** `organizations.settings` — o provedor escolhido. */
-  settings?: Linha;
-  credenciais?: Linha[];
-  bindings?: Linha[];
-}
-
-function montarBanco(c: Cenario): Banco {
+function montarBanco(): Banco {
   return {
-    organizations: [{ id: ORG, status: "active", settings: c.settings ?? {}, locale: "pt-BR" }],
-    ai_provider_credentials: c.credenciais ?? [],
-    ai_purpose_bindings: c.bindings ?? [],
+    organizations: [{ id: ORG, status: "active", settings: {}, locale: "pt-BR" }],
     messages: [
       {
         id: MSG,
@@ -220,20 +177,6 @@ function montarBanco(c: Cenario): Banco {
     ai_agent_versions: [],
     llm_calls: [],
     agent_inbox_items: [],
-  };
-}
-
-function credencial(id: string, provider: string, chave: string): Linha {
-  return {
-    id,
-    organization_id: ORG,
-    provider,
-    is_active: true,
-    validated_at: "2026-09-01T00:00:00.000Z",
-    created_at: "2026-09-01T00:00:00.000Z",
-    api_key_encrypted: chave,
-    api_key_iv: "iv",
-    api_key_tag: "tag",
   };
 }
 
@@ -330,7 +273,7 @@ function fazerPool(banco: Banco) {
 }
 
 /** `banco` entra por fora quando o caso roda o worker duas vezes no mesmo mundo. */
-async function rodar(c: Cenario, banco: Banco = montarBanco(c)) {
+async function rodar(banco: Banco = montarBanco()) {
   const rpcs: Linha[] = [];
   vi.mocked(createAdminClient).mockReturnValue(
     fazerAdmin(banco, rpcs) as unknown as ReturnType<typeof createAdminClient>,
@@ -344,18 +287,18 @@ async function rodar(c: Cenario, banco: Banco = montarBanco(c)) {
 beforeEach(() => {
   ORG = randomUUID();
   vi.clearAllMocks();
+  vi.stubEnv("AI_PROVIDER", "");
+  vi.stubEnv("AI_MODEL", "");
+  vi.stubEnv("OPENAI_API_KEY", "sk-da-instalacao");
   vi.mocked(generateObject).mockResolvedValue({
     object: { sentiment_score: 0.2, reasoning_short: "cliente repetindo o pedido" },
     usage: { inputTokens: 40, outputTokens: 12 },
   } as unknown as Awaited<ReturnType<typeof generateObject>>);
 });
 
-describe("D12 — o clima roda com a chave colada pela tela", () => {
-  it("chave da Anthropic cadastrada em Credenciais, .env vazio: o clima é medido", async () => {
-    const { resultado, banco } = await rodar({
-      settings: { llm: { provider: "anthropic" } },
-      credenciais: [credencial(CRED_ANTHROPIC, "anthropic", "sk-ant-da-tela")],
-    });
+describe("o clima roda com a chave da instalação", () => {
+  it("mede no modelo da plataforma e grava a linha de custo", async () => {
+    const { resultado, banco } = await rodar();
 
     expect(resultado, `o worker desistiu: ${resultado.reason ?? "-"}`).toMatchObject({
       skipped: false,
@@ -365,69 +308,16 @@ describe("D12 — o clima roda com a chave colada pela tela", () => {
     expect(banco.llm_calls).toHaveLength(1);
     expect(banco.llm_calls[0]).toMatchObject({
       purpose: "sentiment_classify",
-      provider: "anthropic",
-      model: "anthropic/claude-haiku-4-5",
+      provider: "openai",
+      model: "openai/gpt-6-luna",
       status: "ok",
     });
     expect(banco.messages[0]!.metadata).toMatchObject({ sentiment_score: 0.2 });
   });
 
-  it("OpenAI cadastrada em Credenciais e escolhida no painel para o clima: o clima é medido", async () => {
-    const { resultado, banco } = await rodar({
-      settings: { llm: { provider: "openai" } },
-      credenciais: [credencial(CRED_OPENAI, "openai", "sk-openai-da-tela")],
-      bindings: [
-        {
-          organization_id: ORG,
-          purpose: "sentiment_classify",
-          provider: "openai",
-          credential_id: CRED_OPENAI,
-          model_id: "gpt-5.4-nano",
-          base_url: null,
-          is_enabled: true,
-        },
-      ],
-    });
-
-    expect(resultado.skipped, `o worker desistiu: ${resultado.reason ?? "-"}`).toBe(false);
-    expect(banco.llm_calls[0]).toMatchObject({ provider: "openai", model: "gpt-5.4-nano", status: "ok" });
-  });
-
-  // O id padrão do clima é da Anthropic. A empresa que atende pela OpenAI,
-  // sem modelo escolhido para o clima, ficava com ele mudo — e o painel dizia
-  // "Usando o padrão da organização". Agora vale o padrão dela, o par inteiro.
-  it("OpenAI cadastrada em Credenciais, SEM modelo escolhido para o clima: mede com o padrão da organização", async () => {
-    const { resultado, banco } = await rodar({
-      settings: { llm: { provider: "openai", default_model: "gpt-5.6-terra" } },
-      credenciais: [credencial(CRED_OPENAI, "openai", "sk-openai-da-tela")],
-    });
-
-    expect(resultado.skipped, `o worker desistiu: ${resultado.reason ?? "-"}`).toBe(false);
-    expect(generateObject).toHaveBeenCalledTimes(1);
-    expect(banco.llm_calls[0]).toMatchObject({
-      provider: "openai",
-      model: "openai/gpt-5.6-terra",
-      status: "ok",
-    });
-  });
-
-  it("OpenAI só no .env, sem modelo escolhido para o clima: mede com o padrão da organização", async () => {
-    envMock.OPENAI_API_KEY = "sk-openai-da-instalacao";
-    try {
-      const { resultado, banco } = await rodar({
-        settings: { llm: { provider: "openai", default_model: "gpt-5.6-terra" } },
-      });
-      expect(resultado.skipped, `o worker desistiu: ${resultado.reason ?? "-"}`).toBe(false);
-      expect(banco.llm_calls[0]).toMatchObject({ provider: "openai", model: "openai/gpt-5.6-terra" });
-    } finally {
-      envMock.OPENAI_API_KEY = "";
-    }
-  });
-
-  it("sem chave em lugar nenhum, pula sem chamar ninguém e sem linha (controle)", async () => {
-    // Sem este caso, um worker que medisse com modelo inventado passaria nos
-    // dois de cima. E é ele que prova que o `.env` deste arquivo está vazio.
-    const { resultado, banco } = await rodar({ settings: { llm: { provider: "anthropic" } } });
+  it("sem chave, pula sem chamar ninguém e sem linha (controle)", async () => {
+    vi.stubEnv("OPENAI_API_KEY", "");
+    const { resultado, banco } = await rodar();
 
     expect(resultado).toEqual({ skipped: true, reason: "ai_gateway_key_missing" });
     expect(generateObject).not.toHaveBeenCalled();
@@ -439,12 +329,9 @@ describe("LGPD: a nota não volta para uma mensagem anonimizada durante a mediç
   // A corrida: o worker lê a mensagem, o contato é anonimizado enquanto o
   // modelo classifica (body vira o sentinela, metadata vira `{}`), e o UPDATE
   // regravaria a foto antiga da metadata mais a nota. O controle do caminho
-  // vivo é o primeiro caso do D12, que afirma a nota gravada.
+  // vivo é o primeiro caso acima, que afirma a nota gravada.
   it("lê → anonimiza → grava: metadata continua `{}`", async () => {
-    const banco = montarBanco({
-      settings: { llm: { provider: "anthropic" } },
-      credenciais: [credencial(CRED_ANTHROPIC, "anthropic", "sk-ant-da-tela")],
-    });
+    const banco = montarBanco();
     banco.messages[0]!.metadata = { push_name: "Maria Silva" };
     vi.mocked(generateObject).mockImplementationOnce((async () => {
       Object.assign(banco.messages[0]!, { body: "[mensagem anonimizada]", metadata: {} });
@@ -454,7 +341,7 @@ describe("LGPD: a nota não volta para uma mensagem anonimizada durante a mediç
       };
     }) as unknown as typeof generateObject);
 
-    await rodar({}, banco);
+    await rodar(banco);
 
     expect(generateObject).toHaveBeenCalledTimes(1);
     expect(banco.messages[0]!.metadata).toEqual({});

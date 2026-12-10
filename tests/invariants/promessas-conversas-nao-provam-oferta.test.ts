@@ -14,7 +14,6 @@ import { runAgentPreview } from "@/lib/agent-engine/agent/inbound-turn";
 import {
   scenarioContext,
   newPreviewResult,
-  type TurnPreview,
 } from "@/lib/agent-engine/agent/preview";
 import { createFakeRegistry } from "@/lib/agent-engine/edge/llm/providers";
 import { createLogger } from "@/lib/agent-engine/obs/logger";
@@ -170,7 +169,7 @@ it("trecho de Conversas anteriores não chega à guarda como prova de oferta", a
   agent.knowledgeSourceIds = [conversa.source];
   const prompts: string[] = [];
   const d = deps(prompts);
-  d.knobs.promiseSemantic = { enabled: true, model: "claude-haiku-4-5" };
+  d.knobs.promiseSemantic = { enabled: true };
   const result = newPreviewResult();
   await runAgentPreview(d, pool, {
     kind: "sandbox",

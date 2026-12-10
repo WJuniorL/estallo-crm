@@ -47,6 +47,9 @@ export function textoDoAvisoDeCoins(kind: string): { titulo: string; corpo: stri
   if (kind === "otis_coins_zerado") {
     return { titulo: "Seus Otis Coins acabaram", corpo: "Veja o saldo em Uso de IA." };
   }
+  if (kind === "otis_coins_retomado") {
+    return { titulo: "O atendimento automático voltou", corpo: "Confira se algum cliente ficou sem resposta." };
+  }
   return null;
 }
 

@@ -43,6 +43,7 @@ import {
   type ChaveDeEmbedding,
 } from "@/lib/ai/embeddings/chave";
 import { acquireDebounce } from "@/lib/ai/rag/debounce";
+import { coinsBloqueiam, decidirSaldoDeCoins } from "@/lib/otis/gate";
 import { chunkText, computeContentHash } from "@/lib/ai/rag/chunker";
 import { canonizarTipoDeFonte } from "@/lib/ai/rag/tipos-de-fonte";
 import { extrairTextoDoArquivo, ErroDeExtracao } from "@/lib/ai/rag/ingest/documento";
@@ -96,7 +97,8 @@ type Resultado =
   | { tipo: "ok"; versionId: string; chunks: number; contentHash: string }
   | { tipo: "pulado"; motivo: string }
   | { tipo: "erro"; detalhe: string }
-  | { tipo: "sem_chave" };
+  | { tipo: "sem_chave" }
+  | { tipo: "sem_coins" };
 
 // ---------------------------------------------------------------------------
 // Leitura
@@ -405,6 +407,10 @@ export async function indexarFonte(
     }
   }
 
+  // Sem Otis Coins (só em `bloquear`) nada é gerado nem cobrado. Depois do pulo
+  // incremental: material sem mudança não custa, então não espera saldo.
+  if (await faltamCoinsParaIndexar(fonte.organization_id)) return { tipo: "sem_coins" };
+
   const { versionId, versionNumber } = await createKnowledgeVersion({
     organizationId: fonte.organization_id,
     knowledgeSourceId: fonte.id,
@@ -508,6 +514,18 @@ export async function indexarFonte(
   });
 
   return { tipo: "ok", versionId, chunks: gravados, contentHash: hashDoConteudo };
+}
+
+/** Organização isenta (sem linha) e leitura que falha seguem, como no gate. */
+async function faltamCoinsParaIndexar(organizationId: string): Promise<boolean> {
+  if (!coinsBloqueiam()) return false;
+  const { data } = await createAdminClient()
+    .from("otis_saldos")
+    .select("franquia_coins, recarga_coins")
+    .eq("organization_id", organizationId)
+    .maybeSingle();
+  const saldo = data ? data.franquia_coins + data.recarga_coins : null;
+  return decidirSaldoDeCoins({ chave: "bloquear", purpose: "embedding_indexar", saldo }) === "bloquear";
 }
 
 // ---------------------------------------------------------------------------
@@ -665,6 +683,21 @@ export async function processRagIndexer(row: EventRow): Promise<HandlerResult> {
         last_index_status: resultado.motivo === "sem_mudanca" ? "success" : null,
       });
       return { consumer_key: consumerKey, status: "skipped", detail: resultado.motivo };
+    }
+
+    if (resultado.tipo === "sem_coins") {
+      await marcarFonte(row.organization_id, fonte.id, {
+        last_index_status: "sem_coins",
+        last_index_error:
+          "Os Otis Coins acabaram. Este material entra sozinho, em até uma hora, quando houver saldo.",
+      });
+      // `retry` não gasta tentativa: o evento espera o saldo o tempo que for.
+      return {
+        consumer_key: consumerKey,
+        status: "retry",
+        detail: "sem_otis_coins",
+        retry_at: new Date(Date.now() + RETRY_SEM_CHAVE_MS).toISOString(),
+      };
     }
 
     if (resultado.tipo === "sem_chave") {

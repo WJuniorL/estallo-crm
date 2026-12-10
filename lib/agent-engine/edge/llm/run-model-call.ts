@@ -513,8 +513,11 @@ export async function aplicarOrcamento(d: EntradaDoGate): Promise<void> {
   });
 }
 
-/** Lê o saldo e executa o veredito de `decidirSaldoDeCoins`. Falha de leitura segue. */
-async function aplicarSaldoDeCoins(d: EntradaDoGate, inicio: number): Promise<void> {
+/**
+ * Lê o saldo e executa o veredito de `decidirSaldoDeCoins`. Falha de leitura segue.
+ * Exportado para a transcrição pelo serviço, que cobra coins e fica fora do teto em dinheiro.
+ */
+export async function aplicarSaldoDeCoins(d: EntradaDoGate, inicio: number = Date.now()): Promise<void> {
   // Lido direto do ambiente: há chamadores que montam a config só com as chaves de IA.
   const chave = chaveDeCoins(process.env.OTIS_COINS_ENFORCEMENT);
   if (chave === 'off' || !cobraCoins(d.purpose)) return;
@@ -1294,6 +1297,9 @@ export function normalizarErro(err: unknown): {
   // grafias de fornecedor para reconciliar — há um objeto que nós mesmos
   // construímos. Sem este ramo a tela de Execuções mostraria "Não conseguimos
   // classificar esta falha" no caso mais bem explicado do produto.
+  if (err instanceof OtisSaldoInsuficienteError) {
+    return { error_code: 'otis_coins_esgotados', error_message: redigirMensagemDoProvedor(bruto), http_status: null };
+  }
   if (err instanceof LlmBudgetExceededError) {
     return { error_code: 'orcamento_esgotado', error_message: redigirMensagemDoProvedor(bruto), http_status: null };
   }

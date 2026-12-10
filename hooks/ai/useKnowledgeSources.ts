@@ -24,6 +24,7 @@ export interface SourceRow {
     | "partial"
     | "indexando"
     | "sem_credencial"
+    | "sem_coins"
     | null;
   last_index_error: string | null;
   last_indexed_at: string | null;

@@ -102,7 +102,8 @@ export function KnowledgeSourceCard({
   const derived = deriveBadgeStatus(source);
   const arquivado = derived === "archived";
   const mostraErro =
-    (derived === "failed" || derived === "sem_credencial") && source.last_index_error;
+    (derived === "failed" || derived === "sem_credencial" || derived === "sem_coins") &&
+    source.last_index_error;
   const temTrechos = (source.chunks_count ?? 0) > 0;
 
   return (

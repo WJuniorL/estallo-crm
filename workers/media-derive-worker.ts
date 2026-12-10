@@ -15,6 +15,7 @@ import {
   aplicarOrcamento,
   LlmBudgetExceededError,
   OtisSaldoInsuficienteError,
+  aplicarSaldoDeCoins,
   normalizarErro,
 } from "@/lib/agent-engine/edge/llm/run-model-call";
 import { normalizarChaveDeOrcamento } from "@/lib/agent-engine/edge/llm/orcamento";
@@ -38,6 +39,7 @@ import {
 } from "@/lib/messaging/media/escada-de-transcricao";
 import type { TranscriptionProvider } from "@/lib/messaging/media/transcription";
 import { logger } from "@/lib/logger";
+import { coinsBloqueiam } from "@/lib/otis/gate";
 import { coinsDaChamada } from "@/lib/otis/precos";
 import { validarParProvedorModelo } from "@/lib/ai/par-provedor-modelo";
 import { reagirAConclusaoDeDerivacao } from "@/lib/escalacao/handoff-tecnico";
@@ -580,9 +582,11 @@ function buildDeriveDeps(
     provider: string;
     model: string;
     origem: string;
+    /** O serviço de transcrição não entra no teto em dinheiro, mas debita coins. */
+    soCoins?: boolean;
   }): Promise<boolean> => {
     try {
-      await aplicarOrcamento({
+      const entrada: Parameters<typeof aplicarOrcamento>[0] = {
         db: derivePool(),
         organizationId: orgId,
         orcamentoDaConfig: llm.orcamento,
@@ -597,7 +601,8 @@ function buildDeriveDeps(
         origem: d.origem,
         input: { tenantId: orgId },
         log: logger,
-      });
+      };
+      await (d.soCoins ? aplicarSaldoDeCoins(entrada) : aplicarOrcamento(entrada));
       return false;
     } catch (err) {
       if (!(err instanceof LlmBudgetExceededError)) throw err;
@@ -850,10 +855,11 @@ function buildDeriveDeps(
     });
   // O degrau 3 é o modelo de conversa da organização: chamada de LLM cobrada
   // por token, então passa pelo teto antes de o áudio sair, como a visão.
-  const transcriberDoModelo = (servico: TranscriptionProvider): TranscriptionProvider => ({
+  const transcriberDoModelo = (servico: TranscriptionProvider, soCoins = false): TranscriptionProvider => ({
     transcribe: async (audio, mime) => {
       if (
         await barradoPeloTeto({
+          soCoins,
           tipo: "áudio",
           oQueNaoSaiu: "o áudio não foi enviado",
           purpose: PONTO_TRANSCRICAO_DE_AUDIO,
@@ -867,13 +873,16 @@ function buildDeriveDeps(
       return servico.transcribe(audio, mime);
     },
   });
+  // Os degraus de serviço só consultam o saldo quando o interruptor bloqueia.
+  const comSaldo = (servico: TranscriptionProvider): TranscriptionProvider =>
+    coinsBloqueiam() ? transcriberDoModelo(servico, true) : servico;
   const transcriber: DeriveDeps["transcriber"] = !decisao.transcriber
     ? semTranscricao
     : decisao.origem === "servico_da_instalacao"
-      ? transcriberDeServico(comCusto(decisao.transcriber))
+      ? transcriberDeServico(comSaldo(comCusto(decisao.transcriber)))
       : decisao.origem === "modelo_da_organizacao"
         ? transcriberDoModelo(comCusto(decisao.transcriber))
-        : comCusto(decisao.transcriber);
+        : comSaldo(comCusto(decisao.transcriber));
   return {
     transcriber,
     describeImage,

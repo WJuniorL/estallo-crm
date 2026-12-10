@@ -5360,6 +5360,7 @@ export type Database = {
           bot_silenced_until: string | null
           channel: string
           channel_session_id: string
+          coins_silenciada_em: string | null
           contact_id: string
           contato_trava_humano: boolean
           created_at: string
@@ -5410,6 +5411,7 @@ export type Database = {
           bot_silenced_until?: string | null
           channel?: string
           channel_session_id: string
+          coins_silenciada_em?: string | null
           contact_id: string
           contato_trava_humano?: boolean
           created_at?: string
@@ -5455,6 +5457,7 @@ export type Database = {
           bot_silenced_until?: string | null
           channel?: string
           channel_session_id?: string
+          coins_silenciada_em?: string | null
           contact_id?: string
           contato_trava_humano?: boolean
           created_at?: string
@@ -14599,6 +14602,12 @@ export type Database = {
         Returns: string[]
       }
       fn_otis_conceder_franquia: { Args: { p_org: string }; Returns: boolean }
+      fn_otis_preco_do_atendimento: { Args: never; Returns: number }
+      fn_otis_retomar: { Args: { p_org: string }; Returns: number }
+      fn_otis_silenciar: {
+        Args: { p_conversation: string; p_org: string }
+        Returns: boolean
+      }
       fn_otis_virar_ciclos: { Args: never; Returns: number }
       fn_passagem_devolvida: {
         Args: { p_conversation_id: string; p_organization_id: string }

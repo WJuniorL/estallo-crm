@@ -1,7 +1,8 @@
 import { NextRequest } from "next/server";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
-const h = vi.hoisted(() => ({ autorizado: true, ligada: true, rodada: vi.fn(), audit: vi.fn(), ciclos: 0 }));
+const h = vi.hoisted(() => ({ autorizado: true, ligada: true, rodada: vi.fn(), audit: vi.fn(), ciclos: 0, liberar: vi.fn() }));
+vi.mock("@/lib/otis/liberar", () => ({ liberarSemBloqueio: h.liberar }));
 vi.mock("@/lib/auth/cron-auth", () => ({ autorizaCron: () => h.autorizado }));
 vi.mock("@/lib/instalacao/modulos", () => ({ moduloLigado: async () => h.ligada }));
 vi.mock("@/lib/cobranca/rodada", () => ({ rodadaDaCobranca: h.rodada }));
@@ -19,6 +20,7 @@ beforeEach(() => {
   h.ligada = true;
   h.ciclos = 0;
   h.rodada.mockResolvedValue(VAZIA);
+  h.liberar.mockResolvedValue(0);
 });
 
 describe("cron da cobrança", () => {
@@ -40,13 +42,22 @@ describe("cron da cobrança", () => {
     h.rodada.mockResolvedValue({ ...VAZIA, relidas: 3, suspensas: 1 });
     await chamar();
     expect(h.audit).toHaveBeenCalledOnce();
-    expect(h.audit).toHaveBeenCalledWith(expect.objectContaining({ action: "cobranca.rodada", metadata: { ...VAZIA, relidas: 3, suspensas: 1, otisCiclos: 0 } }));
+    expect(h.audit).toHaveBeenCalledWith(expect.objectContaining({ action: "cobranca.rodada", metadata: { ...VAZIA, relidas: 3, suspensas: 1, otisCiclos: 0, otisLiberadas: 0 } }));
   });
 
   it("virar o ciclo de Otis Coins é efeito: audita", async () => {
     h.ciclos = 2;
     await chamar();
-    expect(h.audit).toHaveBeenCalledWith(expect.objectContaining({ metadata: { ...VAZIA, otisCiclos: 2 } }));
+    expect(h.audit).toHaveBeenCalledWith(expect.objectContaining({ metadata: { ...VAZIA, otisCiclos: 2, otisLiberadas: 0 } }));
+  });
+
+  it("religar conversa fora de `bloquear` é efeito, com o módulo ligado ou não", async () => {
+    h.liberar.mockResolvedValue(3);
+    await chamar();
+    h.ligada = false;
+    await chamar();
+    expect(h.audit).toHaveBeenCalledTimes(2);
+    expect(h.audit).toHaveBeenLastCalledWith(expect.objectContaining({ action: "cobranca.rodada", metadata: { otisLiberadas: 3 } }));
   });
 
   it("rodada vazia (ou só com leituras que falharam) não audita", async () => {

@@ -59,9 +59,13 @@ describe("recusa por falta de Otis Coins", () => {
     await expect(gate("bloquear", true).chamar()).resolves.toBeUndefined();
   });
 
-  it("a escolta do orçamento repropaga sem passar a conversa", async () => {
+  it.each([
+    ["bloquear", [["select fn_otis_silenciar($1, $2) as silenciou", ["org1", "c1"]]]],
+    ["avisar", []],
+  ])("turno recusado em %s: repropaga sem avisar o cliente nem travar o contato", async (chave, consultas) => {
+    vi.stubEnv("OTIS_COINS_ENFORCEMENT", chave);
     const erro = new OtisSaldoInsuficienteError();
-    const query = vi.fn();
+    const query = vi.fn(async () => ({ rows: [{ silenciou: true }] }));
     const briefingDoCheckpoint = vi.fn();
     const avisarLead = vi.fn();
     await expect(
@@ -74,6 +78,6 @@ describe("recusa por falta de Otis Coins", () => {
     ).rejects.toBe(erro);
     expect(briefingDoCheckpoint).not.toHaveBeenCalled();
     expect(avisarLead).not.toHaveBeenCalled();
-    expect(query).not.toHaveBeenCalled();
+    expect(query.mock.calls).toEqual(consultas);
   });
 });

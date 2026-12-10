@@ -146,6 +146,9 @@ export async function lerContinuidadeHumana(
     .order("created_at", { ascending: false })
     .limit(LIMITE_POR_SUPERFICIE);
   const notas = ((notesData ?? []) as NoteRow[])
+    // A nota do sistema (saldo de Otis Coins, 0731) não é coisa que a equipe fez,
+    // e este texto vai para o prompt: o cliente não pode ouvir falar de créditos.
+    .filter((n) => n.created_by_name !== "Sistema")
     .map((n) => ({ autor: n.created_by_name, texto: textoLegivelDeMencao(n.body), quando: n.created_at }))
     .reverse();
 

@@ -148,6 +148,8 @@ export async function devolverAtendimentoAoAgente(
       bot_silenced_until: null,
       last_handoff_at: null,
       last_handoff_reason: null,
+      // Uma pessoa devolveu: o desligamento por falta de saldo deixou de valer.
+      coins_silenciada_em: null,
       assignee_kind: "ai",
       status: proximoStatus,
       status_changed_at: new Date().toISOString(),

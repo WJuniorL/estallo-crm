@@ -1,4 +1,4 @@
-import { beforeEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { indexarFonte } from "@/workers/rag-indexer";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { embedText } from "@/lib/ai/embed";
@@ -165,5 +165,49 @@ describe("indexarFonte — falha parcial não ativa versão", () => {
     expect(markVersionFailed).toHaveBeenCalledWith("v-2", "org-1", "embed@0: quota estourou");
     expect(markVersionReady).not.toHaveBeenCalled();
     expect(activateVersion).not.toHaveBeenCalled();
+  });
+});
+
+describe("indexarFonte — sem Otis Coins", () => {
+  afterEach(() => vi.unstubAllEnvs());
+
+  /** O admin do beforeEach, mais a linha de `otis_saldos` (null = organização isenta). */
+  function comSaldo(coins: number | null) {
+    const base = createAdminClient() as unknown as { from: (t: string) => unknown };
+    vi.mocked(createAdminClient).mockReturnValue({
+      from: (tabela: string) => {
+        if (tabela !== "otis_saldos") return base.from(tabela);
+        const cadeia = {
+          select: () => cadeia,
+          eq: () => cadeia,
+          maybeSingle: async () => ({
+            data: coins === null ? null : { franquia_coins: coins, recarga_coins: 0 },
+            error: null,
+          }),
+        };
+        return cadeia;
+      },
+    } as never);
+  }
+
+  it("em bloquear e sem saldo: não cria versão nem gera embedding", async () => {
+    vi.stubEnv("OTIS_COINS_ENFORCEMENT", "bloquear");
+    comSaldo(1);
+
+    expect(await indexarFonte(FONTE as never, CHAVE as never, {})).toEqual({ tipo: "sem_coins" });
+    expect(createKnowledgeVersion).not.toHaveBeenCalled();
+    expect(embedText).not.toHaveBeenCalled();
+  });
+
+  it.each([
+    ["bloquear", 2],
+    ["bloquear", null],
+    ["avisar", 0],
+    ["off", 0],
+  ])("em %s com saldo %s indexa como sempre", async (chave, coins) => {
+    vi.stubEnv("OTIS_COINS_ENFORCEMENT", chave);
+    comSaldo(coins);
+
+    expect((await indexarFonte(FONTE as never, CHAVE as never, {})).tipo).toBe("ok");
   });
 });

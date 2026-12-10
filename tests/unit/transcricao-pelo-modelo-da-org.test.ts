@@ -1,4 +1,4 @@
-import { beforeEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import type * as Ai from "ai";
 
@@ -33,6 +33,7 @@ const mocks = vi.hoisted(() => ({
   extractPdfMock: vi.fn(),
   fetchMock: vi.fn(),
   resolveMock: vi.fn(),
+  poolQueryMock: vi.fn(async (_sql: string, _values?: unknown[]) => ({ rows: [] as unknown[] })),
 }));
 const {
   downloadMock,
@@ -42,6 +43,7 @@ const {
   extractPdfMock,
   fetchMock,
   resolveMock,
+  poolQueryMock,
 } = mocks;
 
 vi.hoisted(() => {
@@ -130,6 +132,11 @@ vi.mock("ai", async (importOriginal) => {
   const original = await importOriginal<typeof Ai>();
   return { ...original, generateText: (...args: unknown[]) => generateTextMock(...args) };
 });
+
+// O pool do worker: é por ele que o gate lê o saldo de Otis Coins.
+vi.mock("@/lib/agent-engine/db/pool", () => ({
+  createPool: () => ({ query: mocks.poolQueryMock }),
+}));
 
 vi.mock("@/lib/agent-engine/edge/llm/credentials", () => ({
   resolveOrgLlmConfig: (...args: unknown[]) => resolveMock(...args),
@@ -286,6 +293,49 @@ describe("transcricao_de_audio — quem ouve o áudio (#2171)", () => {
     );
     const gravado = updateEqMock.mock.calls.at(-1)![0] as { metadata?: Record<string, unknown> };
     expect(String(gravado.metadata?.media_derived_motivo ?? "")).toMatch(/\S/);
+  });
+
+  describe("Otis Coins: a transcrição pelo serviço também passa pelo saldo", () => {
+    const comChaveOpenAi = () =>
+      resolveMock.mockImplementation(
+        async (_pool: unknown, _cfg: unknown, _org: unknown, override?: { provider?: string }) =>
+          override?.provider === "openai"
+            ? configResolvida({ provider: "openai", apiKey: CHAVE_OPENAI, defaultModel: "whisper-1" })
+            : configResolvida({ provider: "anthropic", apiKey: CHAVE_ANTHROPIC, defaultModel: "claude-sonnet-5" }),
+      );
+    const saldo = (coins: number) =>
+      poolQueryMock.mockImplementation(async (sql: string) => ({
+        rows: sql.includes("from otis_saldos") ? [{ saldo: coins, ja_cobrada: false }] : [],
+      }));
+
+    afterEach(() => {
+      vi.unstubAllEnvs();
+      poolQueryMock.mockReset().mockResolvedValue({ rows: [] });
+    });
+
+    it("em bloquear e sem saldo, o áudio não sai e o operador é avisado", async () => {
+      vi.stubEnv("OTIS_COINS_ENFORCEMENT", "bloquear");
+      comChaveOpenAi();
+      saldo(0);
+
+      await deriveMessageMedia(eventRow());
+
+      expect(fetchMock).not.toHaveBeenCalled();
+      expect(JSON.stringify(inboxInsertMock.mock.calls)).toContain("Otis Coins");
+    });
+
+    it.each([
+      ["bloquear", 100],
+      ["avisar", 0],
+    ])("em %s com saldo %i a transcrição sai como sempre", async (chave, coins) => {
+      vi.stubEnv("OTIS_COINS_ENFORCEMENT", chave);
+      comChaveOpenAi();
+      saldo(coins);
+
+      await deriveMessageMedia(eventRow());
+
+      expect(fetchMock).toHaveBeenCalledTimes(1);
+    });
   });
 
   describe("controles — nada muda para quem já funciona", () => {

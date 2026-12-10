@@ -250,5 +250,7 @@ function proximoPasso(result: TriggerHandoffResult): string {
  */
 function motivoDoAgenteExterno(texto: string): HandoffReason {
   const codigo = motivoCodigoDoTexto(texto);
-  return codigo === "suspected_optout" || codigo === "caso_escalado" ? "requested_human" : codigo;
+  return codigo === "suspected_optout" || codigo === "caso_escalado" || codigo === "otis_coins_zerado"
+    ? "requested_human"
+    : codigo;
 }

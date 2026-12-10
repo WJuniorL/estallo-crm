@@ -90,6 +90,7 @@ export const MOTIVOS_DA_PASSAGEM = [
   "legal_mention",
   "refund_mention",
   "caso_escalado",
+  "otis_coins_zerado",
 ] as const;
 export type MotivoDaPassagem = (typeof MOTIVOS_DA_PASSAGEM)[number];
 
@@ -134,6 +135,7 @@ export const FRASE_DO_MOTIVO = {
   legal_mention: "A conversa tocou em assunto jurídico",
   refund_mention: "A conversa tocou em reembolso",
   caso_escalado: "Uma pessoa da equipe escalou um atendimento",
+  otis_coins_zerado: "Os Otis Coins acabaram — o cliente não pediu uma pessoa",
 } satisfies Record<MotivoDaPassagem, string>;
 
 

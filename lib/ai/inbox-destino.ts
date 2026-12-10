@@ -172,6 +172,7 @@ export const POLITICAS_DE_AVISO = {
   // Sem referência: o saldo é da empresa inteira. A recarga ainda não tem tela.
   otis_coins_baixo: { refs: [], orientacao: "Confira o saldo em Uso de IA. Se você não administra a empresa, fale com o administrador.", geral: USO_DE_IA },
   otis_coins_zerado: { refs: [], orientacao: "Confira o saldo em Uso de IA. Se você não administra a empresa, fale com o administrador.", geral: USO_DE_IA },
+  otis_coins_retomado: { refs: [], orientacao: "Confira na caixa de entrada se algum cliente ficou sem resposta.", geral: { papel: "agent", href: "/app/inbox", rotulo: "Abrir a caixa de entrada" } },
   other: { refs: ["agenda_reminder_sender", "lead", "channel_session", "appointment", "ai_agent", "ai_provider_credential", "agent_case"], orientacao: "Confira a situação descrita neste aviso com a pessoa responsável." },
 } satisfies Record<InboxKind, Politica>;
 

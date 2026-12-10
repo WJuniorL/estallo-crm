@@ -32,6 +32,7 @@
 export const CASE_CHAT_ERROR_CODES = [
   "llm_not_configured",
   "orcamento_esgotado",
+  "otis_coins_esgotados",
   "modelo_indisponivel",
   "case_chat_unavailable",
 ] as const;
@@ -50,6 +51,8 @@ export const FRASE_DA_FALHA: Record<CaseChatErrorCode, string> = {
     "Nenhum provedor de IA está configurado. Peça a quem administra para configurar em IA › Provedores.",
   orcamento_esgotado:
     "A IA parou porque o gasto do mês atingiu o limite definido. Ajuste em Uso de IA › Orçamento.",
+  otis_coins_esgotados:
+    "A IA parou porque os Otis Coins acabaram. Veja o saldo em Uso de IA; se você não administra a empresa, fale com o administrador.",
   modelo_indisponivel:
     "O modelo escolhido para este uso não está disponível. Reveja a escolha em IA › Provedores.",
   case_chat_unavailable:
@@ -60,6 +63,7 @@ export const FRASE_DA_FALHA: Record<CaseChatErrorCode, string> = {
 export const FALHA_ACIONAVEL: Record<CaseChatErrorCode, boolean> = {
   llm_not_configured: true,
   orcamento_esgotado: true,
+  otis_coins_esgotados: true,
   modelo_indisponivel: true,
   case_chat_unavailable: false,
 };

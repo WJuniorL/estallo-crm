@@ -29,6 +29,7 @@ import {
   LlmModelNotEnabledError,
   LlmNotConfiguredError,
   LlmProviderUnknownError,
+  OtisSaldoInsuficienteError,
 } from "@/lib/agent-engine/edge/llm/run-model-call";
 
 // As frases moram em `frases.ts` e não aqui porque a TELA precisa delas sem ter
@@ -47,6 +48,7 @@ export interface MotivoDaConversa {
 
 export function motivoDaConversaDoCaso(erro: unknown): MotivoDaConversa {
   if (erro instanceof LlmNotConfiguredError) return motivo("llm_not_configured");
+  if (erro instanceof OtisSaldoInsuficienteError) return motivo("otis_coins_esgotados");
   if (erro instanceof LlmBudgetExceededError) return motivo("orcamento_esgotado");
   if (erro instanceof LlmModelNotEnabledError || erro instanceof LlmProviderUnknownError) {
     return motivo("modelo_indisponivel");

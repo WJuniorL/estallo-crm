@@ -123,6 +123,7 @@ export type InboxKind =
   // fecha é o trigger de `otis_saldos`. Sem referência: levam a Uso de IA.
   | 'otis_coins_baixo'
   | 'otis_coins_zerado'
+  | 'otis_coins_retomado'
   | 'other';
 
 export interface InboxItemRow {

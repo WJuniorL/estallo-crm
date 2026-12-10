@@ -116,6 +116,7 @@ export const KIND_LABEL = {
   email_de_login_trocado: "O e-mail de login de uma pessoa da equipe foi trocado",
   otis_coins_baixo: "Seus Otis Coins estão acabando",
   otis_coins_zerado: "Seus Otis Coins acabaram",
+  otis_coins_retomado: "O atendimento automático voltou",
   other: "Aviso do assistente",
 } as const satisfies Record<InboxKind, string>;
 

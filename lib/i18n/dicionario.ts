@@ -10877,6 +10877,7 @@ export const DICIONARIO: Traducoes = {
   // dicionário, porque as CHAVES mudaram. Mesma classe da seção acima.
   "O agente já sabe": { es: "El agente ya lo sabe" },
   "Esperando a chave": { es: "Esperando la clave" },
+  "Esperando Otis Coins": { es: "Esperando Otis Coins" },
   "Entrou pela metade": { es: "Entró a medias" },
   "Ainda não preparado": { es: "Todavía sin preparar" },
   // `Arquivado` não entra aqui: já existe lá em cima, sem aspas na chave.
@@ -16004,6 +16005,16 @@ export const DICIONARIO: Traducoes = {
   "Seu plano limita ações e histórico por atendimento. Um plano maior libera mais.": { es: "Tu plan limita las acciones y el historial por atención. Un plan mayor libera más." },
   "Ações por atendimento": { es: "Acciones por atención" },
   "Ver planos": { es: "Ver planes" },
+  "A IA parou porque os Otis Coins acabaram. Veja o saldo em Uso de IA; se você não administra a empresa, fale com o administrador.": { es: "La IA se detuvo porque se acabaron los Otis Coins. Mira el saldo en Uso de IA; si no administras la empresa, habla con el administrador." },
+  "Os Otis Coins da organização acabaram.": { es: "Se acabaron los Otis Coins de la organización." },
+  "Os Otis Coins acabaram — o cliente não pediu uma pessoa": { es: "Se acabaron los Otis Coins — el cliente no pidió una persona" },
+  "O atendimento automático voltou": { es: "La atención automática volvió" },
+  "Confira na caixa de entrada se algum cliente ficou sem resposta.": { es: "Revisa en la bandeja de entrada si algún cliente quedó sin respuesta." },
+  "Abrir a caixa de entrada": { es: "Abrir la bandeja de entrada" },
+  "Confira se algum cliente ficou sem resposta.": { es: "Revisa si algún cliente quedó sin respuesta." },
+  "Seus Otis Coins acabaram: o atendimento automático está parado.": { es: "Tus Otis Coins se acabaron: la atención automática está detenida." },
+  "Ver uso de IA": { es: "Ver uso de IA" },
+  "Peça ao administrador para repor o saldo.": { es: "Pide al administrador que reponga el saldo." },
 };
 
 /**

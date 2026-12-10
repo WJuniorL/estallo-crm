@@ -3,6 +3,7 @@ import { setExecutionAgentOperation } from '@/lib/atendimento/fronteira-server';
 import { TIPOS_DE_CASO, TIPOS_DE_CASO_PARA_A_IA } from "@/lib/ai/case-copy";
 import { DEFAULT_CHANNEL_PROVIDER } from '@/lib/channels/capabilities';
 import { applyPreviewPolicy, previewGateContext, type TurnPreview } from './preview';
+import { silenciarSemCoins } from '@/lib/otis/gate';
 import { claimOfJob } from '../queue/claim';
 import { currentExecutionBoundary, guardServiceEffect } from '@/lib/atendimento/fronteira-server';
 /**
@@ -774,8 +775,17 @@ export async function comHandoffSeOrcamentoAcabar<T>(
   try {
     return await chamada();
   } catch (err) {
-    // Falta de Otis Coins não passa a conversa por aqui (a passagem trava o contato).
-    if (!(err instanceof LlmBudgetExceededError) || err instanceof OtisSaldoInsuficienteError) throw err;
+    // Falta de Otis Coins tem caminho próprio: sem trava no contato e sem aviso
+    // ao cliente, para o automático poder voltar sozinho com o saldo.
+    if (err instanceof OtisSaldoInsuficienteError) {
+      await silenciarSemCoins(ctx.pool, ctx.tenantId, ctx.conversationId).catch((falha: unknown) => {
+        ctx.log.warn('desligamento por falta de Otis Coins falhou', {
+          error: (falha instanceof Error ? falha.message : String(falha)).slice(0, 200),
+        });
+      });
+      throw err;
+    }
+    if (!(err instanceof LlmBudgetExceededError)) throw err;
     const doCheckpoint = await ctx.briefingDoCheckpoint();
     // AVISA antes de silenciar — ver a nota de ORDEM no gatilho determinístico:
     // `performHumanHandoff` arma a trava que o gate de envio lê, então a única

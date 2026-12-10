@@ -26,6 +26,26 @@ export function chaveDeCoins(bruto: string | undefined): ChaveDeCoins {
   return v === "off" || v === "bloquear" ? v : "avisar";
 }
 
+/** O interruptor está em `bloquear`? Fora dele nada é recusado nem desligado. */
+export function coinsBloqueiam(): boolean {
+  return chaveDeCoins(process.env.OTIS_COINS_ENFORCEMENT) === "bloquear";
+}
+
+/**
+ * Desliga o automático desta conversa por falta de saldo. Quem decide e escreve
+ * é `fn_otis_silenciar` (migration 0731): saldo que cobre, organização isenta,
+ * conversa já marcada ou de humano devolvem `false` sem escrever nada.
+ */
+export async function silenciarSemCoins(
+  db: { query(text: string, values: unknown[]): Promise<{ rows: unknown[] }> },
+  organizationId: string,
+  conversationId: string,
+): Promise<boolean> {
+  if (!coinsBloqueiam()) return false;
+  const { rows } = await db.query("select fn_otis_silenciar($1, $2) as silenciou", [organizationId, conversationId]);
+  return (rows[0] as { silenciou?: boolean } | undefined)?.silenciou === true;
+}
+
 /** Falso = nem vale consultar o saldo. */
 export function cobraCoins(purpose: string): boolean {
   return coinsDaChamada(purpose) > 0 && !(PURPOSES_ISENTOS as readonly string[]).includes(purpose);

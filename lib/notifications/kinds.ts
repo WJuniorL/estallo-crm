@@ -10,6 +10,8 @@ export const NOTIFY_KINDS = {
   // O prefixo `aviso` é o mesmo do push do servidor (`push-dos-avisos.ts`),
   // então a bandeja troca um pelo outro em vez de mostrar os dois.
   handoff: { sound: null, tagPrefix: "aviso" },
+  // Prefixo `aviso` pelo mesmo motivo; o saldo não tem som da organização.
+  otis_coins: { sound: "attention", tagPrefix: "aviso" },
 } as const;
 
 export type NotifyKind = keyof typeof NOTIFY_KINDS;

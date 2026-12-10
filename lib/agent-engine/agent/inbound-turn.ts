@@ -57,6 +57,7 @@ import { WahaChannelAdapter } from '../edge/channel/waha-adapter';
 import { applySendOutcome } from '../edge/crm/send-message';
 import {
   LlmBudgetExceededError,
+  OtisSaldoInsuficienteError,
   runModelCall,
   tool,
   type LlmEdgeConfig,
@@ -773,7 +774,8 @@ export async function comHandoffSeOrcamentoAcabar<T>(
   try {
     return await chamada();
   } catch (err) {
-    if (!(err instanceof LlmBudgetExceededError)) throw err;
+    // Falta de Otis Coins não passa a conversa por aqui (a passagem trava o contato).
+    if (!(err instanceof LlmBudgetExceededError) || err instanceof OtisSaldoInsuficienteError) throw err;
     const doCheckpoint = await ctx.briefingDoCheckpoint();
     // AVISA antes de silenciar — ver a nota de ORDEM no gatilho determinístico:
     // `performHumanHandoff` arma a trava que o gate de envio lê, então a única

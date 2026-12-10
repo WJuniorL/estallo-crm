@@ -14,6 +14,8 @@ export interface EntregarAvisoInput {
   tag?: string;
   href?: string;
   icon?: string;
+  /** Texto do botão do toast; o padrão é o das mensagens. */
+  rotulo?: string;
 }
 
 export function entregarAviso(input: EntregarAvisoInput): void {
@@ -41,7 +43,7 @@ export function entregarAviso(input: EntregarAvisoInput): void {
       description: body,
       action: href
         ? {
-            label: traduzir("Abrir conversa", idioma),
+            label: traduzir(input.rotulo ?? "Abrir conversa", idioma),
             onClick: () => {
               window.location.assign(href);
             },

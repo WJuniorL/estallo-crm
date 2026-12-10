@@ -22,6 +22,7 @@ function consulta(tabela: string) {
     eq: encadeia("eq"),
     is: encadeia("is"),
     contains: encadeia("contains"),
+    in: encadeia("in"),
     maybeSingle: async () => ({
       data:
         tabela === "agent_inbox_items"
@@ -90,5 +91,19 @@ describe("avisos por e-mail", () => {
     const r = await emailDosAvisosHandler.handle(evento("central.aviso_criado", { item_id: "a1" }));
     expect(r.detail).toBe("sent:2");
     expect(sendEmail.mock.calls[0]![0].subject).toContain("A IA passou uma conversa para a equipe");
+  });
+});
+
+describe("aviso de saldo de Otis Coins por e-mail", () => {
+  it("vai a quem ligou a categoria E é admin ou gerente", async () => {
+    sendEmail.mockReset().mockResolvedValue({ ok: true, via: "smtp" });
+    estado.membros = [{ user_id: "u1" }];
+    estado.filtros = [];
+    estado.kind = "otis_coins_zerado";
+    const r = await emailDosAvisosHandler.handle(evento("central.aviso_criado", { item_id: "a1" }));
+    expect(r.detail).toBe("sent:1");
+    expect(sendEmail.mock.calls[0]![0].subject).toContain("Seus Otis Coins acabaram");
+    expect(estado.filtros).toContainEqual(["user_organizations.contains.avisos_por_email", ["otis_coins"]]);
+    expect(estado.filtros).toContainEqual(["user_organizations.in.role", ["admin", "manager"]]);
   });
 });

@@ -14,6 +14,7 @@ import { costCents, type TokenUsage } from "@/lib/agent-engine/edge/llm/pricing"
 import {
   aplicarOrcamento,
   LlmBudgetExceededError,
+  OtisSaldoInsuficienteError,
   normalizarErro,
 } from "@/lib/agent-engine/edge/llm/run-model-call";
 import { normalizarChaveDeOrcamento } from "@/lib/agent-engine/edge/llm/orcamento";
@@ -600,6 +601,17 @@ function buildDeriveDeps(
       return false;
     } catch (err) {
       if (!(err instanceof LlmBudgetExceededError)) throw err;
+      if (err instanceof OtisSaldoInsuficienteError) {
+        await avisarMidiaNaoLida(
+          orgId,
+          d.tipo,
+          `os Otis Coins acabaram, então ${d.oQueNaoSaiu} ao provedor`,
+          "Enquanto não houver saldo, a IA também não responde.",
+          undefined,
+          "Veja o saldo em Uso de IA.",
+        );
+        return true;
+      }
       await avisarMidiaNaoLida(
         orgId,
         d.tipo,

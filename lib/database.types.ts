@@ -10588,28 +10588,34 @@ export type Database = {
       }
       otis_saldos: {
         Row: {
+          avisou_baixo_em: string | null
           ciclo_inicio: string
           franquia_coins: number
           franquia_concedida: number
           organization_id: string
           recarga_coins: number
           updated_at: string
+          zerado_em: string | null
         }
         Insert: {
+          avisou_baixo_em?: string | null
           ciclo_inicio?: string
           franquia_coins?: number
           franquia_concedida?: number
           organization_id: string
           recarga_coins?: number
           updated_at?: string
+          zerado_em?: string | null
         }
         Update: {
+          avisou_baixo_em?: string | null
           ciclo_inicio?: string
           franquia_coins?: number
           franquia_concedida?: number
           organization_id?: string
           recarga_coins?: number
           updated_at?: string
+          zerado_em?: string | null
         }
         Relationships: [
           {

@@ -39,6 +39,7 @@ export type InboxRefKind = keyof typeof REFERENCIAS_DE_AVISO | "organization" | 
 type ContextoGeral = { papel: Role; href: string; rotulo: string };
 interface Politica { refs: readonly InboxRefKind[]; orientacao: string; geral?: ContextoGeral }
 const EVOLUCAO: ContextoGeral = { papel: "manager", href: "/app/ai/evolution", rotulo: "Abrir evolução do assistente" };
+const USO_DE_IA: ContextoGeral = { papel: "manager", href: "/app/ai/usage", rotulo: "Abrir uso de IA" };
 const CONEXOES: ContextoGeral = { papel: "admin", href: "/app/connections", rotulo: "Revisar conexões" };
 
 /** Completude em compile time; pares desconhecidos em clones falham fechados. */
@@ -168,6 +169,9 @@ export const POLITICAS_DE_AVISO = {
     orientacao: "Confirme com a pessoa que ela reconhece a troca. Se não reconhece, fale com quem administra o servidor.",
     geral: { papel: "admin", href: "/app/team", rotulo: "Abrir a equipe" },
   },
+  // Sem referência: o saldo é da empresa inteira. A recarga ainda não tem tela.
+  otis_coins_baixo: { refs: [], orientacao: "Confira o saldo em Uso de IA. Se você não administra a empresa, fale com o administrador.", geral: USO_DE_IA },
+  otis_coins_zerado: { refs: [], orientacao: "Confira o saldo em Uso de IA. Se você não administra a empresa, fale com o administrador.", geral: USO_DE_IA },
   other: { refs: ["agenda_reminder_sender", "lead", "channel_session", "appointment", "ai_agent", "ai_provider_credential", "agent_case"], orientacao: "Confira a situação descrita neste aviso com a pessoa responsável." },
 } satisfies Record<InboxKind, Politica>;
 

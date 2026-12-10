@@ -266,13 +266,14 @@ describe("a visão de imagem respeita o teto de gasto", () => {
     );
   });
 
-  it("sem teto, a visão segue igual e o gate nem consulta o banco", async () => {
+  it("sem teto, a visão segue igual e o gate não consulta o orçamento", async () => {
     await deriveMessageMedia(eventRow());
     const texto = await depsDaChamada().describeImage(Buffer.from("jpeg"), "image/jpeg");
 
     expect(texto).toBe("descrição de mentira");
     expect(generateText).toHaveBeenCalledTimes(1);
-    expect(poolQueryMock).not.toHaveBeenCalled();
+    // Só a leitura do saldo de Otis Coins, que tem interruptor próprio; sem linha, a empresa é isenta.
+    expect(poolQueryMock.mock.calls.map(([sql]) => sql)).toEqual([expect.stringContaining("from otis_saldos")]);
     expect(avisoInsertMock).not.toHaveBeenCalled();
   });
 

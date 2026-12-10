@@ -7,6 +7,7 @@ import { UsageFilters, type UsageFiltersAgent } from "@/components/ai/UsageFilte
 import { UsageChart } from "@/components/ai/UsageChart";
 import { formatCentsUSD } from "@/lib/money";
 import { useT } from "@/hooks/i18n/useT";
+import { useTagDeIdioma } from "@/hooks/i18n/useLocaleDeData";
 
 interface Props {
   agents: UsageFiltersAgent[];
@@ -27,10 +28,10 @@ function formatCentsUSDFino(cents: number): string {
   });
 }
 
-function proximaRenovacao(cicloInicio: string): string {
+function proximaRenovacao(cicloInicio: string, idioma: string): string {
   const d = new Date(cicloInicio);
   d.setUTCMonth(d.getUTCMonth() + 1);
-  return d.toLocaleDateString("pt-BR");
+  return d.toLocaleDateString(idioma);
 }
 
 function StatCard({
@@ -79,6 +80,7 @@ function ChartSkeletons() {
 
 export function UsageDashboardClient({ agents, initial }: Props) {
   const t = useT();
+  const tagDeIdioma = useTagDeIdioma();
   const searchParams = useSearchParams();
 
   const filters: AiUsageFilters = {
@@ -111,7 +113,7 @@ export function UsageDashboardClient({ agents, initial }: Props) {
               <StatCard
                 label={t("Saldo de Otis Coins")}
                 value={(q.data.saldo.franquia_coins + q.data.saldo.recarga_coins).toLocaleString("pt-BR")}
-                hint={`${t("o plano inclui")} ${q.data.saldo.franquia_concedida.toLocaleString("pt-BR")} ${t("por mês; renova em")} ${proximaRenovacao(q.data.saldo.ciclo_inicio)}`}
+                hint={`${t("o plano inclui")} ${q.data.saldo.franquia_concedida.toLocaleString("pt-BR")} ${t("por mês; renova em")} ${proximaRenovacao(q.data.saldo.ciclo_inicio, tagDeIdioma)}`}
               />
             )}
             <StatCard

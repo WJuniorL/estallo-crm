@@ -119,6 +119,10 @@ export type InboxKind =
   // pessoa da equipe. O aviso leva o nome e a data, nunca o endereço — é
   // gravado pela rota `PATCH /api/v1/admin/tenants/[id]/members/[userId]/email`.
   | 'email_de_login_trocado'
+  // (migration 0729) Saldo de Otis Coins em 20% ou menos, e acabado. Quem abre e
+  // fecha é o trigger de `otis_saldos`. Sem referência: levam a Uso de IA.
+  | 'otis_coins_baixo'
+  | 'otis_coins_zerado'
   | 'other';
 
 export interface InboxItemRow {

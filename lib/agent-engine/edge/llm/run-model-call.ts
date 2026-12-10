@@ -57,6 +57,7 @@ import {
   type ChaveDeOrcamento,
 } from './orcamento';
 import { costCents } from './pricing';
+import { chaveDeCoins, cobraCoins, decidirSaldoDeCoins, SQL_SALDO_DE_COINS } from '../../../otis/gate';
 import { coinsDaChamada } from '../../../otis/precos';
 import { chaveDeOrcamentoDaInstalacao } from '../../../instalacao/comportamento';
 import { cobrancaLigadaComMemo } from '../../../instalacao/modulos';
@@ -95,6 +96,18 @@ export class LlmBudgetExceededError extends Error {
     motivo = 'orçamento mensal de IA da organização atingido — chamada recusada antes de sair byte para o provedor; ajuste o teto em Uso de IA › Orçamento, desligue a proteção, ou aguarde a virada do mês (agent_inbox_items kind=budget_exceeded)',
   ) {
     super(motivo);
+  }
+}
+
+/**
+ * Faltam Otis Coins (`OTIS_COINS_ENFORCEMENT=bloquear`). Herda do teto de gasto
+ * para quem já trata aquela recusa (mídia, propostas, fila) tratar esta igual.
+ * A exceção é o handoff por orçamento (`comHandoffSeOrcamentoAcabar`), que não a
+ * pega: o que acontece com a conversa sem saldo é regra própria.
+ */
+export class OtisSaldoInsuficienteError extends LlmBudgetExceededError {
+  constructor() {
+    super('saldo de Otis Coins insuficiente — chamada recusada antes de sair byte para o provedor (agent_inbox_items kind=otis_coins_zerado)');
   }
 }
 
@@ -423,7 +436,10 @@ export async function aplicarOrcamento(d: EntradaDoGate): Promise<void> {
     }
   }
 
-  // (3) O orçamento da ORGANIZAÇÃO — o de sempre.
+  // (3) O saldo de Otis Coins, com interruptor próprio.
+  await aplicarSaldoDeCoins(d, inicio);
+
+  // (4) O orçamento da ORGANIZAÇÃO — o de sempre.
   if (d.orcamentoIndisponivelPorque !== null) {
     d.log?.warn('llm: orçamento não pôde ser lido — a chamada SEGUE sem teto', {
       ...comum,
@@ -495,6 +511,58 @@ export async function aplicarOrcamento(d: EntradaDoGate): Promise<void> {
     tetoCents,
     inicio,
   });
+}
+
+/** Lê o saldo e executa o veredito de `decidirSaldoDeCoins`. Falha de leitura segue. */
+async function aplicarSaldoDeCoins(d: EntradaDoGate, inicio: number): Promise<void> {
+  // Lido direto do ambiente: há chamadores que montam a config só com as chaves de IA.
+  const chave = chaveDeCoins(process.env.OTIS_COINS_ENFORCEMENT);
+  if (chave === 'off' || !cobraCoins(d.purpose)) return;
+  const comum = { organization_id: d.organizationId, purpose: d.purpose };
+
+  let linha: { saldo: number; ja_cobrada: boolean } | undefined;
+  try {
+    const { rows } = await d.db.query<{ saldo: number; ja_cobrada: boolean }>(
+      SQL_SALDO_DE_COINS,
+      [d.organizationId, d.input.jobId ?? null, d.purpose],
+    );
+    linha = rows[0];
+  } catch (err) {
+    d.log?.warn('llm: saldo de Otis Coins não pôde ser lido — a chamada SEGUE', { ...comum, ...normalizarErro(err) });
+    return;
+  }
+
+  const veredito = decidirSaldoDeCoins({
+    chave,
+    purpose: d.purpose,
+    saldo: linha ? Number(linha.saldo) : null,
+    jaCobrada: linha?.ja_cobrada === true,
+  });
+  if (veredito === 'seguir') return;
+  if (veredito === 'avisar') {
+    d.log?.warn('llm: saldo de Otis Coins não cobre a operação — a chamada SEGUE', { ...comum, saldo: linha?.saldo });
+    return;
+  }
+
+  // Sobra menor que o preço nunca chega a zero pelo débito: marcar aqui dispara
+  // o aviso de saldo acabado (trigger da 0729), uma vez por ciclo.
+  await d.db
+    .query('update otis_saldos set zerado_em = now() where organization_id = $1 and zerado_em is null', [d.organizationId])
+    .catch(() => {});
+  const erro = new OtisSaldoInsuficienteError();
+  await registrarFalha(d.db, {
+    input: d.input,
+    purpose: d.purpose,
+    provider: d.provider,
+    model: d.model,
+    origem: d.origem,
+    latencyMs: Date.now() - inicio,
+    erro,
+  }).catch(() => {
+    // Gravar a recusa não pode impedir a recusa.
+  });
+  d.log?.warn('llm: chamada recusada por falta de Otis Coins', { ...comum, saldo: linha?.saldo });
+  throw erro;
 }
 
 /**

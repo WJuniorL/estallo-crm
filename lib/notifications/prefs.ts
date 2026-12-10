@@ -8,6 +8,7 @@ export const NOTIFY_UI_CATEGORIES = [
   "mention",
   "call_inbound",
   "handoff",
+  "otis_coins",
 ] as const;
 
 export type NotifyCategory = (typeof NOTIFY_UI_CATEGORIES)[number];
@@ -16,7 +17,7 @@ export type NotifyCategory = (typeof NOTIFY_UI_CATEGORIES)[number];
  * As categorias que também vão por e-mail (`./avisos-por-email.ts`). As outras
  * lotariam a caixa de entrada. A escolha mora no servidor, não aqui.
  */
-export const CATEGORIAS_DE_EMAIL = ["mention", "lead_assigned", "handoff"] as const satisfies readonly NotifyCategory[];
+export const CATEGORIAS_DE_EMAIL = ["mention", "lead_assigned", "handoff", "otis_coins"] as const satisfies readonly NotifyCategory[];
 export type CategoriaDeEmail = (typeof CATEGORIAS_DE_EMAIL)[number];
 export type NotifyChannelPref = "in_app" | "push";
 
@@ -41,6 +42,7 @@ export function prefsPadrao(): NotifyPrefs {
     mention: { in_app: true, push: true },
     call_inbound: { in_app: true, push: true },
     handoff: { in_app: true, push: true },
+    otis_coins: { in_app: true, push: true },
   };
 }
 
@@ -115,6 +117,7 @@ const PREFS_DO_SERVIDOR: NotifyPrefs = {
   lead_lost: { in_app: true, push: true },
   mention: { in_app: true, push: true },
   handoff: { in_app: true, push: true },
+  otis_coins: { in_app: true, push: true },
 };
 
 /**

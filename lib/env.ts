@@ -367,6 +367,12 @@ const schema = z.object({
    * Mesmo raciocínio de APP_ACCENT_HEX, algumas linhas abaixo.
    */
   AI_BUDGET_ENFORCEMENT: z.string().optional().default("on"),
+  /**
+   * Gate de Otis Coins: `off` | `avisar` (padrão, só registra) | `bloquear`.
+   * `z.string()` pelo mesmo motivo da linha acima; a normalização é `chaveDeCoins`
+   * (lib/otis/gate.ts), que resolve valor desconhecido para `avisar`.
+   */
+  OTIS_COINS_ENFORCEMENT: z.string().optional().default("avisar"),
 
   // As duas chaves do MOTOR que também são comportamento da INSTALAÇÃO (issue
   // #1034): o modo do portão de disclosure do atendimento e a camada semântica

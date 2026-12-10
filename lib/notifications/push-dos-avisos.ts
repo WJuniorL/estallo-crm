@@ -10,7 +10,8 @@
  *     recarga (`lib/agent-engine/queue/espera-de-saldo.ts`);
  *   - a IA rascunhou uma proposta que só uma pessoa pode revisar e enviar
  *     (`lib/propostas/aviso-de-revisao.ts`);
- *   - um negócio entrou numa etapa que avisa (migration 0440).
+ *   - um negócio entrou numa etapa que avisa (migration 0440);
+ *   - o saldo de Otis Coins está acabando ou acabou (só admin e gerente).
  *
  * São os MESMOS que têm som próprio: a regra de quais avisos pedem gente é uma
  * só (`somDoAviso`). Todos chegam pelo barramento como `central.aviso_criado`
@@ -35,6 +36,19 @@ import { somDoAviso } from "./sons-da-org";
 
 /** Sem destino próprio, o push abre a Central — onde o aviso está. */
 const CENTRAL = "/app/ai/inbox";
+
+const USO_DE_IA = "/app/ai/usage";
+
+/** Saldo de Otis Coins acabando ou acabado (migration 0729). Só vai a admin e gerente. */
+export function textoDoAvisoDeCoins(kind: string): { titulo: string; corpo: string } | null {
+  if (kind === "otis_coins_baixo") {
+    return { titulo: "Seus Otis Coins estão acabando", corpo: "Resta 20% ou menos do que o plano inclui no mês." };
+  }
+  if (kind === "otis_coins_zerado") {
+    return { titulo: "Seus Otis Coins acabaram", corpo: "Veja o saldo em Uso de IA." };
+  }
+  return null;
+}
 
 export async function idiomaDaOrganizacao(admin: SupabaseClient, orgId: string): Promise<Idioma> {
   const { data } = await admin.from("organizations").select("locale").eq("id", orgId).maybeSingle();
@@ -79,10 +93,20 @@ export async function pushDoAvisoDaCentral(
   const item = data as Aviso | null;
   if (!item) return null;
 
+  const saldo = textoDoAvisoDeCoins(item.kind);
   const som = somDoAviso(item);
-  if (som === null) return null;
+  if (som === null && !saldo) return null;
   const idioma = await idiomaDaOrganizacao(admin, orgId);
   const tag = `aviso:${item.id}`;
+
+  if (saldo) {
+    return {
+      title: traduzir(saldo.titulo, idioma),
+      body: traduzir(saldo.corpo, idioma),
+      tag,
+      href: USO_DE_IA,
+    };
+  }
 
   // Sem saldo no provedor: o título já nasceu no idioma da organização
   // (`espera-de-saldo.ts`); o corpo diz o remédio, que fica fora do CRM.

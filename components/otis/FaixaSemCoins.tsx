@@ -11,11 +11,11 @@ export function FaixaSemCoins({ admin }: { admin: boolean }) {
     <div role="alert" className="flex flex-wrap items-center justify-center gap-3 border-b border-error-fg/30 bg-error-bg px-4 py-2 text-sm text-error-fg">
       <span>{t("Seus Otis Coins acabaram: o atendimento automático está parado.")}</span>
       {admin ? (
-        <Link href="/app/ai/usage" className="font-semibold underline">
-          {t("Ver uso de IA")}
+        <Link href="/app/ai/usage#recarga" className="font-semibold underline">
+          {t("Recarregar Otis Coins")}
         </Link>
       ) : (
-        <span>{t("Peça ao administrador para repor o saldo.")}</span>
+        <span>{t("Peça ao administrador para recarregar os Otis Coins.")}</span>
       )}
     </div>
   );

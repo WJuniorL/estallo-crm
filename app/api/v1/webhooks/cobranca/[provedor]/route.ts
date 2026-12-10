@@ -93,7 +93,12 @@ export async function POST(req: NextRequest, { params }: Rota) {
   }
 
   const agora = new Date().toISOString();
-  const { data: dona, error: erroDaDona } = sinal.clienteRef
+  // A recarga de Otis Coins diz de quem é nos metadados (a empresa pode nem ter
+  // cliente gravado na assinatura). Empresa que não existe aqui — a mesma conta
+  // Stripe em outra instalação — segue como cliente desconhecido.
+  const { data: dona, error: erroDaDona } = sinal.recarga
+    ? await admin.from("organizations").select("organization_id:id").eq("id", sinal.recarga.orgId).maybeSingle()
+    : sinal.clienteRef
     ? await admin
         .from("cobranca_assinaturas")
         .select("organization_id")
@@ -133,10 +138,11 @@ export async function POST(req: NextRequest, { params }: Rota) {
   }
 
   const { error: erroDoSinal } = await admin.rpc("emit_event", {
-    p_event_type: "cobranca.sinal",
+    // Recarga tem consumidor próprio: nunca passa pela leitura da assinatura.
+    p_event_type: sinal.recarga ? "otis.recarga_sinal" : "cobranca.sinal",
     p_entity_kind: "organization",
     p_entity_id: org,
-    p_payload: { provedor, evento_id: sinal.eventoId, tipo: sinal.tipo },
+    p_payload: { provedor, evento_id: sinal.eventoId, tipo: sinal.tipo, ...(sinal.recarga ? { sessao_id: sinal.recarga.sessaoId } : {}) },
     p_metadata: { origem: "webhook_cobranca" },
     p_organization_id: org,
   });

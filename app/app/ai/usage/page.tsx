@@ -4,6 +4,11 @@ import { requireAuth, resolveActiveOrg } from "@/lib/auth/server";
 import { ROLE_RANK } from "@/lib/auth/types";
 import { createClient } from "@/lib/supabase/server";
 import { BudgetCard } from "@/components/ai/BudgetCard";
+import { RecargaDeCoins } from "@/components/otis/RecargaDeCoins";
+import { modoDoProvedor } from "@/lib/cobranca/provedores";
+import { moduloLigado } from "@/lib/instalacao/modulos";
+import { recargaLiberada } from "@/lib/otis/pacotes";
+import { createAdminClient } from "@/lib/supabase/admin";
 import { getBudgetStatus } from "@/lib/ai/budget/check";
 import { traduzir } from "@/lib/i18n/dicionario";
 import { UsageDashboardClient } from "./_client";
@@ -53,6 +58,15 @@ export default async function AiUsagePage({ searchParams }: PageProps) {
   const budget = await getBudgetStatus(activeOrg.orgId);
   const isAdmin = ROLE_RANK[activeOrg.role] >= ROLE_RANK.admin;
   const idioma = user.idioma;
+  // Quem pode recarregar: empresa com saldo (isenta não compra), cobrança ligada
+  // e a Stripe conectada.
+  const { data: saldo } = await supabase
+    .from("otis_saldos")
+    .select("organization_id")
+    .eq("organization_id", activeOrg.orgId)
+    .maybeSingle();
+  const modoDoPagamento = saldo && (await moduloLigado(createAdminClient(), "cobranca")) ? await modoDoProvedor("stripe") : null;
+  const retorno = singleParam(sp.recarga);
 
   return (
     <div className="flex h-full flex-col gap-6 p-6">
@@ -65,6 +79,14 @@ export default async function AiUsagePage({ searchParams }: PageProps) {
           )}
         </p>
       </header>
+      {modoDoPagamento && (
+        <RecargaDeCoins
+          admin={isAdmin}
+          disponivel={recargaLiberada(modoDoPagamento, user)}
+          teste={modoDoPagamento === "teste"}
+          retorno={retorno === "paga" || retorno === "cancelada" ? retorno : null}
+        />
+      )}
       <BudgetCard initialData={budget} isAdmin={isAdmin} />
       <UsageDashboardClient agents={agents} initial={initial} />
     </div>

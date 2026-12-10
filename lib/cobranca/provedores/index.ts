@@ -13,7 +13,7 @@ import { env } from "@/lib/env";
 import { criarAdaptadorAsaas, modoDaChaveAsaas } from "./asaas";
 import { baseDeTesteDaCobranca } from "./base-de-teste";
 import type { AdaptadorDeCobranca, Modo, ProvedorDeCobranca } from "./contrato";
-import { criarAdaptadorStripe, marcaDaInstalacao, modoDaChaveStripe } from "./stripe";
+import { criarAdaptadorStripe, marcaDaInstalacao, modoDaChaveStripe, type AdaptadorStripe } from "./stripe";
 
 export interface OpcoesDoAdaptador {
   fetch?: typeof fetch;
@@ -21,18 +21,28 @@ export interface OpcoesDoAdaptador {
   chave?: () => Promise<string | null>;
 }
 
-export function adaptador(id: ProvedorDeCobranca, opcoes: OpcoesDoAdaptador = {}): AdaptadorDeCobranca {
-  const teste = baseDeTesteDaCobranca();
-  const comum = {
+function dependencias(id: ProvedorDeCobranca, opcoes: OpcoesDoAdaptador) {
+  return {
     lerChave: opcoes.chave ?? (() => chaveDoProvedor(id)),
     fetch: opcoes.fetch,
     marca: marcaDaInstalacao(env.NEXT_PUBLIC_APP_URL ?? ""),
   };
+}
+
+/** O adaptador da Stripe com o que só ela tem aqui: a recarga de Otis Coins. */
+export function adaptadorStripe(opcoes: OpcoesDoAdaptador = {}): AdaptadorStripe {
+  const teste = baseDeTesteDaCobranca();
+  return criarAdaptadorStripe({ ...dependencias("stripe", opcoes), baseUrl: teste === null ? undefined : `${teste}/v1` });
+}
+
+export function adaptador(id: ProvedorDeCobranca, opcoes: OpcoesDoAdaptador = {}): AdaptadorDeCobranca {
   switch (id) {
     case "stripe":
-      return criarAdaptadorStripe({ ...comum, baseUrl: teste === null ? undefined : `${teste}/v1` });
-    case "asaas":
-      return criarAdaptadorAsaas({ ...comum, baseUrl: teste === null ? undefined : `${teste}/v3` });
+      return adaptadorStripe(opcoes);
+    case "asaas": {
+      const teste = baseDeTesteDaCobranca();
+      return criarAdaptadorAsaas({ ...dependencias(id, opcoes), baseUrl: teste === null ? undefined : `${teste}/v3` });
+    }
   }
 }
 

@@ -10601,6 +10601,38 @@ export type Database = {
           },
         ]
       }
+      otis_recarga_checkouts: {
+        Row: {
+          expira_em: string
+          organization_id: string
+          pacote: string | null
+          sessao_id: string | null
+          url: string | null
+        }
+        Insert: {
+          expira_em: string
+          organization_id: string
+          pacote?: string | null
+          sessao_id?: string | null
+          url?: string | null
+        }
+        Update: {
+          expira_em?: string
+          organization_id?: string
+          pacote?: string | null
+          sessao_id?: string | null
+          url?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "otis_recarga_checkouts_organization_id_fkey"
+            columns: ["organization_id"]
+            isOneToOne: true
+            referencedRelation: "organizations"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       otis_saldos: {
         Row: {
           avisou_baixo_em: string | null
@@ -14602,6 +14634,10 @@ export type Database = {
         Returns: string[]
       }
       fn_otis_conceder_franquia: { Args: { p_org: string }; Returns: boolean }
+      fn_otis_creditar_recarga: {
+        Args: { p_coins: number; p_org: string; p_sessao: string }
+        Returns: boolean
+      }
       fn_otis_preco_do_atendimento: { Args: never; Returns: number }
       fn_otis_retomar: { Args: { p_org: string }; Returns: number }
       fn_otis_silenciar: {

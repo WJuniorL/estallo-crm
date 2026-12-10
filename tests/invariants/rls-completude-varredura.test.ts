@@ -364,6 +364,13 @@ const PROVA_PROPRIA: readonly Excecao[] = [
       "sessão e leitura por anon dão permission denied. Migration 0728.",
   },
   {
+    tabela: "otis_recarga_checkouts",
+    razao:
+      "tests/invariants/otis-recarga.test.ts: tabela só do servidor; com linha " +
+      "real, anon e authenticated recebem permission denied ao ler e ao apagar. " +
+      "Migration 0732.",
+  },
+  {
     tabela: "otis_movimentos",
     razao:
       "tests/invariants/otis-coins-saldo.test.ts: com movimento REAL em duas " +

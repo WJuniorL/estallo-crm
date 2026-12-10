@@ -815,6 +815,7 @@ describe("trocarPlano, cancelarNoFim, prepararWebhook e portal", () => {
     expect(criar?.corpo.getAll("enabled_events[0]")).toEqual(["checkout.session.completed"]);
     expect([...(criar?.corpo ?? [])].filter(([k]) => k.startsWith("enabled_events")).map(([, v]) => v)).toEqual([
       "checkout.session.completed",
+      "checkout.session.async_payment_succeeded",
       "customer.subscription.created",
       "customer.subscription.updated",
       "customer.subscription.deleted",
@@ -856,5 +857,49 @@ describe("trocarPlano, cancelarNoFim, prepararWebhook e portal", () => {
     expect(url).toBe("https://billing.stripe.com/p/session/bpc_1");
     expect(await conta.adaptador.urlDeGerenciar({ clienteRef: "cus_1", urlDeVolta: "https://crm.example.com/x" })).toBe(url);
     expect(conta.portais).toHaveLength(1);
+  });
+});
+
+describe("recarga de Otis Coins: o que vai para a Stripe", () => {
+  const ORG_DA_RECARGA = "dddddddd-0000-4000-8000-000000000001";
+
+  it("pagamento único em BRL, com o que foi vendido nos metadados e Idempotency-Key", async () => {
+    const { adaptador, chamadas } = montar({
+      "POST /checkout/sessions": { corpo: { id: "cs_1", url: "https://checkout.stripe.com/c/pay/cs_1", expires_at: 1_791_000_000 } },
+    });
+    const stripe = adaptador as ReturnType<typeof criarAdaptadorStripe>;
+    const r = await stripe.iniciarRecarga({
+      clienteRef: "cus_1",
+      orgId: ORG_DA_RECARGA,
+      pacote: { id: "coins_10000", coins: 10_000, precoCents: 49_700 },
+      urlDeVolta: "https://crm.exemplo.com/cobranca/volta?para=recarga",
+      chaveIdempotencia: "chave-1",
+    });
+    expect(r).toEqual({ url: "https://checkout.stripe.com/c/pay/cs_1", sessaoId: "cs_1", expiraEm: new Date(1_791_000_000_000) });
+    expect(chamadas).toHaveLength(1);
+    expect(chamadas[0]?.headers.get("idempotency-key")).toBe("chave-1:recarga");
+    const metadados = { tipo: "otis_recarga", organization_id: ORG_DA_RECARGA, pacote: "coins_10000", coins: "10000", valor_cents: "49700" };
+    // O corpo INTEIRO: parâmetro a mais (assinatura, métodos fixos) também reprova.
+    expect(Object.fromEntries(chamadas[0]!.corpo)).toEqual({
+      mode: "payment",
+      customer: "cus_1",
+      client_reference_id: ORG_DA_RECARGA,
+      "line_items[0][price_data][currency]": "brl",
+      "line_items[0][price_data][unit_amount]": "49700",
+      "line_items[0][price_data][product_data][name]": "10000 Otis Coins",
+      "line_items[0][quantity]": "1",
+      ...Object.fromEntries(Object.entries(metadados).map(([k, v]) => [`metadata[${k}]`, v])),
+      ...Object.fromEntries(Object.entries(metadados).map(([k, v]) => [`payment_intent_data[metadata][${k}]`, v])),
+      success_url: "https://crm.exemplo.com/cobranca/volta?para=recarga&voltou=1",
+      cancel_url: "https://crm.exemplo.com/cobranca/volta?para=recarga",
+      locale: "pt-BR",
+    });
+  });
+
+  it("a releitura devolve o livemode; resposta sem ele é inválida", async () => {
+    const sessao = { id: "cs_1", mode: "payment", status: "complete", payment_status: "paid", amount_total: 49_700, currency: "brl", metadata: {} };
+    const ler = (corpo: unknown) => (montar({ "GET /checkout/sessions/cs_1": { corpo } }).adaptador as ReturnType<typeof criarAdaptadorStripe>).lerRecarga("cs_1");
+    expect((await ler({ ...sessao, livemode: false })).livemode).toBe(false);
+    await expect(ler(sessao)).rejects.toMatchObject({ codigo: "resposta_invalida" });
   });
 });

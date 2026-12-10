@@ -16011,8 +16011,15 @@ export const DICIONARIO: Traducoes = {
   "Abrir a caixa de entrada": { es: "Abrir la bandeja de entrada" },
   "Confira se algum cliente ficou sem resposta.": { es: "Revisa si algún cliente quedó sin respuesta." },
   "Seus Otis Coins acabaram: o atendimento automático está parado.": { es: "Tus Otis Coins se acabaron: la atención automática está detenida." },
-  "Ver uso de IA": { es: "Ver uso de IA" },
-  "Peça ao administrador para repor o saldo.": { es: "Pide al administrador que reponga el saldo." },
+  "Recarregar Otis Coins": { es: "Recargar Otis Coins" },
+  "A recarga ainda não está disponível.": { es: "La recarga aún no está disponible." },
+  "Sua empresa não usa Otis Coins: não há o que recarregar.": { es: "Tu empresa no usa Otis Coins: no hay nada que recargar." },
+  "Peça ao administrador para recarregar os Otis Coins.": { es: "Pide al administrador que recargue los Otis Coins." },
+  "Pedido recebido. Os coins entram no saldo quando o pagamento é confirmado: no cartão, em instantes; no Pix ou boleto, pode demorar mais. Atualize a página para conferir.": { es: "Pedido recibido. Los coins entran en el saldo cuando se confirma el pago: con tarjeta, en instantes; con Pix o boleto, puede tardar más. Actualiza la página para comprobarlo." },
+  "Pagamento não concluído. Nada foi cobrado.": { es: "Pago no completado. No se cobró nada." },
+  "Pagamento em modo de teste: nenhuma cobrança real é feita.": { es: "Pago en modo de prueba: no se hace ningún cobro real." },
+  "Pagamento único. Os coins da recarga não expiram.": { es: "Pago único. Los coins de la recarga no vencen." },
+  "Não foi possível gerar o link de pagamento.": { es: "No fue posible generar el enlace de pago." },
 };
 
 /**

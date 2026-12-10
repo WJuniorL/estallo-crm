@@ -6,13 +6,13 @@ import { FaixaSemCoins } from "./FaixaSemCoins";
 
 afterEach(cleanup);
 
-it("o administrador vê o caminho para Uso de IA", () => {
+it("o administrador vê o caminho para a recarga", () => {
   render(<FaixaSemCoins admin />);
-  expect(screen.getByRole("link", { name: "Ver uso de IA" }).getAttribute("href")).toBe("/app/ai/usage");
+  expect(screen.getByRole("link", { name: "Recarregar Otis Coins" }).getAttribute("href")).toBe("/app/ai/usage#recarga");
 });
 
 it("os outros papéis são mandados ao administrador, sem link", () => {
   render(<FaixaSemCoins admin={false} />);
-  expect(screen.getByText("Peça ao administrador para repor o saldo.")).toBeTruthy();
+  expect(screen.getByText("Peça ao administrador para recarregar os Otis Coins.")).toBeTruthy();
   expect(screen.queryByRole("link")).toBeNull();
 });

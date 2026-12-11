@@ -71,7 +71,7 @@ export async function GET(_req: NextRequest) {
     admin
       .from("conversations")
       .select("*", { count: "exact", head: true })
-      .eq("status", "pending")
+      .eq("status", "pending").is("otis_user_id", null)
       .lt("last_inbound_at", new Date(Date.now() - 10 * 60 * 1000).toISOString()),
 
     admin
@@ -169,6 +169,7 @@ export async function GET(_req: NextRequest) {
       .from("conversations")
       .select("organization_id, organizations!inner(display_name)")
       .eq("status", "pending")
+      .is("otis_user_id", null)
       .limit(2000),
   ]);
 

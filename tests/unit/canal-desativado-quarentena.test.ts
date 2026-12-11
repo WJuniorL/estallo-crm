@@ -304,6 +304,10 @@ describe("inbox — conversa de canal desativado não lista (quarentena)", () =>
           }
           return self;
         },
+        is: (col, val) => {
+          linhas = linhas.filter((r) => (r[col as string] ?? null) === val);
+          return self;
+        },
         order: () => self,
         limit: (n) => {
           teto = n as number;

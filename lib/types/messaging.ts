@@ -43,6 +43,8 @@ export interface Conversation {
   unread_count_for_assignee: number;
   is_group: boolean;
   group_chat_id: string | null;
+  /** Preenchido só na conversa de quem está logado com o Otis (0734). */
+  otis_user_id?: string | null;
   metadata: Record<string, unknown>;
   snooze_until: string | null;
   /**

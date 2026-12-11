@@ -1,4 +1,5 @@
 import { assertProspectingDelivery } from "@/lib/prospecting/guard";
+import { conversaDoOtisDeOutro } from "@/lib/otis/conversa";
 import { assertAgentOperationSupabase, mesmaOperacao } from "@/lib/ai/agents/operation";
 import {
   assertApprovedReplySupabase,
@@ -305,11 +306,12 @@ export async function listMessagesHandler(
   // de paginação traduz a cadeia em SQL literal e só modela esses métodos.
   const { data: donas } = await supabase
     .from("conversations")
-    .select("contact_id")
+    .select("contact_id, otis_user_id")
     .eq("id", conversationId)
     .eq("organization_id", ctx.organization_id)
     .limit(1);
-  const contatoId = ((donas ?? []) as Array<{ contact_id?: string | null }>)[0]?.contact_id ?? null;
+  const dona = ((donas ?? []) as Array<{ contact_id?: string | null; otis_user_id?: string | null }>)[0];
+  const contatoId = dona?.contact_id ?? null;
   let ehPessoal = false;
   if (contatoId) {
     const { data: contato } = await supabase
@@ -320,7 +322,7 @@ export async function listMessagesHandler(
       .limit(1);
     ehPessoal = ((contato ?? []) as Array<{ is_personal?: boolean }>)[0]?.is_personal === true;
   }
-  if (ehPessoal) {
+  if (ehPessoal || conversaDoOtisDeOutro(dona?.otis_user_id, ctx.actor)) {
     throw new ApiError(
       404,
       "not_found",
@@ -469,7 +471,7 @@ export async function sendMessageHandler(
   // envio com 42703. Sem a coluna, nada está arquivado — e a consulta sem ela é a
   // consulta certa (ver lib/channels/archived).
   const convSelect = (comArchived: boolean) =>
-    `id, organization_id, contact_id, channel_session_id, is_group, group_chat_id, bot_silenced_until, provider_conversation_id, last_inbound_at, contacts:contact_id(phone_number, wa_identity, wa_lid, is_blocked, is_personal), channel_sessions:channel_session_id(${CHANNEL_SESSION_REF_COLUMNS}, status, metadata${comArchived ? `, ${ARCHIVED_AT}` : ""})`;
+    `id, organization_id, contact_id, channel_session_id, is_group, group_chat_id, otis_user_id, bot_silenced_until, provider_conversation_id, last_inbound_at, contacts:contact_id(phone_number, wa_identity, wa_lid, is_blocked, is_personal), channel_sessions:channel_session_id(${CHANNEL_SESSION_REF_COLUMNS}, status, metadata${comArchived ? `, ${ARCHIVED_AT}` : ""})`;
   //
   // O filtro por `organization_id` NÃO é redundância com a RLS — é a única
   // proteção que existe na metade dos chamadores. Este handler é a porta de
@@ -506,7 +508,7 @@ export async function sendMessageHandler(
   if (convErr) {
     throw new ApiError(500, "internal_error", undefined, ctx.requestId, convErr.message);
   }
-  if (!conv) {
+  if (!conv || conversaDoOtisDeOutro((conv as unknown as { otis_user_id?: string | null }).otis_user_id, ctx.actor)) {
     throw new ApiError(
       404,
       "not_found",
@@ -523,6 +525,8 @@ export async function sendMessageHandler(
     channel_session_id: string;
     is_group: boolean;
     group_chat_id: string | null;
+    /** Preenchido só na conversa de uma pessoa com o Otis (0734). */
+    otis_user_id: string | null;
     bot_silenced_until: string | null;
     /** Thread do provider, quando ele endereça por thread própria (migration 0132). */
     provider_conversation_id: string | null;
@@ -863,6 +867,8 @@ export async function sendMessageHandler(
     sent_at: now,
     metadata: {
       ...(input.metadata ?? {}),
+      // Diz à rota que não há conversa a assumir.
+      ...(c.otis_user_id ? { otis: true } : {}),
       ...(ctx.actor.type === "ai_agent" ? { ai_actor_id: ctx.actor.id } : {}),
       // Os dois nomes viajam GRAVADOS porque o balão não faz join: "Fulano ·
       // via {token}" é desenhado da própria linha. Vêm DEPOIS de
@@ -946,7 +952,8 @@ export async function sendMessageHandler(
     }).eq("organization_id", ctx.organization_id).eq("id", message.id).select(MSG_COLS).single();
     if (error || !updated) throw new ApiError(500, "internal_error", undefined, ctx.requestId, "Não foi possível registrar o bloqueio do envio.");
     message = updated as unknown as Message;
-  } else if (c.channel_sessions?.archived_at) {
+  } else if (c.channel_sessions?.archived_at && !c.otis_user_id) {
+    // O canal do Otis nasce arquivado (não é canal do cliente) e envia mesmo assim.
     // Canal ARQUIVADO = canal excluído pelo usuário: a sessão já foi deslogada e
     // removida do transporte, e a credencial do canal oficial já foi revogada. É a
     // promessa da migration 0106 ("não é mais elegível para envio") virando
@@ -1423,6 +1430,9 @@ export async function sendMessageHandler(
     requestId: ctx.requestId,
     metadata: { ...a.metadataActor, ...emNomeDe, status: message.status, type: message.type },
   });
+
+  // A conversa com o Otis não emite `message.sent`: nada dela vai para webhook.
+  if (c.otis_user_id) return message;
 
   // Sem `await`: quem consome `message.sent` é o dispatcher do event_log, que lê
   // depois e por conta própria; nada nesta resposta depende de a linha já existir.

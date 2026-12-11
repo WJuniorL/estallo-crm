@@ -95,12 +95,16 @@ export async function devolverAtendimentoAoAgente(
 
   const { data: convData, error: convErr } = await supabase
     .from("conversations")
-    .select("id, contact_id, status, assigned_to_user_id, assignee_kind, bot_silenced_until")
+    .select("id, contact_id, status, assigned_to_user_id, assignee_kind, bot_silenced_until, otis_user_id")
     .eq("id", input.conversationId)
     .eq("organization_id", organizationId)
     .maybeSingle();
   if (convErr) return { ok: false, erro: "conversation_not_found", detalhe: convErr.message };
   if (!convData) return { ok: false, erro: "conversation_not_found" };
+  // A conversa com o Otis não é atendimento: não há o que devolver ao automático.
+  if ((convData as { otis_user_id?: string | null }).otis_user_id) {
+    return { ok: false, erro: "conversation_not_found" };
+  }
   const conv = convData as unknown as ConversaRow;
 
   const jaEstavaComOAgente =

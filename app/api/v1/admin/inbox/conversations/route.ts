@@ -89,6 +89,8 @@ export async function GET(req: NextRequest) {
       contacts ( name, phone_number )
     `,
     )
+    // Conversa com o Otis é só do próprio usuário, nem o suporte lê.
+    .is("otis_user_id", null)
     .order("last_inbound_at", { ascending: false, nullsFirst: false })
     .order("id", { ascending: false })
     .limit(limit + 1); // fetch one extra to determine has_more

@@ -5376,6 +5376,7 @@ export type Database = {
           last_outbound_at: string | null
           metadata: NonNullable<Json>
           organization_id: string
+          otis_user_id: string | null
           provider_conversation_id: string | null
           rag_review_status: string | null
           reply_context_revision: number
@@ -5427,6 +5428,7 @@ export type Database = {
           last_outbound_at?: string | null
           metadata?: NonNullable<Json>
           organization_id: string
+          otis_user_id?: string | null
           provider_conversation_id?: string | null
           rag_review_status?: string | null
           reply_context_revision?: number
@@ -5473,6 +5475,7 @@ export type Database = {
           last_outbound_at?: string | null
           metadata?: NonNullable<Json>
           organization_id?: string
+          otis_user_id?: string | null
           provider_conversation_id?: string | null
           rag_review_status?: string | null
           reply_context_revision?: number
@@ -9618,6 +9621,7 @@ export type Database = {
           media_url: string | null
           metadata: NonNullable<Json>
           organization_id: string
+          otis_user_id: string | null
           read_at: string | null
           reply_to_message_id: string | null
           revoked_at: string | null
@@ -9658,6 +9662,7 @@ export type Database = {
           media_url?: string | null
           metadata?: NonNullable<Json>
           organization_id: string
+          otis_user_id?: string | null
           read_at?: string | null
           reply_to_message_id?: string | null
           revoked_at?: string | null
@@ -9697,6 +9702,7 @@ export type Database = {
           media_url?: string | null
           metadata?: NonNullable<Json>
           organization_id?: string
+          otis_user_id?: string | null
           read_at?: string | null
           reply_to_message_id?: string | null
           revoked_at?: string | null
@@ -14634,6 +14640,13 @@ export type Database = {
         Returns: string[]
       }
       fn_otis_conceder_franquia: { Args: { p_org: string }; Returns: boolean }
+      fn_otis_conversa: {
+        Args: { p_org: string; p_user: string }
+        Returns: {
+          conversation_id: string
+          criada: boolean
+        }[]
+      }
       fn_otis_creditar_recarga: {
         Args: { p_coins: number; p_org: string; p_sessao: string }
         Returns: boolean

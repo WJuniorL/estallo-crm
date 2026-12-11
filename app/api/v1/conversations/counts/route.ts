@@ -128,7 +128,9 @@ export async function GET(req: NextRequest): Promise<Response> {
     let q = supabase
       .from("conversations")
       .select("id", { count: "exact", head: true })
-      .eq("organization_id", org);
+      .eq("organization_id", org)
+      // Fora da lista, fora do badge.
+      .is("otis_user_id", null);
     if (idsDesativados.length > 0) q = q.not("channel_session_id", "in", `(${idsDesativados.join(",")})`);
     for (const [coluna, valor] of auxiliares) q = q.eq(coluna, valor);
     // O marcador entra pela régua da LISTA — a mesma função, não uma segunda.

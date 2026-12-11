@@ -15,7 +15,8 @@ export type ChannelSessionRef =
   | { provider: "waha"; waha_session_name: string }
   | { provider: "meta_cloud"; meta_phone_number_id: string }
   | { provider: "zernio" | "zernio_social"; zernio_account_id: string }
-  | { provider: "datafy"; datafy_phone_number_id: string };
+  | { provider: "datafy"; datafy_phone_number_id: string }
+  | { provider: "otis" };
 
 /**
  * Colunas que um `select` do PostgREST precisa trazer para `resolveSessionRef`
@@ -41,5 +42,8 @@ export function resolveSessionRef(session: ChannelSessionRef): string {
     case "zernio_social":
     case "zernio":
       return session.zernio_account_id;
+    // Canal interno: não há número nem conta do lado de fora.
+    case "otis":
+      return "otis";
   }
 }

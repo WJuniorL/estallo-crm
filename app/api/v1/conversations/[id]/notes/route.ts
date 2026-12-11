@@ -11,6 +11,7 @@ import { type NextRequest } from "next/server";
 
 import { audit } from "@/lib/audit";
 import { fail, ok } from "@/lib/api/wrappers";
+import { recusaDoOtis } from "@/lib/otis/conversa";
 import { requireRole } from "@/lib/auth/require-role";
 import {
   idsDeMencaoEstrutural,
@@ -76,11 +77,12 @@ export async function POST(req: NextRequest, { params }: RouteParams): Promise<R
   const supabase = await createClient();
   const { data: conversation } = await supabase
     .from("conversations")
-    .select("id")
+    .select("id, otis_user_id")
     .eq("id", id)
     .eq("organization_id", org.orgId)
     .maybeSingle();
   if (!conversation) return fail("not_found", t("Conversa não encontrada."), 404, { requestId });
+  if (conversation.otis_user_id) return recusaDoOtis(requestId, authz.user.idioma);
 
   const raw = await req.json().catch(() => null);
   const parsed = createNoteSchema.safeParse(raw);

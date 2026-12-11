@@ -289,7 +289,7 @@ export async function POST(req: NextRequest): Promise<Response> {
     // primeiro, não tomamos a conversa dele. O envio já pode ter sido aceito
     // pelo canal, portanto falha do claim nunca vira erro de envio (o operador
     // poderia reenviar e duplicar a mensagem).
-    if (authz.via === "session" && actor.type === "user" && message.status !== "failed") {
+    if (authz.via === "session" && actor.type === "user" && message.status !== "failed" && !message.metadata?.otis) {
       try {
         const { data: claimed, error: claimError } = await supabase.rpc("fn_conversation_assign", {
           p_organization_id: organizationId,

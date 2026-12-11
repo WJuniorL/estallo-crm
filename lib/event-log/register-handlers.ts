@@ -35,6 +35,7 @@ import { avisoDeCasoAoSuporteHandler } from "@/lib/escalacao/aviso-ao-suporte.ha
 import { avisoDePropostaNoWhatsAppHandler } from "@/lib/propostas/aviso-no-whatsapp.handler";
 import { cobrancaSinalHandler } from "@/lib/cobranca/sinal.handler";
 import { recargaSinalHandler } from "@/lib/otis/recarga.handler";
+import { assistenteOtisHandler } from "@/lib/otis/assistente.handler";
 import { registerHandler } from "@/lib/event-log/dispatcher";
 
 let _registered = false;
@@ -78,6 +79,7 @@ export function ensureHandlersRegistered(): void {
   // terceiro, pelo mesmo critério dos vizinhos de cima.
   registerHandler(comandaDoGanhoHandler);
   registerHandler(followupGatilhoPresencaHandler);
+  registerHandler(assistenteOtisHandler);
   registerHandler(mediaPersistHandler);
   registerHandler(mediaDeriveHandler);
   // Os consumidores dos canais (ex.: o pino que entrou sem coordenadas).

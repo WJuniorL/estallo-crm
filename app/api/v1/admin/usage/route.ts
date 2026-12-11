@@ -128,6 +128,18 @@ export async function GET(req: NextRequest) {
     pessoais = ((marcados ?? []) as Array<{ id: string }>).map((c) => c.id);
   }
 
+  // A conversa com o Otis não é uso de atendimento: fora das contagens. As
+  // mensagens saem pelo canal interno dela (um por organização).
+  let canaisDoOtis: string[] = [];
+  if (orgIds.length > 0) {
+    const { data: internos } = await admin
+      .from("channel_sessions")
+      .select("id")
+      .in("organization_id", orgIds)
+      .eq("provider", "otis");
+    canaisDoOtis = ((internos ?? []) as Array<{ id: string }>).map((c) => c.id);
+  }
+
   // Compute start date
   const startDate = new Date();
   startDate.setDate(startDate.getDate() - days);
@@ -143,6 +155,9 @@ export async function GET(req: NextRequest) {
       .gte("created_at", startIso);
     if (pessoais.length > 0) {
       consulta = consulta.not("contact_id", "in", `(${pessoais.join(",")})`);
+    }
+    if (canaisDoOtis.length > 0) {
+      consulta = consulta.not("channel_session_id", "in", `(${canaisDoOtis.join(",")})`);
     }
     const { data: msgRows, error: msgErr } = await consulta;
     if (!msgErr && msgRows) {
@@ -160,6 +175,7 @@ export async function GET(req: NextRequest) {
       .from("conversations")
       .select("organization_id")
       .in("organization_id", orgIds)
+      .is("otis_user_id", null)
       .gte("created_at", startIso);
     if (!convErr && convRows) {
       for (const row of convRows) {
@@ -261,11 +277,15 @@ export async function GET(req: NextRequest) {
   const msgDayMap = new Map<string, number>();
   if (orgIds.length > 0) {
     const filterOrgIds = tenant_id ? [tenant_id] : orgIds;
-    const { data: msgDays, error: msgDayErr } = await admin
+    let porDia = admin
       .from("messages")
       .select("created_at")
       .in("organization_id", filterOrgIds)
       .gte("created_at", startIso);
+    if (canaisDoOtis.length > 0) {
+      porDia = porDia.not("channel_session_id", "in", `(${canaisDoOtis.join(",")})`);
+    }
+    const { data: msgDays, error: msgDayErr } = await porDia;
     if (!msgDayErr && msgDays) {
       for (const row of msgDays) {
         const day = (row.created_at as string).slice(0, 10);

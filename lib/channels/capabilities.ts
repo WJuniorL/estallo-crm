@@ -110,6 +110,19 @@ export const CHANNEL_CAPABILITIES: Record<ProviderDeMensagem, ChannelCapabilitie
     costPerMessage: true,
     alteraMensagemEnviada: false,
   },
+  // O assistente da própria plataforma: nada sai para fora, então não há janela,
+  // template, banimento, custo por mensagem nem grupo.
+  otis: {
+    freeformOutsideWindow: true,
+    requiresTemplates: false,
+    canManageTemplates: false,
+    banRisk: false,
+    minIntervalMs: null,
+    voiceNote: "server-convert",
+    groups: "none",
+    costPerMessage: false,
+    alteraMensagemEnviada: false,
+  },
 };
 
 /**
@@ -136,6 +149,8 @@ export const CHANNEL_PROVIDER_ZERNIO: ChannelProvider = "zernio";
 export const CHANNEL_PROVIDER_DATAFY: ChannelProvider = "datafy";
 /** Chamada de voz WhatsApp (spec 18). Não transporta mensagem — ver abaixo. */
 export const CHANNEL_PROVIDER_WACALLS: ChannelProvider = "wacalls";
+/** A conversa do usuário com o Otis (0734). Canal interno: nunca é opção de ninguém. */
+export const CHANNEL_PROVIDER_OTIS: ChannelProvider = "otis";
 
 /**
  * Os providers por onde MENSAGEM entra e sai — a única lista que responde
@@ -195,12 +210,21 @@ export function transportaMensagem(provider: string | null | undefined): boolean
 export const PROVIDERS_SEM_MENSAGEM = ["wacalls"] as const;
 
 /**
+ * Providers que têm adapter e capabilities, mas não são canal do CLIENTE: ficam
+ * fora de `PROVIDERS_DE_MENSAGEM` para não virarem opção em Conexões, seletor,
+ * campanha ou automação.
+ */
+export const PROVIDERS_INTERNOS = ["otis"] as const satisfies readonly ProviderDeMensagem[];
+
+/**
  * Erro de COMPILAÇÃO enquanto sobrar provider fora das duas listas. Provider
  * novo obriga a decidir se ele conversa — esquecer não é uma opção disponível.
  */
 type ProviderNaoClassificado = Exclude<
   ChannelProvider,
-  (typeof PROVIDERS_DE_MENSAGEM)[number] | (typeof PROVIDERS_SEM_MENSAGEM)[number]
+  | (typeof PROVIDERS_DE_MENSAGEM)[number]
+  | (typeof PROVIDERS_SEM_MENSAGEM)[number]
+  | (typeof PROVIDERS_INTERNOS)[number]
 >;
 const _todoProviderFoiClassificado: ProviderNaoClassificado extends never ? true : never = true;
 void _todoProviderFoiClassificado;

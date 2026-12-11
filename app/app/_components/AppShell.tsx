@@ -6,6 +6,7 @@ import { TopBar } from "@/components/shell/TopBar";
 import { BarraInferior } from "@/components/shell/BarraInferior";
 import { ProvedorDoChatSuspenso } from "@/components/chat-suspenso/ChatSuspensoContext";
 import { ChatSuspenso } from "@/components/chat-suspenso/ChatSuspenso";
+import { BotaoOtis } from "@/components/otis/BotaoOtis";
 import { BarraDeProgressoNavegacao } from "@/components/shell/BarraDeProgressoNavegacao";
 import { useCicloDePresenca } from "@/hooks/atendimento/usePresenca";
 import { useSinalDePresenca } from "@/hooks/atendimento/useSinalDePresenca";
@@ -142,6 +143,7 @@ export function AppShell({ sidebarCollapsed, podeAtender, children }: AppShellPr
       */}
       <BarraInferior />
       <ChatSuspenso />
+      <BotaoOtis variante="flutuante" />
     </div>
     </ProvedorDoChatSuspenso>
   );

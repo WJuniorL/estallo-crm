@@ -144,7 +144,7 @@ describe("link direto e histórico recusam (defesa em profundidade)", () => {
   });
 
   it("o corte do histórico está no fonte (duas consultas planas, antes de tudo)", () => {
-    expect(HISTORICO).toMatch(/\.select\("contact_id"\)/);
+    expect(HISTORICO).toMatch(/\.select\("contact_id, otis_user_id"\)/);
     expect(HISTORICO).toMatch(/\.select\("is_personal"\)/);
   });
 });

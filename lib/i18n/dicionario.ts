@@ -15691,6 +15691,11 @@ export const DICIONARIO: Traducoes = {
   "a transcrição de áudio não está configurada nesta instalação": { es: "la transcripción de audio no está configurada en esta instalación" },
   "a inteligência artificial desta instalação não transcreve áudio": { es: "la inteligencia artificial de esta instalación no transcribe audio" },
   "não há quem transcreva áudio nesta instalação": { es: "no hay quien transcriba audio en esta instalación" },
+  "Conversar com o Otis": { es: "Hablar con Otis" },
+  "Isso não está disponível na conversa com o Otis.": { es: "Esto no está disponible en la conversación con Otis." },
+  "Assistente. Só você vê esta conversa.": { es: "Asistente. Solo tú ves esta conversación." },
+  "Seu perfil só permite leitura. Peça acesso de atendente a um administrador.": { es: "Tu perfil solo permite lectura. Pide acceso de agente a un administrador." },
+  "Oi! Eu sou o Otis. Ainda estou aprendendo a responder por aqui. Em breve vou poder ajudar com o seu CRM.": { es: "¡Hola! Soy Otis. Todavía estoy aprendiendo a responder por aquí. Pronto podré ayudarte con tu CRM." },
 };
 
 /**

@@ -184,6 +184,8 @@ export async function ingestConversationsBatch(
     .eq("organization_id", organizationId)
     .eq("usable_for_rag", true)
     .eq("status", "resolved")
+    // O que alguém perguntou ao Otis nunca vira base de conhecimento.
+    .is("otis_user_id", null)
     .gt("usable_for_rag_marked_at", sinceTs.toISOString())
     .is("rag_review_status", null)
     .limit(cap);

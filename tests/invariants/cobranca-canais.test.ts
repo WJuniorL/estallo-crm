@@ -1,6 +1,6 @@
 import { beforeAll, describe, expect, it } from "vitest";
 
-import { PROVIDERS_DE_MENSAGEM } from "@/lib/channels/capabilities";
+import { PROVIDERS_DE_MENSAGEM, PROVIDERS_INTERNOS } from "@/lib/channels/capabilities";
 
 import { sql } from "./gov-helpers";
 import {
@@ -129,7 +129,7 @@ describe("inv. 6 — canais de mensagem", () => {
 
   it("a contagem é a dos canais de MENSAGEM: CHECK de provider menos wacalls = PROVIDERS_DE_MENSAGEM", () => {
     const def = sql(`select pg_get_constraintdef(oid) from pg_constraint where conname = 'channel_sessions_provider_check';`);
-    const doBanco = [...def.matchAll(/'([^']+)'::text/g)].map((m) => m[1]!).filter((p) => p !== "wacalls").sort();
+    const doBanco = [...def.matchAll(/'([^']+)'::text/g)].map((m) => m[1]!).filter((p) => p !== "wacalls" && !(PROVIDERS_INTERNOS as readonly string[]).includes(p)).sort();
     expect(doBanco.length).toBeGreaterThan(0);
     expect(doBanco).toEqual([...PROVIDERS_DE_MENSAGEM].sort());
   });

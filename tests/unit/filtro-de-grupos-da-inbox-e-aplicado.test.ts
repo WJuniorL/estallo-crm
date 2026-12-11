@@ -50,7 +50,7 @@ function bancoDeLista(rows: Linha[]) {
     },
     is: (col: string, val: unknown) => {
       (aplicados[`is:${col}`] ??= []).push(val);
-      dados = dados.filter((r) => (val === null ? r[col] === null : r[col] === val));
+      dados = dados.filter((r) => (val === null ? r[col] == null : r[col] === val));
       return cadeia;
     },
     gt: (col: string, val: unknown) => {

@@ -122,6 +122,11 @@ export function UsageDashboardClient({ agents, initial }: Props) {
               hint={t("cada ação da IA tem um preço fixo em coins")}
             />
             <StatCard
+              label={t("Perguntas ao Otis")}
+              value={q.data.totals.coins_assistente.toLocaleString("pt-BR")}
+              hint={t("coins gastos com o assistente, já somados no total; o resto é dos agentes")}
+            />
+            <StatCard
               label={t("Custo no período")}
               // DÓLAR: esta tela mostrava o MESMO número em duas moedas — o card de
               // orçamento logo acima em US$ e este StatCard em R$, dois centímetros abaixo.

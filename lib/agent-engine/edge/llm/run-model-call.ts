@@ -133,6 +133,8 @@ export interface RunModelCallInput {
   tenantId: string;
   leadId?: string | null;
   jobId?: string | null;
+  /** Assistente Otis: a mensagem respondida. Uma cobrança por pergunta, mesmo reentregue. */
+  perguntaId?: string | null;
   variantId?: string | null;
   /**
    * De QUEM é esta execução — `ai_agents.id` do agente publicado que está no
@@ -165,6 +167,11 @@ export interface RunModelCallInput {
    * reescrever na etapa seguinte, e parar ali entregava rascunho vazio.
    */
   pararQuando?: () => boolean;
+  /**
+   * A chamada deu certo no provedor, mas entregou algo a quem pediu? `false`
+   * grava a linha (o custo é medido) com zero coins.
+   */
+  entregou?: (texto: string) => boolean;
   /** Teto por chamada auxiliar; nunca aumenta o limite configurado pela organização. */
   maxOutputTokens?: number;
   /** Cancelamento propagado pelo chamador; a falha continua registrada em llm_calls. */
@@ -189,7 +196,7 @@ export interface RunModelCallDeps {
  */
 
 /** Só o que a linha de recusa em `llm_calls` grava — quem chama de fora do seam não tem mensagens. */
-type RastroDaChamada = Pick<RunModelCallInput, 'tenantId' | 'leadId' | 'jobId' | 'variantId' | 'agentId'>;
+type RastroDaChamada = Pick<RunModelCallInput, 'tenantId' | 'leadId' | 'jobId' | 'perguntaId' | 'variantId' | 'agentId'>;
 
 /** O que o statement do gate devolve — uma ida ao banco, um snapshot. */
 interface LinhaDoOrcamento {
@@ -392,7 +399,7 @@ export async function aplicarSaldoDeCoins(d: EntradaDoGate, inicio: number = Dat
   try {
     const { rows } = await d.db.query<{ saldo: number; ja_cobrada: boolean }>(
       SQL_SALDO_DE_COINS,
-      [d.organizationId, d.input.jobId ?? null, d.purpose],
+      [d.organizationId, d.input.jobId ?? d.input.perguntaId ?? null, d.purpose],
     );
     linha = rows[0];
   } catch (err) {
@@ -652,8 +659,8 @@ export async function runModelCall(db: pg.Pool, cfg: LlmEdgeConfig, input: RunMo
     `insert into llm_calls
        (organization_id, contact_id, job_id, variant_id, purpose, provider, model,
         input_tokens, output_tokens, cache_read_tokens, cache_write_tokens, cost_cents, latency_ms,
-        status, origem_da_escolha, agent_id, coins)
-     values ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, 'ok', $14, $15, $16)
+        status, origem_da_escolha, agent_id, coins, otis_pergunta_id)
+     values ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, 'ok', $14, $15, $16, $17)
      returning id`,
     [
       input.tenantId,
@@ -671,7 +678,8 @@ export async function runModelCall(db: pg.Pool, cfg: LlmEdgeConfig, input: RunMo
       latencyMs,
       origem,
       input.agentId ?? null,
-      coinsDaChamada(purpose),
+      coinsDaChamada(purpose, input.entregou?.(result.text ?? '') === false),
+      input.perguntaId ?? null,
     ],
   );
 

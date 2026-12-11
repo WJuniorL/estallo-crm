@@ -11,11 +11,12 @@ import { coinsDaChamada } from "./precos";
 
 export type ChaveDeCoins = "off" | "avisar" | "bloquear";
 
-/** $1 organização, $2 job (ou null), $3 purpose. Sem linha = isenta. */
+/** $1 organização, $2 job ou pergunta ao Otis (ou null), $3 purpose. Sem linha = isenta. */
 export const SQL_SALDO_DE_COINS = `
   select s.franquia_coins + s.recarga_coins as saldo,
          exists (select 1 from llm_calls c
-                  where c.organization_id = $1 and c.job_id = $2::uuid
+                  where c.organization_id = $1
+                    and (c.job_id = $2::uuid or c.otis_pergunta_id = $2::uuid)
                     and c.purpose = $3 and c.coins > 0) as ja_cobrada
     from otis_saldos s
    where s.organization_id = $1`;

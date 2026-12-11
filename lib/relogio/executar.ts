@@ -200,5 +200,12 @@ export async function executarTickDoRelogio(): Promise<{
     return summary;
   });
 
+  // Por último: a raia lenta (assistente Otis) espera o modelo.
+  await uma("event-log-drain-lento", async () => {
+    const summary = await drainEventLog(admin, { raia: "lenta", limit: 1 });
+    if (summary.done > 0 || summary.failed > 0 || summary.dead > 0) mexeu = true;
+    return summary;
+  });
+
   return { tarefas, mexeu };
 }

@@ -342,6 +342,18 @@ export const PONTOS_DE_IA: readonly PontoDeIa[] = [
     registraEm: "llm_calls",
   },
   {
+    id: "assistente_otis",
+    rotulo: "Perguntar ao Otis",
+    oQueFaz:
+      "Responde a quem usa o CRM na conversa com o Otis: consulta os números da empresa, explica as telas " +
+      "e propõe ações que só acontecem depois de a pessoa confirmar.",
+    papel: "melhorar",
+    exige: { tools: true },
+    emissor: "lib/otis/assistente.ts",
+    sintomaDeFalha: "Quem pergunta ao Otis recebe o aviso de que ele não conseguiu responder.",
+    registraEm: "llm_calls",
+  },
+  {
     id: "sentiment_classify",
     rotulo: "Medir o clima da conversa",
     oQueFaz:

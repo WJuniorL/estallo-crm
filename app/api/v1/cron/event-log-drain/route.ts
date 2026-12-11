@@ -33,7 +33,11 @@ async function handle(req: NextRequest): Promise<Response> {
 
   ensureHandlersRegistered();
   try {
-    const summary = await drainEventLog(createAdminClient());
+    const admin = createAdminClient();
+    const summary = await drainEventLog(admin);
+    // Rede de segurança da raia lenta (assistente Otis) quando o worker está
+    // fora: depois da comum, para não atrasá-la.
+    await drainEventLog(admin, { raia: "lenta", limit: 1 });
     return ok(summary, { requestId });
   } catch (err) {
     const detail = err instanceof Error ? err.message : String(err);

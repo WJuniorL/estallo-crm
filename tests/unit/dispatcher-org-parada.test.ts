@@ -67,8 +67,6 @@ const RODA: EventHandler[] = [
   lgpdRedactHandler,
   cobrancaSinalHandler,
   recargaSinalHandler,
-  // Resposta do Otis ao próprio usuário: escrita no banco, nada sai para fora.
-  assistenteOtisHandler,
   // #2591 — tarefa interna para o dono da carteira: escrita no próprio banco,
   // sem rede, roda com a organização parada (mesma régua do aviso de etapa).
   avisoAoDonoDaCarteira,
@@ -94,6 +92,8 @@ const PULA: EventHandler[] = [
   conversaoDeQualificacaoHandler,
   conversaoDeEtapaMetaHandler,
   pinoReintentoHandler,
+  // O assistente Otis chama o modelo: custa dinheiro.
+  assistenteOtisHandler,
 ];
 
 const PREFIXO_DE_TESTE = "teste-org-parada";

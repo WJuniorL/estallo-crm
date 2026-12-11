@@ -9314,6 +9314,8 @@ export type Database = {
           model: string
           organization_id: string
           origem_da_escolha: string | null
+          origem_do_consumo: string | null
+          otis_pergunta_id: string | null
           output_tokens: number
           provider: string
           purpose: string
@@ -9340,6 +9342,7 @@ export type Database = {
           model: string
           organization_id: string
           origem_da_escolha?: string | null
+          otis_pergunta_id?: string | null
           output_tokens?: number
           provider: string
           purpose?: string
@@ -9365,6 +9368,7 @@ export type Database = {
           model?: string
           organization_id?: string
           origem_da_escolha?: string | null
+          otis_pergunta_id?: string | null
           output_tokens?: number
           provider?: string
           purpose?: string
@@ -10635,6 +10639,54 @@ export type Database = {
             columns: ["organization_id"]
             isOneToOne: true
             referencedRelation: "organizations"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      otis_propostas: {
+        Row: {
+          acao: string
+          created_at: string
+          dados: Json
+          expira_em: string
+          organization_id: string
+          pergunta_id: string
+          usada_em: string | null
+          user_id: string
+        }
+        Insert: {
+          acao: string
+          created_at?: string
+          dados: Json
+          expira_em: string
+          organization_id: string
+          pergunta_id: string
+          usada_em?: string | null
+          user_id: string
+        }
+        Update: {
+          acao?: string
+          created_at?: string
+          dados?: Json
+          expira_em?: string
+          organization_id?: string
+          pergunta_id?: string
+          usada_em?: string | null
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "otis_propostas_organization_id_fkey"
+            columns: ["organization_id"]
+            isOneToOne: false
+            referencedRelation: "organizations"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "otis_propostas_pergunta_id_fkey"
+            columns: ["pergunta_id"]
+            isOneToOne: true
+            referencedRelation: "messages"
             referencedColumns: ["id"]
           },
         ]

@@ -61,7 +61,7 @@ export interface EventLogDrainKnobs {
 // Assinatura escrita à mão em vez de `typeof import(...)`: a regra
 // `consistent-type-imports` proíbe a anotação `import()`. A atribuição em
 // `carregarDepsDoLaco` é o que mantém as duas honestas — divergiu, o typecheck acusa.
-type DrainFn = (admin: SupabaseClient, opts?: { limit?: number }) => Promise<DrainSummary>;
+type DrainFn = (admin: SupabaseClient, opts?: { limit?: number; raia?: 'lenta' }) => Promise<DrainSummary>;
 
 interface Deps {
   drainEventLog: DrainFn;
@@ -204,6 +204,8 @@ export async function runEventLogDrainLoop(
   knobs: EventLogDrainKnobs,
   log: Logger,
   signal: AbortSignal,
+  /** `'lenta'`: o laço à parte dos handlers que esperam o modelo (`EventHandler.raia`). */
+  raia?: 'lenta',
 ): Promise<void> {
   const deps = await carregarDepsDoLaco(log);
   if (!deps) return;
@@ -214,7 +216,7 @@ export async function runEventLogDrainLoop(
     // transformaria a indisponibilidade numa tempestade de tentativas.
     let espera = knobs.idleIntervalMs;
     try {
-      const resumo = await deps.drainEventLog(deps.admin, { limit: knobs.batchSize });
+      const resumo = await deps.drainEventLog(deps.admin, { limit: knobs.batchSize, ...(raia ? { raia } : {}) });
       espera = proximaEspera(resumo, knobs);
       if (resumo.done + resumo.retried + resumo.failed + resumo.dead > 0) {
         log.info('event-log drain: tick', { ...resumo });

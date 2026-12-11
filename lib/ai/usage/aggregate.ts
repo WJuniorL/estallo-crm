@@ -43,6 +43,8 @@ export interface UsagePayload {
     cost_cents: number;
     /** Otis Coins cobrados no período (preço fixo por operação). */
     coins: number;
+    /** Parte de `coins` gasta em perguntas ao assistente Otis. */
+    coins_assistente: number;
     total_tokens: number;
     /** Chamadas ao modelo — NÃO atendimentos: um turno do agente faz várias. */
     invocations: number;
@@ -112,6 +114,7 @@ export function montarPayloadDeUso(
     totals: {
       cost_cents: t.custo_cents,
       coins: t.coins,
+      coins_assistente: uso.purposes.find((p) => p.purpose === "assistente_otis")?.coins ?? 0,
       total_tokens: t.input_tokens + t.output_tokens,
       invocations: t.chamadas,
       input_tokens: t.input_tokens,

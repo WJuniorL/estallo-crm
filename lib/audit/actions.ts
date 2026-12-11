@@ -1093,6 +1093,7 @@ export const AUDIT_ACTIONS = [
   "otis.recarga_iniciada",
   "otis.recarga_creditada",
   "otis.conversa_criada",
+  "otis.proposta_confirmada",
   "cobranca.estado_mudou",
   "cobranca.assinatura_cancelada",
   "cobranca.org_suspensa",

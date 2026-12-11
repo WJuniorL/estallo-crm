@@ -324,6 +324,20 @@ export async function startWorker(
     loopsAbort.signal,
   );
 
+  // Raia lenta (assistente Otis): laço à parte, para uma resposta de até 90 s
+  // não segurar as mensagens de cliente.
+  // ponytail: uma pergunta por vez por processo; paralelizar se a fila crescer.
+  const eventLogLentoLoop = runEventLogDrainLoop(
+    {
+      intervalMs: env.EVENT_LOG_DRAIN_INTERVAL_MS,
+      idleIntervalMs: env.EVENT_LOG_DRAIN_IDLE_INTERVAL_MS,
+      batchSize: 1,
+    },
+    log,
+    loopsAbort.signal,
+    "lenta",
+  );
+
   // Watchdog de sessão (4A-2): reconcilia channel_sessions×WAHA + redrive de
   // queued. Liga só com as credenciais do WAHA no env (sem elas: warn + off).
   const sessionWatchdogLoop =
@@ -568,6 +582,7 @@ export async function startWorker(
     await Promise.all([
       drainLoop,
       eventLogLoop,
+      eventLogLentoLoop,
       healthLoop,
       cronLoop,
       sessionWatchdogLoop,

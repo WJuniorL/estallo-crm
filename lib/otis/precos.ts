@@ -20,6 +20,8 @@ export const PRECO_EM_COINS: Readonly<Record<string, number>> = {
   proposal_assistant: 5,
   proposal_fill_from_conversation: 2,
   proposal_template_import: 2,
+  // pergunta ao assistente Otis: uma cobrança por pergunta
+  assistente_otis: 5,
   // follow-up e automação
   followup_classify: 2,
   followup_extract: 2,

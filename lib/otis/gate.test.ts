@@ -26,8 +26,9 @@ describe("gate de Otis Coins", () => {
   });
 
   it("a variável nasce em avisar, e lixo não vira bloqueio", () => {
-    expect(chaveDeCoins(undefined)).toBe("avisar");
-    expect(chaveDeCoins("sim")).toBe("avisar");
+    expect(chaveDeCoins(undefined)).toBe("bloquear");
+    expect(chaveDeCoins("sim")).toBe("bloquear");
+    expect(chaveDeCoins("avisar")).toBe("avisar");
     expect(chaveDeCoins(" Bloquear ")).toBe("bloquear");
     expect(chaveDeCoins("off")).toBe("off");
   });

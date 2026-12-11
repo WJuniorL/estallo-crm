@@ -3885,7 +3885,7 @@ export const DICIONARIO: Traducoes = {
   "Tempo de uma chamada à IA": { es: "Tiempo de una llamada a la IA" },
   "Tempo de uma chamada à IA por dia (segundos)": { es: "Tiempo de una llamada a la IA por día (segundos)" },
   "Quanto gastou por dia (US$)": { es: "Cuánto gastaste por día (US$)" },
-  "Quanto a inteligência artificial custou, quantas vezes foi chamada, quantos turnos o agente fez, quanto demora uma chamada e quantas vezes precisou chamar uma pessoa — nos últimos 30 dias.": { es: "Cuánto costó la inteligencia artificial, cuántas veces fue llamada, cuántos turnos hizo el agente, cuánto tarda una llamada y cuántas veces necesitó llamar a una persona — en los últimos 30 días." },
+  "Quantos Otis Coins a inteligência artificial consumiu, quantas vezes foi chamada, quantos turnos o agente fez, quanto demora uma chamada e quantas vezes precisou chamar uma pessoa — nos últimos 30 dias.": { es: "Cuántos Otis Coins consumió la inteligencia artificial, cuántas veces fue llamada, cuántos turnos hizo el agente, cuánto tarda una llamada y cuántas veces necesitó llamar a una persona — en los últimos 30 días." },
   // ── Administração › Destinos internos (decisão 22-d, #1004) ──────────────
   "Destinos internos": { es: "Destinos internos" },
   "Endereços da rede deste servidor que a instalação pode alcançar.": {
@@ -4595,9 +4595,7 @@ export const DICIONARIO: Traducoes = {
   "O sistema erra a hora de resumir a conversa: resume cedo demais e perde contexto, ou tarde demais e a resposta é recusada.": {
     es: "El sistema no acierta con el momento de resumir la conversación: resume demasiado pronto y pierde contexto, o demasiado tarde y la respuesta se rechaza.",
   },
-  "A IA parou porque o gasto do mês atingiu o limite que você definiu. Ajuste o limite (ou desligue a parada) em Uso de IA › Orçamento.": {
-    es: "La IA se detuvo porque el gasto del mes llegó al límite que definiste. Ajusta el límite (o desactiva el corte) en Uso de IA › Presupuesto.",
-  },
+  "A IA parou porque o uso do mês atingiu o limite definido. Fale com o suporte para ajustar o limite.": { es: "La IA se detuvo porque el uso del mes alcanzó el límite definido. Habla con soporte para ajustar el límite." },
   "Definido na versão publicada do agente.": {
     es: "Definido en la versión publicada del agente.",
   },
@@ -4631,9 +4629,7 @@ export const DICIONARIO: Traducoes = {
     es: "Vale para la IA que clasifica con estos mensajes anteriores. Más mensajes pueden aumentar el costo y la demora.",
   },
   "Sem revisões": { es: "Sin revisiones" },
-  "Revise decisões reais do roteador: qual agente atendeu, com que custo e em quanto tempo.": {
-    es: "Revisa decisiones reales del enrutador: qué agente atendió, con qué costo y en cuánto tiempo.",
-  },
+  "Revise decisões reais do roteador: qual agente atendeu e em quanto tempo.": { es: "Revisa decisiones reales del enrutador: qué agente atendió y en cuánto tiempo." },
   "Todos os casos com preço": { es: "Todos los casos con precio" },
   "Intenção classificada": { es: "Intención clasificada" },
   // O Jev em IA › Execuções e na Central (`lib/ai/decisao/textos.ts`).
@@ -5272,7 +5268,7 @@ export const DICIONARIO: Traducoes = {
     es: "Error al cargar los datos de uso. Intenta recargar.",
   },
   "Mensagens / dia": { es: "Mensajes / día" },
-  "Custo AI / dia (R$)": { es: "Costo IA / día (R$)" },
+  "Custo AI / dia (US$)": { es: "Costo IA / día (US$)" },
   "AI Tokens / dia": { es: "Tokens de IA / día" },
   "Não há dados de uso no período selecionado.": {
     es: "No hay datos de uso en el período seleccionado.",
@@ -12953,8 +12949,7 @@ export const DICIONARIO: Traducoes = {
   "Filtro inválido.": { es: "Filtro no válido." },
   "Este contato foi anonimizado a pedido dele. A IA não responde sobre casos de contato anonimizado.":
     { es: "Este contacto fue anonimizado por petición suya. La IA no responde sobre casos de contactos anonimizados." },
-  "A IA parou porque o gasto do mês atingiu o limite definido. Ajuste em Uso de IA › Orçamento.":
-    { es: "La IA se detuvo porque el gasto del mes alcanzó el límite definido. Ajústalo en Uso de IA › Presupuesto." },
+  "A IA parou porque o uso do mês atingiu o limite definido. Fale com o suporte para ajustar.": { es: "La IA se detuvo porque el uso del mes alcanzó el límite definido. Habla con soporte para ajustarlo." },
   "Não deu para responder agora. Tente de novo; se continuar, mande este código para quem instalou o sistema.":
     { es: "No se pudo responder ahora. Inténtalo de nuevo; si continúa, envía este código a quien instaló el sistema." },
 
@@ -14260,7 +14255,7 @@ export const DICIONARIO: Traducoes = {
   "O cliente recebeu e não decidiu. Retome antes que esfrie de vez.": {"es": "El cliente la recibió y no decidió. Retómala antes de que se enfríe del todo."},
   "venceu em": {"es": "venció el"},
   "Proposta sem número": {"es": "Propuesta sin número"},
-  "O orçamento mensal de IA desta organização foi atingido. Ajuste o limite em Uso de IA › Orçamento, ou aguarde a virada do mês.": {"es": "Se alcanzó el presupuesto mensual de IA de esta organización. Ajusta el límite en Uso de IA › Presupuesto, o espera al cambio de mes."},
+  "O orçamento mensal de IA desta organização foi atingido. Fale com o suporte para ajustar o limite, ou aguarde a virada do mês.": { es: "Se alcanzó el presupuesto mensual de IA de esta organización. Habla con soporte para ajustar el límite, o espera al próximo mes." },
   "Atualizar preços": {"es": "Actualizar precios"},
   "Manter": {"es": "Mantener"},
   "Ignorar aviso": {"es": "Ignorar aviso"},
@@ -14896,7 +14891,7 @@ export const DICIONARIO: Traducoes = {
   "Você recebe este aviso porque administra esta empresa.": { es: "Recibes este aviso porque administras esta empresa." },
   // ─── Cobrança do revendedor — teto de IA (PR 3a) ───
   "O uso de IA do plano chegou a 80%": { es: "El uso de IA del plan llegó al 80%" },
-  "Neste mês a empresa já usou US$ {gasto} de US$ {teto} incluídos no plano. Ao chegar ao limite, as conversas passam para a equipe. Para aumentar, troque de plano em Plano e cobrança.": { es: "Este mes la empresa ya usó US$ {gasto} de US$ {teto} incluidos en el plan. Al llegar al límite, las conversaciones pasan al equipo. Para aumentarlo, cambia de plan en Plan y facturación." },
+  "Neste mês a empresa já usou {pct}% da IA incluída no plano. Ao chegar ao limite, as conversas passam para a equipe. Para aumentar, troque de plano em Plano e cobrança.": { es: "Este mes la empresa ya usó el {pct}% de la IA incluida en el plan. Al llegar al límite, las conversaciones pasan al equipo. Para aumentarlo, cambia de plan en Plan y facturación." },
   // ─── Cobrança do revendedor — menu e limites (PR 3a) ───
   "Plano e cobrança": { es: "Plan y facturación" },
   "Pagamento, troca de plano e faturas da sua empresa.": { es: "Pago, cambio de plan y facturas de tu empresa." },
@@ -15040,7 +15035,7 @@ export const DICIONARIO: Traducoes = {
   "{n} integrações via webhook": { es: "{n} integraciones vía webhook" },
   "Integrações via webhook ilimitadas": { es: "Integraciones vía webhook ilimitadas" },
   "API REST para integrações externas": { es: "API REST para integraciones externas" },
-  "Agente de IA com até {n} de uso por mês": { es: "Agente de IA con hasta {n} de uso por mes" },
+  "Agente de IA com {n} Otis Coins por mês": { es: "Agente de IA con {n} Otis Coins por mes" },
   "Agente de IA sem teto de uso": { es: "Agente de IA sin tope de uso" },
   // ─── Cobrança do revendedor — Plano e cobrança (PR 3a) ───
   "1ª cobrança agendada": { es: "1.er cobro programado" },
@@ -15743,6 +15738,9 @@ export const DICIONARIO: Traducoes = {
   "Perguntar ao Otis": { es: "Preguntar a Otis" },
   "Responde a quem usa o CRM na conversa com o Otis: consulta os números da empresa, explica as telas e propõe ações que só acontecem depois de a pessoa confirmar.": { es: "Responde a quien usa el CRM en la conversación con Otis: consulta los números de la empresa, explica las pantallas y propone acciones que solo ocurren después de que la persona las confirme." },
   "Quem pergunta ao Otis recebe o aviso de que ele não conseguiu responder.": { es: "Quien le pregunta a Otis recibe el aviso de que no pudo responder." },
+  "Só quem administra a plataforma vê o orçamento de IA.": { es: "Solo quien administra la plataforma ve el presupuesto de IA." },
+  "Otis Coins por mês": { es: "Otis Coins por mes" },
+  "Agente de IA incluído": { es: "Agente de IA incluido" },
 };
 
 /**

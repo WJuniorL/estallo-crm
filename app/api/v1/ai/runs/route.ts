@@ -7,6 +7,7 @@
  * Filtros: ponto (`purpose`) e status. Provedor, modelo e mensagem crua ficam
  * em `llm_calls` para quem administra a plataforma e não saem por aqui.
  */
+import { semCusto } from "@/lib/ai/custo-visivel";
 import { z } from "zod";
 import type { NextRequest } from "next/server";
 
@@ -43,7 +44,7 @@ const O_QUE_FAZER: Record<string, string> = {
   // a tela que nasceu para explicar o silêncio da IA nunca mostrava o único
   // caso em que o silêncio é intencional.
   orcamento_esgotado:
-    "A IA parou porque o gasto do mês atingiu o limite que você definiu. Ajuste o limite (ou desligue a parada) em Uso de IA › Orçamento.",
+    "A IA parou porque o uso do mês atingiu o limite definido. Fale com o suporte para ajustar o limite.",
   otis_coins_esgotados:
     "A IA parou porque os Otis Coins acabaram. Veja o saldo em Uso de IA; se você não administra a empresa, fale com o administrador.",
   limite_anti_loop:
@@ -103,7 +104,8 @@ export async function GET(req: NextRequest): Promise<Response> {
   const { data, error } = await q;
   if (error) return fail("query_failed", error.message, 500);
 
-  const execucoes = ((data ?? []) as LinhaDeExecucao[]).map(({ origem_da_escolha, ...l }) => {
+  const execucoes = ((data ?? []) as LinhaDeExecucao[]).map(({ origem_da_escolha, ...linha }) => {
+    const l = semCusto(linha, authz.user, ["cost_cents"]);
     const ponto = PONTO_POR_ID.get(l.purpose);
     return {
       ...l,

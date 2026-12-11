@@ -574,7 +574,7 @@ export function Sidebar({ collapsed }: { collapsed: boolean }) {
         // `duration-base` em vez do `duration-200` literal: 200ms é o mesmo
         // número, mas vindo de `--duration-base`. A Lei de movimento fecha a
         // tabela de durações, e número solto é o que a faz apodrecer.
-        "estallo-navigation sticky top-0 z-30 flex h-dvh shrink-0 flex-col border-r transition-[width] duration-base",
+        "estallo-navigation sticky top-[var(--faixas-topo,0px)] z-30 flex h-dvh max-h-[calc(100dvh-var(--faixas-topo,0px))] shrink-0 flex-col border-r transition-[width] duration-base",
         collapsed ? "w-16" : "w-60",
       )}
     >

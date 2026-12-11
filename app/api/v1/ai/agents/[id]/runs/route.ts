@@ -40,6 +40,7 @@
  * Cursor pagination opaco base64 (created_at + id), como as demais rotas.
  * Filtro opcional ?status=.
  */
+import { semCusto } from "@/lib/ai/custo-visivel";
 import { randomUUID } from "node:crypto";
 import { type NextRequest } from "next/server";
 
@@ -205,7 +206,9 @@ export async function GET(req: NextRequest, ctx: Ctx): Promise<Response> {
   const { data, error } = await query;
   if (error) return fail("internal_error", t("Erro ao listar execuções."), 500, { requestId });
 
-  const rows = ((data ?? []) as unknown as LlmCallRow[]).map(paraLinhaDeExecucao);
+  const rows = ((data ?? []) as unknown as LlmCallRow[]).map((c) =>
+    semCusto(paraLinhaDeExecucao(c), authz.user, ["cost_cents"]),
+  );
   const hasMore = rows.length > q.limit;
   const slice = hasMore ? rows.slice(0, q.limit) : rows;
   const last = slice[slice.length - 1];

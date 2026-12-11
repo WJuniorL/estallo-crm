@@ -41,7 +41,6 @@ interface TestResponse {
     tool_calls?: unknown;
     tokens_in?: number;
     tokens_out?: number;
-    cost_cents?: number;
     latency_ms?: number;
     would_send_to?: { session?: string | null; chat_id?: string | null };
     stub?: boolean;
@@ -285,7 +284,6 @@ export function TestPanel({ agent, draft, published, readOnly }: Props) {
                 {result.tokens_in?.toLocaleString()??"—"} /{" "}
                 {result.tokens_out?.toLocaleString()??"—"}
               </Cell>
-              <Cell label={t("Custo (cents)")}>{result.cost_cents ?? "—"}</Cell>
             </div>
 
             <RunTrace

@@ -233,10 +233,10 @@ describe("o gate de orçamento lê ai_budgets e executa o veredito", () => {
       // para o dono do negócio na Central, mandando aumentar um teto na única
       // tela que edita OUTRO campo.
       expect(corpo).not.toMatch(/settings|jsonb|monthly_budget_cents|org\b/i);
-      // E diz os números, na unidade real: `cost_cents` é centavo de DÓLAR.
-      expect(corpo).toContain("US$ 15,00");
-      expect(corpo).toContain("US$ 10,00");
-      expect(corpo).toContain("Uso de IA");
+      // Só o percentual: a Central é da empresa, que não vê dinheiro do provedor.
+      expect(corpo).toContain("150%");
+      expect(corpo).not.toContain("US$");
+      expect(corpo).toContain("suporte");
     });
 
     it("a recusa vira linha de ERRO em llm_calls — a tela de Execuções a mostra", async () => {

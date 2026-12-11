@@ -181,7 +181,8 @@ test.describe("Olhar o consumo de IA", () => {
     // contava CHAMADAS ao modelo e "Tempo de resposta" media UMA chamada — os
     // rótulos antigos não podem voltar (migration 0586 e a tela honesta).
     for (const rotulo of [
-      /custo no período/i,
+      // O custo em dinheiro é só da plataforma; a empresa vê coins.
+      /otis coins no período/i,
       /chamadas de ia/i,
       /turnos do agente/i,
       /taxa de cache/i,

@@ -1,3 +1,4 @@
+import { semCusto } from "@/lib/ai/custo-visivel";
 import { z } from 'zod';
 import type { NextRequest } from 'next/server';
 import { fail, ok } from '@/lib/api/wrappers';
@@ -52,17 +53,17 @@ export async function GET(req: NextRequest): Promise<Response> {
   const tempos = casos.map((l) => l.tempo_total_ms).sort((a, b) => a - b);
   const custosConhecidos = casos.filter((l) => !l.custo_incompleto);
   return ok({
-    casos,
+    casos: casos.map((c) => semCusto(c, authz.user, ["custo_tradicional_cents", "custo_incompleto"])),
     membros: membros.data ?? [],
     roteadores: roteadores.data ?? [],
     pode_revisar: roleAtLeast(authz.org.role, 'admin'),
-    resumo: {
+    resumo: semCusto({
       total: casos.length, limite_amostra: 500, periodo_dias: filtro.dias,
       custo_total_cents: custosConhecidos.reduce((s, l) => s + Number(l.custo_tradicional_cents ?? 0), 0),
       custos_incompletos: casos.length - custosConhecidos.length,
       mediana_ms: quantil(tempos, .5), p95_ms: quantil(tempos, .95),
       revisados: casos.filter((l) => l.revisao !== null).length,
       corretos_revisados: casos.filter((l) => l.revisao === 'correto').length,
-    },
+    }, authz.user, ['custo_total_cents', 'custos_incompletos']),
   });
 }

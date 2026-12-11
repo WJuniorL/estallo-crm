@@ -45,7 +45,7 @@ interface Execucao {
   oQueFazer: string | null;
   input_tokens: number;
   output_tokens: number;
-  cost_cents: number | null;
+  cost_cents?: number | null;
   latency_ms: number | null;
   created_at: string;
 }
@@ -219,7 +219,7 @@ export function ExecucoesDeIa() {
                       aparecia como "0.2500 centavos", 100× menor que o mesmo
                       evento na tela de Uso, sem nenhuma das duas dizer qual
                       estava certa. Aqui vale o mesmo formato de lá: reais. */}
-                  {e.cost_cents !== null ? ` · ${usd.format(e.cost_cents / 100)}` : ""}
+                  {e.cost_cents != null ? ` · ${usd.format(e.cost_cents / 100)}` : ""}
                 </p>
               )}
 

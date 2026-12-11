@@ -24,7 +24,7 @@ let filtros: Array<[string,string,unknown]>;
 beforeEach(() => {
   vi.clearAllMocks();
   linhas = []; filtros = [];
-  vi.mocked(requireRole).mockResolvedValue({ ok: true, user: { id: 'u' }, org: { orgId: ORG, role: 'admin' } } as never);
+  vi.mocked(requireRole).mockResolvedValue({ ok: true, user: { id: 'u', is_platform_admin: true }, org: { orgId: ORG, role: 'admin' } } as never);
   vi.mocked(createAdminClient).mockReturnValue({
     from: (nome: string) => {
       const chain = {

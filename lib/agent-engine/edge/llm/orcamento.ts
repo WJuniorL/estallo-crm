@@ -75,7 +75,7 @@ export type ModoDeOrcamento = 'off' | 'avisar' | 'bloquear';
 export const AVISO_TITULO = 'O gasto de IA passou do aviso que você definiu';
 export const AVISO_CORPO =
   'A IA continua respondendo normalmente — isto é o aviso, não a parada. ' +
-  'Veja quanto já foi gasto e ajuste o limite em Uso de IA › Orçamento.';
+  'Para ajustar o limite, fale com o suporte.';
 export const BLOQUEIO_TITULO = 'O limite de gasto com IA foi atingido';
 
 /**
@@ -92,11 +92,6 @@ export const BLOQUEIO_TITULO = 'O limite de gasto com IA foi atingido';
  */
 export const HANDOFF_REASON_ORCAMENTO = 'orcamento_de_ia';
 
-/** Escreve dólar, porque o número É dólar (`pricing.ts` calcula em USD). */
-function emDolares(cents: number): string {
-  return `US$ ${(cents / 100).toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
-}
-
 /**
  * ⚠️ ESTE TEXTO JÁ MENTIU UMA VEZ, e a mentira era exatamente do tipo que este
  * trabalho existe para matar. Ele dizia "as respostas automáticas estão
@@ -111,11 +106,12 @@ function emDolares(cents: number): string {
 export function corpoDoBloqueio(gastoCents: number, tetoCents: number): string {
   const pct = tetoCents > 0 ? Math.round((gastoCents / tetoCents) * 100) : 0;
   return (
-    `O gasto de IA deste mês chegou a ${emDolares(gastoCents)} de um limite de ${emDolares(tetoCents)} (${pct}%), ` +
-    'e você escolheu que a IA parasse ao chegar nele. ' +
+    // Só o percentual: este texto vai para a Central da empresa, que não vê dinheiro do provedor.
+    `O uso de IA deste mês chegou a ${pct}% do limite, ` +
+    'e a IA está configurada para parar ao chegar nele. ' +
     'As conversas que estavam sendo atendidas foram para a FILA DE ATENDIMENTO HUMANO — ' +
     'ninguém ficou sem próximo passo, mas alguém precisa responder. ' +
-    'Aumentar o limite ou desligar a parada em Uso de IA › Orçamento evita paradas NOVAS; ' +
+    'Pedir ao suporte para aumentar o limite ou desligar a parada evita paradas NOVAS; ' +
     'cada conversa já parada volta ao automático pelo botão "Devolver ao automático" ' +
     'no cabeçalho dela.'
   );

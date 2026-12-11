@@ -10,6 +10,7 @@
 import { randomUUID } from "node:crypto";
 import { type NextRequest } from "next/server";
 import { z } from "zod";
+import { semCusto } from "@/lib/ai/custo-visivel";
 import { ok, fail } from "@/lib/api/wrappers";
 import { requireRole } from "@/lib/auth/require-role";
 import { createClient } from "@/lib/supabase/server";
@@ -119,5 +120,13 @@ export async function GET(req: NextRequest): Promise<Response> {
   // Saldo ilegível não derruba a tela de uso: o card só não aparece.
   if (eSaldo) logger.warn("ai_usage.saldo_falhou", { requestId, error: eSaldo.message });
 
-  return ok({ ...payload, saldo: saldo ?? null }, { requestId });
+  return ok(
+    {
+      ...payload,
+      totals: semCusto(payload.totals, authz.user, ["cost_cents", "avg_cost_per_turn_cents"]),
+      series: semCusto(payload.series, authz.user, ["cost_cents"]),
+      saldo: saldo ?? null,
+    },
+    { requestId },
+  );
 }

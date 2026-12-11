@@ -15,6 +15,7 @@
  * cru, que entregaria `timestamptz` como `Date` e quebraria o `.slice(0, 10)` do
  * agregador) e a coerção de `numeric` para `number`.
  */
+import { semCusto } from "@/lib/ai/custo-visivel";
 import { randomUUID } from "node:crypto";
 import { type NextRequest } from "next/server";
 import { z } from "zod";
@@ -240,5 +241,6 @@ export async function GET(req: NextRequest): Promise<Response> {
     pipelines: [...porPipeline.entries()].map(([name, hints]) => ({ name, hints })),
   };
 
-  return ok(aggregateEvolution(input), { requestId });
+  const resposta = aggregateEvolution(input);
+  return ok({ ...resposta, outcome: semCusto(resposta.outcome, authz.user, ["cost_cents"]) }, { requestId });
 }

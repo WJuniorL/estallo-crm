@@ -3569,3 +3569,36 @@ passam pelos handlers do gesto individual e auditam (`contact.bulk_action`, `con
 **Não coberto pela tela:** seleção e ações em massa, o seletor de país e o lápis do Inbox ainda
 não têm spec e2e.
 
+
+## J-otis — Otis e Otis Coins, a série inteira pela tela `[P0]` (2026-12-11)
+
+Ambiente: Supabase local com o `baseline.sql` + `bootstrap-owner.ts`, `next build` + `next start`,
+worker rodando, `OTIS_COINS_ENFORCEMENT=bloquear`. IA, WAHA e Stripe são dublês locais: nada aqui
+prova modelo real, WhatsApp real nem cobrança real. Evidência em `evidence/otis/`.
+
+| #        | Caso                                                                  | Resultado                                                                                                                                                              |
+| -------- | --------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| J-otis.1 | Empresa nova: Uso de IA mostra saldo e consumo em coins               | PASS. 26 rotas da organização sem nome de provedor ou modelo (texto, `title`, `placeholder`, `aria-label`); `/app/ai/credentials` e `/app/ai/providers` dão 404        |
+| J-otis.2 | Formulário do agente respeita os tetos do plano                       | PASS (ações, mensagens e tamanho do histórico; salvar travado acima do teto). Os dois campos removidos não aparecem. `rag_top_k` não está nesse formulário: não medido |
+| J-otis.3 | Mensagem do cliente (webhook do WAHA) gera resposta                   | PASS: envio chegou ao WAHA falso e o saldo caiu 5; retentativa do mesmo job não cobrou de novo                                                                        |
+| J-otis.4 | Saldo zerado: fila humana, uma nota, faixa, nada enviado              | PASS com duas mensagens seguidas. Gerente e atendente veem "Peça ao administrador" e levam 403 no checkout                                                            |
+| J-otis.5 | Recarga pelo dublê religa sozinha                                     | PASS (`tests/e2e/otis-recarga.spec.ts` cobre a compra e o crédito). Com chave de teste, só compra quem também administra a plataforma                                 |
+| J-otis.6 | Botão do Otis, chat suspenso, Inbox, funil por proposta, privacidade  | PASS no computador e em 360 px; gerente e atendente não veem a conversa do administrador                                                                              |
+| J-otis.7 | Notificações: categoria Otis Coins                                    | PASS: in-app ligada por padrão                                                                                                                                         |
+| J-otis.8 | `/admin/usage` com margem, alerta no painel, edição de franquia/tetos | PASS: o teto novo vale no formulário do agente                                                                                                                         |
+| J-otis.9 | Telas novas em espanhol                                               | PASS: uso, recarga, faixa, agente, notificações, chat, proposta e a resposta sem saldo                                                                                |
+
+| J-otis.10 | Faixas no topo (coins; coins + cobrança + conexão caída) em 1440, 1024 e 360 px | PASS: no Inbox a tela não passa da janela e o botão do Otis não cobre "Gravar áudio" |
+| J-otis.11 | A empresa não vê custo do provedor (tela e API); o admin de plataforma vê       | PASS nos dois sentidos; `/api/v1/ai/budget` dá 403 à empresa                          |
+| J-otis.12 | Sem `OTIS_COINS_ENFORCEMENT` no `.env`, saldo zerado                            | PASS: o padrão é `bloquear` e a faixa aparece                                         |
+
+Achados, corrigidos no mesmo passo:
+
+- Com faixa no topo a casca passava da janela e o botão do Otis cobria "Gravar áudio".
+  `components/app/FaixasDoTopo.tsx` publica a altura em `--faixas-topo`, e a casca a desconta.
+- `/app/settings/notifications` dava o erro 418 do React com os avisos bloqueados no navegador: o
+  snapshot de servidor da permissão lia o navegador.
+- `/admin/usage`: gráfico titulado em R$ com valores em US$.
+
+Fica de fora: um membro da empresa ainda consegue ler `llm_calls.cost_cents` direto pela REST do
+Supabase (a RLS é por linha, não por coluna).

@@ -36,15 +36,13 @@ export interface PlanoDoCatalogo extends PlanoParaTroca {
   max_automacoes: number | null;
   max_webhooks: number | null;
   libera_api: boolean;
-  teto_ia_usd_cents: number | null;
+  franquia_coins: number | null;
 }
 
 export interface DadosDoPainel {
   assinatura: AssinaturaDoPainel | null;
   plano: PlanoDoCatalogo | null;
   uso: UsoDaOrganizacao;
-  /** Na moeda de `fn_gasto_de_ia_do_mes` (centavos de dólar), a régua única de gasto. */
-  gastoIaUsdCents: number;
   /** Planos ativos e oferecidos às empresas, do MESMO intervalo, fora o atual (a troca não muda o intervalo). */
   planosParaTroca: PlanoParaTroca[];
   /** Todos os planos ativos e oferecidos às empresas, de todos os intervalos: a vitrine de escolha. */
@@ -83,19 +81,18 @@ export async function lerPainelDaAssinatura(db: SupabaseClient, orgId: string): 
     .maybeSingle();
   if (error) throw new Error(`painel da assinatura: leitura falhou (${error.code})`);
 
-  const [planos, uso, gasto, org, daInstalacao] = await Promise.all([
+  const [planos, uso, org, daInstalacao] = await Promise.all([
     db
       .from("cobranca_planos")
       .select(
-        "id, nome, preco_cents, intervalo, max_assentos, max_canais, max_pipelines, max_etapas_por_pipeline, max_leads, max_automacoes, max_webhooks, libera_api, teto_ia_usd_cents, arquivado_em, oferecido_ao_cliente",
+        "id, nome, preco_cents, intervalo, max_assentos, max_canais, max_pipelines, max_etapas_por_pipeline, max_leads, max_automacoes, max_webhooks, libera_api, franquia_coins, arquivado_em, oferecido_ao_cliente",
       )
       .order("preco_cents"),
     lerUsoDaOrganizacao(db, orgId),
-    db.rpc("fn_gasto_de_ia_do_mes", { p_org: orgId }),
     db.from("organizations").select("timezone, cnpj").eq("id", orgId).maybeSingle(),
     provedorDaInstalacao(),
   ]);
-  if (planos.error || !uso || gasto.error || org.error) throw new Error("painel da assinatura: leitura falhou");
+  if (planos.error || !uso || org.error) throw new Error("painel da assinatura: leitura falhou");
 
   const todos = (planos.data ?? []) as PlanoLido[];
   const ofertados = todos.filter((p) => p.arquivado_em === null && p.oferecido_ao_cliente);
@@ -119,7 +116,6 @@ export async function lerPainelDaAssinatura(db: SupabaseClient, orgId: string): 
       : null,
     plano: plano ? (({ arquivado_em: _a, oferecido_ao_cliente: _o, ...p }) => p)(plano) : null,
     uso,
-    gastoIaUsdCents: Number(gasto.data ?? 0),
     fuso: (org.data as { timezone: string | null } | null)?.timezone ?? null,
     checkout: {
       provedor: (a?.provedor as ProvedorDeCobranca | null | undefined) ?? daInstalacao,

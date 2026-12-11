@@ -437,7 +437,7 @@ function buildDeriveDeps(
         `o limite de gasto com IA deste mês foi atingido e a IA está configurada para parar nele, então ${d.oQueNaoSaiu} ao provedor`,
         "Enquanto o limite valer, a IA também não responde: as conversas vão para a fila de atendimento humano.",
         undefined,
-        "Para resolver, suba o limite ou desligue a parada em Uso de IA › Orçamento.",
+        "Para resolver, peça ao suporte para subir o limite ou desligar a parada.",
       );
       return true;
     }

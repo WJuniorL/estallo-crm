@@ -247,7 +247,7 @@ describe("a visão de imagem respeita o teto de gasto", () => {
     const aviso = avisoInsertMock.mock.calls[0]![0] as Record<string, string>;
     expect(aviso.kind).toBe("midia_nao_lida");
     expect(aviso.body).toContain("limite de gasto com IA");
-    expect(aviso.body).toContain("Uso de IA › Orçamento");
+    expect(aviso.body).toContain("peça ao suporte");
     expect(aviso.body).not.toContain("Agente de IA → Provedores");
   });
 
@@ -300,7 +300,7 @@ describe("a visão de imagem respeita o teto de gasto", () => {
     expect(aviso.kind).toBe("midia_nao_lida");
     expect(aviso.title).toContain("áudio");
     expect(aviso.body).toContain("o áudio não foi enviado ao provedor");
-    expect(aviso.body).toContain("Uso de IA › Orçamento");
+    expect(aviso.body).toContain("peça ao suporte");
   });
 
   it("o degrau 3 sem teto segue igual: o áudio vai ao modelo", async () => {

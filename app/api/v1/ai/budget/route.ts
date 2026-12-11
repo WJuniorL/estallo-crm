@@ -35,6 +35,7 @@ import { ok, fail } from "@/lib/api/wrappers";
 import { audit } from "@/lib/audit";
 import { requireRole } from "@/lib/auth/require-role";
 import { getBudgetStatus, type BudgetStatus } from "@/lib/ai/budget/check";
+import { veCustoDeIa } from "@/lib/ai/custo-visivel";
 import {
   PISO_DE_TETO_CENTS,
   normalizarModoDeOrcamento,
@@ -43,6 +44,7 @@ import {
 import { logger } from "@/lib/logger";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { traduzir } from "@/lib/i18n/dicionario";
+import type { Idioma } from "@/lib/i18n/idiomas";
 
 export const dynamic = "force-dynamic";
 
@@ -86,10 +88,16 @@ const patchSchema = z
     { message: "Informe ao menos um campo: teto, limiar ou modo." },
   );
 
+/** O orçamento é um teto em dólar do provedor: a organização não o lê nem muda. */
+function soPlataforma(requestId: string, idioma: Idioma): Response {
+  return fail("forbidden", traduzir("Só quem administra a plataforma vê o orçamento de IA.", idioma), 403, { requestId });
+}
+
 export async function GET(_req: NextRequest): Promise<Response> {
   const requestId = randomUUID();
   const authz = await requireRole("manager", { requestId, resource: "ai_budget" });
   if (!authz.ok) return authz.response;
+  if (!veCustoDeIa(authz.user)) return soPlataforma(requestId, authz.user.idioma);
   const { org: activeOrg } = authz;
 
   const status = await getBudgetStatus(activeOrg.orgId);
@@ -103,6 +111,7 @@ export async function PATCH(req: NextRequest): Promise<Response> {
   const requestId = randomUUID();
   const authz = await requireRole("admin", { requestId, resource: "ai_budget" });
   if (!authz.ok) return authz.response;
+  if (!veCustoDeIa(authz.user)) return soPlataforma(requestId, authz.user.idioma);
   const t = (texto: string) => traduzir(texto, authz.user.idioma);
   const { user: authUser, org: activeOrg } = authz;
 

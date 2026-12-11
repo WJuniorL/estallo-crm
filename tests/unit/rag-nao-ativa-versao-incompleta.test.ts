@@ -93,6 +93,11 @@ beforeEach(() => {
           },
         };
       }
+      // Organização isenta de Otis Coins: sem linha de saldo.
+      if (tabela === "otis_saldos") {
+        const cadeia = { select: () => cadeia, eq: () => cadeia, maybeSingle: async () => ({ data: null, error: null }) };
+        return cadeia;
+      }
       throw new Error(`tabela não dublada no teste: ${tabela}`);
     },
   } as never);

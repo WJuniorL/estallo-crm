@@ -43,7 +43,6 @@ export function EscolhaDePlano({ planos, atualId, podeEscolher, intervaloTravado
 
   const brl = (cents: number) =>
     new Intl.NumberFormat(idioma, { style: "currency", currency: "BRL", minimumFractionDigits: cents % 100 === 0 ? 0 : 2 }).format(cents / 100);
-  const usd = new Intl.NumberFormat(idioma, { style: "currency", currency: "USD", minimumFractionDigits: 0 });
   const compacto = new Intl.NumberFormat(idioma, { notation: "compact" });
 
   const doIntervalo = useMemo(() => planos.filter((p) => p.intervalo === intervalo), [planos, intervalo]);
@@ -128,7 +127,7 @@ export function EscolhaDePlano({ planos, atualId, podeEscolher, intervaloTravado
               </div>
               <ul className="space-y-2.5 text-sm text-text-muted">
                 {itensDoPlano(p).map((item) => {
-                  const n = item.n === undefined ? "" : item.usd ? usd.format(item.n / 100) : compacto.format(item.n);
+                  const n = item.n === undefined ? "" : compacto.format(item.n);
                   return (
                     <li key={item.frase} className="flex gap-2">
                       <Check aria-hidden className="mt-0.5 size-4 shrink-0 text-success-fg" />

@@ -16,7 +16,7 @@ interface Caso {
   intent_tradicional: string | null; intent_final: string | null;
   agent_id_final: string | null; agent_id_esperado: string | null;
   revisao: string | null;
-  custo_tradicional_cents: number | null;
+  custo_tradicional_cents?: number | null;
   custo_incompleto: boolean; tempo_total_ms: number; created_at: string;
 }
 
@@ -27,7 +27,7 @@ interface Resultado {
   pode_revisar: boolean;
   resumo: {
     total: number; limite_amostra: number; periodo_dias: number;
-    custo_total_cents: number; custos_incompletos: number;
+    custo_total_cents?: number; custos_incompletos?: number;
     mediana_ms: number | null; p95_ms: number | null;
     revisados: number; corretos_revisados: number;
   };
@@ -84,7 +84,7 @@ export function RoteamentoResultados() {
       <header>
         <div className="mb-2 flex gap-3 text-sm"><Link href="/app/ai/runs" className="underline">{t("Execuções")}</Link><span aria-current="page" className="font-medium">{t("Roteamento")}</span></div>
         <h1 className="text-2xl font-semibold">{t("Resultados do roteamento")}</h1>
-        <p className="mt-1 text-sm text-muted-foreground">{t("Revise decisões reais do roteador: qual agente atendeu, com que custo e em quanto tempo.")}</p>
+        <p className="mt-1 text-sm text-muted-foreground">{t("Revise decisões reais do roteador: qual agente atendeu e em quanto tempo.")}</p>
       </header>
       <Card className="grid gap-3 p-4 sm:grid-cols-3">
         <label className="text-xs">{t("Período")}
@@ -106,7 +106,7 @@ export function RoteamentoResultados() {
       {r && <>
         <div className="grid gap-3 sm:grid-cols-3">
           <Card className="p-4"><p className="text-xs text-muted-foreground">{t("Decisões examinadas")}</p><p className="text-xl font-semibold">{r.total}</p><p className="text-xs text-muted-foreground">{t("Até 500 casos recentes pelos filtros.")}</p></Card>
-          <Card className="p-4"><p className="text-xs text-muted-foreground">{t("Custo conhecido")}</p><p className="text-xl font-semibold">{dinheiro.format(r.custo_total_cents / 100)}</p><p className="text-xs text-muted-foreground">{r.custos_incompletos ? `${r.custos_incompletos} ${t("casos sem preço completo")}` : t("Todos os casos com preço")}</p></Card>
+          {r.custo_total_cents !== undefined && <Card className="p-4"><p className="text-xs text-muted-foreground">{t("Custo conhecido")}</p><p className="text-xl font-semibold">{dinheiro.format(r.custo_total_cents / 100)}</p><p className="text-xs text-muted-foreground">{r.custos_incompletos ? `${r.custos_incompletos} ${t("casos sem preço completo")}` : t("Todos os casos com preço")}</p></Card>}
           <Card className="p-4"><p className="text-xs text-muted-foreground">{t("Tempo total do roteamento")}</p><p className="text-xl font-semibold">{r.mediana_ms ?? "—"} ms</p><p className="text-xs text-muted-foreground">p95: {r.p95_ms ?? "—"} ms</p></Card>
         </div>
         <Card className="space-y-1 p-4 text-sm">
@@ -117,7 +117,7 @@ export function RoteamentoResultados() {
         {dados.casos.map((c) => <Card key={c.id} className="space-y-2 p-4 text-sm" data-testid={`roteamento-${c.id}`}>
           <div className="flex flex-wrap justify-between gap-2"><strong>{c.intent_final ?? t("Sem intenção")}</strong><span className="text-xs text-muted-foreground">{new Date(c.created_at).toLocaleString(idioma)} · {c.tempo_total_ms} ms</span></div>
           <p className="text-xs text-muted-foreground">{t("Janela de histórico")}: {c.context_message_count} · {t("Intenção classificada")}: {c.intent_tradicional ?? "—"}</p>
-          <p className="text-xs text-muted-foreground">{t("Custo")}: {c.custo_tradicional_cents === null ? "—" : dinheiro.format(c.custo_tradicional_cents / 100)}{c.custo_incompleto ? ` · ${t("custo incompleto")}` : ""}</p>
+          {c.custo_tradicional_cents !== undefined && <p className="text-xs text-muted-foreground">{t("Custo")}: {c.custo_tradicional_cents === null ? "—" : dinheiro.format(c.custo_tradicional_cents / 100)}{c.custo_incompleto ? ` · ${t("custo incompleto")}` : ""}</p>}
           <div className="flex flex-wrap items-center gap-2">
             {c.conversation_id && <Link className="text-xs underline" href={`/app/inbox?id=${c.conversation_id}`}>{t("Abrir conversa")}</Link>}
             {dados.pode_revisar && <><label className="text-xs" htmlFor={`revisao-${c.id}`}>{t("Revisão")}</label>

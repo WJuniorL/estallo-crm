@@ -126,12 +126,14 @@ export function UsageDashboardClient({ agents, initial }: Props) {
               value={q.data.totals.coins_assistente.toLocaleString("pt-BR")}
               hint={t("coins gastos com o assistente, já somados no total; o resto é dos agentes")}
             />
-            <StatCard
-              label={t("Custo no período")}
-              // DÓLAR: esta tela mostrava o MESMO número em duas moedas — o card de
-              // orçamento logo acima em US$ e este StatCard em R$, dois centímetros abaixo.
-              value={formatCentsUSD(q.data.totals.cost_cents)}
-            />
+            {q.data.totals.cost_cents !== undefined && (
+              <StatCard
+                label={t("Custo no período")}
+                // DÓLAR: esta tela mostrava o MESMO número em duas moedas — o card de
+                // orçamento logo acima em US$ e este StatCard em R$, dois centímetros abaixo.
+                value={formatCentsUSD(q.data.totals.cost_cents)}
+              />
+            )}
             {/*
               Este card se chamava "Atendimentos com IA" e contava linhas de
               `llm_calls` — CHAMADAS ao modelo. Um turno do agente faz várias
@@ -153,8 +155,10 @@ export function UsageDashboardClient({ agents, initial }: Props) {
               label={t("Turnos do agente")}
               value={q.data.totals.agent_turns.toLocaleString("pt-BR")}
               hint={
-                q.data.totals.avg_cost_per_turn_cents === null
+                q.data.totals.agent_turns === 0
                   ? t("sem turnos no período")
+                  : q.data.totals.avg_cost_per_turn_cents == null
+                  ? t("conta só os turnos que a fila ainda guarda (padrão: 90 dias)")
                   : `${t("custo médio por turno:")} ${formatCentsUSDFino(q.data.totals.avg_cost_per_turn_cents)} · ${t("conta só os turnos que a fila ainda guarda (padrão: 90 dias)")}`
               }
             />

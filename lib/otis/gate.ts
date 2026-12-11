@@ -22,10 +22,10 @@ export const SQL_SALDO_DE_COINS = `
     from otis_saldos s
    where s.organization_id = $1`;
 
-/** `OTIS_COINS_ENFORCEMENT` cru. Vazio ou desconhecido vale `avisar`: erro de digitação não cala ninguém. */
+/** `OTIS_COINS_ENFORCEMENT` cru. Vazio ou desconhecido vale o padrão, `bloquear`: sem saldo a IA para. */
 export function chaveDeCoins(bruto: string | undefined): ChaveDeCoins {
   const v = bruto?.trim().toLowerCase();
-  return v === "off" || v === "bloquear" ? v : "avisar";
+  return v === "off" || v === "avisar" ? v : "bloquear";
 }
 
 /** O interruptor está em `bloquear`? Fora dele nada é recusado nem desligado. */

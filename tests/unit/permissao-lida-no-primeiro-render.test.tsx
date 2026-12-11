@@ -1,4 +1,7 @@
-import { renderToStaticMarkup } from "react-dom/server";
+// @vitest-environment jsdom
+import { useLayoutEffect } from "react";
+import { flushSync } from "react-dom";
+import { createRoot } from "react-dom/client";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
 // A coluna Email lê do servidor; o assunto aqui é a permissão do navegador.
@@ -24,15 +27,16 @@ vi.mock("@tanstack/react-query", () => ({
  * Quem tem a notificação bloqueada via, por um instante, um controle pronto
  * para uso que sumia na frente dele.
  *
- * ## Por que `renderToStaticMarkup`, e não Testing Library
+ * ## Por que o PRIMEIRO COMMIT no navegador, e não Testing Library
  *
  * É a escolha do instrumento, e ela é o teste inteiro. `render()` da Testing
  * Library roda os efeitos dentro de `act()` — com ele, o código ANTIGO e o NOVO
  * produzem o MESMO resultado final, e o teste ficaria verde sobre o defeito.
  *
- * `renderToStaticMarkup` **não roda efeitos**. É exatamente a fatia de tempo
- * onde o defeito vive: o que a pessoa vê antes de o efeito chegar. Um valor
- * correto aqui só é possível se a leitura acontecer no RENDER.
+ * O HTML é copiado num `useLayoutEffect`, antes de qualquer `useEffect`. Um valor
+ * correto aqui só é possível se a leitura acontecer no RENDER. O render de
+ * SERVIDOR é outra pergunta (tem de ignorar o navegador, senão a hidratação
+ * quebra) e mora em `permissao-de-aviso-nao-quebra-a-hidratacao.test.tsx`.
  *
  * ## O que isto NÃO cobre, declarado
  *
@@ -63,7 +67,18 @@ async function markupSemEfeitos(): Promise<string> {
   const { NotificationPrefsClient } = await import(
     "@/app/app/settings/notifications/_client"
   );
-  return renderToStaticMarkup(<NotificationPrefsClient />);
+  const div = document.createElement("div");
+  let markup = "";
+  function Captura() {
+    useLayoutEffect(() => {
+      markup ||= div.innerHTML;
+    }, []);
+    return <NotificationPrefsClient />;
+  }
+  const raiz = createRoot(div);
+  flushSync(() => raiz.render(<Captura />));
+  raiz.unmount();
+  return markup;
 }
 
 /**

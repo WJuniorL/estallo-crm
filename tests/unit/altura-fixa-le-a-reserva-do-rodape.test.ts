@@ -79,6 +79,16 @@ describe("altura de tela cheia e a reserva do rodapé", () => {
     expect(alturasDeTelaCheia().length).toBeGreaterThan(0);
   });
 
+  it("quem desconta a barra do topo também desconta as faixas acima dela", () => {
+    const culpados = alturasDeTelaCheia().filter(
+      ({ expressao }) => expressao.includes("-3.5rem") && !expressao.includes("--faixas-topo"),
+    );
+    expect(
+      culpados,
+      "com uma faixa no topo (`components/app/FaixasDoTopo.tsx`) esta tela passa da janela",
+    ).toEqual([]);
+  });
+
   it("quem desconta `var(--space-N)` também lê `--rodape-ocupado`", () => {
     const culpados = alturasDeTelaCheia().filter(
       ({ expressao }) => CONTA_COM_O_RODAPE.test(expressao) && !LE_O_CONTRATO.test(expressao),

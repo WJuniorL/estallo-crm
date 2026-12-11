@@ -40,7 +40,8 @@ export type UsoDeIaDoBanco = z.infer<typeof usoDeIaSchema>;
 export interface UsagePayload {
   range: { from: string; to: string };
   totals: {
-    cost_cents: number;
+    /** Dinheiro do provedor: só chega a quem administra a plataforma (`lib/ai/custo-visivel.ts`). */
+    cost_cents?: number;
     /** Otis Coins cobrados no período (preço fixo por operação). */
     coins: number;
     /** Parte de `coins` gasta em perguntas ao assistente Otis. */
@@ -54,14 +55,14 @@ export interface UsagePayload {
     cache_hit_rate: number;
     agent_turns: number;
     /** null quando não houve turno: zero seria um custo inventado. */
-    avg_cost_per_turn_cents: number | null;
+    avg_cost_per_turn_cents?: number | null;
     /** Latência de UMA chamada ao modelo, não do atendimento inteiro. */
     p50_latency_ms: number;
     p95_latency_ms: number;
     handoff_rate: number;
   };
   series: {
-    cost_cents: Array<{ day: string; value: number }>;
+    cost_cents?: Array<{ day: string; value: number }>;
     total_tokens: Array<{ day: string; value: number }>;
     p50_latency_ms: Array<{ day: string; value: number }>;
     p95_latency_ms: Array<{ day: string; value: number }>;

@@ -112,6 +112,8 @@ beforeEach(() => {
       if (tabela === "ai_faq_items") return leitura(() => FAQ);
       if (tabela === "ai_knowledge_versions") return leitura(() => ({ embedding_model: modeloDaVersaoAtiva }));
       if (tabela === "ai_chunks") return { upsert: () => Promise.resolve({ error: null }) };
+      // Organização isenta de Otis Coins: sem linha de saldo.
+      if (tabela === "otis_saldos") return leitura(() => null);
       throw new Error(`tabela não dublada no teste: ${tabela}`);
     },
   } as never);

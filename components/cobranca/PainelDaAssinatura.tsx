@@ -14,7 +14,6 @@ export function PainelDaAssinatura({ dados, idioma }: { dados: DadosDoPainel; id
   const t = (texto: string) => traduzir(texto, idioma);
   const data = formatadorDeData(idioma, dados.fuso, { dateStyle: "short" });
   const brl = new Intl.NumberFormat(idioma, { style: "currency", currency: "BRL" });
-  const usd = new Intl.NumberFormat(idioma, { style: "currency", currency: "USD" });
   // "2 de 3"; sem teto, "2 · sem limite" (e não "2 de sem limite").
   const deLimite = (usados: string, limite: string | null) =>
     limite === null
@@ -76,13 +75,12 @@ export function PainelDaAssinatura({ dados, idioma }: { dados: DadosDoPainel; id
         <dd data-uso="webhooks">{deLimite(String(uso.webhooks), limite(p.max_webhooks))}</dd>
         <dt>{t("API REST")}</dt>
         <dd data-uso="api">{p.libera_api ? t("Incluída") : t("Não incluída")}</dd>
-        <dt>{t("Uso de IA no mês")}</dt>
-        <dd data-uso="ia">
-          {deLimite(
-            usd.format(dados.gastoIaUsdCents / 100),
-            p.teto_ia_usd_cents === null ? null : usd.format(p.teto_ia_usd_cents / 100),
-          )}
-        </dd>
+        {p.franquia_coins !== null && (
+          <>
+            <dt>{t("Otis Coins por mês")}</dt>
+            <dd data-uso="ia">{p.franquia_coins.toLocaleString(idioma)}</dd>
+          </>
+        )}
       </dl>
     </Card>
   );

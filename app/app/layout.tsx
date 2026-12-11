@@ -18,6 +18,7 @@ import { ImpersonateBanner } from "@/components/app/ImpersonateBanner";
 import { ConexaoCaidaBanner } from "@/components/app/ConexaoCaidaBanner";
 import { FaixaDaCobranca } from "@/components/cobranca/FaixaDaCobranca";
 import { FaixaSemCoins } from "@/components/otis/FaixaSemCoins";
+import { FaixasDoTopo } from "@/components/app/FaixasDoTopo";
 import { coinsBloqueiam } from "@/lib/otis/gate";
 import { coinsDaChamada } from "@/lib/otis/precos";
 import { faixaDaCobranca, type FaixaDaCobranca as Faixa } from "@/lib/cobranca/faixa";
@@ -243,10 +244,12 @@ export default async function AppLayout({ children }: { children: React.ReactNod
           <div data-marca-org="" className="contents">
             <EstiloDaMarcaDaOrganizacao css={cssDaOrganizacao} />
             <EstiloDoTemaDaExtensao css={cssDoTemaDaExtensao} />
-            <ImpersonateBanner impersonating={impersonating} />
-            <ConexaoCaidaBanner caidas={conexoesCaidas} />
-            {faixa !== null && <FaixaDaCobranca faixa={faixa} fuso={orgFuso} />}
-            {semCoins && activeOrg && <FaixaSemCoins admin={roleAtLeast(activeOrg.role, "admin")} />}
+            <FaixasDoTopo>
+              <ImpersonateBanner impersonating={impersonating} />
+              <ConexaoCaidaBanner caidas={conexoesCaidas} />
+              {faixa !== null && <FaixaDaCobranca faixa={faixa} fuso={orgFuso} />}
+              {semCoins && activeOrg && <FaixaSemCoins admin={roleAtLeast(activeOrg.role, "admin")} />}
+            </FaixasDoTopo>
             {needsMfaGate ? (
               // Gate always mounted for MFA-required roles; it latches the blocking
               // decision client-side so the enroll Server Action's revalidation

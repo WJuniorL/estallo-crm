@@ -97,7 +97,9 @@ export const NIVEIS_DA_ESTALLO: readonly NivelDoCatalogo[] = [
 ];
 
 /** Um plano como a vitrine de Plano e cobrança o desenha. */
-export interface PlanoDaVitrine extends LimitesDoNivel {
+/** O teto em dólar fica de fora: a vitrine vai ao navegador da empresa. */
+export interface PlanoDaVitrine extends Omit<LimitesDoNivel, "teto_ia_usd_cents"> {
+  franquia_coins: number | null;
   /** `null` na vitrine sem cobrança ligada: não há o que escolher. */
   id: string | null;
   nome: string;
@@ -109,6 +111,9 @@ export interface PlanoDaVitrine extends LimitesDoNivel {
 export function vitrineDoCatalogo(): PlanoDaVitrine[] {
   const intervalos: Intervalo[] = ["mes", "semestre", "ano"];
   return NIVEIS_DA_ESTALLO.flatMap((n) =>
-    intervalos.map((intervalo) => ({ id: null, nome: n.nome, preco_cents: n.precos[intervalo], intervalo, ...n.limites })),
+    intervalos.map((intervalo) => {
+      const { teto_ia_usd_cents: _teto, ...limites } = n.limites;
+      return { id: null, nome: n.nome, preco_cents: n.precos[intervalo], intervalo, franquia_coins: n.franquia_coins, ...limites };
+    }),
   );
 }

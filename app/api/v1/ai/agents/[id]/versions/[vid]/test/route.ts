@@ -252,5 +252,7 @@ export async function POST(req: NextRequest, ctx: Ctx): Promise<Response> {
     metadata: { run_id: runRow.id, dry_run: true },
   });
 
-  return ok(resultPayload, { requestId });
+  // Custo em dinheiro é da plataforma, e esta rota também atende token de integração.
+  const { cost_cents: _custo, ...semDinheiro } = resultPayload;
+  return ok(semDinheiro, { requestId });
 }

@@ -119,9 +119,9 @@ describe("Otis Coins zerado: a conversa que chega", () => {
     expect((await um<{ p: number }>("select fn_otis_preco_do_atendimento() as p")).p).toBe(ATENDIMENTO);
   });
 
-  it("em avisar (o padrão) e em off nada é desligado", async () => {
+  it("em avisar e em off nada é desligado", async () => {
     const o = await organizacao(0);
-    for (const chave of ["avisar", "off", ""]) {
+    for (const chave of ["avisar", "off"]) {
       vi.stubEnv("OTIS_COINS_ENFORCEMENT", chave);
       const c = await conversa(o);
       expect(await chegaMensagem(c)).toBe(1);

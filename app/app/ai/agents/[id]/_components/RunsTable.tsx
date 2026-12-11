@@ -56,6 +56,8 @@ export function RunsTable({ agentId, active }: Props) {
   const [open, setOpen] = React.useState(false);
 
   const rows = data?.data ?? [];
+  // A rota só manda o custo a quem administra a plataforma.
+  const comCusto = rows.some((r) => r.cost_cents !== undefined);
 
   return (
     <div className="flex flex-col gap-3">
@@ -87,7 +89,7 @@ export function RunsTable({ agentId, active }: Props) {
               <TableHead>{t("Status")}</TableHead>
               <TableHead>{t("Tipo")}</TableHead>
               <TableHead>{t("Tokens (in/out)")}</TableHead>
-              <TableHead>{t("Custo")}</TableHead>
+              {comCusto && <TableHead>{t("Custo")}</TableHead>}
               <TableHead>{t("Latência")}</TableHead>
               <TableHead>{t("Steps")}</TableHead>
               <TableHead className="text-right">{t("Ações")}</TableHead>
@@ -96,7 +98,7 @@ export function RunsTable({ agentId, active }: Props) {
           <TableBody>
             {rows.length === 0 && !isLoading ? (
               <TableRow>
-                <TableCell colSpan={8} className="text-center text-sm text-muted-foreground">
+                <TableCell colSpan={comCusto ? 8 : 7} className="text-center text-sm text-muted-foreground">
                   {t("Nenhuma execução ainda.")}
                 </TableCell>
               </TableRow>
@@ -132,7 +134,7 @@ export function RunsTable({ agentId, active }: Props) {
                   {(r.tokens_in ?? 0).toLocaleString()} /{" "}
                   {(r.tokens_out ?? 0).toLocaleString()}
                 </TableCell>
-                <TableCell className="font-mono text-xs">{fmtCost(r.cost_cents)}</TableCell>
+                {comCusto && <TableCell className="font-mono text-xs">{fmtCost(r.cost_cents ?? null)}</TableCell>}
                 <TableCell className="font-mono text-xs">{fmtLatency(r.latency_ms)}</TableCell>
                 <TableCell className="font-mono text-xs">{r.steps_count ?? 0}</TableCell>
                 <TableCell className="text-right">

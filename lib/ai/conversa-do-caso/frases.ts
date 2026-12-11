@@ -51,7 +51,7 @@ export type CaseChatErrorCode = (typeof CASE_CHAT_ERROR_CODES)[number];
 export const FRASE_DA_FALHA: Record<CaseChatErrorCode, string> = {
   llm_not_configured: IA_NAO_CONFIGURADA,
   orcamento_esgotado:
-    "A IA parou porque o gasto do mês atingiu o limite definido. Ajuste em Uso de IA › Orçamento.",
+    "A IA parou porque o uso do mês atingiu o limite definido. Fale com o suporte para ajustar.",
   otis_coins_esgotados:
     "A IA parou porque os Otis Coins acabaram. Veja o saldo em Uso de IA; se você não administra a empresa, fale com o administrador.",
   modelo_indisponivel:

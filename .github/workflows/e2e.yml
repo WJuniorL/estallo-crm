@@ -1153,12 +1153,15 @@ jobs:
       # MODULO_COBRANCA é da instalação, e as duas a medem/restauram (a
       # `desligada` a apaga e confere a ausência; a outra devolve o valor
       # anterior no `finally`). PREVISÃO, não medida: ~1 min + ~2,5 min.
+      # `otis-recarga` (2026-12-11): recarga de Otis Coins contra o mesmo dublê da Stripe (porta 3995).
+      # Semeia a própria empresa, pessoas e plano, e devolve as chaves da cobrança no `finally`.
       SPECS_PARTE_6: >-
         celular-cabe-na-tela.spec.ts
         fonte-de-captacao-assina-os-envios.spec.ts
         inbox-busca-e-filtros-dizem-a-verdade.spec.ts
         mapas-em-provedores.spec.ts
         modulo-de-dados-na-ficha-do-contato.spec.ts
+        otis-recarga.spec.ts
         painel-de-configuracao-da-instalacao.spec.ts
         qa-l12-inbox.spec.ts
         recursos-opcionais.spec.ts

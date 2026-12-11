@@ -144,7 +144,7 @@ export function TarefasClient({ podeEditar }: { podeEditar: boolean }) {
         // Mesma fórmula de `app/app/pipelines/[id]/_client.tsx` (lê a reserva do
         // rodápé — `tests/unit/altura-fixa-le-a-reserva-do-rodape.test.ts`).
         modo === "quadro" &&
-          "h-[calc(100dvh-3.5rem-var(--space-6)-max(var(--space-6),var(--rodape-ocupado,0px)))] min-h-[28rem]",
+          "h-[calc(100dvh-var(--faixas-topo,0px)-3.5rem-var(--space-6)-max(var(--space-6),var(--rodape-ocupado,0px)))] min-h-[28rem]",
       )}
     >
       <div className="flex flex-col gap-3 md:flex-row md:items-center md:justify-between">

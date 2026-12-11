@@ -46,7 +46,8 @@ function sessao(papel: Role) {
     email: "admin@example.com",
     full_name: "Admin",
     avatar_url: null,
-    is_platform_admin: false,
+    // O orçamento é um teto em dólar: só a plataforma o lê e muda.
+    is_platform_admin: true,
     idioma: "pt-BR" as const,
     organizations: [{ organization_id: ORG, organization_name: "Org", role: papel }],
   };

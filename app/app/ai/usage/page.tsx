@@ -10,6 +10,7 @@ import { moduloLigado } from "@/lib/instalacao/modulos";
 import { recargaLiberada } from "@/lib/otis/pacotes";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { getBudgetStatus } from "@/lib/ai/budget/check";
+import { veCustoDeIa } from "@/lib/ai/custo-visivel";
 import { traduzir } from "@/lib/i18n/dicionario";
 import { UsageDashboardClient } from "./_client";
 
@@ -55,7 +56,8 @@ export default async function AiUsagePage({ searchParams }: PageProps) {
     to: singleParam(sp.to),
   };
 
-  const budget = await getBudgetStatus(activeOrg.orgId);
+  // O orçamento é um teto em dólar: só quem administra a plataforma o vê.
+  const budget = veCustoDeIa(user) ? await getBudgetStatus(activeOrg.orgId) : null;
   const isAdmin = ROLE_RANK[activeOrg.role] >= ROLE_RANK.admin;
   const idioma = user.idioma;
   // Quem pode recarregar: empresa com saldo (isenta não compra), cobrança ligada
@@ -74,7 +76,7 @@ export default async function AiUsagePage({ searchParams }: PageProps) {
         <h1 className="text-2xl font-semibold tracking-tight">{traduzir("Uso de IA", idioma)}</h1>
         <p className="text-sm text-muted-foreground">
           {traduzir(
-            "Quanto a inteligência artificial custou, quantas vezes foi chamada, quantos turnos o agente fez, quanto demora uma chamada e quantas vezes precisou chamar uma pessoa — nos últimos 30 dias.",
+            "Quantos Otis Coins a inteligência artificial consumiu, quantas vezes foi chamada, quantos turnos o agente fez, quanto demora uma chamada e quantas vezes precisou chamar uma pessoa — nos últimos 30 dias.",
             idioma,
           )}
         </p>
@@ -87,7 +89,7 @@ export default async function AiUsagePage({ searchParams }: PageProps) {
           retorno={retorno === "paga" || retorno === "cancelada" ? retorno : null}
         />
       )}
-      <BudgetCard initialData={budget} isAdmin={isAdmin} />
+      {budget && <BudgetCard initialData={budget} isAdmin={isAdmin} />}
       <UsageDashboardClient agents={agents} initial={initial} />
     </div>
   );

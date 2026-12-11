@@ -374,11 +374,11 @@ const schema = z.object({
    */
   AI_BUDGET_ENFORCEMENT: z.string().optional().default("on"),
   /**
-   * Gate de Otis Coins: `off` | `avisar` (padrão, só registra) | `bloquear`.
+   * Gate de Otis Coins: `off` | `avisar` (só registra) | `bloquear` (padrão).
    * `z.string()` pelo mesmo motivo da linha acima; a normalização é `chaveDeCoins`
-   * (lib/otis/gate.ts), que resolve valor desconhecido para `avisar`.
+   * (lib/otis/gate.ts), que resolve valor desconhecido para `bloquear`.
    */
-  OTIS_COINS_ENFORCEMENT: z.string().optional().default("avisar"),
+  OTIS_COINS_ENFORCEMENT: z.string().optional().default("bloquear"),
   /** Otis na plataforma. Número inválido ou vazio cai no padrão (lib/otis/knobs.ts). */
   OTIS_CAMBIO_USD_BRL: z.string().optional(),
   OTIS_ALERTA_CUSTO_FATOR: z.string().optional(),

@@ -624,7 +624,7 @@ export function InboxLayout({ initialSelectedId = null, rascunho = null }: Inbox
     <div
       ref={gradeRef}
       className={cn(
-        "ibx ibx-grade relative h-[calc(100dvh-3.5rem-var(--space-6)-max(var(--space-6),var(--rodape-ocupado,0px)))] w-full",
+        "ibx ibx-grade relative h-[calc(100dvh-var(--faixas-topo,0px)-3.5rem-var(--space-6)-max(var(--space-6),var(--rodape-ocupado,0px)))] w-full",
         fichaEscolhida === true && "ibx-ficha-aberta",
         fichaEscolhida === false && "ibx-ficha-fechada",
       )}

@@ -9,11 +9,11 @@ export interface ItemDoPlano {
   frase: string;
   n?: number;
   e?: number;
-  /** n é dinheiro em centavos de dólar. */
-  usd?: boolean;
 }
 
-export function itensDoPlano(l: LimitesDoNivel): ItemDoPlano[] {
+export function itensDoPlano(
+  l: Omit<LimitesDoNivel, "teto_ia_usd_cents"> & { franquia_coins: number | null },
+): ItemDoPlano[] {
   const itens: ItemDoPlano[] = [];
   const contavel = (n: number | null, comTeto: string, semTeto: string) =>
     itens.push(n === null ? { frase: semTeto } : { frase: comTeto, n });
@@ -35,9 +35,9 @@ export function itensDoPlano(l: LimitesDoNivel): ItemDoPlano[] {
   contavel(l.max_webhooks, "{n} integrações via webhook", "Integrações via webhook ilimitadas");
   if (l.libera_api) itens.push({ frase: "API REST para integrações externas" });
   itens.push(
-    l.teto_ia_usd_cents === null
-      ? { frase: "Agente de IA sem teto de uso" }
-      : { frase: "Agente de IA com até {n} de uso por mês", n: l.teto_ia_usd_cents, usd: true },
+    l.franquia_coins === null
+      ? { frase: "Agente de IA incluído" }
+      : { frase: "Agente de IA com {n} Otis Coins por mês", n: l.franquia_coins },
   );
   return itens;
 }

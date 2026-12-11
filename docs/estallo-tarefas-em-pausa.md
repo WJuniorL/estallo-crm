@@ -79,3 +79,9 @@ No build, o Next.js 16.4.0 avisou que há uma atualização de segurança recome
 
 - Preço da voz ao vivo (hoje 0 coins): definir quando a funcionalidade estiver completa.
 - Posição do botão do Otis no computador (hoje reserva uma faixa no rodapé): o dono vai ver em produção e decidir.
+
+---
+
+## Brecha conhecida: custo da IA legível direto pela API do banco
+
+As telas e as rotas já não mostram à organização o custo da IA em dinheiro. Mas um membro com conhecimento técnico ainda consegue ler `llm_calls.cost_cents` (e o orçamento e o teto do plano) direto pela REST do Supabase, porque a RLS filtra linha, não coluna. Fechar pede uma migration de permissões por coluna e o ajuste das leituras feitas com a sessão do usuário.

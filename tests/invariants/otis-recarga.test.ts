@@ -79,8 +79,8 @@ describe("recarga de Otis Coins", () => {
 
   it("só o servidor credita e só ele lê o link de pagamento", () => {
     expect(
-      um(`select has_function_privilege('anon', 'public.fn_otis_creditar_recarga(uuid,text,integer)', 'execute') || '|' ||
-                 has_function_privilege('authenticated', 'public.fn_otis_creditar_recarga(uuid,text,integer)', 'execute');`),
+      um(`select has_function_privilege('anon', 'public.fn_otis_creditar_recarga(uuid,text,integer,integer)', 'execute') || '|' ||
+                 has_function_privilege('authenticated', 'public.fn_otis_creditar_recarga(uuid,text,integer,integer)', 'execute');`),
     ).toBe("false|false");
     sql(`insert into otis_recarga_checkouts (organization_id, url, expira_em) values ('${ORG}', 'https://x', now());`);
     for (const papel of ["anon", "authenticated"]) {

@@ -32,6 +32,11 @@ export interface PlanoDaTela {
   max_leads: number | null;
   max_automacoes: number | null;
   max_webhooks: number | null;
+  franquia_coins: number | null;
+  max_passos_agente: number | null;
+  max_mensagens_historico: number | null;
+  max_tokens_historico: number | null;
+  max_trechos_base: number | null;
   libera_api: boolean;
   padrao_no_cadastro: boolean;
   /** false = só o dono atribui (plano negociado): a empresa não o vê nem o escolhe. */
@@ -52,16 +57,32 @@ interface Campos {
   max_leads: string;
   max_automacoes: string;
   max_webhooks: string;
+  franquia_coins: string;
+  max_passos_agente: string;
+  max_mensagens_historico: string;
+  max_tokens_historico: string;
+  max_trechos_base: string;
   libera_api: boolean;
 }
 
 const VAZIO: Campos = {
   nome: "", preco: "", intervalo: "mes", trial_dias: "14", max_assentos: "", max_canais: "", teto_ia: "",
   max_pipelines: "", max_etapas_por_pipeline: "", max_leads: "", max_automacoes: "", max_webhooks: "", libera_api: true,
+  franquia_coins: "", max_passos_agente: "", max_mensagens_historico: "", max_tokens_historico: "", max_trechos_base: "",
 };
 const texto = (n: number | null) => (n === null ? "" : String(n));
 const AVISO_DE_CAMPOS =
   "Confira os campos do plano: preço a partir de R$ 5,00, teste grátis de 0 a 90 dias, limites a partir de 1 e etapas a partir de 2.";
+const AVISO_DO_OTIS =
+  "Confira os campos do Otis: ações de 1 a 25, mensagens de 0 a 200, tamanho do histórico de 0 a 50000 e trechos de 1 a 20.";
+
+const CAMPOS_DO_OTIS = [
+  "franquia_coins",
+  "max_passos_agente",
+  "max_mensagens_historico",
+  "max_tokens_historico",
+  "max_trechos_base",
+];
 
 // Mesma leitura de todo campo de dinheiro: "1.500" é mil e quinhentos, não 1,50.
 const centavos = (v: string) => parseReaisToCents(v) ?? 0;
@@ -83,6 +104,11 @@ function corpoDoPlano(c: Campos) {
     max_leads: inteiroOuNulo(c.max_leads),
     max_automacoes: inteiroOuNulo(c.max_automacoes),
     max_webhooks: inteiroOuNulo(c.max_webhooks),
+    franquia_coins: inteiroOuNulo(c.franquia_coins),
+    max_passos_agente: inteiroOuNulo(c.max_passos_agente),
+    max_mensagens_historico: inteiroOuNulo(c.max_mensagens_historico),
+    max_tokens_historico: inteiroOuNulo(c.max_tokens_historico),
+    max_trechos_base: inteiroOuNulo(c.max_trechos_base),
     libera_api: c.libera_api,
   };
 }
@@ -101,6 +127,11 @@ function camposDe(p: PlanoDaTela): Campos {
     max_leads: texto(p.max_leads),
     max_automacoes: texto(p.max_automacoes),
     max_webhooks: texto(p.max_webhooks),
+    franquia_coins: texto(p.franquia_coins),
+    max_passos_agente: texto(p.max_passos_agente),
+    max_mensagens_historico: texto(p.max_mensagens_historico),
+    max_tokens_historico: texto(p.max_tokens_historico),
+    max_trechos_base: texto(p.max_trechos_base),
     libera_api: p.libera_api,
   };
 }
@@ -124,12 +155,21 @@ export function PlanosDaInstalacao({ planos }: { planos: readonly PlanoDaTela[] 
     onChange: (e: ChangeEvent<HTMLInputElement>) => setCampos({ ...campos, [k]: e.target.value }),
   });
   const limite = (n: number | null) => (n === null ? t("sem limite") : String(n));
+  // Os tetos do agente: campo e rótulo com a faixa.
+  const tetos = [
+    ["max_passos_agente", t("Ações por atendimento (1 a 25)")],
+    ["max_mensagens_historico", t("Mensagens anteriores (0 a 200)")],
+    ["max_tokens_historico", t("Tamanho do histórico (0 a 50000)")],
+    ["max_trechos_base", t("Trechos da base por consulta (1 a 20)")],
+  ] as const;
 
   async function salvar(e: FormEvent) {
     e.preventDefault();
     const corpo = corpoDoPlano(campos);
-    if (!novoPlanoSchema.safeParse(corpo).success) {
-      toast.error(t(AVISO_DE_CAMPOS));
+    const lido = novoPlanoSchema.safeParse(corpo);
+    if (!lido.success) {
+      const doOtis = lido.error.issues.some((i) => CAMPOS_DO_OTIS.includes(String(i.path[0])));
+      toast.error(t(doOtis ? AVISO_DO_OTIS : AVISO_DE_CAMPOS));
       return;
     }
     setSalvando(true);
@@ -219,6 +259,24 @@ export function PlanosDaInstalacao({ planos }: { planos: readonly PlanoDaTela[] 
             </div>
           ))}
         </div>
+        <fieldset className="space-y-3 rounded-md border p-3">
+          <legend className="px-1 text-sm font-medium">Otis</legend>
+          <div className="space-y-1">
+            <Label htmlFor="plano-franquia_coins">{t("Otis Coins incluídos por mês")}</Label>
+            <Input id="plano-franquia_coins" inputMode="numeric" {...campo("franquia_coins")} />
+            <p className="text-xs text-muted-foreground">
+              {t("Franquia nova vale na próxima virada do mês de cada empresa. Vazio = o plano não dá coins.")}
+            </p>
+          </div>
+          <div className="grid grid-cols-2 gap-3">
+            {tetos.map(([k, rotulo]) => (
+              <div key={k} className="space-y-1">
+                <Label htmlFor={`plano-${k}`}>{rotulo}</Label>
+                <Input id={`plano-${k}`} inputMode="numeric" {...campo(k)} />
+              </div>
+            ))}
+          </div>
+        </fieldset>
         <label className="flex items-center gap-2 text-sm">
           <input type="checkbox" checked={campos.libera_api} onChange={(e) => setCampos({ ...campos, libera_api: e.target.checked })} />
           {t("Inclui API REST (tokens de integração)")}
@@ -265,6 +323,10 @@ export function PlanosDaInstalacao({ planos }: { planos: readonly PlanoDaTela[] 
                   <p className="text-muted-foreground">
                     {t("Pipelines")}: {limite(p.max_pipelines)} · {t("Etapas por pipeline")}: {limite(p.max_etapas_por_pipeline)} · {t("Leads")}: {limite(p.max_leads)} ·{" "}
                     {t("Automações")}: {limite(p.max_automacoes)} · {t("Webhooks")}: {limite(p.max_webhooks)} · {t("API REST")}: {p.libera_api ? t("sim") : t("não")}
+                  </p>
+                  <p className="text-muted-foreground">
+                    Otis Coins: {p.franquia_coins ?? t("não incluídos")}
+                    {tetos.map(([k, rotulo]) => ` · ${rotulo}: ${limite(p[k])}`).join("")}
                   </p>
                 </div>
                 <div className="flex flex-wrap gap-2">

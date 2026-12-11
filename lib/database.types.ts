@@ -5352,6 +5352,7 @@ export type Database = {
           active_agent_set_at: string | null
           active_ai_agent_id: string | null
           active_intent: string | null
+          anti_loop_em: string | null
           assigned_at: string | null
           assigned_to_user_id: string | null
           assigned_to_user_name: string | null
@@ -5404,6 +5405,7 @@ export type Database = {
           active_agent_set_at?: string | null
           active_ai_agent_id?: string | null
           active_intent?: string | null
+          anti_loop_em?: string | null
           assigned_at?: string | null
           assigned_to_user_id?: string | null
           assigned_to_user_name?: string | null
@@ -5451,6 +5453,7 @@ export type Database = {
           active_agent_set_at?: string | null
           active_ai_agent_id?: string | null
           active_intent?: string | null
+          anti_loop_em?: string | null
           assigned_at?: string | null
           assigned_to_user_id?: string | null
           assigned_to_user_name?: string | null
@@ -10584,6 +10587,7 @@ export type Database = {
           id: string
           organization_id: string
           tipo: string
+          valor_cents: number | null
         }
         Insert: {
           chave_idem: string
@@ -10592,6 +10596,7 @@ export type Database = {
           id?: string
           organization_id: string
           tipo: string
+          valor_cents?: number | null
         }
         Update: {
           chave_idem?: string
@@ -10600,6 +10605,7 @@ export type Database = {
           id?: string
           organization_id?: string
           tipo?: string
+          valor_cents?: number | null
         }
         Relationships: [
           {
@@ -14699,8 +14705,45 @@ export type Database = {
           criada: boolean
         }[]
       }
+      fn_admin_uso: {
+        Args: { p_desde: string; p_org?: string }
+        Returns: Json
+      }
+      fn_admin_otis_uso: {
+        Args: { p_desde: string }
+        Returns: {
+          chamadas: number
+          chamadas_sem_custo: number
+          coins_assistente: number
+          coins_consumidos: number
+          coins_vendidos: number
+          custo_assistente_cents: number
+          custo_cents: number
+          organization_id: string
+          recargas_cents: number
+          recargas_sem_valor: number
+        }[]
+      }
+      fn_otis_alertar_custo_anormal: {
+        Args: { p_fator: number; p_piso_cents: number }
+        Returns: number
+      }
+      fn_otis_anti_loop: {
+        Args: {
+          p_conversation: string
+          p_max_conversa: number
+          p_max_org_hora: number
+          p_org: string
+        }
+        Returns: boolean
+      }
       fn_otis_creditar_recarga: {
-        Args: { p_coins: number; p_org: string; p_sessao: string }
+        Args: {
+          p_coins: number
+          p_org: string
+          p_sessao: string
+          p_valor_cents?: number
+        }
         Returns: boolean
       }
       fn_otis_preco_do_atendimento: { Args: never; Returns: number }

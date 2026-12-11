@@ -46,6 +46,8 @@ const O_QUE_FAZER: Record<string, string> = {
     "A IA parou porque o gasto do mês atingiu o limite que você definiu. Ajuste o limite (ou desligue a parada) em Uso de IA › Orçamento.",
   otis_coins_esgotados:
     "A IA parou porque os Otis Coins acabaram. Veja o saldo em Uso de IA; se você não administra a empresa, fale com o administrador.",
+  limite_anti_loop:
+    "A IA não rodou porque esta conversa passou do limite de uso automático. Ela está na fila humana; devolva para a IA quando quiser.",
   erro_desconhecido:
     "Não conseguimos classificar esta falha. Se ela continuar, avise o administrador da plataforma.",
 };

@@ -37,14 +37,14 @@ beforeEach(() => {
 describe("recargaSinalHandler", () => {
   it("paga e conferida: credita a quantidade registrada na sessão e audita", async () => {
     expect(await recargaSinalHandler.handle(linha())).toMatchObject({ status: "ok", detail: "creditada" });
-    expect(h.rpc).toHaveBeenCalledWith("fn_otis_creditar_recarga", { p_org: ORG, p_sessao: "cs_1", p_coins: 2500 });
+    expect(h.rpc).toHaveBeenCalledWith("fn_otis_creditar_recarga", { p_org: ORG, p_sessao: "cs_1", p_coins: 2500, p_valor_cents: 14_700 });
     expect(h.audit).toHaveBeenCalledWith(expect.objectContaining({ action: "otis.recarga_creditada" }));
   });
 
   it("preço do pacote mudou com a sessão aberta: credita o que foi vendido", async () => {
     h.lerRecarga.mockResolvedValue({ ...PAGA, amount_total: 9_900, metadata: { ...metadata, coins: "2000", valor_cents: "9900" } });
     expect(await recargaSinalHandler.handle(linha())).toMatchObject({ status: "ok", detail: "creditada" });
-    expect(h.rpc).toHaveBeenCalledWith("fn_otis_creditar_recarga", { p_org: ORG, p_sessao: "cs_1", p_coins: 2000 });
+    expect(h.rpc).toHaveBeenCalledWith("fn_otis_creditar_recarga", { p_org: ORG, p_sessao: "cs_1", p_coins: 2000, p_valor_cents: 9_900 });
   });
 
   it.each([

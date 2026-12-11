@@ -104,6 +104,14 @@ describe("avaliarDevolucao — quem vence", () => {
     expect(avaliarDevolucao(c, selecao(60))).toEqual({ devolver: false, motivo: "dentro_do_prazo" });
   });
 
+  it("desligada pelo teto anti-loop: o prazo não religa, só uma pessoa", () => {
+    expect(avaliarDevolucao(conversa(), selecao(60))).toMatchObject({ devolver: true });
+    expect(avaliarDevolucao(conversa({ last_handoff_reason: "limite_anti_loop" }), selecao(60))).toEqual({
+      devolver: false,
+      motivo: "teto_anti_loop",
+    });
+  });
+
   it("organização sem prazo: nunca (IA-06 de sempre)", () => {
     const sel = { ...selecao(60), prazoPorOrg: new Map<string, number>() };
     expect(avaliarDevolucao(conversa({ last_handoff_at: min(500) }), sel)).toEqual({

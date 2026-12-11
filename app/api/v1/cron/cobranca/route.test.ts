@@ -1,7 +1,8 @@
 import { NextRequest } from "next/server";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
-const h = vi.hoisted(() => ({ autorizado: true, ligada: true, rodada: vi.fn(), audit: vi.fn(), ciclos: 0, liberar: vi.fn() }));
+const h = vi.hoisted(() => ({ autorizado: true, ligada: true, rodada: vi.fn(), audit: vi.fn(), ciclos: 0, liberar: vi.fn(), alertar: vi.fn() }));
+vi.mock("@/lib/otis/alerta-de-custo", () => ({ alertarCustoAnormal: h.alertar }));
 vi.mock("@/lib/otis/liberar", () => ({ liberarSemBloqueio: h.liberar }));
 vi.mock("@/lib/auth/cron-auth", () => ({ autorizaCron: () => h.autorizado }));
 vi.mock("@/lib/instalacao/modulos", () => ({ moduloLigado: async () => h.ligada }));
@@ -21,6 +22,7 @@ beforeEach(() => {
   h.ciclos = 0;
   h.rodada.mockResolvedValue(VAZIA);
   h.liberar.mockResolvedValue(0);
+  h.alertar.mockResolvedValue(0);
 });
 
 describe("cron da cobrança", () => {
@@ -42,13 +44,13 @@ describe("cron da cobrança", () => {
     h.rodada.mockResolvedValue({ ...VAZIA, relidas: 3, suspensas: 1 });
     await chamar();
     expect(h.audit).toHaveBeenCalledOnce();
-    expect(h.audit).toHaveBeenCalledWith(expect.objectContaining({ action: "cobranca.rodada", metadata: { ...VAZIA, relidas: 3, suspensas: 1, otisCiclos: 0, otisLiberadas: 0 } }));
+    expect(h.audit).toHaveBeenCalledWith(expect.objectContaining({ action: "cobranca.rodada", metadata: { ...VAZIA, relidas: 3, suspensas: 1, otisCiclos: 0, otisLiberadas: 0, otisAlertas: 0 } }));
   });
 
   it("virar o ciclo de Otis Coins é efeito: audita", async () => {
     h.ciclos = 2;
     await chamar();
-    expect(h.audit).toHaveBeenCalledWith(expect.objectContaining({ metadata: { ...VAZIA, otisCiclos: 2, otisLiberadas: 0 } }));
+    expect(h.audit).toHaveBeenCalledWith(expect.objectContaining({ metadata: { ...VAZIA, otisCiclos: 2, otisLiberadas: 0, otisAlertas: 0 } }));
   });
 
   it("religar conversa fora de `bloquear` é efeito, com o módulo ligado ou não", async () => {
@@ -57,7 +59,14 @@ describe("cron da cobrança", () => {
     h.ligada = false;
     await chamar();
     expect(h.audit).toHaveBeenCalledTimes(2);
-    expect(h.audit).toHaveBeenLastCalledWith(expect.objectContaining({ action: "cobranca.rodada", metadata: { otisLiberadas: 3 } }));
+    expect(h.audit).toHaveBeenLastCalledWith(expect.objectContaining({ action: "cobranca.rodada", metadata: { otisLiberadas: 3, otisAlertas: 0 } }));
+  });
+
+  it("alerta de custo novo é efeito, com o módulo de cobrança desligado", async () => {
+    h.ligada = false;
+    h.alertar.mockResolvedValue(1);
+    await chamar();
+    expect(h.audit).toHaveBeenCalledWith(expect.objectContaining({ metadata: { otisLiberadas: 0, otisAlertas: 1 } }));
   });
 
   it("rodada vazia (ou só com leituras que falharam) não audita", async () => {

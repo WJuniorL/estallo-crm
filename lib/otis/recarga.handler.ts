@@ -66,6 +66,7 @@ async function handle(row: EventRow): Promise<HandlerResult> {
     p_org: row.organization_id,
     p_sessao: sessaoId,
     p_coins: coins,
+    p_valor_cents: valorCents,
   });
   if (error) return resultado("error", `crédito falhou: ${error.code ?? "sem_codigo"}`);
   if (data !== true) return resultado("ok", "ja_creditada");

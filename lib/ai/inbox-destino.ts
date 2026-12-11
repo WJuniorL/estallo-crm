@@ -169,6 +169,9 @@ export const POLITICAS_DE_AVISO = {
   otis_coins_baixo: { refs: [], orientacao: "Confira o saldo em Uso de IA. Se você não administra a empresa, fale com o administrador.", geral: USO_DE_IA },
   otis_coins_zerado: { refs: [], orientacao: "Confira o saldo em Uso de IA. Se você não administra a empresa, fale com o administrador.", geral: USO_DE_IA },
   otis_coins_retomado: { refs: [], orientacao: "Confira na caixa de entrada se algum cliente ficou sem resposta.", geral: { papel: "agent", href: "/app/inbox", rotulo: "Abrir a caixa de entrada" } },
+  otis_anti_loop: { refs: ["conversation"], orientacao: "Abra a conversa e confira se há outro robô respondendo. Ela não volta sozinha para a IA: devolva quando quiser." },
+  // Aviso da plataforma (organização nula): a empresa nunca o recebe.
+  otis_custo_anormal: { refs: [], orientacao: "Confira o consumo da empresa no painel da plataforma." },
   other: { refs: ["agenda_reminder_sender", "lead", "channel_session", "appointment", "ai_agent", "agent_case"], orientacao: "Confira a situação descrita neste aviso com a pessoa responsável." },
 } satisfies Record<InboxKind, Politica>;
 

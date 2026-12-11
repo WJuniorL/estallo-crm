@@ -27,7 +27,7 @@ import { haQuemAtendaASessao } from '@/lib/ai/agents/quem-atende-a-sessao';
 import { decidirElegibilidadeDaConversa } from '@/lib/ai/elegibilidade/consulta-pg';
 import { deveCederTurnoAoRetorno } from '@/lib/followup/ceder-turno-ao-retorno';
 import { ehOperante } from '@/lib/organizacao/operante';
-import { silenciarSemCoins } from '@/lib/otis/gate';
+import { silenciarPorAntiLoop, silenciarSemCoins } from '@/lib/otis/gate';
 
 const DRAIN_CONSUMER = 'agent-engine';
 
@@ -435,6 +435,25 @@ async function processEvent(
       event_id: event.id,
       error: (err instanceof Error ? err.message : String(err)).slice(0, 160),
     });
+  }
+
+  // TETO ANTI-LOOP: a conversa que consumiu muito acima do normal vai para a
+  // fila humana sem virar job. As outras seguem.
+  if (!canAssist) {
+    try {
+      if (await silenciarPorAntiLoop(pool, event.organization_id, p.conversation_id)) {
+        log.warn('drain: teto anti-loop — conversa na fila humana, sem job', {
+          event_id: event.id,
+          conversation_id: p.conversation_id,
+        });
+        return 'processado';
+      }
+    } catch (err) {
+      log.warn('drain: teto anti-loop falhou — seguindo para o turno', {
+        event_id: event.id,
+        error: (err instanceof Error ? err.message : String(err)).slice(0, 160),
+      });
+    }
   }
 
   // SEM OTIS COINS (só em `bloquear`): a conversa que chega vai para a fila

@@ -117,6 +117,8 @@ export const KIND_LABEL = {
   otis_coins_baixo: "Seus Otis Coins estão acabando",
   otis_coins_zerado: "Seus Otis Coins acabaram",
   otis_coins_retomado: "O atendimento automático voltou",
+  otis_anti_loop: "Atendimento automático desligado por uso acima do normal",
+  otis_custo_anormal: "Custo de IA fora do normal",
   other: "Aviso do assistente",
 } as const satisfies Record<InboxKind, string>;
 

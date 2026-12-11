@@ -4,6 +4,8 @@ import { requirePlatformAdmin } from "@/lib/auth/requirePlatformAdmin";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { ok, fail } from "@/lib/api/wrappers";
 import { audit } from "@/lib/audit";
+import { numeroDoAmbiente } from "@/lib/otis/knobs";
+import { CAMBIO_PADRAO, otisDaOrganizacao, type LinhaDoUso, type OtisDaOrganizacao } from "@/lib/otis/margem";
 import { randomUUID } from "node:crypto";
 
 // ---------------------------------------------------------------------------
@@ -34,6 +36,8 @@ export interface UsageTenantRow {
    * operador procura na carteira: cliente cujo agente não está no ar.
    */
   agent_name: string | null;
+  /** Otis Coins, custo e margem no período. `null` = a leitura falhou (não medido). */
+  otis: OtisDaOrganizacao | null;
 }
 
 export interface DailyPoint {
@@ -61,6 +65,17 @@ export interface UsageData {
   range: "7d" | "30d" | "90d";
   tenants: UsageTenantRow[];
   series: UsageSeries;
+  /** Premissa de câmbio (`OTIS_CAMBIO_USD_BRL`) usada na margem. */
+  cambio_usd_brl: number;
+}
+
+/** Um recorte de `fn_admin_uso`. */
+interface Soma {
+  mensagens: number;
+  conversas: number;
+  invocacoes: number;
+  tokens: number;
+  custo_cents: number;
 }
 
 // ---------------------------------------------------------------------------
@@ -114,109 +129,27 @@ export async function GET(req: NextRequest) {
 
   const orgIds = (orgs ?? []).map((o: { id: string }) => o.id);
 
-  // Pessoal não soma (spec 21, caminho 10): a mensagem do pessoal entra no
-  // banco, mas o uso da plataforma conta operação — e pessoal saiu dela.
-  // Marcados um a um, à mão: a lista é curta por construção.
-  let pessoais: string[] = [];
-  if (orgIds.length > 0) {
-    const { data: marcados } = await admin
-      .from("contacts")
-      .select("id")
-      .in("organization_id", orgIds)
-      .eq("is_personal", true)
-      .limit(2000);
-    pessoais = ((marcados ?? []) as Array<{ id: string }>).map((c) => c.id);
-  }
-
-  // A conversa com o Otis não é uso de atendimento: fora das contagens. As
-  // mensagens saem pelo canal interno dela (um por organização).
-  let canaisDoOtis: string[] = [];
-  if (orgIds.length > 0) {
-    const { data: internos } = await admin
-      .from("channel_sessions")
-      .select("id")
-      .in("organization_id", orgIds)
-      .eq("provider", "otis");
-    canaisDoOtis = ((internos ?? []) as Array<{ id: string }>).map((c) => c.id);
-  }
-
   // Compute start date
   const startDate = new Date();
   startDate.setDate(startDate.getDate() - days);
   const startIso = startDate.toISOString();
 
-  // ---- messages count per org ----
-  const messagesCountMap = new Map<string, number>();
-  if (orgIds.length > 0) {
-    let consulta = admin
-      .from("messages")
-      .select("organization_id")
-      .in("organization_id", orgIds)
-      .gte("created_at", startIso);
-    if (pessoais.length > 0) {
-      consulta = consulta.not("contact_id", "in", `(${pessoais.join(",")})`);
-    }
-    if (canaisDoOtis.length > 0) {
-      consulta = consulta.not("channel_session_id", "in", `(${canaisDoOtis.join(",")})`);
-    }
-    const { data: msgRows, error: msgErr } = await consulta;
-    if (!msgErr && msgRows) {
-      for (const row of msgRows) {
-        const oid = row.organization_id as string;
-        messagesCountMap.set(oid, (messagesCountMap.get(oid) ?? 0) + 1);
-      }
-    }
+  // Mensagens, conversas e consumo de IA, somados no banco (`fn_admin_uso`,
+  // migration 0736): lendo linha a linha o PostgREST cortava em 1000 e o painel
+  // mostrava menos do que houve. A conta deixa de fora a conversa com o Otis e a
+  // mensagem de contato pessoal (spec 21, caminho 10). O consumo sai de
+  // `llm_calls`, a tabela única (migration 0130).
+  const { data: usoBruto, error: usoErr } = await admin.rpc("fn_admin_uso", {
+    p_desde: startIso,
+    p_org: tenant_id,
+  });
+  if (usoErr) {
+    return fail("db_error", "Failed to fetch usage", 500, { requestId });
   }
-
-  // ---- conversations count per org ----
-  const convsCountMap = new Map<string, number>();
-  if (orgIds.length > 0) {
-    const { data: convRows, error: convErr } = await admin
-      .from("conversations")
-      .select("organization_id")
-      .in("organization_id", orgIds)
-      .is("otis_user_id", null)
-      .gte("created_at", startIso);
-    if (!convErr && convRows) {
-      for (const row of convRows) {
-        const oid = row.organization_id as string;
-        convsCountMap.set(oid, (convsCountMap.get(oid) ?? 0) + 1);
-      }
-    }
-  }
-
-  // ---- consumo de IA por org: `llm_calls`, a tabela única (migration 0130) ----
-  //
-  // Lia `ai_invocations`, e a 0130 deixou essa tabela SEM NENHUM ESCRITOR:
-  // `lib/ai/log-invocation.ts` passou a gravar em `llm_calls`. O painel de
-  // plataforma continuaria somando o histórico congelado e, passados os 30 dias
-  // da janela, mostraria ZERO consumo para todo tenant com o dinheiro saindo —
-  // exatamente o sintoma que a 0130 existe para matar, reintroduzido na tela do
-  // outro lado. `tests/unit/telemetria-tem-um-leitor-so.test.ts` guarda isto.
-  const aiInvCountMap = new Map<string, number>();
-  const aiTokensMap = new Map<string, number>();
-  const aiCostMap = new Map<string, number>();
-
-  if (orgIds.length > 0) {
-    const { data: aiRows, error: aiErr } = await admin
-      .from("llm_calls")
-      .select("organization_id, input_tokens, output_tokens, cost_cents")
-      .in("organization_id", orgIds)
-      .gte("created_at", startIso);
-    if (!aiErr && aiRows) {
-      for (const row of aiRows) {
-        const oid = row.organization_id as string;
-        aiInvCountMap.set(oid, (aiInvCountMap.get(oid) ?? 0) + 1);
-        aiTokensMap.set(
-          oid,
-          (aiTokensMap.get(oid) ?? 0) +
-            ((row.input_tokens as number) ?? 0) +
-            ((row.output_tokens as number) ?? 0),
-        );
-        aiCostMap.set(oid, (aiCostMap.get(oid) ?? 0) + ((row.cost_cents as number) ?? 0));
-      }
-    }
-  }
+  const uso = (usoBruto ?? { organizacoes: {}, dias: {} }) as unknown as {
+    organizacoes: Record<string, Soma | undefined>;
+    dias: Record<string, Soma | undefined>;
+  };
 
   // ---- agente publicado por organização ----
   //
@@ -240,6 +173,13 @@ export async function GET(req: NextRequest) {
     }
   }
 
+  // ---- Otis Coins, recargas e custo: agregado no banco (migration 0736) ----
+  const cambio = numeroDoAmbiente("OTIS_CAMBIO_USD_BRL", CAMBIO_PADRAO) || CAMBIO_PADRAO;
+  const { data: otisRows, error: otisErr } = await admin.rpc("fn_admin_otis_uso", { p_desde: startIso });
+  const otisPorOrg = new Map(
+    ((otisRows ?? []) as Array<LinhaDoUso & { organization_id: string }>).map((r) => [r.organization_id, r]),
+  );
+
   // Build tenant rows
   const tenants: UsageTenantRow[] = (orgs ?? [])
     .map((org: { id: string }) => {
@@ -248,12 +188,13 @@ export async function GET(req: NextRequest) {
         organization_id: org.id,
         tenant_name: meta.display_name,
         tenant_slug: meta.slug,
-        messages_count: messagesCountMap.get(org.id) ?? 0,
-        ai_invocations_count: aiInvCountMap.get(org.id) ?? 0,
-        ai_tokens_total: aiTokensMap.get(org.id) ?? 0,
-        ai_cost_cents: aiCostMap.get(org.id) ?? 0,
-        conversations_count: convsCountMap.get(org.id) ?? 0,
+        messages_count: uso.organizacoes[org.id]?.mensagens ?? 0,
+        ai_invocations_count: uso.organizacoes[org.id]?.invocacoes ?? 0,
+        ai_tokens_total: uso.organizacoes[org.id]?.tokens ?? 0,
+        ai_cost_cents: uso.organizacoes[org.id]?.custo_cents ?? 0,
+        conversations_count: uso.organizacoes[org.id]?.conversas ?? 0,
         agent_name: agentNamePorOrg[org.id] ?? null,
+        otis: otisErr ? null : otisDaOrganizacao(otisPorOrg.get(org.id), cambio),
       };
     })
     .sort(
@@ -273,65 +214,10 @@ export async function GET(req: NextRequest) {
     dateLabels.push(d.toISOString().slice(0, 10));
   }
 
-  // messages per day
-  const msgDayMap = new Map<string, number>();
-  if (orgIds.length > 0) {
-    const filterOrgIds = tenant_id ? [tenant_id] : orgIds;
-    let porDia = admin
-      .from("messages")
-      .select("created_at")
-      .in("organization_id", filterOrgIds)
-      .gte("created_at", startIso);
-    if (canaisDoOtis.length > 0) {
-      porDia = porDia.not("channel_session_id", "in", `(${canaisDoOtis.join(",")})`);
-    }
-    const { data: msgDays, error: msgDayErr } = await porDia;
-    if (!msgDayErr && msgDays) {
-      for (const row of msgDays) {
-        const day = (row.created_at as string).slice(0, 10);
-        msgDayMap.set(day, (msgDayMap.get(day) ?? 0) + 1);
-      }
-    }
-  }
-
-  // ai cost + tokens per day
-  const aiCostDayMap = new Map<string, number>();
-  const aiTokensDayMap = new Map<string, number>();
-  if (orgIds.length > 0) {
-    const filterOrgIds = tenant_id ? [tenant_id] : orgIds;
-    // `llm_calls`, pelo mesmo motivo do bloco acima (migration 0130).
-    const { data: aiDays, error: aiDayErr } = await admin
-      .from("llm_calls")
-      .select("created_at, input_tokens, output_tokens, cost_cents")
-      .in("organization_id", filterOrgIds)
-      .gte("created_at", startIso);
-    if (!aiDayErr && aiDays) {
-      for (const row of aiDays) {
-        const day = (row.created_at as string).slice(0, 10);
-        aiCostDayMap.set(day, (aiCostDayMap.get(day) ?? 0) + ((row.cost_cents as number) ?? 0));
-        aiTokensDayMap.set(
-          day,
-          (aiTokensDayMap.get(day) ?? 0) +
-            ((row.input_tokens as number) ?? 0) +
-            ((row.output_tokens as number) ?? 0),
-        );
-      }
-    }
-  }
-
   const series: UsageSeries = {
-    messages: dateLabels.map((date) => ({
-      date,
-      count: msgDayMap.get(date) ?? 0,
-    })),
-    ai_cost: dateLabels.map((date) => ({
-      date,
-      cents: aiCostDayMap.get(date) ?? 0,
-    })),
-    ai_tokens: dateLabels.map((date) => ({
-      date,
-      tokens: aiTokensDayMap.get(date) ?? 0,
-    })),
+    messages: dateLabels.map((date) => ({ date, count: uso.dias[date]?.mensagens ?? 0 })),
+    ai_cost: dateLabels.map((date) => ({ date, cents: uso.dias[date]?.custo_cents ?? 0 })),
+    ai_tokens: dateLabels.map((date) => ({ date, tokens: uso.dias[date]?.tokens ?? 0 })),
   };
 
   // -------------------------------------------------------------------------
@@ -346,5 +232,5 @@ export async function GET(req: NextRequest) {
     requestId,
   });
 
-  return ok<UsageData>({ range, tenants, series }, { requestId });
+  return ok<UsageData>({ range, tenants, series, cambio_usd_brl: cambio }, { requestId });
 }

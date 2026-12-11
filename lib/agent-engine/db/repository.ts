@@ -124,6 +124,11 @@ export type InboxKind =
   | 'otis_coins_baixo'
   | 'otis_coins_zerado'
   | 'otis_coins_retomado'
+  // (migration 0736) O teto anti-loop desligou uma conversa (ref_kind
+  // conversation), e o custo de IA fora do normal, que é da PLATAFORMA
+  // (organization_id nulo) e aparece no painel do admin.
+  | 'otis_anti_loop'
+  | 'otis_custo_anormal'
   | 'other';
 
 export interface InboxItemRow {

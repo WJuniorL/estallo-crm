@@ -379,6 +379,12 @@ const schema = z.object({
    * (lib/otis/gate.ts), que resolve valor desconhecido para `avisar`.
    */
   OTIS_COINS_ENFORCEMENT: z.string().optional().default("avisar"),
+  /** Otis na plataforma. Número inválido ou vazio cai no padrão (lib/otis/knobs.ts). */
+  OTIS_CAMBIO_USD_BRL: z.string().optional(),
+  OTIS_ALERTA_CUSTO_FATOR: z.string().optional(),
+  OTIS_ALERTA_CUSTO_PISO_USD_CENTS: z.string().optional(),
+  OTIS_ANTILOOP_COINS_CONVERSA_24H: z.string().optional(),
+  OTIS_ANTILOOP_COINS_ORG_HORA: z.string().optional(),
 
   // As duas chaves do MOTOR que também são comportamento da INSTALAÇÃO (issue
   // #1034): o modo do portão de disclosure do atendimento e a camada semântica

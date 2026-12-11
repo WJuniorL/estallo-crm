@@ -242,15 +242,15 @@ function proximoPasso(result: TriggerHandoffResult): string {
 /**
  * O `reason` que o agente externo mandou, reduzido ao vocabulário DESTE motor.
  *
- * `motivoCodigoDoTexto` conhece os nove motivos do banco; `triggerHandoff` grava
- * `conversations.last_handoff_reason` e aceita os sete dele. Os dois que ficam de
- * fora (`suspected_optout` e `caso_escalado`) nascem de caminhos internos — um
+ * `motivoCodigoDoTexto` conhece os motivos do banco; `triggerHandoff` grava
+ * `conversations.last_handoff_reason` e aceita os sete dele. Os que ficam de
+ * fora (optout suspeito, caso escalado, saldo zerado e teto anti-loop) nascem de caminhos internos — um
  * agente externo que os escrevesse estaria declarando um fato que ele não
  * observou. O texto inteiro não se perde: ele vai para `content`.
  */
 function motivoDoAgenteExterno(texto: string): HandoffReason {
   const codigo = motivoCodigoDoTexto(texto);
-  return codigo === "suspected_optout" || codigo === "caso_escalado" || codigo === "otis_coins_zerado"
+  return codigo === "suspected_optout" || codigo === "caso_escalado" || codigo === "otis_coins_zerado" || codigo === "limite_anti_loop"
     ? "requested_human"
     : codigo;
 }

@@ -3,7 +3,7 @@ import { pausaDepoisDoBloco } from "./passo-a-passo";
 import { executarRequisicaoHttp, falhaDaRequisicao, type ResultadoHttp } from "./requisicao-http";
 import { extrairDadosComIa } from "./extrair-dados";
 import { aiExtractFieldSchema } from "./graph-schema";
-import { LlmBudgetExceededError, llmEdgeConfigFromEnv, LlmNotConfiguredError, OtisSaldoInsuficienteError } from "@/lib/agent-engine/edge/llm/run-model-call";
+import { LlmBudgetExceededError, llmEdgeConfigFromEnv, LlmNotConfiguredError, OtisAntiLoopError, OtisSaldoInsuficienteError } from "@/lib/agent-engine/edge/llm/run-model-call";
 
 /** O que o `begin` congelou para o Extrair dados (ver `extractInput` no diário). */
 const leituraDaExtracao = z.object({
@@ -1149,6 +1149,8 @@ async function processEnrollment(
           { log: logger },
         );
       } catch (erro) {
+        if (erro instanceof OtisAntiLoopError)
+          throw new ExecutionConfigurationError("ia_teto_anti_loop", "A conversa passou do limite de uso automático e está na fila humana.");
         if (erro instanceof OtisSaldoInsuficienteError)
           throw new ExecutionConfigurationError("ia_sem_otis_coins", "Os Otis Coins da organização acabaram.");
         if (erro instanceof LlmBudgetExceededError)

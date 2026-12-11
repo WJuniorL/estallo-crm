@@ -46,7 +46,7 @@ import {
   type ChaveDeOrcamento,
 } from './orcamento';
 import { costCents } from './pricing';
-import { chaveDeCoins, cobraCoins, decidirSaldoDeCoins, SQL_SALDO_DE_COINS } from '../../../otis/gate';
+import { barradaPeloAntiLoop, chaveDeCoins, cobraCoins, decidirSaldoDeCoins, SQL_SALDO_DE_COINS } from '../../../otis/gate';
 import { coinsDaChamada } from '../../../otis/precos';
 import { chaveDeOrcamentoDaInstalacao } from '../../../instalacao/comportamento';
 import { cobrancaLigadaComMemo } from '../../../instalacao/modulos';
@@ -92,6 +92,18 @@ export class LlmBudgetExceededError extends Error {
 export class OtisSaldoInsuficienteError extends LlmBudgetExceededError {
   constructor() {
     super('saldo de Otis Coins insuficiente — chamada recusada antes de sair byte para o provedor (agent_inbox_items kind=otis_coins_zerado)');
+  }
+}
+
+/**
+ * O teto anti-loop recusou. Herda da falta de coins porque o efeito é o mesmo:
+ * a conversa já foi para a fila humana, sem trava no contato e sem mensagem ao
+ * cliente, e o handoff por orçamento não a pega.
+ */
+export class OtisAntiLoopError extends OtisSaldoInsuficienteError {
+  constructor() {
+    super();
+    this.message = 'teto anti-loop de uso automático — chamada recusada antes de sair byte para o provedor (agent_inbox_items kind=otis_anti_loop)';
   }
 }
 
@@ -390,6 +402,23 @@ export async function aplicarOrcamento(d: EntradaDoGate): Promise<void> {
  * Exportado para a transcrição pelo serviço, que cobra coins e fica fora do teto em dinheiro.
  */
 export async function aplicarSaldoDeCoins(d: EntradaDoGate, inicio: number = Date.now()): Promise<void> {
+  // O teto anti-loop vem antes do interruptor: vale em qualquer modo.
+  let emLaco = false;
+  try {
+    emLaco = await barradaPeloAntiLoop(d.db, {
+      organizationId: d.organizationId,
+      contactId: d.input.leadId,
+      purpose: d.purpose,
+    });
+  } catch (err) {
+    d.log?.warn('llm: teto anti-loop não pôde ser conferido — a chamada SEGUE', {
+      organization_id: d.organizationId,
+      purpose: d.purpose,
+      ...normalizarErro(err),
+    });
+  }
+  if (emLaco) await recusarPorCoins(d, new OtisAntiLoopError(), inicio);
+
   // Lido direto do ambiente: há chamadores que montam a config só com as chaves de IA.
   const chave = chaveDeCoins(process.env.OTIS_COINS_ENFORCEMENT);
   if (chave === 'off' || !cobraCoins(d.purpose)) return;
@@ -424,7 +453,12 @@ export async function aplicarSaldoDeCoins(d: EntradaDoGate, inicio: number = Dat
   await d.db
     .query('update otis_saldos set zerado_em = now() where organization_id = $1 and zerado_em is null', [d.organizationId])
     .catch(() => {});
-  const erro = new OtisSaldoInsuficienteError();
+  d.log?.warn('llm: chamada recusada por falta de Otis Coins', { ...comum, saldo: linha?.saldo });
+  await recusarPorCoins(d, new OtisSaldoInsuficienteError(), inicio);
+}
+
+/** Linha de falha em `llm_calls` (a tela de Execuções mostra) e o `throw`. */
+async function recusarPorCoins(d: EntradaDoGate, erro: OtisSaldoInsuficienteError, inicio: number): Promise<never> {
   await registrarFalha(d.db, {
     input: d.input,
     purpose: d.purpose,
@@ -436,7 +470,6 @@ export async function aplicarSaldoDeCoins(d: EntradaDoGate, inicio: number = Dat
   }).catch(() => {
     // Gravar a recusa não pode impedir a recusa.
   });
-  d.log?.warn('llm: chamada recusada por falta de Otis Coins', { ...comum, saldo: linha?.saldo });
   throw erro;
 }
 
@@ -741,6 +774,9 @@ export function normalizarErro(err: unknown): {
   // grafias de fornecedor para reconciliar — há um objeto que nós mesmos
   // construímos. Sem este ramo a tela de Execuções mostraria "Não conseguimos
   // classificar esta falha" no caso mais bem explicado do produto.
+  if (err instanceof OtisAntiLoopError) {
+    return { error_code: 'limite_anti_loop', error_message: redigirMensagemDoProvedor(bruto), http_status: null };
+  }
   if (err instanceof OtisSaldoInsuficienteError) {
     return { error_code: 'otis_coins_esgotados', error_message: redigirMensagemDoProvedor(bruto), http_status: null };
   }

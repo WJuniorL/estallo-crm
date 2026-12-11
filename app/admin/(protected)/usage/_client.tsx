@@ -11,6 +11,7 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { useAdminUsage, type UsageRange } from "@/hooks/useAdminUsage";
 import { UsageCharts } from "@/components/admin/usage/UsageCharts";
 import { UsageTable } from "@/components/admin/usage/UsageTable";
+import { OtisMargemTable } from "@/components/admin/usage/OtisMargemTable";
 import { useT } from "@/hooks/i18n/useT";
 
 const RANGE_OPTIONS: { value: UsageRange; label: string }[] = [
@@ -67,6 +68,7 @@ export function UsageClient() {
       ) : (
         <>
           <UsageCharts series={usageData.series} />
+          <OtisMargemTable tenants={usageData.tenants} cambio={usageData.cambio_usd_brl} />
           <UsageTable tenants={usageData.tenants} range={range} />
         </>
       )}

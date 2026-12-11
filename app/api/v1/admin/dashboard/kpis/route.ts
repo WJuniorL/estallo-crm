@@ -9,7 +9,7 @@ export type AlertSeverity = "critical" | "warning" | "info";
 export type AlertKind =
   | "waha_ban"
   | "lgpd_at_risk"
-  | "ai_budget"
+  | "ai_budget" | "ai_cost_spike"
   | "tenant_pending_overflow";
 
 export interface AlertItem {
@@ -106,6 +106,7 @@ export async function GET(_req: NextRequest) {
     lgpdAlertsRes,
     aiBudgetAlertsRes,
     overflowAlertsRes,
+    custoAnormalRes,
   ] = await Promise.all([
     // WAHA ban alerts with org name
     admin
@@ -171,6 +172,17 @@ export async function GET(_req: NextRequest) {
       .eq("status", "pending")
       .is("otis_user_id", null)
       .limit(2000),
+
+    // Avisos da PLATAFORMA (organization_id nulo): nenhuma empresa os lê, esta
+    // é a tela deles. Quem abre e fecha é `fn_otis_alertar_custo_anormal`.
+    admin
+      .from("agent_inbox_items")
+      .select("id, title, body, ref_id, created_at")
+      .is("organization_id", null)
+      .eq("kind", "otis_custo_anormal")
+      .neq("status", "resolved")
+      .order("created_at", { ascending: false })
+      .limit(20),
   ]);
 
   const alerts: AlertItem[] = [];
@@ -322,6 +334,19 @@ export async function GET(_req: NextRequest) {
         created_at: new Date().toISOString(),
       });
     }
+  }
+
+  for (const row of custoAnormalRes.data ?? []) {
+    alerts.push({
+      id: `custo-${row.id}`,
+      severity: "warning",
+      kind: "ai_cost_spike",
+      tenant_id: row.ref_id ?? "",
+      tenant_name: row.title,
+      message: row.body ?? "",
+      link: "/admin/usage",
+      created_at: row.created_at,
+    });
   }
 
   // Sort: critical first, then by created_at desc

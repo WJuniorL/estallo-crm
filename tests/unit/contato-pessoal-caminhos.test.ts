@@ -190,8 +190,12 @@ describe("caminho 10 — métricas não somam pessoal", () => {
     const src = semComentarios(
       fonte("app", "api", "v1", "admin", "usage", "route.ts"),
     );
-    expect(src).toMatch(/is_personal/);
-    expect(src).toMatch(/\.not\("contact_id",\s*"in"/);
+    expect(src).toMatch(/rpc\("fn_admin_uso"/);
+    // A soma é do banco (migration 0736); o comportamento é provado em
+    // tests/invariants/otis-plataforma.test.ts.
+    const sql = fonte("supabase", "baseline.sql");
+    const fn = sql.slice(sql.lastIndexOf("create or replace function public.fn_admin_uso("));
+    expect(fn.slice(0, fn.indexOf("$$;"))).toMatch(/k\.is_personal is not true/);
   });
 
   it("opt-out da campanha conta opted_out_at (que pessoal nunca carimba)", () => {

@@ -7,6 +7,7 @@
  */
 import { PURPOSES_ISENTOS } from "../agent-engine/edge/llm/orcamento";
 
+import { numeroDoAmbiente } from "./knobs";
 import { coinsDaChamada } from "./precos";
 
 export type ChaveDeCoins = "off" | "avisar" | "bloquear";
@@ -45,6 +46,74 @@ export async function silenciarSemCoins(
   if (!coinsBloqueiam()) return false;
   const { rows } = await db.query("select fn_otis_silenciar($1, $2) as silenciou", [organizationId, conversationId]);
   return (rows[0] as { silenciou?: boolean } | undefined)?.silenciou === true;
+}
+
+/**
+ * Teto anti-loop em coins: por conversa em 24 h (500 = 100 respostas ao mesmo
+ * contato num dia) e por organização por hora (3000 = 600 respostas numa hora).
+ * `0` desliga o teto.
+ */
+export const ANTI_LOOP_PADRAO = { conversa24h: 500, orgHora: 3000 } as const;
+
+/**
+ * Desliga o automático desta conversa quando o consumo passa do teto. Vale em
+ * qualquer `OTIS_COINS_ENFORCEMENT` e para organização isenta: o interruptor
+ * decide se o CLIENTE é cobrado pelo saldo; um laço (dois robôs conversando)
+ * gasta o dinheiro da plataforma nos três modos. Quem decide e escreve é
+ * `fn_otis_anti_loop` (migration 0736).
+ */
+export async function silenciarPorAntiLoop(
+  db: { query(text: string, values: unknown[]): Promise<{ rows: unknown[] }> },
+  organizationId: string,
+  conversationId: string,
+): Promise<boolean> {
+  const conversa = Math.round(numeroDoAmbiente("OTIS_ANTILOOP_COINS_CONVERSA_24H", ANTI_LOOP_PADRAO.conversa24h));
+  const orgHora = Math.round(numeroDoAmbiente("OTIS_ANTILOOP_COINS_ORG_HORA", ANTI_LOOP_PADRAO.orgHora));
+  if (conversa === 0 && orgHora === 0) return false;
+  const { rows } = await db.query("select fn_otis_anti_loop($1, $2, $3, $4) as silenciou", [
+    organizationId,
+    conversationId,
+    conversa,
+    orgHora,
+  ]);
+  return (rows[0] as { silenciou?: boolean } | undefined)?.silenciou === true;
+}
+
+/**
+ * As chamadas cobradas que a máquina dispara sozinha para um contato. A ajuda
+ * pedida por uma pessoa (sugestão, proposta, pergunta ao Otis) fica de fora: é
+ * com ela que se atende a conversa que o teto desligou.
+ */
+const PURPOSES_DO_ANTI_LOOP: readonly string[] = [
+  "agent_turn",
+  "bot_respond",
+  "followup_classify",
+  "followup_extract",
+  "followup_decide_timing",
+  "automation_ai_message",
+];
+
+/**
+ * Esta chamada deve ser recusada pelo teto anti-loop? Desliga a conversa do
+ * contato se ela estourou agora; a que já está desligada por isso segue
+ * recusada até uma pessoa devolver (follow-up e automação não olham o silêncio).
+ */
+export async function barradaPeloAntiLoop(
+  db: Parameters<typeof silenciarPorAntiLoop>[0],
+  e: { organizationId: string; contactId: string | null | undefined; purpose: string },
+): Promise<boolean> {
+  if (!e.contactId || !PURPOSES_DO_ANTI_LOOP.includes(e.purpose)) return false;
+  const { rows } = await db.query(
+    `select id, coalesce(bot_silenced_until = 'infinity' and last_handoff_reason = 'limite_anti_loop', false) as calada
+       from conversations
+      where organization_id = $1 and contact_id = $2 and not is_group
+      order by last_inbound_at desc nulls last
+      limit 1`,
+    [e.organizationId, e.contactId],
+  );
+  const conversa = rows[0] as { id: string; calada: boolean } | undefined;
+  if (!conversa) return false;
+  return conversa.calada === true || silenciarPorAntiLoop(db, e.organizationId, conversa.id);
 }
 
 /** Falso = nem vale consultar o saldo. */

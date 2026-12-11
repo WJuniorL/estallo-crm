@@ -13,9 +13,6 @@ function fakeConfig(agentId: string): PublishedAgentConfig {
     versionId: `v-${agentId}`,
     agentName: agentId,
     systemPrompt: 'prompt',
-    provider: 'anthropic',
-    model: 'claude-haiku-4-5',
-    credentialId: null,
     maxSteps: 5,
     historyMessageWindow: 20,
     historyTokenWindow: 4000,
@@ -35,7 +32,6 @@ function fakeConfig(agentId: string): PublishedAgentConfig {
     janelaDeAtendimento: null,
     versionCreatedBy: null,
     operatorEnabled: false,
-  operatorModel: null,
   operatorToolIds: [], pipelineIds: [],
   agentCreatedBy: null,
   };

@@ -27,9 +27,6 @@ export interface PublishedAgentConfig {
   versionId: string;
   agentName: string;
   systemPrompt: string;
-  provider: string;
-  model: string;
-  credentialId: string | null;
   maxSteps: number;
   historyMessageWindow: number;
   historyTokenWindow: number;
@@ -93,7 +90,6 @@ export interface PublishedAgentConfig {
    */
   operatorEnabled: boolean;
   /** modelo do papel Operador. `null` = herda `model` (o do Conversador). */
-  operatorModel: string | null;
   /**
    * Capacidades do papel Operador — INDEPENDENTES de `toolIds` (do Conversador).
    * Vazio = o papel roda sem mão, que é estado legítimo e observável: ele ainda
@@ -133,9 +129,6 @@ interface Row {
   version_id: string;
   agent_name: string;
   system_prompt: string;
-  provider: string;
-  model: string;
-  credential_id: string | null;
   max_steps: number;
   history_message_window: number;
   history_token_window: number;
@@ -153,7 +146,6 @@ interface Row {
   active_kb_version_id: string | null;
   config: Record<string, unknown> | null;
   operator_enabled: boolean | null;
-  operator_model: string | null;
   operator_tool_ids: string[] | null;
   pipeline_ids: string[] | null;
   knowledge_source_ids: string[] | null;
@@ -166,9 +158,6 @@ const SELECT_AGENT_CONFIG_COLUMNS = `a.operation_mode,a.paused_at,a.operation_re
             v.id as version_id,
             a.name as agent_name,
             v.system_prompt,
-            v.provider,
-            v.model,
-            v.credential_id,
             v.max_steps,
             v.history_message_window,
             v.history_token_window,
@@ -186,7 +175,6 @@ const SELECT_AGENT_CONFIG_COLUMNS = `a.operation_mode,a.paused_at,a.operation_re
             a.active_kb_version_id,
             a.config,
             v.operator_enabled,
-            v.operator_model,
             v.operator_tool_ids,
             v.pipeline_ids,
             v.knowledge_source_ids,
@@ -239,9 +227,6 @@ function mapAgentConfigRow(r: Row): PublishedAgentConfig {
     versionId: r.version_id,
     agentName: r.agent_name,
     systemPrompt: r.system_prompt,
-    provider: r.provider,
-    model: r.model,
-    credentialId: r.credential_id,
     maxSteps: r.max_steps,
     historyMessageWindow: r.history_message_window,
     historyTokenWindow: r.history_token_window,
@@ -267,7 +252,6 @@ function mapAgentConfigRow(r: Row): PublishedAgentConfig {
     // como null/undefined, e a direção segura é o papel DESLIGADO — nunca gastar
     // modelo por causa de um schema desatualizado.
     operatorEnabled: r.operator_enabled ?? false,
-    operatorModel: r.operator_model,
     // `?? []` cobre o clone sem a 0112: sem coluna, o papel roda sem mão em vez
     // de herdar a lista do Conversador — a direção segura é agir de menos.
     operatorToolIds: r.operator_tool_ids ?? [],

@@ -9,9 +9,6 @@ import { formatarParaWhatsApp } from "@/lib/agent-engine/agent/formato-whatsapp"
 vi.mock("@/lib/agent-engine/agent/agent-config", () => ({
   loadPublishedAgentConfigById: async () => ({
     systemPrompt: "Você atende a clínica.",
-    model: "m",
-    provider: "anthropic",
-    credentialId: null,
   }),
 }));
 vi.mock("@/lib/agent-engine/edge/llm/run-model-call", () => ({

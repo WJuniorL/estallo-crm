@@ -5,7 +5,6 @@ import { loadPublishedAgentConfig, loadPublishedAgentConfigById } from './agent-
 
 const baseRow = {
   agent_id: 'a1', version_id: 'v1', agent_name: 'Vendedor', system_prompt: 'p',
-  provider: 'anthropic', model: 'claude-sonnet-4-6', credential_id: null,
   max_steps: 8, history_message_window: 30, history_token_window: 8000,
   handoff_keywords: null, handoff_tool_enabled: true, tool_ids: null,
   version_created_by: null, agent_created_by: null,
@@ -95,8 +94,6 @@ describe('loadPublishedAgentConfigById', () => {
     const cfg = await loadPublishedAgentConfigById(poolWith(baseRow), 'org1', 'a1');
     expect(cfg?.agentId).toBe('a1');
     expect(cfg?.agentName).toBe('Vendedor');
-    expect(cfg?.provider).toBe('anthropic');
-    expect(cfg?.model).toBe('claude-sonnet-4-6');
     expect(cfg?.activeKbVersionId).toBe('kb-1');
     expect(cfg?.ragTopK).toBe(7);
     expect(cfg?.ragSimilarityThreshold).toBe(0.8);

@@ -29,9 +29,6 @@ const AGENT: PublishedAgentConfig = {
   versionId: "version-1",
   agentName: "Bot Deskcomm",
   systemPrompt: "Você é a vendedora da loja X.",
-  provider: "anthropic",
-  model: "claude-sonnet-4-6",
-  credentialId: "cred-1",
   maxSteps: 8,
   historyMessageWindow: 20,
   historyTokenWindow: 1000,
@@ -51,7 +48,6 @@ const AGENT: PublishedAgentConfig = {
   janelaDeAtendimento: null,
   versionCreatedBy: null,
   operatorEnabled: false,
-  operatorModel: null,
   operatorToolIds: [], pipelineIds: [],
   agentCreatedBy: null,
 };

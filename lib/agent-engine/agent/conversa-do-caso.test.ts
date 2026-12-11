@@ -13,9 +13,6 @@ const { montarMensagens, responderSobreOCaso } = await import("./conversa-do-cas
 const AGENTE = {
   agentId: "a-1",
   agentName: "Clara",
-  provider: "openai",
-  credentialId: "cred-openai",
-  model: "gpt-5.6-luna",
 } as unknown as PublishedAgentConfig;
 
 const COM_AGENTE: PersonaDaConversa = { fonte: "agente_do_caso", agente: AGENTE, nome: "Clara" };

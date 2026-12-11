@@ -5,7 +5,7 @@ import { randomUUID } from 'node:crypto';
 import { createFakeRegistry } from '../edge/llm/providers';
 import { MARCA_DA_CONSULTA_INTERNA } from './conversa-do-caso/contexto';
 export function previewFixtureRegistry() {
-  return createFakeRegistry(async (options) => {
+  const registry = createFakeRegistry(async (options) => {
     const text = JSON.stringify(options.prompt);
     const toolResults = options.prompt.filter((m) => m.role === 'tool').flatMap((m) => m.content);
     const saw = (name: string) => toolResults.some((r) => 'toolName' in r && r.toolName === name);
@@ -88,4 +88,5 @@ export function previewFixtureRegistry() {
       warnings: [],
     };
   });
+  return { ...registry, openai: registry.anthropic, openrouter: registry.anthropic };
 }

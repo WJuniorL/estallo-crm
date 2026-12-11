@@ -34,7 +34,7 @@
  * que ainda não tem chave própria de IA.
  *
  * ⚠️ **O estado "sem chave de IA" NÃO é provável por aqui.** O dublê injeta
- * `llmCfg.anthropicApiKey`, então `ia_configurada` é sempre `true` sob ele
+ * uma chave de teste para o motor da plataforma, então `ia_configurada` é sempre `true` sob ele
  * (`lib/agent-engine/agent/request-deps.ts:11` + `app/api/v1/ai/cases/[id]/chat/route.ts:246`).
  * Quem guarda aquele ramo é `tests/unit/` — e esta ausência está escrita em
  * `docs/testing/user-journey-map.md`, não deduzida do silêncio.

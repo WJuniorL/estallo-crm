@@ -200,7 +200,7 @@ test("nenhum controle do painel fica abaixo de 44px de altura em 360px", async (
   ).toEqual([]);
 });
 
-test("a barra de abas ocupa rodapé no celular e NADA no desktop", async ({ page }) => {
+test("o rodapé reserva espaço para as abas no celular e para o botão do Otis no desktop", async ({ page }) => {
   await loginComoAdmin(page, creds);
 
   // ── no celular: existe, encosta no fundo, e o conteúdo desconta ────────────
@@ -229,21 +229,18 @@ test("a barra de abas ocupa rodapé no celular e NADA no desktop", async ({ page
   // ficava POR BAIXO das abas — o defeito da #1305 numa peça nova.
   expect(noCelular!.descontado).toBeGreaterThanOrEqual(noCelular!.altura);
 
-  // ── no desktop: some, e o rodapé NÃO perde faixa por ela ───────────────────
-  //
-  // O CONTROLE NEGATIVO, e ele pega um defeito que existiu antes de a medição
-  // acontecer: a barra é escondida por CSS (`md:hidden`), então no laptop ela
-  // continua no DOM. Enquanto declarava `altura: 56` como piso, o contrato
-  // reservava 56px de rodapé numa tela em que a barra não aparece — e o Inbox e
-  // o quadro do funil, que leem a mesma variável para calcular a própria
-  // altura, encolhiam junto. Hoje a `altura` declarada é 0 e quem decide é a
-  // medição, que devolve zero para elemento escondido.
+  // No desktop a barra some. O rodapé reserva apenas o espaço medido do botão flutuante.
   await page.setViewportSize({ width: 1440, height: 900 });
   await abrir(page, "/app/kanban");
 
   await expect(page.locator("nav[data-barra-inferior]")).toBeHidden();
-  const reserva = await page.evaluate(() =>
-    document.documentElement.style.getPropertyValue("--rodape-ocupado").trim(),
-  );
-  expect(reserva === "" || reserva === "0px").toBe(true);
+  const otis = page.locator('button[data-botao-otis="flutuante"]');
+  await expect(otis).toBeVisible();
+  await expect
+    .poll(() => otis.evaluate((botao) => {
+      const alcance = Math.round(window.innerHeight - botao.getBoundingClientRect().top);
+      const reserva = document.documentElement.style.getPropertyValue("--rodape-ocupado").trim();
+      return reserva === `${alcance}px`;
+    }))
+    .toBe(true);
 });

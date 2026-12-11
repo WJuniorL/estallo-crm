@@ -7,12 +7,8 @@
  * vez de aparecer pronto por seed. Seed prova que a tela funciona quando alguém
  * já colocou os dados lá; não prova que alguém consegue chegar lá sozinho.
  *
- * O que ele NÃO consegue provar, e por quê: a organização de teste já tem
- * credencial de IA e número de WhatsApp (outros seeds do repo criam), e o caso
- * "instalei agora e não tenho nada" não se monta daqui — a página é Server
- * Component, as duas listagens acontecem NO SERVIDOR, e interceptar no
- * navegador não as alcança (a primeira versão tentava, e passava sem medir
- * nada). Esse caso é coberto onde ele cabe: no componente, por
+ * A organização de teste tem um número de WhatsApp semeado. O caso sem
+ * números é coberto no componente, por
  * `tests/unit/agente-salva-sem-numero-conectado.test.tsx` (a tela SEM nenhum
  * número na lista), e no banco, por
  * `tests/invariants/rascunho-de-agente-sem-numero.test.ts` (o rascunho sem
@@ -57,9 +53,10 @@ test.describe("Criar um agente pela tela", () => {
     // E ela diz o que falta — as exigências que o servidor também impõe.
     // Escritas como instrução, não como acusação — um formulário recém-aberto
     // que já diz "obrigatório" em vermelho trata o usuário como quem errou.
-    for (const exigencia of [/escolha o modelo/i, /escolha a chave de acesso/i]) {
-      await expect(page.getByText(exigencia).first()).toBeVisible();
+    for (const exigencia of [/dê um nome para este agente/i, /escreva as instruções do agente/i]) {
+      await expect(page.getByText(exigencia)).toBeVisible();
     }
+    await expect(page.getByText(/escolha o modelo|escolha a chave de acesso/i)).toHaveCount(0);
 
     // ⚠️ O NÚMERO DE WHATSAPP NÃO ESTÁ NESSA LISTA, e a ausência é o teste.
     //

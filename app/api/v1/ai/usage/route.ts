@@ -13,6 +13,7 @@ import { z } from "zod";
 import { semCusto } from "@/lib/ai/custo-visivel";
 import { ok, fail } from "@/lib/api/wrappers";
 import { requireRole } from "@/lib/auth/require-role";
+import { createAdminClient } from "@/lib/supabase/admin";
 import { createClient } from "@/lib/supabase/server";
 import { montarPayloadDeUso, usoDeIaSchema } from "@/lib/ai/usage/aggregate";
 import { logger } from "@/lib/logger";
@@ -89,9 +90,8 @@ export async function GET(req: NextRequest): Promise<Response> {
   // telemetria desde a 0130 — somar `ai_invocations` junto contaria a mesma
   // linha duas vezes (`tests/unit/usage-nao-conta-em-dobro.test.ts`).
   //
-  // Cliente da sessão: a função é `security invoker`, então a RLS continua
-  // isolando a organização; `p_org` é defesa em profundidade.
-  const { data, error } = await supabase.rpc("fn_uso_de_ia", {
+  // O agregado contém dinheiro e é exclusivo do servidor. O guard resolveu p_org.
+  const { data, error } = await createAdminClient().rpc("fn_uso_de_ia", {
     p_org: activeOrg.orgId,
     p_desde: fromIso,
     p_ate: toIso,

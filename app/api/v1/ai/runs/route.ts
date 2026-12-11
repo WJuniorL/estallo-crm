@@ -7,7 +7,7 @@
  * Filtros: ponto (`purpose`) e status. Provedor, modelo e mensagem crua ficam
  * em `llm_calls` para quem administra a plataforma e não saem por aqui.
  */
-import { semCusto } from "@/lib/ai/custo-visivel";
+import { semCusto, veCustoDeIa } from "@/lib/ai/custo-visivel";
 import { z } from "zod";
 import type { NextRequest } from "next/server";
 
@@ -15,6 +15,7 @@ import { fail, ok } from "@/lib/api/wrappers";
 import { requireRole } from "@/lib/auth/require-role";
 
 import { PONTO_POR_ID } from "@/lib/ai/pontos/registro";
+import { createAdminClient } from "@/lib/supabase/admin";
 import { createClient } from "@/lib/supabase/server";
 import { traduzir } from "@/lib/i18n/dicionario";
 
@@ -53,18 +54,8 @@ const O_QUE_FAZER: Record<string, string> = {
     "Não conseguimos classificar esta falha. Se ela continuar, avise o administrador da plataforma.",
 };
 
-interface LinhaDeExecucao {
-  id: string;
-  purpose: string;
-  status: string;
-  error_code: string | null;
-  origem_da_escolha: string | null;
-  input_tokens: number;
-  output_tokens: number;
-  cost_cents: number | null;
-  latency_ms: number | null;
-  created_at: string;
-}
+const COLUNAS = "id, purpose, status, error_code, origem_da_escolha, input_tokens, output_tokens, latency_ms, created_at";
+const COLUNAS_COM_CUSTO = `${COLUNAS}, cost_cents` as const;
 
 const filtrosDaQuery = z.object({
   purpose: z.string().min(1).max(64).optional(),
@@ -88,12 +79,11 @@ export async function GET(req: NextRequest): Promise<Response> {
   }
   const { purpose, status, limit: limite } = filtros.data;
 
-  const db = await createClient();
-  let q = db
-    .from("llm_calls")
-    .select(
-      "id, purpose, status, error_code, origem_da_escolha, input_tokens, output_tokens, cost_cents, latency_ms, created_at",
-    )
+  const comCusto = veCustoDeIa(authz.user);
+  const db = comCusto ? createAdminClient() : await createClient();
+  const chamadas = db.from("llm_calls");
+  const projecao = comCusto ? chamadas.select(COLUNAS_COM_CUSTO) : chamadas.select(COLUNAS);
+  let q = projecao
     .eq("organization_id", org.orgId)
     .order("created_at", { ascending: false })
     .limit(limite);
@@ -104,7 +94,7 @@ export async function GET(req: NextRequest): Promise<Response> {
   const { data, error } = await q;
   if (error) return fail("query_failed", error.message, 500);
 
-  const execucoes = ((data ?? []) as LinhaDeExecucao[]).map(({ origem_da_escolha, ...linha }) => {
+  const execucoes = (data ?? []).map(({ origem_da_escolha, ...linha }) => {
     const l = semCusto(linha, authz.user, ["cost_cents"]);
     const ponto = PONTO_POR_ID.get(l.purpose);
     return {

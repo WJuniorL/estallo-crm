@@ -9,3 +9,5 @@ Custo da inteligência artificial em dinheiro saiu das telas e das respostas de 
 ## Requer atenção
 
 O orçamento mensal de IA em dólar passa a ser visto e alterado só por quem administra a plataforma. Empresa que tinha um limite com parada continua com ele; para mudar, entre na empresa com uma conta de administrador da plataforma e abra Uso de IA.
+
+Aplique a migration 0737 antes de publicar. Integrações da empresa que consultam diretamente o banco devem selecionar as colunas operacionais ou usar a API de Uso de IA para consultar os Otis Coins.

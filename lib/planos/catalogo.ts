@@ -1,3 +1,4 @@
+import { APRESENTACAO_DOS_NIVEIS, DESCONTO_DO_INTERVALO } from "./apresentacao";
 import type { Intervalo } from "@/lib/cobranca/vocabulario";
 
 /**
@@ -41,7 +42,7 @@ export interface NivelDoCatalogo {
   };
 }
 
-export const DESCONTO_DO_INTERVALO: Record<Intervalo, number> = { mes: 0, semestre: 17, ano: 28 };
+export { DESCONTO_DO_INTERVALO };
 export const TRIAL_DIAS = 14;
 /** O nível em que quem se cadastra começa o teste grátis (mensal). */
 export const NIVEL_DO_CADASTRO = "Profissional";
@@ -59,11 +60,9 @@ const precos = (mensalCents: number): Record<Intervalo, number> => ({
 
 export const NIVEIS_DA_ESTALLO: readonly NivelDoCatalogo[] = [
   {
-    nome: "Essencial",
+    ...APRESENTACAO_DOS_NIVEIS.Essencial,
     tetos_do_agente: { max_passos_agente: 10, max_mensagens_historico: 20, max_tokens_historico: 8_000, max_trechos_base: 5 },
     franquia_coins: 2_500,
-    descricao: "Para começar a organizar o comercial.",
-    destaque: false,
     precos: precos(24_700),
     limites: {
       max_assentos: 4, max_canais: 3, max_pipelines: 5, max_etapas_por_pipeline: 8, max_leads: 5_000,
@@ -71,11 +70,9 @@ export const NIVEIS_DA_ESTALLO: readonly NivelDoCatalogo[] = [
     },
   },
   {
-    nome: "Profissional",
+    ...APRESENTACAO_DOS_NIVEIS.Profissional,
     tetos_do_agente: { max_passos_agente: 15, max_mensagens_historico: 50, max_tokens_historico: 16_000, max_trechos_base: 10 },
     franquia_coins: 11_500,
-    descricao: "Para equipes em crescimento que precisam integrar ferramentas.",
-    destaque: true,
     precos: precos(44_700),
     limites: {
       max_assentos: 15, max_canais: 10, max_pipelines: 20, max_etapas_por_pipeline: 15, max_leads: 100_000,
@@ -83,11 +80,9 @@ export const NIVEIS_DA_ESTALLO: readonly NivelDoCatalogo[] = [
     },
   },
   {
-    nome: "Escala",
+    ...APRESENTACAO_DOS_NIVEIS.Escala,
     tetos_do_agente: { max_passos_agente: 25, max_mensagens_historico: 100, max_tokens_historico: 32_000, max_trechos_base: 20 },
     franquia_coins: 30_000,
-    descricao: "Para operações que escalam com volume.",
-    destaque: false,
     precos: precos(94_700),
     limites: {
       max_assentos: 40, max_canais: 50, max_pipelines: null, max_etapas_por_pipeline: 25, max_leads: 500_000,

@@ -4,6 +4,7 @@ const requireRole = vi.fn();
 vi.mock('@/lib/auth/require-role', () => ({ requireRole: (...a: unknown[]) => requireRole(...a) }));
 
 const from = vi.fn();
+vi.mock('@/lib/supabase/admin', () => ({ createAdminClient: () => ({ from }) }));
 vi.mock('@/lib/supabase/server', () => ({ createClient: async () => ({ from }) }));
 
 import { GET } from './route';

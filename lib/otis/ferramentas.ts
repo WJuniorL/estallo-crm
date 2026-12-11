@@ -156,16 +156,17 @@ export function ferramentasDoOtis(ctx: ContextoDasFerramentas): ToolSet {
       execute: ({ dias }) =>
         consulta("consumo_de_ia", () =>
           lerComoUsuario(db, userId, async (c) => {
-            const { rows } = await c.query<{ d: { purposes?: Array<{ purpose: string; coins: number }> } }>(
-              "select fn_uso_de_ia($1, $2, now()) as d",
+            const { rows } = await c.query<{ purpose: string; coins: number }>(
+              `select purpose, sum(coins) as coins from llm_calls
+                where organization_id = $1 and created_at between $2 and now()
+                group by purpose having sum(coins) > 0`,
               [org, inicioDe(dias)],
             );
             const saldo = await c.query(
               "select franquia_coins + recarga_coins as saldo, franquia_concedida as franquia_mensal from otis_saldos where organization_id = $1",
               [org],
             );
-            const porAcao = (rows[0]?.d.purposes ?? [])
-              .filter((p) => Number(p.coins) > 0)
+            const porAcao = rows
               .map((p) => ({
                 acao: PONTOS_DE_IA.find((x) => x.id === p.purpose)?.rotulo ?? "Outras",
                 coins: Number(p.coins),

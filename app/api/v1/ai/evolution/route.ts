@@ -15,13 +15,14 @@
  * cru, que entregaria `timestamptz` como `Date` e quebraria o `.slice(0, 10)` do
  * agregador) e a coerção de `numeric` para `number`.
  */
-import { semCusto } from "@/lib/ai/custo-visivel";
+import { semCusto, veCustoDeIa } from "@/lib/ai/custo-visivel";
 import { randomUUID } from "node:crypto";
 import { type NextRequest } from "next/server";
 import { z } from "zod";
 
 import { ok, fail } from "@/lib/api/wrappers";
 import { requireRole } from "@/lib/auth/require-role";
+import { createAdminClient } from "@/lib/supabase/admin";
 import { createClient } from "@/lib/supabase/server";
 import { aggregateEvolution, type EvolutionInput } from "@/lib/ai/evolution/aggregate";
 import { traduzir } from "@/lib/i18n/dicionario";
@@ -98,8 +99,8 @@ export async function GET(req: NextRequest): Promise<Response> {
    * sobre o que receber — linha fora da janela sumiria do gráfico e continuaria no
    * card, duas respostas diferentes para a mesma pergunta na mesma tela.
    */
-  function janela(tabela: string, colunas: string, colunaData: string, apenasContagem = false) {
-    return supabase
+  function janela(tabela: string, colunas: string, colunaData: string, apenasContagem = false, db = supabase) {
+    return db
       .from(tabela)
       .select(colunas, apenasContagem ? { count: "exact", head: true } : undefined)
       .eq("organization_id", orgId)
@@ -107,14 +108,14 @@ export async function GET(req: NextRequest): Promise<Response> {
       .lte(colunaData, toIso);
   }
 
-  async function ler<T>(tabela: string, colunas: string, colunaData: string): Promise<T[]> {
+  async function ler<T>(tabela: string, colunas: string, colunaData: string, db = supabase): Promise<T[]> {
     // `order` antes do `limit`: sem ele, QUAIS linhas voltam ao bater o teto é
     // indefinido — as séries diárias viram amostra arbitrária e o custo
     // sub-relata, tudo com cara de número exato. Ordenar pela mesma coluna que já
     // está no predicado sai de graça nas duas tabelas quentes
     // (`idx_llm_calls_org_time`, `idx_ai_router_decisions_org_created`); nas
     // outras o volume é pequeno.
-    const { data, error } = await janela(tabela, colunas, colunaData)
+    const { data, error } = await janela(tabela, colunas, colunaData, false, db)
       .order(colunaData, { ascending: true })
       .limit(ROW_CAP);
     if (error) {
@@ -183,7 +184,9 @@ export async function GET(req: NextRequest): Promise<Response> {
       "created_at",
     ),
     ler<{ created_at: string; to_stage: string }>("lead_state_transitions", "created_at, to_stage", "created_at"),
-    ler<{ cost_cents: number | null }>("llm_calls", "cost_cents", "created_at"),
+    veCustoDeIa(authz.user)
+      ? ler<{ cost_cents: number | null }>("llm_calls", "cost_cents", "created_at", createAdminClient())
+      : [],
     contar("messages", "created_at", ["direction", "inbound"]),
     // ⚠️ DUAS FONTES DE HANDOFF, DE PROPÓSITO — não "simplifique" para uma.
     // Há dois runtimes no repo e cada um registra o handoff no seu lugar:

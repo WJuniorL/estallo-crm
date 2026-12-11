@@ -157,7 +157,6 @@ interface FormState {
   trigger_config: TriggerValue;
   max_steps: number;
   token_budget: number;
-  cost_budget_cents: number;
   history_message_window: number;
   history_token_window: number;
   handoff_keywords: string[];
@@ -229,7 +228,6 @@ export function buildState(args: {
     trigger_config: (version?.trigger_config as unknown as TriggerValue) ?? DEFAULT_TRIGGER,
     max_steps: version?.max_steps ?? 10,
     token_budget: version?.token_budget ?? 50_000,
-    cost_budget_cents: version?.cost_budget_cents ?? 50,
     history_message_window: version?.history_message_window ?? 20,
     history_token_window: version?.history_token_window ?? 8_000,
     handoff_keywords: version?.handoff_keywords ?? [
@@ -291,7 +289,6 @@ function toVersionPayload(s: FormState) {
     trigger_config: s.trigger_config,
     max_steps: s.max_steps,
     token_budget: s.token_budget,
-    cost_budget_cents: s.cost_budget_cents,
     history_message_window: s.history_message_window,
     history_token_window: s.history_token_window,
     handoff_keywords: s.handoff_keywords,

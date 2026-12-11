@@ -30,7 +30,9 @@ export const DUPLICATE_AGENT_COLUMNS =
  * basta, se o INSERT não a escreve a cópia nasce com o default do banco.
  */
 export const DUPLICATE_VERSION_COLUMNS =
-  "id, organization_id, agent_id, version_number, system_prompt, tool_ids, trigger_config, channel_session_id, max_steps, token_budget, cost_budget_cents, history_message_window, history_token_window, handoff_keywords, handoff_tool_enabled, handoff_legal_enabled, proposal_ai_draft_enabled, cases_enabled, split_messages, split_max_chars, followup, operator_enabled, operator_tool_ids, status, published_at, superseded_at, created_at, created_by,pipeline_ids,knowledge_source_ids,provisioning_origin,inbound_debounce_ms";
+  "id, organization_id, agent_id, version_number, system_prompt, tool_ids, trigger_config, channel_session_id, max_steps, token_budget, history_message_window, history_token_window, handoff_keywords, handoff_tool_enabled, handoff_legal_enabled, proposal_ai_draft_enabled, cases_enabled, split_messages, split_max_chars, followup, operator_enabled, operator_tool_ids, status, published_at, superseded_at, created_at, created_by,pipeline_ids,knowledge_source_ids,provisioning_origin,inbound_debounce_ms";
+
+const VERSION_COLUMNS_PARA_COPIA = `${DUPLICATE_VERSION_COLUMNS}, cost_budget_cents`;
 
 export type DuplicateAgentError =
   | "not_found"
@@ -118,7 +120,7 @@ export async function pickSourceVersion(
 ): Promise<Record<string, unknown> | null> {
   const { data: draft } = await admin
     .from("ai_agent_versions")
-    .select(DUPLICATE_VERSION_COLUMNS)
+    .select(VERSION_COLUMNS_PARA_COPIA)
     .eq("organization_id", orgId)
     .eq("agent_id", agentId)
     .eq("status", "draft")
@@ -129,7 +131,7 @@ export async function pickSourceVersion(
 
   const { data: published } = await admin
     .from("ai_agent_versions")
-    .select(DUPLICATE_VERSION_COLUMNS)
+    .select(VERSION_COLUMNS_PARA_COPIA)
     .eq("organization_id", orgId)
     .eq("agent_id", agentId)
     .eq("status", "published")

@@ -3587,7 +3587,6 @@ prova modelo real, WhatsApp real nem cobrança real. Evidência em `evidence/oti
 | J-otis.7 | Notificações: categoria Otis Coins                                    | PASS: in-app ligada por padrão                                                                                                                                         |
 | J-otis.8 | `/admin/usage` com margem, alerta no painel, edição de franquia/tetos | PASS: o teto novo vale no formulário do agente                                                                                                                         |
 | J-otis.9 | Telas novas em espanhol                                               | PASS: uso, recarga, faixa, agente, notificações, chat, proposta e a resposta sem saldo                                                                                |
-
 | J-otis.10 | Faixas no topo (coins; coins + cobrança + conexão caída) em 1440, 1024 e 360 px | PASS: no Inbox a tela não passa da janela e o botão do Otis não cobre "Gravar áudio" |
 | J-otis.11 | A empresa não vê custo do provedor (tela e API); o admin de plataforma vê       | PASS nos dois sentidos; `/api/v1/ai/budget` dá 403 à empresa                          |
 | J-otis.12 | Sem `OTIS_COINS_ENFORCEMENT` no `.env`, saldo zerado                            | PASS: o padrão é `bloquear` e a faixa aparece                                         |
@@ -3600,5 +3599,16 @@ Achados, corrigidos no mesmo passo:
   snapshot de servidor da permissão lia o navegador.
 - `/admin/usage`: gráfico titulado em R$ com valores em US$.
 
-Fica de fora: um membro da empresa ainda consegue ler `llm_calls.cost_cents` direto pela REST do
-Supabase (a RLS é por linha, não por coluna).
+A migration 0737 reserva à plataforma as colunas e a função que retornam valores em dinheiro. A rota de uso da empresa e a ferramenta de consulta do Otis continuam entregando coins.
+
+### Capturas da validação
+
+As imagens estão na [pasta de evidências do Otis](../../evidence/otis/).
+
+- **Uso de IA e limites** — `evidence/otis/01-hub-de-ia.png`, `evidence/otis/01-sem-tela-de-chave-credentials.png`, `evidence/otis/01-sem-tela-de-chave-providers.png`, `evidence/otis/01-uso-de-ia-org-nova.png`, `evidence/otis/02-agente-acima-do-teto.png`, `evidence/otis/03-uso-depois-do-atendimento.png`.
+- **Saldo e recarga** — `evidence/otis/04-conversa-religada.png`, `evidence/otis/04-recarga-chave-de-teste-so-plataforma.png`, `evidence/otis/04-recarga-checkout-duble.png`, `evidence/otis/04-recarga-gerente.png`, `evidence/otis/04-recarga-pacotes.png`, `evidence/otis/04-recarga-saldo-creditado.png`, `evidence/otis/04-sem-coins-agent.png`, `evidence/otis/04-sem-coins-inbox-admin.png`, `evidence/otis/04-sem-coins-manager.png`, `evidence/otis/e2e-recarga-creditada.png`, `evidence/otis/e2e-recarga-pacotes.png`.
+- **Otis no Inbox e no celular** — `evidence/otis/05-celular-barra.png`, `evidence/otis/05-celular-conversa-otis.png`, `evidence/otis/05-celular-otis-no-inbox.png`, `evidence/otis/05-celular-resposta.png`, `evidence/otis/05-chat-suspenso-resposta.png`, `evidence/otis/05-chat-suspenso.png`, `evidence/otis/05-cobre-1024-inbox.png`, `evidence/otis/05-cobre-1440-inbox.png`, `evidence/otis/05-funil-criado.png`, `evidence/otis/05-funil-no-crm.png`, `evidence/otis/05-otis-no-inbox.png`, `evidence/otis/05-outro-usuario-agent.png`, `evidence/otis/05-outro-usuario-manager.png`, `evidence/otis/05-proposta-de-funil.png`.
+- **Notificações e administração** — `evidence/otis/06-notificacoes-otis-coins.png`, `evidence/otis/07-admin-dashboard-alerta.png`, `evidence/otis/07-admin-plano-editando.png`, `evidence/otis/07-admin-plano-salvo.png`, `evidence/otis/07-admin-usage-margem.png`.
+- **Faixas no topo e hidratação** — `evidence/otis/08-faixas-coins-1024.png`, `evidence/otis/08-faixas-coins-1440.png`, `evidence/otis/08-faixas-coins-360.png`, `evidence/otis/08-faixas-coins-cobranca-conexao-1024.png`, `evidence/otis/08-faixas-coins-cobranca-conexao-1440.png`, `evidence/otis/08-faixas-coins-cobranca-conexao-360.png`, `evidence/otis/08-faixas-rolado.png`, `evidence/otis/08-faixas-sem-faixa-1024.png`, `evidence/otis/08-faixas-sem-faixa-1440.png`, `evidence/otis/08-faixas-sem-faixa-360.png`, `evidence/otis/08-notificacoes-sem-erro.png`.
+- **Visibilidade do custo** — `evidence/otis/09-custo-billing-admin.png`, `evidence/otis/09-custo-billing-plataforma.png`, `evidence/otis/09-custo-usage-admin.png`, `evidence/otis/09-custo-usage-plataforma.png`.
+- **Telas em espanhol** — `evidence/otis/es-agente-teto.png`, `evidence/otis/es-chat-otis.png`, `evidence/otis/es-notificacoes.png`, `evidence/otis/es-otis-no-inbox.png`, `evidence/otis/es-otis-sem-coins-agente.png`, `evidence/otis/es-sem-coins-admin.png`, `evidence/otis/es-uso-de-ia.png`.

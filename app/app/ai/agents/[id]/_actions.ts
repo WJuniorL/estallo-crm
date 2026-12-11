@@ -42,7 +42,7 @@ import { VALID_TOOL_IDS } from "@/lib/mcp/tools";
 const UUID_RX = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
 const VERSION_COLUMNS =
-  "id, organization_id, agent_id, version_number, system_prompt, tool_ids, trigger_config, channel_session_id, max_steps, token_budget, cost_budget_cents, history_message_window, history_token_window, handoff_keywords, handoff_tool_enabled, handoff_legal_enabled, proposal_ai_draft_enabled, cases_enabled, split_messages, split_max_chars, followup, operator_enabled, operator_tool_ids, status, published_at, superseded_at, created_at, created_by,pipeline_ids,knowledge_source_ids,provisioning_origin,inbound_debounce_ms";
+  "id, organization_id, agent_id, version_number, system_prompt, tool_ids, trigger_config, channel_session_id, max_steps, token_budget, history_message_window, history_token_window, handoff_keywords, handoff_tool_enabled, handoff_legal_enabled, proposal_ai_draft_enabled, cases_enabled, split_messages, split_max_chars, followup, operator_enabled, operator_tool_ids, status, published_at, superseded_at, created_at, created_by,pipeline_ids,knowledge_source_ids,provisioning_origin,inbound_debounce_ms";
 
 type ActionResult<T = void> =
   | { ok: true; data?: T }
@@ -217,12 +217,12 @@ export async function saveAgentDraftAction(
   //      `draft`.
   const { data: versoes } = await admin
     .from("ai_agent_versions")
-    .select("id, version_number, status")
+    .select("id, version_number, status, cost_budget_cents")
     .eq("organization_id", activeOrg.orgId)
     .eq("agent_id", agentId)
     .order("version_number", { ascending: false });
 
-  const { draft: existingDraft } = escolherVersoesDaTela(
+  const { draft: existingDraft, base } = escolherVersoesDaTela(
     versoes ?? [],
     // MEDIDA, não palpite. O ponteiro é o que o motor executa (`agent-config.ts`
     // faz `join … on v.id = a.published_version_id`); `status = 'published'` é
@@ -323,7 +323,7 @@ export async function saveAgentDraftAction(
         channel_session_id: v.channel_session_id,
         max_steps: v.max_steps,
         token_budget: v.token_budget,
-        cost_budget_cents: v.cost_budget_cents,
+        cost_budget_cents: base?.cost_budget_cents ?? v.cost_budget_cents,
         history_message_window: v.history_message_window,
         history_token_window: v.history_token_window,
         handoff_keywords: v.handoff_keywords,
@@ -517,7 +517,7 @@ export async function revertToVersionAction(
 
   const { data: source } = await admin
     .from("ai_agent_versions")
-    .select(VERSION_COLUMNS)
+    .select(`${VERSION_COLUMNS}, cost_budget_cents`)
     .eq("id", versionId)
     .eq("organization_id", activeOrg.orgId)
     .eq("agent_id", agentId)

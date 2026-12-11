@@ -13,7 +13,7 @@ export interface AgentVersionRow {
   channel_session_id: string;
   max_steps: number;
   token_budget: number;
-  cost_budget_cents: number;
+  cost_budget_cents?: number;
   history_message_window: number;
   history_token_window: number;
   handoff_keywords: string[];

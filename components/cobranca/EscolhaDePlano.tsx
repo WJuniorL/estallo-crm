@@ -12,7 +12,8 @@ import { apiClient } from "@/lib/api/client";
 import { MESES_DO_INTERVALO, mensalidadeEquivalente, NOME_DO_INTERVALO, POR_INTERVALO } from "@/lib/cobranca/intervalo";
 import { INTERVALOS, type Intervalo } from "@/lib/cobranca/vocabulario";
 import { useIdioma } from "@/lib/i18n/IdiomaProvider";
-import { DESCONTO_DO_INTERVALO, NIVEIS_DA_ESTALLO, type PlanoDaVitrine } from "@/lib/planos/catalogo";
+import { APRESENTACAO_DOS_NIVEIS, DESCONTO_DO_INTERVALO } from "@/lib/planos/apresentacao";
+import type { PlanoDaVitrine } from "@/lib/planos/catalogo";
 import { itensDoPlano } from "@/lib/planos/recursos";
 import { cn } from "@/lib/utils";
 
@@ -95,7 +96,7 @@ export function EscolhaDePlano({ planos, atualId, podeEscolher, intervaloTravado
 
       <div className="grid gap-4 lg:grid-cols-3">
         {doIntervalo.map((p) => {
-          const nivel = NIVEIS_DA_ESTALLO.find((n) => n.nome === p.nome);
+          const nivel = Object.values(APRESENTACAO_DOS_NIVEIS).find((n) => n.nome === p.nome);
           const ehAtual = p.id !== null && p.id === atualId;
           const bloqueadoPeloIntervalo = intervaloTravado && atual !== null && p.intervalo !== atual.intervalo;
           const meses = MESES_DO_INTERVALO[p.intervalo];

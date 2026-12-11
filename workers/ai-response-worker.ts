@@ -588,7 +588,7 @@ async function devolverAoHumanoPorTeto(
     reason: HANDOFF_REASON_ORCAMENTO,
     origem: "legado_teto",
     leadId: alvo.leadId,
-    metadata: { source: teto.source, gasto_cents: teto.gastoCents, teto_cents: teto.tetoCents },
+    metadata: { source: teto.source },
   });
   logger.warn("[ai-response] resposta recusada pelo teto de gasto — conversa na fila humana", {
     organization_id: alvo.orgId,

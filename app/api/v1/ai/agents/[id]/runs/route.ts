@@ -40,12 +40,13 @@
  * Cursor pagination opaco base64 (created_at + id), como as demais rotas.
  * Filtro opcional ?status=.
  */
-import { semCusto } from "@/lib/ai/custo-visivel";
+import { semCusto, veCustoDeIa } from "@/lib/ai/custo-visivel";
 import { randomUUID } from "node:crypto";
 import { type NextRequest } from "next/server";
 
 import { ok, fail } from "@/lib/api/wrappers";
 import { requireRole } from "@/lib/auth/require-role";
+import { createAdminClient } from "@/lib/supabase/admin";
 import { createClient } from "@/lib/supabase/server";
 import { runsListQuerySchema } from "@/lib/ai/agents/validation";
 import { traduzir } from "@/lib/i18n/dicionario";
@@ -55,8 +56,8 @@ export const dynamic = "force-dynamic";
 const UUID_RX = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
 const CALL_COLUMNS =
-  "id, organization_id, agent_id, contact_id, purpose, status, error_code, " +
-  "input_tokens, output_tokens, cost_cents, latency_ms, created_at";
+  "id, organization_id, agent_id, contact_id, purpose, status, error_code, input_tokens, output_tokens, latency_ms, created_at";
+const CALL_COLUMNS_COM_CUSTO = `${CALL_COLUMNS}, cost_cents` as const;
 
 /**
  * O vocabulário de `llm_calls.status` ('ok' | 'erro') traduzido para o que a
@@ -84,7 +85,7 @@ interface LlmCallRow {
   error_code: string | null;
   input_tokens: number | null;
   output_tokens: number | null;
-  cost_cents: number | null;
+  cost_cents?: number | null;
   latency_ms: number | null;
   created_at: string;
 }
@@ -178,10 +179,11 @@ export async function GET(req: NextRequest, ctx: Ctx): Promise<Response> {
   }
   const q = parsed.data;
 
-  const supabase = await createClient();
-  let query = supabase
-    .from("llm_calls")
-    .select(CALL_COLUMNS)
+  const comCusto = veCustoDeIa(authz.user);
+  const supabase = comCusto ? createAdminClient() : await createClient();
+  const chamadas = supabase.from("llm_calls");
+  const projecao = comCusto ? chamadas.select(CALL_COLUMNS_COM_CUSTO) : chamadas.select(CALL_COLUMNS);
+  let query = projecao
     // `organization_id` explícito mesmo com RLS: é a convenção do repo e o que
     // sobrevive a alguém trocar o client por um admin um dia.
     .eq("organization_id", activeOrg.orgId)
@@ -206,7 +208,7 @@ export async function GET(req: NextRequest, ctx: Ctx): Promise<Response> {
   const { data, error } = await query;
   if (error) return fail("internal_error", t("Erro ao listar execuções."), 500, { requestId });
 
-  const rows = ((data ?? []) as unknown as LlmCallRow[]).map((c) =>
+  const rows = (data ?? []).map((c) =>
     semCusto(paraLinhaDeExecucao(c), authz.user, ["cost_cents"]),
   );
   const hasMore = rows.length > q.limit;

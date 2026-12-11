@@ -381,5 +381,5 @@ export function createFakeRegistry(
           warnings: [],
         },
     });
-  return { anthropic: factory, fake: factory };
+  return { anthropic: factory, openai: factory, openrouter: factory, fake: factory };
 }

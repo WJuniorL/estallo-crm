@@ -50,12 +50,9 @@ test.describe("Criar um agente pela tela", () => {
     const criar = page.getByRole("button", { name: /criar agent/i });
     await expect(criar).toBeDisabled();
 
-    // E ela diz o que falta — as exigências que o servidor também impõe.
-    // Escritas como instrução, não como acusação — um formulário recém-aberto
-    // que já diz "obrigatório" em vermelho trata o usuário como quem errou.
-    for (const exigencia of [/dê um nome para este agente/i, /escreva as instruções do agente/i]) {
-      await expect(page.getByText(exigencia)).toBeVisible();
-    }
+    // As instruções já vêm preenchidas. O nome é o que falta para criar.
+    await expect(page.getByText("Dê um nome para este agente.", { exact: true })).toBeVisible();
+    await expect(page.locator("textarea:not(#description)")).toHaveValue(/\S/);
     await expect(page.getByText(/escolha o modelo|escolha a chave de acesso/i)).toHaveCount(0);
 
     // ⚠️ O NÚMERO DE WHATSAPP NÃO ESTÁ NESSA LISTA, e a ausência é o teste.
@@ -83,8 +80,7 @@ test.describe("Criar um agente pela tela", () => {
 
     await page.locator("#name").fill(nome);
     await page
-      .locator("textarea")
-      .first()
+      .locator("textarea:not(#description)")
       .fill(
         "Você é a recepção de uma clínica odontológica. Atenda com educação, responda dúvidas sobre horários e ajude a marcar consulta.",
       );

@@ -73,16 +73,10 @@ describe("Conexão", () => {
 });
 
 describe("Régua", () => {
-  it("salva a tolerância e mostra a linha do tempo com os dias", async () => {
-    const u = userEvent.setup();
-    render(<ReguaDaCobranca tolerancia={7} />);
-    expect(screen.getByText(/Dia 5:/)).toBeTruthy();
-    const campo = screen.getByLabelText("Dias de tolerância");
-    await u.clear(campo);
-    await u.type(campo, "10");
-    expect(screen.getByText(/Dia 8:/)).toBeTruthy();
-    await u.click(screen.getByRole("button", { name: "Salvar régua" }));
-    await waitFor(() => expect(h.patch).toHaveBeenCalledWith("/api/v1/admin/cobranca/regua", { tolerancia_dias: 10 }));
+  it("mostra o prazo de cinco dias corridos e o caminho após o pagamento", () => {
+    render(<ReguaDaCobranca />);
+    expect(screen.getByText(/Após 5 dias corridos/)).toBeTruthy();
+    expect(screen.getByText(/assim que o pagamento for confirmado/i)).toBeTruthy();
   });
 });
 

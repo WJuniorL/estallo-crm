@@ -33,7 +33,7 @@ while IFS= read -r caminho || [ -n "$caminho" ]; do
     scripts/test-db.sh | scripts/test-update-com-dados.sh) echo sim; exit 0 ;;
     tests/invariants/*) echo sim; exit 0 ;;
     # O kit do self-hoster aplica o baseline no install e no update.
-    hostgator-setup-kit/*) echo sim; exit 0 ;;
+    vps-setup-kit/*) echo sim; exit 0 ;;
     # O próprio workflow que decide isto.
     .github/workflows/ci.yml) echo sim; exit 0 ;;
     # E o script desta regra.

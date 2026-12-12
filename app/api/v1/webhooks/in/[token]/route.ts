@@ -20,6 +20,8 @@ import { classificarLeadInicial, type ResultadoClassificacaoInicial } from "@/li
 import type { CreateLeadInput } from "@/lib/schemas";
 import { mapInboundPayload, verifyInboundSignature, type FieldMap } from "@/lib/webhooks/inbound";
 import { HEADER_ASSINATURA_DE_ENTRADA } from "@/lib/webhooks/assinatura";
+import { consultarAcessoDaAssinatura } from "@/lib/cobranca/acesso-da-assinatura-db";
+import { MENSAGEM_PLANO_EXPIRADO } from "@/lib/cobranca/plano-expirado";
 import { encontrarContatoPorTelefoneComNome } from "@/lib/channels/contato-por-telefone";
 import {
   buildContactConsentGrant,
@@ -174,6 +176,11 @@ export async function POST(req: NextRequest, ctx: RouteCtx): Promise<NextRespons
       rejectReason: recusa,
     });
     return fail("unauthenticated", "invalid_signature", 401, { requestId });
+  }
+
+  const acesso = await consultarAcessoDaAssinatura(admin, source.organization_id);
+  if (acesso.tipo === "somente_leitura") {
+    return fail("plano_expirado", MENSAGEM_PLANO_EXPIRADO, 403, { requestId });
   }
 
   const headersJson: Record<string, string> = {};

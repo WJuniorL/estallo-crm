@@ -17,7 +17,7 @@ import { env } from "@/lib/env";
  * o projeto Supabase está configurado:
  *
  * - `token_hash` + `type`: template de e-mail customizado (supabase/templates/,
- *   subidos por `hostgator-setup-kit/marca-emails.sh`) linkando direto pro app.
+ *   subidos por `vps-setup-kit/marca-emails.sh`) linkando direto pro app.
  *   NÃO exige SMTP customizado — a versão anterior deste comentário afirmava
  *   que sim ("sem isso o Supabase não deixa editar o corpo do e-mail") e isso
  *   foi MEDIDO como falso em 2026-08-14: `GET /v1/projects/{ref}/config/auth`
@@ -78,7 +78,7 @@ import { env } from "@/lib/env";
  * verificador que abra esse link gasta o OTP fora do nosso alcance (não
  * medido; é a leitura do caminho descrito no início deste comentário). O
  * conserto para esse formato é o mesmo de sempre: subir os templates
- * customizados (`hostgator-setup-kit/marca-emails.sh`), que trocam o link pelo
+ * customizados (`vps-setup-kit/marca-emails.sh`), que trocam o link pelo
  * `token_hash` e caem na proteção acima.
  */
 export async function GET(request: NextRequest) {
@@ -180,7 +180,7 @@ async function confirmar({
     // Dois códigos porque são duas causas e dois consertos. `link_invalido`
     // continua sendo "peça outro link". `template_padrao` diz o que a tela
     // antes escondia: o link veio do modelo padrão, pedir outro não adianta, e
-    // o conserto é configurar os templates (hostgator-setup-kit/marca-emails.sh).
+    // o conserto é configurar os templates (vps-setup-kit/marca-emails.sh).
     return redirectTo(viaTokenHash ? "/login?error=link_invalido" : "/login?error=template_padrao");
   }
 

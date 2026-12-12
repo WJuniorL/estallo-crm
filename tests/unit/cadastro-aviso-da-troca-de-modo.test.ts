@@ -68,7 +68,7 @@ import Page from "@/app/admin/(protected)/cadastro/page";
 const TITULO = "A troca de modo ainda não chegou ao servidor.";
 const FRASE_DA_ISSUE =
   /A mudança só vale para o cadastro direto após a próxima atualização do servidor/;
-const COMANDO = "bash hostgator-setup-kit/update.sh";
+const COMANDO = "bash vps-setup-kit/update.sh";
 const CHAVE_DO_ROTULO = "Quem pode criar uma conta nesta instalação.";
 
 /** Abre a tela e mostra que ela ABRIU — sem isto, "sem aviso" seria verde com a página fora. */

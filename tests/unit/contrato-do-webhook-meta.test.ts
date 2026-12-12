@@ -2,6 +2,10 @@ import { createHmac } from "node:crypto";
 import { readFileSync } from "node:fs";
 import { describe, expect, it, vi } from "vitest";
 
+vi.mock("@/lib/cobranca/acesso-da-assinatura-db", () => ({
+  consultarAcessoDaAssinatura: async () => ({ tipo: "liberado" }),
+}));
+
 /**
  * O CONTRATO do webhook da Cloud API.
  *

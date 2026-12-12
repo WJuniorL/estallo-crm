@@ -295,7 +295,7 @@ quem opera uma VPS — **e por onde a vitrine chega ao público**, via LP.
 ### 5.6 O kit de instalação **não sabe que extensões existem** — CONFIRMADO
 
 ```bash
-grep -rn -i "extens" hostgator-setup-kit/
+grep -rn -i "extens" vps-setup-kit/
 ```
 
 13 linhas, **todas** sobre `create extension` do Postgres (vector/citext/pg_trgm), "sim por
@@ -400,7 +400,7 @@ coluna diz "não existe".
 | **3. Jornada de instalar/ativar/usar excelente para leigo** | Implementada e provada: `ExtensionsManager.tsx`, `InstalledExtensionCard.tsx`, `ExtensionOperations.tsx`, `ExtensionGuide.tsx`; E2E `tests/e2e/extensoes-declarativas.spec.ts`, `extensoes-recuperacao.spec.ts`, `extensoes-versao.spec.ts` (J25/J26) | Esses componentes + `docs/testing/user-journey-map.md` (jornada nova) + evidência visual | DoD 12 (banco fresco do `baseline.sql`, envs opcionais ausentes) |
 | **3a. Porta na navegação para a vitrine** | `lib/navigation/catalogo.ts:697` já tem `/app/extensions` (grupo Organização) | `NAV_CATALOG` (`catalogo.ts`) + `lib/navigation/registry.ts` (ícone) + `tests/unit/navegacao-completude.test.ts` | DoD 14 |
 | **3b. Extensão que aparece fora do hub CRM** | **Não existe**: `contributions` só aceita `crm_cards` (`manifest.ts:150-189`); navegação é 100% estática | `manifest.ts` (`contributions` novo), `lib/navigation/` (deixaria de ser estático) e `checkCompatibility` | Não-neg. **1** (desligar não pode tirar jornada do ar) + **2** |
-| **3c. Comando de extensão no kit da VPS** | **Nenhum** (`grep -rn -i "extens" hostgator-setup-kit/` → 13 linhas, todas `create extension` do Postgres) | `hostgator-setup-kit/comecar.sh` e/ou `diagnostico.sh`; `pnpm test:shell` é o único gate que exercita o kit | Doutrina de packaging + DoD 15 |
+| **3c. Comando de extensão no kit da VPS** | **Nenhum** (`grep -rn -i "extens" vps-setup-kit/` → 13 linhas, todas `create extension` do Postgres) | `vps-setup-kit/comecar.sh` e/ou `diagnostico.sh`; `pnpm test:shell` é o único gate que exercita o kit | Doutrina de packaging + DoD 15 |
 | **4. Extensão com dados próprios** | **Aceita e não construída**: ADR-0002 (17/09/2026). `data.mode` só aceita `"none"` | Função provisionadora `security definer` sem parâmetro + molde de teste com módulos instalados + invariante das provisionadoras (nada disso existe) | Não-neg. **9**; ADR-0002 D9 ("pacote de terceiro continua sem trazer SQL") |
 | **5. Extensão executando código** | **Não existe** no produto. Há bancada experimental (Wasmtime / contêiner) em `docs/research/extensoes/04` e `07`, e runbook em `experiments/extensoes/README.md` | escolha de executor por evidência (PROG-017 §7 e §14) | Não-neg. **11** proíbe prometer execução isolada antes da prova |
 | **6. Ferramenta de IA vinda de extensão** | **Não existe**: catálogo MCP por import estático (`lib/mcp/tools/index.ts`) | `lib/mcp/tools/` inteiro (deixaria de ser estático), `TETO_TOOLS_POR_AGENTE`, pacotes de capacidade (`lib/mcp/tools/pacotes.ts`) | Não-neg. **2** e **3** (instalar não autoriza) |

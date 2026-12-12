@@ -145,6 +145,7 @@ export async function subirProvedorDeCobranca(opcoes: { porta: number }): Promis
   const produtos = new Map<string, string>();
   const sessoes = new Map<string, SessaoDoDuble>();
   const recargas = new Map<string, RecargaDoDuble>();
+  const estornos = new Map<string, { id: string; payment_intent: string; amount: number; metadata: { otis_tentativa: string }; status: string; currency: string }>();
   const assinaturas = new Map<string, AssinaturaDoDuble>();
   const faturas = new Map<string, FaturaDoDuble>();
   const portais: Array<{ id: string; marca: string }> = [];
@@ -186,6 +187,7 @@ export async function subirProvedorDeCobranca(opcoes: { porta: number }): Promis
     id: r.id, object: "checkout.session", mode: "payment", status: r.paga ? "complete" : "open",
     payment_status: r.paga ? "paid" : "unpaid", customer: r.customer, livemode: false, metadata: r.metadata,
     amount_total: r.valor, currency: "brl", url: r.paga ? null : `${base}/checkout/${r.id}`, expires_at: r.expires_at,
+    payment_intent: r.paga ? r.id.replace(/^cs_/, "pi_") : null,
   });
   const objEndpoint = (e: EndpointDoDuble, comSegredo: boolean) => ({
     id: e.id, object: "webhook_endpoint", url: e.url, enabled_events: e.eventos, status: "enabled", livemode: false,
@@ -349,6 +351,27 @@ export async function subirProvedorDeCobranca(opcoes: { porta: number }): Promis
     if (metodo === "GET" && recargaLida) {
       const r = recargas.get(recargaLida[1] ?? "");
       return r ? json(res, 200, objRecarga(r)) : erroDaApi(res, 404, `No such session: ${recargaLida[1]}`, "resource_missing");
+    }
+    if (metodo === "GET" && p === "/v1/checkout/sessions" && query.payment_intent) {
+      return json(res, 200, lista([...recargas.values()].map(objRecarga)
+        .filter((r) => r.payment_intent === query.payment_intent), p));
+    }
+    if (metodo === "POST" && p === "/v1/refunds") {
+      const anterior = estornos.get(idempotencia!);
+      if (anterior) return json(res, 200, anterior);
+      const compra = [...recargas.values()].map(objRecarga).find((r) => r.payment_intent === corpo.payment_intent);
+      if (!compra || Number(corpo.amount) !== compra.amount_total) return erroDaApi(res, 400, "estorno fora do contrato");
+      const estorno = {
+        id: novoId("re"), payment_intent: corpo.payment_intent!, amount: compra.amount_total,
+        currency: "brl", status: "succeeded", metadata: { otis_tentativa: corpo["metadata[otis_tentativa]"] ?? "" },
+      };
+      estornos.set(idempotencia!, estorno);
+      await enviar("refund.created", estorno);
+      return json(res, 200, estorno);
+    }
+    if (metodo === "GET" && p.startsWith("/v1/refunds/")) {
+      const estorno = [...estornos.values()].find((r) => r.id === p.split("/").at(-1));
+      return estorno ? json(res, 200, estorno) : erroDaApi(res, 404, "estorno não encontrado");
     }
     if (metodo === "POST" && p === "/v1/checkout/sessions") {
       const cliente = corpo.customer ?? "";

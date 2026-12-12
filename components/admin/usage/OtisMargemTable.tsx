@@ -17,7 +17,7 @@ export function OtisMargemTable({ tenants, cambio }: { tenants: UsageTenantRow[]
       <div>
         <h2 className="text-sm font-medium text-muted-foreground">{t("Otis Coins e margem")}</h2>
         <p className="mt-1 text-xs text-muted-foreground">
-          {t("Premissa de câmbio: US$ 1 = R$ {cambio}. A margem é o valor das recargas menos o custo de IA; a mensalidade do plano não entra, e compras de teste não contam.").replace(
+          {t("Câmbio usado: US$ 1 = R$ {cambio}. A margem soma a mensalidade equivalente do plano ativo e as recargas do período, menos o custo de IA do período.").replace(
             "{cambio}",
             cambio.toLocaleString("pt-BR", { minimumFractionDigits: 2 }),
           )}
@@ -31,6 +31,7 @@ export function OtisMargemTable({ tenants, cambio }: { tenants: UsageTenantRow[]
               <TableHead className="text-right">{t("Coins consumidos")}</TableHead>
               <TableHead className="text-right">{t("Coins vendidos")}</TableHead>
               <TableHead className="text-right">{t("Valor das recargas")}</TableHead>
+              <TableHead className="text-right">{t("Mensalidade do plano")}</TableHead>
               <TableHead className="text-right">{t("Custo de IA")}</TableHead>
               <TableHead className="text-right">{t("Margem")}</TableHead>
             </TableRow>
@@ -40,7 +41,7 @@ export function OtisMargemTable({ tenants, cambio }: { tenants: UsageTenantRow[]
               <TableRow key={organization_id}>
                 <TableCell className="text-sm font-medium">{tenant_name}</TableCell>
                 {otis === null ? (
-                  <TableCell colSpan={5} className="text-right text-sm">
+                  <TableCell colSpan={6} className="text-right text-sm">
                     {naoMedido}
                   </TableCell>
                 ) : (
@@ -56,6 +57,9 @@ export function OtisMargemTable({ tenants, cambio }: { tenants: UsageTenantRow[]
                     <TableCell className="text-right text-sm tabular-nums">{num(otis.coins_vendidos)}</TableCell>
                     <TableCell className="text-right text-sm tabular-nums">
                       {otis.recargas_brl_cents === null ? naoMedido : brl(otis.recargas_brl_cents)}
+                    </TableCell>
+                    <TableCell className="text-right text-sm tabular-nums">
+                      {brl(otis.mensalidade_brl_cents)}
                     </TableCell>
                     <TableCell className="text-right text-sm tabular-nums">
                       {otis.custo_usd_cents === null ? (

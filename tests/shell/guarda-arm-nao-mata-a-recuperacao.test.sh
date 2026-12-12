@@ -41,7 +41,7 @@ export GIT_AUTHOR_NAME=t GIT_AUTHOR_EMAIL=t@t.t GIT_COMMITTER_NAME=t GIT_COMMITT
 REPO_ROOT="$(cd "$(dirname "$0")/../.." && pwd -P)"
 # O namespace das imagens publicado, lido da FONTE (_common.sh) em vez de
 # repetido aqui: o que este arquivo mede independe de quem publica as imagens.
-NS="$(sed -n 's/^IMG_NS="\(.*\)"$/\1/p' "$REPO_ROOT/hostgator-setup-kit/_common.sh" | head -1)"
+NS="$(sed -n 's/^IMG_NS="\(.*\)"$/\1/p' "$REPO_ROOT/vps-setup-kit/_common.sh" | head -1)"
 [ -n "$NS" ] || { echo "não consegui ler IMG_NS de _common.sh"; exit 1; }
 export NS
 
@@ -149,7 +149,7 @@ export PATH="$WORK/bin:$PATH"
 montar_instalacao() {  # montar_instalacao <raiz> <0|1 sem .env> [WAHA_IMAGE]
   local raiz="$1" sem_env="${2:-0}" waha="${3:-devlikeapro/waha:latest-2026.7.2}" proj="$1/estallo-crm"
   mkdir -p "$proj"
-  cp -RL "$REPO_ROOT/hostgator-setup-kit" "$proj/"
+  cp -RL "$REPO_ROOT/vps-setup-kit" "$proj/"
   mkdir -p "$proj/supabase"
   printf 'select 1;\n' > "$proj/supabase/baseline.sql"
   printf 'services:\n  app:\n    image: \${APP_IMAGE:-x}\n' > "$proj/docker-compose.prod.yml"
@@ -191,7 +191,7 @@ ENV
 
 # rodar_update <raiz> <arch> <0|1 sem imagem publicada> <saída> → RC global
 #
-# A invocação é RELATIVA (`bash estallo-crm/hostgator-setup-kit/update.sh`) de
+# A invocação é RELATIVA (`bash estallo-crm/vps-setup-kit/update.sh`) de
 # propósito: com o caminho absoluto o `cd` do `enter_project` não mudaria nada
 # e a prova mediria menos. `--to v0.9.0 --force` fixa o alvo, para o teste não
 # depender de nenhum tag novo. `< /dev/null` evita travar num `read -p`.
@@ -201,7 +201,7 @@ rodar_update() {
   RC=0
   ( cd "$raiz" && \
     env FAKE_ARCH="$arch" ARM_SEM_IMAGEM="$sem_imagem" \
-        bash estallo-crm/hostgator-setup-kit/update.sh --to v0.9.0 --force \
+        bash estallo-crm/vps-setup-kit/update.sh --to v0.9.0 --force \
   ) > "$saida" 2>&1 < /dev/null || RC=$?
 }
 
@@ -209,7 +209,7 @@ rodar_update() {
 echo '── 1. A RECUPERAÇÃO: riscv64 numa instalação que JÁ EXISTE alcança a'
 echo '      recuperação por build local, e não morrer na guarda do #1042'
 # É o relato da issue, palavra por palavra: um clone de ARM, com o CRM no ar,
-# e o `bash hostgator-setup-kit/update.sh` não passando de "Procurando
+# e o `bash vps-setup-kit/update.sh` não passando de "Procurando
 # atualizações". As três asserções juntas são a prova: a guarda deixou passar,
 # o overlay de build foi MESMO executado, e o update terminou bem.
 R1="$WORK/caso1"; mkdir -p "$R1"; montar_instalacao "$R1" 0
@@ -341,7 +341,7 @@ echo '── 4. A DECISÃO, isolada: a função pura que decide'
 R4="$WORK/caso4"; mkdir -p "$R4"
 OUT4="$R4/veredito.txt"
 (
-  . "$REPO_ROOT/hostgator-setup-kit/_common.sh"
+  . "$REPO_ROOT/vps-setup-kit/_common.sh"
   for par in "x86_64 0" "amd64 1" "aarch64 0" "aarch64 1" "arm64 1" "riscv64 0" "riscv64 1"; do
     # shellcheck disable=SC2086
     set -- $par
@@ -377,15 +377,15 @@ R5="$WORK/caso5"; mkdir -p "$R5"; montar_instalacao "$R5" 0
 (
   cd "$R5/estallo-crm" || exit 1
   git checkout --quiet v0.9.0
-  sed -i.bak 's/instalacao_real_do_kit_aqui && existe=1/: guarda velha/' hostgator-setup-kit/_common.sh
-  rm -f hostgator-setup-kit/_common.sh.bak
+  sed -i.bak 's/instalacao_real_do_kit_aqui && existe=1/: guarda velha/' vps-setup-kit/_common.sh
+  rm -f vps-setup-kit/_common.sh.bak
   git commit --quiet -am "kit com a guarda velha"
   git tag v0.8.0
 ) >/dev/null 2>&1
 OUT5A="$WORK/saida5a.txt"; OUT5B="$WORK/saida5b.txt"
 : > "$DOCKER_LOG"; RC5A=0
 ( cd "$R5" && env FAKE_ARCH=riscv64 ARM_SEM_IMAGEM=1 \
-    bash estallo-crm/hostgator-setup-kit/update.sh --to v0.9.0 --force \
+    bash estallo-crm/vps-setup-kit/update.sh --to v0.9.0 --force \
 ) > "$OUT5A" 2>&1 < /dev/null || RC5A=$?
 check "com o kit velho no disco, nem --to/--force passam da guarda (rc=$RC5A, e != 0)" \
   test "$RC5A" -ne 0
@@ -395,7 +395,7 @@ check "e o que ele lê é a recusa do #1042" \
 : > "$DOCKER_LOG"; RC5B=0
 ( cd "$R5/estallo-crm" && git checkout --quiet v0.9.0 && \
   env FAKE_ARCH=riscv64 ARM_SEM_IMAGEM=1 \
-    bash hostgator-setup-kit/update.sh --to v0.9.0 --force \
+    bash vps-setup-kit/update.sh --to v0.9.0 --force \
 ) > "$OUT5B" 2>&1 < /dev/null || RC5B=$?
 check "depois do checkout à mão, o update.sh da versão nova sai com 0 (rc=$RC5B)" \
   test "$RC5B" -eq 0

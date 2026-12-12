@@ -20,19 +20,17 @@ vi.mock("@/lib/organizacao/capacidades", async (original) => ({
 import { LlmBudgetExceededError, OtisSaldoInsuficienteError } from "@/lib/agent-engine/edge/llm/run-model-call";
 import type { Role } from "@/lib/auth/types";
 
-import { MAX_PERGUNTAS_POR_DIA, responderAoOtis } from "./assistente";
+import { responderAoOtis } from "./assistente";
 import { ferramentasDoOtis, MAX_CONSULTAS_POR_PERGUNTA } from "./ferramentas";
 import { coinsDaChamada } from "./precos";
 
 let papel: Role | null = "admin";
-let perguntasHoje = 0;
 const comandos: string[] = [];
 
 const db = {
   query: async (sql: string) => {
     comandos.push(sql);
     if (sql.includes("from user_organizations")) return { rows: papel ? [{ role: papel, locale: null }] : [] };
-    if (sql.includes("count(distinct")) return { rows: [{ total: perguntasHoje }] };
     if (sql.includes("from messages")) return { rows: [{ direction: "outbound", body: "como estão minhas vendas?" }] };
     return { rows: [] };
   },
@@ -52,7 +50,6 @@ const ferramentasDe = (p: Role) =>
 
 beforeEach(() => {
   papel = "admin";
-  perguntasHoje = 0;
   comandos.length = 0;
   modelo.mockReset().mockResolvedValue({ result: { text: " Vendeu bem. " } });
 });
@@ -62,8 +59,11 @@ describe("o que cada papel alcança", () => {
     expect(Object.keys(ferramentasDe("viewer"))).toEqual([]);
     expect(Object.keys(ferramentasDe("agent"))).toEqual(["resumo_de_vendas", "resumo_de_atendimento"]);
     expect(Object.keys(ferramentasDe("manager"))).toContain("propor_criar_funil");
+    expect(Object.keys(ferramentasDe("manager"))).toContain("propor_criar_automacao");
+    expect(Object.keys(ferramentasDe("manager"))).not.toContain("propor_criar_agente");
     expect(Object.keys(ferramentasDe("manager"))).not.toContain("plano_da_empresa");
     expect(Object.keys(ferramentasDe("admin"))).toContain("plano_da_empresa");
+    expect(Object.keys(ferramentasDe("admin"))).toContain("propor_criar_agente");
   });
 
   it("nenhuma ferramenta aceita organização ou usuário como argumento", () => {
@@ -139,9 +139,15 @@ describe("a pergunta", () => {
     expect(texto).not.toMatch(/openai|gpt|anthropic|claude/i);
   });
 
-  it("teto do dia e acesso revogado não chamam o modelo", async () => {
-    perguntasHoje = MAX_PERGUNTAS_POR_DIA;
-    expect((await responder()).texto).toContain("limite diário");
+  it("processa mais de 100 perguntas no mesmo dia usando o pipeline normal de cobrança", async () => {
+    for (let i = 0; i < 101; i++) {
+      await responderAoOtis({ ...pergunta, messageId: `pergunta-${i}` }, db);
+    }
+    expect(modelo).toHaveBeenCalledTimes(101);
+    expect(comandos.some((sql) => sql.includes("from llm_calls"))).toBe(false);
+  });
+
+  it("acesso revogado não chama o modelo", async () => {
     papel = null;
     expect((await responder()).texto).toContain("não tem mais acesso");
     expect(modelo).not.toHaveBeenCalled();

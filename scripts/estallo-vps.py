@@ -39,7 +39,7 @@ class DeploymentFailure(RuntimeError):
 def image_namespace():
     # Mesma autoridade que o instalador e os gates de distribuição usam.
     return re.search(r'^IMG_NS="([^"]+)"$',
-                     (REPO / 'hostgator-setup-kit/_common.sh').read_text(), re.M)[1]
+                     (REPO / 'vps-setup-kit/_common.sh').read_text(), re.M)[1]
 
 
 def run(args, *, env=None, input=None, output=None):

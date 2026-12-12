@@ -28,8 +28,8 @@ describe("textoDoAviso", () => {
     ["trial_acabando", "teste", "info", "Seu teste grátis termina em 05/10"],
     ["venceu", "atraso", "warn", "Não identificamos o pagamento de 05/10"],
     ["venceu", "teste", "warn", "Seu teste grátis acabou em 05/10"],
-    ["suspende_em_breve", "atraso", "critical", "Sua conta será suspensa em 05/10"],
-    ["suspensa", "atraso", "critical", "Conta suspensa por falta de pagamento"],
+    ["suspende_em_breve", "atraso", "critical", "Sua conta ficará em modo somente leitura em 05/10"],
+    ["suspensa", "atraso", "critical", "Seu plano está expirado"],
     ["liberada", "atraso", "info", "Sua conta foi liberada"],
   ] as const)("%s (%s) → %s: %s", (assunto, origem, severidade, titulo) => {
     const texto = textoDoAviso(assunto, { ...base, origem });
@@ -40,7 +40,7 @@ describe("textoDoAviso", () => {
 
   it("quem cancelou lê que precisa assinar de novo, e não que o pagamento falhou", () => {
     expect(textoDoAviso("suspende_em_breve", { ...base, origem: "cancelamento" }).corpo).toBe(
-      "Você cancelou a assinatura. Assine de novo em Plano e cobrança para continuar usando.",
+      "Você cancelou a assinatura. Contrate um plano para continuar operando e manter os canais conectados.",
     );
   });
 

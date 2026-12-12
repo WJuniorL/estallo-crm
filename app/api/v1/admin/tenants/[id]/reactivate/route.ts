@@ -5,7 +5,7 @@ import { requireSupportWrite } from "@/lib/impersonate/support";
  * Reativa a suspensão ADMINISTRATIVA pela função definer `fn_reativar_organizacao`
  * (status, cinto da fila, item `org_reativada` na Central, `event_log`, numa
  * transação). Suspensão por COBRANÇA não sai por aqui: 409
- * `suspensao_de_cobranca` — a saída é "Dar prazo" ou "Tornar isenta" (D-6).
+ * `suspensao_de_cobranca` — reativa após pagamento confirmado ou ao tornar isenta.
  * `reason` (10–500) vai só para o audit. Resposta: `{changed, motivo?}`.
  */
 import { type NextRequest } from "next/server";
@@ -73,7 +73,7 @@ export async function POST(
   if (org.status === "suspended" && org.suspended_kind === KIND_DE_COBRANCA) {
     return fail(
       "suspensao_de_cobranca",
-      "Esta suspensão é por falta de pagamento. Use Dar prazo ou Tornar isenta.",
+      "A reativação acontece após o pagamento. Use Tornar isenta para retirar a assinatura.",
       409,
       { requestId },
     );

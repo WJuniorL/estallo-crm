@@ -1,7 +1,7 @@
 /**
  * O ROTEIRO DO KIT E O GUIA DE INSTALAÇÃO CONTAM A MESMA HISTÓRIA.
  *
- * `hostgator-setup-kit/CLAUDE.md` é o que o Claude Code lê quando a pessoa
+ * `vps-setup-kit/CLAUDE.md` é o que o Claude Code lê quando a pessoa
  * "joga a pasta no chat" numa VPS sem clone; `.agents/skills/deskcomm-instalar/`
  * é o guia completo, embutido no repositório para os cinco CLIs. Dois textos
  * sobre a mesma instalação envelhecem em ritmos diferentes — e foi medido: em
@@ -21,7 +21,7 @@ import { describe, expect, it } from "vitest";
 const RAIZ = process.cwd();
 const ler = (p: string) => readFileSync(join(RAIZ, p), "utf8");
 
-const ROTEIRO = ler("hostgator-setup-kit/CLAUDE.md");
+const ROTEIRO = ler("vps-setup-kit/CLAUDE.md");
 const GUIA = ler(".agents/skills/deskcomm-instalar/SKILL.md");
 const REFERENCIAS = [
   "o-que-a-instalacao-pede",
@@ -32,7 +32,7 @@ const REFERENCIAS = [
   "agencia",
 ].map((n) => ler(`.agents/skills/deskcomm-instalar/references/${n}.md`));
 const GUIA_INTEIRO = [GUIA, ...REFERENCIAS].join("\n");
-const INSTALL = ler("hostgator-setup-kit/install.sh");
+const INSTALL = ler("vps-setup-kit/install.sh");
 
 /** As frases que, faltando, custam uma instalação inteira. */
 const FRASES_QUE_SALVAM = [
@@ -73,9 +73,9 @@ describe("roteiro do kit × guia de instalação", () => {
 
   it.each(FRASES_VENCIDAS)("a afirmação vencida %j não sobreviveu em lugar nenhum", (frase) => {
     for (const [nome, texto] of [
-      ["hostgator-setup-kit/CLAUDE.md", ROTEIRO],
+      ["vps-setup-kit/CLAUDE.md", ROTEIRO],
       ["deskcomm-instalar", GUIA_INTEIRO],
-      ["hostgator-setup-kit/install.sh", INSTALL],
+      ["vps-setup-kit/install.sh", INSTALL],
     ] as const) {
       const linhasQueAfirmam = texto
         .split("\n")

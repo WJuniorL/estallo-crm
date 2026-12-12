@@ -32,7 +32,7 @@
 set -uo pipefail
 
 REPO_ROOT="$(cd "$(dirname "$0")/../.." && pwd)"
-KIT="$REPO_ROOT/hostgator-setup-kit"
+KIT="$REPO_ROOT/vps-setup-kit"
 FAILS=0
 
 check() {  # check <descrição> <comando...>

@@ -23,7 +23,7 @@ set -uo pipefail
 unset COMPOSE_PROJECT_NAME
 
 ROOT="$(cd "$(dirname "$0")/../.." && pwd)"
-KIT_DIR="$ROOT/hostgator-setup-kit"
+KIT_DIR="$ROOT/vps-setup-kit"
 WORK="$(mktemp -d)"
 trap 'rm -rf "$WORK"' EXIT
 case "$WORK" in *"/data"*) echo "WORK ($WORK) colide com a troca de caminho do dublê" >&2; exit 2 ;; esac

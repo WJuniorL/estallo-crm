@@ -2,7 +2,7 @@
 # Atualiza o Estallo CRM na VPS: código novo + banco + app — com BACKUP antes e
 # CHECAGEM DE SAÚDE depois. Um comando só, pensado pra quem não é técnico:
 #
-#   bash hostgator-setup-kit/update.sh
+#   bash vps-setup-kit/update.sh
 #
 # Flags:
 #   --force        instala a versão pedida mesmo que ela seja igual ou ANTERIOR
@@ -76,7 +76,7 @@ if [ "${SINGLE_SERVER:-0}" = "1" ]; then
     # /admin/email ao GoTrue, quem leva é a chamada logo acima. Sem o porquê,
     # "rode de novo" parecia ordem sem motivo. Não citamos o painel de
     # Atualização: o botão dele só aparece quando há versão nova.
-    c_ylw "⚠ Sem SMTP no CRM: 'esqueci a senha' e a confirmação de cadastro não enviam e-mail. Configure em /admin/email e rode bash hostgator-setup-kit/update.sh de novo (ele roda mesmo sem versão nova) — é ele que leva o SMTP ao serviço de login."
+    c_ylw "⚠ Sem SMTP no CRM: 'esqueci a senha' e a confirmação de cadastro não enviam e-mail. Configure em /admin/email e rode bash vps-setup-kit/update.sh de novo (ele roda mesmo sem versão nova) — é ele que leva o SMTP ao serviço de login."
   fi
 fi
 
@@ -148,7 +148,7 @@ if [ -n "$MESMA_TAG" ] && [ -z "$FORCE" ] && ! image_desatualizada; then
     # Aviso preso = a execução anterior morreu no meio (banco e/ou imagem pela
     # metade); "nada a atualizar" sozinho deixaria o app na imagem antiga.
     c_ylw "  A atualização anterior não terminou. Para concluí-la:"
-    c_ylw "    bash hostgator-setup-kit/update.sh --to $TARGET_TAG --force"
+    c_ylw "    bash vps-setup-kit/update.sh --to $TARGET_TAG --force"
   fi
   c_grn "✓ Você já está na versão mais recente ($TARGET_TAG). Nada a atualizar."
   exit 0
@@ -170,14 +170,14 @@ if [ -z "$FORCE" ] && [ -z "$MESMA_TAG" ]; then
      Instalar ela seria voltar no tempo e desligar coisas que você já tem.
      Não mexi em nada: nem no banco, nem no app — está tudo como estava.
      Se você REALMENTE quer voltar para a $TARGET_TAG, rode:
-       bash hostgator-setup-kit/update.sh --to $TARGET_TAG --force" ;;
+       bash vps-setup-kit/update.sh --to $TARGET_TAG --force" ;;
     2) refuse "Não consegui ter CERTEZA de que a versão $TARGET_TAG é mais nova que a instalada
      aqui — a cópia do código neste servidor veio abreviada e eu não consegui completá-la
      (o servidor precisa conseguir falar com o GitHub para isso).
      Prefiro não mexer a arriscar te levar para uma versão anterior sem querer.
      Não mexi em nada. Tente de novo em alguns minutos; se insistir, confira a internet do
      servidor. Para instalar assim mesmo, por sua conta:
-       bash hostgator-setup-kit/update.sh --to $TARGET_TAG --force" ;;
+       bash vps-setup-kit/update.sh --to $TARGET_TAG --force" ;;
   esac
 fi
 if [ -n "$MESMA_TAG" ] && [ -n "$FORCE" ]; then
@@ -209,7 +209,7 @@ if ! MOTIVO_PREFLIGHT="$(preflight_atualizacao "$TARGET_TAG")"; then
   refuse "Atualização NÃO começou — nada foi parado, nada foi baixado, e a versão atual segue no ar.
   Motivo: $MOTIVO_PREFLIGHT
   Resolva o motivo acima e rode de novo:
-    bash hostgator-setup-kit/update.sh"
+    bash vps-setup-kit/update.sh"
 fi
 if build_local_pedido; then
   c_grn "✓ preflight — o Docker respondeu; construção local pedida (DESKCOMM_BUILD_LOCAL), sem depender do registro."
@@ -221,7 +221,7 @@ fi
 if [ -z "$SKIP_BACKUP" ]; then
   step "Backup de segurança (antes de mexer no banco)"
   if bash "$KIT_DIR/backup.sh"; then
-    c_grn "✓ backup feito. Ele só volta num banco VAZIO, não por cima deste (restore.sh; ver hostgator-setup-kit/README.md)."
+    c_grn "✓ backup feito. Ele só volta num banco VAZIO, não por cima deste (restore.sh; ver vps-setup-kit/README.md)."
   else
     if [ -n "${DESKCOMM_AGENT_REPORT:-}" ] || [ ! -t 0 ]; then
       die "O backup preventivo falhou. Atualização automática interrompida para proteger os dados."
@@ -256,6 +256,14 @@ fi
 # `_common.sh` só define funções e constantes no topo (`set -euo pipefail`,
 # COMPOSE, cores, REFUSED_RC), então reler é idempotente: nada é reexecutado
 # com efeito. O que muda é de onde vêm as funções daqui para baixo.
+if [ ! -f "$KIT_DIR/_common.sh" ]; then
+  for pasta in "$PROJECT_DIR"/*-setup-kit; do
+    if [ -f "$pasta/_common.sh" ] && [ -f "$pasta/manutencao.sh" ]; then
+      KIT_DIR="$pasta"
+      break
+    fi
+  done
+fi
 source "$KIT_DIR/_common.sh"
 # E o aviso de manutenção pelo MESMO motivo, na mesma linha do raciocínio acima:
 # ele também é carregado no topo, também é só definição de função, e o passo que
@@ -325,7 +333,7 @@ orientar_banco_incompleto() {
     c_ylw "  Parte não aplicou porque o banco seguiu ocupado ou fora de alcance nas $BASELINE_PASSADAS passadas."
     c_ylw "  Confira se o banco está no ar e repita a atualização, de preferência num horário de pouco"
     c_ylw "  movimento (reaplica o banco; o site pode piscar por alguns segundos):"
-    c_ylw "    bash hostgator-setup-kit/update.sh --to $TARGET_TAG --force"
+    c_ylw "    bash vps-setup-kit/update.sh --to $TARGET_TAG --force"
   fi
   case "$BANCO_RESTANTE" in
     "") ;;
@@ -333,7 +341,7 @@ orientar_banco_incompleto() {
       c_ylw "  Há erros de PERMISSÃO, e esses repetir não cura: a conexão do .env não é o dono do banco."
       c_ylw "  Num Supabase próprio, declare SUPABASE_DB_ADMIN_URL no .env — é ela que roda o schema — e"
       c_ylw "  repita a atualização:"
-      c_ylw "    bash hostgator-setup-kit/update.sh --to $TARGET_TAG --force" ;;
+      c_ylw "    bash vps-setup-kit/update.sh --to $TARGET_TAG --force" ;;
     *)
       c_ylw "  O resto dos erros acima repetir não cura: guarde a mensagem e peça ajuda." ;;
   esac
@@ -768,7 +776,7 @@ if ! dc up -d; then
     c_ylw "  A versão anterior volta sozinha no fim desta saída; o diagnóstico fica em:"
     c_ylw "    .deskcomm-update-diagnostico.log"
     c_ylw "  Para construir as imagens aqui DE PROPÓSITO (mais lento, exige memória):"
-    c_ylw "    DESKCOMM_BUILD_LOCAL=1 bash hostgator-setup-kit/update.sh --to $TARGET_TAG --force"
+    c_ylw "    DESKCOMM_BUILD_LOCAL=1 bash vps-setup-kit/update.sh --to $TARGET_TAG --force"
     exit 1
   fi
   if construir_aqui_e_subir "$VERSAO_ALVO"; then

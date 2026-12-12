@@ -47,7 +47,7 @@ import { candidatasDoPr, medir } from "@/lib/release/cabe-na-tela";
 
 const RAIZ = process.cwd();
 const RAW = fs.readFileSync(path.join(RAIZ, "CHANGELOG.md"), "utf8");
-const AGENT_SH = fs.readFileSync(path.join(RAIZ, "hostgator-setup-kit", "agent.sh"), "utf8");
+const AGENT_SH = fs.readFileSync(path.join(RAIZ, "vps-setup-kit", "agent.sh"), "utf8");
 
 const CANDIDATAS = candidatasDoPr(RAW);
 

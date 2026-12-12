@@ -5,7 +5,7 @@
 #
 #   bash tests/shell/regras-isolamento-sem-modulo.test.sh
 #
-# O defeito medido: `hostgator-setup-kit/update.sh:396` monta a lista `esperadas`
+# O defeito medido: `vps-setup-kit/update.sh:396` monta a lista `esperadas`
 # com TODO `create policy … on public.X` que exista no texto do
 # `supabase/baseline.sql` — inclusive os que estão DENTRO do corpo de
 # `public.fn_honorarios_provisionar()` (baseline.sql:36801, primeira policy em
@@ -42,9 +42,9 @@ unset $(git rev-parse --local-env-vars)
 export GIT_AUTHOR_NAME=t GIT_AUTHOR_EMAIL=t@t.t GIT_COMMITTER_NAME=t GIT_COMMITTER_EMAIL=t@t.t
 
 REPO_ROOT="$(cd "$(dirname "$0")/../.." && pwd)"
-# O namespace das imagens publicadas, lido da FONTE (hostgator-setup-kit/_common.sh)
+# O namespace das imagens publicadas, lido da FONTE (vps-setup-kit/_common.sh)
 # em vez de repetido aqui: o que está sob prova aqui independe de quem publica.
-NS="$(sed -n 's/^IMG_NS=\"\(.*\)\"$/\1/p' "$REPO_ROOT/hostgator-setup-kit/_common.sh" | head -1)"
+NS="$(sed -n 's/^IMG_NS=\"\(.*\)\"$/\1/p' "$REPO_ROOT/vps-setup-kit/_common.sh" | head -1)"
 [ -n "$NS" ] || { echo "não consegui ler IMG_NS de _common.sh"; exit 1; }
 export NS
 
@@ -187,18 +187,18 @@ honorarios_parcelas'
 montar_instalacao() {  # montar_instalacao <raiz>
   local raiz="$1" proj="$1/estallo-crm"
   mkdir -p "$proj"
-  cp -RL "$REPO_ROOT/hostgator-setup-kit" "$proj/"
+  cp -RL "$REPO_ROOT/vps-setup-kit" "$proj/"
   # backup.sh de mentira: deixa uma marca no disco. É o marco "o script já
   # começou a mexer", e ele não faz backup nenhum aqui — o que está sob prova é
   # a conferência de regras, não o backup (que tem prova própria).
-  case "$proj/hostgator-setup-kit/backup.sh" in
+  case "$proj/vps-setup-kit/backup.sh" in
     "$REPO_ROOT"/*) echo "recuso plantar o dublê dentro do repo"; exit 1 ;;
   esac
-  cat > "$proj/hostgator-setup-kit/backup.sh" <<STUB
+  cat > "$proj/vps-setup-kit/backup.sh" <<STUB
 #!/usr/bin/env bash
 touch "$raiz/marca-backup"
 STUB
-  chmod +x "$proj/hostgator-setup-kit/backup.sh"
+  chmod +x "$proj/vps-setup-kit/backup.sh"
   mkdir -p "$proj/supabase"
   cp "$BASELINE_FIXTURE" "$proj/supabase/baseline.sql"
   # shellcheck disable=SC2016  # o ${APP_IMAGE} é literal DENTRO do compose
@@ -235,7 +235,7 @@ rodar() {
   local raiz="$WORK/$1"
   shift
   POLICIAS_EXISTENTES="$1" TABELAS_EXISTENTES="$2" \
-    bash -c 'cd "$1/estallo-crm" && exec bash hostgator-setup-kit/update.sh --to v0.9.0 --force' \
+    bash -c 'cd "$1/estallo-crm" && exec bash vps-setup-kit/update.sh --to v0.9.0 --force' \
     _ "$raiz" > "$OUTFILE" 2>&1 < /dev/null || RC=$?
 }
 

@@ -290,9 +290,9 @@ if [ "${SINGLE_SERVER:-0}" = "1" ]; then
      && [ -n "$(valor_do_env "$env_sb" GOTRUE_MAILER_TEMPLATES_RECOVERY)" ]; then
     c_grn "✓ Supabase desta VPS: os e-mails de acesso já usam os moldes do app (gravados no GoTrue)."
   else
-    anota_pendencia "o GoTrue do Supabase desta VPS ainda não aponta para os moldes do app — rode: bash hostgator-setup-kit/update.sh"
+    anota_pendencia "o GoTrue do Supabase desta VPS ainda não aponta para os moldes do app — rode: bash vps-setup-kit/update.sh"
     c_ylw "⚠ o GoTrue do Supabase desta VPS ainda não aponta para os moldes do app."
-    c_dim "  Rode: bash hostgator-setup-kit/update.sh  (ele grava os moldes e reinicia o auth)"
+    c_dim "  Rode: bash vps-setup-kit/update.sh  (ele grava os moldes e reinicia o auth)"
   fi
   exit 0
 fi

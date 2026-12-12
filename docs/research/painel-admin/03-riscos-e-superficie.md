@@ -60,7 +60,7 @@ nesta ordem: a GUC `app.nuvemshop_oauth_key`, e — quando ela não existe — *
 
 ### A evidência de que a chave mora no banco na instalação real
 
-`hostgator-setup-kit/_common.sh:1019-1036` — `ensure_encryption_key()` gera a chave
+`vps-setup-kit/_common.sh:1019-1036` — `ensure_encryption_key()` gera a chave
 com `openssl rand -hex 32`, escreve no `.env` **e a semeia no banco**:
 
 ```bash
@@ -82,7 +82,7 @@ respostas diferentes** neste repo:
 |---|---|---|
 | Só o banco (dump, `service_role`, SQL injection, réplica) | **nada** — só ciphertext, IV e tag | **tudo** — a chave está em `private.app_secrets` |
 | Só o `.env` (leitura de arquivo no host) | chave sem ciphertext | chave sem ciphertext |
-| Backup do kit (`hostgator-setup-kit/backup.sh:19`) | só ciphertext | **tudo** |
+| Backup do kit (`vps-setup-kit/backup.sh:19`) | só ciphertext | **tudo** |
 
 O `backup.sh` roda `pg_dump` pela **conexão de schema** (`url_do_schema()`,
 `_common.sh:433-435`) **sem** `--schema=public` — de propósito, para o backup não sair
@@ -149,7 +149,7 @@ e ele testa **rotação do SEGREDO** (trocar a chave de API do provedor de IA pe
 tela, `PATCH /api/v1/ai/credentials/:id`) — **não** rotação da chave de cifra.
 
 O kit é explícito sobre a consequência, num comentário e não num mecanismo
-(`hostgator-setup-kit/_common.sh:1016-1018`):
+(`vps-setup-kit/_common.sh:1016-1018`):
 
 > *"Idempotente: reusa a chave do `.env` se existir (**trocá-la invalidaria dados
 > já cifrados**); gera se ausente e appenda ao `.env`."*

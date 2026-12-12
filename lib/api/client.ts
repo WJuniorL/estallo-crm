@@ -3,6 +3,7 @@ import type { ZodSchema } from "zod";
 import { ApiError, type ApiErrorBody } from "@/lib/api/types";
 import { mostrarAvisoOrgDivergente } from "@/lib/auth/aviso-org-divergente";
 import { CODIGO_ORG_DIVERGENTE, HEADER_ORG_DA_ABA, orgDaAba } from "@/lib/auth/org-da-aba";
+import { CODIGO_PLANO_EXPIRADO, EVENTO_PLANO_EXPIRADO } from "@/lib/cobranca/plano-expirado";
 import { randomId } from "@/lib/random-id";
 
 type HttpMethod = "GET" | "POST" | "PATCH" | "PUT" | "DELETE";
@@ -336,6 +337,9 @@ async function request<T>(
         if (res.status === 403 && e.code === "org_suspended") {
           irParaOHubDaSuspensao();
         }
+          if (res.status === 403 && e.code === CODIGO_PLANO_EXPIRADO && typeof window !== "undefined") {
+            window.dispatchEvent(new Event(EVENTO_PLANO_EXPIRADO));
+          }
         // #2335, metade 2: o servidor recusou a escrita porque a organização
         // que ESTA aba declarou diverge do cookie `active_org`. A tela traduz
         // o código no MESMO aviso da metade 1 (leitura) — mesma janela, mesma

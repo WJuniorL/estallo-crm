@@ -35,7 +35,7 @@ export GIT_AUTHOR_NAME=t GIT_AUTHOR_EMAIL=t@t.t GIT_COMMITTER_NAME=t GIT_COMMITT
 REPO_ROOT="$(cd "$(dirname "$0")/../.." && pwd)"
 # O namespace das imagens publicado, lido da FONTE (_common.sh) em vez de
 # repetido aqui: o que estes casos provam independe de quem publica as imagens.
-NS="$(sed -n 's/^IMG_NS="\(.*\)"$/\1/p' "$REPO_ROOT/hostgator-setup-kit/_common.sh" | head -1)"
+NS="$(sed -n 's/^IMG_NS="\(.*\)"$/\1/p' "$REPO_ROOT/vps-setup-kit/_common.sh" | head -1)"
 [ -n "$NS" ] || { echo "não consegui ler IMG_NS de _common.sh"; exit 1; }
 export NS
 
@@ -158,13 +158,13 @@ STUB
   chmod +x "$destino"
 }
 
-# kit DENTRO do projeto: <raiz>/estallo-crm/hostgator-setup-kit (o jeito que o
+# kit DENTRO do projeto: <raiz>/estallo-crm/vps-setup-kit (o jeito que o
 # cabeçalho do update.sh ensina, rodado de dentro do projeto).
 montar_instalacao() {
   local raiz="$1" proj="$1/estallo-crm"
   mkdir -p "$proj"
-  cp -RL "$REPO_ROOT/hostgator-setup-kit" "$proj/"
-  plantar_backup_duble "$proj/hostgator-setup-kit/backup.sh" "$raiz/marca-backup"
+  cp -RL "$REPO_ROOT/vps-setup-kit" "$proj/"
+  plantar_backup_duble "$proj/vps-setup-kit/backup.sh" "$raiz/marca-backup"
   montar_projeto "$proj"
 }
 
@@ -176,7 +176,7 @@ montar_instalacao() {
 montar_kit_na_raiz() {
   local raiz="$1" proj="$1/estallo-crm"
   mkdir -p "$proj"
-  cp -RL "$REPO_ROOT/hostgator-setup-kit/." "$raiz/"
+  cp -RL "$REPO_ROOT/vps-setup-kit/." "$raiz/"
   plantar_backup_duble "$raiz/backup.sh" "$raiz/marca-backup"
   montar_projeto "$proj"
 }
@@ -207,33 +207,33 @@ check "a saída não tem o \"No such file or directory\" do relato" \
 check "e nem o aviso de que a atualização seguiu sem backup" \
   nao_contem "backup preventivo falhou" "$OUT1"
 
-echo '── 2. Do diretório de cima, `bash deskcommcrm/hostgator-setup-kit/update.sh`'
+echo '── 2. Do diretório de cima, `bash deskcommcrm/vps-setup-kit/update.sh`'
 # A forma do cabeçalho do update.sh, executada do diretório de cima: depois do cd
 # do enter_project o caminho relativo passa a apontar para dentro dele mesmo.
 R2="$WORK/caso2"; mkdir -p "$R2"; montar_instalacao "$R2"
 OUT2="$WORK/saida2.txt"
-rodar_de "$R2" estallo-crm/hostgator-setup-kit/update.sh "$OUT2"; RC2="$RC"
+rodar_de "$R2" estallo-crm/vps-setup-kit/update.sh "$OUT2"; RC2="$RC"
 check "o backup.sh do kit foi EXECUTADO (a marca é dele)" test -f "$R2/marca-backup"
 check "e procurado NO KIT, não no diretório do projeto" \
-  grep -q "^zero=$R2/estallo-crm/hostgator-setup-kit/backup\.sh$" "$R2/marca-backup"
+  grep -q "^zero=$R2/estallo-crm/vps-setup-kit/backup\.sh$" "$R2/marca-backup"
 check "o kit anunciou o backup feito" grep -q "✓ backup feito" "$OUT2"
 check "a saída não tem o \"No such file or directory\" do relato" \
   nao_contem "No such file or directory" "$OUT2"
 check "e nem o aviso de que a atualização seguiu sem backup" \
   nao_contem "backup preventivo falhou" "$OUT2"
 
-echo '── 3. Do projeto, `bash hostgator-setup-kit/update.sh`: o jeito que sempre funcionou'
+echo '── 3. Do projeto, `bash vps-setup-kit/update.sh`: o jeito que sempre funcionou'
 # Este é o jeito que a revisão usou, e é o motivo de o defeito ter passado
 # batido: aqui o `cd` do enter_project NÃO muda o diretório corrente, então o
 # caminho relativo continuava valendo. Fica sob prova que não regrediu — e que o
 # caminho usado agora é ABSOLUTO: a marca guarda o `$0` inteiro, e com o defeito
-# no lugar ela traria só `hostgator-setup-kit/backup.sh`.
+# no lugar ela traria só `vps-setup-kit/backup.sh`.
 R3="$WORK/caso3"; mkdir -p "$R3"; montar_instalacao "$R3"
 OUT3="$WORK/saida3.txt"
-rodar_de "$R3/estallo-crm" hostgator-setup-kit/update.sh "$OUT3"; RC3="$RC"
+rodar_de "$R3/estallo-crm" vps-setup-kit/update.sh "$OUT3"; RC3="$RC"
 check "o backup.sh do kit foi EXECUTADO (a marca é dele)" test -f "$R3/marca-backup"
 check "e procurado NO KIT" \
-  grep -q "^zero=$R3/estallo-crm/hostgator-setup-kit/backup\.sh$" "$R3/marca-backup"
+  grep -q "^zero=$R3/estallo-crm/vps-setup-kit/backup\.sh$" "$R3/marca-backup"
 check "o kit anunciou o backup feito" grep -q "✓ backup feito" "$OUT3"
 
 printf '\nstatus: caso1=%s caso2=%s caso3=%s\n' "$RC1" "$RC2" "$RC3"

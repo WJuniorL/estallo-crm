@@ -41,8 +41,8 @@ Migrar de namespace não é renomear um repositório: é invalidar o `APP_IMAGE`
 mudança que as consertaria — o clássico problema de atualizar o atualizador.
 
 **Custo medido de uma migração futura:** o namespace vive numa constante única
-(`IMG_NS` em `hostgator-setup-kit/_common.sh`), mais o default de cada serviço em
-`docker-compose.prod.yml`, mais `.env.hostgator.example` e os docs — **mais** o `.env` de cada
+(`IMG_NS` em `vps-setup-kit/_common.sh`), mais o default de cada serviço em
+`docker-compose.prod.yml`, mais `.env.vps.example` e os docs — **mais** o `.env` de cada
 instalação viva, que é a parte que nenhum commit alcança. A consistência interna é vigiada por
 `tests/unit/namespace-das-imagens.test.ts`; no CI, a âncora externa em
 `tests/unit/namespace-das-imagens-runtime-owner.test.ts` compara o dono de `IMG_NS` com

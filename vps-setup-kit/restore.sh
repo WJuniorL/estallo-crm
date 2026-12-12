@@ -16,7 +16,7 @@
 # caminho que hoje funciona deixaria de funcionar. Sem elas, o psql avisa e
 # segue, saindo 0 num banco que restaurou.
 #
-#   bash hostgator-setup-kit/restore.sh backups/db-20260702-030000.sql.gz
+#   bash vps-setup-kit/restore.sh backups/db-20260702-030000.sql.gz
 source "$(dirname "$0")/_common.sh"
 enter_project
 
@@ -44,7 +44,7 @@ if tabela="$(pg_container -i postgres:17-alpine psql "$(url_do_schema)" \
     die "Não consegui conferir se o banco em $NEXT_PUBLIC_SUPABASE_URL está vazio (a contagem voltou [$tabela]): nada foi alterado." ;;
   esac
   if [ "$tabela" -gt 0 ]; then
-    die "O banco em $NEXT_PUBLIC_SUPABASE_URL já tem as tabelas do sistema ($tabela em public): nada foi alterado. Este backup só volta num banco vazio — por exemplo, um projeto Supabase novo em que o instalador ainda não rodou. Veja \"Restaurar um backup\" em hostgator-setup-kit/README.md, ou peça ajuda."
+    die "O banco em $NEXT_PUBLIC_SUPABASE_URL já tem as tabelas do sistema ($tabela em public): nada foi alterado. Este backup só volta num banco vazio — por exemplo, um projeto Supabase novo em que o instalador ainda não rodou. Veja \"Restaurar um backup\" em vps-setup-kit/README.md, ou peça ajuda."
   fi
 else
   die "Não consegui conferir se o banco em $NEXT_PUBLIC_SUPABASE_URL está vazio: nada foi alterado."

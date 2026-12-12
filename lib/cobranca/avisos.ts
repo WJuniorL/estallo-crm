@@ -49,37 +49,44 @@ export function textoDoAviso(
         severidade: "info",
       };
     case "venceu":
+      if (o.origem === "cancelamento") {
+        return {
+          titulo: comData("Seu período pago terminou em {data}"),
+          corpo: t("Contrate um plano dentro de cinco dias corridos para continuar operando. Depois desse prazo, os dados ficam disponíveis para consulta e os canais são desconectados."),
+          severidade: "warn",
+        };
+      }
       return o.origem === "teste"
         ? {
             titulo: comData("Seu teste grátis acabou em {data}"),
-            corpo: t("Assine em Plano e cobrança para continuar usando. Sem a assinatura, a conta é suspensa em alguns dias."),
+            corpo: t("Contrate um plano dentro de cinco dias corridos para continuar operando. Depois desse prazo, os dados ficam disponíveis para consulta e os canais são desconectados."),
             severidade: "warn",
           }
         : {
             titulo: comData("Não identificamos o pagamento de {data}"),
-            corpo: t("Se você pagou por boleto, aguarde a compensação (até 1 dia útil). Se ainda não pagou, use o link de pagamento."),
+            corpo: t("Renove dentro de cinco dias corridos após o vencimento. Se o pagamento não for confirmado, os dados ficam disponíveis para consulta e os canais são desconectados."),
             severidade: "warn",
           };
     case "suspende_em_breve":
       return {
-        titulo: comData("Sua conta será suspensa em {data}"),
+        titulo: comData("Sua conta ficará em modo somente leitura em {data}"),
         corpo: t(
           o.origem === "cancelamento"
-            ? "Você cancelou a assinatura. Assine de novo em Plano e cobrança para continuar usando."
-            : "A suspensão acontece se o pagamento não for confirmado até lá. Pague pelo link para evitar.",
+            ? "Você cancelou a assinatura. Contrate um plano para continuar operando e manter os canais conectados."
+            : "Se o pagamento não for confirmado até lá, os canais serão desconectados. Seus dados continuam disponíveis para consulta.",
         ),
         severidade: "critical",
       };
     case "suspensa":
       return {
-        titulo: t("Conta suspensa por falta de pagamento"),
-        corpo: t("A empresa volta a funcionar sozinha, na hora, assim que o pagamento for confirmado."),
+        titulo: t("Seu plano está expirado"),
+        corpo: t("Seus dados continuam disponíveis para consulta. Renove para voltar a operar e reconectar os canais."),
         severidade: "critical",
       };
     case "liberada":
       return {
         titulo: t("Sua conta foi liberada"),
-        corpo: t("Recebemos o pagamento e tudo voltou a funcionar. As conversas que chegaram durante a suspensão estão na Central, para revisão."),
+        corpo: t("Recebemos o pagamento e a conta já pode operar. Acesse Conexões para reconectar os canais."),
         severidade: "info",
       };
   }

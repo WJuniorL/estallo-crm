@@ -22,7 +22,7 @@ set -uo pipefail
 unset COMPOSE_PROJECT_NAME SINGLE_SERVER REVERSE_PROXY PSQL_DOCKER_NETWORK
 
 ROOT="$(cd "$(dirname "$0")/../.." && pwd)"
-KIT_DIR="$ROOT/hostgator-setup-kit"
+KIT_DIR="$ROOT/vps-setup-kit"
 INSTALLER="$KIT_DIR/install-single-server.sh"
 WORK="$(cd "$(mktemp -d)" && pwd -P)"
 trap 'rm -rf "$WORK"' EXIT

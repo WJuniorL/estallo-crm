@@ -1,5 +1,5 @@
 /**
- * `pnpm test:shell` roda `hostgator-setup-kit/test-validators.sh`.
+ * `pnpm test:shell` roda `vps-setup-kit/test-validators.sh`.
  *
  * É ele que cobre o `install.sh` (issue #191: os casos existiam e não rodavam
  * em job nenhum). Entrou no `test:shell` em 2026-08-08 e SAIU em silêncio em
@@ -18,7 +18,7 @@ describe("test:shell", () => {
     const pkg = JSON.parse(readFileSync(join(process.cwd(), "package.json"), "utf8")) as {
       scripts: Record<string, string>;
     };
-    expect(pkg.scripts["test:shell"]).toContain("bash hostgator-setup-kit/test-validators.sh");
+    expect(pkg.scripts["test:shell"]).toContain("bash vps-setup-kit/test-validators.sh");
   });
 
   // O CI só roda teste de shell por `pnpm test:shell` (ci.yml). Arquivo em

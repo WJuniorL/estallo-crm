@@ -14,7 +14,7 @@ vi.mock("sonner", () => ({ toast: { success: vi.fn(), error: vi.fn() } }));
 vi.mock("@/lib/api/client", () => ({ apiClient: { post: h.post, patch: h.patch, delete: h.del } }));
 vi.mock("@/components/feedback/ApiErrorToast", () => ({ showApiError: h.showApiError }));
 
-import { CardDeCobranca, fimDoDia } from "@/components/admin/tenants/CardDeCobranca";
+import { CardDeCobranca } from "@/components/admin/tenants/CardDeCobranca";
 import { ApiError } from "@/lib/api/types";
 
 const ORG = "bbbbbbbb-0000-4000-8000-000000000001";
@@ -44,7 +44,7 @@ describe("card Cobrança do tenant", () => {
     expect(screen.queryByRole("button", { name: "Dar prazo" })).toBeNull();
   });
 
-  it("com assinatura: trocar é PATCH, dar prazo manda o fim do dia, tornar isenta é DELETE", async () => {
+  it("com assinatura, troca o plano por PATCH e torna isenta por DELETE", async () => {
     const u = userEvent.setup();
     render(<CardDeCobranca orgId={ORG} planos={[BASICO, PRO]} assinatura={EM_TESTE} suspensaPorCobranca={false} rotuloAntigo={null} />);
     expect(screen.getByText("Teste grátis")).toBeTruthy();
@@ -52,14 +52,11 @@ describe("card Cobrança do tenant", () => {
     await u.click(screen.getByRole("button", { name: "Trocar plano" }));
     await waitFor(() => expect(h.patch).toHaveBeenCalledWith(BASE, { plano_id: PRO.id }));
     await waitFor(() => expect(h.invalidate).toHaveBeenCalledTimes(1));
-    await u.type(screen.getByLabelText("Dar prazo até"), "2026-10-20");
-    await u.click(screen.getByRole("button", { name: "Dar prazo" }));
-    await waitFor(() => expect(h.post).toHaveBeenCalledWith(`${BASE}/prazo`, { ate: fimDoDia("2026-10-20") }));
-    await waitFor(() => expect(h.invalidate).toHaveBeenCalledTimes(2));
+    expect(screen.queryByRole("button", { name: "Dar prazo" })).toBeNull();
     await u.click(screen.getByRole("button", { name: "Tornar isenta" }));
     await waitFor(() => expect(h.del).toHaveBeenCalledWith(BASE));
     // Ações e banner da página leem o cache ["admin","tenant",id]; o refresh não o toca.
-    await waitFor(() => expect(h.invalidate).toHaveBeenCalledTimes(3));
+    await waitFor(() => expect(h.invalidate).toHaveBeenCalledTimes(2));
     expect(h.invalidate).toHaveBeenLastCalledWith({ queryKey: ["admin", "tenant", ORG] });
   });
 
@@ -98,7 +95,4 @@ describe("card Cobrança do tenant", () => {
     expect(screen.queryByRole("alert")).toBeNull();
   });
 
-  it("fimDoDia devolve ISO UTC do fim daquele dia local", () => {
-    expect(new Date(fimDoDia("2026-10-20")).getTime()).toBe(new Date(2026, 9, 20, 23, 59, 59).getTime());
-  });
 });

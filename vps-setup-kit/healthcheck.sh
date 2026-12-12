@@ -40,7 +40,7 @@ step "Atualização pela tela (agente do host)"
 # minutos, com o erro indo só para o .update-agent.log e o `>/dev/null` do cron.
 # Para o dono, o sintoma é "o botão nunca apareceu": nenhuma pista, nenhum alarme.
 # Este bloco é a pista.
-if crontab -l 2>/dev/null | grep -q 'hostgator-setup-kit/agent.sh'; then
+if crontab -l 2>/dev/null | grep -q 'vps-setup-kit/agent.sh'; then
   c_grn "✓ agente instalado no cron (a cada 5 minutos)"
   log="$PROJECT_DIR/.update-agent.log"
   # Recência pela MTIME do arquivo, não parseando a data de dentro: `date -d` é
@@ -58,13 +58,13 @@ if crontab -l 2>/dev/null | grep -q 'hostgator-setup-kit/agent.sh'; then
     # `tail -n 200` do log_err já levou o cabeçalho embora.
     c_ylw "  $(awk '/^[0-9][0-9][0-9][0-9]-[0-9][0-9]-[0-9][0-9]T[^ ]* \[agent\] /{e=$0; next} NF{e=e" "$0} END{sub(/^ +/, "", e); if (length(e) > 300) e = substr(e, 1, 300) "..."; print e}' "$log")"
     c_ylw "  Se o botão de atualizar não aparece na tela, é por isto."
-    c_ylw "  Quase sempre resolve rodando: bash hostgator-setup-kit/update.sh"
+    c_ylw "  Quase sempre resolve rodando: bash vps-setup-kit/update.sh"
   else
     c_grn "✓ sem falhas recentes do agente"
   fi
 else
   c_ylw "⚠ o agente NÃO está no cron — o botão de atualizar não vai aparecer na tela."
-  c_ylw "  Ative rodando: bash hostgator-setup-kit/update.sh"
+  c_ylw "  Ative rodando: bash vps-setup-kit/update.sh"
 fi
 
 step "E-mails de acesso (confirmar conta e redefinir senha)"
@@ -87,7 +87,7 @@ step "E-mails de acesso (confirmar conta e redefinir senha)"
 case "${NEXT_PUBLIC_SUPABASE_URL:-}" in
   https://*.supabase.co*)
     c_grn "✓ Supabase na nuvem — os e-mails são configurados pela Management API."
-    c_dim "  Quem cuida disso é: bash hostgator-setup-kit/marca-emails.sh"
+    c_dim "  Quem cuida disso é: bash vps-setup-kit/marca-emails.sh"
     ;;
   "")
     c_ylw "⚠ NEXT_PUBLIC_SUPABASE_URL vazia no .env — não dá para saber a topologia."
@@ -105,7 +105,7 @@ fetch('http://127.0.0.1:3000/email-templates/confirmation').then(r=>r.text()).th
       c_grn "✓ o app serve o molde em /email-templates/confirmation"
     elif [ -n "$molde" ]; then
       c_ylw "⚠ /email-templates/confirmation respondeu, mas sem o token_hash esperado."
-      c_ylw "  Esta versão do app é anterior à correção. Rode: bash hostgator-setup-kit/update.sh"
+      c_ylw "  Esta versão do app é anterior à correção. Rode: bash vps-setup-kit/update.sh"
     else
       c_ylw "⚠ o app não serviu /email-templates/confirmation."
       c_ylw "  Ou está fora do ar, ou é uma versão anterior à correção."
@@ -132,7 +132,7 @@ fetch('http://127.0.0.1:3000/email-templates/confirmation').then(r=>r.text()).th
       c_ylw "  a sessão quando o clique vem do webmail."
       if [ "${SINGLE_SERVER:-0}" = "1" ]; then
         # O Supabase é do kit: quem grava é o update.sh, pela rede privada (#2587).
-        c_ylw "  Rode: bash hostgator-setup-kit/update.sh  (ele grava os moldes no auth deste Supabase:"
+        c_ylw "  Rode: bash vps-setup-kit/update.sh  (ele grava os moldes no auth deste Supabase:"
         c_ylw "    GOTRUE_MAILER_TEMPLATES_CONFIRMATION=${BASE_INTERNA_DO_APP:-http://app:3000}/email-templates/confirmation"
         c_ylw "    GOTRUE_MAILER_TEMPLATES_RECOVERY=${BASE_INTERNA_DO_APP:-http://app:3000}/email-templates/recovery )"
       else
@@ -148,7 +148,7 @@ fetch('http://127.0.0.1:3000/email-templates/confirmation').then(r=>r.text()).th
       if [ "${SINGLE_SERVER:-0}" = "1" ] && [ -n "${NEXT_PUBLIC_APP_URL:-}" ] \
          && [ "$apontado" = "${NEXT_PUBLIC_APP_URL%/}/email-templates/confirmation" ]; then
         c_ylw "⚠ o GoTrue ($dono) busca o molde pelo domínio público, não pela rede privada."
-        c_ylw "  Atrás de um proxy externo essa busca pode dar timeout. Rode: bash hostgator-setup-kit/update.sh"
+        c_ylw "  Atrás de um proxy externo essa busca pode dar timeout. Rode: bash vps-setup-kit/update.sh"
         c_dim "  $apontado"
         apontado=""  # já avisado: não cair no ✓ abaixo, que diria o contrário
       fi

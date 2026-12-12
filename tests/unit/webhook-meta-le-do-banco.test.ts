@@ -1,6 +1,10 @@
 import { createHmac } from "node:crypto";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
+vi.mock("@/lib/cobranca/acesso-da-assinatura-db", () => ({
+  consultarAcessoDaAssinatura: async () => ({ tipo: "liberado" }),
+}));
+
 /**
  * A ROTA DO WEBHOOK LÊ A CREDENCIAL DO BANCO — E O `.env` CONTINUA SENDO O PISO.
  *

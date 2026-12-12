@@ -81,7 +81,7 @@ jobs:
   # `type=semver`, que publica `X.Y.Z` do mesmo jeito. A branch protection não
   # cobre isto: ela vale para a branch `main`, não para refs de tag.
   #
-  # E o alcance disso é o parque inteiro: `hostgator-setup-kit/agent.sh` oferece
+  # E o alcance disso é o parque inteiro: `vps-setup-kit/agent.sh` oferece
   # a MAIOR tag `v*` a toda VPS instalada, sem olhar de onde ela veio. Este repo
   # já teve na árvore local uma tag `v1.4.0` de um FORK — ela existe hoje
   # renomeada para `jmpo/v1.4.0` justamente para não colidir com a numeração

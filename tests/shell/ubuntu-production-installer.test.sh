@@ -35,7 +35,7 @@ check "opção desconhecida é recusada" test "$rc_invalido" -eq 2
 check "recusa mostra o uso" grep -q "Uso: bash ubuntu-production-installer.sh" <<<"$saida_invalida"
 
 check "delega ao instalador single-server" \
-  grep -q 'hostgator-setup-kit/install-single-server.sh' "$SCRIPT"
+  grep -q 'vps-setup-kit/install-single-server.sh' "$SCRIPT"
 check "guarda de arquitetura permite amd64 e ARM64" \
   grep -q 'x86_64|amd64|aarch64|arm64' "$SCRIPT"
 check "recusa explica as duas arquiteturas publicadas" \

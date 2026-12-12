@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 #
-# Estallo CRM — instalador self-host para VPS (HostGator).
+# Estallo CRM — instalador self-host para VPS.
 #
 # Idempotente: pode rodar de novo sem estragar nada. Dependências no host:
 # só docker, docker compose, git, openssl, curl. psql/bootstrap rodam via Docker.
@@ -222,7 +222,7 @@ show_recovery() {
   printf '  %s\n' "rm -f .env                                    # $(t "apaga a configuração digitada")"
   printf '  %s\n' "rm -f ${MARCA_INSTALACAO_NOME:-.deskcomm-instalado}          # $(t "apaga o marcador desta instalação")"
   printf '  %s\n' "docker compose $(dc_files) down -v          # $(t "derruba o que subiu")"
-  printf '  %s\n' "bash ${KIT_DIR:-hostgator-setup-kit}/install.sh   # $(t "começa de novo")"
+  printf '  %s\n' "bash ${KIT_DIR:-vps-setup-kit}/install.sh   # $(t "começa de novo")"
   printf '\n%s\n' "$(t "Se o schema chegou a ser aplicado e você quer o banco limpo de novo,")"
   printf '%s\n'   "$(t "abra o Supabase > SQL Editor e rode (ATENÇÃO: apaga todos os dados):")"
   printf '  %s\n\n' "drop schema public cascade; create schema public;"
@@ -917,7 +917,7 @@ step "$(t "Verificando dependências")"
 # VPS "cru" (Hetzner, DigitalOcean, Contabo…) não vem com Docker. Antes isto era
 # um beco sem saída: o script morria dizendo "instale antes de continuar" e a
 # pessoa — que por definição não é técnica — ficava sem saber como. Hospedagens
-# com template (Hostinger, HostGator) já trazem Docker, então o caso nunca
+# com template (por exemplo, Hostinger) já trazem Docker, então o caso nunca
 # aparecia para quem escreveu o kit.
 #
 # O instalador oficial do Docker é o mesmo comando da documentação deles; não
@@ -966,7 +966,7 @@ if [ -r /proc/meminfo ]; then
   if ram_abaixo_do_recomendado "$mem_kb"; then
     c_ylw "$(t "⚠ Este servidor tem ~{1}MB de RAM. O CRM sobe, mas fica no limite:" "$((mem_kb/1024))")"
     c_ylw "$(t "  são 7 contêineres e o WhatsApp usa ~150MB por número conectado.")"
-    c_ylw "$(t "  Adicione swap antes de operar — ver docs/runbooks/waha-hostgator.md.")"
+    c_ylw "$(t "  Adicione swap antes de operar — ver docs/runbooks/waha-em-vps.md.")"
   fi
 fi
 
@@ -1163,7 +1163,7 @@ e, se for mesmo um Traefik, ponha REVERSE_PROXY=traefik no .env e rode de novo."
       printf '%s\n'     "$(t "  Na prática: o CRM que está no ar passaria a rodar com o .env DESTA pasta")"
       printf '%s\n\n'   "$(t "  (outro banco, outras chaves), e as conexões de WhatsApp cairiam.")"
       printf '%s\n'     "$(t "  Quer atualizar o que já existe? Use aquela pasta:")"
-      printf '%s\n\n'   "       cd ${dono_arvore} && bash hostgator-setup-kit/update.sh"
+      printf '%s\n\n'   "       cd ${dono_arvore} && bash vps-setup-kit/update.sh"
       printf '%s\n'     "$(t "  Quer mesmo uma SEGUNDA instalação nesta VPS? Ela precisa de nome de")"
       printf '%s\n'     "$(t "  projeto e domínio próprios — ponha no .env desta pasta, antes de rodar:")"
       printf '%s\n\n'   "       COMPOSE_PROJECT_NAME=deskcomm-$(basename "${_minha_arvore}" | tr 'A-Z' 'a-z')-2"
@@ -1180,7 +1180,7 @@ e, se for mesmo um Traefik, ponha REVERSE_PROXY=traefik no .env e rode de novo."
     printf '%s\n\n'   "$(t "  segundo proxy nelas não funciona: o Docker recusa e a instalação para.")"
     printf '%s\n'     "$(t "  Como resolver, na ordem do mais provável:")"
     printf '\n%s\n'   "$(t "  1. Já é outro Estallo CRM neste servidor? Então use aquele — entre na")"
-    printf '%s\n'     "$(t "     pasta dele e rode: bash hostgator-setup-kit/update.sh")"
+    printf '%s\n'     "$(t "     pasta dele e rode: bash vps-setup-kit/update.sh")"
     printf '\n%s\n'   "$(t "  2. Não usa mais o que está ocupando? Desligue e rode este instalador de novo:")"
     [ -n "$dono_portas" ] && printf '%s\n' "$(t "       docker stop {1}" "$dono_portas")"
     printf '\n%s\n'   "$(t "  3. Quer manter os dois no ar? Aí o CRM tem de sair por um proxy só, e isso")"
@@ -1360,7 +1360,7 @@ elif [ -n "$VERSAO_ALVO" ]; then
   # calado: o dono precisa saber que duas peças dele saíram do fonte local.
   c_ylw "$(t "⚠ As imagens do worker e do agendador ainda não estão publicadas.")"
   c_ylw "$(t "  Elas serão construídas neste servidor — leva alguns minutos a mais.")"
-  c_ylw "$(t "  Rode 'bash hostgator-setup-kit/update.sh' quando a próxima versão sair.")"
+  c_ylw "$(t "  Rode 'bash vps-setup-kit/update.sh' quando a próxima versão sair.")"
 else
   # Falha ABERTA: sem rede ou sem tag no remoto, segue como antes. Travar a
   # instalação por não resolver um número seria trocar previsibilidade por
@@ -1368,7 +1368,7 @@ else
   # num canal móvel em vez de numa versão.
   VERSAO_ALVO="latest"
   c_ylw "$(t "⚠ Não consegui descobrir a última versão publicada (rede?).")"
-  c_ylw "$(t "  Instalando pelo canal 'latest'. Depois rode: bash hostgator-setup-kit/update.sh")"
+  c_ylw "$(t "  Instalando pelo canal 'latest'. Depois rode: bash vps-setup-kit/update.sh")"
 fi
 IMAGEM_APP_DEFAULT="${IMG_APP}:${VERSAO_ALVO}"
 
@@ -2076,7 +2076,7 @@ $(sed 's/^/    /' "$PENDENCIA_EMAIL")
   $(t "Depois é só salvar — não precisa reiniciar nada aqui.")
 
   $(t "Para o instalador fazer isso sozinho da próxima vez, rode")
-  $(t "\`bash hostgator-setup-kit/install.sh\` de novo e informe o token de")
+  $(t "\`bash vps-setup-kit/install.sh\` de novo e informe o token de")
   $(t "acesso quando ele perguntar (supabase.com/dashboard/account/tokens).")
 PEND
 }
@@ -2117,7 +2117,7 @@ $(sed 's/^/    /' "$PENDENCIA_EMAIL")
 
   $(t "Depois reinicie só o auth do seu Supabase e confira aqui com:")
 
-       bash hostgator-setup-kit/healthcheck.sh
+       bash vps-setup-kit/healthcheck.sh
 PEND
 }
 
@@ -2146,7 +2146,7 @@ $(c_ylw "  ─── $(t "A IA ainda não atende — falta cadastrar a chave") �
 
   $(t "Quando tiver a chave ({1}), rode o instalador de novo:" "$var")
 
-      bash hostgator-setup-kit/install.sh
+      bash vps-setup-kit/install.sh
 PEND
 }
 
@@ -2190,7 +2190,7 @@ PEND
   $(t "No SEU Supabase, os e-mails de acesso (senha, cadastro) também saem pelo")
   $(t "SMTP do CRM. Depois de salvar na tela, rode:")
 
-      bash hostgator-setup-kit/update.sh
+      bash vps-setup-kit/update.sh
 PEND
 }
 
@@ -2480,7 +2480,7 @@ $(pendencia_da_ia)
 
   4. $(t "A verificação em duas etapas é OPCIONAL: quem quiser liga em")
        $(t "Configurações → Segurança (guarde os códigos de recuperação).")
-       $(t "Perdeu o celular?") bash hostgator-setup-kit/reset-mfa.sh ${OWNER_EMAIL}
+       $(t "Perdeu o celular?") bash vps-setup-kit/reset-mfa.sh ${OWNER_EMAIL}
 
 $(c_grn "  ─── $(t "A comunidade") ──────────────────────────────────────")
 
@@ -2494,9 +2494,9 @@ $(telemetria_no_banner)
   $(t "Comandos úteis:")
     $(t "ver logs:")      docker compose $(dc_files) logs -f app
     $(t "reiniciar:")     docker compose $(dc_files) restart
-    $(t "atualizar:")     bash hostgator-setup-kit/update.sh
-    $(t "backup:")        bash hostgator-setup-kit/backup.sh
-    $(t "trocar config:") bash hostgator-setup-kit/install.sh
+    $(t "atualizar:")     bash vps-setup-kit/update.sh
+    $(t "backup:")        bash vps-setup-kit/backup.sh
+    $(t "trocar config:") bash vps-setup-kit/install.sh
                    $(t "(mostra tudo o que você respondeu e deixa corrigir por número)")
     $(t "recomeçar:")     docker compose $(dc_files) down -v && rm -f .env ${MARCA_INSTALACAO_NOME:-.deskcomm-instalado}
                    $(t "(derruba tudo; depois rode o install.sh de novo)")

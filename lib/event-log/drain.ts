@@ -14,6 +14,7 @@ import {
 import { dispatchEvent, getRegisteredHandlers, type EventRow } from "@/lib/event-log/dispatcher";
 import { logger } from "@/lib/logger";
 import { ehOperante } from "@/lib/organizacao/operante";
+import { acessoDaLinhaDaAssinatura, type LinhaDaAssinaturaParaAcesso } from "@/lib/cobranca/acesso-da-assinatura";
 
 const MAX_ATTEMPTS = 5;
 
@@ -317,7 +318,7 @@ export async function drainEventLog(
   if (orgIds.length) {
     const { data: orgs, error: orgErr } = await admin
       .from("organizations")
-      .select("id, status")
+      .select("id, status, cobranca_assinaturas(estado, trial_ate, vencida_desde, proximo_vencimento)")
       .in("id", orgIds);
     if (orgErr) {
       logger.error("[event-log.drain] status das organizações indisponível — lote adiado", {
@@ -325,9 +326,17 @@ export async function drainEventLog(
       });
       return summary;
     }
+    const agora = new Date();
     const operantes = new Set(
-      ((orgs ?? []) as Array<{ id: string; status: string | null }>)
-        .filter((o) => ehOperante(o.status))
+      ((orgs ?? []) as unknown as Array<{
+        id: string;
+        status: string | null;
+        cobranca_assinaturas: LinhaDaAssinaturaParaAcesso | LinhaDaAssinaturaParaAcesso[] | null;
+      }>)
+        .filter((o) => {
+          const a = Array.isArray(o.cobranca_assinaturas) ? o.cobranca_assinaturas[0] : o.cobranca_assinaturas;
+          return ehOperante(o.status) && acessoDaLinhaDaAssinatura(a, agora).tipo !== "somente_leitura";
+        })
         .map((o) => o.id),
     );
     for (const id of orgIds) if (!operantes.has(id)) parados.add(id);

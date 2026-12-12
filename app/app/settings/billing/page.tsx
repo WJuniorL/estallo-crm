@@ -4,12 +4,16 @@ import { requireAuth, resolveActiveOrg } from "@/lib/auth/server";
 import { ROLE_RANK } from "@/lib/auth/types";
 import { AcoesDaAssinatura } from "@/components/cobranca/AcoesDaAssinatura";
 import { EscolhaDePlano } from "@/components/cobranca/EscolhaDePlano";
+import { ModalPlanoExpirado } from "@/components/cobranca/ModalPlanoExpirado";
 import { PainelDaAssinatura } from "@/components/cobranca/PainelDaAssinatura";
 import { ehIntervalo } from "@/lib/cobranca/intervalo";
 import { lerPainelDaAssinatura } from "@/lib/cobranca/painel";
+import { lerAcessoDaAssinatura } from "@/lib/cobranca/acesso-da-assinatura-servidor";
+import { TITULO_PLANO_EXPIRADO } from "@/lib/cobranca/plano-expirado";
 import { traduzir } from "@/lib/i18n/dicionario";
 import { moduloLigado } from "@/lib/instalacao/modulos";
 import { vitrineDoCatalogo, type PlanoDaVitrine } from "@/lib/planos/catalogo";
+import { tipoDaSuspensao } from "@/lib/organizacao/operante";
 import { createAdminClient } from "@/lib/supabase/admin";
 
 export const metadata = { title: "Plano e cobrança" };
@@ -24,15 +28,28 @@ export const dynamic = "force-dynamic";
  * A troca de plano mora na vitrine; por isso as ações recebem `planosParaTroca`
  * vazio — duas portas para a mesma troca confundem.
  */
-export default async function BillingPage({ searchParams }: { searchParams: Promise<{ voltou?: string }> }) {
-  // spec 13 §4: billing é admin-only (viewer/agent/manager = none).
+export default async function BillingPage({ searchParams }: { searchParams: Promise<{ voltou?: string; plano_expirado?: string }> }) {
   const user = await requireAuth();
   const activeOrg = await resolveActiveOrg(user);
-  if (!activeOrg || ROLE_RANK[activeOrg.role] < ROLE_RANK.admin) {
-    redirect("/403");
-  }
+  if (!activeOrg) redirect("/403");
   const idioma = user.idioma;
   const t = (texto: string) => traduzir(texto, idioma);
+  const params = await searchParams;
+  const planoExpirado = async () => tipoDaSuspensao(activeOrg.org_status, activeOrg.suspended_kind) === "cobranca" ||
+    (await lerAcessoDaAssinatura(activeOrg.orgId)).tipo === "somente_leitura";
+  const modalDaRecusa = params.plano_expirado === "1" && await planoExpirado()
+    ? <ModalPlanoExpirado somenteLeitura={false} abrirAoEntrar />
+    : null;
+  if (ROLE_RANK[activeOrg.role] < ROLE_RANK.admin) {
+    if (!(await planoExpirado())) redirect("/403");
+    return (
+      <section className="mx-auto max-w-2xl space-y-3 p-6">
+        {modalDaRecusa}
+        <h1 className="text-2xl font-semibold">{t(TITULO_PLANO_EXPIRADO)}</h1>
+        <p>{t("Peça à pessoa que administra a empresa para renovar ou contratar um plano.")}</p>
+      </section>
+    );
+  }
   const admin = createAdminClient();
   const painel = (await moduloLigado(admin, "cobranca")) ? await lerPainelDaAssinatura(admin, activeOrg.orgId) : null;
 
@@ -43,6 +60,7 @@ export default async function BillingPage({ searchParams }: { searchParams: Prom
 
   return (
     <div className="mx-auto w-full max-w-6xl space-y-6 p-4 md:p-6">
+      {modalDaRecusa}
       <header>
         <p className="mb-2 text-xs font-semibold tracking-wider text-accent-text uppercase">{t("Seu próximo passo")}</p>
         {/* Mesmo nome do item de menu (catalogo.ts), ligada ou não. */}
@@ -62,7 +80,7 @@ export default async function BillingPage({ searchParams }: { searchParams: Prom
               planosParaTroca={[]}
               provedor={painel.checkout.provedor}
               documentoDoCadastro={painel.checkout.documentoDoCadastro}
-              voltouDoCheckout={(await searchParams).voltou === "1"}
+              voltouDoCheckout={params.voltou === "1"}
               noHub={false}
               fuso={painel.fuso}
             />

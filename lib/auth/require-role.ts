@@ -29,10 +29,13 @@ import type { NextResponse } from "next/server";
 import { fail, type ApiError } from "@/lib/api/wrappers";
 import { audit } from "@/lib/audit";
 import { CODIGO_ORG_DIVERGENTE, HEADER_ORG_DA_ABA } from "@/lib/auth/org-da-aba";
+import { CABECALHO_METODO_HTTP, ehLeituraHttp } from "@/lib/auth/metodo-da-requisicao";
 import { loadAuthUser, mfaEmDivida, orgAtivaSemPortao } from "@/lib/auth/server";
 import { ROLE_RANK, type ActiveOrg, type AuthUser, type Role } from "@/lib/auth/types";
+import { lerAcessoDaAssinatura } from "@/lib/cobranca/acesso-da-assinatura-servidor";
+import { CODIGO_PLANO_EXPIRADO, TITULO_PLANO_EXPIRADO } from "@/lib/cobranca/plano-expirado";
 import { traduzir } from "@/lib/i18n/dicionario";
-import { STATUS_OPERANTE, ehOperante } from "@/lib/organizacao/operante";
+import { STATUS_OPERANTE, ehOperante, podeConsultarOrganizacao } from "@/lib/organizacao/operante";
 import { createClient } from "@/lib/supabase/server";
 
 export type RoleCheck =
@@ -65,13 +68,39 @@ interface RequireRoleOpts {
   organizationId?: string;
   /** Deixa passar org NÃO operante. Só rotas de LGPD e de cobrança. */
   permiteOrgSuspensa?: boolean;
+  /** GET que inicia uma operação, como conectar um canal ou autorizar uma conta. */
+  exigeOrgOperante?: boolean;
 }
 
 /** O 403 da org não operante — o MESMO em `requireRole` e em `orgAtivaDaApi`. */
-function orgSuspensa(user: AuthUser, requestId?: string): NextResponse<ApiError> {
+function orgSuspensa(user: AuthUser, org: ActiveOrg, requestId?: string): NextResponse<ApiError> {
+  if (podeConsultarOrganizacao(org.org_status, org.suspended_kind)) {
+    return fail(CODIGO_PLANO_EXPIRADO, traduzir(TITULO_PLANO_EXPIRADO, user.idioma), 403, { requestId });
+  }
   return fail("org_suspended", traduzir("A conta desta empresa está suspensa.", user.idioma), 403, {
     requestId,
   });
+}
+
+async function erroDoAcessoDaOrg(org: ActiveOrg, user: AuthUser, requestId?: string, exigeOrgOperante = false) {
+  if (!podeConsultarOrganizacao(org.org_status, org.suspended_kind)) return orgSuspensa(user, org, requestId);
+  let metodo: string | null;
+  try {
+    metodo = (await headers()).get(CABECALHO_METODO_HTTP);
+  } catch {
+    metodo = null;
+  }
+  if (!exigeOrgOperante && ehLeituraHttp(metodo)) return null;
+  if (!ehOperante(org.org_status)) return orgSuspensa(user, org, requestId);
+  if (!exigeOrgOperante && metodo === null) return null;
+  try {
+    if ((await lerAcessoDaAssinatura(org.orgId)).tipo === "somente_leitura") {
+      return fail(CODIGO_PLANO_EXPIRADO, traduzir(TITULO_PLANO_EXPIRADO, user.idioma), 403, { requestId });
+    }
+  } catch {
+    return fail("upstream_unavailable", traduzir("Não foi possível conferir sua assinatura.", user.idioma), 503, { requestId });
+  }
+  return null;
 }
 
 export type OrgDaApi =
@@ -88,10 +117,15 @@ export type OrgDaApi =
  * (cerca `tests/unit/api-nao-redireciona-org-suspensa.test.ts`).
  * Sem usuário, sem org: `{ ok: true, org: null }`, e a rota responde o seu "sem org".
  */
-export async function orgAtivaDaApi(user: AuthUser | null, requestId?: string): Promise<OrgDaApi> {
+export async function orgAtivaDaApi(
+  user: AuthUser | null,
+  requestId?: string,
+  { exigeOrgOperante }: Pick<RequireRoleOpts, "exigeOrgOperante"> = {},
+): Promise<OrgDaApi> {
   const org = user ? await orgAtivaSemPortao(user) : null;
-  if (user && org && !ehOperante(org.org_status)) {
-    return { ok: false, response: orgSuspensa(user, requestId) };
+  if (user && org) {
+    const erro = await erroDoAcessoDaOrg(org, user, requestId, exigeOrgOperante);
+    if (erro) return { ok: false, response: erro };
   }
   return { ok: true, org };
 }
@@ -123,6 +157,7 @@ export async function requireRole(min: Role, opts: RequireRoleOpts = {}): Promis
     allowPlatformAdmin = false,
     organizationId,
     permiteOrgSuspensa = false,
+    exigeOrgOperante = false,
   } = opts;
 
   const user = await loadAuthUser();
@@ -211,8 +246,9 @@ export async function requireRole(min: Role, opts: RequireRoleOpts = {}): Promis
 
   // ANTES do atalho de platform admin: nada que custe ou saia roda em org
   // parada, nem pelas mãos do dono da instalação.
-  if (!permiteOrgSuspensa && !ehOperante(org.org_status)) {
-    return { ok: false, response: orgSuspensa(user, requestId) };
+  if (!permiteOrgSuspensa) {
+    const erro = await erroDoAcessoDaOrg(org, user, requestId, exigeOrgOperante);
+    if (erro) return { ok: false, response: erro };
   }
 
   if (user.is_platform_admin && !user.support && allowPlatformAdmin !== false) {

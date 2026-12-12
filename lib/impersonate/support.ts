@@ -44,10 +44,14 @@ export async function requireSupportWrite(targetOrganizationId?: string) {
 /** Identidade vem do state HMAC já verificado, nunca do body. */
 export async function supportCallbackWriteAllowed(organizationId: string, actorId?: string, sessionId?: string): Promise<boolean> {
   const { createAdminClient } = await import("@/lib/supabase/admin");
-  const { data, error } = await createAdminClient().rpc("fn_support_callback_write_allowed", {
-    p_org: organizationId, p_actor: actorId ?? null, p_session: sessionId ?? null,
-  });
-  return !error && data === true;
+  const admin = createAdminClient();
+  const [support, operante] = await Promise.all([
+    admin.rpc("fn_support_callback_write_allowed", {
+      p_org: organizationId, p_actor: actorId ?? null, p_session: sessionId ?? null,
+    }),
+    admin.rpc("fn_org_operante", { p_org: organizationId }),
+  ]);
+  return !support.error && support.data === true && !operante.error && operante.data === true;
 }
 export async function authenticatedSessionId(): Promise<string> {
   const db = await createClient();

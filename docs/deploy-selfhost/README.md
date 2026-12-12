@@ -24,7 +24,7 @@
 
 ```bash
 git clone https://github.com/melgarafael/DeskcommCRM.git && cd DeskcommCRM
-cp .env.hostgator.example .env   # o template de produção (o .env.example é o de dev)
+cp .env.vps.example .env   # o template de produção (o .env.example é o de dev)
 ```
 
 Edite o `.env` e preencha (mínimo):
@@ -135,10 +135,10 @@ Para conferir quem é quem na sua instalação, sem acreditar neste texto:
 
 ```bash
 # cada linha diz "chamada ao Postgres → com qual string"
-grep -nE '(psql|pg_dump) "' hostgator-setup-kit/*.sh
+grep -nE '(psql|pg_dump) "' vps-setup-kit/*.sh
 ```
 
-`url_do_schema` (em `hostgator-setup-kit/_common.sh`) é a resolução: usa
+`url_do_schema` (em `vps-setup-kit/_common.sh`) é a resolução: usa
 `SUPABASE_DB_ADMIN_URL` e, ausente ou vazia, cai em `SUPABASE_DB_URL`.
 
 Duas consequências que valem saber antes de escolher onde declarar:
@@ -146,7 +146,7 @@ Duas consequências que valem saber antes de escolher onde declarar:
 - O `docker-compose.prod.yml` entrega o `.env` inteiro ao `app`, ao `worker`
   e, com telefonia, ao `voice-agent` (`env_file: .env`), e todo serviço que
   recebe o `.env` a neutraliza no `environment:` — declará-la ali não a expõe. Para não deixá-la no arquivo, passe-a só no comando:
-  `SUPABASE_DB_ADMIN_URL='...' bash hostgator-setup-kit/install.sh`.
+  `SUPABASE_DB_ADMIN_URL='...' bash vps-setup-kit/install.sh`.
 - Em compensação, o `update.sh` roda **sozinho** (cron do `agent.sh`) e é ele
   que entrega migration nova ao clone. Sem a chave no `.env`, cada atualização
   precisa da sua mão. Escolha consciente, não descuido.
@@ -180,7 +180,7 @@ chegando com link para `https://SEU_DOMINIO/auth/confirm`.
 
 ```bash
 export SUPABASE_ACCESS_TOKEN=sbp_...      # supabase.com/dashboard/account/tokens
-bash hostgator-setup-kit/marca-emails.sh
+bash vps-setup-kit/marca-emails.sh
 ```
 
 Ele sobe assunto e corpo dos dois e-mails **com a marca da sua instalação**
@@ -270,7 +270,7 @@ script.
 > Esta seção mandava exatamente isso até 2026-09-10. Se você seguiu a versão
 > antiga, troque as duas variáveis pelas URLs acima.
 
-`bash hostgator-setup-kit/marca-emails.sh --render-em <dir>` continua existindo
+`bash vps-setup-kit/marca-emails.sh --render-em <dir>` continua existindo
 para **inspecionar** o HTML antes, ou para quem prefere servir os moldes por
 conta própria — num caminho HTTP seu, nunca como caminho de arquivo.
 
@@ -303,7 +303,7 @@ conta própria — num caminho HTTP seu, nunca como caminho de arquivo.
   (`FLYWHEEL_INTERVAL_MS`) e grava PROPOSTAS de melhoria de prompt em
   `flywheel_distiller_proposals`. Nada é aplicado sozinho: revise e cole o
   bullet no prompt do agente na tela, publicando uma versão nova.
-- **Atualizar**: `bash hostgator-setup-kit/update.sh` — ele puxa a tag publicada,
+- **Atualizar**: `bash vps-setup-kit/update.sh` — ele puxa a tag publicada,
   re-aplica o `baseline.sql` (idempotente), sobe e faz backup antes. Não use
   `up -d --build`: isso reconstrói na sua máquina em vez de puxar a imagem
   testada, e **numa VPS com proxy reverso próprio o `up -d` precisa dos dois

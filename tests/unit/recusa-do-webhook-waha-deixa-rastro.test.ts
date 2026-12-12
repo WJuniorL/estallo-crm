@@ -1,5 +1,9 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
+vi.mock("@/lib/cobranca/acesso-da-assinatura-db", () => ({
+  consultarAcessoDaAssinatura: async () => ({ tipo: "liberado" }),
+}));
+
 /**
  * As duas rotas do webhook do canal por QR — a GLOBAL (a sessão do corpo
  * resolve a organização) e a POR TOKEN (o token do caminho resolve) — e o

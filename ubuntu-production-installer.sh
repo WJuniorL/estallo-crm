@@ -7,7 +7,7 @@
 set -Eeuo pipefail
 
 readonly ROOT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
-readonly KIT_INSTALLER="$ROOT_DIR/hostgator-setup-kit/install-single-server.sh"
+readonly KIT_INSTALLER="$ROOT_DIR/vps-setup-kit/install-single-server.sh"
 
 COLOR=0
 if [[ -t 1 && -z "${NO_COLOR:-}" ]]; then COLOR=1; fi
@@ -76,7 +76,7 @@ main() {
   # shellcheck disable=SC1091
   . /etc/os-release
   [[ "${ID:-}" == "ubuntu" || "${ID_LIKE:-}" == *ubuntu* || "${ID_LIKE:-}" == *debian* ]] \
-    || die "Distribuição não suportada (${PRETTY_NAME:-desconhecida}). Em outro Linux, use diretamente hostgator-setup-kit/install.sh."
+    || die "Distribuição não suportada (${PRETTY_NAME:-desconhecida}). Em outro Linux, use diretamente vps-setup-kit/install.sh."
 
   case "$(uname -m)" in
     x86_64|amd64|aarch64|arm64) ;;

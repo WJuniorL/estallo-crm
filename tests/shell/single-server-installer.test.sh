@@ -4,10 +4,10 @@
 set -uo pipefail
 
 ROOT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd -P)"
-INSTALLER="$ROOT_DIR/hostgator-setup-kit/install-single-server.sh"
-CANONICAL="$ROOT_DIR/hostgator-setup-kit/install.sh"
-COMMON="$ROOT_DIR/hostgator-setup-kit/_common.sh"
-OVERRIDE="$ROOT_DIR/hostgator-setup-kit/supabase-single-server.override.yml"
+INSTALLER="$ROOT_DIR/vps-setup-kit/install-single-server.sh"
+CANONICAL="$ROOT_DIR/vps-setup-kit/install.sh"
+COMMON="$ROOT_DIR/vps-setup-kit/_common.sh"
+OVERRIDE="$ROOT_DIR/vps-setup-kit/supabase-single-server.override.yml"
 FAILS=0
 
 check() {
@@ -40,7 +40,7 @@ check "Caddy publica somente rotas Supabase necessarias" grep -q '@supabase path
 check "Studio nao e publicado pelo Caddy" bash -c '! grep -q "/studio" "$1"' _ "$ROOT_DIR/Caddyfile.single-server"
 check "Compose conecta Caddy a rede privada" grep -q 'supabase_private' "$ROOT_DIR/docker-compose.single-server.yml"
 check "dominio resolve internamente para o Caddy" grep -q -- '- ${DOMAIN}' "$ROOT_DIR/docker-compose.single-server.yml"
-check "gateway Supabase escuta apenas em loopback" grep -q '127.0.0.1:${API_GW_HTTP_PORT' "$ROOT_DIR/hostgator-setup-kit/supabase-single-server.override.yml"
+check "gateway Supabase escuta apenas em loopback" grep -q '127.0.0.1:${API_GW_HTTP_PORT' "$ROOT_DIR/vps-setup-kit/supabase-single-server.override.yml"
 check "Postgres Supabase nao publica porta no host" bash -c '! grep -q "POSTGRES_PORT" "$1"' _ "$OVERRIDE"
 
 # (a) Nomes. Os 11 servicos do docker-compose.yml de self-hosted/v0.8.1; um
@@ -88,7 +88,7 @@ sync_signup_mode() {  # sync_signup_mode <modo no banco | __falha__> <DISABLE_SI
     psql_run() { [ "$MODE_DB" = __falha__ ] && return 1; printf %s "$MODE_DB"; }
     c_ylw() { :; }
     if sincronizar_signup_mode_do_gotrue; then printf MUDOU; else printf IGUAL; fi
-  ' _ "$ROOT_DIR/hostgator-setup-kit" "$tmp" 2>&1)" || saida="ERRO:$saida"
+  ' _ "$ROOT_DIR/vps-setup-kit" "$tmp" 2>&1)" || saida="ERRO:$saida"
   valor="$(grep -E '^DISABLE_SIGNUP=' "$tmp/.env" | cut -d= -f2- || true)"
   if grep -q '^GOTRUE_DISABLE_SIGNUP=' "$tmp/.env"; then valor="$valor+sombra"; fi
   rm -rf "$tmp"

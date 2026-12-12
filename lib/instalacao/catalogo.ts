@@ -163,7 +163,7 @@ export const CATALOGO_DA_INSTALACAO: readonly ChaveDaInstalacao[] = [
   // ── COBRANÇA DOS SEUS CLIENTES (spec cobrança do revendedor §10) ─────────
   // Moram em /admin/cobranca. A Conexão é a ÚNICA escritora do provedor e das
   // credenciais (confere a chave, registra o webhook, recusa trocar o provedor
-  // de quem tem assinatura viva); a Régua, da tolerância. Os leitores
+  // de quem tem assinatura viva). Os leitores
   // (`lib/cobranca/configuracao.ts`) ignoram o `.env`: só vale o que a tela gravou.
   {
     chave: "COBRANCA_PROVEDOR",
@@ -172,16 +172,6 @@ export const CATALOGO_DA_INSTALACAO: readonly ChaveDaInstalacao[] = [
       "Por onde as empresas desta instalação pagam a assinatura. É escolhido quando você conecta a chave em Cobrança › Conexão.",
     grupo: "integracao",
     natureza: "texto",
-    controle: "edita",
-    telaDona: "cobranca",
-  },
-  {
-    chave: "COBRANCA_TOLERANCIA_DIAS",
-    rotulo: "Dias de tolerância antes de suspender",
-    explicacao:
-      "Quantos dias depois do vencimento a empresa ainda usa o sistema antes de ser suspensa. De 5 a 30; o padrão é 7.",
-    grupo: "integracao",
-    natureza: "numero",
     controle: "edita",
     telaDona: "cobranca",
   },

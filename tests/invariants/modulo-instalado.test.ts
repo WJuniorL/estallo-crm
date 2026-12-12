@@ -35,9 +35,9 @@ const TABELA = "sonda_inst_itens";
  * `_common.sh`, este arquivo mede contra a lista nova, e não contra a que existia quando foi escrito.
  */
 const BENIGNOS = (() => {
-  const fonte = readFileSync(path.join(process.cwd(), "hostgator-setup-kit/_common.sh"), "utf8");
+  const fonte = readFileSync(path.join(process.cwd(), "vps-setup-kit/_common.sh"), "utf8");
   const achado = fonte.match(/^BASELINE_ERROS_BENIGNOS='([^']+)'/m);
-  if (!achado?.[1]) throw new Error("BASELINE_ERROS_BENIGNOS não encontrado em hostgator-setup-kit/_common.sh");
+  if (!achado?.[1]) throw new Error("BASELINE_ERROS_BENIGNOS não encontrado em vps-setup-kit/_common.sh");
   return new RegExp(achado[1], "i");
 })();
 

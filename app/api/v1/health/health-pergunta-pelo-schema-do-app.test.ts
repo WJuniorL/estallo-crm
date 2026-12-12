@@ -23,7 +23,7 @@ import { NextRequest } from "next/server";
  *
  * ## Por que não é alarme falso de pouca importância
  *
- * `hostgator-setup-kit/update.sh` termina em `wait_app_healthy`, e o código de
+ * `vps-setup-kit/update.sh` termina em `wait_app_healthy`, e o código de
  * saída diferente de zero é justamente o sinal que o `agent.sh` usa para
  * REVERTER para a imagem anterior. Uma atualização bem-sucedida era desfeita
  * por causa de uma configuração de painel que o CRM não controla — e o dono

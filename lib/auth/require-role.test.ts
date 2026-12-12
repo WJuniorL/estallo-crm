@@ -7,11 +7,14 @@
  * bypass de platform admin só com opt-in.
  */
 import { beforeEach, describe, expect, it, vi } from "vitest";
+import { headers } from "next/headers";
 
 import { orgAtivaDaApi, requireRole } from "@/lib/auth/require-role";
+import { CABECALHO_METODO_HTTP } from "@/lib/auth/metodo-da-requisicao";
 import { loadAuthUser, mfaEmDivida, orgAtivaSemPortao } from "@/lib/auth/server";
 import { audit } from "@/lib/audit";
 import { createClient } from "@/lib/supabase/server";
+import { lerAcessoDaAssinatura } from "@/lib/cobranca/acesso-da-assinatura-servidor";
 import type { AuthUser, Role } from "@/lib/auth/types";
 
 vi.mock("@/lib/auth/server", () => ({
@@ -23,6 +26,10 @@ vi.mock("@/lib/auth/server", () => ({
 }));
 vi.mock("@/lib/supabase/server", () => ({ createClient: vi.fn() }));
 vi.mock("@/lib/audit", () => ({ audit: vi.fn(async () => undefined) }));
+vi.mock("@/lib/cobranca/acesso-da-assinatura-servidor", () => ({
+  lerAcessoDaAssinatura: vi.fn(async () => ({ tipo: "liberado" })),
+}));
+vi.mock("next/headers", () => ({ headers: vi.fn(async () => new Headers()) }));
 
 const USER_ID = "11111111-1111-4111-8111-111111111111";
 const ORG_ID = "22222222-2222-4222-8222-222222222222";
@@ -65,9 +72,58 @@ function session(
 
 beforeEach(() => {
   vi.clearAllMocks();
+  vi.mocked(headers).mockResolvedValue(new Headers());
+  vi.mocked(lerAcessoDaAssinatura).mockResolvedValue({ tipo: "liberado" });
 });
 
 describe("requireRole — helper único (spec 13 §4)", () => {
+  it("recusa a escrita no fim da tolerância mesmo antes da rodada de cobrança", async () => {
+    session("admin");
+    vi.mocked(headers).mockResolvedValue(new Headers({ [CABECALHO_METODO_HTTP]: "POST" }));
+    vi.mocked(lerAcessoDaAssinatura).mockResolvedValue({
+      tipo: "somente_leitura", venceuEm: new Date("2026-12-01"), bloqueiaEm: new Date("2026-12-06"),
+    });
+    const res = await requireRole("admin");
+    expect(res.ok).toBe(false);
+    if (res.ok) throw new Error("Mutação em plano expirado foi aceita.");
+    expect(vi.mocked(lerAcessoDaAssinatura)).toHaveBeenCalledWith(ORG_ID);
+    expect((await res.response.json()).error.code).toBe("plano_expirado");
+    expect((await requireRole("admin", { permiteOrgSuspensa: true })).ok).toBe(true);
+  });
+  it("bloqueia a conexão iniciada por GET e mantém consultas de histórico", async () => {
+    session("admin");
+    vi.mocked(headers).mockResolvedValue(new Headers({ [CABECALHO_METODO_HTTP]: "GET" }));
+    vi.mocked(lerAcessoDaAssinatura).mockResolvedValue({
+      tipo: "somente_leitura", venceuEm: new Date("2026-12-01"), bloqueiaEm: new Date("2026-12-06"),
+    });
+    const user = authUserFixture("admin");
+    const [consulta, conexao, oauth] = await Promise.all([
+      orgAtivaDaApi(user),
+      orgAtivaDaApi(user, undefined, { exigeOrgOperante: true }),
+      requireRole("admin", { exigeOrgOperante: true }),
+    ]);
+    expect(consulta.ok).toBe(true);
+    for (const res of [conexao, oauth]) {
+      if (res.ok) throw new Error("Conexão em plano expirado foi aceita.");
+      expect((await res.response.json()).error.code).toBe("plano_expirado");
+    }
+  });
+  it.each(["GET", "HEAD", "POST", "PATCH", "DELETE", null])("suspensão por cobrança trata %s pelo método real", async (metodo) => {
+    session("admin");
+    vi.mocked(orgAtivaSemPortao).mockResolvedValue({
+      orgId: ORG_ID, name: "Org", role: "admin", org_status: "suspended", suspended_kind: "cobranca",
+    });
+    if (metodo) vi.mocked(headers).mockResolvedValue(new Headers({ [CABECALHO_METODO_HTTP]: metodo }));
+    const res = await requireRole("viewer");
+    if (metodo === "GET" || metodo === "HEAD") {
+      expect(res.ok).toBe(true);
+    } else {
+      expect(res.ok).toBe(false);
+      if (res.ok) throw new Error("Mutação em plano expirado foi aceita.");
+      expect(res.response.status).toBe(403);
+      expect((await res.response.json()).error.code).toBe("plano_expirado");
+    }
+  });
   it("nega 401 unauthenticated sem sessão", async () => {
     session(null);
     const res = await requireRole("viewer");

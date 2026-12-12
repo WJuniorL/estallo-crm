@@ -13,7 +13,7 @@ import { orgAtivaDaApi } from "@/lib/auth/require-role";
 export async function GET() {
   const user = await loadAuthUser();
   if (!user) return new NextResponse(null, { status: 401 });
-  const ativa = await orgAtivaDaApi(user);
+  const ativa = await orgAtivaDaApi(user, undefined, { exigeOrgOperante: true });
   if (!ativa.ok) return ativa.response;
   const activeOrg = ativa.org;
   if (!activeOrg) return new NextResponse(null, { status: 404 });

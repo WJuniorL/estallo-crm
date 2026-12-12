@@ -446,7 +446,7 @@ host exatamente `127.0.0.1` **e** `EXTENSIONS_LOCAL_CATALOG_ORIGIN` idêntico à
 (`lib/env.ts:80`, `.env.example:445`), o app não está em loopback, e o escape é inalcançável.
 
 ```bash
-grep -rn "EXTENSIONS_" hostgator-setup-kit/ | wc -l   # 0 — o kit não escreve essa chave
+grep -rn "EXTENSIONS_" vps-setup-kit/ | wc -l   # 0 — o kit não escreve essa chave
 ```
 
 **PROPOSTO — o que a vitrine adiciona e precisa herdar isto:** qualquer busca de metadado da
@@ -538,8 +538,8 @@ nunca esteve num `.ts`.
 ### 5.1 Hoje o kit não sabe que extensões existem (CONFIRMADO)
 
 ```bash
-grep -rn "EXTENSIONS_" hostgator-setup-kit/ | wc -l          # 0
-grep -n -i "exten" hostgator-setup-kit/update.sh hostgator-setup-kit/install.sh | wc -l   # 8
+grep -rn "EXTENSIONS_" vps-setup-kit/ | wc -l          # 0
+grep -n -i "exten" vps-setup-kit/update.sh vps-setup-kit/install.sh | wc -l   # 8
 ```
 
 As 8 ocorrências são **`create extension` do Postgres** (`vector`, `citext`, `pg_trgm`) —
@@ -564,7 +564,7 @@ O outro padrão — para chave que **precisa** de valor — é uma função dedi
 grava a chave faltante no `.env` existente. Os dois exemplos vivos:
 
 ```bash
-grep -n "completar_segredos_da_voz\|ensure_encryption_key" hostgator-setup-kit/update.sh
+grep -n "completar_segredos_da_voz\|ensure_encryption_key" vps-setup-kit/update.sh
 # 283:  VOZ_CRIADA="$(completar_segredos_da_voz .env)" || VOZ_CRIADA=""
 # 392:  ensure_encryption_key .env
 ```

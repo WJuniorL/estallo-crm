@@ -67,7 +67,7 @@ sujo="$(git status --porcelain | wc -l | tr -d ' ')"
 # ── 2. Higiene do diff ───────────────────────────────────────────────────────
 diff_nomes="$(git diff --name-only "$B" HEAD)"
 
-fora="$(git diff --diff-filter=A --name-only "$B" HEAD | grep -vE '^(app|components|lib|hooks|workers|tests|docs|supabase|scripts|evidence|public|types|hostgator-setup-kit|\.changes|\.github|\.agents|\.claude|\.cursor|\.opencode|loop|triagem)/' | grep -vE '^(package\.json|pnpm-lock\.yaml|proxy\.ts|next\.config\.(ts|mjs)|README(\.[a-z]+)?\.md|CHANGELOG\.md|CLAUDE\.md|AGENTS\.md|CONTRIBUTING\.md|\.gitignore|\.dockerignore|\.gitattributes|docker-compose[^ ]*\.yml|Dockerfile[^ ]*|Caddyfile)$' || true)"
+fora="$(git diff --diff-filter=A --name-only "$B" HEAD | grep -vE '^(app|components|lib|hooks|workers|tests|docs|supabase|scripts|evidence|public|types|vps-setup-kit|\.changes|\.github|\.agents|\.claude|\.cursor|\.opencode|loop|triagem)/' | grep -vE '^(package\.json|pnpm-lock\.yaml|proxy\.ts|next\.config\.(ts|mjs)|README(\.[a-z]+)?\.md|CHANGELOG\.md|CLAUDE\.md|AGENTS\.md|CONTRIBUTING\.md|\.gitignore|\.dockerignore|\.gitattributes|docker-compose[^ ]*\.yml|Dockerfile[^ ]*|Caddyfile)$' || true)"
 [ -z "$fora" ] && ok "nenhum arquivo NOVO fora das pastas do produto" || olhe "arquivo(s) novo(s) fora das pastas do produto — é do produto ou da SUA instalação? $(echo "$fora" | tr '\n' ' ')"
 
 segredos="$(git diff "$B" HEAD | grep -nE '^\+.*(postgres(ql)?://[^[:space:]]*:[^[:space:]@]+@|sk-ant-[A-Za-z0-9]|sk-or-[A-Za-z0-9]|sbp_[A-Za-z0-9]|eyJhbGciOi|PRIVATE KEY|\$2[ab]\$[0-9]{2}\$)' | head -3 || true)"
@@ -211,7 +211,7 @@ fi
 secao="$(git diff "$B" HEAD -- CHANGELOG.md | grep -E '^\+## \[' || true)"
 [ -z "$secao" ] && ok "CHANGELOG.md sem seção de versão escrita à mão" || trava "seção de versão à mão no CHANGELOG.md ($secao) — o corte é automático; remova e escreva um fragmento em .changes/"
 frag="$(git diff --diff-filter=A --name-only "$B" HEAD | grep -E '^\.changes/.*\.md$' || true)"
-toca_produto="$(echo "$diff_nomes" | grep -cE '^(app|lib|components|workers|hooks|supabase|hostgator-setup-kit)/|^(docker-compose|Dockerfile)' || true)"
+toca_produto="$(echo "$diff_nomes" | grep -cE '^(app|lib|components|workers|hooks|supabase|vps-setup-kit)/|^(docker-compose|Dockerfile)' || true)"
 if [ -n "$frag" ]; then
   ok "fragmento de release presente: $(echo "$frag" | tr '\n' ' ') (valide: pnpm release:conferir)"
 elif [ "$toca_produto" -gt 0 ]; then

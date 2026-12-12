@@ -23,7 +23,7 @@ set -uo pipefail
 unset COMPOSE_PROJECT_NAME
 
 ROOT="$(cd "$(dirname "$0")/../.." && pwd)"
-KIT_DIR="$ROOT/hostgator-setup-kit"
+KIT_DIR="$ROOT/vps-setup-kit"
 WORK="$(mktemp -d)"
 trap 'rm -rf "$WORK"' EXIT
 

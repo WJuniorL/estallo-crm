@@ -3,6 +3,10 @@ import { createHmac } from "node:crypto";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
+vi.mock("@/lib/cobranca/acesso-da-assinatura-db", () => ({
+  consultarAcessoDaAssinatura: async () => ({ tipo: "liberado" }),
+}));
+
 /**
  * Coexistência: o que a empresa manda pelo app WhatsApp Business entra no CRM.
  *

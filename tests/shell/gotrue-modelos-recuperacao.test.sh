@@ -23,7 +23,7 @@
 set -uo pipefail
 
 ROOT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd -P)"
-KIT="$ROOT_DIR/hostgator-setup-kit"
+KIT="$ROOT_DIR/vps-setup-kit"
 OVERRIDE="$KIT/supabase-single-server.override.yml"
 INSTALADOR="$KIT/install-single-server.sh"
 DOMINIO="crm.exemplo.com.br"
@@ -60,12 +60,12 @@ chmod +x "$WORK/bin/docker"
 # teste. Aqui ele só prova que foi chamado — o que está sob prova é o que o
 # instalador de single-server grava ao redor dele.
 instalador_canonico_dublo() {  # instalador_canonico_dublo <árvore>
-  cat > "$1/hostgator-setup-kit/install.sh" <<'DUBLO'
+  cat > "$1/vps-setup-kit/install.sh" <<'DUBLO'
 #!/usr/bin/env bash
 printf 'chamado\n' >> "${INSTALL_SH_LOG:-/dev/null}"
 exit 0
 DUBLO
-  chmod +x "$1/hostgator-setup-kit/install.sh"
+  chmod +x "$1/vps-setup-kit/install.sh"
 }
 
 # ── A árvore falsa: o que o instalador encontra numa VPS recém-criada ──────
@@ -73,9 +73,9 @@ DUBLO
 # mexer nele — por isso o bloco de download do próprio instalador é pulado.
 montar_arvore() {  # montar_arvore <árvore> [<chave>=<valor> ...] (extras no .env do Supabase)
   local raiz="$1"; shift
-  mkdir -p "$raiz/hostgator-setup-kit" "$raiz/.runtime/supabase"
-  cp "$KIT"/*.sh "$raiz/hostgator-setup-kit/"
-  cp "$OVERRIDE" "$raiz/hostgator-setup-kit/"
+  mkdir -p "$raiz/vps-setup-kit" "$raiz/.runtime/supabase"
+  cp "$KIT"/*.sh "$raiz/vps-setup-kit/"
+  cp "$OVERRIDE" "$raiz/vps-setup-kit/"
   instalador_canonico_dublo "$raiz"
   {
     printf 'ANON_KEY=anon_de_teste\n'
@@ -92,7 +92,7 @@ rodar_instalador() {  # rodar_instalador <árvore> [<CHAVE>=<valor> ...] (export
   local raiz="$1"; shift
   PATH="$WORK/bin:$PATH" SINGLE_SERVER_ALLOW_LOW_MEMORY=1 DOCKER_LOG="$WORK/docker.log" \
     INSTALL_SH_LOG="$WORK/install-sh.log" "$@" \
-    bash "$raiz/hostgator-setup-kit/install-single-server.sh" --domain "$DOMINIO" \
+    bash "$raiz/vps-setup-kit/install-single-server.sh" --domain "$DOMINIO" \
     > "$WORK/saida.log" 2>&1
 }
 

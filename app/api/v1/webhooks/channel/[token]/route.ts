@@ -32,6 +32,7 @@ import { logger } from "@/lib/logger";
 import type { NextRequest } from "next/server";
 
 import { fail, ok } from "@/lib/api/wrappers";
+import { consultarAcessoDaAssinatura } from "@/lib/cobranca/acesso-da-assinatura-db";
 import { ARCHIVED_AT, queryTolerantToMissingArchived } from "@/lib/channels/archived";
 import {
   abrirArquivoDoWebhook,
@@ -158,6 +159,12 @@ export async function POST(
   }
 
   try {
+    const acesso = await consultarAcessoDaAssinatura(admin, sessao.organization_id);
+    if (acesso.tipo === "somente_leitura") {
+      await fecharArquivoDoWebhook(admin, arquivo, { status: "processed", validSignature: true, erro: "plano_expirado" });
+      return ok({ status: "ignored", reason: "plano_expirado" }, { requestId });
+    }
+
     const r = await handleInboundWebhook(admin, {
       session: sessao,
       rawBody,

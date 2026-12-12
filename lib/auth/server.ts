@@ -9,7 +9,7 @@ import { combinarInterfaces } from "@/lib/navigation/interface";
  * and then filter by `user_id` (a trusted source).
  */
 import { readSupportContext } from "@/lib/impersonate/support";
-import { cookies } from "next/headers";
+import { cookies, headers } from "next/headers";
 import { redirect } from "next/navigation";
 import { logger } from "@/lib/logger";
 import { createClient } from "@/lib/supabase/server";
@@ -22,7 +22,10 @@ import {
   type PapelMinimoDeMfa,
 } from "@/lib/auth/politica-mfa";
 import { normalizarIdioma } from "@/lib/i18n/idiomas";
-import { STATUS_OPERANTE, ehOperante } from "@/lib/organizacao/operante";
+import { lerAcessoDaAssinatura } from "@/lib/cobranca/acesso-da-assinatura-servidor";
+import { CAMINHO_COM_MODAL_DE_RENOVACAO } from "@/lib/cobranca/plano-expirado";
+import { STATUS_OPERANTE, ehOperante, podeConsultarOrganizacao } from "@/lib/organizacao/operante";
+import { CABECALHO_METODO_HTTP, ehLeituraHttp } from "@/lib/auth/metodo-da-requisicao";
 import type { AuthUser, Role, UserOrgMembership, ActiveOrg } from "./types";
 
 const ACTIVE_ORG_COOKIE = "active_org";
@@ -378,7 +381,20 @@ export const orgAtivaSemPortao = cache(async (authUser: AuthUser): Promise<Activ
  */
 export const resolveActiveOrg = cache(async (authUser: AuthUser): Promise<ActiveOrg | null> => {
   const org = await orgAtivaSemPortao(authUser);
-  if (org && !ehOperante(org.org_status)) redirect("/account-suspended");
+  if (!org) return null;
+  if (!podeConsultarOrganizacao(org.org_status, org.suspended_kind)) redirect("/account-suspended");
+  let metodo: string | null = null;
+  try {
+    metodo = (await headers()).get(CABECALHO_METODO_HTTP);
+  } catch {
+    // Chamadas internas que não nasceram de uma requisição HTTP não têm método.
+  }
+  if (!ehLeituraHttp(metodo)) {
+    if (!ehOperante(org.org_status)) redirect(CAMINHO_COM_MODAL_DE_RENOVACAO);
+    if (metodo !== null && (await lerAcessoDaAssinatura(org.orgId)).tipo === "somente_leitura") {
+      redirect(CAMINHO_COM_MODAL_DE_RENOVACAO);
+    }
+  }
   return org;
 });
 

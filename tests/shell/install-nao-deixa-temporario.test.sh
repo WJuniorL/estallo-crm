@@ -113,7 +113,7 @@ rodar() {
   local caso="$1"; shift
   local raiz="$WORK/$caso" proj="$WORK/$caso/crm"
   mkdir -p "$proj/supabase" "$raiz/tmp"
-  cp -R "$REPO_ROOT/hostgator-setup-kit" "$proj/"
+  cp -R "$REPO_ROOT/vps-setup-kit" "$proj/"
   : > "$proj/supabase/baseline.sql"
   : > "$proj/docker-compose.prod.yml"
   cat > "$proj/.env" <<ENV
@@ -133,7 +133,7 @@ ENV
   ( cd "$proj" && env PATH="$WORK/bin:$PATH" TMPDIR="$TMPD" \
       DOCKER_LOG="$raiz/docker.log" FAKE_CRONTAB="$raiz/crontab.txt" \
       SUPABASE_ACCESS_TOKEN= "$@" \
-      bash hostgator-setup-kit/install.sh --yes
+      bash vps-setup-kit/install.sh --yes
   ) 2>&1 < /dev/null | sed -E 's/\x1b\[[0-9;]*m//g' > "$OUT" || RC=$?
 }
 sobras() { find "$TMPD" -mindepth 1 | sed "s#^$TMPD/#  sobra: #"; }

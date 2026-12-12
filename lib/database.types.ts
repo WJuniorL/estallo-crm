@@ -13156,6 +13156,55 @@ export type Database = {
           },
         ]
       }
+      otis_recarga_estornos: {
+        Row: {
+          estado: string
+          movimento_id: string
+          organization_id: string
+          retirados: number
+          stripe_ref: string | null
+          tentativa: string
+          updated_at: string
+          usados: number
+        }
+        ComputedFields: never
+        Insert: {
+          estado: string
+          movimento_id: string
+          organization_id: string
+          retirados: number
+          stripe_ref?: string | null
+          tentativa?: string
+          updated_at?: string
+          usados: number
+        }
+        Update: {
+          estado?: string
+          movimento_id?: string
+          organization_id?: string
+          retirados?: number
+          stripe_ref?: string | null
+          tentativa?: string
+          updated_at?: string
+          usados?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "otis_recarga_estornos_movimento_id_fkey"
+            columns: ["movimento_id"]
+            isOneToOne: true
+            referencedRelation: "otis_movimentos"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "otis_recarga_estornos_organization_id_fkey"
+            columns: ["organization_id"]
+            isOneToOne: false
+            referencedRelation: "organizations"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
     }
     Views: {
       ai_provider_credentials_safe: {
@@ -14709,21 +14758,38 @@ export type Database = {
         Args: { p_desde: string; p_org?: string }
         Returns: Json
       }
-      fn_admin_otis_uso: {
-        Args: { p_desde: string }
-        Returns: {
-          chamadas: number
-          chamadas_sem_custo: number
-          coins_assistente: number
-          coins_consumidos: number
-          coins_vendidos: number
-          custo_assistente_cents: number
-          custo_cents: number
-          organization_id: string
-          recargas_cents: number
-          recargas_sem_valor: number
-        }[]
-      }
+      fn_admin_otis_uso:
+        | {
+            Args: { p_desde: string }
+            Returns: {
+              chamadas: number
+              chamadas_sem_custo: number
+              coins_assistente: number
+              coins_consumidos: number
+              coins_vendidos: number
+              custo_assistente_cents: number
+              custo_cents: number
+              organization_id: string
+              recargas_cents: number
+              recargas_sem_valor: number
+            }[]
+          }
+        | {
+            Args: { p_desde: string; p_incluir_mensalidade: boolean }
+            Returns: {
+              chamadas: number
+              chamadas_sem_custo: number
+              coins_assistente: number
+              coins_consumidos: number
+              coins_vendidos: number
+              custo_assistente_cents: number
+              custo_cents: number
+              mensalidade_brl_cents: number
+              organization_id: string
+              recargas_cents: number
+              recargas_sem_valor: number
+            }[]
+          }
       fn_otis_alertar_custo_anormal: {
         Args: { p_fator: number; p_piso_cents: number }
         Returns: number
@@ -15277,6 +15343,39 @@ export type Database = {
           >
         }
         Returns: string[]
+      }
+      fn_plano_permite_escrita: { Args: { p_org: string }; Returns: boolean }
+      fn_otis_recargas_para_estorno: {
+        Args: { p_org: string }
+        Returns: {
+          coins: number
+          criada_em: string
+          estado: string
+          id: string
+          restantes: number
+          sessao_id: string
+          usados: number
+          valor_cents: number
+        }[]
+      }
+      fn_otis_estorno_da_recarga: {
+        Args: {
+          p_movimento: string
+          p_operacao: string
+          p_org: string
+          p_stripe_ref?: string
+          p_tentativa?: string
+        }
+        Returns: Json
+      }
+      fn_cobranca_fim_da_tolerancia: {
+        Args: {
+          p_assinatura: Omit<
+            Database["public"]["Tables"]["cobranca_assinaturas"]["Row"],
+            Database["public"]["Tables"]["cobranca_assinaturas"]["ComputedFields"]
+          >
+        }
+        Returns: string
       }
     }
     Enums: {

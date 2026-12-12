@@ -37,7 +37,7 @@ import { describe, expect, it } from "vitest";
  */
 
 const RAIZ = process.cwd();
-const UPDATE = fs.readFileSync(path.join(RAIZ, "hostgator-setup-kit", "update.sh"), "utf8");
+const UPDATE = fs.readFileSync(path.join(RAIZ, "vps-setup-kit", "update.sh"), "utf8");
 
 describe("o update.sh guarda a evidência e confere o resultado", () => {
   it("⛔ guarda o log do banco — era ele que estava sendo jogado fora", () => {

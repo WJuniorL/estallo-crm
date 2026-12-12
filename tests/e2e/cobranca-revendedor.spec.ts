@@ -101,9 +101,7 @@ test("[P0] primeira cobrança: conectar, assinar, atrasar, suspender e voltar so
     await page.screenshot({ path: `${EVIDENCIA}/conexao-modo-de-teste.png`, fullPage: true });
 
     await page.getByRole("tab", { name: "Régua" }).click();
-    await page.getByLabel("Dias de tolerância").fill("5");
-    await page.getByRole("button", { name: "Salvar régua" }).click();
-    await expect.poll(async () => (await db.from("platform_config").select("valor").eq("chave", "COBRANCA_TOLERANCIA_DIAS").maybeSingle()).data?.valor).toBe("5");
+    await expect(page.getByText(/após 5 dias corridos/i)).toBeVisible();
 
     await page.getByRole("tab", { name: "Planos" }).click();
     for (const [nome, preco] of [[ESSENCIAL, "49,90"], [PROFISSIONAL, "99,90"]] as const) {
@@ -210,10 +208,9 @@ test("[P0] primeira cobrança: conectar, assinar, atrasar, suspender e voltar so
     await page.screenshot({ path: `${EVIDENCIA}/visao-geral-checklist.png`, fullPage: true });
 
     // ── 6. Trocar de plano depois do teste: vale na virada paga ─────────────
-    await pB.getByRole("button", { name: "Trocar de plano" }).click();
-    await pB.getByLabel("Novo plano").selectOption(idProfissional);
-    await pB.getByRole("button", { name: "Confirmar troca" }).click();
-    await expect(pB.getByText(/O novo plano vale a partir de \d{2}\/\d{2}/)).toBeVisible();
+    await pB.locator(`[data-plano="${PROFISSIONAL}"]`)
+      .getByRole("button", { name: "Escolher este plano", exact: true }).click();
+    await expect(pB.getByText(/Novo plano a partir de/)).toContainText(PROFISSIONAL);
     expect(await assinaturaDe(orgB)).toMatchObject({ plano_id: idEssencial, plano_agendado_id: idProfissional });
     expect(duble.assinaturaPrincipal(cliente!)).toMatchObject({ unit_amount: 9990, proration_behavior: "none" });
     await pB.screenshot({ path: `${EVIDENCIA}/billing-troca-agendada.png`, fullPage: true });
@@ -239,7 +236,7 @@ test("[P0] primeira cobrança: conectar, assinar, atrasar, suspender e voltar so
     expect((await assinaturaDe(orgB)).ultimo_aviso).toBe("suspende_em_breve");
     expect((await estadoDaOrg(orgB)).status).toBe("active");
     await pB.goto("/app/ai/inbox");
-    await expect(pB.getByTestId("inbox-item").filter({ hasText: "será suspensa em" })).toHaveCount(1);
+    await expect(pB.getByTestId("inbox-item").filter({ hasText: "ficará em modo somente leitura em" })).toHaveCount(1);
     await pB.screenshot({ path: `${EVIDENCIA}/central-aviso-final.png`, fullPage: true });
 
     // Limite vencido e aviso final dado há 49 h → suspende (releitura < 1 h).
@@ -250,10 +247,23 @@ test("[P0] primeira cobrança: conectar, assinar, atrasar, suspender e voltar so
     const marca = await db.rpc("fn_mark_conversation_message", { p_conv: conversa, p_direction: "inbound", p_preview: "Oi, tem alguém aí?", p_at: new Date().toISOString() });
     if (marca.error) throw marca.error;
 
-    // ── 8. Hub: "Já paguei" sem pagar não reativa; pagar reativa sozinho ────
-    await pB.goto("/app");
-    await pB.waitForURL("**/account-suspended");
-    // Um link só no hub (o painel não repete o botão; a faixa não existe fora de /app): o locator é estrito.
+    // ── 8. Consulta e renovação continuam disponíveis durante a suspensão ──
+    await pB.goto("/app/team/invite");
+    await expect(pB.getByText("O plano venceu. A empresa está em modo somente leitura.")).toBeVisible();
+    await pB.locator("#emails").fill(uniqueEmail("plano-expirado"));
+    await pB.getByRole("button", { name: "Enviar convites" }).click();
+    const modal = pB.getByRole("dialog", { name: "Seu plano está expirado" });
+    await expect(modal).toBeVisible();
+    await pB.screenshot({ path: `${EVIDENCIA}/plano-expirado-modal.png` });
+    const viewport = pB.viewportSize();
+    if (viewport) {
+      await pB.setViewportSize({ width: 390, height: 844 });
+      await expect(modal.getByRole("link", { name: "Renovar ou contratar um plano" })).toBeInViewport();
+      await pB.screenshot({ path: `${EVIDENCIA}/plano-expirado-celular.png` });
+      await pB.setViewportSize(viewport);
+    }
+    await modal.getByRole("link", { name: "Renovar ou contratar um plano" }).click();
+    await expect(pB).toHaveURL(/\/app\/settings\/billing/);
     const pagar = pB.getByRole("link", { name: "Pagar agora" });
     await expect(pagar).toHaveAttribute("href", linkDaFatura);
     await pB.screenshot({ path: `${EVIDENCIA}/hub-pagar-agora.png`, fullPage: true });

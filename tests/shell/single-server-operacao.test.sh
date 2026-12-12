@@ -15,7 +15,7 @@ unset COMPOSE_PROJECT_NAME SINGLE_SERVER PSQL_DOCKER_NETWORK REVERSE_PROXY \
   SMTP_HOST SMTP_PORT SMTP_USERNAME SMTP_PASSWORD SMTP_FROM_EMAIL SMTP_FROM_NAME
 
 ROOT="$(cd "$(dirname "$0")/../.." && pwd)"
-KIT_DIR="$ROOT/hostgator-setup-kit"
+KIT_DIR="$ROOT/vps-setup-kit"
 WORK="$(cd "$(mktemp -d)" && pwd -P)"
 trap 'rm -rf "$WORK"' EXIT
 DOCKER_REAL="$(command -v docker || true)"
@@ -419,7 +419,7 @@ AVISO_SMTP="$WORK/aviso-smtp.txt"
 awk '/^  if sincronizar_smtp_do_gotrue; then$/{f=1} f{print} f&&/^  fi$/{exit}' "$U" > "$AVISO_SMTP"
 check "achei o bloco do aviso — sem ele os casos abaixo medem nada" test -s "$AVISO_SMTP"
 check "o aviso diz para configurar em /admin/email" contem "$AVISO_SMTP" "Configure em /admin/email"
-check "e manda rodar o update.sh de novo" contem "$AVISO_SMTP" "rode bash hostgator-setup-kit/update.sh de novo"
+check "e manda rodar o update.sh de novo" contem "$AVISO_SMTP" "rode bash vps-setup-kit/update.sh de novo"
 check "e diz o porquê: é ele que leva o SMTP ao login" contem "$AVISO_SMTP" "é ele que leva o SMTP ao serviço de login"
 # Só a frase impressa: o comentário do bloco cita o painel para explicar a ausência.
 grep 'c_ylw "⚠ Sem SMTP' "$AVISO_SMTP" > "$WORK/aviso-smtp-frase.txt"

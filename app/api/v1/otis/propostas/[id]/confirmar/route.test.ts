@@ -1,7 +1,13 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { NextRequest, NextResponse } from "next/server";
 
-const criarFunil = vi.hoisted(() => vi.fn());
+const { criarFunil, criarAgente, criarAutomacao } = vi.hoisted(() => ({
+  criarFunil: vi.fn(),
+  criarAgente: vi.fn(),
+  criarAutomacao: vi.fn(),
+}));
+const FUNIL = { acao: "criar_funil", dados: { name: "Pós-venda", description: null } };
+let gravada: { acao: string; dados: Record<string, unknown> } = FUNIL;
 let papelOk = true;
 /** A linha como o banco a devolve no compare-and-set: `null` = usada, expirada ou de outro. */
 let disponivel = true;
@@ -9,6 +15,8 @@ const filtros: unknown[][] = [];
 const atualizacoes: unknown[] = [];
 
 vi.mock("@/app/api/v1/pipelines/route", () => ({ POST: criarFunil }));
+vi.mock("@/app/api/v1/ai/agents/route", () => ({ POST: criarAgente }));
+vi.mock("@/app/api/v1/automation-rules/route", () => ({ POST: criarAutomacao }));
 vi.mock("@/lib/impersonate/support", () => ({ requireSupportWrite: async () => null }));
 vi.mock("@/lib/audit", () => ({ audit: vi.fn() }));
 vi.mock("@/lib/auth/require-role", () => ({
@@ -34,7 +42,7 @@ vi.mock("@/lib/supabase/admin", () => ({
         maybeSingle: async () => ({
           data:
             tabela === "otis_propostas" && disponivel
-              ? { acao: "criar_funil", dados: { name: "Pós-venda", description: null } }
+              ? gravada
               : null,
           error: null,
         }),
@@ -58,9 +66,12 @@ describe("confirmar a proposta do Otis", () => {
   beforeEach(() => {
     papelOk = true;
     disponivel = true;
+    gravada = FUNIL;
     filtros.length = 0;
     atualizacoes.length = 0;
     criarFunil.mockReset().mockResolvedValue(NextResponse.json({}, { status: 201 }));
+    criarAgente.mockReset().mockResolvedValue(NextResponse.json({}, { status: 201 }));
+    criarAutomacao.mockReset().mockResolvedValue(NextResponse.json({}, { status: 201 }));
   });
 
   it("executa pela rota de funis o que está GRAVADO, ignorando o corpo", async () => {
@@ -81,6 +92,28 @@ describe("confirmar a proposta do Otis", () => {
     disponivel = false;
     expect((await confirmar()).status).toBe(409);
     expect(criarFunil).not.toHaveBeenCalled();
+  });
+
+  it("confirma agente pela rota que cria a versão de rascunho e respeita a recusa de papel", async () => {
+    const dados = { name: "Triagem inicial", system_prompt: "Receba e encaminhe as solicitações comerciais." };
+    gravada = { acao: "criar_agente", dados };
+    criarAgente.mockResolvedValueOnce(NextResponse.json({}, { status: 403 }));
+    expect((await confirmar()).status).toBe(403);
+    expect(atualizacoes.at(-1)).toEqual({ usada_em: null });
+    expect((await confirmar({ is_active: true })).status).toBe(200);
+    await expect((criarAgente.mock.calls[1]![0] as NextRequest).json()).resolves.toEqual(dados);
+    expect(criarFunil).not.toHaveBeenCalled();
+  });
+
+  it("confirma a regra pela rota normal sem mandar ativação", async () => {
+    const dados = {
+      name: "Marcar novo lead",
+      trigger_event: "lead.created",
+      actions: [{ type: "add_tag", config: { tags: ["Novo"] } }],
+    };
+    gravada = { acao: "criar_automacao", dados };
+    expect((await confirmar({ is_active: true })).status).toBe(200);
+    await expect((criarAutomacao.mock.calls[0]![0] as NextRequest).json()).resolves.toEqual({ ...dados, conditions: [] });
   });
 
   it("papel insuficiente não consome a proposta", async () => {

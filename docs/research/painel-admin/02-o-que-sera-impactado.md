@@ -162,13 +162,13 @@ hambúrguer (`:86-98`), `TooltipProvider` na raiz (`:71`, com um comentário lon
 $ grep -rn 'ADMIN_URL' . --exclude-dir=node_modules --exclude-dir=.git --exclude-dir=.next
 proxy.ts:26   # points `NEXT_PUBLIC_ADMIN_URL` at the same host as the app and maps no `admin.`
 .env.example:259   NEXT_PUBLIC_ADMIN_URL=http://localhost:3000
-.env.hostgator.example:133   NEXT_PUBLIC_ADMIN_URL=https://crm.seudominio.com.br
+.env.vps.example:133   NEXT_PUBLIC_ADMIN_URL=https://crm.seudominio.com.br
 docs/runbooks/cloudpanel.md:77   NEXT_PUBLIC_ADMIN_URL=https://cloud.seudominio.com.br
 Dockerfile:28   ARG NEXT_PUBLIC_ADMIN_URL=https://placeholder.invalid
 ```
 
 Em toda instalação real a variável aponta para **o mesmo host do app** — o
-`.env.hostgator.example` e o `cloudpanel.md` usam o domínio do CRM, não um
+`.env.vps.example` e o `cloudpanel.md` usam o domínio do CRM, não um
 `admin.`. O comentário em `proxy.ts:26` confirma que nenhum `admin.` é mapeado.
 Então **o admin não é um app separado**: é uma rota do mesmo Next, no mesmo
 contêiner, atrás do mesmo proxy. Um "modo admin" não precisa cruzar origem,
@@ -595,7 +595,7 @@ regras não entra: vira issue com plano de migração."*
 
 ### 5.2 Como o `update.sh` de fato acrescenta uma chave — dois exemplos vivos
 
-O helper é `set_env_var` (`hostgator-setup-kit/_common.sh:792-802`): filtra a linha
+O helper é `set_env_var` (`vps-setup-kit/_common.sh:792-802`): filtra a linha
 antiga com `grep -vE "^${key}="`, faz append da nova, `chmod 600`, `mv`. O
 comentário `:783-791` explica por que existe: *"`export APP_IMAGE=…` vale só
 enquanto o script roda … um `docker compose up -d` rodado à mão pelo dono semanas
@@ -629,7 +629,7 @@ Ele **preserva e completa**, nunca sobrescreve em massa. Escritas medidas:
 
 ### 5.4 O rollback do `agent.sh` — o que reverte e o que NÃO reverte
 
-`hostgator-setup-kit/agent.sh:286-328`. Quando o `update.sh` sai ≠ 0 (e ≠ o código
+`vps-setup-kit/agent.sh:286-328`. Quando o `update.sh` sai ≠ 0 (e ≠ o código
 de recusa):
 
 **Reverte:** as **imagens dos três serviços** (`app`, `worker`, `scheduler`), via

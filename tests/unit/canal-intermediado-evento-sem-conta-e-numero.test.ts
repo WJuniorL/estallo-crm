@@ -1,6 +1,10 @@
 import { createHmac } from "node:crypto";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
+vi.mock("@/lib/cobranca/acesso-da-assinatura-db", () => ({
+  consultarAcessoDaAssinatura: async () => ({ tipo: "liberado" }),
+}));
+
 import type * as Credenciais from "@/lib/channels/zernio/credentials";
 import type * as Saude from "@/lib/channels/health";
 

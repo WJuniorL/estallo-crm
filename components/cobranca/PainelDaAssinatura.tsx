@@ -53,11 +53,6 @@ export function PainelDaAssinatura({ dados, idioma }: { dados: DadosDoPainel; id
         </p>
       )}
       {a.modo === "teste" && <p className="text-xs text-warning-fg">{t("Modo de teste: nenhum pagamento aqui é real.")}</p>}
-      {a.prazo_extra_ate && (
-        <p className="text-sm">
-          {t("Prazo extra até")} {data.format(new Date(a.prazo_extra_ate))}
-        </p>
-      )}
       <dl className="grid grid-cols-[1fr_auto] gap-x-4 gap-y-1 text-sm">
         <dt>{t("Pessoas")}</dt>
         <dd data-uso="assentos">{deLimite(String(uso.assentos), limite(p.max_assentos))}</dd>

@@ -3,7 +3,7 @@
  *
  * `modulo-instalado.test.ts` prova as funções. Este arquivo prova a PROMESSA ao operador, pelo
  * caminho do kit: o `update.sh` aplica o `baseline.sql` com `psql -q -f`, SEM `ON_ERROR_STOP`, e
- * `reaplicar_baseline` (hostgator-setup-kit/_common.sh) só acusa linha `ERROR|FATAL` que não case
+ * `reaplicar_baseline` (vps-setup-kit/_common.sh) só acusa linha `ERROR|FATAL` que não case
  * com `BASELINE_ERROS_BENIGNOS`. Aqui:
  *
  *   - as duas linhas aplicadas são as do RODAPÉ do `baseline.sql`, lidas do arquivo — não uma
@@ -26,9 +26,9 @@ import { sql } from "./gov-helpers";
 const container = process.env.TEST_DB_CONTAINER as string;
 const MODULO = "sondakit";
 
-const kit = readFileSync(path.join(process.cwd(), "hostgator-setup-kit/_common.sh"), "utf8");
+const kit = readFileSync(path.join(process.cwd(), "vps-setup-kit/_common.sh"), "utf8");
 const benignos = kit.match(/^BASELINE_ERROS_BENIGNOS='([^']+)'/m)?.[1];
-if (!benignos) throw new Error("BASELINE_ERROS_BENIGNOS não encontrado em hostgator-setup-kit/_common.sh");
+if (!benignos) throw new Error("BASELINE_ERROS_BENIGNOS não encontrado em vps-setup-kit/_common.sh");
 const BENIGNOS = new RegExp(benignos, "i");
 
 /** As chamadas do rodapé do baseline, na ordem em que o arquivo as faz. */

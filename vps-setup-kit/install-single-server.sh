@@ -5,7 +5,7 @@
 set -Eeuo pipefail
 
 readonly ROOT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd -P)"
-readonly KIT_DIR="$ROOT_DIR/hostgator-setup-kit"
+readonly KIT_DIR="$ROOT_DIR/vps-setup-kit"
 readonly RUNTIME_DIR="$ROOT_DIR/.runtime"
 readonly SUPABASE_DIR="$RUNTIME_DIR/supabase"
 readonly CREDENTIALS_FILE="$RUNTIME_DIR/admin-credentials"
@@ -28,7 +28,7 @@ SINGLE_SERVER_NETWORK="$(nome_do_projeto_atual)_supabase"
 
 usage() {
   cat <<'EOF'
-Uso: bash hostgator-setup-kit/install-single-server.sh [--domain DOMINIO]
+Uso: bash vps-setup-kit/install-single-server.sh [--domain DOMINIO]
 
 Instala na mesma VPS:
   - Supabase self-hosted oficial (Postgres 17, Auth, REST, Realtime e Storage);
@@ -273,7 +273,7 @@ if sincronizar_smtp_do_gotrue; then
   aviso_email="O e-mail de acesso (senha, cadastro) sai pelo SMTP configurado no CRM."
 else
   aviso_email="ATENCAO: sem SMTP, 'esqueci a senha' e a confirmacao de cadastro NAO enviam e-mail.
-Configure em /admin/email e rode: bash hostgator-setup-kit/update.sh"
+Configure em /admin/email e rode: bash vps-setup-kit/update.sh"
 fi
 
 cat <<EOF

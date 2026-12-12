@@ -19,13 +19,12 @@ const REDIGIDA: OrgNaRegua = { status: "redacted", suspendedKind: "cobranca" };
 function a(p: Partial<AssinaturaNaRegua> = {}): AssinaturaNaRegua {
   return {
     estado: "ativa", temProvedor: true, cancelaNoFim: false, assinaturasVivas: 1, trialAte: null,
-    vencidaDesde: null, proximoVencimento: null, prazoExtraAte: null, ultimoAviso: null, ultimoAvisoEm: null,
-    relidaEm: ha(0.25), ...p,
+    vencidaDesde: null, proximoVencimento: null, ultimoAviso: null, ultimoAvisoEm: null, ...p,
   };
 }
-const decidir = (x: AssinaturaNaRegua, org: OrgNaRegua = ATIVA, tolerancia = 7) => decidirRegua(x, org, AGORA, tolerancia);
+const decidir = (x: AssinaturaNaRegua, org: OrgNaRegua = ATIVA) => decidirRegua(x, org, AGORA);
 
-/** Em atraso há `dias`, com o aviso final dado há `horas` (tolerância 7 → limite em `7 - dias` dias). */
+/** Em atraso há `dias`, com o aviso final dado há `horas`. */
 const comAvisoFinal = (dias: number, horas: number, p: Partial<AssinaturaNaRegua> = {}) =>
   a({ estado: "em_atraso", vencidaDesde: ha(dias * 24), ultimoAviso: "suspende_em_breve", ultimoAvisoEm: ha(horas), ...p });
 
@@ -35,7 +34,7 @@ describe("sem dívida", () => {
   });
 
   it("teste grátis a 2 dias do fim, sem assinatura: avisa trial_acabando com a data do fim", () => {
-    const d = decidir(a({ estado: "trial", temProvedor: false, assinaturasVivas: 0, trialAte: em(48), relidaEm: null }));
+    const d = decidir(a({ estado: "trial", temProvedor: false, assinaturasVivas: 0, trialAte: em(48) }));
     expect(d.acao).toEqual({ tipo: "avisar", aviso: "trial_acabando", debitoDesde: null, data: em(48), origem: "teste" });
   });
 
@@ -50,7 +49,7 @@ describe("sem dívida", () => {
 
 describe("a dívida e os avisos", () => {
   it("⭐ teste vencido sem provedor vira em_atraso desde o fim do teste, e avisa 'venceu'", () => {
-    const d = decidir(a({ estado: "trial", temProvedor: false, assinaturasVivas: 0, trialAte: ha(24), relidaEm: null }));
+    const d = decidir(a({ estado: "trial", temProvedor: false, assinaturasVivas: 0, trialAte: ha(24) }));
     expect(d.estado).toBe("em_atraso");
     expect(d.gravarVencidaDesde).toEqual(ha(24));
     expect(d.acao).toEqual({ tipo: "avisar", aviso: "venceu", debitoDesde: ha(24), data: ha(24), origem: "teste" });
@@ -62,25 +61,25 @@ describe("a dívida e os avisos", () => {
     });
   });
 
-  it("a 2 dias do limite: aviso final, com a data da suspensão nunca antes de 48 h", () => {
-    const d = decidir(a({ estado: "em_atraso", vencidaDesde: ha(24 * 6), ultimoAviso: "venceu", ultimoAvisoEm: ha(24 * 5) }));
-    expect(d.acao).toEqual({ tipo: "avisar", aviso: "suspende_em_breve", debitoDesde: ha(24 * 6), data: em(48), origem: "atraso" });
+  it("avisa durante os dois últimos dias com o prazo exato de renovação", () => {
+    const d = decidir(a({ estado: "em_atraso", vencidaDesde: ha(24 * 4), ultimoAviso: "venceu", ultimoAvisoEm: ha(24 * 3) }));
+    expect(d.acao).toEqual({ tipo: "avisar", aviso: "suspende_em_breve", debitoDesde: ha(24 * 4), data: em(24), origem: "atraso" });
   });
 
   it("em atraso sem vencida_desde (linha antiga): grava agora como início da dívida", () => {
     expect(decidir(a({ estado: "em_atraso" })).gravarVencidaDesde).toEqual(AGORA);
   });
 
-  it("cancelada com o período pago já vencido: aviso final direto (sem tolerância)", () => {
+  it("cancelada com o período pago já vencido: avisa e aplica a tolerância", () => {
     expect(decidir(a({ estado: "cancelada", proximoVencimento: ha(1) })).acao).toEqual({
-      tipo: "avisar", aviso: "suspende_em_breve", debitoDesde: ha(1), data: em(48), origem: "cancelamento",
+      tipo: "avisar", aviso: "venceu", debitoDesde: ha(1), data: ha(1), origem: "cancelamento",
     });
   });
 
   it("cancelada sem período conhecido: a dívida começa agora e fica gravada", () => {
     const d = decidir(a({ estado: "cancelada" }));
     expect(d.gravarVencidaDesde).toEqual(AGORA);
-    expect(d.acao).toMatchObject({ tipo: "avisar", aviso: "suspende_em_breve", origem: "cancelamento" });
+    expect(d.acao).toMatchObject({ tipo: "avisar", aviso: "venceu", origem: "cancelamento" });
   });
 });
 
@@ -89,30 +88,21 @@ describe("a suspensão", () => {
     expect(decidir(comAvisoFinal(8, 49)).acao).toEqual({ tipo: "suspender", debitoDesde: ha(24 * 8) });
   });
 
-  it("⭐ 47 h 59 min depois do aviso final não suspende (48 h corridas, não dias de calendário)", () => {
-    expect(decidir(comAvisoFinal(8, 47 + 59 / 60)).acao).toEqual({ tipo: "nada" });
+  it("no instante em que acaba a tolerância, suspende mesmo sem aviso anterior", () => {
+    const vencidaDesde = ha(120);
+    expect(decidir(a({ estado: "em_atraso", vencidaDesde })).acao).toEqual({
+      tipo: "suspender", debitoDesde: vencidaDesde,
+    });
+    expect(decidir(a({ estado: "em_atraso", vencidaDesde: new Date(vencidaDesde.getTime() + 1) })).acao.tipo).toBe("avisar");
   });
 
-  it("releitura com mais de 1 h bloqueia a suspensão", () => {
-    expect(decidir(comAvisoFinal(8, 49, { relidaEm: ha(2) })).acao).toEqual({ tipo: "nada" });
-  });
-
-  it("sem provedor não há leitura a exigir: suspende", () => {
-    expect(decidir(comAvisoFinal(8, 49, { temProvedor: false, relidaEm: null })).acao.tipo).toBe("suspender");
-  });
-
-  it("⭐ tolerância configurada em 0 vale 5 (piso): 4 dias de atraso não suspendem", () => {
-    expect(decidir(comAvisoFinal(4, 49), ATIVA, 0).acao).toEqual({ tipo: "nada" });
-  });
-
-  it("prazo extra até amanhã segura a suspensão", () => {
-    expect(decidir(comAvisoFinal(10, 72, { prazoExtraAte: em(24) })).acao).toEqual({ tipo: "nada" });
-  });
-
-  it("⭐ pagou depois do aviso final do mês passado e a régua acordou tarde: primeiro avisa, só suspende 48 h depois", () => {
-    const divida = { estado: "em_atraso" as const, vencidaDesde: ha(24 * 10), ultimoAviso: "suspende_em_breve" as const };
-    expect(decidir(a({ ...divida, ultimoAvisoEm: ha(24 * 40) })).acao).toMatchObject({ tipo: "avisar", aviso: "suspende_em_breve" });
-    expect(decidir(a({ ...divida, ultimoAvisoEm: ha(49) })).acao.tipo).toBe("suspender");
+  it("um teste vencido há cinco dias continua bloqueado quando o provedor ainda informa trial", () => {
+    const vencidaDesde = ha(120);
+    const d = decidir(a({ estado: "trial", trialAte: vencidaDesde }));
+    expect(d.estado).toBe("em_atraso");
+    expect(d.gravarVencidaDesde).toEqual(vencidaDesde);
+    expect(d.acao).toEqual({ tipo: "suspender", debitoDesde: vencidaDesde });
+    expect(decidir(a({ estado: "trial", trialAte: vencidaDesde }), SUSPENSA_POR_COBRANCA).acao.tipo).toBe("avisar");
   });
 });
 

@@ -371,6 +371,12 @@ const PROVA_PROPRIA: readonly Excecao[] = [
       "Migration 0732.",
   },
   {
+    tabela: "otis_recarga_estornos",
+    razao:
+      "tests/invariants/otis-estorno.test.ts: com estorno reservado, anon e authenticated " +
+      "recebem permission denied ao ler; service_role lê a mesma linha. Migration 0741.",
+  },
+  {
     tabela: "otis_propostas",
     razao:
       "tests/invariants/otis-assistente.test.ts: tabela só do servidor; com linha " +

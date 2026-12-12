@@ -2,8 +2,9 @@
  * "ORG OPERANTE" — a régua ÚNICA de "esta empresa pode operar?"
  * (docs/superpowers/specs/2026-09-29-cobranca-do-revendedor-design.md §4).
  *
- * operante ⇔ organizations.status = 'active'. Espelho SQL:
- * `public.fn_org_operante(uuid)` (migration 0501). Mesma régua dos porteiros SQL
+ * O status precisa ser 'active'. A régua da assinatura acrescenta o fim da
+ * tolerância (migration 0738) nos guards de cobrança e em `fn_org_operante`.
+ * O status também é usado pelos porteiros SQL
  * que já existiam (fn_accept_team_invite, fn_reply_delivery_policy,
  * fn_meet_delivery_current). `suspended`, `redacted`, `archived` e qualquer
  * status futuro ficam NÃO operantes: falha fechada.
@@ -15,7 +16,7 @@
  * 'suspended' — "parada" não basta, a redigida também é parada. Suspensão com tipo NULO (gravada por uma imagem anterior à 0501,
  * depois de um rollback) vale como `administrativa`, como nas funções de estado.
  *
- * ── Deliberadamente NÃO gatilhados (spec §4, decisões D-11 e D-12) ───────────
+ * ── Exceções da suspensão administrativa (spec §4, D-11 e D-12) ─────────────
  * - webhooks de entrada de canal (as rotas `<canal>/[token]` e `channel/[token]`,
  *   e a rota global do canal, sem token),
  *   in/[token], channels/official/webhook, nuvemshop/[event] e
@@ -66,6 +67,14 @@ export function tipoDaSuspensao(
 ): TipoDeSuspensao | null {
   if (!estaSuspensa(status)) return null;
   return kind === "cobranca" ? "cobranca" : "administrativa";
+}
+
+/** A empresa suspensa por cobrança conserva o acesso de consulta. */
+export function podeConsultarOrganizacao(
+  status: string | null | undefined,
+  kind: string | null | undefined,
+): boolean {
+  return ehOperante(status) || tipoDaSuspensao(status, kind) === "cobranca";
 }
 
 /**

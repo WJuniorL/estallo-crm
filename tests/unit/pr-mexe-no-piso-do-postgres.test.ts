@@ -20,8 +20,8 @@ describe("pr-mexe-no-piso-do-postgres", () => {
     ["scripts/test-db.sh"],
     ["scripts/test-update-com-dados.sh"],
     ["tests/invariants/isolamento-rls.test.ts"],
-    ["hostgator-setup-kit/install.sh"],
-    ["hostgator-setup-kit/update.sh"],
+    ["vps-setup-kit/install.sh"],
+    ["vps-setup-kit/update.sh"],
     [".github/workflows/ci.yml"],
     ["scripts/pr-mexe-no-piso-do-postgres.sh"],
   ])("%s → roda as duas majors", (caminho) => {

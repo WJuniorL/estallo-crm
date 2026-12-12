@@ -1,3 +1,5 @@
+import { acessoDaAssinatura } from "./acesso-da-assinatura";
+
 const DIA_MS = 86_400_000;
 const DIAS_DA_FAIXA = 7;
 
@@ -28,6 +30,7 @@ export function fraseDaFaixa(dias: number): string {
 
 export type FaixaDaCobranca =
   | { tipo: "teste"; dias: number }
+  | { tipo: "tolerancia"; ate: string; link: string | null; administra: boolean }
   | { tipo: "teste_acabou"; desde: string | null }
   | { tipo: "atraso"; desde: string | null; link: string | null }
   | { tipo: "avise_o_admin" }
@@ -56,6 +59,22 @@ export function faixaDaCobranca(
   administra = true,
 ): FaixaDaCobranca {
   if (!a) return null;
+  if (a.estado === "trial" || a.estado === "em_atraso" || a.estado === "cancelada") {
+    const acesso = acessoDaAssinatura({
+      estado: a.estado,
+      trialAte: a.trial_ate,
+      vencidaDesde: a.vencida_desde,
+      proximoVencimento: a.proximo_vencimento,
+    }, agora);
+    if (acesso.tipo === "tolerancia") {
+      return {
+        tipo: "tolerancia",
+        ate: acesso.bloqueiaEm.toISOString(),
+        link: administra ? a.link_de_pagamento : null,
+        administra,
+      };
+    }
+  }
   if (!administra) return a.estado === "em_atraso" ? { tipo: "avise_o_admin" } : null;
   if (a.estado === "em_atraso") {
     return a.provedor === null

@@ -62,7 +62,7 @@ export NEXT_PUBLIC_APP_URL="https://exemplo.invalido"
 export PROJECT_DIR="$WORK"
 psql_run() { return 0; }
 step() { :; }
-source "$RAIZ/hostgator-setup-kit/_common.sh" >/dev/null 2>&1
+source "$RAIZ/vps-setup-kit/_common.sh" >/dev/null 2>&1
 $fn >/dev/null 2>&1
 echo "CHEGOU-AO-FIM"
 ROTEIRO

@@ -50,7 +50,7 @@ function lerFragmentos(): { lidos: Fragmento[]; pulados: string[] } {
 
 function main(): number {
   const raw = fs.readFileSync(path.join(RAIZ, "CHANGELOG.md"), "utf8");
-  const agentSh = fs.readFileSync(path.join(RAIZ, "hostgator-setup-kit", "agent.sh"), "utf8");
+  const agentSh = fs.readFileSync(path.join(RAIZ, "vps-setup-kit", "agent.sh"), "utf8");
 
   const { lidos, pulados } = lerFragmentos();
   if (pulados.length > 0) {

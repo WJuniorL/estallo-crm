@@ -56,6 +56,7 @@ const finalizeRun = vi.fn(async (_args: Record<string, unknown>) => {});
 vi.mock("@/lib/ai/runtime/finalize", () => ({ finalizeRun, sendFinalResponse: vi.fn() }));
 
 let linhas: Record<string, unknown> = {};
+let organizacaoOperante = true;
 vi.mock("@/lib/supabase/admin", () => ({
   createAdminClient: () => ({
     from: (tabela: string) => {
@@ -68,7 +69,10 @@ vi.mock("@/lib/supabase/admin", () => ({
       };
       return chain;
     },
-    rpc: async () => ({ error: null }),
+    rpc: async (nome: string) => ({
+      data: nome === "fn_org_operante" ? organizacaoOperante : null,
+      error: null,
+    }),
   }),
 }));
 
@@ -81,6 +85,7 @@ function entregue(): Record<string, unknown> {
 }
 
 beforeEach(() => {
+  organizacaoOperante = true;
   pickToolsFromMcp.mockClear();
   carregarServidorMcpExternoDoTurno.mockClear();
   finalizeRun.mockClear();
@@ -200,6 +205,14 @@ describe("runtime antigo: runAgent repassa o contato do turno", () => {
   it("o contato da linha do run chega como contatoDoTurno", async () => {
     await rodar({ contact_id: CONTATO, conversation_id: "conv-1" });
     expect(entregue().contatoDoTurno).toBe(CONTATO);
+  });
+
+  it("bloqueia o turno de organização com plano expirado antes de carregar as ferramentas", async () => {
+    organizacaoOperante = false;
+    const resultado = await rodar({ contact_id: CONTATO, conversation_id: "conv-1" });
+    expect(resultado).toEqual({ run_id: "run-1", status: "skipped", abort_reason: "org_suspended" });
+    expect(pickToolsFromMcp).not.toHaveBeenCalled();
+    expect(carregarServidorMcpExternoDoTurno).not.toHaveBeenCalled();
   });
 
   it("turno de conversa: a carga do servidor externo recebe o contato e não carrega nada (item 8)", async () => {

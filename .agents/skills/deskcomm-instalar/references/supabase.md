@@ -7,7 +7,7 @@ começar; o instalador precisa de quatro coisas dele — ou de um token que faz 
 
 1. A pessoa cria a conta em supabase.com (login com GitHub ou e-mail).
 2. Em supabase.com/dashboard/account/tokens → *Generate new token* → dá um nome → copia.
-3. Na VPS: `export SUPABASE_ACCESS_TOKEN=sbp_...` e `bash hostgator-setup-kit/install.sh`.
+3. Na VPS: `export SUPABASE_ACCESS_TOKEN=sbp_...` e `bash vps-setup-kit/install.sh`.
 
 O instalador cria o projeto (região `sa-east-1`, São Paulo), espera o banco ficar saudável (projeto
 novo não nasce pronto), pega as chaves, **descobre a connection string testando conexão de
@@ -33,7 +33,7 @@ não conecta de uma VPS IPv4 — o instalador reconhece e recusa. O pooler tem h
 4. Depois de instalar, fica **um passo manual que importa**: *Authentication › URL Configuration*
    → `Site URL = https://SEU_DOMÍNIO`, `Redirect URLs = https://SEU_DOMÍNIO/auth/confirm`. Sem isso
    os e-mails de acesso saem com link para `localhost:3000` (issues #431/#426). O instalador
-   imprime essa pendência no fim; `hostgator-setup-kit/marca-emails.sh` resolve depois, com o token.
+   imprime essa pendência no fim; `vps-setup-kit/marca-emails.sh` resolve depois, com o token.
 
 ## O que o plano grátis limita (e como explicar)
 
@@ -42,7 +42,7 @@ não conecta de uma VPS IPv4 — o instalador reconhece e recusa. O pooler tem h
 - Storage de **1 GB** dividido entre mídias do WhatsApp e arquivos da base de conhecimento; banco
   de **500 MB**. O CRM poda audit log e fila com retenção configurável, mas mídia acumula — o plano
   pago é a saída quando estourar.
-- **Sem backup automático.** `bash hostgator-setup-kit/backup.sh` num cron diário (ver o guia).
+- **Sem backup automático.** `bash vps-setup-kit/backup.sh` num cron diário (ver o guia).
 - Projeto grátis parado por muito tempo pode ser **pausado** pela Supabase; o CRM em uso não para.
 - Cota de saída de rede: o worker do CRM é econômico por padrão; um pico vem de mídia, não de
   consultas.
@@ -63,7 +63,7 @@ e a ordem **não** é instalar e depois restaurar — o instalador aplica o sche
 
 Restaurar um backup em outro projeto: crie o projeto Supabase novo, **não** rode o instalador nele,
 troque no `.env` a conexão e as chaves do Supabase pelas do projeto novo, rode
-`bash hostgator-setup-kit/restore.sh backups/db-<data>.sql.gz` e reinicie o app. O restore num
+`bash vps-setup-kit/restore.sh backups/db-<data>.sql.gz` e reinicie o app. O restore num
 Supabase recém-criado foi medido (`rc=0`, 110 tabelas); a troca do `.env` não foi. Na dúvida, ou
 num Supabase que roda no próprio servidor (single-server), peça ajuda antes.
 O WhatsApp é pareado de novo por QR se o volume do WAHA não foi restaurado.

@@ -16,9 +16,8 @@
  *      atravessa o PostgREST real: 409 plan_limit_reached (os testes de rota
  *      usam dublê; só aqui o PT402 passa pelo PostgREST);
  *   5. Billing mostra o teste grátis e o uso 1 de 1;
- *   6. B é suspensa por cobrança (pela função, como a régua da PR 3a fará) e o
- *      dono dá prazo pelo card: B volta na hora;
- *   7. suspensa de novo, o dono desliga a chave em /admin/sistema, que avisa
+ *   6. B é suspensa por cobrança e o dono vê o motivo no card;
+ *   7. o dono desliga a chave em /admin/sistema, que avisa
  *      quantas serão liberadas: B volta, e a porta Cobrança some.
  *
  * Self-contida: orgs, pessoas e plano nascem pelo service role com sufixo
@@ -74,13 +73,7 @@ async function suspenderPorCobranca(org: string, ator: string): Promise<void> {
   expect(r.data).toEqual({ changed: true });
 }
 
-/** `YYYY-MM-DD` daqui a N dias, no fuso de quem roda (o do campo de data do navegador). */
-function diaDaqui(dias: number): string {
-  const d = new Date(Date.now() + dias * 86_400_000);
-  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
-}
-
-test("o dono cria o plano, os limites valem pela tela, e prazo e desligar a chave liberam a suspensa", async ({
+test("o dono cria o plano, os limites valem pela tela e desligar a chave libera a suspensa", async ({
   page,
   browser,
 }) => {
@@ -191,7 +184,7 @@ test("o dono cria o plano, os limites valem pela tela, e prazo e desligar a chav
     await expect(pB.locator('[data-uso="assentos"]')).toHaveText("1 de 1");
     await pB.screenshot({ path: `${EVIDENCIA}/billing-teste-gratis.png`, fullPage: true });
 
-    // ── 6. Suspensa por cobrança; o dono dá prazo e B volta ─────────────────
+    // ── 6. Suspensa por cobrança; o dono vê o motivo ────────────────────────
     await suspenderPorCobranca(orgB, dono.id);
     expect(await estadoDaOrg(orgB)).toEqual({ status: "suspended", suspended_kind: "cobranca" });
     await page.goto(`/admin/tenants/${orgB}`);
@@ -199,15 +192,9 @@ test("o dono cria o plano, os limites valem pela tela, e prazo e desligar a chav
     // D-6: a tela diz o TIPO e não oferece o botão genérico, que a rota recusaria.
     await expect(page.getByTestId("tipo-da-suspensao")).toHaveText("Suspensa por falta de pagamento");
     await expect(page.getByRole("button", { name: "Reativar tenant" })).toHaveCount(0);
-    await page.locator("#prazo-ate").fill(diaDaqui(10));
-    await page.getByRole("button", { name: "Dar prazo" }).click();
-    await expect.poll(async () => (await estadoDaOrg(orgB)).status).toBe("active");
-    const prazo = await db.from("cobranca_assinaturas").select("prazo_extra_ate").eq("organization_id", orgB).single();
-    if (prazo.error) throw prazo.error;
-    expect(prazo.data?.prazo_extra_ate).not.toBeNull();
+    await expect(page.getByRole("button", { name: "Dar prazo" })).toHaveCount(0);
 
-    // ── 7. Suspensa de novo; desligar a chave libera ────────────────────────
-    await suspenderPorCobranca(orgB, dono.id);
+    // ── 7. Desligar a chave libera ─────────────────────────────────────────
     await page.goto("/admin/sistema");
     const interruptor = page.getByRole("switch", { name: "Cobrança dos seus clientes" });
     await expect(interruptor).toHaveAttribute("aria-checked", "true");

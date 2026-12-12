@@ -1,6 +1,10 @@
 import { NextRequest } from "next/server";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
+vi.mock("@/lib/cobranca/acesso-da-assinatura-db", () => ({
+  consultarAcessoDaAssinatura: async () => ({ tipo: "liberado" }),
+}));
+
 /**
  * Pergunta numérica configurada na fonte (#2553): a captação converte a
  * resposta antes de criar o negócio. "R$ 1.250,00" vira o número 1250 no campo

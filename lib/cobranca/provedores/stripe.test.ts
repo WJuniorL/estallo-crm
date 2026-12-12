@@ -87,6 +87,16 @@ function montar(rotas: Record<string, Responder>, extra: Partial<DependenciasDaS
 
 const LISTA_VAZIA = { corpo: { object: "list", data: [], has_more: false } };
 
+it("solicita o estorno integral com a mesma chave quando a primeira resposta se perde", async () => {
+  const estorno = { id: "re_recarga", status: "succeeded", amount: 14_700, currency: "brl", payment_intent: "pi_recarga" };
+  const { adaptador, chamadas } = montar({ "POST /refunds": ["rede_caiu", { corpo: estorno }] });
+  await expect(adaptador.solicitarEstornoDeRecarga("pi_recarga", 14_700, "tentativa-1")).resolves.toEqual(estorno);
+  expect(chamadas.map((c) => c.headers.get("idempotency-key"))).toEqual(["otis-estorno:tentativa-1", "otis-estorno:tentativa-1"]);
+  expect(chamadas[0]?.corpo.get("payment_intent")).toBe("pi_recarga");
+  expect(chamadas[0]?.corpo.get("amount")).toBe("14700");
+  expect(chamadas[0]?.corpo.get("metadata[otis_tentativa]")).toBe("tentativa-1");
+});
+
 afterEach(() => {
   vi.restoreAllMocks();
 });
@@ -824,6 +834,9 @@ describe("trocarPlano, cancelarNoFim, prepararWebhook e portal", () => {
       "invoice.paid",
       "invoice.payment_failed",
       "charge.refunded",
+      "refund.created",
+      "refund.updated",
+      "refund.failed",
       "charge.dispute.created",
       "radar.early_fraud_warning.created",
     ]);

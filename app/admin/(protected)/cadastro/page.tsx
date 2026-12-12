@@ -87,7 +87,7 @@ export default async function Page() {
                 {traduzir("Para aplicar agora, rode isto na VPS:", usuario.idioma)}
               </p>
               <code className="mt-1 block overflow-x-auto rounded-md bg-muted px-3 py-2 font-mono text-xs">
-                bash hostgator-setup-kit/update.sh
+                bash vps-setup-kit/update.sh
               </code>
             </>
           ) : (

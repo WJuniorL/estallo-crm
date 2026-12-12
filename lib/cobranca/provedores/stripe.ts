@@ -103,6 +103,9 @@ export const EVENTOS_DO_WEBHOOK_STRIPE = [
   "invoice.paid",
   "invoice.payment_failed",
   "charge.refunded",
+  "refund.created",
+  "refund.updated",
+  "refund.failed",
   "charge.dispute.created",
   "radar.early_fraud_warning.created",
 ] as const;
@@ -290,9 +293,20 @@ const sessaoDeRecarga = z.object({
   livemode: z.boolean(),
   amount_total: z.number().int().nullish(),
   currency: z.string().nullish(),
+  payment_intent: z.string().nullish(),
   metadata: z.record(z.string(), z.string()).nullish(),
 });
 export type SessaoDeRecarga = z.infer<typeof sessaoDeRecarga>;
+
+const estornoDeRecarga = z.object({
+  id: z.string(),
+  payment_intent: z.string().nullish(),
+  amount: z.number().int().positive(),
+  currency: z.string(),
+  status: z.string().nullish(),
+  metadata: z.record(z.string(), z.string()).nullish(),
+});
+export type EstornoDeRecarga = z.infer<typeof estornoDeRecarga>;
 
 export interface AdaptadorStripe extends AdaptadorDeCobranca {
   /** Checkout de pagamento único. Preço e quantidade vêm do pacote do servidor. */
@@ -304,6 +318,9 @@ export interface AdaptadorStripe extends AdaptadorDeCobranca {
     chaveIdempotencia: string;
   }) => Promise<{ url: string; sessaoId: string; expiraEm: Date }>;
   lerRecarga: (sessaoId: string) => Promise<SessaoDeRecarga>;
+  lerEstorno: (id: string) => Promise<EstornoDeRecarga>;
+  procurarRecarga: (pagamentoId: string) => Promise<SessaoDeRecarga | null>;
+  solicitarEstornoDeRecarga: (pagamentoId: string, valorCents: number, chave: string) => Promise<EstornoDeRecarga>;
 }
 
 /**
@@ -358,6 +375,9 @@ function lerEvento(corpoCru: string): SinalDoWebhook | null {
       : null;
   return {
     ...(recarga ? { recarga } : {}),
+    ...((evento.data.type === "refund.created" || evento.data.type === "refund.updated" || evento.data.type === "refund.failed") && id?.startsWith("re_")
+      ? { estornoId: id }
+      : {}),
     eventoId: evento.data.id,
     tipo: evento.data.type,
     clienteRef: typeof cliente === "string" ? cliente : (cliente?.id ?? null),
@@ -581,6 +601,25 @@ export function criarAdaptadorStripe(dep: DependenciasDaStripe): AdaptadorStripe
     return ler(sessaoDeRecarga, await chamar("GET", `/checkout/sessions/${encodeURIComponent(sessaoId)}`));
   }
 
+  async function lerEstorno(id: string): Promise<EstornoDeRecarga> {
+    return ler(estornoDeRecarga, await chamar("GET", `/refunds/${encodeURIComponent(id)}`));
+  }
+
+  async function procurarRecarga(pagamentoId: string): Promise<SessaoDeRecarga | null> {
+    const query = new URLSearchParams({ payment_intent: pagamentoId, limit: "1" });
+    const lista = ler(z.object({ data: z.array(sessaoDeRecarga) }), await chamar("GET", `/checkout/sessions?${query}`));
+    const sessao = lista.data[0];
+    return sessao?.mode === "payment" && sessao.metadata?.tipo === TIPO_DA_RECARGA ? sessao : null;
+  }
+
+  async function solicitarEstornoDeRecarga(pagamentoId: string, valorCents: number, chave: string): Promise<EstornoDeRecarga> {
+    return ler(estornoDeRecarga, await chamar("POST", "/refunds", {
+      payment_intent: pagamentoId,
+      amount: valorCents,
+      metadata: { otis_tentativa: chave },
+    }, `otis-estorno:${chave}`));
+  }
+
   /**
    * `POST /checkout/sessions/{id}/expire` (#2609): a sessão morre na hora e o
    * link para de aceitar pagamento — é o que deixa a troca de plano valer na
@@ -766,6 +805,9 @@ export function criarAdaptadorStripe(dep: DependenciasDaStripe): AdaptadorStripe
     iniciarAssinatura,
     iniciarRecarga,
     lerRecarga,
+    lerEstorno,
+    procurarRecarga,
+    solicitarEstornoDeRecarga,
     expirarSessao,
     lerSituacao,
     trocarPlano,

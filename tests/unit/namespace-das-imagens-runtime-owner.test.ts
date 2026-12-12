@@ -28,11 +28,11 @@ import {
  */
 
 const RAIZ = process.cwd();
-const COMUM = fs.readFileSync(path.join(RAIZ, "hostgator-setup-kit/_common.sh"), "utf8");
+const COMUM = fs.readFileSync(path.join(RAIZ, "vps-setup-kit/_common.sh"), "utf8");
 
 function imgNs(): string {
   const m = COMUM.match(/^IMG_NS="([^"]+)"$/m);
-  if (!m?.[1]) throw new Error("não achei IMG_NS em hostgator-setup-kit/_common.sh");
+  if (!m?.[1]) throw new Error("não achei IMG_NS em vps-setup-kit/_common.sh");
   return m[1];
 }
 

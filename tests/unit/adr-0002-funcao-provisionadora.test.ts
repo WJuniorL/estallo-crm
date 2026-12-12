@@ -264,7 +264,7 @@ describe("D8 — a anonimização alcança as seções de módulo declaradas", (
 // #1906 — o update.sh ANTIGO não pode enxergar regra de módulo no texto
 // ---------------------------------------------------------------------------
 describe("#1906 — regra de módulo não fica visível à conferência antiga do update.sh", () => {
-  // A regex é a da conferência de v1.39.0 a v1.63.0 (`hostgator-setup-kit/update.sh`),
+  // A regex é a da conferência de v1.39.0 a v1.63.0 (`vps-setup-kit/update.sh`),
   // que lê o baseline LINHA A LINHA, sem saber o que é corpo de função. Esse script
   // antigo é o que roda na atualização (fica no disco durante o `git checkout`), então
   // consertá-lo não alcança quem atualiza: numa instalação sem o módulo, a regra com

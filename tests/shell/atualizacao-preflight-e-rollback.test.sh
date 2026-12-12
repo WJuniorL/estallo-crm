@@ -37,7 +37,7 @@ export GIT_AUTHOR_NAME=t GIT_AUTHOR_EMAIL=t@t.t GIT_COMMITTER_NAME=t GIT_COMMITT
 
 RAIZ="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
 # O namespace das imagens, lido da FONTE (_common.sh) em vez de repetido aqui.
-NS="$(sed -n 's/^IMG_NS="\(.*\)"$/\1/p' "$RAIZ/hostgator-setup-kit/_common.sh" | head -1)"
+NS="$(sed -n 's/^IMG_NS="\(.*\)"$/\1/p' "$RAIZ/vps-setup-kit/_common.sh" | head -1)"
 [ -n "$NS" ] || { echo "não consegui ler IMG_NS de _common.sh"; exit 1; }
 export NS
 
@@ -188,17 +188,17 @@ export PATH="$WORK/bin:$PATH"
 montar_instalacao() {  # montar_instalacao <raiz>
   local raiz="$1" proj="$1/estallo-crm"
   mkdir -p "$proj/supabase"
-  cp -RL "$RAIZ/hostgator-setup-kit" "$proj/"
+  cp -RL "$RAIZ/vps-setup-kit" "$proj/"
   # O dublê do backup grava a marca SÓ se for executado — é como o caso 1 prova
   # que o preflight abortou antes do backup.
-  case "$proj/hostgator-setup-kit/backup.sh" in
+  case "$proj/vps-setup-kit/backup.sh" in
     "$RAIZ"/*) echo "recuso plantar o dublê dentro do repo"; exit 1 ;;
   esac
-  cat > "$proj/hostgator-setup-kit/backup.sh" <<STUB
+  cat > "$proj/vps-setup-kit/backup.sh" <<STUB
 #!/usr/bin/env bash
 printf 'zero=%s\n' "\$0" > "$raiz/marca-backup"
 STUB
-  chmod +x "$proj/hostgator-setup-kit/backup.sh"
+  chmod +x "$proj/vps-setup-kit/backup.sh"
   printf 'select 1;\n' > "$proj/supabase/baseline.sql"
   printf 'services:\n  app:\n    image: \${APP_IMAGE:-x}\n' > "$proj/docker-compose.prod.yml"
   # O overlay de build precisa EXISTIR no projeto: sem ele o `-f` morre antes
@@ -249,7 +249,7 @@ preparar_vps() {
 rodar_update() {
   local raiz="$1" saida="$2"; shift 2
   RC=0
-  ( cd "$raiz" && env "$@" bash estallo-crm/hostgator-setup-kit/update.sh \
+  ( cd "$raiz" && env "$@" bash estallo-crm/vps-setup-kit/update.sh \
       --to v0.9.0 --force ) > "$saida" 2>&1 < /dev/null || RC=$?
 }
 
@@ -429,7 +429,7 @@ done
 # ════════════════════════════════════════════════════════════════════════════
 echo "── caso 4 — critério 1: release com imagem faltando NÃO é oferecida"
 # shellcheck disable=SC1091
-. "$RAIZ/hostgator-setup-kit/_common.sh"
+. "$RAIZ/vps-setup-kit/_common.sh"
 set +e
 preparar_vps
 v="$(veredito_das_imagens_da_release 0.9.0)"
@@ -450,7 +450,7 @@ if [ "$v" = "indisponivel" ]; then
   ok "CONTROLE: registro fora → indisponível, que é o estado que NÃO cala o agente"
 else nao "registro fora" "indisponivel" "$v"; fi
 
-AGENTE="$(cat "$RAIZ/hostgator-setup-kit/agent.sh")"
+AGENTE="$(cat "$RAIZ/vps-setup-kit/agent.sh")"
 case "$AGENTE" in
   *veredito_das_imagens_da_release*) ok "o agent.sh consulta as QUATRO imagens antes de anunciar" ;;
   *) nao "agent.sh consulta as quatro" "chamada a veredito_das_imagens_da_release" "ausente" ;;

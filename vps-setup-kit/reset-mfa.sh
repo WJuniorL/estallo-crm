@@ -3,7 +3,7 @@
 # A verificação em duas etapas é OPCIONAL: no próximo login a pessoa entra só
 # com a senha e cadastra um autenticador novo em Configurações › Segurança se quiser.
 #
-#   bash hostgator-setup-kit/reset-mfa.sh dono@empresa.com
+#   bash vps-setup-kit/reset-mfa.sh dono@empresa.com
 source "$(dirname "$0")/_common.sh"
 enter_project
 

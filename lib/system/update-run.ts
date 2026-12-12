@@ -103,7 +103,7 @@ export function rollbackFoiSuperado(
  * **não toca** `system_version.current_version`. Quem escreve essa coluna é o
  * heartbeat do `agent.sh`, e ele roda de 5 em 5 minutos — o cabeçalho do
  * próprio `agent.sh` diz "a cada 5 minutos", e a linha de cron que o instalador
- * escreve está em `hostgator-setup-kit/test-validators.sh`.
+ * escreve está em `vps-setup-kit/test-validators.sh`.
  *
  * Então, na janela entre o fim da atualização e a batida seguinte,
  * `current_version` ainda nomeia a versão ANTIGA — e `update_available`

@@ -7,8 +7,8 @@
  *   - a leitura é gravada por compare-and-set em `relida_em`: sinal e cron
  *     podem reler ao mesmo tempo, e a leitura mais velha perde — nunca apaga a
  *     mais nova;
- *   - leitura que falha grava só `ultimo_erro`: o estado fica intacto, e a
- *     régua não roda sobre ele (com o provedor fora, nada é suspenso);
+ *   - leitura que falha grava só `ultimo_erro`. A rodada usa o vencimento
+ *     persistido para fazer valer o prazo de uma dívida já confirmada;
  *   - a régua age só por funções SQL idempotentes, e o aviso nasce junto com o
  *     item da Central (`fn_cobranca_registrar_aviso`); o e-mail vem depois,
  *     melhor esforço.
@@ -20,7 +20,6 @@ import type { SupabaseClient } from "@supabase/supabase-js";
 import { audit } from "@/lib/audit";
 import type { AuditAction } from "@/lib/audit/actions";
 import { textoDoAviso, type TextoDoAviso } from "@/lib/cobranca/avisos";
-import { toleranciaDias } from "@/lib/cobranca/configuracao";
 import { enviarAvisoAosAdmins } from "@/lib/cobranca/emails";
 import { aplicarLeitura } from "@/lib/cobranca/estado";
 import { adaptador as adaptadorPadrao } from "@/lib/cobranca/provedores";
@@ -40,7 +39,6 @@ import type { TipoDeSuspensao } from "@/lib/organizacao/operante";
 export interface DependenciasDaCobranca {
   adaptador?: (id: ProvedorDeCobranca) => AdaptadorDeCobranca;
   agora?: () => Date;
-  tolerancia?: () => Promise<number>;
   enviarAviso?: typeof enviarAvisoAosAdmins;
 }
 
@@ -311,18 +309,15 @@ export async function aplicarRegua(
       trialAte: emData(linha.trial_ate),
       vencidaDesde: emData(linha.vencida_desde),
       proximoVencimento: emData(linha.proximo_vencimento),
-      prazoExtraAte: emData(linha.prazo_extra_ate),
       ultimoAviso: linha.ultimo_aviso,
       ultimoAvisoEm: emData(linha.ultimo_aviso_em),
-      relidaEm: emData(linha.relida_em),
     },
     { status: org.status, suspendedKind: org.suspended_kind },
     agora,
-    await (deps.tolerancia ?? toleranciaDias)(),
   );
 
   if (decisao.estado !== linha.estado || decisao.gravarVencidaDesde !== null) {
-    // Compare-and-set no estado lido: se alguém mudou a linha no meio, a próxima rodada decide de novo.
+    // O prazo pode mudar com o mesmo estado. A decisão só vale para a linha lida.
     const { data: gravou, error } = await admin
       .from("cobranca_assinaturas")
       .update({
@@ -332,6 +327,7 @@ export async function aplicarRegua(
       })
       .eq("organization_id", orgId)
       .eq("estado", linha.estado)
+      .eq("updated_at", linha.updated_at)
       .select("organization_id")
       .maybeSingle();
     if (error) throw new Error(`cobranca: transição de tempo não gravada (${error.code ?? "sem_codigo"})`);

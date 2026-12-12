@@ -13,14 +13,23 @@ import { NextRequest } from "next/server";
 import { z } from "zod";
 
 import { POST as criarFunil } from "@/app/api/v1/pipelines/route";
+import { POST as criarAgente } from "@/app/api/v1/ai/agents/route";
+import { POST as criarAutomacao } from "@/app/api/v1/automation-rules/route";
 import { fail, ok } from "@/lib/api/wrappers";
 import { audit } from "@/lib/audit";
 import { requireRole } from "@/lib/auth/require-role";
 import { traduzir } from "@/lib/i18n/dicionario";
 import { requireSupportWrite } from "@/lib/impersonate/support";
+import { propostaDoOtisSchema, type PropostaDoOtis } from "@/lib/otis/propostas";
 import { createAdminClient } from "@/lib/supabase/admin";
 
 export const dynamic = "force-dynamic";
+
+const destinoDaProposta = {
+  criar_funil: { caminho: "/api/v1/pipelines", executar: criarFunil },
+  criar_agente: { caminho: "/api/v1/ai/agents", executar: criarAgente },
+  criar_automacao: { caminho: "/api/v1/automation-rules", executar: criarAutomacao },
+} satisfies Record<PropostaDoOtis["acao"], { caminho: string; executar: (req: NextRequest) => Promise<Response> }>;
 
 export async function POST(req: NextRequest, ctx: { params: Promise<{ id: string }> }): Promise<Response> {
   const supportDenied = await requireSupportWrite();
@@ -52,14 +61,19 @@ export async function POST(req: NextRequest, ctx: { params: Promise<{ id: string
     return fail("state_conflict", t("Essa proposta expirou ou já foi usada. Peça de novo ao Otis."), 409, { requestId });
   }
 
-  // `acao` tem CHECK no banco com um valor só; a segunda ação entra com um ramo aqui.
+  const dados = propostaDoOtisSchema.safeParse(proposta);
+  if (!dados.success) {
+    await devolver(admin, orgId, propostaId);
+    return fail("state_conflict", t("Proposta inválida."), 409, { requestId });
+  }
+  const destino = destinoDaProposta[dados.data.acao];
   let resposta: Response;
   try {
-    resposta = await criarFunil(
-      new NextRequest(new URL("/api/v1/pipelines", req.url), {
+    resposta = await destino.executar(
+      new NextRequest(new URL(destino.caminho, req.url), {
         method: "POST",
         headers: { "content-type": "application/json" },
-        body: JSON.stringify(proposta.dados),
+        body: JSON.stringify(dados.data.dados),
       }),
     );
   } catch (erro) {

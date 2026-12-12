@@ -24,7 +24,8 @@ import type { Idioma } from "@/lib/i18n/idiomas";
  * "Plano e cobrança".
  */
 
-export type RecursoComLimite = Exclude<RecursoDoPlano, "ia_usd_cents">;
+/** Os tetos do agente (`agente_*`) não ocupam vaga: moram em lib/planos/tetos-do-agente.ts. */
+export type RecursoComLimite = Exclude<RecursoDoPlano, "ia_usd_cents" | `agente_${string}`>;
 
 const LIMITE_ESTOURADO = /limite_do_plano:(assentos|canais|pipelines|etapas|leads|automacoes|webhooks):(\d+)/;
 

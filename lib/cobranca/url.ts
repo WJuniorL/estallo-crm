@@ -37,11 +37,17 @@ export function urlDoHub(): string {
   return `${(env.NEXT_PUBLIC_APP_URL ?? "").trim().replace(/\/+$/, "")}/cobranca/volta?para=hub`;
 }
 
+/** A volta do pagamento de uma recarga de Otis Coins, também pela ponte. */
+export function urlDaRecarga(): string {
+  return `${(env.NEXT_PUBLIC_APP_URL ?? "").trim().replace(/\/+$/, "")}/cobranca/volta?para=recarga`;
+}
+
 /**
  * O destino da ponte `app/cobranca/volta`. Nada da query é refletido: só a
- * PRESENÇA de `voltou` e o valor exato `hub` escolhem entre destinos fixos.
+ * PRESENÇA de `voltou` e os valores exatos `hub` e `recarga` escolhem entre destinos fixos.
  */
 export function destinoDaVolta(params: URLSearchParams): string {
+  if (params.get("para") === "recarga") return `/app/ai/usage?recarga=${params.has("voltou") ? "paga" : "cancelada"}`;
   const base = params.get("para") === "hub" ? "/account-suspended" : "/app/settings/billing";
   return params.has("voltou") ? `${base}?voltou=1` : base;
 }

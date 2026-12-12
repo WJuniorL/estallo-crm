@@ -75,7 +75,11 @@ function dubleAdmin(tabelas: Record<string, Linha[]>) {
     };
     return api;
   }
-  return { from: (tabela: string) => consulta(tabela) };
+  return {
+    from: (tabela: string) => consulta(tabela),
+    // A resposta de cada função vem do fixture com o nome dela.
+    rpc: async (nome: string) => ({ data: nome === "fn_admin_uso" ? (tabelas.fn_admin_uso?.[0] ?? null) : (tabelas[nome] ?? []), error: null }),
+  };
 }
 
 function org(id: string, nome: string): Linha {
@@ -106,6 +110,32 @@ beforeEach(() => {
 function chamar() {
   return GET(new NextRequest("http://localhost/api/v1/admin/usage?range=30d"));
 }
+
+describe("GET /api/v1/admin/usage — os números vêm somados do banco", () => {
+  it("a linha da organização e a série do dia saem de fn_admin_uso, acima do teto de linhas da REST", async () => {
+    const hoje = new Date().toISOString().slice(0, 10);
+    const soma = { mensagens: 4321, conversas: 1500, invocacoes: 2000, tokens: 9000, custo_cents: 77 };
+    vi.mocked(createAdminClient).mockReturnValue(
+      dubleAdmin({
+        organizations: [org(ORG_A, "Cliente A"), org(ORG_B, "Cliente B")],
+        fn_admin_uso: [{ organizacoes: { [ORG_A]: soma }, dias: { [hoje]: soma } }],
+      }) as never,
+    );
+
+    const { data } = await (await chamar()).json();
+
+    expect(data.tenants[0]).toMatchObject({
+      organization_id: ORG_A,
+      messages_count: 4321,
+      conversations_count: 1500,
+      ai_invocations_count: 2000,
+      ai_tokens_total: 9000,
+      ai_cost_cents: 77,
+    });
+    expect(data.tenants[1]).toMatchObject({ messages_count: 0, ai_cost_cents: 0 });
+    expect(data.series.messages.at(-1)).toEqual({ date: hoje, count: 4321 });
+  });
+});
 
 describe("GET /api/v1/admin/usage — agente na carteira", () => {
   it("recusa quem não é platform admin", async () => {

@@ -7,7 +7,7 @@
  *
  * Lê o que a tela do acervo JÁ tem: a lista de materiais (atualizada pelo
  * realtime de `ai_knowledge_sources`) e o estado da chave
- * (`GET /api/v1/ai/knowledge/chave`). Nenhuma rota nova só para contar.
+ * (vem do servidor com a página). Nenhuma rota nova só para contar.
  */
 import { CheckCircle2, Loader2, TriangleAlert } from "lucide-react";
 

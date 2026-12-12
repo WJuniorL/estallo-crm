@@ -80,20 +80,21 @@ export function UsageChart({ payload }: Props) {
     pct: Number((p.value * 100).toFixed(2)),
   }));
 
-  const hasCost = series.cost_cents.some((p) => p.value > 0);
+  const custo = series.cost_cents;
+  const hasCost = custo?.some((p) => p.value > 0) ?? false;
   const hasTokens = series.total_tokens.some((p) => p.value > 0);
   const hasLatency = latencyData.some((p) => p.p50 > 0 || p.p95 > 0);
   const hasHandoff = handoffData.some((p) => p.pct > 0);
 
   return (
     <div className="grid gap-4 md:grid-cols-2">
-      <ChartCard title={t("Quanto gastou por dia (US$)")}>
+      {custo && <ChartCard title={t("Quanto gastou por dia (US$)")}>
         {!hasCost ? (
           <EmptyChart />
         ) : (
           <ResponsiveContainer width="100%" height={200}>
             <LineChart
-              data={series.cost_cents}
+              data={custo}
               margin={{ top: 4, right: 8, bottom: 0, left: 0 }}
             >
               <CartesianGrid strokeDasharray="3 3" className="stroke-border/50" />
@@ -127,7 +128,7 @@ export function UsageChart({ payload }: Props) {
             </LineChart>
           </ResponsiveContainer>
         )}
-      </ChartCard>
+      </ChartCard>}
 
       <ChartCard title={t("Volume de texto processado por dia")}>
         {!hasTokens ? (

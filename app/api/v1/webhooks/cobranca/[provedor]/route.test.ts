@@ -209,3 +209,23 @@ describe("webhook da cobrança pelo Asaas (PR 3b)", () => {
     expect(h.baldes).toEqual([]);
   });
 });
+
+describe("aviso de uma recarga de Otis Coins", () => {
+  const recarga = { sessaoId: "cs_1", orgId: ORG };
+  beforeEach(() => {
+    h.sinal = { eventoId: "evt_1", tipo: "checkout.session.completed", clienteRef: "cus_1", recarga } as typeof h.sinal;
+  });
+
+  it("emite só o sinal da recarga, nunca o da assinatura", async () => {
+    h.banco = bancoFalso((c) => (c.tabela === "organizations" ? { data: { organization_id: ORG } } : responder(c)), () => m.emit);
+    expect((await pedido()).status).toBe(200);
+    expect(emits().map((e) => [e.args.p_event_type, e.args.p_organization_id])).toEqual([["otis.recarga_sinal", ORG]]);
+    expect(emits()[0]?.args.p_payload).toMatchObject({ sessao_id: "cs_1" });
+    expect(h.banco.cadeias.filter((c) => c.tabela === "cobranca_assinaturas")).toEqual([]);
+  });
+
+  it("empresa que não existe aqui: 200 sem emitir", async () => {
+    expect((await pedido()).status).toBe(200);
+    expect(emits()).toEqual([]);
+  });
+});

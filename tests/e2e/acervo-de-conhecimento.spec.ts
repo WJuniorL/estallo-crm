@@ -10,40 +10,16 @@
  *
  * O que esta bateria prova, na ordem em que a pessoa vive:
  *
- *  1. **Sem chave, a tela DIZ.** Era o silêncio mais caro do fluxo: numa
- *     instalação sem `OPENAI_API_KEY` — o estado de todo primeiro deploy, já que
- *     o campo do instalador é pulável com Enter — a tela prometia "a indexação
- *     começa em instantes", o material subia, e nada acontecia nunca.
- *  2. **A chave se cadastra ALI**, sem sair da tela, e a indexação recomeça.
  *  3. **Cada categoria funciona**: perguntas/respostas coladas e documento
  *     enviado como arquivo, os dois virando trecho buscável de verdade.
  *  4. **O assistente escolhe o que lê**, e a marcação vale para o assistente
  *     marcado — não para o primeiro da organização.
  *  5. **O que o agente aprendeu é auditável na tela**, e não só uma contagem.
  *
- * ⚠️ Esta spec usa a chave REAL da OpenAI (`OPENAI_API_KEY_E2E`), porque
- * embedding com dublê provaria que o código chama a função, não que o material
- * fica buscável. Sem a chave no ambiente, os casos que dependem dela são
- * PULADOS com motivo escrito — nunca passam por omissão.
- *
- * ═══ O QUE O CI **NÃO** PROVA (leia antes de confiar no `e2e` verde) ═══
- *
- * O CI não tem `OPENAI_API_KEY_E2E` — é uma chave paga, e segredo de repositório
- * público não é lugar para ela. Então **4 dos 6 casos PULAM lá**, e é medido, não
- * suposto: a parte 2 do `e2e` tinha `73 passed / 0 skipped` na main sem esta spec
- * e passou a `75 passed / 4 skipped` com ela (run 33020704572 × 33017042426).
- *
- * O que o CI prova, portanto, são os dois casos que não dependem da chave: a tela
- * DIZ que falta chave, e o material cadastrado sem chave fica esperando em vez de
- * mentir. **Que o material vira trecho buscável de verdade — o produto — só é
- * provado rodando esta spec com a chave**, como está em
- * `evidence/acervo-de-conhecimento/prova-de-tela-pos-merge.txt`.
- *
- * É o mesmo formato do aviso que a doutrina já dá sobre `vps-fresh-onboarding`
- * (o `e2e` verde não prova a jornada de instalação fresca). Um `skip` silencioso
- * é indistinguível de um `pass` no placar agregado; por isso o número está aqui.
- *
- * Para rodar a prova inteira, localmente:
+ * ⚠️ Embedding com dublê provaria que o código chama a função, não que o
+ * material fica buscável. Os casos só rodam com `OPENAI_API_KEY_E2E` no ambiente
+ * E a mesma chave como `OPENAI_API_KEY` do app. O CI não a tem: lá TODOS os
+ * casos pulam. Para rodar a prova inteira, localmente:
  *
  *     OPENAI_API_KEY_E2E=sk-... E2E_BASE_URL=http://localhost:3011 \
  *       pnpm exec playwright test tests/e2e/acervo-de-conhecimento.spec.ts
@@ -55,7 +31,6 @@ import { expect, test, type BrowserContext, type Page } from "./helpers/test";
 
 import { lerCreds, loginComoAdmin, type CredsE2E } from "./helpers/login-admin";
 
-const APP_URL = process.env.E2E_BASE_URL ?? "http://localhost:3011";
 const SEGREDO_CRON = process.env.INTERNAL_SECRET ?? "e2e-placeholder-nao-e-segredo";
 const CHAVE_OPENAI = process.env.OPENAI_API_KEY_E2E ?? "";
 
@@ -129,16 +104,6 @@ async function drenar(page: Page): Promise<void> {
   expect(resumo.failed + resumo.dead, "nenhum handler pode ter falhado no dreno").toBe(0);
 }
 
-/** Cadastra a chave da OpenAI pela própria tela de conhecimento. */
-async function cadastrarChavePelaTela(page: Page): Promise<void> {
-  await page.getByTestId("conhecimento-cadastrar-chave").click();
-  await page.getByTestId("conhecimento-chave-input").fill(CHAVE_OPENAI);
-  await page.getByTestId("conhecimento-chave-salvar").click();
-  // A validação com o provedor é assíncrona: a tela só pode prometer indexação
-  // depois que ela volta.
-  await expect(page.getByTestId("conhecimento-chave-ok")).toBeVisible({ timeout: 30_000 });
-}
-
 test.describe("acervo de conhecimento", () => {
   // SERIAL porque a jornada é uma só: o material que o caso 3 cadastra é o que o
   // caso 5 marca no assistente. E o teto de tempo é o REAL, não o default de
@@ -160,83 +125,13 @@ test.describe("acervo de conhecimento", () => {
     await contexto?.close();
   });
 
-  test("sem chave de embedding, a tela DIZ — e oferece o conserto ali mesmo", async () => {
-    await page.goto("/app/ai/knowledge/sources");
-
-    // Um dos dois tem de estar na tela; qual, depende de a organização já ter
-    // chave. Afirmar só o negativo passaria com a tela em branco.
-    const semChave = page.getByTestId("conhecimento-sem-chave");
-    const comChave = page.getByTestId("conhecimento-chave-ok");
-    await expect(semChave.or(comChave)).toBeVisible();
-
-    if (await semChave.isVisible()) {
-      // O aviso não é um beco: o conserto abre na própria tela.
-      await page.getByTestId("conhecimento-cadastrar-chave").click();
-      await expect(page.getByTestId("conhecimento-chave-input")).toBeVisible();
-      await page.getByTestId("conhecimento-provedor-openrouter").check();
-      await expect(page.getByTestId("conhecimento-chave-input")).toHaveAttribute("placeholder", "sk-or-…");
-    }
-  });
-
-  test("cadastrar material sem chave: ele fica ESPERANDO, e a tela não mente", async () => {
-    await page.goto("/app/ai/knowledge/sources");
-
-    // ESPERAR O ESTADO ANTES DE PERGUNTAR POR ELE.
-    //
-    // `isVisible()` NÃO espera: chamado antes de a tela terminar de renderizar,
-    // devolve `false` e o `test.skip` abaixo dispara — o caso some do relatório
-    // como "pulado", que se lê igual a "não se aplica aqui". Cobertura parcial
-    // silenciosa é o modo de falha que este repo mais persegue, e foi medido
-    // exatamente assim nesta bateria.
-    const semChaveLoc = page.getByTestId("conhecimento-sem-chave");
-    await expect(
-      semChaveLoc.or(page.getByTestId("conhecimento-chave-ok")).or(
-        page.getByTestId("conhecimento-chave-conferindo"),
-      ),
-    ).toBeVisible({ timeout: 30_000 });
-
-    const semChave = await semChaveLoc.isVisible();
-    test.skip(
-      !semChave,
-      "esta organização já tem chave de embedding — o estado 'esperando' não é alcançável aqui",
-    );
-
-    await page.getByTestId("acervo-adicionar").click();
-    // O diálogo AVISA antes de aceitar: descobrir depois de subir é a pior ordem.
-    await expect(page.getByTestId("material-aviso-sem-chave")).toBeVisible();
-
-    await page.getByTestId("material-nome").fill(`${NOME_FAQ} espera`);
-    await page.getByTestId("material-conteudo").fill(CONTEUDO_FAQ);
-    await page.getByTestId("material-criar").click();
-
-    // ESPERAR O MATERIAL APARECER ANTES DE DRENAR.
-    //
-    // `click()` volta assim que o clique acontece, não quando o POST termina —
-    // e o dreno pega só o que JÁ está em `event_log`. Sem esta espera o dreno
-    // roda no vazio, o teste falha por "estado não apareceu", e a acusação cai
-    // sobre o worker em vez de sobre a corrida do próprio teste. (Medido: o
-    // evento ficava `pending` com `attempts=0` e `consumed_by` vazio.)
-    await expect(page.getByText(`${NOME_FAQ} espera`)).toBeVisible({ timeout: 15_000 });
-
-    await drenar(page);
-    await page.reload();
-
-    // "Esperando a chave" e "Ainda não preparado" são estados DIFERENTES, e a
-    // diferença é a única coisa acionável: um pede uma ação, o outro é espera.
-    await expect(page.getByText("Esperando a chave").first()).toBeVisible({ timeout: 20_000 });
-  });
-
-  test("com a chave cadastrada pela tela, perguntas e respostas viram trecho buscável", async () => {
+  test("com a chave da instalação, perguntas e respostas viram trecho buscável", async () => {
     test.skip(
       CHAVE_OPENAI.length === 0,
       "OPENAI_API_KEY_E2E ausente: embedding com dublê provaria a chamada, não o material buscável",
     );
 
     await page.goto("/app/ai/knowledge/sources");
-
-    if (await page.getByTestId("conhecimento-sem-chave").isVisible()) {
-      await cadastrarChavePelaTela(page);
-    }
 
     await page.getByTestId("acervo-adicionar").click();
     await page.getByTestId("material-nome").fill(NOME_FAQ);

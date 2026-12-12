@@ -23,7 +23,7 @@ import { randomUUID } from "node:crypto";
 import { createClient } from "@supabase/supabase-js";
 import pg from "pg";
 
-import { bufToBytea, encryptKey } from "../lib/crypto/aes_gcm";
+import { chaveDaPlataforma, motorDaPlataforma, VARIAVEL_DA_CHAVE } from "../lib/ai/modelo-da-plataforma";
 import { carregarEnvLocal } from "../scripts/lib/env-de-teste";
 
 const env = carregarEnvLocal();
@@ -95,44 +95,11 @@ async function main(): Promise<void> {
     sessaoId = (data as { id: string }).id;
   }
 
-  // --- credencial real (o turno morre sem ela) ---
-  // A chave Anthropic desta máquina está SEM CRÉDITO (medido direto no provedor:
-  // 400 invalid_request_error "credit balance is too low"), então a observação
-  // roda em OpenAI, no `gpt-5.6-terra` — o padrão que a migration 0101 passou a
-  // oferecer. Roda no PADRÃO de propósito: se o catálogo aponta para um modelo
-  // que o motor não consegue usar, é o self-hoster que descobre, atendendo.
-  // LIMITAÇÃO declarada: o padrão de produção da Anthropic (Sonnet 5) não pôde
-  // ser exercitado — a chave Anthropic desta máquina está sem crédito.
-  // process.env vence o arquivo: dá para rodar com outra chave sem escrevê-la em disco.
-  const key = process.env.OPENAI_API_KEY ?? env.OPENAI_API_KEY;
-  if (!key) throw new Error("OPENAI_API_KEY ausente — sem ela não há turno real");
-  const label = "Observacao W3 (chave real openai)";
-  const { data: credExistente } = await admin
-    .from("ai_provider_credentials")
-    .select("id")
-    .eq("organization_id", orgId)
-    .eq("label", label)
-    .maybeSingle();
-  let credId = (credExistente as { id: string } | null)?.id ?? null;
-  if (!credId) {
-    const enc = encryptKey(key);
-    const { data, error } = await admin
-      .from("ai_provider_credentials")
-      .insert({
-        organization_id: orgId,
-        provider: "openai",
-        label,
-        api_key_encrypted: bufToBytea(enc.ciphertext),
-        api_key_iv: bufToBytea(enc.iv),
-        api_key_tag: bufToBytea(enc.tag),
-        api_key_last4: key.slice(-4),
-        is_active: true,
-        validated_at: new Date().toISOString(),
-      } as never)
-      .select("id")
-      .single();
-    if (error || !data) throw new Error(`ai_provider_credentials: ${error?.message}`);
-    credId = (data as { id: string }).id;
+  // O turno usa o motor e a chave da instalação; process.env vence o arquivo.
+  const ambiente = { ...env, ...process.env };
+  const motor = motorDaPlataforma(ambiente);
+  if (!chaveDaPlataforma(ambiente)) {
+    throw new Error(`${VARIAVEL_DA_CHAVE[motor.provider]} ausente — sem ela não há turno real`);
   }
 
   // --- agente + versão publicada, amarrada À MINHA sessão ---
@@ -173,11 +140,11 @@ async function main(): Promise<void> {
   const { rows: versao } = await pool.query<{ id: string }>(
     `insert into ai_agent_versions
        (organization_id, agent_id, version_number, system_prompt, provider, model,
-        credential_id, tool_ids, channel_session_id, status, published_at,
+        tool_ids, channel_session_id, status, published_at,
         handoff_tool_enabled, cases_enabled, max_steps)
-     values ($1,$2,$7,$3,'openai','gpt-5.6-terra',$4,$5,$6,'published',now(),true,true,12)
+     values ($1,$2,$6,$3,$7,$8,$4,$5,'published',now(),true,true,12)
      returning id`,
-    [orgId, agenteId, PROMPT, credId, TOOLS, sessaoId, proxima[0]!.n],
+    [orgId, agenteId, PROMPT, TOOLS, sessaoId, proxima[0]!.n, motor.provider, motor.model],
   );
   await pool.query(`update ai_agents set published_version_id = $2 where id = $1`, [
     agenteId,

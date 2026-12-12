@@ -116,11 +116,12 @@ export async function criarRascunho(
 
   const { data: conversa } = await db
     .from("conversations")
-    .select("id")
+    .select("id, otis_user_id")
     .eq("organization_id", entrada.organizationId)
     .eq("id", entrada.conversationId)
     .maybeSingle();
-  if (!conversa) return { ok: false, motivo: "conversa_nao_encontrada" };
+  // Integração não escreve na conversa pessoal de ninguém com o Otis.
+  if (!conversa || conversa.otis_user_id) return { ok: false, motivo: "conversa_nao_encontrada" };
 
   const horas = entrada.expiraEmHoras ?? JANELA_PADRAO_HORAS;
   const expira = new Date(Date.now() + horas * 3_600_000).toISOString();

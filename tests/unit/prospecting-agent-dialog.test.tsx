@@ -121,7 +121,6 @@ function current(id = CAMPAIGN) {
         input: "",
         ready: false,
         choices: [],
-        model_label: "",
         needs_continuity: false,
         enable_router_continuity: false,
         uncertain: false,
@@ -144,7 +143,6 @@ function proposal(overrides = {}) {
     },
     ready: true,
     choices: [],
-    model_label: "IA configurada",
     needs_continuity: false,
     ...overrides,
   };
@@ -153,7 +151,6 @@ function created() {
   return {
     agent: { id: NEW_AGENT, name: "Clara" },
     version_id: VERSION,
-    model_label: "IA configurada",
   };
 }
 async function builder() {

@@ -18,7 +18,7 @@ import { INTERVALOS } from "@/lib/cobranca/vocabulario";
 import { NIVEIS_DA_ESTALLO, vitrineDoCatalogo, type PlanoDaVitrine } from "@/lib/planos/catalogo";
 
 const DO_BANCO: PlanoDaVitrine[] = NIVEIS_DA_ESTALLO.flatMap((n) =>
-  INTERVALOS.map((intervalo) => ({ id: `${n.nome}-${intervalo}`, nome: n.nome, preco_cents: n.precos[intervalo], intervalo, ...n.limites })),
+  INTERVALOS.map((intervalo) => ({ id: `${n.nome}-${intervalo}`, nome: n.nome, preco_cents: n.precos[intervalo], intervalo, franquia_coins: n.franquia_coins, ...n.limites })),
 );
 const cartao = (nome: string) => document.querySelector(`[data-plano="${nome}"]`) as HTMLElement;
 

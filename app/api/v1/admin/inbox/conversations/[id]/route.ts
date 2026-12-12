@@ -43,6 +43,8 @@ export async function GET(
       updated_at
     `)
     .eq("id", id)
+    // Conversa com o Otis é só do próprio usuário, nem o suporte lê.
+    .is("otis_user_id", null)
     .maybeSingle();
 
   if (convError) {

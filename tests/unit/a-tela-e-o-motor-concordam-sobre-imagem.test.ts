@@ -1,14 +1,7 @@
-import { describe, expect, it, vi } from "vitest";
-
-import type * as ModuloDeEnv from "@/lib/env";
+import { describe, expect, it } from "vitest";
 
 import { modelCapabilities } from "@/lib/agent-engine/edge/llm/capabilities";
-import { decidirBinding } from "@/lib/ai/pontos/resolver";
 import { enxergaImagem, visaoEmVigor } from "@/lib/ai/pontos/capacidade-em-vigor";
-import {
-  decidirTranscricao,
-  type DecisaoDeTranscricao,
-} from "@/lib/messaging/media/escada-de-transcricao";
 
 /**
  * A TELA E O MOTOR RESPONDEM A MESMA COISA SOBRE "ESTE MODELO ENXERGA IMAGEM?".
@@ -73,196 +66,6 @@ describe("o que o motor NÃO conhece continua vindo do catálogo", () => {
     // multimodal não vira multimodal.
     expect(enxergaImagem({ provider: "openai", modelId: "text-embedding-3-small", doCatalogo: true })).toBe(false);
     expect(enxergaImagem({ provider: "openai", modelId: "whisper-1", doCatalogo: true })).toBe(false);
-  });
-});
-
-/**
- * ═══ A ESCADA DE TRANSCRIÇÃO: A TELA ANUNCIA O DEGRAU QUE VAI RODAR (#2190) ══
- *
- * Depois da #2189 quem ouve o áudio é uma ESCADA
- * (`lib/messaging/media/escada-de-transcricao.ts`): serviço da instalação →
- * chave OpenAI → modelo de conversa da ORGANIZAÇÃO que declare `audio` → nada,
- * com motivo. A organização da issue — Gemini com a chave do Google, SEM conta
- * OpenAI — transcreve pelo próprio modelo de conversa.
- *
- * Mas o registro continuava com `usa: { provider: "openai", modelId: "whisper-1" }`,
- * então a tela anunciava `whisper-1` (e "exige uma chave desse serviço") para
- * quem não tem chave nenhuma da OpenAI. Aviso falso pior que aviso nenhum: é a
- * mesma lição do cabeçalho deste arquivo, virada do avesso — empurra quem opera
- * a cadastrar uma conta que já existe, ou a concluir que o áudio não é ouvido.
- *
- * A régua aqui é a MESMA do resto do arquivo: dois lados, um por origem de
- * verdade. O motor é `decidirTranscricao`; a tela é `decidirBinding` lhe
- * passando o que a escada decidiu. Reprova nos dois sentidos — a tela
- * anunciando coisa diferente do motor, e alguém voltando a GRAVAR um provider
- * no ponto (registro) ou a decidir sozinho na rota.
- */
-// A escada lê os TRANSCRIPTION_* pela régua `env` (`lib/env.ts`), a mesma da
-// guarda de destino do worker (#855/#964). Travá-los vazios aqui é o que faz o
-// teste medir o código, e não o `.env.local` da máquina onde roda.
-vi.mock("@/lib/env", async (importOriginal) => {
-  const real = await importOriginal<typeof ModuloDeEnv>();
-  return {
-    env: {
-      ...real.env,
-      TRANSCRIPTION_API_KEY: "",
-      TRANSCRIPTION_MODEL: "",
-      TRANSCRIPTION_BASE_URL: "",
-      TRANSCRIPTION_LANGUAGES: "",
-    },
-  };
-});
-
-/** A organização da #2190: Gemini com chave do Google, sem conta OpenAI. */
-const ORG_GEMINI = { provider: "google", defaultModel: "gemini-3.5-flash" } as const;
-const PADRAO_ANTHROPIC = { provider: "anthropic", defaultModel: "claude-sonnet-5" } as const;
-
-const GEMINI = {
-  provider: "google",
-  apiKey: "chave-google-de-controle",
-  modelId: "gemini-3.5-flash",
-} as const;
-
-/** O motor, com o mesmo formato de entrada que o worker passa. */
-const comChaveOpenai = () =>
-  decidirTranscricao({ conversa: GEMINI, chaveOpenai: async () => "chave-openai-de-controle" });
-
-/** O que a TELA anuncia no ponto, dados os mesmos dados que o motor tem. */
-function tela(
-  escada: DecisaoDeTranscricao | null | undefined,
-  padrao: { provider: string; defaultModel: string | null } = ORG_GEMINI,
-) {
-  return decidirBinding({
-    pontoId: "transcricao_de_audio",
-    binding: null,
-    agentePublicado: null,
-    modeloDeAmbiente: undefined,
-    padraoDaOrganizacao: padrao,
-    transcricao: escada,
-  });
-}
-
-describe("a tela e o motor concordam sobre quem OUVE o áudio", () => {
-  it("org SEM chave OpenAI e modelo de conversa com audio → a tela anuncia o MODELO DA ORG", async () => {
-    const escada = await decidirTranscricao({
-      conversa: GEMINI,
-      chaveOpenai: async () => null,
-    });
-
-    // Sem este controle o caso abaixo não mediria nada: é preciso que o motor
-    // tenha caído no degrau da organização, que é o defeito da issue.
-    expect(escada.origem, "o motor não escolheu o degrau da organização").toBe(
-      "modelo_da_organizacao",
-    );
-
-    const d = tela(escada);
-    expect(d.modelId, "a tela voltou a anunciar whisper-1").not.toBe("whisper-1");
-    expect(d.provider, "a tela anunciou o provedor errado").toBe(escada.anuncio.provider);
-    expect(d.modelId, "a tela divergiu do motor").toBe(escada.anuncio.modelId);
-    expect(d.modelId).toBe("gemini-3.5-flash");
-  });
-
-  it("org COM chave OpenAI → a tela continua anunciando whisper-1 (ninguém troca de fornecedor)", async () => {
-    // Controle: apagar o whisper-1 de vez também seria mentira — para quem tem
-    // chave OpenAI, o degrau OpenAI é o que roda, e sempre foi.
-    const escada = await comChaveOpenai();
-    expect(escada.origem).toBe("padrao_openai_compativel");
-    const d = tela(escada);
-    expect(d.modelId).toBe("whisper-1");
-    expect(d.modelId).toBe(escada.anuncio.modelId);
-  });
-
-  it("sem ninguém que transcreva → a tela não anuncia modelo nenhum, e dá o motivo", async () => {
-    // Modelo de conversa SEM capacidade `audio` e sem chave OpenAI: a escada
-    // devolve `nada` com motivo, e a tela não pode prometer whisper-1 nem o
-    // modelo de conversa que não vai ser chamado.
-    const escada = await decidirTranscricao({
-      conversa: { provider: "anthropic", apiKey: "chave-anthropic-de-controle", modelId: "claude-sonnet-5" },
-      chaveOpenai: async () => null,
-    });
-    expect(escada.origem).toBe("nada");
-
-    const d = tela(escada, PADRAO_ANTHROPIC);
-    expect(d.modelId, "a tela prometeu um caminho que ninguém vai usar").toBeNull();
-    expect(d.modelId).not.toBe("whisper-1");
-    expect(d.modelId).not.toBe("claude-sonnet-5");
-    expect(d.motivo ?? "", "sem o motivo da escada o operador vê '—' e não sabe o que fazer").toMatch(/\S/);
-  });
-
-  it("sem a escada na entrada, o resolvedor não ganha whisper-1 de presente", async () => {
-    // É a forma de reprovar a VOLTA do `usa: { provider: "openai", ... }` no
-    // registro: quem chama o resolvedor sem ter decidido a escada não tem o
-    // que anunciar, e "—" é a única resposta honesta.
-    const d = tela(null);
-    expect(d.modelId).toBeNull();
-    expect(d.modelId, "o ponto voltou a fixar provider/modelo próprio").not.toBe("whisper-1");
-  });
-
-  it("a rota alimenta a escada, e o registro parou de fixar um provider", async () => {
-    // Varredura de fonte (mesmo padrão do bloco do roteador, mais abaixo): o
-    // caso acima provaria a FUNÇÃO, e o conserto mora no call site — é numa
-    // linha da rota e numa linha do registro que a mentira volta a morar.
-    const ler = async (p: string) => (await import("node:fs")).readFileSync(p, "utf8");
-
-    const rota = await ler("app/api/v1/ai/providers/route.ts");
-    expect(rota, "a rota deixou de decidir a transcrição pela escada").toMatch(/decidirTranscricao\(/);
-    expect(
-      rota,
-      "a rota voltou a anunciar o degrau OpenAI por conta própria, como se fosse o único caminho",
-    ).not.toMatch(/modeloDeTranscricaoEmVigor/);
-
-    const registro = await ler("lib/ai/pontos/registro.ts");
-    const ponto = registro.slice(
-      registro.indexOf('id: "transcricao_de_audio"'),
-      registro.indexOf('id: "visao_de_imagem"'),
-    );
-    expect(ponto, "o recorte do ponto saiu vazio").toContain("transcricao_de_audio");
-    expect(ponto, "o ponto deixou de declarar que quem decide é a escada").toMatch(
-      /escada:\s*"transcricao"/,
-    );
-    expect(ponto, "o ponto voltou a fixar um provider/modelo próprio").not.toMatch(/\busa:/);
-  });
-});
-
-describe("ponto FIXO anuncia o que ele mesmo usa", () => {
-  it("o ponto fixo ignora até um binding salvo — a escada do painel não se aplica", async () => {
-    // Controle: alguém pode ter um binding antigo gravado para este ponto. Ele
-    // não pode ressuscitar o comportamento errado nem atropelar a escada.
-    const d = decidirBinding({
-      pontoId: "transcricao_de_audio",
-      binding: {
-        purpose: "transcricao_de_audio",
-        provider: "openai",
-        model_id: "gpt-5.6-sol",
-        credential_id: null,
-        base_url: null,
-        is_enabled: true,
-      },
-      agentePublicado: null,
-      modeloDeAmbiente: undefined,
-      padraoDaOrganizacao: { provider: "anthropic", defaultModel: "claude-sonnet-5" },
-      transcricao: await comChaveOpenai(),
-    });
-    expect(d.modelId).toBe("whisper-1");
-    expect(d.modelId, "a escolha do painel entrou no ponto fixo").not.toBe("gpt-5.6-sol");
-  });
-
-  it("ponto NÃO fixo segue a cadeia normal (controle positivo)", () => {
-    // Sem este caso, "todo ponto devolve whisper" satisfaria os dois acima.
-    //
-    // A asserção é sobre NÃO ser o ramo fixo, e não sobre qual modelo sai: com
-    // `agentePublicado: null` e sem binding, `visao_de_imagem` cai em
-    // `variavel_de_ambiente` (medido) — degrau que não tem nada a ver com este
-    // conserto. Prender o modelo aqui seria prender comportamento alheio.
-    const d = decidirBinding({
-      pontoId: "visao_de_imagem",
-      binding: null,
-      agentePublicado: null,
-      modeloDeAmbiente: undefined,
-      padraoDaOrganizacao: { provider: "openai", defaultModel: "gpt-5.6-sol" },
-    });
-    expect(d.origem).not.toBe("fixo_do_produto");
-    expect(d.modelId).not.toBe("whisper-1");
   });
 });
 
@@ -377,7 +180,7 @@ describe('visaoEmVigor separa "não enxerga" de "não sei"', () => {
  * ═══ A REGRA ESTÁ GUARDADA; OS LUGARES ONDE A MENTIRA MORAVA NÃO ESTAVAM ════
  *
  * ⚠️ Achado por revisão adversarial DESTE arquivo, e reproduzido: revertendo os
- * call sites — a rota voltando a `supports_vision: modelo?.supports_vision`, o
+ * call sites — o
  * motor voltando a `modelCapabilities(...).image` — o defeito reaparece INTEIRO
  * e a suíte inteira continua verde. Os casos acima importam só as funções puras
  * e nenhum deles alcança a rota, o `media-parts` ou o worker.
@@ -390,24 +193,8 @@ describe('visaoEmVigor separa "não enxerga" de "não sei"', () => {
  * Varredura de fonte, no padrão de `provedores-x-registry.test.ts`: não prova
  * comportamento, prova que a FIAÇÃO continua lá — que é o que se perde.
  */
-describe("os três lugares que decidiam sozinhos continuam perguntando à regra", () => {
+describe("os lugares que decidiam sozinhos continuam perguntando à regra", () => {
   const ler = async (p: string) => (await import("node:fs")).readFileSync(p, "utf8");
-
-  it("a rota de provedores resolve a visão pela regra, não pela coluna", async () => {
-    const fonte = await ler("app/api/v1/ai/providers/route.ts");
-    expect(fonte, "a rota parou de importar a regra").toMatch(
-      /import \{[^}]*enxergaImagem[^}]*\} from "@\/lib\/ai\/pontos\/capacidade-em-vigor"/s,
-    );
-    // Os TRÊS call sites: catálogo de modelos e lista do GET, além da validação do PUT.
-    expect(
-      (fonte.match(/enxergaImagem\(\{/g) ?? []).length,
-      "um dos dois call sites da rota voltou a ler a coluna direto",
-    ).toBe(3);
-    expect(
-      fonte,
-      'voltou o `supports_vision: modelo?.supports_vision ?? false` que a regra substituiu',
-    ).not.toMatch(/supports_vision:\s*modelo\?\.supports_vision/);
-  });
 
   it("o motor anexa a imagem pela regra, não pelo registro cru", async () => {
     const fonte = await ler("lib/agent-engine/agent/media-parts.ts");

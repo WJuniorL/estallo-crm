@@ -9,6 +9,7 @@ export type DerivedBadgeStatus =
   | "ready"
   | "failed"
   | "sem_credencial"
+  | "sem_coins"
   | "indexando"
   | "partial"
   | "archived"
@@ -33,6 +34,7 @@ export function deriveBadgeStatus(
 ): DerivedBadgeStatus {
   if (source.status === "archived") return "archived";
   if (source.last_index_status === "sem_credencial") return "sem_credencial";
+  if (source.last_index_status === "sem_coins") return "sem_coins";
   if (source.last_index_status === "indexando") return "indexando";
   if (source.last_index_status === "failed") return "failed";
   if (source.last_index_status === "partial") return "partial";
@@ -45,6 +47,7 @@ const MAP: Record<DerivedBadgeStatus, { label: string; variant: Variant }> = {
   ready: { label: "O agente já sabe", variant: "success" },
   failed: { label: "Não entrou", variant: "error" },
   sem_credencial: { label: "Esperando a chave", variant: "warning" },
+  sem_coins: { label: "Esperando Otis Coins", variant: "warning" },
   indexando: { label: "Preparando…", variant: "info" },
   partial: { label: "Entrou pela metade", variant: "warning" },
   archived: { label: "Arquivado", variant: "neutral" },

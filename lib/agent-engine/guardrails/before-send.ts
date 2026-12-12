@@ -70,7 +70,6 @@ import { isWindowOpen } from './messaging-window';
 import type { ChannelProvider } from '@/lib/channels/capabilities';
 import { aplicarAjustesDeEstilo, lerAjustesDeEstiloDaOrg } from './ajustes-de-estilo-da-org';
 import type { AjusteDeEstilo, LeituraDosAjustes } from './ajustes-de-estilo-da-org';
-import { renderVetoDeAfirmacao, type ConferenciaDeFato } from './factual-claim';
 
 /** O que os gates enxergam — carregado UMA vez sob o lock, por tentativa de envio. */
 export interface GateContext {
@@ -195,7 +194,6 @@ export interface GateContext {
    * silêncio — é coberto por `tests/unit/gate-vazamento-interno.test.ts`, que cobra a
    * fiação nos dois sentidos: presente no `send_message`, ausente no follow-up.
    */
-  factualClaim?: ConferenciaDeFato | null;
   internalVocabularyEnforced?: boolean;
   /**
    * Arma o `clinicalClaimGate` (diagnóstico, prescrição, promessa de resultado,
@@ -793,39 +791,11 @@ export const messagingWindowGate: Gate = {
  * assistente. Nasce DESARMADO (ver `GateContext.clinicalClaimEnforced`): só arma no turno
  * do agente de uma organização que ligou a camada `afirmacao_clinica`, então a v8 não
  * muda o destino de nenhum envio de quem não ligou.
+ * v11 = retira `factual_claim` (a conferência de fato do Jev, #2231): a camada que a
+ * alimentava saiu do produto, então o gate nunca teria o que conferir. Ele nascia
+ * desarmado e só passava ou observava — nenhum envio muda de destino; muda o TRACE.
  */
-export const BEFORE_SEND_CHAIN_VERSION = 10;
-
-/**
- * Gate 6.3 — CONFERÊNCIA DE FATO (#2231): a afirmação de FATO da resposta
- * ("abrimos às 8h", "check-in às 12h", "temos piscina") conferida contra a
- * evidência consultada NESTE turno. Depois da F4-01/F4-02 — que proíbem o
- * agente de PROMETER —, e antes do disclosure. Promessa e fato são camadas
- * diferentes: a de promessa não muda nada aqui (o "abrimos às 8h" continua
- * passando por ela, e só cai por ESTA camada quando não está no material).
- *
- * `nao_conferido` (sem evidência, sem frases, desligada, catraca ou falha do
- * fornecedor) passa com o motivo no trace — fail-open com registro, a mesma
- * postura do #2010. `observando` (como a tarefa nasce) também passa: a
- * observação já foi gravada em `jev_observacoes`, e ninguém aqui decide.
- */
-export const factualClaimGate: Gate = {
-  name: 'factual_claim',
-  evaluate: (ctx) => {
-    const conferencia = ctx.factualClaim;
-    if (conferencia === null || conferencia === undefined) return { pass: true };
-    if (conferencia.veredito === 'nao_conferido') return { pass: true, skipped: 'nao_conferido' };
-    if (conferencia.estado !== 'decidindo') return { pass: true };
-    if (conferencia.veredito === 'passa') return { pass: true };
-    return {
-      pass: false,
-      code: conferencia.veredito === 'contradiz' ? 'factual_claim_contradicted' : 'factual_claim_unsupported',
-      // SÓ para o erro de ensino devolvido ao MODELO. Log e trace levam rótulo.
-      reason: renderVetoDeAfirmacao(conferencia.veredito, conferencia.frase),
-      detail: { veredito: conferencia.veredito, frases: conferencia.quantidadeDeFrases },
-    };
-  },
-};
+export const BEFORE_SEND_CHAIN_VERSION = 11;
 
 /**
  * Ordem FINAL da cadeia (F4-08/F4-09; edge-contract §before_send / blueprint órgão 5) — DADO
@@ -837,8 +807,6 @@ export const factualClaimGate: Gate = {
  *   (4) spinning — template idêntico em massa (F2-12);
  *   (5) promise — validação determinística de preço/desconto/parcelamento (F4-01);
  *   (6) semantic_promise — promessa em texto livre que a regex não pega (F4-02);
- *   (6.3) factual_claim — afirmação de FATO da resposta contra a evidência
- *         consultada no turno (#2231); logo após a F4-02, antes do disclosure;
  *   (6.5) case_promise — anti-alucinação de casos humanos (spec 15 §10.2, Wave 4);
  *   (6.7) internal_vocabulary — vazamento de vocabulário interno ao cliente (doutrina
  *         `separacao-fala-e-operacao.md`); antes do disclosure porque ele pode emendar o corpo;
@@ -855,7 +823,6 @@ export const BEFORE_SEND_GATES: readonly Gate[] = [
   messagingWindowGate,
   promiseGate,
   semanticPromiseGate,
-  factualClaimGate,
   casePromiseGate,
   internalVocabularyGate,
   clinicalClaimGate,
@@ -934,7 +901,6 @@ export interface RunBeforeSendArgs {
    * de tomar conexão, junto da F4-02) com o corpo do modelo. `null`/ausente = não
    * conferido (o gate passa).
    */
-  conferirAfirmacoes?: (body: string) => Promise<ConferenciaDeFato | null>;
   /**
    * Modo do gate de disclosure (F4-05) quando a 1ª mensagem sai sem disclosure: 'inject'
    * (default conservador — o disclosure é sempre adicionado, garantindo a apresentação) ou
@@ -1146,12 +1112,10 @@ export async function runBeforeSend(args: RunBeforeSendArgs): Promise<BeforeSend
   // O veredito não depende de nada lido sob o lock — só do corpo —, então ele é
   // calculado antes e entra no contexto dos gates no mesmo lugar de sempre.
   // Começa junto com a pausa humana: o cliente espera o maior dos dois, não a soma.
-  const [, semanticPromise, factualClaim] = await Promise.all([
+  const [, semanticPromise] = await Promise.all([
     // Fora do lock (nem conexão tomada): aqui não existe transação aberta para segurar.
     args.esperaForaDoLock ? args.esperaForaDoLock() : undefined,
     args.classifyPromiseSemantic ? args.classifyPromiseSemantic(bodyDoModelo) : null,
-    // Conferência de fato (#2231): mesma razão da F4-02 — grava llm_calls por outra conexão.
-    args.conferirAfirmacoes ? args.conferirAfirmacoes(bodyDoModelo) : null,
   ]);
 
   const client = await args.pool.connect();
@@ -1235,7 +1199,6 @@ export async function runBeforeSend(args: RunBeforeSendArgs): Promise<BeforeSend
         ...(promise?.versionId !== undefined ? { versionId: promise.versionId } : {}),
       },
       semanticPromise,
-      factualClaim,
       disclosure: {
         template: disclosure?.body ?? null,
         ...(disclosure?.versionId !== undefined ? { versionId: disclosure.versionId } : {}),

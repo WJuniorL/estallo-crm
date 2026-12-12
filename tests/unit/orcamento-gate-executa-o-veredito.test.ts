@@ -45,6 +45,9 @@ import {
 } from "@/lib/agent-engine/edge/llm/run-model-call";
 import { esquecerMemoDosModulos } from "@/lib/instalacao/modulos";
 
+// O motor da plataforma precisa ser o provedor da chave que o `cfg` daqui traz.
+process.env.AI_PROVIDER = "anthropic";
+
 // A chave da cobrança é lida com memo de processo (MEMO_DO_MODULO_MS): sem
 // esquecer, o primeiro caso decidiria a chave de todos os outros.
 beforeEach(() => esquecerMemoDosModulos());
@@ -76,8 +79,6 @@ interface Estado {
   resolvedorQuebrado?: boolean;
   /** O statement do teto do PLANO. Ausente = sem teto (a cobrança desligada). */
   plano?: { teto: number | null; gasto?: string } | "42883";
-  /** A organização tem credencial própria: a chave NÃO é a da instalação. */
-  byok?: boolean;
   /** A chave MODULO_COBRANCA (`fn_cobranca_ligada`). Ausente = ligada. */
   cobranca?: boolean | "erro";
 }
@@ -134,14 +135,6 @@ function poolFalso(estado: Estado) {
     if (sql.includes("settings->'llm'")) {
       // A query LEGADA — só alcançada quando a joinada levantou.
       return { rows: [{ llm: { provider: "anthropic", default_model: "claude-padrao" } }] };
-    }
-    if (sql.includes("ai_purpose_bindings")) return { rows: [] };
-    if (sql.includes("ai_provider_credentials")) {
-      return {
-        rows: estado.byok
-          ? [{ id: "cred-1", api_key_encrypted: Buffer.alloc(1), api_key_iv: Buffer.alloc(1), api_key_tag: Buffer.alloc(1) }]
-          : [],
-      };
     }
     if (sql.includes("insert into agent_inbox_items")) {
       inboxInserts.push(params);
@@ -240,10 +233,10 @@ describe("o gate de orçamento lê ai_budgets e executa o veredito", () => {
       // para o dono do negócio na Central, mandando aumentar um teto na única
       // tela que edita OUTRO campo.
       expect(corpo).not.toMatch(/settings|jsonb|monthly_budget_cents|org\b/i);
-      // E diz os números, na unidade real: `cost_cents` é centavo de DÓLAR.
-      expect(corpo).toContain("US$ 15,00");
-      expect(corpo).toContain("US$ 10,00");
-      expect(corpo).toContain("Uso de IA");
+      // Só o percentual: a Central é da empresa, que não vê dinheiro do provedor.
+      expect(corpo).toContain("150%");
+      expect(corpo).not.toContain("US$");
+      expect(corpo).toContain("suporte");
     });
 
     it("a recusa vira linha de ERRO em llm_calls — a tela de Execuções a mostra", async () => {
@@ -408,12 +401,6 @@ describe("o gate de orçamento lê ai_budgets e executa o veredito", () => {
 
     it("AI_BUDGET_ENFORCEMENT=off desliga o teto do plano e nem o consulta (D-9)", async () => {
       const r = await chamar({ plano: ESTOURADO }, { budgetEnforcement: "off" });
-      expect(r.lancou).toBe(SENTINELA);
-      expect(r.sqls.some((s) => s.includes("fn_limite_do_plano"))).toBe(false);
-    });
-
-    it("BYOK: a chave da organização nunca consulta o teto do plano", async () => {
-      const r = await chamar({ byok: true, config: { modo: "off" }, plano: ESTOURADO });
       expect(r.lancou).toBe(SENTINELA);
       expect(r.sqls.some((s) => s.includes("fn_limite_do_plano"))).toBe(false);
     });

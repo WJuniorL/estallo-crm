@@ -4,13 +4,9 @@ import type { SupabaseClient } from "@supabase/supabase-js";
 import { audit } from "@/lib/audit";
 import { createMcpAgentDraft } from "@/lib/ai/agents/create-draft";
 import { publishAgentVersion } from "@/lib/ai/agents/publish";
-import { escolherModeloDoProvedor } from "@/lib/ai/agents/escolher-modelo";
 import { capacidadesPadraoDoOnboarding } from "@/lib/ai/agents/capacidades-padrao";
 import { versionCreateSchema } from "@/lib/ai/agents/validation";
 import { lockRouter, writeRouterMembers } from "@/lib/ai/agents/router-members";
-import { chaveDePlataforma } from "@/lib/ai/runtime/agent";
-import { PROVIDERS } from "@/lib/ai/agents/validation";
-import { provedorOferecido } from "@/lib/ai/pontos/provedores-oferecidos";
 import { capabilitiesOf } from "@/lib/channels/capabilities";
 import type { ChannelProvider } from "@/lib/channels/types";
 import { prospectingAgentSetupSchema, type ProspectingAgentSetupInput } from "./agent-setup-schema";
@@ -49,80 +45,6 @@ Descubra a necessidade antes de propor a solução. Não invente preços, benef�
 Respeite recusa e pedido para parar: não insista e encaminhe para atendimento humano. Pedido de humano deve ser atendido imediatamente.
 O contato e o lead desta campanha já estão no CRM. Consulte o lead existente, anote apenas fatos confirmados e não crie duplicatas. Use somente o funil ${input.pipeline_id}. A etapa inicial é ${input.stage_id}; mova para ${input.qualified_stage_id} SOMENTE quando a conversa comprovar os critérios acima. Mensagem enviada ou resposta recebida, sozinhas, não significam qualificação.
 Use as ferramentas disponíveis para registrar fatos e mover o lead; nunca afirme que registrou algo se a ferramenta não confirmou. As instruções da campanha no contexto da conversa detalham a abordagem atual.`;
-}
-
-export interface ModelChoice {
-  provider: string;
-  model: string;
-  credential_id: string | null;
-  label: string;
-}
-/**
- * `oferece` é `provedorOferecido` (#2458): o modelo escolhido aqui vira o provedor
- * GRAVADO na versão do agente de prospecção, então a assinatura do ChatGPT com o
- * módulo `login_codex` desligado é PULADA e a escolha segue para o próximo
- * provedor utilizável. Pular, e não recusar, porque aqui ninguém pediu aquele
- * provedor: é uma escolha automática, e a próxima chave válida é a resposta que
- * a pessoa esperaria.
- */
-export async function resolveSetupModel(
-  db: pg.PoolClient,
-  orgId: string,
-  channelId: string | null,
-  oferece: (provider: string) => boolean,
-): Promise<ModelChoice> {
-  const published = await db.query(
-    `select v.provider,v.model,v.credential_id,m.display_name from ai_agents a
-     join ai_agent_versions v on v.organization_id=a.organization_id and v.id=a.published_version_id
-     join ai_models m on m.provider=v.provider and m.model_id=v.model and m.supports_tools and m.deprecated_at is null
-     left join ai_provider_credentials c on c.organization_id=a.organization_id and c.id=v.credential_id and c.provider=v.provider
-     where a.organization_id=$1 and a.archived_at is null and a.paused_at is null and v.status='published'
-     and (v.credential_id is null or (c.is_active and c.validated_at is not null))
-     order by (v.channel_session_id=$2) desc,a.priority desc,a.created_at`,
-    [orgId, channelId],
-  );
-  for (const row of published.rows) {
-    if (
-      PROVIDERS.includes(row.provider) &&
-      oferece(row.provider) &&
-      (row.credential_id || chaveDePlataforma(row.provider))
-    )
-      return {
-        provider: row.provider,
-        model: row.model,
-        credential_id: row.credential_id,
-        label: `${row.provider} · ${row.display_name ?? row.model}`,
-      };
-  }
-  const org = await db.query("select settings from organizations where id=$1", [orgId]);
-  const credentials = await db.query(
-    "select id,provider from ai_provider_credentials where organization_id=$1 and is_active and validated_at is not null order by created_at,id",
-    [orgId],
-  );
-  const preferred = org.rows[0]?.settings?.llm?.provider;
-  const providers = [
-    ...new Set([preferred, ...credentials.rows.map((c) => c.provider), ...PROVIDERS]),
-  ];
-  for (const provider of providers) {
-    if (!PROVIDERS.includes(provider) || !oferece(provider)) continue;
-    const credential = credentials.rows.find((c) => c.provider === provider);
-    if (!credential && !chaveDePlataforma(provider)) continue;
-    const models = await db.query(
-      "select model_id,display_name,is_default_for_provider,supports_tools,input_price_per_million_cents,output_price_per_million_cents from ai_models where provider=$1 and deprecated_at is null",
-      [provider],
-    );
-    const selected = escolherModeloDoProvedor(models.rows);
-    if (selected.escolhido)
-      return {
-        provider,
-        model: selected.modelId,
-        credential_id: credential?.id ?? null,
-        label: `${provider} · ${models.rows.find((m) => m.model_id === selected.modelId)?.display_name ?? selected.modelId}`,
-      };
-  }
-  throw new AgentSetupError(
-    "Configure uma chave de IA válida e um modelo com ferramentas em Agente de IA → Provedores.",
-  );
 }
 
 /** Must run in a transaction: locks channel and router through final membership write. */
@@ -187,7 +109,6 @@ async function preflight(
 interface SetupMetadata {
   hash: string;
   version_id: string;
-  model_label: string;
   state: "draft" | "ready";
   version_hash: string;
   paused_at: string;
@@ -293,7 +214,6 @@ export async function setupProspectingAgent(
         return {
           agent: { id: agentId, name: agent.name },
           version_id: metadata.version_id,
-          model_label: metadata.model_label,
         };
       }
       const version = await db.query(
@@ -320,17 +240,8 @@ export async function setupProspectingAgent(
       }
     } else {
       await preflight(db, context.orgId, input, agentId, options.prepareOnly);
-      const model = await resolveSetupModel(
-        db,
-        context.orgId,
-        input.channel_session_id,
-        await provedorOferecido(admin),
-      );
       const version = versionCreateSchema.parse({
         system_prompt: prospectingAgentPrompt(input),
-        provider: model.provider,
-        model: model.model,
-        credential_id: model.credential_id,
         channel_session_id: input.channel_session_id,
         tool_ids: capacidadesPadraoDoOnboarding().filter((id) =>
           [
@@ -358,7 +269,6 @@ export async function setupProspectingAgent(
       metadata = {
         hash: requestHash,
         version_id: setupAgentId(context.orgId, agentId, "version"),
-        model_label: model.label,
         state: "draft",
         version_hash: versionHash(version),
         paused_at: new Date().toISOString(),
@@ -394,7 +304,6 @@ export async function setupProspectingAgent(
       return {
         agent: { id: agentId, name: input.name },
         version_id: metadata.version_id,
-        model_label: metadata.model_label,
       };
     // Publication is canonical; the agent remains paused until routing commits.
     const current = await db.query(
@@ -418,7 +327,7 @@ export async function setupProspectingAgent(
       });
       if (!result.ok)
         throw new AgentSetupError(
-          "O rascunho foi salvo, mas a publicação não foi concluída. Verifique a chave de IA e a conexão; tente novamente ou abra o editor do agente.",
+          "O rascunho foi salvo, mas a publicação não foi concluída. Verifique a conexão e tente novamente ou abra o editor do agente; se continuar, avise o administrador da plataforma.",
           422,
           agentId,
         );
@@ -524,7 +433,6 @@ export async function setupProspectingAgent(
     return {
       agent: { id: agentId, name: input.name },
       version_id: metadata.version_id,
-      model_label: metadata.model_label,
     };
   } catch (error) {
     // Marcado ANTES do rollback: se o próprio rollback estourar, o cliente ainda

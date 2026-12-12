@@ -6,19 +6,9 @@ import { requireSupportWrite } from "@/lib/impersonate/support";
 import { requireRole } from "@/lib/auth/require-role";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { publishFirstVersion } from "@/lib/ai/agents/first-publication";
-import { codigoDoEscopo, mensagemDoEscopo, validarEscopoDaVersao } from "@/lib/ai/agents/escopo";
 import { ok, fail } from "@/lib/api/wrappers";
 import { audit } from "@/lib/audit";
-import { ehProvedorSuportado } from "@/lib/ai/pontos/provedores";
-const input = z.object({
-  channel_id: z.uuid(),
-  // Só quem CONVERSA: o Jev tem chave cadastrável, mas escolhido como cérebro
-  // do agente todo turno morreria. Antes era qualquer texto, barrado só de
-  // raspão (catálogo sem linha e o credential_provider_mismatch da RPC).
-  provider: z.string().min(1).max(80).refine(ehProvedorSuportado),
-  model: z.string().min(1).max(200),
-  credential_id: z.uuid().nullable(),
-});
+const input = z.object({ channel_id: z.uuid() });
 export async function POST(req: NextRequest, ctx: { params: Promise<{ id: string }> }) {
   const denied = await requireSupportWrite();
   if (denied) return denied;
@@ -28,7 +18,7 @@ export async function POST(req: NextRequest, ctx: { params: Promise<{ id: string
   const { id } = await ctx.params,
     parsed = input.safeParse(await req.json().catch(() => null));
   if (!z.uuid().safeParse(id).success || !parsed.success)
-    return fail("validation_failed", "Escolha canal, modelo e credencial.", 422, { requestId });
+    return fail("validation_failed", "Escolha o canal.", 422, { requestId });
   const admin = createAdminClient();
   const { data: agent } = await admin
     .from("ai_agents")
@@ -60,23 +50,15 @@ export async function POST(req: NextRequest, ctx: { params: Promise<{ id: string
       409,
       { requestId },
     );
-  const p = parsed.data;
   // O canal já é conferido contra a organização em `publishFirstVersion`.
-  const escopo = await validarEscopoDaVersao(admin, auth.org.orgId, { credential_id: p.credential_id, provider: p.provider });
-  if (!escopo.ok) return fail(codigoDoEscopo(escopo), mensagemDoEscopo(escopo), 422, { requestId });
   const result = await publishFirstVersion(
-      admin,
-      auth.org.orgId,
-      agent,
-      agent.system_prompt ?? "",
-      auth.user.id,
-      {
-        channelId: p.channel_id,
-        provider: p.provider,
-        model: p.model,
-        credentialId: p.credential_id,
-      },
-    );
+    admin,
+    auth.org.orgId,
+    agent,
+    agent.system_prompt ?? "",
+    auth.user.id,
+    { channelId: parsed.data.channel_id },
+  );
   const cause=legacyRecoveryCause(result);
   await recordLegacyNotice(admin,auth.org.orgId,id,cause);
   void audit({

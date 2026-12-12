@@ -68,10 +68,11 @@ function montar(status: BudgetStatus) {
 }
 
 describe("o card diz a verdade sobre a MEDIÇÃO", () => {
-  it("com modelo sem preço conhecido, avisa que o gasto está incompleto", () => {
+  it("com gasto sem preço conhecido, avisa que o número está incompleto — sem falar em modelo", () => {
     montar(estado({ gasto_incompleto: true }));
     const aviso = screen.getByTestId("aviso-medicao-incompleta");
-    expect(aviso.textContent ?? "").toMatch(/não sabe.*preço do modelo/iu);
+    expect(aviso.textContent ?? "").toMatch(/não entra nesta conta/iu);
+    expect(aviso.textContent ?? "").not.toMatch(/modelo|provedor/iu);
     expect(
       aviso.textContent ?? "",
       "a ressalva precisa dizer a CONSEQUÊNCIA — o número é menor e a parada pode não disparar",

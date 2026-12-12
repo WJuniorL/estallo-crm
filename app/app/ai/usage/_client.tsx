@@ -7,6 +7,7 @@ import { UsageFilters, type UsageFiltersAgent } from "@/components/ai/UsageFilte
 import { UsageChart } from "@/components/ai/UsageChart";
 import { formatCentsUSD } from "@/lib/money";
 import { useT } from "@/hooks/i18n/useT";
+import { useTagDeIdioma } from "@/hooks/i18n/useLocaleDeData";
 
 interface Props {
   agents: UsageFiltersAgent[];
@@ -25,6 +26,12 @@ function formatCentsUSDFino(cents: number): string {
     currency: "USD",
     maximumFractionDigits: 4,
   });
+}
+
+function proximaRenovacao(cicloInicio: string, idioma: string): string {
+  const d = new Date(cicloInicio);
+  d.setUTCMonth(d.getUTCMonth() + 1);
+  return d.toLocaleDateString(idioma);
 }
 
 function StatCard({
@@ -73,6 +80,7 @@ function ChartSkeletons() {
 
 export function UsageDashboardClient({ agents, initial }: Props) {
   const t = useT();
+  const tagDeIdioma = useTagDeIdioma();
   const searchParams = useSearchParams();
 
   const filters: AiUsageFilters = {
@@ -101,12 +109,31 @@ export function UsageDashboardClient({ agents, initial }: Props) {
       ) : (
         <>
           <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
+            {q.data.saldo && (
+              <StatCard
+                label={t("Saldo de Otis Coins")}
+                value={(q.data.saldo.franquia_coins + q.data.saldo.recarga_coins).toLocaleString("pt-BR")}
+                hint={`${t("o plano inclui")} ${q.data.saldo.franquia_concedida.toLocaleString("pt-BR")} ${t("por mês; renova em")} ${proximaRenovacao(q.data.saldo.ciclo_inicio, tagDeIdioma)}`}
+              />
+            )}
             <StatCard
-              label={t("Custo no período")}
-              // DÓLAR: esta tela mostrava o MESMO número em duas moedas — o card de
-              // orçamento logo acima em US$ e este StatCard em R$, dois centímetros abaixo.
-              value={formatCentsUSD(q.data.totals.cost_cents)}
+              label={t("Otis Coins no período")}
+              value={q.data.totals.coins.toLocaleString("pt-BR")}
+              hint={t("cada ação da IA tem um preço fixo em coins")}
             />
+            <StatCard
+              label={t("Perguntas ao Otis")}
+              value={q.data.totals.coins_assistente.toLocaleString("pt-BR")}
+              hint={t("coins gastos com o assistente, já somados no total; o resto é dos agentes")}
+            />
+            {q.data.totals.cost_cents !== undefined && (
+              <StatCard
+                label={t("Custo no período")}
+                // DÓLAR: esta tela mostrava o MESMO número em duas moedas — o card de
+                // orçamento logo acima em US$ e este StatCard em R$, dois centímetros abaixo.
+                value={formatCentsUSD(q.data.totals.cost_cents)}
+              />
+            )}
             {/*
               Este card se chamava "Atendimentos com IA" e contava linhas de
               `llm_calls` — CHAMADAS ao modelo. Um turno do agente faz várias
@@ -128,8 +155,10 @@ export function UsageDashboardClient({ agents, initial }: Props) {
               label={t("Turnos do agente")}
               value={q.data.totals.agent_turns.toLocaleString("pt-BR")}
               hint={
-                q.data.totals.avg_cost_per_turn_cents === null
+                q.data.totals.agent_turns === 0
                   ? t("sem turnos no período")
+                  : q.data.totals.avg_cost_per_turn_cents == null
+                  ? t("conta só os turnos que a fila ainda guarda (padrão: 90 dias)")
                   : `${t("custo médio por turno:")} ${formatCentsUSDFino(q.data.totals.avg_cost_per_turn_cents)} · ${t("conta só os turnos que a fila ainda guarda (padrão: 90 dias)")}`
               }
             />

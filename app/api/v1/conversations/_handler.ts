@@ -4,6 +4,7 @@ import { createAdminClient } from "@/lib/supabase/admin";
  *
  * Reusados pelo Route Handler REST e por MCP tools (S-13.03/04).
  */
+import { CHECK_DO_OTIS, conversaDoOtisDeOutro } from "@/lib/otis/conversa";
 import type { SupabaseClient } from "@supabase/supabase-js";
 
 import { ApiError } from "@/lib/api/types";
@@ -90,7 +91,7 @@ const SELECT_COLS = `
   id, organization_id, contact_id, channel_session_id, channel, status,
   status_changed_at, service_revision, service_closed_at, service_started_at, current_demanda_id, assigned_to_user_id, assigned_to_user_name, assignee_kind, assigned_at, last_inbound_at, awaiting_since,
   last_outbound_at, last_message_at, last_message_preview,
-  unread_count_for_assignee, is_group, group_chat_id, metadata,
+  unread_count_for_assignee, is_group, group_chat_id, otis_user_id, metadata,
   snooze_until, created_at, updated_at,
   bot_silenced_until, last_handoff_at, last_handoff_reason,
   comando_da_conversa, ultimo_status_de_saida,
@@ -209,6 +210,9 @@ export async function listConversationsHandler(
       .from("conversations")
       .select(SELECT_COLS)
       .eq("organization_id", ctx.organization_id)
+      // A conversa com o Otis não é atendimento: não entra em lista nenhuma
+      // (nem na de quem é dono). Abre-se pelo botão do Otis, direto pelo id.
+      .is("otis_user_id", null)
       .order(sortCol, ordem)
       .order("id", { ascending: asc })
       .limit(q.limit + 1);
@@ -546,7 +550,11 @@ export async function getConversationHandler(
   // não revelar que ela está lá. O desmarcar acontece pela ficha de Contatos.
   const pessoal = (data as unknown as { contacts?: { is_personal?: boolean } | null }).contacts
     ?.is_personal;
-  if (pessoal === true) {
+  const otisDeOutro = conversaDoOtisDeOutro(
+    (data as unknown as { otis_user_id?: string | null }).otis_user_id,
+    ctx.actor,
+  );
+  if (pessoal === true || otisDeOutro) {
     throw new ApiError(
       404,
       "not_found",
@@ -598,6 +606,9 @@ export async function patchConversationHandler(
       // um cliente da API que hoje funciona começar a receber 409.
       p_enforce_expected: false,
     });
+    if (erroRpc?.message.includes(CHECK_DO_OTIS)) {
+      throw new ApiError(422, "unprocessable", undefined, ctx.requestId, traduzir("Isso não está disponível na conversa com o Otis.", ctx.idioma ?? "pt-BR"));
+    }
     if (erroRpc) {
       throw new ApiError(500, "internal_error", undefined, ctx.requestId, erroRpc.message);
     }
@@ -605,6 +616,9 @@ export async function patchConversationHandler(
 
   if (input.status !== undefined) {
     const observed = await getConversationHandler(supabase, ctx, conversationId);
+    if (observed.otis_user_id) {
+      throw new ApiError(422, "unprocessable", undefined, ctx.requestId, traduzir("Isso não está disponível na conversa com o Otis.", ctx.idioma ?? "pt-BR"));
+    }
     const { error: statusError } = await createAdminClient().rpc("fn_service_status", {
       p_org: ctx.organization_id, p_conversation: conversationId, p_status: input.status,
       p_expected: input.expected_revision ?? observed.service_revision,

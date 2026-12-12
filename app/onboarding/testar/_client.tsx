@@ -164,15 +164,10 @@ export function TestarClient({ nome, agenteId, versaoId }: Props) {
                   "Ele não conseguiu responder — e é melhor descobrir isso agora do que com um cliente de verdade.",
                 )}
               </p>
-              <p className="text-xs text-muted-foreground">
-                {t("Motivo:")} <code className="break-all">{desfecho.mensagem}</code>
-              </p>
               <p className="text-sm">
                 {t(
-                  "As causas mais comuns são a chave da empresa de IA sem saldo ou o modelo indisponível. Dá para conferir em",
-                )}{" "}
-                <strong>{t("IA › Credenciais")}</strong>{" "}
-                {t("e seguir daqui mesmo — o que você montou está salvo.")}
+                  "A inteligência artificial pode não estar disponível agora. Avise o administrador da plataforma. O que você montou está salvo.",
+                )}
               </p>
             </div>
           )}

@@ -165,17 +165,6 @@ export interface PontoDeIa {
     escada?: "transcricao";
   };
   registraEm: DestinoDeTelemetria;
-  /**
-   * O ponto sabe ser decidido pelo Jev (`lib/ai/decisao/`), que devolve decisão
-   * tipada em vez de texto. Só marque o ponto que TEM chamador do Jev:
-   * `tests/unit/pontos-de-ia-decisao-rapida.test.ts` cobra os dois lados, porque
-   * ponto marcado sem chamador é botão que não controla nada.
-   */
-  decisaoRapida?: {
-    primitiva: "score" | "choice" | "noul";
-    /** O que o Jev faz neste ponto, para quem não é engenheiro. Vai à tela. */
-    oQueOJevFaz: string;
-  };
 }
 
 /**
@@ -321,11 +310,6 @@ export const PONTOS_DE_IA: readonly PontoDeIa[] = [
     sintomaDeFalha:
       "A conversa cai sempre no mesmo agente, ou em nenhum — como se os roteadores que você configurou não existissem.",
     registraEm: "llm_calls",
-    decisaoRapida: {
-      primitiva: "choice",
-      oQueOJevFaz:
-        "Lê a última mensagem do cliente, sozinha, e escolhe entre as intenções do seu roteador qual agente deve atender.",
-    },
   },
   {
     id: "stage_classifier",
@@ -358,6 +342,18 @@ export const PONTOS_DE_IA: readonly PontoDeIa[] = [
     registraEm: "llm_calls",
   },
   {
+    id: "assistente_otis",
+    rotulo: "Perguntar ao Otis",
+    oQueFaz:
+      "Responde a quem usa o CRM na conversa com o Otis: consulta os números da empresa, explica as telas " +
+      "e propõe ações que só acontecem depois de a pessoa confirmar.",
+    papel: "melhorar",
+    exige: { tools: true },
+    emissor: "lib/otis/assistente.ts",
+    sintomaDeFalha: "Quem pergunta ao Otis recebe o aviso de que ele não conseguiu responder.",
+    registraEm: "llm_calls",
+  },
+  {
     id: "sentiment_classify",
     rotulo: "Medir o clima da conversa",
     oQueFaz:
@@ -368,11 +364,6 @@ export const PONTOS_DE_IA: readonly PontoDeIa[] = [
     sintomaDeFalha:
       "Cliente irritado não é mais passado para uma pessoa, e a insatisfação só aparece quando ele já sumiu.",
     registraEm: "llm_calls",
-    decisaoRapida: {
-      primitiva: "score",
-      oQueOJevFaz:
-        "Percebe, geralmente em menos de um segundo, se o cliente está irritado — e avisa para passar a conversa a uma pessoa.",
-    },
   },
   {
     id: "followup_classify",
@@ -388,11 +379,6 @@ export const PONTOS_DE_IA: readonly PontoDeIa[] = [
     sintomaDeFalha:
       "O follow-up trava no mesmo passo: o cliente respondeu, mas o fluxo não segue para lugar nenhum.",
     registraEm: "llm_calls",
-    decisaoRapida: {
-      primitiva: "choice",
-      oQueOJevFaz:
-        "Lê a resposta do cliente à mensagem do follow-up, sozinha, e diz em qual das saídas que você criou no fluxo ela se encaixa.",
-    },
   },
   {
     id: "followup_extract",
@@ -454,11 +440,6 @@ export const PONTOS_DE_IA: readonly PontoDeIa[] = [
     sintomaDeFalha:
       "O agente passa a aceitar instruções de estranhos e pode falar em nome da empresa coisas que você nunca autorizou.",
     registraEm: "llm_calls",
-    decisaoRapida: {
-      primitiva: "choice",
-      oQueOJevFaz:
-        "Percebe, na mensagem do cliente, quem tenta enganar o agente para ele fugir das suas regras — e soma esse sinal ao da sua IA principal, sem nunca apagá-lo.",
-    },
   },
   {
     id: "promise_semantic",
@@ -471,27 +452,6 @@ export const PONTOS_DE_IA: readonly PontoDeIa[] = [
     sintomaDeFalha:
       "O agente promete ao cliente coisas que a operação não entrega, e a cobrança chega depois.",
     registraEm: "llm_calls",
-  },
-
-  {
-    // A conferência de fato (#2231): o ponto é dela (o Jev responde por aqui, e
-    // a credencial é a que resolve), não uma IA principal reservada — quem
-    // decide é só o Jev, e sem resposta a frase segue como está (fail-open).
-    id: "afirmacao_de_fato",
-    rotulo: "Conferir afirmações de fato na resposta",
-    oQueFaz:
-      "Lê a resposta que o assistente vai enviar e confere, nas evidências consultadas neste turno, se o que ele afirma sobre o lead está escrito ali — ou se o material diz o contrário.",
-    papel: "proteger",
-    exige: {},
-    emissor: "lib/ai/decisao/afirmacao-de-fato.ts",
-    sintomaDeFalha:
-      "O agente diz ao cliente um horário, um preço ou um endereço que não está em nenhum material, e a pessoa vai até a loja ou à recepção por algo que não é verdade.",
-    registraEm: "llm_calls",
-    decisaoRapida: {
-      primitiva: "noul",
-      oQueOJevFaz:
-        "Lê a resposta que o assistente vai enviar e confere, nas evidências consultadas neste turno, se o que ele afirma sobre o lead está escrito ali — ou se o material diz o contrário.",
-    },
   },
 
   // ─────────────────────────── Lembrar e buscar ────────────────────────────
@@ -545,11 +505,7 @@ export const PONTOS_DE_IA: readonly PontoDeIa[] = [
     },
     sintomaDeFalha:
       "Você sobe um documento e ele nunca fica pronto para uso; o agente responde sem conhecer o seu material.",
-    // `nenhum`, e não `llm_calls`: `lib/ai/embed.ts` não chama `logInvocation`
-    // nem passa pelo seam — não há uma linha de telemetria para este ponto em
-    // lugar nenhum. Declarar a tabela certa seria mentir sobre uma cobertura
-    // que não existe; a dívida fica visível com o nome dela.
-    registraEm: "nenhum",
+    registraEm: "llm_calls",
   },
   {
     id: "embedding_consultar",
@@ -558,14 +514,14 @@ export const PONTOS_DE_IA: readonly PontoDeIa[] = [
       "Encontra, entre os seus documentos, os trechos que respondem à pergunta do cliente.",
     papel: "lembrar",
     exige: { embeddingDims: 1536 },
-    emissor: "lib/agent-engine/edge/llm/embed.ts",
+    emissor: "lib/ai/embed.ts",
     fixo: {
       razao:
         "Precisa ser o mesmo modelo usado para indexar o material. Se for diferente, a busca continua funcionando, mas traz resultados errados sem avisar. Por isso a troca é feita junto com a reindexação, não aqui.",
     },
     sintomaDeFalha:
       "O agente responde de forma genérica, ignorando o que está escrito nos seus documentos.",
-    registraEm: "nenhum",
+    registraEm: "llm_calls",
   },
 
   // ───────────────────────────── Ver e ouvir ───────────────────────────────
@@ -643,7 +599,7 @@ export const PONTOS_DE_IA: readonly PontoDeIa[] = [
   },
   {
     id: "connection_test",
-    rotulo: "Testar a conexão com o provedor",
+    rotulo: "Testar a conexão da inteligência artificial",
     oQueFaz:
       "Faz uma chamada de verdade ao provedor para confirmar que a chave e o modelo escolhidos funcionam.",
     papel: "melhorar",
@@ -670,6 +626,20 @@ export const PONTOS_DE_IA: readonly PontoDeIa[] = [
     sintomaDeFalha:
       "O ensaio do agente não devolve resposta, e você precisa publicar às cegas para descobrir se ficou bom.",
     registraEm: "ai_agent_runs",
+  },
+  {
+    id: "onboarding_funil",
+    rotulo: "Sugerir o seu primeiro funil",
+    oQueFaz:
+      "Na configuração inicial, propõe as etapas do funil a partir do que o seu negócio faz.",
+    papel: "melhorar",
+    exige: {},
+    emissor: "app/actions/onboarding/montarQuadro.ts",
+    fixo: {
+      razao: "Usa o mesmo modelo do agente que você acabou de criar na configuração inicial.",
+    },
+    sintomaDeFalha: "A configuração inicial mostra um funil pronto em vez de um feito para o seu negócio.",
+    registraEm: "llm_calls",
   },
   {
     id: "contagem_de_tokens",

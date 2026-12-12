@@ -35,5 +35,5 @@ export const ERROS_DE_LEITURA = [
 ] as const;
 export type ErroDeLeitura = (typeof ERROS_DE_LEITURA)[number];
 
-export const RECURSOS_DO_PLANO = ["assentos", "canais", "ia_usd_cents", "pipelines", "etapas", "leads", "automacoes", "webhooks"] as const;
+export const RECURSOS_DO_PLANO = ["assentos", "canais", "ia_usd_cents", "pipelines", "etapas", "leads", "automacoes", "webhooks", "agente_passos", "agente_mensagens", "agente_tokens_historico", "agente_trechos"] as const;
 export type RecursoDoPlano = (typeof RECURSOS_DO_PLANO)[number];

@@ -6,11 +6,12 @@
  * pedem uma pessoa esperavam sem ninguém saber. Três momentos vão ao celular:
  *
  *   - a IA passou a conversa para uma pessoa (aviso `handoff`);
- *   - a IA ficou sem saldo no provedor e as respostas estão esperando a
+ *   - a IA ficou indisponível e as respostas estão esperando a
  *     recarga (`lib/agent-engine/queue/espera-de-saldo.ts`);
  *   - a IA rascunhou uma proposta que só uma pessoa pode revisar e enviar
  *     (`lib/propostas/aviso-de-revisao.ts`);
- *   - um negócio entrou numa etapa que avisa (migration 0440).
+ *   - um negócio entrou numa etapa que avisa (migration 0440);
+ *   - o saldo de Otis Coins está acabando ou acabou (só admin e gerente).
  *
  * São os MESMOS que têm som próprio: a regra de quais avisos pedem gente é uma
  * só (`somDoAviso`). Todos chegam pelo barramento como `central.aviso_criado`
@@ -31,10 +32,26 @@ import { traduzir } from "@/lib/i18n/dicionario";
 import { normalizarIdioma, type Idioma } from "@/lib/i18n/idiomas";
 
 import { truncar, type PushPayload } from "./push_payload";
-import { somDoAviso } from "./sons-da-org";
+import { ehAvisoDeIaParada, somDoAviso } from "./sons-da-org";
 
 /** Sem destino próprio, o push abre a Central — onde o aviso está. */
 const CENTRAL = "/app/ai/inbox";
+
+const USO_DE_IA = "/app/ai/usage";
+
+/** Saldo de Otis Coins acabando ou acabado (migration 0729). Só vai a admin e gerente. */
+export function textoDoAvisoDeCoins(kind: string): { titulo: string; corpo: string } | null {
+  if (kind === "otis_coins_baixo") {
+    return { titulo: "Seus Otis Coins estão acabando", corpo: "Resta 20% ou menos do que o plano inclui no mês." };
+  }
+  if (kind === "otis_coins_zerado") {
+    return { titulo: "Seus Otis Coins acabaram", corpo: "Veja o saldo em Uso de IA." };
+  }
+  if (kind === "otis_coins_retomado") {
+    return { titulo: "O atendimento automático voltou", corpo: "Confira se algum cliente ficou sem resposta." };
+  }
+  return null;
+}
 
 export async function idiomaDaOrganizacao(admin: SupabaseClient, orgId: string): Promise<Idioma> {
   const { data } = await admin.from("organizations").select("locale").eq("id", orgId).maybeSingle();
@@ -79,19 +96,28 @@ export async function pushDoAvisoDaCentral(
   const item = data as Aviso | null;
   if (!item) return null;
 
+  const saldo = textoDoAvisoDeCoins(item.kind);
   const som = somDoAviso(item);
-  if (som === null) return null;
+  if (som === null && !saldo) return null;
   const idioma = await idiomaDaOrganizacao(admin, orgId);
   const tag = `aviso:${item.id}`;
 
-  // Sem saldo no provedor: o título já nasceu no idioma da organização
-  // (`espera-de-saldo.ts`); o corpo diz o remédio, que fica fora do CRM.
-  if (item.kind === "other" && item.ref_kind === "ai_provider_credential") {
+  if (saldo) {
+    return {
+      title: traduzir(saldo.titulo, idioma),
+      body: traduzir(saldo.corpo, idioma),
+      tag,
+      href: USO_DE_IA,
+    };
+  }
+
+  // IA parada: o título já nasceu no idioma da organização (`espera-de-saldo.ts`).
+  if (ehAvisoDeIaParada(item)) {
     return {
       title: truncar(item.title),
-      body: traduzir("Recarregue o saldo na conta do provedor: as respostas saem sozinhas quando ele voltar.", idioma),
+      body: traduzir("Avise o administrador da plataforma: as respostas saem sozinhas quando o serviço voltar.", idioma),
       tag,
-      href: REFERENCIAS_DE_AVISO.ai_provider_credential.href(),
+      href: USO_DE_IA,
     };
   }
 

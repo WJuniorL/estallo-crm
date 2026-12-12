@@ -82,9 +82,8 @@ const PROVA_PROPRIA: readonly Excecao[] = [
   { tabela: "followup_execution_effects", razao: "tests/invariants/automacoes-execucoes-inspecionaveis.test.ts — dois managers por JWT com recibos reais A/B, controle positivo e zero cross-org nos dois sentidos; viewer não lê e authenticated não escreve." },
   { tabela: "conversation_pins", razao: "tests/invariants/conversas-fixadas-rls.test.ts — JWT de dois tenants e dois usuários na mesma org: só os próprios pins, leitura cross-org zero e escrita de conversa/usuário alheios recusada." },
   { tabela: "crm_lead_products", razao: "tests/invariants/produtos-no-negocio.test.ts — dois tenants por JWT (agent): leitura local e ZERO do vizinho, insert em lead de outra org recusado (nas duas formas de organization_id), anon sem grant; e a trigger do valor do lead." },
-  { tabela: "jev_router_decisions", razao: "tests/invariants/jev-roteador-decisoes.test.ts — dois tenants por JWT: leitura local, zero do vizinho; anon sem leitura, authenticated sem escrita; poda com piso no banco." },
+  { tabela: "jev_router_decisions", razao: "tests/invariants/roteador-decisoes.test.ts — dois tenants por JWT: leitura local, zero do vizinho; anon sem leitura, authenticated sem escrita; poda com piso no banco." },
   { tabela: "golden_candidates", razao: "tests/invariants/golden-candidates.test.ts — dois tenants reais por JWT (agent): leitura positiva local e ZERO do vizinho nos dois sentidos, a tabela inteira sem filtro igual à própria, anon recusado, e insert/update/delete de authenticated sem efeito (só o servidor grava)." },
-  { tabela: "jev_observacoes", razao: "tests/invariants/jev-observacoes.test.ts — dois tenants reais por JWT (agent): leitura positiva local e ZERO do vizinho nos dois sentidos, a tabela inteira sem filtro igual à própria, anon recusado, e insert/update/delete de authenticated sem efeito (só o servidor grava)." },
   { tabela: "prospecting_settings", razao: "tests/invariants/prospecting.test.ts — tabela exclusiva do servidor, ACL e RLS verificadas; FK composta e comandos autenticados cercam a organização." },
   { tabela: "prospecting_campaigns", razao: "tests/invariants/prospecting.test.ts — tabela exclusiva do servidor, ACL e RLS verificadas; FK composta e comandos autenticados cercam a organização." },
   { tabela: "prospecting_candidates", razao: "tests/invariants/prospecting.test.ts — tabela exclusiva do servidor, ACL e RLS verificadas; FK composta e comandos autenticados cercam a organização." },
@@ -356,6 +355,34 @@ const PROVA_PROPRIA: readonly Excecao[] = [
       "(a leitura é de admin; por isso não cabe em TABLES, cujo usuário semeado é " +
       "agent), promovido a admin passa a ler (controle), e UPDATE/INSERT/DELETE " +
       "pela sessão e qualquer leitura por anon dão permission denied. Migration 0510.",
+  },
+  {
+    tabela: "otis_saldos",
+    razao:
+      "tests/invariants/otis-coins-saldo.test.ts: com saldo REAL em duas " +
+      "organizações, a pessoa de A por JWT só enxerga a linha de A; UPDATE pela " +
+      "sessão e leitura por anon dão permission denied. Migration 0728.",
+  },
+  {
+    tabela: "otis_recarga_checkouts",
+    razao:
+      "tests/invariants/otis-recarga.test.ts: tabela só do servidor; com linha " +
+      "real, anon e authenticated recebem permission denied ao ler e ao apagar. " +
+      "Migration 0732.",
+  },
+  {
+    tabela: "otis_propostas",
+    razao:
+      "tests/invariants/otis-assistente.test.ts: tabela só do servidor; com linha " +
+      "real, anon e authenticated (o próprio dono) recebem permission denied ao " +
+      "ler e ao alterar. Migration 0735.",
+  },
+  {
+    tabela: "otis_movimentos",
+    razao:
+      "tests/invariants/otis-coins-saldo.test.ts: com movimento REAL em duas " +
+      "organizações, o admin de A por JWT lê os de A e 0 de B; anon recebe " +
+      "permission denied. Migration 0728.",
   },
 ];
 

@@ -20,9 +20,8 @@ import type { ServiceBoundary } from "@/lib/atendimento/fronteira";
 
 import { generateText, type LanguageModel } from "ai";
 
-import { gatewayConfig, gatewayHeaders } from "@/lib/ai/gateway";
+import { gatewayConfig, gatewayHeaders, modeloDaPlataforma } from "@/lib/ai/gateway";
 import { embedText } from "@/lib/ai/embed";
-import { MODELO_DE_EMBEDDING_DO_GOOGLE } from "@/lib/ai/embeddings/chave";
 import { getBudgetStatus, type BudgetStatus } from "@/lib/ai/budget/check";
 import {
   AVISO_CORPO,
@@ -55,8 +54,8 @@ import type {
   SkipDecision,
 } from "@/lib/ai/types";
 import type { EventRow } from "@/lib/event-log/dispatcher";
-import { resolverModeloDoPonto } from "@/lib/ai/gateway-binding";
 import { logger } from "@/lib/logger";
+import { IA_NAO_CONFIGURADA, NAO_REVELE_O_MOTOR } from "@/lib/ai/modelo-da-plataforma";
 import { createAdminClient } from "@/lib/supabase/admin";
 
 const RECENT_MESSAGES_LIMIT = 20;
@@ -187,38 +186,22 @@ export async function processMessageReceived(row: EventRow): Promise<ProcessResu
     };
   }
 
-  // Mesma armadilha que quebrava o ai-sentiment-worker, e aqui ela é mais cara:
-  // este é o worker que RESPONDE O CLIENTE. `ctx.agent.model` é uma string vinda
-  // do banco (ai_agents.model), e no AI SDK string com barra é roteada pelo
-  // gateway da Vercel — que sem AI_GATEWAY_API_KEY aborta ANTES de emitir
-  // qualquer requisição ("Unauthenticated request to AI Gateway"). Numa
-  // instalação self-host padrão, que só tem ANTHROPIC_API_KEY, isso significava
-  // o bot mudo, uma vez por mensagem recebida.
+  // O modelo é o da plataforma; `ctx.agent.model` é histórico.
   //
   // O guard fica DEPOIS de G1/G4 de propósito: pedido de humano e menção legal
   // precisam gerar handoff mesmo numa instalação sem LLM atendível.
   //
-  // Skip, não erro: modelo que nenhuma chave desta instalação atende é config,
-  // não falha transitória — retentar só repetiria o loop que este PR mata.
-  // O painel de provedores manda aqui também — ver lib/ai/gateway-binding.ts.
-  const resolvido = await resolverModeloDoPonto(
-    "bot_respond",
-    ctx.organization_id,
-    ctx.agent.model,
-  );
-  const model = resolvido?.model ?? null;
-  if (!model || !resolvido) {
-    logger.warn("[ai-response-worker] modelo do agente sem provider configurado", {
+  // Skip, não erro: falta de chave na instalação é config, não falha
+  // transitória — retentar só repetiria o loop.
+  const resolvido = modeloDaPlataforma();
+  if (!resolvido) {
+    logger.warn("[ai-response-worker] chave de IA da instalação ausente", {
       organization_id: ctx.organization_id,
       agent_id: ctx.agent.id,
-      model: ctx.agent.model,
     });
-    return {
-      status: "skipped",
-      reason: "ai_gateway_key_missing",
-      detail: `nenhuma chave configurada atende o modelo "${ctx.agent.model}"`,
-    };
+    return { status: "skipped", reason: "ai_gateway_key_missing", detail: IA_NAO_CONFIGURADA };
   }
+  const model = resolvido.model;
 
   // ── Teto de gasto (IA-02) — mesma decisão e mesma régua que o engine aplica.
   //
@@ -237,9 +220,7 @@ export async function processMessageReceived(row: EventRow): Promise<ProcessResu
     conversationId: ctx.conversation_id,
     serviceBoundary: ctx.serviceBoundary,
     leadId,
-    // O teto de IA do PLANO só vincula a chave da instalação (spec cobrança §5):
-    // é por isso que a resolução do modelo agora vem antes deste veto.
-    origemDaChave: resolvido.origem === "padrao" ? "chave_da_instalacao" : "credencial_da_organizacao",
+    origemDaChave: "chave_da_instalacao",
   });
   if (veto !== null) {
     logger.info("[ai-response-worker] skip", {
@@ -251,14 +232,7 @@ export async function processMessageReceived(row: EventRow): Promise<ProcessResu
     return { status: "skipped", reason: veto.reason, detail: veto.detail };
   }
 
-  // Daqui para baixo, o modelo RESOLVIDO pelo painel é o que vai para o provedor
-  // E para a telemetria. Os `logInvocation`/`computeCost` abaixo usavam
-  // `ctx.agent.model`: a chamada saía para o provedor do binding e a linha em
-  // `llm_calls` dizia o modelo do agente. Quem escolhesse, por exemplo, um llama
-  // pela OpenRouter em "Responder o cliente" veria a tela de Execuções atribuir
-  // o gasto à Anthropic — no ponto de IA mais frequente do produto. O mesmo
-  // defeito já tinha sido corrigido no ai-sentiment-worker; aqui era a cópia do
-  // padrão que ficou para trás.
+  // Daqui para baixo, `resolvido.modelId` é o que vai para a telemetria.
   try {
     const response = await invokeBot(ctx, model);
     const post = postProcess(response.text);
@@ -614,7 +588,7 @@ async function devolverAoHumanoPorTeto(
     reason: HANDOFF_REASON_ORCAMENTO,
     origem: "legado_teto",
     leadId: alvo.leadId,
-    metadata: { source: teto.source, gasto_cents: teto.gastoCents, teto_cents: teto.tetoCents },
+    metadata: { source: teto.source },
   });
   logger.warn("[ai-response] resposta recusada pelo teto de gasto — conversa na fila humana", {
     organization_id: alvo.orgId,
@@ -1072,10 +1046,7 @@ async function retrieveContext(input: RetrieveInput): Promise<RagHit[]> {
             p_embedding_model: modelo,
           } as never,
         )
-      : modelo === MODELO_DE_EMBEDDING_DO_GOOGLE
-        ? // Legado sem filtro de modelo e só com vetores OpenAI (ver search-knowledge.ts).
-          { data: [], error: null }
-        : await admin.rpc(
+      : await admin.rpc(
           "retrieve_top_k_chunks" as never,
           {
             p_organization_id: input.organizationId,
@@ -1137,7 +1108,7 @@ async function invokeBot(ctx: BotContext, model: LanguageModel): Promise<BotResp
   const start = Date.now();
   const result = await generateText({
     model,
-    system: renderedSystem,
+    system: `${renderedSystem}\n\n${NAO_REVELE_O_MOTOR}`,
     messages,
     headers,
   });

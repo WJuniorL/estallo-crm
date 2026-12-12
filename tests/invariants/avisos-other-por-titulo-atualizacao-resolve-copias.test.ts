@@ -4,7 +4,6 @@ import { join } from "node:path";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import pg from "pg";
 
-import { AVISO_DO_JEV } from "@/lib/ai/decisao/textos";
 
 /**
  * A 0539 NUMA INSTALAÇÃO QUE JÁ RODOU A CORRIDA.
@@ -12,7 +11,7 @@ import { AVISO_DO_JEV } from "@/lib/ai/decisao/textos";
  * `avisos-other-por-titulo-nao-abrem-em-dobro.test.ts` mede o índice num banco
  * que já o tem. O caminho que ele não alcança é o do `update.sh`: um banco de
  * ANTES da 0539, sem o índice e com avisos de título repetidos que a corrida já
- * abriu — o próprio comentário do aviso do Jev pedia "deduplicar os avisos
+ * abriu — o próprio comentário daquele aviso pedia "deduplicar os avisos
  * abertos de todo clone" antes do índice. Ali o `create unique index` falharia
  * com 23505 e a atualização pararia no meio.
  *
@@ -35,7 +34,10 @@ const pool = new pg.Pool({
 const ORG = "ed0c0000-0000-4000-8000-00000000004c";
 const LEAD_1 = "ed0c0000-0000-4000-8000-0000000000d5";
 const LEAD_2 = "ed0c0000-0000-4000-8000-0000000000d6";
-const JEV = AVISO_DO_JEV.titulo;
+// Um dos títulos que já deduplicaram por (organização, título). A camada que
+// o emitia saiu em 09/12/2026; o título serve de amostra, e o índice que este
+// arquivo mede vale para os outros três escritores de `kind=other`.
+const TITULO = "A segunda camada de decisão não está respondendo";
 const OUTRO = "O endereço da empresa exige a chave da empresa";
 const TITULO_DO_LEAD = "Espelho de stage no CRM falhou — funil possivelmente inconsistente";
 
@@ -78,7 +80,7 @@ describe("a 0539 re-aplicada sobre avisos repetidos", () => {
            from generate_series(1, 3) n
           order by n
          returning id`,
-        [ORG, JEV],
+        [ORG, TITULO],
       );
       const maisAntigo = ids[0]!.id;
       const doOutroTitulo = (
@@ -103,7 +105,7 @@ describe("a 0539 re-aplicada sobre avisos repetidos", () => {
         `select id, status, resolved_at from agent_inbox_items
           where organization_id = $1 and kind = 'other' and title = $2
           order by created_at`,
-        [ORG, JEV],
+        [ORG, TITULO],
       );
       expect(rows.filter((r) => r.status === "open").map((r) => r.id)).toEqual([maisAntigo]);
       const resolvidos = rows.filter((r) => r.status === "resolved");

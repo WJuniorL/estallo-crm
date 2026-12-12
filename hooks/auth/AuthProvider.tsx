@@ -155,8 +155,6 @@ const ACTION_MIN_ROLE: Record<string, Role> = {
   "ai.routers.view": "manager",
   "ai.evolution.view": "manager",
   "ai.routers.manage": "admin",
-  "ai.credentials.view": "manager",
-  "ai.credentials.write": "admin",
   "webhooks.manage": "manager",
   // Mesmo mínimo de lib/navigation/catalogo.ts (destino /app/calls) e de
   // requireRole("manager") em app/api/v1/calls/route.ts — a RLS de crm_calls

@@ -29,7 +29,6 @@ import { extrairJsonDoTexto } from '@/lib/agent-engine/texto/extrair-json-do-tex
 
 import type { Logger } from '../obs/logger';
 import type { ProviderRegistry } from '../edge/llm/providers';
-import type { LlmResolveOverride } from '../edge/llm/credentials';
 import { runModelCall, type LlmEdgeConfig } from '../edge/llm/run-model-call';
 import {
   countPayloadTokens,
@@ -42,13 +41,6 @@ import { applySaveLeadNote } from './lead-notes';
 export interface CompactionKnobs {
   /** dispara quando o histórico tem ≥ este nº de mensagens (COMPACTION_TRIGGER_MESSAGES). */
   triggerMessages: number;
-  /**
-   * modelo auxiliar BARATO do flush+compaction (COMPACTION_MODEL). Resolvido pela camada
-   * agnóstica (override de `model` no seam) — NUNCA um id hardcoded; sujeito a
-   * enabled_models da org quando a lista não é vazia. Ausente = usa o defaultModel da org
-   * (fallback seguro do seam).
-   */
-  model?: string;
   /** orçamento (tokens) do transcript que sobra no prompt após compactar (COMPACTION_TRANSCRIPT_MAX_TOKENS). */
   transcriptMaxTokens: number;
 }
@@ -159,8 +151,6 @@ async function runFlush(
   args: {
     context: LeadContext;
     previousSummary: string;
-    model?: string;
-    llmOverride?: LlmResolveOverride;
     notesIndexMaxTokens: number;
   },
   deps: {
@@ -177,8 +167,6 @@ async function runFlush(
       leadId: ids.leadId,
       ...(ids.jobId !== undefined ? { jobId: ids.jobId } : {}),
       purpose: 'flush',
-      ...(args.llmOverride ? { llmOverride: args.llmOverride } : {}),
-      ...(args.model !== undefined ? { model: args.model } : {}),
       messages: [
         {
           role: 'user',
@@ -238,7 +226,7 @@ export async function maybeCompact(
   args: {
     context: LeadContext;
     previousSummary: string;
-    knobs: CompactionKnobs & { llmOverride?: LlmResolveOverride };
+    knobs: CompactionKnobs;
     notesIndexMaxTokens: number;
   },
   deps: {
@@ -260,8 +248,6 @@ export async function maybeCompact(
     {
       context: args.context,
       previousSummary: args.previousSummary,
-      ...(args.knobs.model !== undefined ? { model: args.knobs.model } : {}),
-      ...(args.knobs.llmOverride ? { llmOverride: args.knobs.llmOverride } : {}),
       notesIndexMaxTokens: args.notesIndexMaxTokens,
     },
     deps,
@@ -275,10 +261,6 @@ export async function maybeCompact(
       leadId: ids.leadId,
       ...(ids.jobId !== undefined ? { jobId: ids.jobId } : {}),
       purpose: 'compaction',
-      ...(args.knobs.model !== undefined ? { model: args.knobs.model } : {}),
-      // Provider/credencial vêm JUNTO do modelo quando ele foi herdado do agente
-      // publicado — ver `aux-model-args.ts`.
-      ...(args.knobs.llmOverride !== undefined ? { llmOverride: args.knobs.llmOverride } : {}),
       messages: [
         {
           role: 'user',

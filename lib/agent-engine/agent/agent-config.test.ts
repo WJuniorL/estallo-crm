@@ -5,7 +5,6 @@ import { loadPublishedAgentConfig, loadPublishedAgentConfigById } from './agent-
 
 const baseRow = {
   agent_id: 'a1', version_id: 'v1', agent_name: 'Vendedor', system_prompt: 'p',
-  provider: 'anthropic', model: 'claude-sonnet-4-6', credential_id: null,
   max_steps: 8, history_message_window: 30, history_token_window: 8000,
   handoff_keywords: null, handoff_tool_enabled: true, tool_ids: null,
   version_created_by: null, agent_created_by: null,
@@ -75,7 +74,8 @@ describe('loadPublishedAgentConfigById', () => {
     const pool = poolWith(baseRow);
     await loadPublishedAgentConfigById(pool, 'org1', 'a1');
     const queryMock = pool.query as unknown as ReturnType<typeof vi.fn>;
-    expect(queryMock).toHaveBeenCalledTimes(1);
+    expect(queryMock).toHaveBeenCalledTimes(2); // a config e os tetos do plano
+    expect(queryMock.mock.calls[1]?.[1]).toEqual(['org1']);
     const [sql, params] = queryMock.mock.calls[0] as [string, unknown[]];
     // params na ORDEM exata — falha se o filtro de org for removido/trocado.
     expect(params).toEqual(['org1', 'a1']);
@@ -94,10 +94,42 @@ describe('loadPublishedAgentConfigById', () => {
     const cfg = await loadPublishedAgentConfigById(poolWith(baseRow), 'org1', 'a1');
     expect(cfg?.agentId).toBe('a1');
     expect(cfg?.agentName).toBe('Vendedor');
-    expect(cfg?.provider).toBe('anthropic');
-    expect(cfg?.model).toBe('claude-sonnet-4-6');
     expect(cfg?.activeKbVersionId).toBe('kb-1');
     expect(cfg?.ragTopK).toBe(7);
     expect(cfg?.ragSimilarityThreshold).toBe(0.8);
+  });
+});
+
+describe('tetos do plano no motor (migration 0730)', () => {
+  const comTetos = (tetos: () => Promise<{ rows: unknown[] }>): pg.Pool =>
+    ({
+      query: vi.fn((sql: string) =>
+        sql.includes('fn_limite_do_plano') ? tetos() : Promise.resolve({ rows: [baseRow] }),
+      ),
+    }) as unknown as pg.Pool;
+  const lido = async (pool: pg.Pool) => {
+    const c = await loadPublishedAgentConfig(pool, 'org1', 'cs1');
+    return [c?.maxSteps, c?.historyMessageWindow, c?.historyTokenWindow, c?.ragTopK];
+  };
+
+  it('corta no teto o agente salvo acima dele', async () => {
+    const pool = comTetos(async () => ({
+      rows: [{ passos: 5, mensagens: 20, tokens: 4000, trechos: 3 }],
+    }));
+    expect(await lido(pool)).toEqual([5, 20, 4000, 3]);
+  });
+
+  it('empresa isenta (tetos nulos): a config fica como foi salva', async () => {
+    const pool = comTetos(async () => ({
+      rows: [{ passos: null, mensagens: null, tokens: null, trechos: null }],
+    }));
+    expect(await lido(pool)).toEqual([8, 30, 8000, 7]);
+  });
+
+  it('falha ao ler o teto não derruba o turno', async () => {
+    const pool = comTetos(async () => {
+      throw new Error('banco fora');
+    });
+    expect(await lido(pool)).toEqual([8, 30, 8000, 7]);
   });
 });

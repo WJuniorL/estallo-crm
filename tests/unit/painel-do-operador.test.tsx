@@ -42,19 +42,15 @@ function renderPainel(overrides: Partial<React.ComponentProps<typeof PainelDoOpe
   const props: React.ComponentProps<typeof PainelDoOperador> = {
     enabled: false,
     onEnabledChange: vi.fn(),
-    model: "",
-    onModelChange: vi.fn(),
-    provider: "anthropic",
     toolIds: [],
     onToolIdsChange: vi.fn(),
-    modeloDoConversador: "claude-sonnet-4-6",
     // A medida do papel é do agente DESTA página (ver
     // `operador-metrica-e-do-agente-da-tela.test.ts`): sem o id, o painel não
     // tem o que pedir.
     agentId: "aaaaaaaa-0000-4000-8000-00000000000a",
     ...overrides,
   };
-  // O ModelPicker busca modelos por react-query; sem o provider ele estoura.
+  // As métricas do papel vêm por react-query; sem o provider ele estoura.
   const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
   render(
     <QueryClientProvider client={client}>
@@ -108,20 +104,6 @@ describe("painel do Operador — disciplina de informação", () => {
     for (const jargao of ["MCP", "tool_ids", "operator_", "job", "payload"]) {
       expect(corpo, `vocabulário interno na tela: ${jargao}`).not.toContain(jargao);
     }
-  });
-
-  it("o modelo herdado tem NOME, e o caminho de volta existe", async () => {
-    // Um Select não oferece "nenhum" como item. Sem o botão, escolher um modelo
-    // seria de mão única — e o usuário não teria como saber por quê.
-    const props = renderPainel({ enabled: true, model: "claude-haiku-4-5-20251001" });
-    const voltar = screen.getByTestId("operador-modelo-herdar");
-    await userEvent.click(voltar);
-    expect(props.onModelChange).toHaveBeenCalledWith("");
-  });
-
-  it("sem modelo escolhido, não oferece o botão de voltar — não há para onde voltar", () => {
-    renderPainel({ enabled: true, model: "" });
-    expect(screen.queryByTestId("operador-modelo-herdar")).toBeNull();
   });
 
   it("ligar e desligar chega a quem salva", async () => {

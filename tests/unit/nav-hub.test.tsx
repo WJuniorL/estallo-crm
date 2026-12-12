@@ -193,7 +193,7 @@ describe("NavHub", () => {
       "Supervisar al agente",
     ]);
     expect(
-      screen.getByRole("link", { name: /Credenciales.*La clave del proveedor de IA/ }),
+      screen.getByRole("link", { name: /Agentes.*Quién atiende por ti/ }),
     ).toBeTruthy();
   });
 

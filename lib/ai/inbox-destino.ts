@@ -29,16 +29,13 @@ export const REFERENCIAS_DE_AVISO = {
   // sobre um fluxo que não tem inscrição nenhuma — é exatamente essa a queixa.
   // `manager` é a mesma régua da aba Fluxos (`canWrite` em FlowsList).
   followup_flow: { tabela: "followup_flow_pointers", papel: "manager", rotulo: "Abrir o fluxo", href: (id: string) => `/app/ai/followups/${id}` },
-  // A credencial do provedor que ficou sem saldo (`lib/agent-engine/queue/espera-de-saldo.ts`).
-  // O remédio é recarregar na conta do provedor, fora do CRM; a tela de
-  // credenciais é onde se confere QUAL chave é, e onde se troca por outra.
-  ai_provider_credential: { tabela: "ai_provider_credentials", papel: "admin", rotulo: "Revisar credencial", href: () => "/app/ai/credentials" },
 } satisfies Record<string, Alvo>;
 
 export type InboxRefKind = keyof typeof REFERENCIAS_DE_AVISO | "organization" | "ai_budget" | "plano" | "job_queue" | "cron_jobs";
 type ContextoGeral = { papel: Role; href: string; rotulo: string };
 interface Politica { refs: readonly InboxRefKind[]; orientacao: string; geral?: ContextoGeral }
 const EVOLUCAO: ContextoGeral = { papel: "manager", href: "/app/ai/evolution", rotulo: "Abrir evolução do assistente" };
+const USO_DE_IA: ContextoGeral = { papel: "manager", href: "/app/ai/usage", rotulo: "Abrir uso de IA" };
 const CONEXOES: ContextoGeral = { papel: "admin", href: "/app/connections", rotulo: "Revisar conexões" };
 
 /** Completude em compile time; pares desconhecidos em clones falham fechados. */
@@ -76,7 +73,7 @@ export const POLITICAS_DE_AVISO = {
   reactivation_expired: { refs: ["organization"], orientacao: "Revise no Radar se ainda cabe retomar os leads indicados." },
   capabilities_missing: { refs: ["conversation"], orientacao: "Peça ao gestor para revisar as ferramentas habilitadas para o assistente deste atendimento." },
   message_send_stuck: { refs: ["conversation"], orientacao: "Confira a resposta que não chegou antes de decidir se precisa enviar novamente." },
-  midia_nao_lida: { refs: [], orientacao: "Peça ao gestor para revisar o provedor e as credenciais de leitura de fotos e áudios.", geral: { papel: "manager", href: "/app/ai/providers", rotulo: "Revisar provedores de IA" } },
+  midia_nao_lida: { refs: [], orientacao: "Avise o administrador da plataforma que fotos e áudios não estão sendo lidos." },
   channel_template_review: { refs: [], orientacao: "Confira os modelos na conexão WhatsApp via Parceiro. Este aviso não identifica um modelo específico.", geral: { papel: "admin", href: "/app/connections?aba=parceiro&sub=templates", rotulo: "Revisar modelos do canal" } },
   channel_number_alert: { refs: ["channel_session"], orientacao: "Peça a quem administra para revisar a situação do número nas conexões.", geral: CONEXOES },
   // Sem `geral`, ao contrário do vizinho acima: o `canal-mudo-watcher` SEMPRE
@@ -122,8 +119,8 @@ export const POLITICAS_DE_AVISO = {
   // está pendente é o ATENDIMENTO, e quem abre o aviso precisa cair nele. A
   // conferência da conexão é o segundo passo, e vai na orientação.
   aviso_de_caso_nao_entregue: { refs: ["agent_case"], orientacao: "O aviso deste atendimento não saiu no WhatsApp. Abra o atendimento — ele continua esperando — e confira a conexão de avisos em Configurações." },
-  // O Jev percebeu o pedido NA conversa (`lib/ai/decisao/pedidos.ts`): o botão
-  // leva a ela, onde está o que o cliente escreveu — a Central não o repete.
+  // O pedido foi percebido NA conversa: o botão leva a ela, onde está o que o
+  // cliente escreveu — a Central não o repete. Sem emissor desde 09/12/2026.
   jev_pedido_de_humano: { refs: ["conversation"], orientacao: "Abra a conversa e decida se alguém da equipe assume o atendimento." },
   jev_parar_de_receber: { refs: ["conversation"], orientacao: "Abra a conversa e confira se o cliente quer mesmo parar de receber mensagens." },
   // Mesmo par de `message_send_stuck`, para a proposta — o cron devolve a
@@ -168,7 +165,14 @@ export const POLITICAS_DE_AVISO = {
     orientacao: "Confirme com a pessoa que ela reconhece a troca. Se não reconhece, fale com quem administra o servidor.",
     geral: { papel: "admin", href: "/app/team", rotulo: "Abrir a equipe" },
   },
-  other: { refs: ["agenda_reminder_sender", "lead", "channel_session", "appointment", "ai_agent", "ai_provider_credential", "agent_case"], orientacao: "Confira a situação descrita neste aviso com a pessoa responsável." },
+  // Sem referência: o saldo é da empresa inteira. A recarga ainda não tem tela.
+  otis_coins_baixo: { refs: [], orientacao: "Confira o saldo em Uso de IA. Se você não administra a empresa, fale com o administrador.", geral: USO_DE_IA },
+  otis_coins_zerado: { refs: [], orientacao: "Confira o saldo em Uso de IA. Se você não administra a empresa, fale com o administrador.", geral: USO_DE_IA },
+  otis_coins_retomado: { refs: [], orientacao: "Confira na caixa de entrada se algum cliente ficou sem resposta.", geral: { papel: "agent", href: "/app/inbox", rotulo: "Abrir a caixa de entrada" } },
+  otis_anti_loop: { refs: ["conversation"], orientacao: "Abra a conversa e confira se há outro robô respondendo. Ela não volta sozinha para a IA: devolva quando quiser." },
+  // Aviso da plataforma (organização nula): a empresa nunca o recebe.
+  otis_custo_anormal: { refs: [], orientacao: "Confira o consumo da empresa no painel da plataforma." },
+  other: { refs: ["agenda_reminder_sender", "lead", "channel_session", "appointment", "ai_agent", "agent_case"], orientacao: "Confira a situação descrita neste aviso com a pessoa responsável." },
 } satisfies Record<InboxKind, Politica>;
 
 /**

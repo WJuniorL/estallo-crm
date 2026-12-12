@@ -148,7 +148,6 @@ const turnDeps: FollowupTurnDeps = {
       noProgressWarn: 3,
       noProgressBlock: 5,
     },
-    followupAi: { model: "claude-sonnet-4-6" },
   },
   log,
   registry,

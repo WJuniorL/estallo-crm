@@ -52,10 +52,10 @@ export const JANELA_DA_ESPERA_MS = 6 * 60 * 60_000;
 export const PREFIXO_DA_ESPERA = 'aguardando saldo do provedor de IA: ';
 
 /** Título do aviso na Central, em português — a chave do dicionário. */
-export const TITULO_DO_AVISO = 'A IA está sem saldo no provedor';
+export const TITULO_DO_AVISO = 'A inteligência artificial está indisponível';
 
 const CORPO_DO_AVISO =
-  'As respostas aos clientes estão aguardando. Recarregue o saldo na conta do provedor: elas são enviadas automaticamente quando o saldo voltar, em até 6 horas. Depois disso, as conversas sem resposta aparecem aqui na Central.';
+  'As respostas aos clientes estão aguardando. Avise o administrador da plataforma: elas são enviadas automaticamente quando o serviço voltar, em até 6 horas. Depois disso, as conversas sem resposta aparecem aqui na Central.';
 
 /**
  * As frases com que cada provedor diz "sem crédito". São frases e não o status
@@ -164,29 +164,15 @@ async function idiomaDaOrganizacao(db: Queryable, orgId: string) {
 }
 
 /**
- * Abre o aviso na Central — um por organização enquanto estiver aberto. O
- * `kind_e_titulo` é sustentado pelo índice único parcial
- * `agent_inbox_other_por_titulo_aberto_unico` (migration 0539), que cobre os
- * dois casos (com e sem credencial: a chave é o título). Aponta
- * para a credencial da organização daquele provedor quando ela existe; com a
- * chave da instalação (sem linha em `ai_provider_credentials`) o aviso fica sem
- * destino e o corpo diz o que fazer.
+ * Abre o aviso na Central — um por organização enquanto estiver aberto,
+ * sustentado pelo índice único parcial `agent_inbox_other_por_titulo_aberto_unico`
+ * (migration 0539). Quem recarrega é a plataforma: o aviso não cita o provedor.
  */
 export async function avisarFaltaDeSaldo(
   db: Pick<pg.Pool, 'query'>,
   orgId: string,
-  err: unknown,
 ): Promise<void> {
-  const provedor = provedorSemSaldo(err);
   const idioma = await idiomaDaOrganizacao(db, orgId);
-  const { rows } = await db.query<{ id: string }>(
-    `select id from ai_provider_credentials
-      where organization_id = $1 and provider = $2 and is_active
-      order by updated_at desc
-      limit 1`,
-    [orgId, provedor],
-  );
-  const credencial = rows[0]?.id;
   await insertInboxItem(
     db,
     orgId,
@@ -194,8 +180,7 @@ export async function avisarFaltaDeSaldo(
       kind: 'other',
       severity: 'critical',
       title: traduzir(TITULO_DO_AVISO, idioma),
-      body: `${traduzir(CORPO_DO_AVISO, idioma)}${provedor ? `\n${traduzir('Provedor', idioma)}: ${provedor}` : ''}`,
-      ...(credencial ? { refKind: 'ai_provider_credential', refId: credencial } : {}),
+      body: traduzir(CORPO_DO_AVISO, idioma),
     },
     'kind_e_titulo',
   );

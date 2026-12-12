@@ -9306,7 +9306,8 @@ alter table public.channel_sessions
   add constraint channel_sessions_provider_check
   -- 'wacalls' (0233), 'zernio_social' (0368) e 'datafy' (0387) somados AQUI —
   -- UM bloco só por constraint (não duplicar drop+add por migration).
-  check (provider = any (array['waha'::text, 'meta_cloud'::text, 'zernio'::text, 'wacalls'::text, 'zernio_social'::text, 'datafy'::text]));
+  -- 'otis' (0734): o canal interno da conversa com o assistente.
+  check (provider = any (array['waha'::text, 'meta_cloud'::text, 'zernio'::text, 'wacalls'::text, 'zernio_social'::text, 'datafy'::text, 'otis'::text]));
 
 alter table public.channel_sessions
   drop constraint if exists channel_sessions_provider_ref_check;
@@ -9319,7 +9320,8 @@ alter table public.channel_sessions
     -- é o mesmo intermediário, com outra superfície de canal.
     (provider in ('zernio', 'zernio_social') and zernio_account_id is not null) or
     (provider = 'wacalls'    and wacalls_session_id    is not null) or
-    (provider = 'datafy'     and datafy_phone_number_id is not null)
+    (provider = 'datafy'     and datafy_phone_number_id is not null) or
+    (provider = 'otis')
   );
 
 comment on column public.channel_sessions.zernio_account_id is
@@ -10133,6 +10135,14 @@ alter table public.agent_inbox_items
     -- pessoa da equipe (PATCH .../members/[userId]/email): a empresa fica
     -- sabendo pela Central — com o nome e a data, nunca o endereço.
     'email_de_login_trocado',
+    -- (migration 0729) saldo de Otis Coins em 20% ou menos da franquia, e
+    -- acabado. Abertos e fechados pelo trigger de otis_saldos.
+    'otis_coins_baixo', 'otis_coins_zerado',
+    -- (migration 0731) o saldo voltou e o automático foi religado.
+    'otis_coins_retomado',
+    -- (migration 0736) o teto anti-loop desligou uma conversa, e o custo de IA de
+    -- uma organização fora do normal (este é da plataforma: organization_id nulo).
+    'otis_anti_loop', 'otis_custo_anormal',
     'other'
   ));
 
@@ -16731,7 +16741,7 @@ alter table public.ai_knowledge_sources
 alter table public.ai_knowledge_sources
   add constraint ai_knowledge_sources_last_index_status_check
   check (last_index_status is null or last_index_status = any (array[
-    'success', 'partial', 'failed', 'indexando', 'sem_credencial'
+    'success', 'partial', 'failed', 'indexando', 'sem_credencial', 'sem_coins'
   ]));
 
 alter table public.ai_knowledge_sources
@@ -29992,7 +30002,7 @@ create table if not exists public.passagens_de_atendimento (
   motivo_codigo    text not null check (motivo_codigo in (
                      'requested_human','suspected_optout','orcamento_de_ia','low_sentiment',
                      'low_confidence','critical_stage','legal_mention','refund_mention',
-                     'caso_escalado')),
+                     'caso_escalado','otis_coins_zerado','limite_anti_loop')),
 
   -- ─── OS QUATRO NOMES QUE O GATE DE LGPD LÊ (ver o cabeçalho) ─────────────
   --   title   ← "o que o cliente quer", em uma linha (é o título do cartão)
@@ -30085,7 +30095,7 @@ alter table public.passagens_de_atendimento
   check (motivo_codigo in (
     'requested_human','suspected_optout','orcamento_de_ia','low_sentiment',
     'low_confidence','critical_stage','legal_mention','refund_mention',
-    'caso_escalado'));
+    'caso_escalado','otis_coins_zerado','limite_anti_loop'));
 
 alter table public.passagens_de_atendimento
   drop constraint if exists passagens_de_atendimento_aviso_motivo_codigo_check;
@@ -39211,103 +39221,27 @@ create trigger trg_apagar_rascunhos_ao_anonimizar
   when (new.is_anonymized is true and old.is_anonymized is distinct from true)
   execute function public.fn_apagar_rascunhos_do_contato_anonimizado();
 
--- ---- as observações do Jev, tarefa a tarefa (migration 0421) ----
+-- ---- o Jev sai: a tabela de observações (migration 0726) ----
 --
--- O Jev ao lado do mecanismo de hoje: o rótulo de cada um e se concordaram, sem
--- texto de cliente. ANTES da varredura de anon (cria função) e, por isso também,
--- antes da reaplicação de módulos e das proteções e travas do fim do arquivo,
--- que precisam ver a tabela nova. Racional inteiro na migration 0421.
-create table if not exists public.jev_observacoes (
-  id uuid primary key default gen_random_uuid(),
-  organization_id uuid not null references public.organizations(id) on delete cascade,
-  -- `TAREFAS_DO_JEV` (lib/ai/decisao/tarefas.ts). Vocabulário ABERTO, sem CHECK:
-  -- cada tarefa nova seria uma migration só para caber aqui.
-  tarefa text not null,
-  -- O estado da tarefa quando o Jev respondeu. Desligada não pergunta nada.
-  estado text not null
-    constraint jev_observacoes_estado_check check (estado in ('observando', 'decidindo')),
-  -- Ponteiros, SEM FK de propósito: uma FK para messages/contacts travaria a
-  -- anonimização ou apagaria a observação junto do histórico, e a linha não
-  -- guarda nada da pessoa para redigir.
-  conversation_id uuid,
-  message_id uuid,
-  job_id uuid,
-  rotulo_jev text,
-  probabilidade_jev numeric,
-  confianca_jev numeric,
-  -- O que o mecanismo de hoje decidiu. NULL = ele não decidiu (falhou): sem par.
-  rotulo_atual text,
-  -- NULL quando falta um dos lados — "sem par" não é discordância.
-  concordou boolean generated always as (
-    case when rotulo_jev is null or rotulo_atual is null then null
-         else rotulo_jev = rotulo_atual end
-  ) stored,
-  modelo text,
-  latencia_ms integer,
-  created_at timestamptz not null default now()
-);
-
-comment on table public.jev_observacoes is
-  'O Jev ao lado do mecanismo de hoje, tarefa a tarefa: o rótulo de cada um e se concordaram. Sem texto de cliente. Escrita só pelo servidor (lib/ai/decisao); lida pelo cartão do Jev (GET /api/v1/ai/jev). Expurgada por fn_expurgar_observacoes_do_jev (cron data-retention).';
-
--- A leitura do cartão: uma organização, uma tarefa, os últimos 30 dias.
-create index if not exists jev_observacoes_org_tarefa_criada_idx
-  on public.jev_observacoes (organization_id, tarefa, created_at desc);
--- A poda: a ponta mais velha, de todas as organizações.
-create index if not exists jev_observacoes_criada_idx
-  on public.jev_observacoes (created_at);
--- Uma resposta por tarefa e mensagem: o retry do job pergunta de novo sobre a
--- mesma, e a segunda contaria em dobro na concordância. Sem deduplicar antes:
--- a tabela nasce nesta migration, sem linha nenhuma.
-create unique index if not exists jev_observacoes_uma_por_mensagem_idx
-  on public.jev_observacoes (organization_id, tarefa, message_id)
-  where message_id is not null;
-
--- Leitura por qualquer membro da organização (é concordância, não dado de
--- pessoa); escrita só do servidor, que passa por cima da RLS. Sem policy ALL:
--- `authenticated` não tem por que escrever aqui.
-alter table public.jev_observacoes enable row level security;
-drop policy if exists tenant_isolation_jev_observacoes_select on public.jev_observacoes;
-create policy tenant_isolation_jev_observacoes_select on public.jev_observacoes
-  for select using (organization_id in (select public.fn_user_org_ids()));
-
--- O ALTER DEFAULT PRIVILEGES do baseline dá GRANT ALL em TABLES a `anon`: toda
--- tabela nova nasce exposta e revoga por conta própria.
-revoke all on public.jev_observacoes from anon, authenticated;
-grant select on public.jev_observacoes to authenticated;
-grant all on public.jev_observacoes to service_role;
-
--- O prazo: padrão 90 dias (JEV_OBSERVACOES_RETENTION_DAYS), piso 30 — a janela
--- da concordância no cartão. Abaixo dela o cartão diria "30 dias" contando
--- menos. O piso mora NO CORPO, para valer contra qualquer chamador.
-create or replace function public.fn_expurgar_observacoes_do_jev(
-  p_retencao_dias int default null,
-  p_limite int default null
-) returns int
-language plpgsql
-security definer
-set search_path = public, pg_temp
-as $$
-declare
-  v_dias int := greatest(coalesce(p_retencao_dias, 90), 30);
-  v_limite int := least(greatest(coalesce(p_limite, 1000), 1), 10000);
-  v_apagadas int;
-begin
-  with vencidas as (
-    select o.id from public.jev_observacoes o
-     where o.created_at < now() - make_interval(days => v_dias)
-     order by o.created_at
-     limit v_limite
-  )
-  delete from public.jev_observacoes o using vencidas v where o.id = v.id;
-  get diagnostics v_apagadas = row_count;
-  return v_apagadas;
-end;
-$$;
-revoke all    on function public.fn_expurgar_observacoes_do_jev(int,int) from public;
-revoke execute on function public.fn_expurgar_observacoes_do_jev(int,int) from anon;
-revoke execute on function public.fn_expurgar_observacoes_do_jev(int,int) from authenticated;
-grant  execute on function public.fn_expurgar_observacoes_do_jev(int,int) to service_role;
+-- A segunda camada de decisão (System One / TypeSafe) saiu do produto. A tabela
+-- `jev_observacoes` só respondia "posso deixar o Jev decidir esta tarefa?", e sem
+-- o Jev a pergunta não existe. Medido em produção antes de apagar: zero linhas,
+-- zero credenciais do provedor, zero chamadas dele em `llm_calls`.
+--
+-- `if exists` porque este mesmo apêndice a CRIAVA, logo aqui, até a 0726: o
+-- clone que aplicou um baseline anterior tem a tabela, e o que aplica este pela
+-- primeira vez não tem. As duas situações passam.
+--
+-- O que NÃO sai: `jev_router_decisions`, que apesar do nome guarda o resultado
+-- real do roteamento e a REVISÃO HUMANA dele (`revisao`, `agent_id_esperado`,
+-- `revisado_por`) — a tela de Resultados de roteamento vive dela. E
+-- `fn_expurgar_observacoes_do_jev`, que segue existindo com o MESMO nome e a
+-- mesma assinatura, varrendo só aquela tabela: o cron a chama por nome e o
+-- operador já tem o knob no `.env`.
+-- A constraint cai nomeada, antes da tabela: a cerca que compara cadeia e baseline
+-- lê `drop constraint` como a morte da constraint, e `drop table` ela não lê.
+alter table if exists public.jev_observacoes drop constraint if exists jev_observacoes_estado_check;
+drop table if exists public.jev_observacoes;
 
 -- ---- os candidatos ao golden set viram linha de rótulo (migration 0428) ----
 --
@@ -41758,11 +41692,9 @@ create trigger trg_redigir_b2b_ao_anonimizar
 
 -- 1. O contato que representa um grupo. Todo contato existente vira 'person' pelo default.
 alter table public.contacts add column if not exists kind text not null default 'person';
-do $$ begin
-  if not exists (select 1 from pg_constraint where conname = 'contacts_kind_check') then
-    alter table public.contacts add constraint contacts_kind_check check (kind in ('person','whatsapp_group'));
-  end if;
-end $$;
+-- 'otis' (0734). Drop + add, senão o banco que já tem a constraint antiga não a troca.
+alter table public.contacts drop constraint if exists contacts_kind_check;
+alter table public.contacts add constraint contacts_kind_check check (kind in ('person','whatsapp_group','otis'));
 create index if not exists idx_contacts_org_kind on public.contacts (organization_id, kind) where kind <> 'person';
 
 -- 1b. Um contato de grupo por organização + grupo (dedup: duas ingestões concorrentes
@@ -45732,9 +45664,6 @@ notify pgrst,'reload schema';
 -- ---- as decisões do roteador do Jev (migration 0547, #2061) ----
 -- Uma decisão por mensagem do roteador, sem conteúdo da conversa. Mantém a
 -- distinção entre comparação integral e reserva acionada sob demanda.
-alter table public.jev_observacoes add column if not exists intencao_jev text;
-alter table public.jev_observacoes add column if not exists intencao_atual text;
-
 create table if not exists public.jev_router_decisions (
   id uuid primary key default gen_random_uuid(),
   organization_id uuid not null references public.organizations(id) on delete cascade,
@@ -45788,24 +45717,21 @@ as $$
 declare
   v_dias int := greatest(coalesce(p_retencao_dias, 90), 30);
   v_limite int := least(greatest(coalesce(p_limite, 1000), 1), 10000);
-  v_observacoes int;
   v_decisoes int;
 begin
-  with vencidas as (
-    select id from public.jev_observacoes
-     where created_at < now() - make_interval(days => v_dias)
-     order by created_at limit v_limite
-  )
-  delete from public.jev_observacoes o using vencidas v where o.id = v.id;
-  get diagnostics v_observacoes = row_count;
+  -- A varredura das observações do Jev saiu com a tabela (migration 0726). O
+  -- NOME e a ASSINATURA desta função não mudam de propósito: o cron
+  -- `data-retention` a chama por nome e o operador já tem o knob no `.env` —
+  -- renomear qualquer um dos dois obrigaria a editar arquivo à mão numa
+  -- atualização, o que a doutrina de packaging proíbe.
   with vencidas as (
     select id from public.jev_router_decisions
      where created_at < now() - make_interval(days => v_dias)
-     order by created_at limit (v_limite - v_observacoes)
+     order by created_at limit v_limite
   )
   delete from public.jev_router_decisions d using vencidas v where d.id = v.id;
   get diagnostics v_decisoes = row_count;
-  return v_observacoes + v_decisoes;
+  return v_decisoes;
 end;
 $$;
 revoke all on function public.fn_expurgar_observacoes_do_jev(int,int) from public;
@@ -55331,6 +55257,1856 @@ end; $$;
 revoke execute on function public.fn_service_begin(uuid,uuid,uuid,jsonb) from public,anon,authenticated;
 grant execute on function public.fn_service_begin(uuid,uuid,uuid,jsonb) to service_role;
 
+-- ---- medidor de Otis Coins (migration 0727) ----
+
+alter table public.llm_calls add column if not exists coins numeric(16,4);
+
+comment on column public.llm_calls.coins is
+  'Otis Coins cobrados por esta chamada (preço fixo por operação, lib/otis/precos.ts). 0 = embutida em outra ação; NULL = anterior ao medidor ou falha do motor.';
+
+create or replace function public.fn_llm_calls_uma_cobranca_por_job()
+returns trigger
+  language plpgsql
+  set search_path to 'public', 'pg_temp'
+as $$
+begin
+  if exists (select 1 from public.llm_calls c
+              where c.job_id = new.job_id
+                and c.organization_id = new.organization_id
+                and c.purpose = new.purpose
+                and c.coins > 0) then
+    new.coins := 0;
+  end if;
+  return new;
+end $$;
+
+revoke execute on function public.fn_llm_calls_uma_cobranca_por_job() from public, anon;
+
+drop trigger if exists trg_llm_calls_uma_cobranca_por_job on public.llm_calls;
+create trigger trg_llm_calls_uma_cobranca_por_job
+  before insert on public.llm_calls
+  for each row when (new.coins > 0 and new.job_id is not null)
+  execute function public.fn_llm_calls_uma_cobranca_por_job();
+
+create or replace function public.fn_uso_de_ia(
+  p_org uuid,
+  p_desde timestamptz,
+  p_ate timestamptz,
+  p_agent_id uuid default null,
+  p_purpose text default null
+)
+returns jsonb
+  language sql
+  stable
+  security invoker
+  set search_path to 'public', 'pg_temp'
+as $$
+  with chamadas as (
+    select (c.created_at at time zone 'UTC')::date as dia,
+           c.purpose,
+           c.cost_cents,
+           c.coins,
+           c.input_tokens,
+           c.output_tokens,
+           c.cache_read_tokens,
+           c.cache_write_tokens,
+           c.latency_ms
+      from public.llm_calls c
+     where c.organization_id = p_org
+       and c.created_at >= p_desde
+       and c.created_at <= p_ate
+       and (p_agent_id is null or c.agent_id = p_agent_id)
+       and (p_purpose is null or c.purpose = p_purpose)
+  ),
+  jobs_de_turno as (
+    select distinct c.job_id
+      from public.llm_calls c
+     where c.organization_id = p_org
+       and c.created_at >= p_desde
+       and c.created_at <= p_ate
+       and c.purpose = 'agent_turn'
+       and c.status = 'ok'
+       and c.job_id is not null
+       and (p_agent_id is null or c.agent_id = p_agent_id)
+  ),
+  turnos as (
+    select (select count(*) from jobs_de_turno) as turnos,
+           coalesce(sum(c.cost_cents), 0) as custo_dos_turnos_cents
+      from public.llm_calls c
+      join jobs_de_turno t on t.job_id = c.job_id
+     where c.organization_id = p_org
+       and c.created_at >= p_desde
+       and c.created_at <= p_ate
+  ),
+  agregado as (
+    select grouping(dia) as sem_dia,
+           grouping(purpose) as sem_purpose,
+           dia,
+           purpose,
+           count(*) as chamadas,
+           coalesce(sum(cost_cents), 0) as custo_cents,
+           coalesce(sum(coins), 0) as coins,
+           coalesce(sum(input_tokens), 0) as input_tokens,
+           coalesce(sum(output_tokens), 0) as output_tokens,
+           coalesce(sum(cache_read_tokens), 0) as cache_read_tokens,
+           coalesce(sum(cache_write_tokens), 0) as cache_write_tokens,
+           coalesce(percentile_disc(0.5) within group (order by latency_ms) filter (where latency_ms > 0), 0) as p50_latency_ms,
+           coalesce(percentile_disc(0.95) within group (order by latency_ms) filter (where latency_ms > 0), 0) as p95_latency_ms
+      from chamadas
+     group by grouping sets ((dia), (purpose), ())
+  ),
+  inbounds as (
+    select (m.created_at at time zone 'UTC')::date as dia, count(*) as n
+      from public.messages m
+     where m.organization_id = p_org
+       and m.direction = 'inbound'
+       and m.created_at >= p_desde
+       and m.created_at <= p_ate
+     group by 1
+  ),
+  handoffs as (
+    select (e.created_at at time zone 'UTC')::date as dia, count(*) as n
+      from public.event_log e
+     where e.organization_id = p_org
+       and e.event_type = 'ai.handoff_triggered'
+       and e.created_at >= p_desde
+       and e.created_at <= p_ate
+     group by 1
+  )
+  select jsonb_build_object(
+    'totais', (select (to_jsonb(a) - 'sem_dia' - 'sem_purpose' - 'dia' - 'purpose') || to_jsonb(tr)
+                 from agregado a, turnos tr where a.sem_dia = 1 and a.sem_purpose = 1),
+    'dias', coalesce((select jsonb_agg(to_jsonb(a) - 'sem_dia' - 'sem_purpose' - 'purpose' order by a.dia)
+                        from agregado a where a.sem_dia = 0), '[]'::jsonb),
+    'purposes', coalesce((select jsonb_agg(to_jsonb(a) - 'sem_dia' - 'sem_purpose' - 'dia' order by a.purpose)
+                            from agregado a where a.sem_dia = 1 and a.sem_purpose = 0), '[]'::jsonb),
+    'inbounds', coalesce((select jsonb_object_agg(i.dia::text, i.n) from inbounds i), '{}'::jsonb),
+    'handoffs', coalesce((select jsonb_object_agg(h.dia::text, h.n) from handoffs h), '{}'::jsonb)
+  );
+$$;
+
+notify pgrst, 'reload schema';
+
+-- ---- saldo de Otis Coins (migration 0728) ----
+
+alter table public.cobranca_planos
+  add column if not exists franquia_coins integer check (franquia_coins >= 0);
+
+comment on column public.cobranca_planos.franquia_coins is
+  'Otis Coins incluídos por mês neste plano. NULL = o plano não usa coins (a empresa não ganha saldo).';
+
+update public.cobranca_planos
+   set franquia_coins = case nome when 'Essencial' then 2500 when 'Profissional' then 11500 else 30000 end
+ where franquia_coins is null and nome in ('Essencial', 'Profissional', 'Escala')
+   and updated_by is null;
+
+create table if not exists public.otis_saldos (
+  organization_id uuid primary key references public.organizations(id) on delete cascade,
+  franquia_coins integer not null default 0 check (franquia_coins >= 0),
+  recarga_coins integer not null default 0 check (recarga_coins >= 0),
+  franquia_concedida integer not null default 0 check (franquia_concedida >= 0),
+  ciclo_inicio timestamptz not null default now(),
+  updated_at timestamptz not null default now()
+);
+
+comment on table public.otis_saldos is
+  'Saldo de Otis Coins (migration 0728): franquia do mês (zera na virada) e recarga (não expira); consome a franquia primeiro. SEM linha = organização isenta. Leitura: membros da org; escrita: só o banco e o service_role.';
+
+alter table public.otis_saldos enable row level security;
+drop policy if exists tenant_isolation_otis_saldos_select on public.otis_saldos;
+create policy tenant_isolation_otis_saldos_select on public.otis_saldos
+  for select to authenticated using (public.fn_role_at_least(organization_id, 'viewer'));
+revoke all on public.otis_saldos from anon, authenticated;
+grant select on public.otis_saldos to authenticated;
+grant select, insert, update, delete on public.otis_saldos to service_role;
+
+-- Só ENTRADAS e expurgos. O consumo já tem tabela: llm_calls.coins.
+create table if not exists public.otis_movimentos (
+  id uuid primary key default gen_random_uuid(),
+  organization_id uuid not null references public.organizations(id) on delete cascade,
+  tipo text not null check (tipo in ('franquia', 'recarga', 'ajuste', 'estorno', 'expurgo_de_ciclo')),
+  coins integer not null,
+  chave_idem text not null,
+  created_at timestamptz not null default now(),
+  constraint otis_movimentos_idem unique (organization_id, chave_idem)
+);
+
+alter table public.otis_movimentos enable row level security;
+drop policy if exists tenant_isolation_otis_movimentos_select on public.otis_movimentos;
+create policy tenant_isolation_otis_movimentos_select on public.otis_movimentos
+  for select to authenticated using (public.fn_role_at_least(organization_id, 'admin'));
+revoke all on public.otis_movimentos from anon, authenticated;
+grant select on public.otis_movimentos to authenticated;
+grant select, insert, update, delete on public.otis_movimentos to service_role;
+
+-- Débito: um insert em llm_calls, um débito. A cobrança dupla por retry já é
+-- zerada antes, por trg_llm_calls_uma_cobranca_por_job (0727). O saldo para em 0.
+create or replace function public.fn_otis_debitar()
+returns trigger
+  language plpgsql
+  security definer
+  set search_path to 'public', 'pg_temp'
+as $$
+begin
+  update public.otis_saldos set
+    franquia_coins = greatest(0, franquia_coins - new.coins::int),
+    recarga_coins = greatest(0, recarga_coins - greatest(0, new.coins::int - franquia_coins)),
+    updated_at = now()
+   where organization_id = new.organization_id;
+  return null;
+end $$;
+
+revoke execute on function public.fn_otis_debitar() from public, anon, authenticated;
+
+drop trigger if exists trg_llm_calls_otis_debitar on public.llm_calls;
+create trigger trg_llm_calls_otis_debitar
+  after insert on public.llm_calls
+  for each row when (new.coins > 0)
+  execute function public.fn_otis_debitar();
+
+-- Completa a franquia do ciclo até a do plano atual. Serve à assinatura nova, ao
+-- upgrade (entra só a diferença) e à reassinatura. Downgrade não retira nada: a
+-- franquia menor vale na virada.
+create or replace function public.fn_otis_conceder_franquia(p_org uuid)
+returns boolean
+  language plpgsql
+  security definer
+  set search_path to 'public', 'pg_temp'
+as $$
+declare
+  v_plano integer;
+  v_atual public.otis_saldos;
+begin
+  select p.franquia_coins into v_plano
+    from public.cobranca_assinaturas a
+    join public.cobranca_planos p on p.id = a.plano_id
+   where a.organization_id = p_org and a.estado <> 'cancelada';
+  if v_plano is null then return false; end if;
+
+  insert into public.otis_saldos (organization_id) values (p_org)
+    on conflict (organization_id) do nothing;
+  select * into v_atual from public.otis_saldos where organization_id = p_org for update;
+  if v_plano <= v_atual.franquia_concedida then return false; end if;
+
+  update public.otis_saldos set
+    franquia_coins = franquia_coins + (v_plano - franquia_concedida),
+    franquia_concedida = v_plano,
+    updated_at = now()
+   where organization_id = p_org;
+  insert into public.otis_movimentos (organization_id, tipo, coins, chave_idem)
+    values (p_org, 'franquia', v_plano - v_atual.franquia_concedida,
+            'franquia:' || extract(epoch from v_atual.ciclo_inicio) || ':' || v_plano)
+    on conflict (organization_id, chave_idem) do nothing;
+  return true;
+end $$;
+
+revoke execute on function public.fn_otis_conceder_franquia(uuid) from public, anon, authenticated;
+grant execute on function public.fn_otis_conceder_franquia(uuid) to service_role;
+
+create or replace function public.fn_otis_assinatura_mudou()
+returns trigger
+  language plpgsql
+  security definer
+  set search_path to 'public', 'pg_temp'
+as $$
+begin
+  if tg_op = 'DELETE' then
+    -- Sem assinatura = isenta. ponytail: com recarga paga a linha fica; o PR da recarga decide o destino dela.
+    delete from public.otis_saldos where organization_id = old.organization_id and recarga_coins = 0;
+  else
+    perform public.fn_otis_conceder_franquia(new.organization_id);
+  end if;
+  return null;
+end $$;
+
+revoke execute on function public.fn_otis_assinatura_mudou() from public, anon, authenticated;
+
+drop trigger if exists trg_cobranca_assinaturas_otis on public.cobranca_assinaturas;
+create trigger trg_cobranca_assinaturas_otis
+  after insert or delete or update of plano_id, estado on public.cobranca_assinaturas
+  for each row execute function public.fn_otis_assinatura_mudou();
+
+-- A virada mensal: o que sobrou da franquia zera, a recarga fica. Chamada pelo
+-- cron de cobrança. Também dá saldo a quem assinou antes de o plano ter franquia.
+create or replace function public.fn_otis_virar_ciclos()
+returns integer
+  language plpgsql
+  security definer
+  set search_path to 'public', 'pg_temp'
+as $$
+declare
+  s public.otis_saldos;
+  v_inicio timestamptz;
+  v_plano integer;
+  v_org uuid;
+  v_mudou integer := 0;
+begin
+  for s in
+    select * from public.otis_saldos
+     where ciclo_inicio + interval '1 month' <= now()
+     for update skip locked
+  loop
+    v_inicio := s.ciclo_inicio;
+    while v_inicio + interval '1 month' <= now() loop
+      v_inicio := v_inicio + interval '1 month';
+    end loop;
+    select p.franquia_coins into v_plano
+      from public.cobranca_assinaturas a
+      join public.cobranca_planos p on p.id = a.plano_id
+     where a.organization_id = s.organization_id and a.estado <> 'cancelada';
+    v_plano := coalesce(v_plano, 0);
+
+    update public.otis_saldos set
+      franquia_coins = v_plano, franquia_concedida = v_plano, ciclo_inicio = v_inicio, updated_at = now()
+     where organization_id = s.organization_id;
+    if s.franquia_coins > 0 then
+      insert into public.otis_movimentos (organization_id, tipo, coins, chave_idem)
+        values (s.organization_id, 'expurgo_de_ciclo', -s.franquia_coins, 'expurgo:' || extract(epoch from v_inicio))
+        on conflict (organization_id, chave_idem) do nothing;
+    end if;
+    if v_plano > 0 then
+      insert into public.otis_movimentos (organization_id, tipo, coins, chave_idem)
+        values (s.organization_id, 'franquia', v_plano, 'franquia:' || extract(epoch from v_inicio) || ':' || v_plano)
+        on conflict (organization_id, chave_idem) do nothing;
+    end if;
+    v_mudou := v_mudou + 1;
+  end loop;
+
+  for v_org in
+    select a.organization_id from public.cobranca_assinaturas a
+     where not exists (select 1 from public.otis_saldos o where o.organization_id = a.organization_id)
+  loop
+    if public.fn_otis_conceder_franquia(v_org) then v_mudou := v_mudou + 1; end if;
+  end loop;
+
+  return v_mudou;
+end $$;
+
+revoke execute on function public.fn_otis_virar_ciclos() from public, anon, authenticated;
+grant execute on function public.fn_otis_virar_ciclos() to service_role;
+
+-- Quem já assina ganha o saldo agora. Idempotente: não concede duas vezes no ciclo.
+select public.fn_otis_conceder_franquia(organization_id) from public.cobranca_assinaturas;
+
+notify pgrst, 'reload schema';
+
+-- ---- o aviso de saldo de Otis Coins (migration 0729) ----
+alter table public.otis_saldos
+  add column if not exists avisou_baixo_em timestamptz,
+  add column if not exists zerado_em timestamptz;
+
+comment on column public.otis_saldos.zerado_em is
+  'Quando o aviso de saldo acabado saiu neste ciclo (o débito zerou, ou o gate recusou a chamada). A virada limpa.';
+
+-- Os avisos de saldo, uma vez por ciclo cada (reposição reabre): 20% da franquia concedida e zero.
+-- Gera só o item da Central; push e e-mail saem do barramento (0442).
+-- ponytail: 20% fixo; vira coluna quando o admin puder editar o limiar.
+create or replace function public.fn_otis_avisar_saldo()
+returns trigger
+  language plpgsql
+  security definer
+  set search_path to 'public', 'pg_temp'
+as $$
+declare
+  v_antes integer := old.franquia_coins + old.recarga_coins;
+  v_agora integer := new.franquia_coins + new.recarga_coins;
+  v_limiar integer := new.franquia_concedida / 5;
+  v_virou boolean := new.ciclo_inicio is distinct from old.ciclo_inicio;
+begin
+  if v_virou then
+    new.avisou_baixo_em := null;
+    new.zerado_em := null;
+  elsif v_agora < v_antes then
+    if v_agora = 0 then
+      new.zerado_em := coalesce(new.zerado_em, now());
+    elsif v_agora <= v_limiar and new.zerado_em is null then
+      new.avisou_baixo_em := coalesce(new.avisou_baixo_em, now());
+    end if;
+  end if;
+
+  -- Saldo reposto sem virar o ciclo (upgrade, recarga): o aviso pode sair de novo.
+  if not v_virou and v_agora > v_antes then
+    if v_agora > 0 then new.zerado_em := null; end if;
+    if v_agora > v_limiar then new.avisou_baixo_em := null; end if;
+  end if;
+
+  -- O saldo voltou (virada, upgrade, recarga): o aviso que deixou de valer se fecha.
+  if v_virou or v_agora > v_antes then
+    update public.agent_inbox_items set status = 'resolved', resolved_at = now()
+     where organization_id = new.organization_id and status in ('open', 'ack')
+       and ((kind = 'otis_coins_zerado' and v_agora > 0)
+         or (kind = 'otis_coins_baixo' and v_agora > v_limiar));
+  end if;
+
+  if new.zerado_em is not null and old.zerado_em is null then
+    -- Quem pulou direto para o zero recebe um aviso só, o de saldo acabado.
+    new.avisou_baixo_em := coalesce(new.avisou_baixo_em, new.zerado_em);
+    update public.agent_inbox_items set status = 'resolved', resolved_at = now()
+     where organization_id = new.organization_id and status in ('open', 'ack') and kind = 'otis_coins_baixo';
+    insert into public.agent_inbox_items (organization_id, kind, severity, title, body)
+    values (new.organization_id, 'otis_coins_zerado', 'critical', 'Seus Otis Coins acabaram',
+            'O saldo não cobre mais o trabalho da inteligência artificial. Veja o saldo em Uso de IA.');
+  elsif new.avisou_baixo_em is not null and old.avisou_baixo_em is null then
+    insert into public.agent_inbox_items (organization_id, kind, severity, title, body)
+    values (new.organization_id, 'otis_coins_baixo', 'warn', 'Seus Otis Coins estão acabando',
+            'Resta 20% ou menos do que o plano inclui no mês. Veja o saldo em Uso de IA.');
+  end if;
+  return new;
+end $$;
+
+revoke execute on function public.fn_otis_avisar_saldo() from public, anon, authenticated;
+
+drop trigger if exists trg_otis_saldos_avisar on public.otis_saldos;
+create trigger trg_otis_saldos_avisar
+  before update on public.otis_saldos
+  for each row execute function public.fn_otis_avisar_saldo();
+
+-- O e-mail da categoria nova nasce ligado, inclusive para quem já é membro. `handoff`
+-- entra junto: ficou fora do padrão da 0724. Roda UMA vez (o padrão da coluna é o
+-- recibo), senão reaplicar religaria o que a pessoa desligou.
+do $$
+begin
+  if exists (select 1 from information_schema.columns
+              where table_schema = 'public' and table_name = 'user_organizations'
+                and column_name = 'avisos_por_email' and column_default not like '%otis_coins%') then
+    update public.user_organizations set avisos_por_email = array_append(avisos_por_email, 'handoff')
+     where not (avisos_por_email @> array['handoff']);
+    update public.user_organizations set avisos_por_email = array_append(avisos_por_email, 'otis_coins')
+     where not (avisos_por_email @> array['otis_coins']);
+    alter table public.user_organizations
+      alter column avisos_por_email set default array['mention', 'lead_assigned', 'handoff', 'otis_coins']::text[];
+  end if;
+end $$;
+
+notify pgrst, 'reload schema';
+
+-- ---- tetos do agente por plano (migration 0730) ----
+
+alter table public.cobranca_planos
+  add column if not exists max_passos_agente integer check (max_passos_agente >= 1),
+  add column if not exists max_mensagens_historico integer check (max_mensagens_historico >= 0),
+  add column if not exists max_tokens_historico integer check (max_tokens_historico >= 0),
+  add column if not exists max_trechos_base integer check (max_trechos_base >= 1);
+
+update public.cobranca_planos
+   set max_passos_agente = case nome when 'Essencial' then 10 when 'Profissional' then 15 else 25 end,
+       max_mensagens_historico = case nome when 'Essencial' then 20 when 'Profissional' then 50 else 100 end,
+       max_tokens_historico = case nome when 'Essencial' then 8000 when 'Profissional' then 16000 else 32000 end,
+       max_trechos_base = case nome when 'Essencial' then 5 when 'Profissional' then 10 else 20 end
+ where nome in ('Essencial', 'Profissional', 'Escala')
+   and max_passos_agente is null
+   and max_mensagens_historico is null
+   and max_tokens_historico is null
+   and max_trechos_base is null
+   and updated_by is null;
+
+create or replace function public.fn_limite_do_plano(p_org uuid, p_recurso text)
+returns integer
+language plpgsql
+stable
+security definer
+set search_path = ''
+as $$
+declare
+  v_plano public.cobranca_planos%rowtype;
+begin
+  if p_recurso is null or p_recurso not in ('assentos', 'canais', 'ia_usd_cents', 'pipelines', 'etapas', 'leads', 'automacoes', 'webhooks', 'agente_passos', 'agente_mensagens', 'agente_tokens_historico', 'agente_trechos') then
+    raise exception 'recurso_do_plano_invalido' using errcode = '22023';
+  end if;
+  if not public.fn_cobranca_ligada() then
+    return null;
+  end if;
+  select p.* into v_plano
+    from public.cobranca_assinaturas a
+    join public.cobranca_planos p on p.id = a.plano_id
+   where a.organization_id = p_org;
+  if not found then
+    return null;
+  end if;
+  return case p_recurso
+    when 'assentos' then v_plano.max_assentos
+    when 'canais' then v_plano.max_canais
+    when 'pipelines' then v_plano.max_pipelines
+    when 'etapas' then v_plano.max_etapas_por_pipeline
+    when 'leads' then v_plano.max_leads
+    when 'automacoes' then v_plano.max_automacoes
+    when 'webhooks' then v_plano.max_webhooks
+    when 'agente_passos' then v_plano.max_passos_agente
+    when 'agente_mensagens' then v_plano.max_mensagens_historico
+    when 'agente_tokens_historico' then v_plano.max_tokens_historico
+    when 'agente_trechos' then v_plano.max_trechos_base
+    else v_plano.teto_ia_usd_cents
+  end;
+end;
+$$;
+
+revoke execute on function public.fn_limite_do_plano(uuid, text) from public, anon, authenticated;
+grant execute on function public.fn_limite_do_plano(uuid, text) to service_role;
+
+notify pgrst, 'reload schema';
+
+-- ---- Otis Coins zerado: desliga e retoma (migration 0731) ----
+
+alter table public.conversations
+  add column if not exists coins_silenciada_em timestamptz;
+
+comment on column public.conversations.coins_silenciada_em is
+  'O automático desta conversa foi desligado por falta de Otis Coins (migration 0731). É o que separa este silêncio do que uma pessoa fez: só o marcado volta sozinho.';
+
+create index if not exists conversations_coins_silenciada_idx
+  on public.conversations (organization_id) where coins_silenciada_em is not null;
+
+-- O preço de um atendimento do lado do banco. O TypeScript é `PRECO_EM_COINS.agent_turn`
+-- (lib/otis/precos.ts); o invariante otis-coins-zeramento prende os dois.
+create or replace function public.fn_otis_preco_do_atendimento()
+returns integer
+  language sql
+  immutable
+  set search_path to 'public', 'pg_temp'
+as $$ select 5 $$;
+
+revoke execute on function public.fn_otis_preco_do_atendimento() from public, anon, authenticated;
+grant execute on function public.fn_otis_preco_do_atendimento() to service_role;
+
+-- O ÚNICO escritor do desligamento. Quem chama é o código, e só com
+-- OTIS_COINS_ENFORCEMENT=bloquear: o banco não conhece a chave. Devolve true
+-- quando desligou AGORA; conversa já marcada, de humano, ou saldo que cobre
+-- (ou organização sem saldo = isenta) devolvem false sem escrever nada.
+create or replace function public.fn_otis_silenciar(p_org uuid, p_conversation uuid)
+returns boolean
+  language plpgsql
+  security definer
+  set search_path to 'public', 'pg_temp'
+as $$
+declare
+  v_coins integer;
+  v_contato uuid;
+  v_es boolean;
+begin
+  -- A trava na linha do saldo serializa com a recarga: ou o desligamento vem
+  -- antes e a retomada o desfaz, ou o saldo já cobre e nada é desligado.
+  select franquia_coins + recarga_coins into v_coins
+    from public.otis_saldos where organization_id = p_org for no key update;
+  if not found or v_coins >= public.fn_otis_preco_do_atendimento() then return false; end if;
+
+  -- contacts.force_human NÃO é tocado: é o que permite voltar sozinho.
+  update public.conversations set
+    bot_silenced_until = 'infinity',
+    status = case when status in ('open', 'ai_handling') then 'pending' else status end,
+    status_changed_at = case when status in ('open', 'ai_handling') then now() else status_changed_at end,
+    last_handoff_at = now(),
+    last_handoff_reason = 'saldo_de_otis_coins_zerado',
+    coins_silenciada_em = now()
+   where organization_id = p_org and id = p_conversation
+     and coins_silenciada_em is null
+     and not is_group
+     and status not in ('closed', 'resolved', 'archived')
+     and assigned_to_user_id is null and assignee_kind is distinct from 'user'
+     and (bot_silenced_until is null or bot_silenced_until <= now())
+     and not contato_trava_humano
+  returning contact_id into v_contato;
+  if not found then return false; end if;
+
+  -- Dispara o aviso otis_coins_zerado da Central (trigger da 0729), uma vez por ciclo.
+  update public.otis_saldos set zerado_em = now()
+   where organization_id = p_org and zerado_em is null;
+
+  select coalesce(locale, '') like 'es%' into v_es from public.organizations where id = p_org;
+
+  -- Texto fixo, só para a equipe: conversation_notes nunca vai ao cliente.
+  insert into public.conversation_notes (organization_id, conversation_id, body, created_by_name)
+  values (p_org, p_conversation,
+    case when v_es
+      then 'Tus Otis Coins se acabaron y la atención automática de esta conversación se desactivó. Responde al cliente desde aquí. Vuelve sola cuando haya saldo.'
+      else 'Seus Otis Coins acabaram e o atendimento automático desta conversa foi desligado. Responda o cliente por aqui. Ele volta sozinho quando houver saldo.'
+    end,
+    'Sistema');
+
+  insert into public.passagens_de_atendimento
+    (organization_id, contact_id, conversation_id, motor, origem, motivo_codigo, body)
+  values (p_org, v_contato, p_conversation, 'engine', 'teto_de_gasto', 'otis_coins_zerado',
+    case when v_es
+      then 'Los Otis Coins se acabaron. El cliente no pidió una persona y no recibió ningún aviso.'
+      else 'Os Otis Coins acabaram. O cliente não pediu uma pessoa e não recebeu aviso nenhum.'
+    end);
+
+  return true;
+end $$;
+
+revoke execute on function public.fn_otis_silenciar(uuid, uuid) from public, anon, authenticated;
+grant execute on function public.fn_otis_silenciar(uuid, uuid) to service_role;
+
+-- A volta. Idempotente pelo marcador: a segunda chamada não acha nada e não
+-- avisa. Não volta o que uma pessoa tomou para si (assumiu, respondeu, pausou)
+-- nem contato com trava humana; desses, só o marcador sai. A atribuição pelo
+-- rodízio não é pessoa decidindo: o silêncio do saldo sai e o dono fica (a IA
+-- segue fora enquanto houver dono, e volta quando ele soltar). NÃO reprocessa a
+-- mensagem que ficou sem resposta: o próximo turno lê o histórico inteiro.
+create or replace function public.fn_otis_retomar(p_org uuid)
+returns integer
+  language plpgsql
+  security definer
+  set search_path to 'public', 'pg_temp'
+as $$
+declare
+  r record;
+  v_voltaram integer := 0;
+  v_sem_resposta integer := 0;
+begin
+  for r in
+    select c.id, c.contact_id, c.assigned_to_user_id as dono,
+           c.last_inbound_at > coalesce(c.last_outbound_at, '-infinity') as sem_resposta,
+           (c.bot_silenced_until = 'infinity'
+            and c.last_handoff_reason = 'saldo_de_otis_coins_zerado'
+            and not c.contato_trava_humano
+            -- sem dono, ou dono que o rodízio pôs
+            and (c.assigned_to_user_id is null
+                 or exists (select 1 from public.conversation_assignment_events e
+                             where e.organization_id = p_org and e.conversation_id = c.id
+                               and e.to_user_id = c.assigned_to_user_id and e.reason = 'routing'
+                               and e.created_at >= c.coins_silenciada_em))
+            -- alguém assumiu, transferiu ou soltou durante o saldo zero
+            and not exists (select 1 from public.conversation_assignment_events e
+                             where e.organization_id = p_org and e.conversation_id = c.id
+                               and e.reason <> 'routing' and e.created_at >= c.coins_silenciada_em)
+            -- respondeu pela caixa ou pelo celular (inclui o #off)
+            and not exists (select 1 from public.messages m
+                             where m.organization_id = p_org and m.conversation_id = c.id
+                               and m.direction = 'outbound' and m.sent_via in ('user', 'external_device')
+                               and m.created_at >= c.coins_silenciada_em)
+           ) as volta
+      from public.conversations c
+     where c.organization_id = p_org and c.coins_silenciada_em is not null
+       for update of c
+  loop
+    if r.volta is not true then
+      update public.conversations set coins_silenciada_em = null
+       where organization_id = p_org and id = r.id;
+      continue;
+    end if;
+
+    update public.conversations set
+      bot_silenced_until = null,
+      last_handoff_at = null,
+      last_handoff_reason = null,
+      status = case when status = 'pending' then 'open' else status end,
+      status_changed_at = case when status = 'pending' then now() else status_changed_at end,
+      coins_silenciada_em = null
+     where organization_id = p_org and id = r.id;
+
+    update public.passagens_de_atendimento set reconhecido_em = now()
+     where organization_id = p_org and conversation_id = r.id
+       and motivo_codigo = 'otis_coins_zerado' and reconhecido_em is null;
+
+    -- Retoma o follow-up que tenha parado por causa do silêncio.
+    perform public.emit_event('ai.handoff_resolved', 'conversation', r.id,
+      jsonb_build_object('conversation_id', r.id, 'contact_id', r.contact_id, 'organization_id', p_org),
+      jsonb_build_object('source', 'otis_coins.retomada'), p_org);
+
+    -- Com dono, quem atende é a pessoa: não entra na conta do aviso.
+    if r.dono is null then
+      v_voltaram := v_voltaram + 1;
+      if r.sem_resposta then v_sem_resposta := v_sem_resposta + 1; end if;
+    end if;
+  end loop;
+
+  if v_voltaram > 0 then
+    insert into public.agent_inbox_items (organization_id, kind, severity, title, body)
+    values (p_org, 'otis_coins_retomado', 'info', 'O atendimento automático voltou',
+      format('Conversas que voltaram para o automático: %s. Com mensagem do cliente sem resposta: %s. A IA não responde mensagem antiga sozinha; confira na caixa de entrada.',
+             v_voltaram, v_sem_resposta));
+  end if;
+  return v_voltaram;
+end $$;
+
+revoke execute on function public.fn_otis_retomar(uuid) from public, anon, authenticated;
+grant execute on function public.fn_otis_retomar(uuid) to service_role;
+
+-- Dispara de onde o saldo SOBE (virada, upgrade, recarga, qualquer escrita
+-- futura) e quando a organização deixa de ter saldo (vira isenta).
+create or replace function public.fn_otis_saldo_voltou()
+returns trigger
+  language plpgsql
+  security definer
+  set search_path to 'public', 'pg_temp'
+as $$
+begin
+  if tg_op = 'DELETE' then
+    -- Apagando a organização inteira não há o que retomar.
+    if exists (select 1 from public.organizations where id = old.organization_id) then
+      perform public.fn_otis_retomar(old.organization_id);
+    end if;
+  elsif new.franquia_coins + new.recarga_coins > old.franquia_coins + old.recarga_coins
+    and new.franquia_coins + new.recarga_coins >= public.fn_otis_preco_do_atendimento() then
+    perform public.fn_otis_retomar(new.organization_id);
+  end if;
+  return null;
+end $$;
+
+revoke execute on function public.fn_otis_saldo_voltou() from public, anon, authenticated;
+
+drop trigger if exists trg_otis_saldos_retomar on public.otis_saldos;
+create trigger trg_otis_saldos_retomar
+  after update or delete on public.otis_saldos
+  for each row execute function public.fn_otis_saldo_voltou();
+
+notify pgrst, 'reload schema';
+
+-- ---- Otis Coins: recarga (migration 0732) ----
+-- 0732 — a recarga de Otis Coins.
+-- manifest: fn_otis_creditar_recarga (idempotente pela sessão de pagamento), otis_recarga_checkouts (o link de pagamento em aberto, só do servidor) e recarga paga que não some quando a assinatura é apagada: fica guardada em otis_movimentos e volta ao saldo quando a empresa assina de novo.
+
+-- O link de pagamento em aberto, um por organização. Tabela própria, e não
+-- colunas em otis_saldos: o saldo é lido por qualquer membro, o link não.
+create table if not exists public.otis_recarga_checkouts (
+  organization_id uuid primary key references public.organizations(id) on delete cascade,
+  pacote text,
+  url text,
+  sessao_id text,
+  expira_em timestamptz not null
+);
+
+comment on table public.otis_recarga_checkouts is
+  'Link de recarga em aberto (migration 0732). url nula com expira_em no futuro = reserva de quem está gerando o link. Só o service_role.';
+
+alter table public.otis_recarga_checkouts enable row level security;
+revoke all on public.otis_recarga_checkouts from anon, authenticated;
+grant select, insert, update, delete on public.otis_recarga_checkouts to service_role;
+
+-- O crédito pago. A chave é a sessão de pagamento: dois avisos, uma entrada.
+-- Subir o saldo já dispara a retomada (0731) e fecha os avisos (0729).
+-- Organização sem saldo no momento (a assinatura foi apagada entre o pagamento e
+-- a confirmação) tem o valor guardado, nunca perdido.
+create or replace function public.fn_otis_creditar_recarga(p_org uuid, p_sessao text, p_coins integer)
+returns boolean
+  language plpgsql
+  security definer
+  set search_path to 'public', 'pg_temp'
+as $$
+begin
+  if p_coins is null or p_coins <= 0 then raise exception 'otis: recarga sem coins'; end if;
+  insert into public.otis_movimentos (organization_id, tipo, coins, chave_idem)
+    values (p_org, 'recarga', p_coins, 'recarga:' || p_sessao)
+    on conflict (organization_id, chave_idem) do nothing;
+  if not found then return false; end if;
+
+  update public.otis_saldos set recarga_coins = recarga_coins + p_coins, updated_at = now()
+   where organization_id = p_org;
+  if not found then
+    insert into public.otis_movimentos (organization_id, tipo, coins, chave_idem)
+      values (p_org, 'ajuste', -p_coins, 'recarga_guardada:' || p_sessao);
+  end if;
+  return true;
+end $$;
+
+revoke execute on function public.fn_otis_creditar_recarga(uuid, text, integer) from public, anon, authenticated;
+grant execute on function public.fn_otis_creditar_recarga(uuid, text, integer) to service_role;
+
+-- Corpo da 0728 mais a devolução da recarga guardada.
+create or replace function public.fn_otis_conceder_franquia(p_org uuid)
+returns boolean
+  language plpgsql
+  security definer
+  set search_path to 'public', 'pg_temp'
+as $$
+declare
+  v_plano integer;
+  v_atual public.otis_saldos;
+  v_guardada integer;
+begin
+  select p.franquia_coins into v_plano
+    from public.cobranca_assinaturas a
+    join public.cobranca_planos p on p.id = a.plano_id
+   where a.organization_id = p_org and a.estado <> 'cancelada';
+  if v_plano is null then return false; end if;
+
+  insert into public.otis_saldos (organization_id) values (p_org)
+    on conflict (organization_id) do nothing;
+  select * into v_atual from public.otis_saldos where organization_id = p_org for update;
+
+  select -coalesce(sum(coins), 0) into v_guardada from public.otis_movimentos
+   where organization_id = p_org
+     and (chave_idem like 'recarga\_guardada:%' or chave_idem like 'recarga\_devolvida:%');
+  if v_guardada > 0 then
+    insert into public.otis_movimentos (organization_id, tipo, coins, chave_idem)
+      values (p_org, 'ajuste', v_guardada, 'recarga_devolvida:' || gen_random_uuid());
+    update public.otis_saldos set recarga_coins = recarga_coins + v_guardada, updated_at = now()
+     where organization_id = p_org;
+  end if;
+
+  if v_plano <= v_atual.franquia_concedida then return false; end if;
+
+  update public.otis_saldos set
+    franquia_coins = franquia_coins + (v_plano - franquia_concedida),
+    franquia_concedida = v_plano,
+    updated_at = now()
+   where organization_id = p_org;
+  insert into public.otis_movimentos (organization_id, tipo, coins, chave_idem)
+    values (p_org, 'franquia', v_plano - v_atual.franquia_concedida,
+            'franquia:' || extract(epoch from v_atual.ciclo_inicio) || ':' || v_plano)
+    on conflict (organization_id, chave_idem) do nothing;
+  return true;
+end $$;
+
+revoke execute on function public.fn_otis_conceder_franquia(uuid) from public, anon, authenticated;
+grant execute on function public.fn_otis_conceder_franquia(uuid) to service_role;
+
+-- Sem assinatura = isenta, com ou sem recarga: a linha do saldo sai sempre e o
+-- que foi pago fica guardado. Manter a linha faria a empresa isenta ser barrada
+-- quando a recarga acabasse.
+create or replace function public.fn_otis_assinatura_mudou()
+returns trigger
+  language plpgsql
+  security definer
+  set search_path to 'public', 'pg_temp'
+as $$
+declare
+  v_recarga integer;
+begin
+  if tg_op = 'DELETE' then
+    delete from public.otis_saldos where organization_id = old.organization_id
+      returning recarga_coins into v_recarga;
+    -- Apagando a organização inteira não há onde guardar.
+    if v_recarga > 0 and exists (select 1 from public.organizations where id = old.organization_id) then
+      insert into public.otis_movimentos (organization_id, tipo, coins, chave_idem)
+        values (old.organization_id, 'ajuste', -v_recarga, 'recarga_guardada:' || gen_random_uuid());
+    end if;
+  else
+    perform public.fn_otis_conceder_franquia(new.organization_id);
+  end if;
+  return null;
+end $$;
+
+revoke execute on function public.fn_otis_assinatura_mudou() from public, anon, authenticated;
+
+notify pgrst, 'reload schema';
+
+-- ---- fim das chaves próprias de IA (migration 0733) ----
+-- 0733 — fim das chaves próprias de IA (BYOK): a chave e o modelo são da instalação.
+-- manifest: apaga ai_provider_credentials e ai_purpose_bindings (a contagem vai antes para api_audit_log, ação ai.byok_removed, que também marca que a limpeza já rodou: reaplicar não apaga nada), tira a escrita de anon/authenticated nas duas tabelas, desliga o módulo login_codex, publica agente sem exigir credencial nem modelo do catálogo e reenfileira a base de conhecimento indexada com outro modelo de embedding.
+
+-- A limpeza roda UMA vez. O update.sh reaplica o baseline, e a linha de
+-- auditoria é o que diz que ela já aconteceu.
+do $$
+declare
+  v_credenciais integer;
+  v_escolhas integer;
+begin
+  if exists (select 1 from public.api_audit_log where action = 'ai.byok_removed') then
+    return;
+  end if;
+
+  select count(*) into v_credenciais from public.ai_provider_credentials;
+  select count(*) into v_escolhas from public.ai_purpose_bindings;
+
+  insert into public.api_audit_log (action, resource_type, metadata)
+  values (
+    'ai.byok_removed',
+    'platform',
+    jsonb_build_object('ai_provider_credentials', v_credenciais, 'ai_purpose_bindings', v_escolhas)
+  );
+
+  -- Versão publicada é imutável, e a FK da credencial é RESTRICT: o gatilho sai
+  -- só para soltar o ponteiro. provider/model ficam, como histórico.
+  alter table public.ai_agent_versions disable trigger trg_ai_agent_versions_content_immutable;
+  update public.ai_agent_versions set credential_id = null where credential_id is not null;
+  alter table public.ai_agent_versions enable trigger trg_ai_agent_versions_content_immutable;
+
+  delete from public.ai_purpose_bindings;
+  delete from public.ai_provider_credentials;
+
+  -- Base indexada com outro modelo (o antigo caminho do Google): a busca já não
+  -- a enxergaria. Vai para a fila do indexador em vez de sumir calada.
+  perform public.emit_event(
+    p_event_type => 'knowledge_source.updated',
+    p_entity_kind => 'ai_knowledge_source',
+    p_entity_id => s.id,
+    p_payload => jsonb_build_object(
+      'knowledge_source_id', s.id,
+      'agent_id', s.agent_id,
+      'source_type', s.source_type,
+      'triggered_by', 'migration_0733'
+    ),
+    p_organization_id => s.organization_id
+  )
+  from public.ai_knowledge_sources s
+  join public.ai_knowledge_versions v on v.id = s.active_kb_version_id
+  where s.status <> 'archived'
+    and v.embedding_model <> 'openai/text-embedding-3-small';
+
+  update public.organizations
+     set settings = settings #- '{base_de_conhecimento,familia}'
+   where settings #> '{base_de_conhecimento,familia}' is not null;
+end $$;
+
+revoke insert, update, delete, truncate on public.ai_provider_credentials from anon, authenticated;
+revoke insert, update, delete, truncate on public.ai_purpose_bindings from anon, authenticated;
+
+-- Num banco novo platform_config ainda não existe neste ponto do baseline.
+do $$
+begin
+  if to_regclass('public.platform_config') is not null then
+    update public.platform_config
+       set valor = 'desligado'
+     where chave = 'MODULO_LOGIN_CODEX' and valor is distinct from 'desligado';
+  end if;
+end $$;
+
+-- Publicar não confere mais credencial da empresa nem catálogo de modelos: quem
+-- confere a chave da instalação é o servidor (lib/ai/agents/publish.ts). A
+-- assinatura fica igual para as duas sobrecargas que repassam para cá.
+create or replace function public.fn_publish_ai_agent_version(
+  p_org_id uuid,
+  p_agent_id uuid,
+  p_version_id uuid,
+  p_platform_credential_verified boolean,
+  p_expected_provenance text
+)
+returns table (
+  agent_id uuid,
+  version_id uuid,
+  previous_version_id uuid,
+  published_at timestamptz
+)
+language plpgsql
+security definer
+set search_path to 'public'
+as $$
+declare
+  v_agent record;
+  v_version record;
+  v_session record;
+  v_previous_version_id uuid;
+  v_published_at timestamptz := now();
+begin
+  select a.id, a.organization_id, a.published_version_id, a.archived_at
+    into v_agent
+  from public.ai_agents a
+  where a.id = p_agent_id
+  for update;
+
+  if not found then
+    raise exception 'agent_not_found' using errcode = 'P0001';
+  end if;
+  if v_agent.organization_id <> p_org_id then
+    raise exception 'agent_not_found' using errcode = 'P0001';
+  end if;
+  if v_agent.archived_at is not null then
+    raise exception 'agent_archived' using errcode = 'P0001';
+  end if;
+
+  select v.id, v.organization_id, v.agent_id, v.status, v.channel_session_id, v.provisioning_origin
+    into v_version
+  from public.ai_agent_versions v
+  where v.id = p_version_id
+  for update;
+
+  if not found then
+    raise exception 'version_not_found' using errcode = 'P0001';
+  end if;
+  if v_version.agent_id <> p_agent_id or v_version.organization_id <> p_org_id then
+    raise exception 'version_not_found' using errcode = 'P0001';
+  end if;
+  if p_expected_provenance is not null and (
+    p_expected_provenance not in('onboarding','legacy_reconciliation') or
+    v_version.provisioning_origin is distinct from p_expected_provenance or
+    (select count(*) from public.ai_agent_versions own_version where own_version.organization_id=p_org_id and own_version.agent_id=p_agent_id)<>1
+  ) then raise exception 'existing_version_requires_review' using errcode='P0001';end if;
+  if v_version.status not in ('draft', 'superseded') then
+    raise exception 'version_invalid_state' using errcode = 'P0001';
+  end if;
+
+  select s.id, s.organization_id, s.status
+    into v_session
+  from public.channel_sessions s
+  where s.id = v_version.channel_session_id;
+
+  if not found or v_session.organization_id <> p_org_id then
+    raise exception 'channel_session_not_found' using errcode = 'P0001';
+  end if;
+  if v_session.status <> 'WORKING' then
+    raise exception 'channel_session_offline' using errcode = 'P0001';
+  end if;
+
+  v_previous_version_id := v_agent.published_version_id;
+
+  if v_previous_version_id is not null and v_previous_version_id <> p_version_id then
+    update public.ai_agent_versions
+       set status = 'superseded', superseded_at = v_published_at
+     where id = v_previous_version_id;
+  end if;
+
+  update public.ai_agent_versions
+     set status = 'published',
+         published_at = v_published_at,
+         superseded_at = null
+   where id = p_version_id;
+
+  update public.ai_agents
+     set published_version_id = p_version_id,
+         updated_at = v_published_at
+   where id = p_agent_id;
+
+  return query
+    select p_agent_id, p_version_id, v_previous_version_id, v_published_at;
+end;
+$$;
+
+revoke execute on function public.fn_publish_ai_agent_version(uuid,uuid,uuid,boolean,text) from public,anon,authenticated;
+grant execute on function public.fn_publish_ai_agent_version(uuid,uuid,uuid,boolean,text) to service_role;
+
+notify pgrst, 'reload schema';
+
+-- ---- o Otis como conversa (migration 0734) ----
+create unique index if not exists uq_contacts_otis
+  on public.contacts (organization_id, (source_metadata->>'user_id'))
+  where kind = 'otis' and is_merged_into is null;
+create unique index if not exists uq_channel_sessions_otis
+  on public.channel_sessions (organization_id) where provider = 'otis';
+
+alter table public.conversations
+  add column if not exists otis_user_id uuid references auth.users(id) on delete cascade;
+create unique index if not exists uq_conversations_otis
+  on public.conversations (organization_id, otis_user_id) where otis_user_id is not null;
+-- Nunca tem dono nem deixa de ser "não é atendimento": barra assumir, transferir e rodízio.
+alter table public.conversations drop constraint if exists conversations_otis_check;
+alter table public.conversations add constraint conversations_otis_check
+  check (otis_user_id is null or (is_group and assigned_to_user_id is null and assignee_kind is null));
+
+-- ── Privacidade: a conversa com o Otis é só de quem fala com ele ─────────────
+-- RESTRICTIVE: soma por E com todas as outras policies, inclusive a de
+-- gerente/admin e a do administrador da plataforma.
+drop policy if exists conversations_otis_privada_select on public.conversations;
+create policy conversations_otis_privada_select on public.conversations
+  as restrictive for select to authenticated
+  using (otis_user_id is null or otis_user_id = (select auth.uid()));
+drop policy if exists conversations_otis_privada_insert on public.conversations;
+create policy conversations_otis_privada_insert on public.conversations
+  as restrictive for insert to authenticated
+  with check (otis_user_id is null or otis_user_id = (select auth.uid()));
+drop policy if exists conversations_otis_privada_update on public.conversations;
+create policy conversations_otis_privada_update on public.conversations
+  as restrictive for update to authenticated
+  using (otis_user_id is null or otis_user_id = (select auth.uid()))
+  with check (otis_user_id is null or otis_user_id = (select auth.uid()));
+drop policy if exists conversations_otis_privada_delete on public.conversations;
+create policy conversations_otis_privada_delete on public.conversations
+  as restrictive for delete to authenticated
+  using (otis_user_id is null or otis_user_id = (select auth.uid()));
+
+-- O dono lê a própria mesmo com visibility_mode='own' (ela não tem responsável).
+drop policy if exists conversations_select_otis on public.conversations;
+create policy conversations_select_otis on public.conversations
+  for select to authenticated
+  -- `is not null` primeiro: sem ele `null = x` não corta o AND, e fn_user_org_ids()
+  -- rodava para toda conversa de cliente.
+  using (otis_user_id is not null and otis_user_id = (select auth.uid())
+         and organization_id in (select public.fn_user_org_ids()));
+
+-- O dono vem copiado para a própria mensagem: a policy compara uma coluna, sem
+-- subconsulta nem função por linha (a versão com subconsulta custava +50% nas
+-- métricas de 90 dias). Quem preenche é o gatilho, SEMPRE a partir da conversa:
+-- o valor que o cliente mandar é descartado. SECURITY DEFINER porque, pela RLS
+-- acima, o intruso não enxerga a conversa alheia e o gatilho gravaria nulo.
+alter table public.messages add column if not exists otis_user_id uuid;
+
+create or replace function public.fn_otis_dono_da_mensagem()
+returns trigger language plpgsql security definer set search_path = public as $$
+begin
+  new.otis_user_id := (select c.otis_user_id from public.conversations c where c.id = new.conversation_id);
+  return new;
+end $$;
+revoke execute on function public.fn_otis_dono_da_mensagem() from public, anon, authenticated;
+drop trigger if exists trg_otis_dono_da_mensagem on public.messages;
+create trigger trg_otis_dono_da_mensagem
+  before insert or update of conversation_id, otis_user_id on public.messages
+  for each row execute function public.fn_otis_dono_da_mensagem();
+
+drop policy if exists messages_otis_privada_select on public.messages;
+create policy messages_otis_privada_select on public.messages
+  as restrictive for select to authenticated
+  using (otis_user_id is null or otis_user_id = (select auth.uid()));
+drop policy if exists messages_otis_privada_insert on public.messages;
+create policy messages_otis_privada_insert on public.messages
+  as restrictive for insert to authenticated
+  with check (otis_user_id is null or otis_user_id = (select auth.uid()));
+drop policy if exists messages_otis_privada_update on public.messages;
+create policy messages_otis_privada_update on public.messages
+  as restrictive for update to authenticated
+  using (otis_user_id is null or otis_user_id = (select auth.uid()))
+  with check (otis_user_id is null or otis_user_id = (select auth.uid()));
+drop policy if exists messages_otis_privada_delete on public.messages;
+create policy messages_otis_privada_delete on public.messages
+  as restrictive for delete to authenticated
+  using (otis_user_id is null or otis_user_id = (select auth.uid()));
+
+-- Sem isto um atendente marcaria a conversa de um cliente como "minha com o Otis"
+-- pelo PostgREST e a esconderia de todo mundo. Quem escreve a coluna é o servidor.
+create or replace function public.fn_otis_dono_so_pelo_servidor()
+returns trigger language plpgsql set search_path = public as $$
+begin
+  if auth.uid() is not null
+     and new.otis_user_id is distinct from (case when tg_op = 'UPDATE' then old.otis_user_id end) then
+    raise exception 'otis_user_id_so_pelo_servidor' using errcode = '42501';
+  end if;
+  return new;
+end $$;
+revoke execute on function public.fn_otis_dono_so_pelo_servidor() from public, anon, authenticated;
+drop trigger if exists trg_otis_dono_so_pelo_servidor on public.conversations;
+create trigger trg_otis_dono_so_pelo_servidor
+  before insert or update of otis_user_id on public.conversations
+  for each row execute function public.fn_otis_dono_so_pelo_servidor();
+
+-- ── Provisionamento: idempotente, só service_role (a rota passa o usuário da sessão) ──
+create or replace function public.fn_otis_conversa(p_org uuid, p_user uuid)
+returns table (conversation_id uuid, criada boolean)
+language plpgsql security definer set search_path = public as $$
+declare
+  v_conv uuid;
+  v_canal uuid;
+  v_contato uuid;
+begin
+  if not exists (select 1 from public.user_organizations u
+                  where u.organization_id = p_org and u.user_id = p_user and u.revoked_at is null) then
+    raise exception 'otis_usuario_fora_da_organizacao' using errcode = '42501';
+  end if;
+  perform pg_advisory_xact_lock(hashtextextended(p_org::text, 734));
+
+  select c.id into v_conv from public.conversations c
+   where c.organization_id = p_org and c.otis_user_id = p_user;
+  if v_conv is not null then
+    return query select v_conv, false;
+    return;
+  end if;
+
+  select s.id into v_canal from public.channel_sessions s
+   where s.organization_id = p_org and s.provider = 'otis';
+  if v_canal is null then
+    -- archived_at: o canal não é do cliente. Fora de Conexões, seletores, vigias
+    -- e do limite de canais do plano (a trava ignora arquivado).
+    insert into public.channel_sessions
+      (organization_id, provider, status, display_name, webhook_secret_encrypted, archived_at)
+    values (p_org, 'otis', 'WORKING', 'Otis', '\x00'::bytea, now())
+    returning id into v_canal;
+  end if;
+
+  select c.id into v_contato from public.contacts c
+   where c.organization_id = p_org and c.kind = 'otis' and c.is_merged_into is null
+     and c.source_metadata->>'user_id' = p_user::text;
+  if v_contato is null then
+    insert into public.contacts (organization_id, kind, name, display_name, source, source_metadata)
+    values (p_org, 'otis', 'Otis', 'Otis', 'otis', jsonb_build_object('user_id', p_user))
+    returning id into v_contato;
+  end if;
+
+  insert into public.conversations
+    (organization_id, contact_id, channel_session_id, status, is_group, group_chat_id, otis_user_id)
+  values (p_org, v_contato, v_canal, 'open', true, 'otis:' || p_user::text, p_user)
+  returning id into v_conv;
+  return query select v_conv, true;
+end $$;
+revoke execute on function public.fn_otis_conversa(uuid, uuid) from public, anon, authenticated;
+grant execute on function public.fn_otis_conversa(uuid, uuid) to service_role;
+
+create or replace function public.fn_emit_message_event() returns trigger
+language plpgsql set search_path to 'public', 'pg_temp' as $$
+declare
+  v_event text;
+  v_otis uuid;
+begin
+  -- A conversa com o Otis não emite message.*: nenhum push, webhook, automação ou
+  -- IA de atendimento a vê, e o texto não vai para o event_log. O único evento é
+  -- a pergunta, que o assistente consome.
+  select c.otis_user_id into v_otis from public.conversations c
+   where c.id = new.conversation_id and c.organization_id = new.organization_id;
+  if v_otis is not null then
+    if new.direction = 'outbound' and new.sent_by_user_id = v_otis then
+      perform public.fn_log_event(new.organization_id, 'otis.mensagem_enviada',
+        jsonb_build_object('message_id', new.id, 'conversation_id', new.conversation_id));
+    end if;
+    return new;
+  end if;
+
+  if new.direction = 'inbound' then
+    if exists (select 1 from public.conversations c
+               where c.id = new.conversation_id and c.organization_id = new.organization_id and c.is_group) then
+      v_event := 'message.group_received';
+    else
+      v_event := 'message.received';
+    end if;
+  else
+    v_event := case new.status
+                 when 'sending' then 'message.sending'
+                 when 'sent' then 'message.sent'
+                 when 'failed' then 'message.failed'
+                 else 'message.outbound'
+               end;
+  end if;
+
+  perform public.fn_log_event(
+    new.organization_id, v_event,
+    jsonb_build_object(
+      'message_id', new.id, 'conversation_id', new.conversation_id,
+      'contact_id', new.contact_id, 'direction', new.direction,
+      'type', new.type, 'status', new.status, 'external_id', new.external_id,
+      'channel_session_id', new.channel_session_id,
+      'body_preview', "left"(new.body, 280)
+    )
+  );
+  return new;
+end$$;
+
+-- Métrica de atrito não conta a conversa com o Otis (as outras só contam conversa com responsável).
+create or replace function public.fn_atrito_metrics(
+  p_org uuid,
+  p_from timestamptz,
+  p_to timestamptz,
+  p_abandono_horas int default 72,
+  p_repeticao_min float8 default 0.7,
+  p_espera_horas int default 4
+) returns jsonb
+language sql stable
+set search_path = public
+as $$
+  with
+  -- DENOMINADOR DEFINITIVO: demandas encerradas na janela. Não mais os casos.
+  demandas_j as (
+    select d.id, d.agent_case_id, d.aberta_em, d.fechada_em, d.desfecho
+      from public.demandas d
+     where d.organization_id = p_org
+       and d.fechada_em is not null
+       and d.fechada_em >= p_from
+       and d.fechada_em <  p_to
+  ),
+  -- Turnos: mensagens de TODAS as conversas da demanda (N:N), dentro da vida
+  -- dela. Uma demanda que atravessou dois canais soma os dois.
+  turnos as (
+    select d.id,
+           (select count(*)
+              from public.demanda_conversas dc
+              join public.messages m
+                on m.conversation_id = dc.conversation_id
+               and m.organization_id = p_org
+               and m.sent_at >= d.aberta_em
+               and m.sent_at <  d.fechada_em
+             where dc.demanda_id = d.id) as n
+      from demandas_j d
+  ),
+  -- Insistência: só existe onde houve caso. O payload declara o denominador
+  -- próprio (`demandas_com_caso`) para o número não ser lido como se fosse
+  -- sobre o total.
+  insistencia as (
+    select avg(c.followup_attempts)::float8 as media,
+           max(c.followup_attempts)         as maximo,
+           count(*)                         as base
+      from demandas_j d
+      join public.agent_cases c on c.id = d.agent_case_id
+  ),
+  humano as (
+    select e.case_id, count(*) as intervencoes, min(e.created_at) as primeiro_toque
+      from public.agent_case_events e
+      join demandas_j d on d.agent_case_id = e.case_id
+     where e.organization_id = p_org and e.actor_kind = 'human'
+     group by e.case_id
+  ),
+  espera_fila as (
+    select extract(epoch from (h.primeiro_toque - d.aberta_em)) as segundos
+      from demandas_j d join humano h on h.case_id = d.agent_case_id
+     where h.primeiro_toque > d.aberta_em
+  ),
+  retrabalho as (
+    select count(distinct e.case_id) as n
+      from public.agent_case_events e
+      join demandas_j d on d.agent_case_id = e.case_id
+     where e.organization_id = p_org
+       and (e.kind = 'escalated' or e.human_action = 'escalate')
+  ),
+  abandono as (
+    select
+      count(*) filter (
+        where cv.last_outbound_at >= p_from and cv.last_outbound_at < p_to
+          and (cv.last_inbound_at is null or cv.last_outbound_at > cv.last_inbound_at)
+          and cv.last_outbound_at < now() - make_interval(hours => p_abandono_horas)
+          and cv.status not in ('resolved', 'closed')
+      ) as abandonadas,
+      count(*) filter (
+        where cv.last_outbound_at >= p_from and cv.last_outbound_at < p_to
+      ) as com_fala_nossa
+      from public.conversations cv
+     where cv.organization_id = p_org and cv.last_outbound_at is not null
+       and cv.otis_user_id is null
+  ),
+  -- INVARIANTE 4, agora VERIFICÁVEL: demanda aberta sem próximo passo é o
+  -- vazamento que a doutrina proíbe. Antes da 0119 isto não era enumerável.
+  sem_proximo_passo as (
+    select count(*) as n
+      from public.demandas d
+     where d.organization_id = p_org
+       and d.fechada_em is null
+       and d.proximo_passo is null
+  ),
+  demandas_abertas as (
+    select count(*) as n from public.demandas d
+     where d.organization_id = p_org and d.fechada_em is null
+  ),
+  inbounds as (
+    select m.conversation_id, m.sent_at, m.body,
+           lag(m.body)    over (partition by m.conversation_id order by m.sent_at) as body_anterior,
+           lag(m.sent_at) over (partition by m.conversation_id order by m.sent_at) as sent_at_anterior
+      from public.messages m
+     where m.organization_id = p_org and m.direction = 'inbound' and m.body is not null
+       and m.channel_session_id is distinct from (select x.id from public.channel_sessions x
+             where x.organization_id = p_org and x.provider = 'otis')
+       and m.sent_at >= p_from and m.sent_at < p_to
+  ),
+  repeticao as (
+    select
+      count(*) filter (
+        where i.body_anterior is not null
+          and exists (select 1 from public.messages o
+                       where o.organization_id = p_org and o.conversation_id = i.conversation_id
+                         and o.direction = 'outbound'
+                         and o.sent_at > i.sent_at_anterior and o.sent_at < i.sent_at)
+          and public.fn_atrito_jaccard(i.body, i.body_anterior) >= p_repeticao_min
+      ) as repetidas,
+      count(*) filter (
+        where i.body_anterior is not null
+          and exists (select 1 from public.messages o
+                       where o.organization_id = p_org and o.conversation_id = i.conversation_id
+                         and o.direction = 'outbound'
+                         and o.sent_at > i.sent_at_anterior and o.sent_at < i.sent_at)
+      ) as com_resposta_no_meio
+      from inbounds i
+  ),
+  espera_calada as (
+    select count(*) filter (where prox.espera_s > p_espera_horas * 3600) as caladas,
+           count(*) as com_resposta,
+           percentile_cont(0.9) within group (order by prox.espera_s) as p90_s
+      from (
+        select extract(epoch from (
+                 (select min(o.sent_at) from public.messages o
+                   where o.organization_id = p_org and o.conversation_id = m.conversation_id
+                     and o.direction = 'outbound' and o.sent_at > m.sent_at) - m.sent_at)) as espera_s
+          from public.messages m
+         where m.organization_id = p_org and m.direction = 'inbound'
+           and m.channel_session_id is distinct from (select x.id from public.channel_sessions x
+             where x.organization_id = p_org and x.provider = 'otis')
+           and m.sent_at >= p_from and m.sent_at < p_to
+      ) prox
+     where prox.espera_s is not null
+  ),
+  envios as (
+    select count(*) filter (where m.sent_via = 'ai')              as por_ia,
+           count(*) filter (where m.sent_via = 'automation')      as por_automacao,
+           count(*) filter (where m.sent_via = 'system')          as por_integracao,
+           count(*) filter (where m.sent_via = 'user')            as por_humano_no_sistema,
+           count(*) filter (where m.sent_via = 'external_device') as por_humano_fora
+      from public.messages m
+     where m.organization_id = p_org and m.direction = 'outbound'
+       and m.channel_session_id is distinct from (select x.id from public.channel_sessions x
+             where x.organization_id = p_org and x.provider = 'otis')
+       and m.sent_at >= p_from and m.sent_at < p_to
+  ),
+  vetos as (
+    select count(*) filter (where t.vetoed_gate is not null) as vetados,
+           count(distinct t.job_id) as execucoes
+      from public.before_send_traces t
+     where t.organization_id = p_org and t.created_at >= p_from and t.created_at < p_to
+  ),
+  descadastros as (
+    select count(*) as n from public.contacts c
+     where c.organization_id = p_org and c.blocked_at is not null
+       and c.blocked_at >= p_from and c.blocked_at < p_to
+  ),
+  pedidos_humano as (
+    select count(*) as n from public.crm_lead_activities a
+     where a.organization_id = p_org and a.type = 'handoff_triggered'
+       and a.performed_at >= p_from and a.performed_at < p_to
+  ),
+  -- ─── O LAÇO DE RETORNO DA PASSAGEM (migration 0294) ──────────────────────
+  -- A pergunta que mede se o briefing serviu para alguma coisa: DEPOIS de a IA
+  -- passar a conversa, o cliente precisou repetir o que já tinha dito? Se o
+  -- contexto chegou a quem assumiu, a repetição cai; se não chegou, ela não
+  -- muda — e a feature é decoração.
+  --
+  -- A RÉGUA, escrita para o número não envelhecer:
+  --   · limiar         = `p_repeticao_min` (0.7), o MESMO do índice de
+  --                      repergunta — dois limiares para o mesmo fenômeno
+  --                      fariam dois números incomparáveis na mesma tela;
+  --   · janela         = 24 h depois da passagem. Mais que isso já é outra
+  --                      conversa; menos deixaria de fora o atendente que
+  --                      assumiu no dia seguinte;
+  --   · denominador    = passagens em que o cliente VOLTOU A FALAR. Sem fala
+  --                      nova não há repetição a medir, e contá-las como "não
+  --                      repetiu" inflaria o número para o lado bonito. É a
+  --                      mesma regra de `lib/metrics/atrito.ts`: ausência de
+  --                      dado é `null`, nunca `0` — e é a razão de as DUAS
+  --                      chaves saírem daqui (numerador e denominador), em vez
+  --                      de uma razão já calculada.
+  repeticao_pos_passagem as (
+    select count(*) filter (where r.repetiu) as repetidas,
+           count(*)                          as medidas
+      from (
+        select p.id,
+               exists (
+                 select 1
+                   from public.messages depois
+                   join public.messages antes
+                     on antes.organization_id = depois.organization_id
+                    and antes.conversation_id = depois.conversation_id
+                    and antes.direction = 'inbound'
+                    and antes.body is not null
+                    and antes.sent_at < p.criado_em
+                  where depois.organization_id = p.organization_id
+                    and depois.conversation_id = p.conversation_id
+                    and depois.direction = 'inbound'
+                    and depois.body is not null
+                    and depois.sent_at > p.criado_em
+                    and depois.sent_at < p.criado_em + interval '24 hours'
+                    and public.fn_atrito_jaccard(depois.body, antes.body) >= p_repeticao_min
+               ) as repetiu
+          from public.passagens_de_atendimento p
+         where p.organization_id = p_org
+           and p.criado_em >= p_from and p.criado_em < p_to
+           and exists (
+             select 1 from public.messages m
+              where m.organization_id = p.organization_id
+                and m.conversation_id = p.conversation_id
+                and m.direction = 'inbound'
+                and m.body is not null
+                and m.sent_at > p.criado_em
+                and m.sent_at < p.criado_em + interval '24 hours'
+           )
+      ) r
+  ),
+  eficiencia as (
+    select count(*) filter (where status = 'won')  as ganhos,
+           count(*) filter (
+             where status = 'lost'
+               -- A transferência entre funis não é perda comercial (migration 0266).
+               and coalesce(lost_reason, '') <> 'moved_to_another_pipeline'
+           ) as perdidos
+      from public.crm_leads
+     where organization_id = p_org and status in ('won', 'lost')
+       and closed_at >= p_from and closed_at < p_to
+  )
+  select jsonb_build_object(
+    'escopo', jsonb_build_object(
+      'demandas',            (select count(*) from demandas_j),
+      'demandas_com_caso',   (select base from insistencia),
+      'demandas_abertas',    (select n from demandas_abertas),
+      'de', p_from, 'ate', p_to,
+      'abandono_horas', p_abandono_horas,
+      'repeticao_min',  p_repeticao_min,
+      'espera_horas',   p_espera_horas,
+      -- Marca a régua do denominador: quem comparar dois períodos precisa saber
+      -- se foram medidos sobre casos ou sobre demandas.
+      'denominador', 'demandas'
+    ),
+    'cliente', jsonb_build_object(
+      'turnos_p50',        (select percentile_cont(0.5) within group (order by n) from turnos),
+      'turnos_p90',        (select percentile_cont(0.9) within group (order by n) from turnos),
+      'insistencia_media', (select media  from insistencia),
+      'insistencia_max',   (select maximo from insistencia),
+      'pedidos_de_humano', (select n from pedidos_humano),
+      'descadastros',      (select n from descadastros),
+      'abandonos',         (select abandonadas   from abandono),
+      'conversas_com_fala_nossa', (select com_fala_nossa from abandono),
+      'reperguntas',              (select repetidas            from repeticao),
+      'perguntas_com_resposta',   (select com_resposta_no_meio from repeticao),
+      'esperas_caladas',          (select caladas      from espera_calada),
+      'esperas_medidas',          (select com_resposta from espera_calada),
+      'espera_resposta_p90_s',    (select p90_s        from espera_calada),
+      -- As duas chaves do laço da passagem (0294). Numerador e denominador
+      -- SEPARADOS de propósito: a razão é calculada na borda, que é onde
+      -- mora a regra de devolver `null` quando o denominador é zero.
+      'repeticao_pos_passagem',   (select repetidas from repeticao_pos_passagem),
+      'passagens_medidas',        (select medidas   from repeticao_pos_passagem)
+    ),
+    'empresa', jsonb_build_object(
+      'intervencoes_por_demanda', (select avg(coalesce(h.intervencoes, 0))::float8
+                                     from demandas_j d left join humano h on h.case_id = d.agent_case_id),
+      'espera_humana_p50_s',      (select percentile_cont(0.5) within group (order by segundos) from espera_fila),
+      'espera_humana_p90_s',      (select percentile_cont(0.9) within group (order by segundos) from espera_fila),
+      'retrabalho',               (select n from retrabalho),
+      'vetos',                    (select vetados  from vetos),
+      'execucoes_medidas',        (select execucoes from vetos),
+      'envios_por_ia',            (select por_ia                from envios),
+      'envios_por_automacao',     (select por_automacao         from envios),
+      'envios_por_integracao',    (select por_integracao        from envios),
+      'envios_humano_no_sistema', (select por_humano_no_sistema from envios),
+      'envios_humano_fora',       (select por_humano_fora       from envios),
+      -- O invariante 4 vira NÚMERO na tela: demanda aberta sem próximo passo é
+      -- vazamento, e vazamento invisível é o que a doutrina inteira combate.
+      'demandas_sem_proximo_passo', (select n from sem_proximo_passo)
+    ),
+    'eficiencia', jsonb_build_object(
+      'ganhos',   (select ganhos   from eficiencia),
+      'perdidos', (select perdidos from eficiencia)
+    )
+  );
+$$;
+
+-- ---- o assistente Otis (migration 0735) ----
+
+alter table public.llm_calls add column if not exists otis_pergunta_id uuid;
+
+comment on column public.llm_calls.otis_pergunta_id is
+  'Mensagem do usuário que esta chamada do assistente Otis respondeu. Chave de cobrança: uma pergunta cobra uma vez.';
+
+-- Calculada de `purpose`: nenhum emissor precisa escrever, e não há como divergir.
+alter table public.llm_calls add column if not exists origem_do_consumo text
+  generated always as (case when purpose = 'assistente_otis' then 'assistente_otis' else 'agente' end) stored;
+
+create index if not exists idx_llm_calls_otis_pergunta
+  on public.llm_calls (organization_id, otis_pergunta_id) where otis_pergunta_id is not null;
+-- O teto diário de perguntas conta por aqui.
+create index if not exists idx_llm_calls_assistente_otis
+  on public.llm_calls (organization_id, created_at) where purpose = 'assistente_otis';
+
+create or replace function public.fn_llm_calls_uma_cobranca_por_job()
+returns trigger
+  language plpgsql
+  set search_path to 'public', 'pg_temp'
+as $$
+begin
+  if exists (select 1 from public.llm_calls c
+              where c.organization_id = new.organization_id
+                and c.purpose = new.purpose
+                and c.coins > 0
+                and (c.job_id = new.job_id or c.otis_pergunta_id = new.otis_pergunta_id)) then
+    new.coins := 0;
+  end if;
+  return new;
+end $$;
+
+revoke execute on function public.fn_llm_calls_uma_cobranca_por_job() from public, anon;
+
+drop trigger if exists trg_llm_calls_uma_cobranca_por_job on public.llm_calls;
+create trigger trg_llm_calls_uma_cobranca_por_job
+  before insert on public.llm_calls
+  for each row when (new.coins > 0 and (new.job_id is not null or new.otis_pergunta_id is not null))
+  execute function public.fn_llm_calls_uma_cobranca_por_job();
+
+-- O assistente só PROPÕE; quem executa é a rota de confirmação, com a sessão da
+-- pessoa. Os dados que valem são os daqui, nunca os que o navegador mandar.
+create table if not exists public.otis_propostas (
+  pergunta_id uuid primary key references public.messages(id) on delete cascade,
+  organization_id uuid not null references public.organizations(id) on delete cascade,
+  user_id uuid not null references auth.users(id) on delete cascade,
+  acao text not null check (acao in ('criar_funil')),
+  dados jsonb not null,
+  expira_em timestamptz not null,
+  usada_em timestamptz,
+  created_at timestamptz not null default now()
+);
+
+comment on table public.otis_propostas is
+  'Ação proposta pelo assistente Otis (migration 0735), à espera da confirmação de quem perguntou: uso único e com expiração. Só o servidor lê e escreve.';
+
+create index if not exists idx_otis_propostas_org on public.otis_propostas (organization_id);
+
+alter table public.otis_propostas enable row level security;
+revoke all on public.otis_propostas from public, anon, authenticated;
+grant select, insert, update, delete on public.otis_propostas to service_role;
+
+notify pgrst, 'reload schema';
+
+-- ---- a plataforma: margem, custo anormal e teto anti-loop (migration 0736) ----
+-- 0736 — a plataforma: margem por organização, custo anormal e teto anti-loop.
+-- manifest: otis_movimentos.valor_cents (quanto a recarga custou), fn_admin_otis_uso e fn_admin_uso (o painel soma no banco: consumo, recargas, custo, mensagens e conversas por organização), fn_otis_alertar_custo_anormal (aviso de plataforma, organization_id nulo) e fn_otis_anti_loop (teto de coins por conversa em 24 h e por organização por hora: silencia só aquela conversa, sem force_human, e o saldo não a religa).
+
+alter table public.otis_movimentos add column if not exists valor_cents integer check (valor_cents >= 0);
+
+comment on column public.otis_movimentos.valor_cents is
+  'Quanto a pessoa pagou nesta recarga, em centavos de real. NULL = não é compra, ou o valor não foi registrado.';
+
+-- O que já foi vendido: o valor está na auditoria da confirmação.
+update public.otis_movimentos m
+   set valor_cents = (a.metadata->>'valor_cents')::integer
+  from public.api_audit_log a
+ where m.tipo = 'recarga' and m.valor_cents is null
+   and a.action = 'otis.recarga_creditada' and a.organization_id = m.organization_id
+   and m.chave_idem = 'recarga:' || (a.metadata->>'sessao_id')
+   and a.metadata->>'valor_cents' ~ '^[0-9]+$';
+
+-- Mesmo crédito da 0732, agora guardando o valor.
+drop function if exists public.fn_otis_creditar_recarga(uuid, text, integer);
+
+create or replace function public.fn_otis_creditar_recarga(p_org uuid, p_sessao text, p_coins integer, p_valor_cents integer default null)
+returns boolean
+  language plpgsql
+  security definer
+  set search_path to 'public', 'pg_temp'
+as $$
+begin
+  if p_coins is null or p_coins <= 0 then raise exception 'otis: recarga sem coins'; end if;
+  insert into public.otis_movimentos (organization_id, tipo, coins, chave_idem, valor_cents)
+    values (p_org, 'recarga', p_coins, 'recarga:' || p_sessao, p_valor_cents)
+    on conflict (organization_id, chave_idem) do nothing;
+  if not found then return false; end if;
+
+  update public.otis_saldos set recarga_coins = recarga_coins + p_coins, updated_at = now()
+   where organization_id = p_org;
+  if not found then
+    insert into public.otis_movimentos (organization_id, tipo, coins, chave_idem)
+      values (p_org, 'ajuste', -p_coins, 'recarga_guardada:' || p_sessao);
+  end if;
+  return true;
+end $$;
+
+revoke execute on function public.fn_otis_creditar_recarga(uuid, text, integer, integer) from public, anon, authenticated;
+grant execute on function public.fn_otis_creditar_recarga(uuid, text, integer, integer) to service_role;
+
+-- Mensagens, conversas e consumo por organização e por dia, somados NO BANCO:
+-- pela REST o PostgREST corta em 1000 linhas e o painel mostrava menos do que
+-- houve. Fora da conta: a conversa com o Otis e, nas mensagens, contato pessoal.
+create or replace function public.fn_admin_uso(p_desde timestamptz, p_org uuid default null)
+returns jsonb
+  language sql
+  stable
+  security definer
+  set search_path to 'public', 'pg_temp'
+as $$
+  with linhas as (
+    select m.organization_id as org, (m.created_at at time zone 'UTC')::date as dia,
+           count(*) as mensagens, 0::bigint as conversas, 0::bigint as invocacoes, 0::bigint as tokens, 0::numeric as custo_cents
+      from public.messages m
+      left join public.channel_sessions s on s.id = m.channel_session_id
+      left join public.contacts k on k.id = m.contact_id
+     where m.created_at >= p_desde and (p_org is null or m.organization_id = p_org)
+       and s.provider is distinct from 'otis' and k.is_personal is not true
+     group by 1, 2
+    union all
+    select c.organization_id, (c.created_at at time zone 'UTC')::date, 0, count(*), 0, 0, 0
+      from public.conversations c
+     where c.created_at >= p_desde and (p_org is null or c.organization_id = p_org)
+       and c.otis_user_id is null
+     group by 1, 2
+    union all
+    select l.organization_id, (l.created_at at time zone 'UTC')::date, 0, 0, count(*),
+           coalesce(sum(l.input_tokens + l.output_tokens), 0), coalesce(sum(l.cost_cents), 0)
+      from public.llm_calls l
+     where l.created_at >= p_desde and (p_org is null or l.organization_id = p_org)
+     group by 1, 2
+  ),
+  somas as (
+    select grouping(org) as sem_org, org, dia,
+           sum(mensagens) as mensagens, sum(conversas) as conversas, sum(invocacoes) as invocacoes,
+           sum(tokens) as tokens, sum(custo_cents) as custo_cents
+      from linhas
+     group by grouping sets ((org), (dia))
+  )
+  select jsonb_build_object(
+    'organizacoes', coalesce((select jsonb_object_agg(org, to_jsonb(s) - 'sem_org' - 'org' - 'dia') from somas s where sem_org = 0), '{}'::jsonb),
+    'dias', coalesce((select jsonb_object_agg(dia, to_jsonb(s) - 'sem_org' - 'org' - 'dia') from somas s where sem_org = 1), '{}'::jsonb)
+  );
+$$;
+
+revoke execute on function public.fn_admin_uso(timestamptz, uuid) from public, anon, authenticated;
+grant execute on function public.fn_admin_uso(timestamptz, uuid) to service_role;
+
+-- A visão de plataforma, uma linha por organização com movimento no período.
+-- Compra feita com a chave de TESTE (sessão cs_test_) não é receita: fica fora.
+create or replace function public.fn_admin_otis_uso(p_desde timestamptz)
+returns table (
+  organization_id uuid,
+  coins_consumidos numeric,
+  coins_assistente numeric,
+  chamadas bigint,
+  chamadas_sem_custo bigint,
+  custo_cents numeric,
+  custo_assistente_cents numeric,
+  coins_vendidos bigint,
+  recargas_cents bigint,
+  recargas_sem_valor bigint
+)
+  language sql
+  stable
+  security definer
+  set search_path to 'public', 'pg_temp'
+as $$
+  with uso as (
+    select c.organization_id,
+           coalesce(sum(c.coins), 0) as coins_consumidos,
+           coalesce(sum(c.coins) filter (where c.origem_do_consumo = 'assistente_otis'), 0) as coins_assistente,
+           count(*) filter (where c.status = 'ok') as chamadas,
+           count(*) filter (where c.status = 'ok' and c.cost_cents is null) as chamadas_sem_custo,
+           coalesce(sum(c.cost_cents), 0) as custo_cents,
+           coalesce(sum(c.cost_cents) filter (where c.origem_do_consumo = 'assistente_otis'), 0) as custo_assistente_cents
+      from public.llm_calls c
+     where c.created_at >= p_desde
+     group by c.organization_id
+  ),
+  vendas as (
+    select m.organization_id,
+           sum(m.coins) as coins_vendidos,
+           coalesce(sum(m.valor_cents), 0) as recargas_cents,
+           count(*) filter (where m.valor_cents is null) as recargas_sem_valor
+      from public.otis_movimentos m
+     where m.tipo = 'recarga' and m.created_at >= p_desde
+       and m.chave_idem not like 'recarga:cs\_test\_%'
+     group by m.organization_id
+  )
+  select coalesce(u.organization_id, v.organization_id),
+         coalesce(u.coins_consumidos, 0), coalesce(u.coins_assistente, 0),
+         coalesce(u.chamadas, 0), coalesce(u.chamadas_sem_custo, 0),
+         coalesce(u.custo_cents, 0), coalesce(u.custo_assistente_cents, 0),
+         coalesce(v.coins_vendidos, 0), coalesce(v.recargas_cents, 0), coalesce(v.recargas_sem_valor, 0)
+    from uso u
+    full join vendas v on v.organization_id = u.organization_id
+$$;
+
+revoke execute on function public.fn_admin_otis_uso(timestamptz) from public, anon, authenticated;
+grant execute on function public.fn_admin_otis_uso(timestamptz) to service_role;
+
+
+-- Custo anormal: últimas 24 h acima de `p_fator` vezes a média diária dos 14
+-- dias anteriores E acima do piso. O aviso é da PLATAFORMA (organization_id
+-- nulo, a empresa não o vê); ref_id guarda a organização. Um aberto por
+-- organização, no máximo um por dia; fecha sozinho quando o consumo normaliza.
+create or replace function public.fn_otis_alertar_custo_anormal(p_fator numeric, p_piso_cents numeric)
+returns integer
+  language plpgsql
+  security definer
+  set search_path to 'public', 'pg_temp'
+as $$
+declare
+  r record;
+  v_anormais uuid[] := '{}';
+  v_novos integer := 0;
+begin
+  -- Duas rodadas ao mesmo tempo abririam o mesmo aviso duas vezes.
+  perform pg_advisory_xact_lock(hashtext('otis_custo_anormal'));
+  for r in
+    select c.organization_id as org, o.display_name as nome,
+           coalesce(sum(c.cost_cents) filter (where c.created_at >= now() - interval '24 hours'), 0) as hoje,
+           coalesce(sum(c.cost_cents) filter (where c.created_at < now() - interval '24 hours'), 0) / 14 as media
+      from public.llm_calls c
+      join public.organizations o on o.id = c.organization_id
+     where c.created_at >= now() - interval '15 days'
+     group by c.organization_id, o.display_name
+  loop
+    continue when r.hoje < p_piso_cents or r.hoje <= p_fator * r.media;
+    v_anormais := v_anormais || r.org;
+    continue when exists (
+      select 1 from public.agent_inbox_items i
+       where i.organization_id is null and i.kind = 'otis_custo_anormal' and i.ref_id = r.org
+         and (i.status <> 'resolved' or i.created_at > now() - interval '24 hours'));
+    insert into public.agent_inbox_items (organization_id, kind, severity, title, body, ref_kind, ref_id)
+    values (null, 'otis_custo_anormal', 'warn', r.nome,
+      format('Custo de IA fora do normal. Últimas 24 h: US$ %s. Média por dia nos 14 dias anteriores: US$ %s.',
+             round(r.hoje / 100, 2), round(r.media / 100, 2)),
+      'organization', r.org);
+    v_novos := v_novos + 1;
+  end loop;
+
+  update public.agent_inbox_items set status = 'resolved', resolved_at = now()
+   where organization_id is null and kind = 'otis_custo_anormal' and status <> 'resolved'
+     and not (ref_id = any (v_anormais));
+  return v_novos;
+end $$;
+
+revoke execute on function public.fn_otis_alertar_custo_anormal(numeric, numeric) from public, anon, authenticated;
+grant execute on function public.fn_otis_alertar_custo_anormal(numeric, numeric) to service_role;
+
+alter table public.conversations
+  add column if not exists anti_loop_em timestamptz;
+
+comment on column public.conversations.anti_loop_em is
+  'Última vez que o teto anti-loop desligou o automático desta conversa (migration 0736). A contagem recomeça daqui: quem devolve a conversa à IA não é barrado pelo consumo antigo.';
+
+
+-- O teto anti-loop. Mesmo desligamento da 0731 (silêncio, fila humana, nota
+-- interna, sem force_human, nada ao cliente), SEM coins_silenciada_em: o saldo
+-- que volta não religa. Só uma pessoa religa. Limite 0 = aquele teto desligado.
+create or replace function public.fn_otis_anti_loop(p_org uuid, p_conversation uuid, p_max_conversa integer, p_max_org_hora integer)
+returns boolean
+  language plpgsql
+  security definer
+  set search_path to 'public', 'pg_temp'
+as $$
+declare
+  v_contato uuid;
+  v_desde timestamptz;
+  v_por_conversa boolean := false;
+  v_es boolean;
+begin
+  select contact_id, greatest(now() - interval '24 hours', coalesce(anti_loop_em, '-infinity'))
+    into v_contato, v_desde
+    from public.conversations where organization_id = p_org and id = p_conversation;
+  if not found then return false; end if;
+
+  if p_max_conversa > 0 then
+    select coalesce(sum(coins), 0) >= p_max_conversa into v_por_conversa
+      from public.llm_calls
+     where organization_id = p_org and contact_id = v_contato and created_at > v_desde;
+  end if;
+  if not v_por_conversa then
+    if p_max_org_hora <= 0 then return false; end if;
+    -- Só o consumo de conversa: indexar material em lote não cala cliente.
+    if (select coalesce(sum(coins), 0) from public.llm_calls
+         where organization_id = p_org and contact_id is not null
+           and created_at > now() - interval '1 hour') < p_max_org_hora then
+      return false;
+    end if;
+  end if;
+
+  update public.conversations set
+    bot_silenced_until = 'infinity',
+    status = case when status in ('open', 'ai_handling') then 'pending' else status end,
+    status_changed_at = case when status in ('open', 'ai_handling') then now() else status_changed_at end,
+    last_handoff_at = now(),
+    last_handoff_reason = 'limite_anti_loop',
+    anti_loop_em = now()
+   where organization_id = p_org and id = p_conversation
+     and not is_group
+     and status not in ('closed', 'resolved', 'archived')
+     and assigned_to_user_id is null and assignee_kind is distinct from 'user'
+     and (bot_silenced_until is null or bot_silenced_until <= now())
+     and not contato_trava_humano;
+  if not found then return false; end if;
+
+  select coalesce(locale, '') like 'es%' into v_es from public.organizations where id = p_org;
+
+  insert into public.conversation_notes (organization_id, conversation_id, body, created_by_name)
+  values (p_org, p_conversation,
+    case when v_es
+      then 'La atención automática de esta conversación se desactivó porque usó la inteligencia artificial mucho más de lo normal (puede ser otro robot respondiendo). Responde desde aquí. No vuelve sola: devuélvela a la IA cuando quieras.'
+      else 'O atendimento automático desta conversa foi desligado porque ela usou a inteligência artificial muito acima do normal (pode ser outro robô respondendo). Responda por aqui. Ele não volta sozinho: devolva para a IA quando quiser.'
+    end,
+    'Sistema');
+
+  insert into public.passagens_de_atendimento
+    (organization_id, contact_id, conversation_id, motor, origem, motivo_codigo, body)
+  values (p_org, v_contato, p_conversation, 'engine', 'teto_de_gasto', 'limite_anti_loop',
+    case when v_es
+      then 'La conversación superó el límite de uso automático. El cliente no pidió una persona y no recibió ningún aviso.'
+      else 'A conversa passou do limite de uso automático. O cliente não pediu uma pessoa e não recebeu aviso nenhum.'
+    end);
+
+  -- Um item por conversa; no teto da organização, um por hora basta.
+  insert into public.agent_inbox_items (organization_id, kind, severity, title, body, ref_kind, ref_id)
+  select p_org, 'otis_anti_loop', 'warn',
+         'Atendimento automático desligado por uso acima do normal',
+         case when v_por_conversa
+           then 'Uma conversa passou do limite de uso em 24 horas e foi para a fila humana. As outras seguem no automático.'
+           else 'A empresa passou do limite de uso em uma hora. As conversas que chegam vão para a fila humana até o ritmo baixar.'
+         end,
+         'conversation', p_conversation
+   where not exists (
+     select 1 from public.agent_inbox_items
+      where organization_id = p_org and kind = 'otis_anti_loop' and status <> 'resolved'
+        and (ref_id = p_conversation or (not v_por_conversa and created_at > now() - interval '1 hour')));
+
+  return true;
+end $$;
+
+revoke execute on function public.fn_otis_anti_loop(uuid, uuid, integer, integer) from public, anon, authenticated;
+grant execute on function public.fn_otis_anti_loop(uuid, uuid, integer, integer) to service_role;
+
+notify pgrst, 'reload schema';
+
 -- ---- VARREDURA anon: função nova nasce exposta em quem ATUALIZA (migration 0116) ----
 --
 -- ⚠️ DE PROPÓSITO, NENHUMA FUNÇÃO É CRIADA DEPOIS DESTE BLOCO. Apêndice que cria
@@ -58086,3 +59862,93 @@ create index if not exists idx_followup_enrollments_lista_do_fluxo
 alter table public.user_organizations
   add column if not exists avisos_por_email text[] not null
     default array['mention', 'lead_assigned']::text[];
+
+-- ---- Custo de IA reservado à plataforma (migration 0737) ----
+-- manifest: reserva à plataforma o custo monetário da IA, inclusive pela API do banco, mantendo os Otis Coins e a telemetria operacional da organização.
+
+-- A RLS isola as linhas. As colunas que a sessão podia ler continuam com o
+-- mesmo acesso, exceto pelo custo da plataforma. Guarda o conjunto ANTES de
+-- revogar para nunca conceder leitura a uma coluna antes privada.
+do $$
+declare
+  regra record;
+  permitidas text;
+begin
+  for regra in select * from (values
+    ('llm_calls', array['cost_cents']),
+    ('ai_models', array['input_price_per_million_cents','output_price_per_million_cents']),
+    ('ai_pricing', array['prompt_cents_per_million_tokens','completion_cents_per_million_tokens','embedding_cents_per_million_tokens']),
+    ('ai_invocations', array['cost_cents']),
+    ('ai_agent_runs', array['cost_cents']),
+    ('ai_agent_versions', array['cost_budget_cents']),
+    ('ai_budgets', array['monthly_limit_cents', 'current_month_consumed_cents']),
+    ('jev_router_decisions', array['custo_jev_cents', 'custo_tradicional_cents', 'custo_incompleto'])
+  ) as regras(tabela, privadas)
+  loop
+    select string_agg(quote_ident(a.attname), ', ' order by a.attnum) into permitidas
+      from pg_catalog.pg_attribute a
+     where a.attrelid = format('public.%I', regra.tabela)::regclass
+       and a.attnum > 0 and not a.attisdropped
+       and not (a.attname::text = any(regra.privadas))
+       and has_column_privilege('authenticated', a.attrelid, a.attnum, 'SELECT');
+    execute format('revoke select on public.%I from public, anon, authenticated', regra.tabela);
+    execute format('revoke select (%s) on public.%I from public, anon, authenticated',
+      (select string_agg(quote_ident(coluna), ', ') from unnest(regra.privadas) coluna), regra.tabela);
+    if permitidas is not null then
+      execute format('grant select (%s) on public.%I to authenticated', permitidas, regra.tabela);
+    end if;
+  end loop;
+end $$;
+
+-- O agregado inclui valores em dinheiro. A rota de uso resolve a organização
+-- a partir da sessão e omite esses campos na resposta às empresas.
+revoke execute on function public.fn_uso_de_ia(uuid, timestamptz, timestamptz, uuid, text)
+  from public, anon, authenticated;
+grant execute on function public.fn_uso_de_ia(uuid, timestamptz, timestamptz, uuid, text)
+  to service_role;
+
+-- O worker registra também o custo de cada turno na tabela de métricas.
+drop policy if exists metrics_custo_da_plataforma on public.metrics;
+create policy metrics_custo_da_plataforma on public.metrics as restrictive
+  for select to authenticated using (name <> 'run_cost_cents' or (select public.fn_is_platform_admin()));
+
+-- O teto resgatado pela 0159 já vive em ai_budgets. Remover só a cópia
+-- antiga do JSON que os membros podem ler.
+update public.organizations set settings = settings #- '{llm,monthly_budget_cents}'
+ where settings #> '{llm,monthly_budget_cents}' is not null;
+
+-- Os registros de orçamento trazem no metadata o teto anterior e o novo.
+drop policy if exists audit_orcamento_da_plataforma on public.api_audit_log;
+create policy audit_orcamento_da_plataforma on public.api_audit_log as restrictive
+  for select to authenticated using (
+    not (action in ('ai.budget_limit_changed', 'ai.budget_enforcement_armed', 'ai.budget_enforcement_disarmed')
+      or (action in ('ai_agent.run_completed','ai_agent.run_failed') and metadata ? 'cost_cents')
+      or (action = 'ai.handoff_triggered' and metadata ?| array['gasto_cents','teto_cents']))
+    or (select public.fn_is_platform_admin())
+  );
+
+
+-- Os avisos históricos da Central guardavam o valor em dinheiro no corpo.
+-- O título, a gravidade, o destino da ação e o estado do aviso são preservados.
+update public.agent_inbox_items
+   set body = regexp_replace(body, '(US\$|USD|R\$|\$)[[:space:]]*[0-9]+([.,][0-9]+)*', '—', 'gi')
+ where organization_id is not null
+   and (kind in ('budget_warning', 'budget_exceeded') or (kind = 'cobranca' and ref_kind = 'plano'))
+   and body ~* '(US\$|USD|R\$|\$)[[:space:]]*[0-9]';
+
+-- O handoff já tem um motivo legível e a telemetria privada guarda o custo.
+update public.crm_lead_activities
+   set metadata = metadata - 'gasto_cents' - 'teto_cents'
+ where type = 'handoff_triggered' and metadata->>'reason' = 'orcamento_de_ia'
+   and metadata ?| array['gasto_cents','teto_cents'];
+
+update public.event_log
+   set payload = (payload #- '{metadata,gasto_cents}') #- '{metadata,teto_cents}'
+ where event_type = 'ai.handoff_triggered' and payload->>'reason' = 'orcamento_de_ia'
+   and (payload->'metadata') ?| array['gasto_cents','teto_cents'];
+
+update public.event_log set payload = payload - 'cost_cents'
+ where event_type in ('ai_agent.run_completed','ai_agent.handoff_triggered','ai_agent.run_failed')
+   and payload ? 'cost_cents';
+
+notify pgrst, 'reload schema';

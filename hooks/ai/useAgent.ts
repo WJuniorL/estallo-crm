@@ -11,7 +11,6 @@ export interface AgentRow {
   organization_id: string;
   name: string;
   description: string | null;
-  model: string;
   system_prompt: string;
   is_active: boolean;
   is_default: boolean;
@@ -25,13 +24,6 @@ export interface AgentRow {
   paused_at?: string | null;
   operation_mode?: "automatic" | "assisted";
   operation_revision?: number;
-  /**
-   * Provedor e modelo da versão PUBLICADA — o que de fato responde. Vem por join
-   * na lista, e é opcional porque nem todo chamador precisa dele. Sem isto, a
-   * tela só tinha `ai_agents.model`, que para `mcp_agent` é o valor do cadastro
-   * e nunca é atualizado ao publicar.
-   */
-  versao_publicada?: { provider: string; model: string } | null;
   archived_at?: string | null;
   created_at: string;
   updated_at: string;
@@ -78,7 +70,6 @@ export function useUpdateAgent(id: string) {
           ...(patch.name !== undefined ? { name: patch.name } : {}),
           ...(patch.description !== undefined ? { description: patch.description ?? null } : {}),
           ...(patch.is_active !== undefined ? { is_active: patch.is_active } : {}),
-          ...(patch.model !== undefined ? { model: patch.model } : {}),
           ...(patch.system_prompt !== undefined ? { system_prompt: patch.system_prompt } : {}),
           ...(patch.config !== undefined
             ? {

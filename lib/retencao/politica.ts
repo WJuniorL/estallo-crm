@@ -193,21 +193,26 @@ export const RETENCAO_PROSPECCAO_DIAS_PADRAO = 365;
 export const RETENCAO_PROSPECCAO_DIAS_PISO = 90;
 
 /**
- * 90 dias para as OBSERVAÇÕES DO JEV (`jev_observacoes`, migration 0421).
+ * 90 dias para o REGISTRO DE DECISÃO DO ROTEADOR (`jev_router_decisions`).
  *
- * A linha não guarda texto de cliente — só os rótulos do Jev e do mecanismo de
- * hoje e se concordaram. Ela existe para uma pergunta só: "posso deixar o Jev
- * decidir esta tarefa?", respondida pela concordância recente. Três meses é
- * folga sobre a janela que o cartão mostra.
+ * A linha não guarda texto de cliente — guarda qual agente o roteador escolheu,
+ * com que confiança, e a revisão humana daquela escolha (`revisao`,
+ * `agent_id_esperado`, `revisado_por`). Ela existe para uma pergunta só:
+ * "o roteamento automático está acertando?", respondida pela janela recente.
+ * Três meses é folga sobre a janela que as telas de roteamento mostram.
  *
- * Quem aplica é `fn_expurgar_observacoes_do_jev` (0421), em lotes pelo cron
- * `data-retention`, com o piso no CORPO da função, como as irmãs.
+ * Quem aplica é `fn_expurgar_observacoes_do_jev` — nome herdado de quando a
+ * função varria também `jev_observacoes`, a segunda camada de decisão que saiu
+ * do produto na 0726 —, em lotes pelo cron `data-retention`, com o piso no
+ * CORPO da função, como as irmãs. O nome e a assinatura ficaram de propósito:
+ * renomeá-los obrigaria o operador da VPS a editar o `.env` à mão numa
+ * atualização, o que a doutrina de packaging proíbe.
  */
 export const RETENCAO_OBSERVACOES_DO_JEV_DIAS_PADRAO = 90;
 /**
- * Piso de 30 dias: a janela da concordância no cartão
- * (`app/api/v1/ai/jev/route.ts`). Abaixo dela o cartão continuaria dizendo
- * "nos últimos 30 dias" contando menos do que isso.
+ * Piso de 30 dias: é a janela mínima em que a revisão humana de um roteamento
+ * ainda alcança a decisão que a produziu. Abaixo dela a linha desaparece antes
+ * de alguém poder conferir se o roteador acertou.
  */
 export const RETENCAO_OBSERVACOES_DO_JEV_DIAS_PISO = 30;
 

@@ -2,7 +2,6 @@ import { describe, expect, it } from "vitest";
 
 import {
   LlmBudgetExceededError,
-  LlmModelNotEnabledError,
   LlmNotConfiguredError,
   LlmProviderUnknownError,
 } from "@/lib/agent-engine/edge/llm/run-model-call";
@@ -10,13 +9,14 @@ import {
 import { motivoDaConversaDoCaso } from "./motivo";
 
 describe("motivoDaConversaDoCaso", () => {
-  it("sem provedor de IA: o código e a frase dizem ONDE configurar", () => {
+  it("sem chave na instalação: o código e a frase mandam avisar a plataforma, sem citar fornecedor", () => {
     // É o caso da instalação FRESCA. Sem esta tradução, a tela mostra a frase
     // genérica e ninguém descobre que falta a chave — e este erro nem chega a
     // `llm_calls`, então a tela de Execuções também não conta.
     const m = motivoDaConversaDoCaso(new LlmNotConfiguredError());
     expect(m.codigo).toBe("llm_not_configured");
-    expect(m.texto).toContain("IA › Provedores");
+    expect(m.texto).toContain("administrador da plataforma");
+    expect(m.texto).not.toMatch(/openai|anthropic|gpt|claude/i);
     expect(m.acionavel).toBe(true);
   });
 
@@ -25,16 +25,11 @@ describe("motivoDaConversaDoCaso", () => {
     // novo seria mandar a pessoa bater na mesma porta até desistir.
     const m = motivoDaConversaDoCaso(new LlmBudgetExceededError());
     expect(m.codigo).toBe("orcamento_esgotado");
-    expect(m.texto).toContain("Uso de IA › Orçamento");
+    expect(m.texto).toContain("suporte");
   });
 
-  it("modelo não habilitado e provider desconhecido caem no MESMO código", () => {
-    // Os dois se resolvem no mesmo lugar e com o mesmo gesto. Códigos separados
-    // dariam à pessoa duas frases para a mesma tela.
-    expect(motivoDaConversaDoCaso(new LlmModelNotEnabledError("gpt-9")).codigo).toBe(
-      "modelo_indisponivel",
-    );
-    expect(motivoDaConversaDoCaso(new LlmProviderUnknownError("acme")).codigo).toBe(
+  it("provedor desconhecido tem código próprio", () => {
+    expect(motivoDaConversaDoCaso(new LlmProviderUnknownError()).codigo).toBe(
       "modelo_indisponivel",
     );
   });

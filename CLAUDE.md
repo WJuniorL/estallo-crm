@@ -31,7 +31,7 @@ Estallo CRM é o SaaS comercial da Estallo para atendimento e vendas por WhatsAp
 - **WhatsApp:** WAHA Plus, engine NOWEB
 - **Filas/eventos:** `event_log` table + workers (não usar Inngest/Trigger no MVP)
 - **Rate limit:** Upstash Redis sliding window
-- **AI:** Vercel AI Gateway (Anthropic primário; embeddings pela OpenAI ou, por escolha da organização, pelo Google — `lib/ai/embeddings/chave.ts`); strings tipo `"anthropic/claude-sonnet-4-6"`
+- **AI:** motor único da plataforma, escolhido no servidor (`lib/ai/modelo-da-plataforma.ts`: `AI_PROVIDER`, padrão `openai`, e `AI_MODEL`, padrão `gpt-6-luna`), com a chave da instalação. A organização não cadastra chave nem escolhe modelo. Embeddings em `openai/text-embedding-3-small` (`lib/ai/embeddings/chave.ts`)
 - **Validação:** Zod em todo input externo (request body, webhook payload, env)
 - **Observability:** Sentry com `beforeSend` sanitizado
 
@@ -167,9 +167,11 @@ Estallo CRM é o SaaS comercial da Estallo para atendimento e vendas por WhatsAp
   em vigor sem confiar nesta linha:
   `sed -n '/PALAVRAS_DE_OPT_OUT/,/^]/p' lib/opt-out/deteccao.ts | grep -E '^ *"'`, e as frases de controle em
   `tests/unit/opt-out-deteccao.test.ts`.
-  O Jev (`lib/ai/decisao/pedidos.ts`) só é perguntado onde esta regra disse não, e nunca bloqueia
-  ninguém — no máximo abre um aviso na Central ("Avisar a equipe"): a regra continua a única que bloqueia
-  (cerca: `tests/unit/jev-nunca-cala-bloqueia-nem-responde.test.ts`).
+  **Esta regra é a ÚNICA que bloqueia.** Houve uma segunda camada de opinião ao lado dela (o Jev,
+  `lib/ai/decisao/`, que nunca bloqueava e no máximo abria um aviso na Central); ela foi REMOVIDA
+  em 09/12/2026, com a camada de IA inteira passando a ser a da plataforma. Nenhum outro
+  classificador decide opt-out: quem quiser acrescentar um responde primeiro por que a regra de
+  `lib/opt-out/deteccao.ts` não basta.
 - Mídia: subir pro Supabase Storage primeiro, passar URL ao WAHA (não inline base64)
 - Multi-device: assinar `message.any` (não só `message`); tratar `fromMe=true` sem duplicar
 - Grupos: entram **só os ligados** em Conexões › Grupos (`channel_session_groups`). O grupo ligado vira conversa `is_group` com um contato `kind = 'whatsapp_group'` que nunca entra em funil, lista, campanha ou IA; o remetente é `p.author` (nunca `p.from`), gravado em `messages.metadata.group_sender` (`lib/messaging/remetente-de-grupo.ts`). Para conversa de grupo o banco emite `message.group_received`, e não `message.received`, e o roteamento automático pula grupo. O filtro `ignore.groups` do WAHA é propriedade desta funcionalidade (`definirRecebimentoDeGrupos`); compatibilidade e convergência não o tocam. Spec: `docs/superpowers/specs/2026-09-23-grupos-na-inbox-design.md`

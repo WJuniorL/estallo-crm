@@ -8,6 +8,7 @@ import { carregarDestinatariosDaMensagem, type DestinatariosDaMensagem } from ".
 import { logger } from "@/lib/logger";
 import { vapidPronto } from "./vapid";
 import { pushDoAvisoDaCentral } from "./push-dos-avisos";
+import { gestoresDaOrg } from "./gestores-da-org";
 import type { PushPayload } from "./push_payload";
 import { rotuloDoContato, SEM_NOME } from "@/lib/contacts/rotulo-do-contato";
 
@@ -166,6 +167,13 @@ async function handleAvisoQuePedeGente(row: EventRow): Promise<HandlerResult> {
   const payload = await pushDoAvisoDaCentral(createAdminClient(), row.organization_id, id);
   if (payload === null) {
     return { consumer_key: WEB_PUSH_INBOUND_KEY, status: "skipped", detail: "aviso_fora_do_celular" };
+  }
+  if (String(row.payload.kind).startsWith("otis_coins_")) {
+    let sent = 0;
+    for (const userId of await gestoresDaOrg(createAdminClient(), row.organization_id)) {
+      sent += (await enviarPushAoUsuario(row.organization_id, userId, payload)).sent;
+    }
+    return { consumer_key: WEB_PUSH_INBOUND_KEY, status: "ok", detail: `sent:${sent}` };
   }
   const { sent } = await enviarPushDaOrg(row.organization_id, payload);
   return { consumer_key: WEB_PUSH_INBOUND_KEY, status: "ok", detail: `sent:${sent}` };

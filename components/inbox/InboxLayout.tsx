@@ -25,6 +25,7 @@ import { Composer, type ComposerHandle } from "./Composer";
 import { ConversationHeader } from "./ConversationHeader";
 import { RetentionNotice } from "./RetentionNotice";
 import { CRMSidePanel } from "./CRMSidePanel";
+import { CabecalhoDoOtis } from "@/components/otis/CabecalhoDoOtis";
 import type { Message as ConversationMensagem } from "@/lib/types/messaging";
 import { InboxKeyboardShortcuts } from "./InboxKeyboardShortcuts";
 
@@ -432,14 +433,14 @@ export function InboxLayout({ initialSelectedId = null, rascunho = null }: Inbox
   const handleVisibleChange = useCallback((ids: string[]) => setVisibleIds(ids), []);
   const handleFocusReply = useCallback(() => composerRef.current?.focus(), []);
   const handleClaim = useCallback(() => {
-    if (!selectedConversation) return;
+    if (!selectedConversation || selectedConversation.otis_user_id) return;
     claim.mutate({
       conversation_id: selectedConversation.id,
       expected_assignee: selectedConversation.assigned_to_user_id,
     });
   }, [claim, selectedConversation]);
   const handleClose = useCallback(() => {
-    if (!selectedConversation) return;
+    if (!selectedConversation || selectedConversation.otis_user_id) return;
     close.mutate({ conversation_id: selectedConversation.id });
   }, [close, selectedConversation]);
 
@@ -623,7 +624,7 @@ export function InboxLayout({ initialSelectedId = null, rascunho = null }: Inbox
     <div
       ref={gradeRef}
       className={cn(
-        "ibx ibx-grade relative h-[calc(100dvh-3.5rem-var(--space-6)-max(var(--space-6),var(--rodape-ocupado,0px)))] w-full",
+        "ibx ibx-grade relative h-[calc(100dvh-var(--faixas-topo,0px)-3.5rem-var(--space-6)-max(var(--space-6),var(--rodape-ocupado,0px)))] w-full",
         fichaEscolhida === true && "ibx-ficha-aberta",
         fichaEscolhida === false && "ibx-ficha-fechada",
       )}
@@ -735,7 +736,7 @@ export function InboxLayout({ initialSelectedId = null, rascunho = null }: Inbox
         )}
         {/* A ficha como GAVETA: abaixo de 1280px (onde ela não vira coluna),
             aberta pelo botão da ficha no cabeçalho do chat. */}
-        {selectedConversation && (
+        {selectedConversation && !selectedConversation.otis_user_id && (
           <Sheet open={fichaAberta && !fichaNaColuna} onOpenChange={setFichaAberta}>
             <SheetContent side="right" className="w-[min(22rem,90vw)] overflow-y-auto p-0">
               <SheetTitle className="sr-only">{t("Ficha do contato")}</SheetTitle>
@@ -747,6 +748,9 @@ export function InboxLayout({ initialSelectedId = null, rascunho = null }: Inbox
           <>
             {/* `key`: trocar de conversa desmonta a confirmação de Fechar/Arquivar
                 aberta — senão o clique de dentro agiria sobre a conversa nova. */}
+            {selectedConversation.otis_user_id ? (
+              <CabecalhoDoOtis onVoltar={() => handleSelect(null)} />
+            ) : (
             <ConversationHeader
               key={selectedConversation.id}
               conversation={selectedConversation}
@@ -762,6 +766,7 @@ export function InboxLayout({ initialSelectedId = null, rascunho = null }: Inbox
               onAlternarFicha={alternarFicha}
               onVoltar={() => handleSelect(null)}
             />
+            )}
             {buscaAberta && (
               <div className="ibx-message-search-bar">
                   <MagnifyingGlass
@@ -812,7 +817,7 @@ export function InboxLayout({ initialSelectedId = null, rascunho = null }: Inbox
               />
             </div>
             <RetentionNotice conversationId={selectedConversation.id} />
-            {selectedConversation.contacts?.id && (
+            {selectedConversation.contacts?.id && !selectedConversation.otis_user_id && (
               <NumeroForaDoAr
                 key={`numero:${selectedConversation.id}`}
                 conversationId={selectedConversation.id}
@@ -836,6 +841,7 @@ export function InboxLayout({ initialSelectedId = null, rascunho = null }: Inbox
               key={rascunhoVivo ? `rascunho:${rascunhoVivo.conversationId}` : "composer"}
               ref={composerRef}
               conversationId={selectedConversation.id}
+              otis={!!selectedConversation.otis_user_id}
               blockedReason={blockedReason}
               janelaFechada={motivoDaJanela}
               contactName={selectedConversation.contacts?.name ?? null}
@@ -865,7 +871,7 @@ export function InboxLayout({ initialSelectedId = null, rascunho = null }: Inbox
       </div>
 
       <div className="ibx-coluna-ficha h-full min-h-0 min-w-0">
-        <CRMSidePanel conversation={selectedConversation} />
+        <CRMSidePanel conversation={selectedConversation?.otis_user_id ? null : selectedConversation} />
       </div>
 
       {/*

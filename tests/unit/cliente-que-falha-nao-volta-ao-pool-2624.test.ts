@@ -269,7 +269,6 @@ describe('#2624 · agent-chat.ts (chatAboutAgent)', () => {
         pool,
         ORG,
         { campaign_id: CAMPANHA, messages: [{ role: 'user', content: 'Monte o agente.' }] },
-        () => true,
       ),
     ).rejects.toThrow(MENSAGEM);
 

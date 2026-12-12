@@ -34,7 +34,6 @@ function agente(isDefault: boolean): AgentRow {
     organization_id: "00000000-0000-4000-8000-000000000002",
     name: "Atendente",
     description: null,
-    model: "anthropic/claude-sonnet-4-6",
     system_prompt: "",
     is_active: true,
     is_default: isDefault,

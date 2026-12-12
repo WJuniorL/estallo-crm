@@ -21,6 +21,7 @@ import { audit } from "@/lib/audit";
 import { registrarTrocaDeComando } from "@/lib/inbox/atividade-de-comando";
 import { ApiError } from "@/lib/api/types";
 import { ok, fail } from "@/lib/api/wrappers";
+import { CHECK_DO_OTIS, recusaDoOtis } from "@/lib/otis/conversa";
 import { requireRole } from "@/lib/auth/require-role";
 import { claimConversationSchema, validateRequest } from "@/lib/schemas";
 import { createClient } from "@/lib/supabase/server";
@@ -71,6 +72,7 @@ export async function POST(req: NextRequest, ctx: RouteCtx): Promise<Response> {
     p_enforce_expected: true,
   });
 
+  if (error?.message.includes(CHECK_DO_OTIS)) return recusaDoOtis(requestId, authz.user.idioma);
   if (error) {
     return fail("internal_error", error.message, 500, { requestId });
   }

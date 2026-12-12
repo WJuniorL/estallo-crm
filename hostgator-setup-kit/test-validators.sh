@@ -2375,8 +2375,8 @@ provedor_ok "Anthropic: instala e o .env sai inteiro"   ANTHROPIC_API_KEY  sk-an
 
 
 echo "integração: instalar SEM chave de IA — o caminho que a documentação prometia (issue #670)"
-# A issue #670: `docs/deploy-selfhost` promete "deixe vazio e cadastre a chave
-# depois em IA › Credenciais", e o runtime concorda — `lib/env.ts` trata as três
+# A issue #670: `docs/deploy-selfhost` promete "deixe vazio e preencha a chave
+# depois", e o runtime concorda — `lib/env.ts` trata as três
 # chaves como opcionais, e faltar todas é `warn`, não erro. O instalador, não:
 # exigia uma chave que PASSASSE numa chamada real ao provedor, e a instalação
 # inteira parava sem ela. Não havia caminho para subir o produto sem antes abrir
@@ -2454,8 +2454,8 @@ STUB
     printf '%s\n' "$saida" | grep -v '^$' | tail -15 | sed 's/^/       /'
     exit 1
   fi
-  if ! grep -q 'IA › Credenciais' <<<"$rabo"; then
-    printf '  ✗ o aviso da tela final não diz ONDE cadastrar a chave (IA › Credenciais)\n'; exit 1
+  if ! grep -q 'OPENAI_API_KEY' <<<"$rabo"; then
+    printf '  ✗ o aviso da tela final não diz QUAL chave preencher (OPENAI_API_KEY)\n'; exit 1
   fi
   printf '  ✓ sem chave de IA: instala, .env inteiro, e a tela final dá o caminho de volta\n'
 

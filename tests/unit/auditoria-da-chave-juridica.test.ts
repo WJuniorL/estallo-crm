@@ -25,7 +25,8 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 vi.mock("@/lib/audit", () => ({ audit: vi.fn(async () => undefined) }));
-vi.mock("@/lib/ai/runtime/agent", () => ({ chaveDePlataforma: () => true }));
+// A publicação exige a chave de IA da instalação.
+process.env.OPENAI_API_KEY = "chave-da-instalacao";
 
 import { audit } from "@/lib/audit";
 import { AUDIT_ACTIONS } from "@/lib/audit/actions";

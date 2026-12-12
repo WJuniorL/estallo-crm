@@ -19,7 +19,7 @@ import type { ConversationWithContact } from "@/hooks/inbox/useConversationsReal
  */
 export function useEstadoDoEnvio(conversa: ConversationWithContact | null) {
   const t = useT();
-  const { user } = useAuth();
+  const { user, activeOrg } = useAuth();
   const [agora, setAgora] = useState(() => new Date());
   useEffect(() => {
     const relogio = setInterval(() => setAgora(new Date()), 30_000);
@@ -34,7 +34,9 @@ export function useEstadoDoEnvio(conversa: ConversationWithContact | null) {
   const blockedReason =
     user.support?.access_mode === "support_readonly"
       ? "Acompanhamento somente leitura"
-      : motivoDoContato(conversa?.contacts, t);
+      : conversa?.otis_user_id && activeOrg?.role === "viewer"
+        ? t("Seu perfil só permite leitura. Peça acesso de atendente a um administrador.")
+        : motivoDoContato(conversa?.contacts, t);
 
   return { motivoDaJanela, blockedReason, fechada: conversa?.status === "closed" };
 }

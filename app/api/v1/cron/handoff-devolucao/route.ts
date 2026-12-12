@@ -141,13 +141,16 @@ export async function devolverHandoffsVencidos(
   const { data, error } = await admin
     .from("conversations")
     .select(
-      "id, organization_id, channel_session_id, status, assignee_kind, assigned_to_user_id, assigned_at, bot_silenced_until, last_handoff_at, last_outbound_at, status_changed_at",
+      "id, organization_id, channel_session_id, status, assignee_kind, assigned_to_user_id, assigned_at, bot_silenced_until, last_handoff_at, last_outbound_at, status_changed_at, last_handoff_reason",
     )
     .in("organization_id", orgIds)
     .in("status", ["open", "pending", "claimed", "ai_handling"])
     // Grupo de WhatsApp é sempre de humano: o automático nunca o atende, então
     // "devolver ao agente" tiraria o grupo da fila humana sem ninguém responder.
     .eq("is_group", false)
+    // Desligada por falta de Otis Coins volta quando o saldo voltar (0731):
+    // devolver pelo prazo só a faria ser desligada de novo, com outra nota.
+    .is("coins_silenciada_em", null)
     .or("bot_silenced_until.eq.infinity,assignee_kind.eq.user,assigned_to_user_id.not.is.null")
     .limit(SCAN_LIMIT);
   if (error) throw new Error(`conversations: ${error.message}`);

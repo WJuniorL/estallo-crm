@@ -5,6 +5,8 @@ import { mensalidadeEquivalente } from "@/lib/cobranca/intervalo";
 import { NIVEIS_DA_ESTALLO, precoDoPeriodo, vitrineDoCatalogo } from "./catalogo";
 import { itensDoPlano } from "./recursos";
 
+const itens = (n: (typeof NIVEIS_DA_ESTALLO)[number]) => itensDoPlano({ ...n.limites, franquia_coins: n.franquia_coins });
+
 describe("os preços da Estallo (decisão de 12/11/2026)", () => {
   it.each([
     ["Essencial", 24_700, 123_000, 213_400],
@@ -35,14 +37,14 @@ describe("os preços da Estallo (decisão de 12/11/2026)", () => {
 describe("itensDoPlano — a vitrine só promete o que o banco aplica", () => {
   it("Essencial: sem API REST, com IA; Escala: pipelines ilimitados", () => {
     const [essencial, , escala] = NIVEIS_DA_ESTALLO;
-    const frases = (l: (typeof NIVEIS_DA_ESTALLO)[number]) => itensDoPlano(l.limites).map((i) => i.frase);
+    const frases = (l: (typeof NIVEIS_DA_ESTALLO)[number]) => itens(l).map((i) => i.frase);
     expect(frases(essencial!)).not.toContain("API REST para integrações externas");
-    expect(frases(essencial!)).toContain("Agente de IA com até {n} de uso por mês");
+    expect(frases(essencial!)).toContain("Agente de IA com {n} Otis Coins por mês");
     expect(frases(escala!)).toContain("Pipelines ilimitados com até {e} etapas");
-    expect(itensDoPlano(essencial!.limites).find((i) => i.frase.startsWith("Até {n} pipelines"))).toMatchObject({ n: 5, e: 8 });
+    expect(itens(essencial!).find((i) => i.frase.startsWith("Até {n} pipelines"))).toMatchObject({ n: 5, e: 8 });
   });
 
   it("nenhum plano menciona MCP", () => {
-    for (const n of NIVEIS_DA_ESTALLO) expect(itensDoPlano(n.limites).some((i) => /mcp/i.test(i.frase))).toBe(false);
+    for (const n of NIVEIS_DA_ESTALLO) expect(itens(n).some((i) => /mcp/i.test(i.frase))).toBe(false);
   });
 });

@@ -68,8 +68,8 @@ describe("classificadoresDoTurno", () => {
 
 describe("a fiação no turno", () => {
   const fonte = readFileSync(join(process.cwd(), "lib/agent-engine/agent/inbound-turn.ts"), "utf8");
-  const inicio = fonte.indexOf("const [stageResultado, jailbreakVerdict, manipulacaoDoJev] = await Promise.all([");
-  const array = fonte.slice(inicio, fonte.indexOf("perguntaAoJev,\n    ])", inicio));
+  const inicio = fonte.indexOf("const [stageResultado, jailbreakVerdict] = await Promise.all([");
+  const array = fonte.slice(inicio, fonte.indexOf("\n    ]);", inicio));
 
   it("o Promise.all dos classificadores existe onde este teste procura", () => {
     expect(inicio).toBeGreaterThan(-1);

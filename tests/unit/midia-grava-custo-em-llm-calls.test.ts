@@ -174,6 +174,7 @@ function comAudio(): void {
 
 beforeEach(() => {
   vi.clearAllMocks();
+  vi.stubEnv("OPENAI_API_KEY", "chave-da-instalacao");
   esquecerDestinosInternos();
   dns.resposta = [{ address: "93.184.216.34", family: 4 }];
   credencial.origemDaChave = "credencial_da_organizacao";
@@ -214,27 +215,6 @@ describe("worker de mídia: chamada paga grava em llm_calls", () => {
     expect(typeof linha.latency_ms).toBe("number");
   });
 
-  it("visão recusada por destino interno não grava linha", async () => {
-    bindingDaVez = { ...BINDING, base_url: "http://169.254.169.254/v1" };
-
-    await deriveMessageMedia(eventRow());
-    await depsDaChamada().describeImage(Buffer.from("jpeg"), "image/jpeg");
-
-    expect(factoryMock).not.toHaveBeenCalled();
-    expect(llmCallsInsertMock).not.toHaveBeenCalled();
-  });
-
-  it("visão recusada por endereço da empresa com chave da instalação não grava linha", async () => {
-    credencial.origemDaChave = "chave_da_instalacao";
-    bindingDaVez = { ...BINDING, base_url: "https://gateway.publico.exemplo/v1" };
-
-    await deriveMessageMedia(eventRow());
-    await depsDaChamada().describeImage(Buffer.from("jpeg"), "image/jpeg");
-
-    expect(factoryMock).not.toHaveBeenCalled();
-    expect(llmCallsInsertMock).not.toHaveBeenCalled();
-  });
-
   it("transcrição que saiu grava uma linha no ponto do áudio, com custo desconhecido (null, nunca 0)", async () => {
     comAudio();
 
@@ -267,6 +247,7 @@ describe("worker de mídia: chamada paga grava em llm_calls", () => {
   it("transcrição pelo modelo da organização (degrau 3) grava tokens e o custo da tabela de preços", async () => {
     comAudio();
     credencial.conversaGoogle = "gemini-2.5-flash";
+    vi.stubEnv("OPENAI_API_KEY", "");
     bindingDaVez = null;
 
     await deriveMessageMedia(eventRow());
@@ -294,6 +275,7 @@ describe("worker de mídia: chamada paga grava em llm_calls", () => {
   it("degrau 3 com modelo fora da tabela de preços grava os tokens e custo null — nunca 0", async () => {
     comAudio();
     credencial.conversaGoogle = "gemini-modelo-que-ninguem-precificou";
+    vi.stubEnv("OPENAI_API_KEY", "");
     bindingDaVez = null;
 
     await deriveMessageMedia(eventRow());

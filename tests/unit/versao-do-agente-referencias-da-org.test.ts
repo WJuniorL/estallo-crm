@@ -1,10 +1,11 @@
 /**
- * A VERSÃO DO AGENTE SÓ REFERENCIA CREDENCIAL E CANAL DA PRÓPRIA ORGANIZAÇÃO.
+ * A VERSÃO DO AGENTE SÓ REFERENCIA CANAL DA PRÓPRIA ORGANIZAÇÃO.
  *
- * `credential_id` e `channel_session_id` têm FK simples no banco: ela confere
- * que a linha existe, não que é da mesma organização da versão. Quem escreve a
- * versão usa o client admin (sem RLS), então a conferência é do código — e mora
- * num ponto só, `validarEscopoDaVersao`, chamado por todo escritor.
+ * `channel_session_id` tem FK simples no banco: ela confere que a linha existe,
+ * não que é da mesma organização da versão. Quem escreve a versão usa o client
+ * admin (sem RLS), então a conferência é do código — e mora num ponto só,
+ * `validarEscopoDaVersao`, chamado por todo escritor. E ninguém grava
+ * credencial: a organização não tem chave própria de IA.
  *
  * As duas direções são cobradas: da própria organização passa; de outra é
  * recusado com a MESMA resposta de "não existe".
@@ -46,7 +47,6 @@ const AGENTE = "33333333-3333-4333-8333-333333333333";
 const AGENTE_LEGADO = "bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb";
 const VERSAO = "44444444-4444-4444-8444-444444444444";
 const CRED_MINHA = "55555555-5555-4555-8555-555555555555";
-const CRED_ALHEIA = "66666666-6666-4666-8666-666666666666";
 const CANAL_MEU = "77777777-7777-4777-8777-777777777777";
 const CANAL_ALHEIO = "88888888-8888-4888-8888-888888888888";
 const INEXISTENTE = "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa";
@@ -56,10 +56,6 @@ type Linha = Record<string, unknown>;
 /** Banco de mentira: filtra por `eq`/`in` de verdade, como o PostgREST faria. */
 function bancoFalso(escritas: Array<{ tabela: string; op: string; valor: Linha }>) {
   const tabelas: Record<string, Linha[]> = {
-    ai_provider_credentials: [
-      { id: CRED_MINHA, organization_id: ORG },
-      { id: CRED_ALHEIA, organization_id: OUTRA_ORG },
-    ],
     channel_sessions: [
       { id: CANAL_MEU, organization_id: ORG },
       { id: CANAL_ALHEIO, organization_id: OUTRA_ORG },
@@ -118,25 +114,17 @@ beforeEach(() => {
 describe("validarEscopoDaVersao — referências únicas", () => {
   const db = () => bancoFalso([]) as never;
 
-  it("aceita credencial e canal da própria organização, e null", async () => {
-    expect(
-      await validarEscopoDaVersao(db(), ORG, {
-        credential_id: CRED_MINHA,
-        channel_session_id: CANAL_MEU,
-      }),
-    ).toEqual({ ok: true });
-    expect(
-      await validarEscopoDaVersao(db(), ORG, { credential_id: null, channel_session_id: null }),
-    ).toEqual({ ok: true });
+  it("aceita canal da própria organização, e null", async () => {
+    expect(await validarEscopoDaVersao(db(), ORG, { channel_session_id: CANAL_MEU })).toEqual({ ok: true });
+    expect(await validarEscopoDaVersao(db(), ORG, { channel_session_id: null })).toEqual({ ok: true });
   });
 
-  it("recusa credencial de outra organização com a mesma resposta de inexistente", async () => {
-    const alheia = await validarEscopoDaVersao(db(), ORG, { credential_id: CRED_ALHEIA });
-    const inexistente = await validarEscopoDaVersao(db(), ORG, { credential_id: INEXISTENTE });
-    expect(alheia).toEqual({ ok: false, campo: "credential_id", ausentes: [CRED_ALHEIA] });
+  it("canal alheio tem a mesma resposta de inexistente", async () => {
+    const alheio = await validarEscopoDaVersao(db(), ORG, { channel_session_id: CANAL_ALHEIO });
+    const inexistente = await validarEscopoDaVersao(db(), ORG, { channel_session_id: INEXISTENTE });
     expect(inexistente.ok).toBe(false);
-    if (alheia.ok || inexistente.ok) return;
-    expect(mensagemDoEscopo(alheia)).toBe(mensagemDoEscopo(inexistente));
+    if (alheio.ok || inexistente.ok) return;
+    expect(mensagemDoEscopo(alheio)).toBe(mensagemDoEscopo(inexistente));
   });
 
   it("recusa canal de outra organização", async () => {
@@ -161,20 +149,16 @@ describe("PATCH /ai/agents/:id/versions/:vid", () => {
     );
   }
 
-  it("grava credencial e canal da própria organização", async () => {
-    const r = await patch({ credential_id: CRED_MINHA, channel_session_id: CANAL_MEU });
+  it("grava o canal da própria organização", async () => {
+    const r = await patch({ channel_session_id: CANAL_MEU });
     expect(r.status).toBe(200);
     expect(escritas).toEqual([
-      {
-        tabela: "ai_agent_versions",
-        op: "update",
-        valor: { credential_id: CRED_MINHA, channel_session_id: CANAL_MEU },
-      },
+      { tabela: "ai_agent_versions", op: "update", valor: { channel_session_id: CANAL_MEU } },
     ]);
   });
 
-  it("recusa credencial de outra organização sem gravar nada", async () => {
-    const r = await patch({ credential_id: CRED_ALHEIA });
+  it("recusa `credential_id` sem gravar nada", async () => {
+    const r = await patch({ credential_id: CRED_MINHA });
     expect(r.status).toBe(422);
     expect((await r.json()).error.code).toBe("validation_failed");
     expect(escritas).toEqual([]);
@@ -192,9 +176,6 @@ describe("createMcpAgentAction (tela /ai/agents/new)", () => {
     name: "Recepção",
     version: {
       system_prompt: "Atenda bem.",
-      provider: "anthropic",
-      model: "claude-sonnet-4-6",
-      credential_id: null,
       channel_session_id: canal,
     },
   });
@@ -222,31 +203,22 @@ describe("createMcpAgentAction (tela /ai/agents/new)", () => {
 });
 
 describe("POST /ai/agents/:id/reconcile (recuperação de agente legado)", () => {
-  async function reconciliar(credencial: string) {
+  async function reconciliar(corpo: Linha) {
     const { POST } = await import("@/app/api/v1/ai/agents/[id]/reconcile/route");
     return POST(
       new NextRequest("http://localhost/api/v1/ai/agents/x/reconcile", {
         method: "POST",
         headers: { "content-type": "application/json" },
-        body: JSON.stringify({
-          channel_id: CANAL_MEU,
-          provider: "anthropic",
-          model: "claude-sonnet-4-6",
-          credential_id: credencial,
-        }),
+        body: JSON.stringify(corpo),
       }),
       { params: Promise.resolve({ id: AGENTE_LEGADO }) },
     );
   }
 
-  it("recusa credencial de outra organização sem rascunhar versão", async () => {
-    const r = await reconciliar(CRED_ALHEIA);
-    expect(r.status).toBe(422);
-    expect(publishFirstVersion).not.toHaveBeenCalled();
-  });
-
-  it("segue com credencial da própria organização", async () => {
-    const r = await reconciliar(CRED_MINHA);
+  // O canal alheio é recusado em `publishFirstVersion` (dublada aqui), que só
+  // enxerga os canais da organização.
+  it("segue com o canal da própria organização", async () => {
+    const r = await reconciliar({ channel_id: CANAL_MEU });
     expect(r.status).toBe(200);
     expect(publishFirstVersion).toHaveBeenCalledOnce();
   });

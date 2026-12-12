@@ -59,10 +59,6 @@ const NAO_AVALIAVEIS_SEM_TURNO: ReadonlyArray<{ gate: string; porque: string }> 
   { gate: "messaging_window", porque: "depende de quando o contato falou com você pela última vez" },
   { gate: "promise", porque: "depende da tabela de preços e condições da organização" },
   { gate: "semantic_promise", porque: "esta checagem textual não chama modelo; a prévia do motor pode chamar um modelo adicional" },
-  {
-    gate: "factual_claim",
-    porque: "depende do material que o assistente consultou numa conversa real e de o Jev estar ligado; esta checagem textual não chama o Jev",
-  },
   { gate: "case_promise", porque: "depende de haver um chamado aberto para este contato" },
   {
     gate: "agenda_stall",

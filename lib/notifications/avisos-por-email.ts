@@ -1,10 +1,10 @@
 /**
  * AVISOS POR E-MAIL — o canal «Email» de Configurações › Notificações.
  *
- * Só três categorias vão por e-mail, e é escolha de produto: mensagem nova,
- * negócio ganho/perdido e ligação lotariam a caixa de entrada (e a cota do
+ * Só as de `CATEGORIAS_DE_EMAIL` vão por e-mail, e é escolha de produto: mensagem
+ * nova, negócio ganho/perdido e ligação lotariam a caixa de entrada (e a cota do
  * provedor). A escolha de cada pessoa mora em `user_organizations.avisos_por_email`
- * (migration 0724); o padrão é menção e lead atribuído.
+ * (migration 0724); todas nascem ligadas (0729).
  *
  * Nenhum e-mail leva dado do cliente além do título do negócio que a própria
  * pessoa recebeu: menção e passagem dizem só o que aconteceu, e o botão abre o
@@ -23,7 +23,8 @@ import { traduzir } from "@/lib/i18n/dicionario";
 import { logger } from "@/lib/logger";
 import { createAdminClient } from "@/lib/supabase/admin";
 
-import { idiomaDaOrganizacao, pushDoAvisoDaCentral } from "./push-dos-avisos";
+import { gestoresDaOrg } from "./gestores-da-org";
+import { idiomaDaOrganizacao, pushDoAvisoDaCentral, textoDoAvisoDeCoins } from "./push-dos-avisos";
 
 import { CATEGORIAS_DE_EMAIL, type CategoriaDeEmail } from "./prefs";
 
@@ -128,7 +129,7 @@ export const emailDosAvisosHandler: EventHandler = {
         return fim("ok", `sent:${n}`);
       }
 
-      // central.aviso_criado: só a passagem para uma pessoa vai por e-mail.
+      // central.aviso_criado: só a passagem para uma pessoa e o saldo de Otis Coins vão por e-mail.
       const itemId = typeof p.item_id === "string" ? p.item_id : row.entity_id;
       if (!itemId) return fim("skipped", "sem_alvo");
       const { data: item } = await admin
@@ -137,7 +138,16 @@ export const emailDosAvisosHandler: EventHandler = {
         .eq("organization_id", org)
         .eq("id", itemId)
         .maybeSingle();
-      if ((item as { kind?: string } | null)?.kind !== "handoff") return fim("skipped", "fora_do_email");
+      const kind = (item as { kind?: string } | null)?.kind ?? "";
+      const saldo = textoDoAvisoDeCoins(kind);
+      if (saldo) {
+        const gestores = await gestoresDaOrg(admin, org);
+        const ids = (await quemQuer(admin, org, "otis_coins")).filter((id) => gestores.includes(id));
+        if (ids.length === 0) return fim("skipped", "desligado");
+        const n = await enviar(admin, org, ids, { ...saldo, botao: "Abrir uso de IA", href: "/app/ai/usage" });
+        return fim("ok", `sent:${n}`);
+      }
+      if (kind !== "handoff") return fim("skipped", "fora_do_email");
       const ids = await quemQuer(admin, org, "handoff");
       if (ids.length === 0) return fim("skipped", "desligado");
       // Mesmo texto e destino do push (já sem dado do cliente).

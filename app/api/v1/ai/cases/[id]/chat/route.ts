@@ -136,34 +136,21 @@ interface ContextoDaRota {
 }
 
 /**
- * A tela oferece o clique quando o POST CONSEGUIRIA falar com o modelo — e quem
- * responde isso é o MESMO resolvedor que `runModelCall` chama antes de sair
- * (`resolveOrgLlmConfig`), com o MESMO override que `responderSobreOCaso` passa
- * (o do agente do caso quando a persona é dele; nenhum quando é a padrão).
- * Régua paralela divergia: agente pausado com credencial (a tela dizia sim, o
- * POST caía no padrão da organização) e caso sem agente com credencial da
- * organização (a tela dizia não, o POST respondia).
+ * A tela oferece o clique quando o POST CONSEGUIRIA falar com o modelo — quem
+ * responde é o MESMO resolvedor que `runModelCall` chama antes de sair.
  *
- * Só `LlmNotConfiguredError` vira `false`. Qualquer outra falha (banco, chave
- * que não decifra) vira `null` AQUI, com log: só `ia_configurada` fica
- * desconhecida, e o resto do estado (contato bloqueado, caso obsoleto) segue.
+ * Só `LlmNotConfiguredError` vira `false`. Qualquer outra falha (banco) vira
+ * `null` AQUI, com log: só `ia_configurada` fica desconhecida, e o resto do
+ * estado (contato bloqueado, caso obsoleto) segue.
  */
 async function iaConfiguradaParaACasa(
   pool: ReturnType<typeof getRequestPool>,
   llmCfg: LlmEdgeConfig,
   organizationId: string,
-  persona: PersonaDaConversa,
   requestId: string,
 ): Promise<boolean | null> {
   try {
-    await resolveOrgLlmConfig(
-      pool,
-      llmCfg,
-      organizationId,
-      persona.fonte === "agente_do_caso"
-        ? { provider: persona.agente.provider, credentialId: persona.agente.credentialId }
-        : undefined,
-    );
+    await resolveOrgLlmConfig(pool, llmCfg, organizationId);
     return true;
   } catch (erro) {
     if (erro instanceof LlmNotConfiguredError) return false;
@@ -299,7 +286,6 @@ export async function GET(req: NextRequest, ctx: Ctx): Promise<Response> {
         pool,
         requestTurnDeps().llmCfg,
         c.orgId,
-        personaAgora,
         requestId,
       );
       estado = {

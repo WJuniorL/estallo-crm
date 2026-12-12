@@ -14,10 +14,7 @@
  *      `metadata.ai_gate = 'allowlist'` — o CANAL onde o gate está LIGADO.
  *      É o único lugar em que as specs escrevem `ai_gate`: nenhum contato é
  *      autorizado em massa. `status='WORKING'`, warmup completo.
- *   2. `ai_provider_credentials` validada (bytea placeholder — nunca decifrada
- *      nos caminhos que a suíte exercita; `validated_at` só destrava o publish
- *      do agente, igual ao `prepare-agent-fixtures` do followup-journey).
- *   3. `webhook_sources` (kind lead_capture) apontando para o 1º funil da org —
+ *   2. `webhook_sources` (kind lead_capture) apontando para o 1º funil da org —
  *      a URL onde J20.6 posta a submissão do Respondi.
  *
  * NÃO cria agente nem fluxo de follow-up: cada spec publica o seu pela API
@@ -43,7 +40,6 @@ const admin = createClient(credenciais.url, credenciais.serviceRole, {
 const CREDS_PATH = path.join(process.cwd(), ".e2e-creds.json");
 
 const SESSION_NAME = "e2e-elegibilidade-session";
-const CREDENTIAL_LABEL = "E2E Elegibilidade — credencial";
 const SOURCE_NAME = "E2E Elegibilidade — captação Respondi";
 
 interface Creds {
@@ -51,7 +47,6 @@ interface Creds {
   elegibilidade?: {
     channel_session_id: string;
     waha_path_token: string;
-    credential_id: string;
     pipeline_id: string;
     stage_id: string;
     webhook_source_id: string;
@@ -122,40 +117,6 @@ async function ensureChannelSession(orgId: string): Promise<{ id: string; token:
   return { id: row.id, token: row.webhook_path_token };
 }
 
-async function ensureCredential(orgId: string): Promise<string> {
-  const { data: existing } = await admin
-    .from("ai_provider_credentials")
-    .select("id")
-    .eq("organization_id", orgId)
-    .eq("label", CREDENTIAL_LABEL)
-    .maybeSingle();
-  if (existing) {
-    await admin
-      .from("ai_provider_credentials")
-      .update({ validated_at: new Date().toISOString(), is_active: true })
-      .eq("id", (existing as { id: string }).id);
-    return (existing as { id: string }).id;
-  }
-
-  const { data, error } = await admin
-    .from("ai_provider_credentials")
-    .insert({
-      organization_id: orgId,
-      provider: "anthropic",
-      label: CREDENTIAL_LABEL,
-      api_key_encrypted: "\\x00",
-      api_key_iv: "\\x00",
-      api_key_tag: "\\x00",
-      api_key_last4: "e2e1",
-      is_active: true,
-      validated_at: new Date().toISOString(),
-    } as never)
-    .select("id")
-    .single();
-  if (error || !data) throw new Error(`ai_provider_credentials insert: ${error?.message}`);
-  return (data as { id: string }).id;
-}
-
 async function ensureWebhookSource(
   orgId: string,
   pipelineId: string,
@@ -204,13 +165,11 @@ async function main(): Promise<void> {
 
   const { pipelineId, stageId } = await primeiroFunil(orgId);
   const session = await ensureChannelSession(orgId);
-  const credentialId = await ensureCredential(orgId);
   const source = await ensureWebhookSource(orgId, pipelineId, stageId);
 
   creds.elegibilidade = {
     channel_session_id: session.id,
     waha_path_token: session.token,
-    credential_id: credentialId,
     pipeline_id: pipelineId,
     stage_id: stageId,
     webhook_source_id: source.id,
@@ -221,7 +180,6 @@ async function main(): Promise<void> {
   console.info(
     `\n✅ Seed elegibilidade completo.\n` +
       `   channel_session=${session.id} (ai_gate=allowlist, token=${session.token})\n` +
-      `   credential=${credentialId}\n` +
       `   webhook_source=${source.id} (token=${source.token})`,
   );
 }

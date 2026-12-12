@@ -90,6 +90,8 @@ export const MOTIVOS_DA_PASSAGEM = [
   "legal_mention",
   "refund_mention",
   "caso_escalado",
+  "otis_coins_zerado",
+  "limite_anti_loop",
 ] as const;
 export type MotivoDaPassagem = (typeof MOTIVOS_DA_PASSAGEM)[number];
 
@@ -134,22 +136,10 @@ export const FRASE_DO_MOTIVO = {
   legal_mention: "A conversa tocou em assunto jurídico",
   refund_mention: "A conversa tocou em reembolso",
   caso_escalado: "Uma pessoa da equipe escalou um atendimento",
+  otis_coins_zerado: "Os Otis Coins acabaram — o cliente não pediu uma pessoa",
+  limite_anti_loop: "A conversa passou do limite de uso automático — o cliente não pediu uma pessoa",
 } satisfies Record<MotivoDaPassagem, string>;
 
-/**
- * Quem percebeu a irritação foi o Jev (D11). Entra só no que a EQUIPE lê — o
- * resumo da passagem e o aviso da Central —, nunca no que vai para o cliente: é
- * o momento do dia a dia em que o Jev aparece trabalhando.
- */
-export const MARCA_DO_JEV = "(percebido pelo Jev)";
-
-/**
- * A frase do motivo com a marca, exatamente como o briefing a grava no `body`
- * da passagem (`briefing-da-passagem.ts`). É por ela que o cartão do Inbox sabe
- * que foi o Jev — a passagem não tem coluna para o motor.
- * ponytail: derivado do texto gravado; se o motor ganhar coluna, o cartão lê de lá.
- */
-export const MOTIVO_PERCEBIDO_PELO_JEV = `${FRASE_DO_MOTIVO.low_sentiment} ${MARCA_DO_JEV}`;
 
 /** A frase em português de cada motivo de o cliente NÃO ter sido avisado. */
 export const FRASE_DO_MOTIVO_DO_AVISO = {
@@ -429,12 +419,11 @@ export function corpoCurtoDoAviso(
   entrada: {
     motivoCodigo: MotivoDaPassagem;
     aviso?: DesfechoDoAvisoDaPassagem | null;
-    percebidoPeloJev?: boolean;
   },
   traduzirTexto: (texto: string) => string,
 ): string {
   const motivo = traduzirTexto(FRASE_DO_MOTIVO[entrada.motivoCodigo]);
-  const partes = [entrada.percebidoPeloJev === true ? `${motivo} ${traduzirTexto(MARCA_DO_JEV)}` : motivo];
+  const partes = [motivo];
   const linha = linhaDoAvisoAoCliente(entrada.aviso, traduzirTexto);
   if (linha !== null) partes.push(linha);
   partes.push(traduzirTexto("Abra a conversa para ver o contexto."));

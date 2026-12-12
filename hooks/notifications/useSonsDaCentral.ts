@@ -53,7 +53,20 @@ export function useSonsDaCentral(avisos: ReadonlyArray<AgentInboxItem> | undefin
     // Mesma régua do som — só aviso NOVO, nunca os que já estavam abertos.
     if (vistos.current !== null) {
       for (const a of avisos) {
-        if (a.kind !== "handoff" || vistos.current.has(a.id)) continue;
+        if (vistos.current.has(a.id)) continue;
+        // Otis Coins: o destino só vem "disponivel" para admin e gerente, que são quem recebe.
+        if (a.kind.startsWith("otis_coins_") && a.destination.estado === "disponivel") {
+          entregarAviso({
+            category: "otis_coins",
+            kind: "otis_coins",
+            title: a.title,
+            body: a.body ?? "",
+            tag: a.id,
+            href: a.destination.href,
+            rotulo: a.destination.rotulo,
+          });
+        }
+        if (a.kind !== "handoff") continue;
         entregarAviso({
           category: "handoff",
           kind: "handoff",

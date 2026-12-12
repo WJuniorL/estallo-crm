@@ -17,6 +17,10 @@ import { ehOperante } from "@/lib/organizacao/operante";
 import { ImpersonateBanner } from "@/components/app/ImpersonateBanner";
 import { ConexaoCaidaBanner } from "@/components/app/ConexaoCaidaBanner";
 import { FaixaDaCobranca } from "@/components/cobranca/FaixaDaCobranca";
+import { FaixaSemCoins } from "@/components/otis/FaixaSemCoins";
+import { FaixasDoTopo } from "@/components/app/FaixasDoTopo";
+import { coinsBloqueiam } from "@/lib/otis/gate";
+import { coinsDaChamada } from "@/lib/otis/precos";
 import { faixaDaCobranca, type FaixaDaCobranca as Faixa } from "@/lib/cobranca/faixa";
 import { logger } from "@/lib/logger";
 import { IdiomaProvider } from "@/lib/i18n/IdiomaProvider";
@@ -56,6 +60,7 @@ export default async function AppLayout({ children }: { children: React.ReactNod
   // EPIC-11: gate /app/* on org not being suspended (S-11.08).
   let conexoesCaidas: ConexaoCaida[] = [];
   let faixa: Faixa = null;
+  let semCoins = false;
   let orgFuso: string | null = null;
   let enrolled = false;
   let needsMfaGate = false;
@@ -148,6 +153,17 @@ export default async function AppLayout({ children }: { children: React.ReactNod
       }
     }
 
+    // Sem Otis Coins e bloqueando: a faixa diz por que o automático parou.
+    // Organização sem linha de saldo é isenta; erro de leitura não mostra nada.
+    if (coinsBloqueiam()) {
+      const { data } = await admin
+        .from("otis_saldos")
+        .select("franquia_coins, recarga_coins")
+        .eq("organization_id", activeOrg.orgId)
+        .maybeSingle();
+      semCoins = !!data && data.franquia_coins + data.recarga_coins < coinsDaChamada("agent_turn");
+    }
+
     // A conta mantém seus dados, mas não substitui a identidade do SaaS.
     activeOrg = { ...activeOrg, marca: undefined };
   } else {
@@ -228,9 +244,12 @@ export default async function AppLayout({ children }: { children: React.ReactNod
           <div data-marca-org="" className="contents">
             <EstiloDaMarcaDaOrganizacao css={cssDaOrganizacao} />
             <EstiloDoTemaDaExtensao css={cssDoTemaDaExtensao} />
-            <ImpersonateBanner impersonating={impersonating} />
-            <ConexaoCaidaBanner caidas={conexoesCaidas} />
-            {faixa !== null && <FaixaDaCobranca faixa={faixa} fuso={orgFuso} />}
+            <FaixasDoTopo>
+              <ImpersonateBanner impersonating={impersonating} />
+              <ConexaoCaidaBanner caidas={conexoesCaidas} />
+              {faixa !== null && <FaixaDaCobranca faixa={faixa} fuso={orgFuso} />}
+              {semCoins && activeOrg && <FaixaSemCoins admin={roleAtLeast(activeOrg.role, "admin")} />}
+            </FaixasDoTopo>
             {needsMfaGate ? (
               // Gate always mounted for MFA-required roles; it latches the blocking
               // decision client-side so the enroll Server Action's revalidation

@@ -35,13 +35,15 @@
  */
 
 import { embedText, SemChaveDeEmbeddingError } from "@/lib/ai/embed";
+import { IA_NAO_CONFIGURADA } from "@/lib/ai/modelo-da-plataforma";
+import { registrarUsoDeEmbedding } from "@/lib/ai/embeddings/registrar-uso";
 import {
-  FamiliaDaBaseIlegivelError,
-  modeloDeEmbedding,
+  MODELO_DE_EMBEDDING,
   resolverChaveDeEmbedding,
   type ChaveDeEmbedding,
 } from "@/lib/ai/embeddings/chave";
 import { acquireDebounce } from "@/lib/ai/rag/debounce";
+import { coinsBloqueiam, decidirSaldoDeCoins } from "@/lib/otis/gate";
 import { chunkText, computeContentHash } from "@/lib/ai/rag/chunker";
 import { canonizarTipoDeFonte } from "@/lib/ai/rag/tipos-de-fonte";
 import { extrairTextoDoArquivo, ErroDeExtracao } from "@/lib/ai/rag/ingest/documento";
@@ -95,7 +97,8 @@ type Resultado =
   | { tipo: "ok"; versionId: string; chunks: number; contentHash: string }
   | { tipo: "pulado"; motivo: string }
   | { tipo: "erro"; detalhe: string }
-  | { tipo: "sem_chave" };
+  | { tipo: "sem_chave" }
+  | { tipo: "sem_coins" };
 
 // ---------------------------------------------------------------------------
 // Leitura
@@ -386,7 +389,7 @@ export async function indexarFonte(
   // o MESMO modelo de embedding, não há nada a fazer — e "Preparar tudo" deixa de
   // reembedar o que não mudou. Trocar de modelo cai fora da condição e reindexa:
   // é isto que faz a troca de provedor refazer a base inteira.
-  const modelo = modeloDeEmbedding(chave.provedor);
+  const modelo = MODELO_DE_EMBEDDING;
   const hashDoConteudo = computeContentHash(pedacos.map((p) => p.content).join("\n---\n"));
   if (
     fonte.content_hash === hashDoConteudo &&
@@ -403,6 +406,10 @@ export async function indexarFonte(
       return { tipo: "pulado", motivo: "sem_mudanca" };
     }
   }
+
+  // Sem Otis Coins (só em `bloquear`) nada é gerado nem cobrado. Depois do pulo
+  // incremental: material sem mudança não custa, então não espera saldo.
+  if (await faltamCoinsParaIndexar(fonte.organization_id)) return { tipo: "sem_coins" };
 
   const { versionId, versionNumber } = await createKnowledgeVersion({
     organizationId: fonte.organization_id,
@@ -421,6 +428,17 @@ export async function indexarFonte(
   // Trecho que não gravou NÃO pode seguir para a ativação: a versão fica
   // incompleta e a anterior — que funciona — é quem deve continuar no ar.
   const falhas: Array<{ posicao: number; mensagem: string }> = [];
+  const inicio = Date.now();
+  let tokens = 0;
+  const registrarUso = (erro?: { message: string }) =>
+    registrarUsoDeEmbedding({
+      organizationId: fonte.organization_id,
+      purpose: "embedding_indexar",
+      model: modelo,
+      tokens,
+      latencyMs: Date.now() - inicio,
+      erro,
+    });
 
   for (let i = 0; i < pedacos.length; i++) {
     const p = pedacos[i]!;
@@ -433,8 +451,10 @@ export async function indexarFonte(
         chave,
       });
       embedding = r.embedding;
+      tokens += r.promptTokens;
     } catch (err) {
       const detalhe = err instanceof Error ? err.message : String(err);
+      await registrarUso({ message: detalhe });
       await markVersionFailed(versionId, fonte.organization_id, `embed@${i}: ${detalhe}`);
       return { tipo: "erro", detalhe: `embedding falhou no trecho ${i}: ${detalhe}` };
     }
@@ -465,6 +485,11 @@ export async function indexarFonte(
     }
   }
 
+  // Documento que não ficou pronto não cobra, mas o gasto aparece.
+  await registrarUso(
+    gravados === 0 || falhas.length > 0 ? { message: "trechos_nao_gravados" } : undefined,
+  );
+
   if (gravados === 0) {
     await markVersionFailed(versionId, fonte.organization_id, "nenhum trecho gravado");
     return { tipo: "erro", detalhe: "nenhum_trecho_gravado" };
@@ -489,6 +514,18 @@ export async function indexarFonte(
   });
 
   return { tipo: "ok", versionId, chunks: gravados, contentHash: hashDoConteudo };
+}
+
+/** Organização isenta (sem linha) e leitura que falha seguem, como no gate. */
+async function faltamCoinsParaIndexar(organizationId: string): Promise<boolean> {
+  if (!coinsBloqueiam()) return false;
+  const { data } = await createAdminClient()
+    .from("otis_saldos")
+    .select("franquia_coins, recarga_coins")
+    .eq("organization_id", organizationId)
+    .maybeSingle();
+  const saldo = data ? data.franquia_coins + data.recarga_coins : null;
+  return decidirSaldoDeCoins({ chave: "bloquear", purpose: "embedding_indexar", saldo }) === "bloquear";
 }
 
 // ---------------------------------------------------------------------------
@@ -593,20 +630,17 @@ export async function processRagIndexer(row: EventRow): Promise<HandlerResult> {
     }
 
     // A chave é resolvida UMA vez por indexação — não uma vez por trecho.
-    const chave = await resolverChaveDeEmbedding(row.organization_id, "embedding_indexar");
+    const chave = resolverChaveDeEmbedding();
     if (!chave) {
       await marcarFonte(row.organization_id, fonte.id, {
         last_index_status: "sem_credencial",
-        last_index_error:
-          "Falta uma chave de embedding para indexar. Cadastre uma chave OpenAI ou OpenRouter " +
-          "em IA › Credenciais e este material entra sozinho.",
+        last_index_error: `${IA_NAO_CONFIGURADA} Este material entra sozinho depois disso.`,
       });
       await avisarNaCentral(
         row.organization_id,
         fonte,
         `"${fonte.name}" ainda não entrou na base de conhecimento`,
-        "Falta uma chave de embedding para preparar o material. Cadastre uma em IA › Credenciais " +
-          "e a indexação recomeça sozinha — nada do que você enviou foi perdido.",
+        `${IA_NAO_CONFIGURADA} A preparação recomeça sozinha depois disso; nada do que você enviou foi perdido.`,
       );
       // `retry` e não `skipped`: o drain conta `skipped` como sucesso e marca o
       // evento consumido para sempre. Quem cadastrasse a chave amanhã não teria
@@ -648,6 +682,21 @@ export async function processRagIndexer(row: EventRow): Promise<HandlerResult> {
       return { consumer_key: consumerKey, status: "skipped", detail: resultado.motivo };
     }
 
+    if (resultado.tipo === "sem_coins") {
+      await marcarFonte(row.organization_id, fonte.id, {
+        last_index_status: "sem_coins",
+        last_index_error:
+          "Os Otis Coins acabaram. Este material entra sozinho, em até uma hora, quando houver saldo.",
+      });
+      // `retry` não gasta tentativa: o evento espera o saldo o tempo que for.
+      return {
+        consumer_key: consumerKey,
+        status: "retry",
+        detail: "sem_otis_coins",
+        retry_at: new Date(Date.now() + RETRY_SEM_CHAVE_MS).toISOString(),
+      };
+    }
+
     if (resultado.tipo === "sem_chave") {
       return { consumer_key: consumerKey, status: "retry", detail: "sem_chave_de_embedding" };
     }
@@ -668,11 +717,6 @@ export async function processRagIndexer(row: EventRow): Promise<HandlerResult> {
     // o lote inteiro de eventos.
     if (err instanceof SemChaveDeEmbeddingError) {
       return { consumer_key: consumerKey, status: "retry", detail: "sem_chave_de_embedding" };
-    }
-    // Sem saber a família, indexar com qualquer chave pode ativar uma versão da
-    // OUTRA família. Nada é indexado; o evento volta quando o banco responder.
-    if (err instanceof FamiliaDaBaseIlegivelError) {
-      return { consumer_key: consumerKey, status: "retry", detail: "familia_da_base_ilegivel" };
     }
     const detalhe = err instanceof Error ? err.message : String(err);
     console.error("[rag-indexer] erro não tratado:", detalhe);

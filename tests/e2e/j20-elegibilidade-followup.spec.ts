@@ -39,7 +39,7 @@ interface Creds {
   password: string;
   org_id: string;
   users: Record<string, { email: string }>;
-  elegibilidade?: { channel_session_id: string; credential_id: string };
+  elegibilidade?: { channel_session_id: string };
 }
 
 let creds: Creds;

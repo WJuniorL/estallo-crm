@@ -33,6 +33,7 @@
  * · **"Ajudou / não ajudou"** — não existe consumidor para esse sinal. Controle
  *   que a tela oferece e o código ignora é pior que a ausência dele.
  */
+import { IA_NAO_CONFIGURADA } from "@/lib/ai/modelo-da-plataforma";
 import { useId, useState, type ReactNode } from "react";
 import { format, type Locale } from "date-fns";
 
@@ -256,16 +257,7 @@ export function CaseChatPanel({ caseId }: { caseId: string }) {
           que campo nenhum: gasta o clique e não diz onde configurar. É o estado
           de TODA instalação recém-feita. */}
       {semIa ? (
-        <div className="flex flex-col items-start gap-2">
-          <p className="text-sm text-muted-foreground">
-            {t(
-              "Nenhum provedor de IA está configurado. Peça a quem administra para configurar em IA › Provedores.",
-            )}
-          </p>
-          <a className="text-sm text-accent-text underline underline-offset-2" href="/app/ai/providers">
-            {t("Abrir IA › Provedores")}
-          </a>
-        </div>
+        <p className="text-sm text-muted-foreground">{t(IA_NAO_CONFIGURADA)}</p>
       ) : null}
 
       {podePerguntar ? (

@@ -82,9 +82,6 @@ describe("versionCreateSchema aceita as flags por-agente que a tela edita", () =
   /** Payload mínimo que o schema aceita — fonte única para as provas deste arquivo. */
   const base = {
     system_prompt: "Você é um atendente de testes.",
-    provider: "anthropic" as const,
-    model: "claude-sonnet-4-6",
-    credential_id: "11111111-1111-4111-8111-111111111111",
     channel_session_id: "22222222-2222-4222-8222-222222222222",
   };
 
@@ -319,9 +316,6 @@ function sitesDeInsert(source: string): string[] {
  */
 const VERSION_DE_PROVA = {
   system_prompt: "Você é um atendente de testes.",
-  provider: "anthropic" as const,
-  model: "claude-sonnet-4-6",
-  credential_id: "11111111-1111-4111-8111-111111111111",
   channel_session_id: "22222222-2222-4222-8222-222222222222",
 };
 

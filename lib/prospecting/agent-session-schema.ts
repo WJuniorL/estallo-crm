@@ -5,13 +5,12 @@ import { prospectingAgentSetupSchema } from "./agent-setup-schema";
 export const agentSessionLock = (orgId: string, campaignId: string) =>
   `prospecting-agent-session:${orgId}:${campaignId}`;
 
-export const agentSetupResultSchema = z
-  .object({
-    agent: z.object({ id: z.string().uuid(), name: z.string() }).strict(),
-    version_id: z.string().uuid(),
-    model_label: z.string(),
-  })
-  .strict();
+// Sem `.strict()`: há sessões gravadas com `model_label`, que nomeava o motor.
+// O zod descarta a chave na leitura.
+export const agentSetupResultSchema = z.object({
+  agent: z.object({ id: z.string().uuid(), name: z.string() }).strict(),
+  version_id: z.string().uuid(),
+});
 
 export const agentSessionWriteSchema = z
   .object({
@@ -45,11 +44,10 @@ export const agentSetupSessionSchema = agentSessionWriteSchema.safeExtend({
     .array(z.object({ label: z.string().max(200), value: z.string().max(500) }).strict())
     .max(150)
     .default([]),
-  model_label: z.string().max(200).default(""),
   needs_continuity: z.boolean().default(false),
   prepared: agentSetupResultSchema.optional(),
   completed: agentSetupResultSchema.optional(),
-});
+}).strip();
 
 export const agentSessionPatchSchema = z
   .object({

@@ -9,6 +9,7 @@ import { generateReplyDraft } from "@/lib/agent-engine/agent/reply-drafts";
 import { motivoDaFalha } from "@/lib/agent-engine/agent/sugestao-de-resposta";
 import { logger } from "@/lib/logger";
 import { ok, fail } from "@/lib/api/wrappers";
+import { recusaDoOtis } from "@/lib/otis/conversa";
 import { audit } from "@/lib/audit";
 import { traduzir } from "@/lib/i18n/dicionario";
 export const dynamic = "force-dynamic";
@@ -21,12 +22,13 @@ async function context(ctx: Ctx, requestId: string) {
   const db = await createClient();
   const { data: conversation } = await db
     .from("conversations")
-    .select("id,contact_id,channel_session_id")
+    .select("id,contact_id,channel_session_id,otis_user_id")
     .eq("organization_id", auth.org.orgId)
     .eq("id", id)
     .maybeSingle();
   if (!conversation)
     return { response: fail("not_found", t("Conversa não encontrada."), 404, { requestId }) } as const;
+  if (conversation.otis_user_id) return { response: recusaDoOtis(requestId, auth.user.idioma) } as const;
   return { auth, conversation, t } as const;
 }
 export async function GET(_req: NextRequest, ctx: Ctx) {

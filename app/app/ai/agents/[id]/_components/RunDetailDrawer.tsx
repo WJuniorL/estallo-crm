@@ -82,19 +82,16 @@ export function RunDetailDrawer({ run, open, onOpenChange }: Props) {
               <Cell label={t("Tokens (in/out)")}>
                 {(run.tokens_in ?? 0).toLocaleString()} / {(run.tokens_out ?? 0).toLocaleString()}
               </Cell>
-              <Cell label={t("Custo")}>{fmtCost(run.cost_cents)}</Cell>
+              {run.cost_cents !== undefined && <Cell label={t("Custo")}>{fmtCost(run.cost_cents)}</Cell>}
               <Cell label={t("Latência")}>{fmtLatency(run.latency_ms)}</Cell>
               <Cell label={t("Steps")}>{run.steps_count ?? 0}</Cell>
             </dl>
 
-            {run.error_code || run.error_message ? (
+            {run.error_code ? (
               <div className="rounded-md border border-destructive/40 bg-destructive/10 p-2 text-xs">
                 <p className="font-medium text-destructive">
-                  {run.error_code ?? t("error")}
+                  {run.error_code}
                 </p>
-                {run.error_message ? (
-                  <p className="mt-1 whitespace-pre-wrap">{run.error_message}</p>
-                ) : null}
               </div>
             ) : null}
 

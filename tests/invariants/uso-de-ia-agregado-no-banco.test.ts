@@ -13,10 +13,7 @@
  *      direta em SQL — inclusive o dia mais recente, o que o corte apagava.
  *   2. "Turnos do agente" são jobs distintos com chamada `agent_turn`, e o custo
  *      do turno inclui as outras chamadas do mesmo job.
- *   3. Isolamento: a função é `security invoker`, então a pessoa da organização A
- *      que pede a B recebe ZERO — e o controle como dono do schema mostra que B
- *      tem dados, para o zero não ser um banco vazio passando por isolamento.
- *   4. `anon` não executa; `authenticated` executa (é quem a rota usa).
+ *   3. O agregado com dinheiro só pode ser chamado pelo servidor.
  */
 import { randomUUID } from "node:crypto";
 
@@ -59,12 +56,9 @@ function ultimaLinha(saida: string): string {
   return saida.split("\n").filter(Boolean).at(-1) ?? "";
 }
 
-function usoComo(papel: "authenticated" | "dono", org: string, purpose: string | null = null): Uso {
+function usoDoServidor(org: string, purpose: string | null = null): Uso {
   const chamada = `select public.fn_uso_de_ia('${org}', '${DESDE}', '${ATE}', null, ${purpose ? `'${purpose}'` : "null"})::text;`;
-  const prefixo =
-    papel === "authenticated"
-      ? `set role authenticated; select set_config('request.jwt.claims', '{"sub":"${USUARIO_A}","role":"authenticated"}', false);`
-      : "";
+  const prefixo = "set role service_role;";
   return JSON.parse(ultimaLinha(sql(`${prefixo}\n${chamada}`))) as Uso;
 }
 
@@ -127,7 +121,7 @@ afterAll(() => {
 
 describe("fn_uso_de_ia soma tudo — mais de 1000 linhas por fonte", () => {
   it("o total bate com a soma direta em SQL, chamada a chamada", () => {
-    const uso = usoComo("authenticated", ORG_A);
+    const uso = usoDoServidor(ORG_A);
     const [chamadas, custo, input, cacheRead, p50, p95] = ultimaLinha(
       sql(`select count(*), sum(cost_cents), sum(input_tokens), sum(cache_read_tokens),
                   percentile_disc(0.5) within group (order by latency_ms),
@@ -145,7 +139,7 @@ describe("fn_uso_de_ia soma tudo — mais de 1000 linhas por fonte", () => {
   });
 
   it("o dia mais recente está lá, e os dias somam o total", () => {
-    const uso = usoComo("authenticated", ORG_A);
+    const uso = usoDoServidor(ORG_A);
     expect(uso.dias.map((d) => d.dia)).toEqual(["2026-08-01", "2026-08-02", "2026-08-03"]);
     expect(uso.dias.reduce((s, d) => s + d.chamadas, 0)).toBe(CHAMADAS_A);
     const recente = ultimaLinha(
@@ -155,13 +149,13 @@ describe("fn_uso_de_ia soma tudo — mais de 1000 linhas por fonte", () => {
   });
 
   it("inbounds e passagens para uma pessoa não cortam em 1000", () => {
-    const uso = usoComo("authenticated", ORG_A);
+    const uso = usoDoServidor(ORG_A);
     expect(Object.values(uso.inbounds).reduce((s, n) => s + n, 0)).toBe(INBOUNDS_A);
     expect(Object.values(uso.handoffs).reduce((s, n) => s + n, 0)).toBe(HANDOFFS_A);
   });
 
   it("turno = job distinto com agent_turn, e o custo inclui as outras chamadas do job", () => {
-    const uso = usoComo("authenticated", ORG_A);
+    const uso = usoDoServidor(ORG_A);
     expect(uso.totais.turnos).toBe(3);
     expect(uso.totais.custo_dos_turnos_cents).toBe(6 * 10 + 4);
     const porPurpose = Object.fromEntries(uso.purposes.map((p) => [p.purpose, p.chamadas]));
@@ -169,29 +163,44 @@ describe("fn_uso_de_ia soma tudo — mais de 1000 linhas por fonte", () => {
   });
 
   it("o filtro por purpose continua valendo", () => {
-    const uso = usoComo("authenticated", ORG_A, "agent_turn");
+    const uso = usoDoServidor(ORG_A, "agent_turn");
     expect(uso.totais.chamadas).toBe(6);
     expect(uso.purposes.map((p) => p.purpose)).toEqual(["agent_turn"]);
   });
 });
 
-describe("fn_uso_de_ia não atravessa organização", () => {
-  it("a pessoa de A que pede B recebe zero — e B tem dados", () => {
-    const deFora = usoComo("authenticated", ORG_B);
-    expect(deFora.totais.chamadas).toBe(0);
-    expect(deFora.totais.custo_cents).toBe(0);
-    expect(deFora.dias).toEqual([]);
-
-    const controle = usoComo("dono", ORG_B);
-    expect(controle.totais.chamadas).toBe(5);
+describe("a RPC de uso de IA reserva o custo ao servidor", () => {
+  it("cada organização tem seu próprio total", () => {
+    expect(usoDoServidor(ORG_A).totais.chamadas).toBe(CHAMADAS_A);
+    expect(usoDoServidor(ORG_B).totais.chamadas).toBe(5);
   });
 
-  it("anon não executa; authenticated executa", () => {
-    const [anon, autenticado] = ultimaLinha(
-      sql(`select has_function_privilege('anon', '${ASSINATURA}', 'execute'),
-                  has_function_privilege('authenticated', '${ASSINATURA}', 'execute');`),
-    ).split("|");
-    expect(anon).toBe("f");
-    expect(autenticado).toBe("t");
+  it("as credenciais do navegador não podem executar o agregado", () => {
+    for (const papel of ["anon", "authenticated"]) {
+      expect(sql(`select has_function_privilege('${papel}', '${ASSINATURA}', 'execute');`)).toBe("f");
+    }
+  });
+});
+
+describe("Otis Coins (migration 0727)", () => {
+  it("cobra uma vez por job e operação, e a tela soma", () => {
+    const org = randomUUID();
+    const job = randomUUID();
+    sql(`
+      insert into organizations (id, slug, legal_name, display_name)
+        values ('${org}', 'coins-${org}', 'Coins', 'Coins');
+      insert into job_queue (id, organization_id, kind) values ('${job}', '${org}', 'watchdog');
+    `);
+    const chamada = (jobId: string | null, purpose: string, coins: number) =>
+      sql(`insert into llm_calls (organization_id, job_id, purpose, provider, model, coins, created_at)
+           values ('${org}', ${jobId ? `'${jobId}'` : "null"}, '${purpose}', 'openai', 'm', ${coins}, '${DESDE}');`);
+
+    chamada(job, "agent_turn", 5);
+    chamada(job, "agent_turn", 5); // retry do mesmo job: não cobra de novo
+    chamada(job, "followup_classify", 2); // outra operação no mesmo job: cobra
+    chamada(null, "draft_suggestion", 2);
+    chamada(null, "draft_suggestion", 2); // sem job, cada geração é uma cobrança
+
+    expect(usoDoServidor(org).totais).toMatchObject({ chamadas: 5, coins: 11 });
   });
 });

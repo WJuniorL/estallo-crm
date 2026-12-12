@@ -157,7 +157,7 @@ export interface EscopoDoDreno {
 
 export async function drainEventLog(
   admin: SupabaseClient,
-  opts: { limit?: number; escopo?: EscopoDoDreno } = {},
+  opts: { limit?: number; escopo?: EscopoDoDreno; raia?: "lenta" } = {},
 ): Promise<DrainSummary> {
   const limit = opts.limit ?? 50;
   const summary: DrainSummary = {
@@ -173,7 +173,7 @@ export async function drainEventLog(
   const handledTypes = [
     ...new Set(
       getRegisteredHandlers()
-        .filter((h) => !escopo || escopo.handlers.includes(h.key))
+        .filter((h) => (escopo ? escopo.handlers.includes(h.key) : h.raia === opts.raia))
         .flatMap((h) => h.events),
     ),
   ];

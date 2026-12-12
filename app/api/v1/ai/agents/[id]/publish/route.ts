@@ -18,6 +18,7 @@ import { resolveAuthDual, tetoDeEscritaDoToken } from "@/lib/api/auth-dual";
 import { ok, fail } from "@/lib/api/wrappers";
 import { audit } from "@/lib/audit";
 import { createAdminClient } from "@/lib/supabase/admin";
+import { recusaDoTeto } from "@/lib/planos/tetos-do-agente";
 import { publishSchema, PUBLISH_ERROR_CODES } from "@/lib/ai/agents/validation";
 import { toolIdAceito } from "@/lib/mcp/servidor-externo/ids";
 import { VALID_TOOL_IDS } from "@/lib/mcp/tools";
@@ -81,7 +82,7 @@ export async function POST(req: NextRequest, ctx: Ctx): Promise<Response> {
   // (catálogo evolui — validar à hora do publish, fora da transação SQL.)
   const { data: targetV } = await admin
     .from("ai_agent_versions")
-    .select("id, agent_id, organization_id, tool_ids, status")
+    .select("id, agent_id, organization_id, tool_ids, status, max_steps, history_message_window, history_token_window")
     .eq("id", parsed.data.version_id)
     .eq("organization_id", organizationId)
     .maybeSingle();
@@ -98,6 +99,9 @@ export async function POST(req: NextRequest, ctx: Ctx): Promise<Response> {
       details: { invalid },
     });
   }
+
+  const acima = await recusaDoTeto(admin, organizationId, targetV, authz.idioma ?? "pt-BR");
+  if (acima) return fail("plan_limit_reached", acima.message, 409, { requestId, details: acima });
 
   const result = await publishAgentVersion(admin, {
     orgId: organizationId,

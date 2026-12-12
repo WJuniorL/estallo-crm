@@ -34,6 +34,8 @@ import { comandaDoGanhoHandler } from "@/lib/financeiro/comanda-do-ganho.handler
 import { avisoDeCasoAoSuporteHandler } from "@/lib/escalacao/aviso-ao-suporte.handler";
 import { avisoDePropostaNoWhatsAppHandler } from "@/lib/propostas/aviso-no-whatsapp.handler";
 import { cobrancaSinalHandler } from "@/lib/cobranca/sinal.handler";
+import { recargaSinalHandler } from "@/lib/otis/recarga.handler";
+import { assistenteOtisHandler } from "@/lib/otis/assistente.handler";
 import { registerHandler } from "@/lib/event-log/dispatcher";
 
 let _registered = false;
@@ -77,6 +79,7 @@ export function ensureHandlersRegistered(): void {
   // terceiro, pelo mesmo critério dos vizinhos de cima.
   registerHandler(comandaDoGanhoHandler);
   registerHandler(followupGatilhoPresencaHandler);
+  registerHandler(assistenteOtisHandler);
   registerHandler(mediaPersistHandler);
   registerHandler(mediaDeriveHandler);
   // Os consumidores dos canais (ex.: o pino que entrou sem coordenadas).
@@ -87,6 +90,8 @@ export function ensureHandlersRegistered(): void {
   // A cobrança do revendedor: relê o provedor (rede de terceiro) e só então
   // escreve. Consome um evento só dela, então a posição não atrasa ninguém.
   registerHandler(cobrancaSinalHandler);
+  // A recarga de Otis Coins: mesmo critério, relê o pagamento e credita.
+  registerHandler(recargaSinalHandler);
   // Penúltimo, pelo MESMO critério do último: o aviso ao suporte sai por rede de
   // terceiro (o transporte de WhatsApp) e nunca pode atrasar quem escreve no
   // banco — inclusive o `followupGatilhoCasoHandler`, que consome o MESMO evento

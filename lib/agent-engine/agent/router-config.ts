@@ -35,26 +35,6 @@ export interface RouterMember {
 export interface LoadedRouter {
   id: string;
   name: string;
-  /**
-   * `null` = "Automático": o seam decide (painel de provedores, senão o padrão
-   * da organização). NUNCA um id fixo aqui — o seam trata o modelo do call site
-   * como knob de ambiente, que vence o padrão da org, e um `claude-haiku-4-5`
-   * fixo ia para o endpoint da OpenAI numa org só-OpenAI: toda classificação
-   * falhava com "modelo inexistente".
-   */
-  classifierModel: string | null;
-  /**
-   * Provedor do classificador, quando o roteador escolhe um diferente do da org.
-   *
-   * O modelo sozinho não basta: `resolveOrgLlmConfig` decide o provedor por
-   * `organizations.settings.llm.provider`, então gravar só `classifier_model`
-   * com um id de outro provedor manda o modelo para a casa errada. Uma
-   * organização com provedor Anthropic e crédito só na OpenAI ficava sem saída
-   * — o classificador falhava e TODO turno caía no fallback.
-   *
-   * `null` = usa o provedor da organização (o comportamento de antes).
-   */
-  classifierProvider: string | null;
   sticky: boolean;
   minConfidence: number;
   contextMessageCount?: number;
@@ -105,20 +85,10 @@ export async function loadActiveRouter(
   );
 
   const cfg = (router.config ?? {}) as {
-    classifier_model?: unknown;
-    classifier_provider?: unknown;
     sticky?: unknown;
     min_confidence?: unknown;
     context_message_count?: unknown;
   };
-  const classifierModel =
-    typeof cfg.classifier_model === 'string' && cfg.classifier_model.trim() !== ''
-      ? cfg.classifier_model
-      : null;
-  const classifierProvider =
-    typeof cfg.classifier_provider === 'string' && cfg.classifier_provider.trim() !== ''
-      ? cfg.classifier_provider
-      : null;
   const sticky = typeof cfg.sticky === 'boolean' ? cfg.sticky : true;
   const minConfidence =
     typeof cfg.min_confidence === 'number' && cfg.min_confidence >= 0 && cfg.min_confidence <= 1
@@ -133,8 +103,6 @@ export async function loadActiveRouter(
   return {
     id: router.id,
     name: router.name,
-    classifierModel,
-    classifierProvider,
     sticky,
     minConfidence,
     contextMessageCount,

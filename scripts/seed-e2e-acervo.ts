@@ -35,7 +35,7 @@ const AGENTE_B = "E2E Acervo · Vendas";
 
 interface Creds {
   org_id: string;
-  followup_agent_fixtures?: { credential_id: string; channel_session_id: string };
+  followup_agent_fixtures?: { channel_session_id: string };
   acervo?: { agente_a: string; agente_b: string; versao_a: string; versao_b: string };
 }
 
@@ -47,7 +47,7 @@ function lerCreds(): Creds {
 async function garantirAgentePublicado(
   orgId: string,
   nome: string,
-  fixtures: { credential_id: string; channel_session_id: string },
+  fixtures: { channel_session_id: string },
   prioridade: number,
 ): Promise<{ agentId: string; versionId: string }> {
   const { data: existente } = await admin
@@ -92,7 +92,6 @@ async function garantirAgentePublicado(
         system_prompt: "Você atende clientes com educação e objetividade.",
         provider: "anthropic",
         model: "claude-sonnet-4-6",
-        credential_id: fixtures.credential_id,
         channel_session_id: fixtures.channel_session_id,
         status: "published",
         published_at: new Date().toISOString(),

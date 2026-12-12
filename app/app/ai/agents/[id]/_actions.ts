@@ -23,7 +23,10 @@ import { audit } from "@/lib/audit";
 import { loadAuthUser, resolveActiveOrg } from "@/lib/auth/server";
 import { ROLE_RANK } from "@/lib/auth/types";
 import { createAdminClient } from "@/lib/supabase/admin";
-import { codigoDoEscopo, mensagemDoEscopo, validarEscopoDaVersao } from "@/lib/ai/agents/escopo";
+import { normalizarIdioma } from "@/lib/i18n/idiomas";
+import { recusaDoTeto, type ValoresDoAgente } from "@/lib/planos/tetos-do-agente";
+import { motorDaPlataforma } from "@/lib/ai/modelo-da-plataforma";
+import { mensagemDoEscopo, validarEscopoDaVersao } from "@/lib/ai/agents/escopo";
 import {
   agentMcpCreateSchema,
   agentMcpPatchSchema,
@@ -39,7 +42,7 @@ import { VALID_TOOL_IDS } from "@/lib/mcp/tools";
 const UUID_RX = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
 const VERSION_COLUMNS =
-  "id, organization_id, agent_id, version_number, system_prompt, provider, model, credential_id, tool_ids, trigger_config, channel_session_id, max_steps, token_budget, cost_budget_cents, history_message_window, history_token_window, handoff_keywords, handoff_tool_enabled, handoff_legal_enabled, proposal_ai_draft_enabled, cases_enabled, split_messages, split_max_chars, followup, operator_enabled, operator_model, operator_tool_ids, status, published_at, superseded_at, created_at, created_by,pipeline_ids,knowledge_source_ids,provisioning_origin,inbound_debounce_ms";
+  "id, organization_id, agent_id, version_number, system_prompt, tool_ids, trigger_config, channel_session_id, max_steps, token_budget, history_message_window, history_token_window, handoff_keywords, handoff_tool_enabled, handoff_legal_enabled, proposal_ai_draft_enabled, cases_enabled, split_messages, split_max_chars, followup, operator_enabled, operator_tool_ids, status, published_at, superseded_at, created_at, created_by,pipeline_ids,knowledge_source_ids,provisioning_origin,inbound_debounce_ms";
 
 type ActionResult<T = void> =
   | { ok: true; data?: T }
@@ -54,6 +57,16 @@ async function ensureAdmin() {
     return { ok: false as const, error: "forbidden_role" };
   }
   return { ok: true as const, authUser, activeOrg };
+}
+
+/** O teto do plano, no formato de recusa das actions. */
+async function recusaPeloPlano(
+  admin: ReturnType<typeof createAdminClient>,
+  org: { orgId: string; locale?: string | null },
+  valores: ValoresDoAgente,
+) {
+  const acima = await recusaDoTeto(admin, org.orgId, valores, normalizarIdioma(org.locale));
+  return acima ? { ok: false as const, error: "plan_limit_reached", message: acima.message } : null;
 }
 
 // ---------------------------------------------------------------------------
@@ -164,18 +177,19 @@ export async function saveAgentDraftAction(
   if (!agent) return { ok: false, error: "not_found" };
   if (agent.archived_at) return { ok: false, error: "agent_archived" };
 
+  const acima = await recusaPeloPlano(admin, activeOrg, v);
+  if (acima) return acima;
+
   // O escopo aponta para coisas que EXISTEM nesta organização. Marcar um
   // material apagado (ou de outra organização) produz uma configuração muda: a
   // tela mostra a marcação, o assistente não acha nada, e ninguém vê erro.
   const escopo = await validarEscopoDaVersao(admin, activeOrg.orgId, {
-    provider: v.provider,
     pipeline_ids: v.pipeline_ids,
     knowledge_source_ids: v.knowledge_source_ids,
-    credential_id: v.credential_id,
     channel_session_id: v.channel_session_id,
   });
   if (!escopo.ok) {
-    return { ok: false, error: codigoDoEscopo(escopo), message: mensagemDoEscopo(escopo) };
+    return { ok: false, error: "validation_failed", message: mensagemDoEscopo(escopo) };
   }
 
   // Em QUAL rascunho esta escrita cai — pela MESMA régua que a tela usa para
@@ -203,12 +217,12 @@ export async function saveAgentDraftAction(
   //      `draft`.
   const { data: versoes } = await admin
     .from("ai_agent_versions")
-    .select("id, version_number, status")
+    .select("id, version_number, status, cost_budget_cents")
     .eq("organization_id", activeOrg.orgId)
     .eq("agent_id", agentId)
     .order("version_number", { ascending: false });
 
-  const { draft: existingDraft } = escolherVersoesDaTela(
+  const { draft: existingDraft, base } = escolherVersoesDaTela(
     versoes ?? [],
     // MEDIDA, não palpite. O ponteiro é o que o motor executa (`agent-config.ts`
     // faz `join … on v.id = a.published_version_id`); `status = 'published'` é
@@ -302,15 +316,14 @@ export async function saveAgentDraftAction(
         agent_id: agentId,
         version_number: nextNumber,
         system_prompt: v.system_prompt,
-        provider: v.provider,
-        model: v.model,
-        credential_id: v.credential_id,
+        // Histórico: quem decide o motor é a plataforma.
+        ...motorDaPlataforma(),
         tool_ids: v.tool_ids,
         trigger_config: v.trigger_config ?? undefined,
         channel_session_id: v.channel_session_id,
         max_steps: v.max_steps,
         token_budget: v.token_budget,
-        cost_budget_cents: v.cost_budget_cents,
+        cost_budget_cents: base?.cost_budget_cents ?? v.cost_budget_cents,
         history_message_window: v.history_message_window,
         history_token_window: v.history_token_window,
         handoff_keywords: v.handoff_keywords,
@@ -319,7 +332,6 @@ export async function saveAgentDraftAction(
         proposal_ai_draft_enabled: v.proposal_ai_draft_enabled,
         cases_enabled: v.cases_enabled,
         operator_enabled: v.operator_enabled,
-        operator_model: v.operator_model,
         operator_tool_ids: v.operator_tool_ids,
         pipeline_ids: v.pipeline_ids,
         knowledge_source_ids: v.knowledge_source_ids,
@@ -394,7 +406,7 @@ export async function publishAgentAction(
   const valid = new Set<string>(VALID_TOOL_IDS as readonly string[]);
   const { data: targetV } = await admin
     .from("ai_agent_versions")
-    .select("id, agent_id, tool_ids")
+    .select("id, agent_id, tool_ids, max_steps, history_message_window, history_token_window")
     .eq("id", versionId)
     .eq("organization_id", activeOrg.orgId)
     .maybeSingle();
@@ -406,6 +418,9 @@ export async function publishAgentAction(
   if (invalid.length > 0) {
     return { ok: false, error: "tool_id_invalid", details: { invalid } };
   }
+
+  const acima = await recusaPeloPlano(admin, activeOrg, targetV);
+  if (acima) return acima;
 
   const result = await publishAgentVersion(admin, {
     orgId: activeOrg.orgId,
@@ -502,7 +517,7 @@ export async function revertToVersionAction(
 
   const { data: source } = await admin
     .from("ai_agent_versions")
-    .select(VERSION_COLUMNS)
+    .select(`${VERSION_COLUMNS}, cost_budget_cents`)
     .eq("id", versionId)
     .eq("organization_id", activeOrg.orgId)
     .eq("agent_id", agentId)
@@ -517,21 +532,9 @@ export async function revertToVersionAction(
     return { ok: false, error: "tool_id_invalid", details: { invalid } };
   }
 
-  // Voltar a uma versão de quando a assinatura estava ligada regravaria o
-  // provedor que a instalação desligou — a mesma régua do salvar.
-  const escopo = await validarEscopoDaVersao(admin, activeOrg.orgId, {
-    provider: (source as { provider: string }).provider,
-  });
-  if (!escopo.ok) {
-    return { ok: false, error: codigoDoEscopo(escopo), message: mensagemDoEscopo(escopo) };
-  }
-
   // Cria draft idêntica com retry em 23505 (race no version_number).
   type SourceRow = {
     system_prompt: string;
-    provider: string;
-    model: string;
-    credential_id: string;
     tool_ids: string[];
     trigger_config: Record<string, unknown> | null;
     // Nulo desde a 0239: a versão de origem pode ser um rascunho de quem ainda
@@ -548,7 +551,6 @@ export async function revertToVersionAction(
     proposal_ai_draft_enabled: boolean;
     cases_enabled: boolean;
     operator_enabled: boolean;
-    operator_model: string | null;
     operator_tool_ids: string[];
     pipeline_ids: string[];
     knowledge_source_ids: string[];
@@ -579,9 +581,7 @@ export async function revertToVersionAction(
         agent_id: agentId,
         version_number: nextNumber,
         system_prompt: src.system_prompt,
-        provider: src.provider,
-        model: src.model,
-        credential_id: src.credential_id,
+        ...motorDaPlataforma(),
         tool_ids: src.tool_ids,
         trigger_config: src.trigger_config ?? undefined,
         channel_session_id: src.channel_session_id,
@@ -599,7 +599,6 @@ export async function revertToVersionAction(
         proposal_ai_draft_enabled: src.proposal_ai_draft_enabled,
         cases_enabled: src.cases_enabled,
         operator_enabled: src.operator_enabled,
-        operator_model: src.operator_model,
         operator_tool_ids: src.operator_tool_ids,
         // O revert leva o escopo junto: voltar para uma versão e NÃO voltar a
         // permissão dela seria publicar uma configuração que nunca existiu.
@@ -721,9 +720,12 @@ export async function createMcpAgentAction(
   const admin = createAdminClient();
 
   // Antes da primeira escrita: recusado aqui, não sobra agente órfão.
+  const acima = await recusaPeloPlano(admin, activeOrg, parsed.data.version);
+  if (acima) return acima;
+
   const escopo = await validarEscopoDaVersao(admin, activeOrg.orgId, parsed.data.version);
   if (!escopo.ok) {
-    return { ok: false, error: codigoDoEscopo(escopo), message: mensagemDoEscopo(escopo) };
+    return { ok: false, error: "validation_failed", message: mensagemDoEscopo(escopo) };
   }
 
   // Cria agent kind='mcp_agent' + v1 draft. Compensa rollback se versão falhar.
@@ -733,7 +735,7 @@ export async function createMcpAgentAction(
       organization_id: activeOrg.orgId,
       name: parsed.data.name,
       description: parsed.data.description ?? null,
-      model: parsed.data.version.model,
+      model: motorDaPlataforma().model,
       system_prompt: parsed.data.version.system_prompt,
       kind: "mcp_agent",
       priority: parsed.data.priority,
@@ -754,9 +756,7 @@ export async function createMcpAgentAction(
     agent_id: agentRow.id,
     version_number: 1,
     system_prompt: v.system_prompt,
-    provider: v.provider,
-    model: v.model,
-    credential_id: v.credential_id,
+    ...motorDaPlataforma(),
     tool_ids: v.tool_ids,
     trigger_config: v.trigger_config ?? undefined,
     channel_session_id: v.channel_session_id,
@@ -778,7 +778,6 @@ export async function createMcpAgentAction(
     // pela tela com papel Operador, escopo de funil ou material marcado produzia
     // uma versão com tudo no default do banco — desligado e vazio.
     operator_enabled: v.operator_enabled,
-    operator_model: v.operator_model,
     operator_tool_ids: v.operator_tool_ids,
     pipeline_ids: v.pipeline_ids,
     knowledge_source_ids: v.knowledge_source_ids,

@@ -54,7 +54,7 @@ describe("aba de Execuções — llm_calls traduzido para a tela", () => {
     expect(linha["status"]).toBe("completed");
   });
 
-  it("um turno com ERRO vira 'failed' e preserva o motivo", () => {
+  it("um turno com ERRO vira 'failed' e preserva o código — sem o texto cru do provedor", () => {
     const linha = paraLinhaDeExecucao(
       chamada({ status: "erro", error_code: "rate_limit", error_message: "429 do provedor" }),
     );
@@ -62,7 +62,8 @@ describe("aba de Execuções — llm_calls traduzido para a tela", () => {
     // "o agente falhou, por quê?" é a pergunta que a aba existe para responder:
     // perder o código do erro na tradução esvaziaria o conserto.
     expect(linha["error_code"]).toBe("rate_limit");
-    expect(linha["error_message"]).toBe("429 do provedor");
+    // o texto do provedor nomeia o motor: fica no `llm_calls`, não vai à tela.
+    expect(linha["error_message"]).toBeNull();
   });
 
   it("os números do turno chegam à tela com os nomes que ela usa", () => {

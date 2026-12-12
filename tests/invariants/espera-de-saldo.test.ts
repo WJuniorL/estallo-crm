@@ -24,7 +24,7 @@ import { claimJobs, enqueueJob } from "@/lib/agent-engine/queue/queue";
  *     `max_attempts = 5` e o job continua `pending` — nunca `dead`;
  *   - que o job volta do claim com a marca (`last_error`) que o worker lê para
  *     saber que ele esperou;
- *   - que o aviso na Central é UM por organização e aponta a credencial;
+ *   - que o aviso na Central é UM por organização;
  *   - que "já respondida" lê as colunas da conversa com o filtro de organização.
  *
  * Roda contra o Postgres efêmero do `scripts/test-db.sh`.
@@ -45,7 +45,6 @@ const OUTRA_ORG = "5a1d0000-0000-4000-8000-000000000002";
 const CONTATO = "5a1d0000-0000-4000-8000-000000000003";
 const SESSAO = "5a1d0000-0000-4000-8000-000000000004";
 const CONVERSA = "5a1d0000-0000-4000-8000-000000000005";
-const CREDENCIAL = "5a1d0000-0000-4000-8000-000000000006";
 const SEM_SALDO = Object.assign(
   new Error(
     "Your credit balance is too low to access the Anthropic API. Please go to Plans & Billing to upgrade or purchase credits.",
@@ -84,13 +83,6 @@ beforeAll(async () => {
      values ($1, $2, $3, $4, 'open', false) on conflict (id) do nothing`,
     [CONVERSA, ORG, CONTATO, SESSAO],
   );
-  await pool.query(
-    `insert into ai_provider_credentials
-       (id, organization_id, provider, label, api_key_encrypted, api_key_iv, api_key_tag, api_key_last4)
-     values ($1, $2, 'anthropic', 'chave', '\\x00'::bytea, '\\x00'::bytea, '\\x00'::bytea, 'AAAA')
-     on conflict (id) do nothing`,
-    [CREDENCIAL, ORG],
-  );
 });
 
 afterEach(async () => {
@@ -101,7 +93,6 @@ afterEach(async () => {
 afterAll(async () => {
   await pool.query("delete from job_queue where organization_id = any($1)", [[ORG, OUTRA_ORG]]);
   await pool.query("delete from agent_inbox_items where organization_id = any($1)", [[ORG, OUTRA_ORG]]);
-  await pool.query("delete from ai_provider_credentials where id = $1", [CREDENCIAL]);
   await pool.query("delete from conversations where id = $1", [CONVERSA]);
   await pool.query("delete from channel_sessions where id = $1", [SESSAO]);
   await pool.query("delete from contacts where id = $1", [CONTATO]);
@@ -143,9 +134,9 @@ describe("a resposta espera a recarga sem gastar tentativa", () => {
 });
 
 describe("o aviso na Central", () => {
-  it("um só por organização, em espanhol, apontando a credencial — e fecha quando o saldo volta", async () => {
-    await avisarFaltaDeSaldo(pool, ORG, SEM_SALDO);
-    await avisarFaltaDeSaldo(pool, ORG, SEM_SALDO);
+  it("um só por organização, em espanhol — e fecha quando o saldo volta", async () => {
+    await avisarFaltaDeSaldo(pool, ORG);
+    await avisarFaltaDeSaldo(pool, ORG);
     const { rows } = await pool.query(
       "select kind, severity, title, ref_kind, ref_id, status from agent_inbox_items where organization_id = $1",
       [ORG],
@@ -154,14 +145,14 @@ describe("o aviso na Central", () => {
       {
         kind: "other",
         severity: "critical",
-        title: "La IA se quedó sin saldo en el proveedor",
-        ref_kind: "ai_provider_credential",
-        ref_id: CREDENCIAL,
+        title: "La inteligencia artificial no está disponible",
+        ref_kind: null,
+        ref_id: null,
         status: "open",
       },
     ]);
 
-    await avisarFaltaDeSaldo(pool, OUTRA_ORG, SEM_SALDO);
+    await avisarFaltaDeSaldo(pool, OUTRA_ORG);
     expect(await encerrarAvisoDeFaltaDeSaldo(pool, ORG)).toBe(1);
     const { rows: depois } = await pool.query<{ organization_id: string; status: string }>(
       "select organization_id, status from agent_inbox_items where organization_id = any($1) order by organization_id",

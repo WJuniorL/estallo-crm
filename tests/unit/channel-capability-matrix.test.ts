@@ -17,7 +17,7 @@ import {
   type ProviderDeMensagem,
 } from "@/lib/channels/capabilities";
 
-const PROVIDERS = ["waha", "meta_cloud", "zernio", "zernio_social", "datafy"] as const satisfies readonly ProviderDeMensagem[];
+const PROVIDERS = ["waha", "meta_cloud", "zernio", "zernio_social", "datafy", "otis"] as const satisfies readonly ProviderDeMensagem[];
 
 /**
  * Esquecer um provider aqui passa a ser erro de COMPILAÇÃO.
@@ -71,7 +71,8 @@ describe("matriz capability × provider é exaustiva", () => {
     // deixaria o chamador seguir adiante achando que tem um canal na mão.
     expect(() => capabilitiesOf("wacalls" as ChannelProvider)).toThrow(/unknown_channel_provider/);
     expect(transportaMensagem("wacalls")).toBe(false);
-    for (const p of PROVIDERS) expect(transportaMensagem(p)).toBe(true);
+    // `otis` tem adapter e capabilities, mas não é canal do cliente.
+    for (const p of PROVIDERS) expect(transportaMensagem(p)).toBe(p !== "otis");
     // Provider mais novo que este código (clone que atualizou o schema antes da
     // imagem) também não serve para mandar recado.
     expect(transportaMensagem("telegram")).toBe(false);

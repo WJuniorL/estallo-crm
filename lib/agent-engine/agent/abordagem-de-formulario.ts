@@ -42,6 +42,7 @@ import type { ModelMessage } from 'ai';
 
 import { loadPublishedAgentConfigById } from './agent-config';
 import { formatarParaWhatsApp } from './formato-whatsapp';
+import { NAO_REVELE_O_MOTOR } from '@/lib/ai/modelo-da-plataforma';
 import { runModelCall, type LlmEdgeConfig } from '../edge/llm/run-model-call';
 
 export interface AbordagemDeFormularioInput {
@@ -220,7 +221,7 @@ export async function gerarAbordagemDeFormulario(
   // O prompt do agente PRIMEIRO (é o prefixo estável, e é quem ele é); o modo
   // depois, porque é o que muda por chamada — e a instrução do OPERADOR vai
   // junto, no system, longe do conteúdo público. Ver blocoDeModo.
-  const system = `${agent.systemPrompt}\n\n${blocoDeModo(input.origemDaAbordagem, nonce, input.instrucao)}`;
+  const system = `${agent.systemPrompt}\n\n${NAO_REVELE_O_MOTOR}\n\n${blocoDeModo(input.origemDaAbordagem, nonce, input.instrucao)}`;
 
   // A mensagem do usuário carrega SÓ conteúdo — nada aqui tem autoridade.
   // `origem` é o nome da fonte, escrito por quem administra o CRM, mas entra no
@@ -244,8 +245,6 @@ export async function gerarAbordagemDeFormulario(
     purpose: 'automation_ai_message',
     system,
     messages,
-    model: agent.model,
-    llmOverride: { provider: agent.provider, credentialId: agent.credentialId },
     // SEM tools e SEM maxSteps: o SDK para no 1º step e `result.text` vem
     // pronto. Quem envia é a ação da automação, com janela e opt-out.
   });

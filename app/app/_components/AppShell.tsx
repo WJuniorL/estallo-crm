@@ -6,6 +6,7 @@ import { TopBar } from "@/components/shell/TopBar";
 import { BarraInferior } from "@/components/shell/BarraInferior";
 import { ProvedorDoChatSuspenso } from "@/components/chat-suspenso/ChatSuspensoContext";
 import { ChatSuspenso } from "@/components/chat-suspenso/ChatSuspenso";
+import { BotaoOtis } from "@/components/otis/BotaoOtis";
 import { BarraDeProgressoNavegacao } from "@/components/shell/BarraDeProgressoNavegacao";
 import { useCicloDePresenca } from "@/hooks/atendimento/usePresenca";
 import { useSinalDePresenca } from "@/hooks/atendimento/useSinalDePresenca";
@@ -73,7 +74,7 @@ export function AppShell({ sidebarCollapsed, podeAtender, children }: AppShellPr
     // O chat suspenso mora na casca: navegar entre módulos não o desmonta, e o
     // card do funil e a lista de tarefas (filhos do `<main>`) o alcançam.
     <ProvedorDoChatSuspenso>
-    <div className="flex min-h-dvh w-full bg-background">
+    <div className="flex min-h-[calc(100dvh-var(--faixas-topo,0px))] w-full bg-background">
       <BarraDeProgressoNavegacao />
       <div className="hidden md:block">
         <Sidebar collapsed={sidebarCollapsed} />
@@ -97,7 +98,7 @@ export function AppShell({ sidebarCollapsed, podeAtender, children }: AppShellPr
         SEGUNDA medida da mesma coisa — a que discordava e deixava a barra por
         cima da lista.
       */}
-      <div className="flex min-h-dvh min-w-0 flex-1 flex-col">
+      <div className="flex min-h-[calc(100dvh-var(--faixas-topo,0px))] min-w-0 flex-1 flex-col">
         <TopBar />
         {/*
           O RODAPÉ DESCONTA O QUE AS PEÇAS FIXAS OCUPAM (issue #1305).
@@ -142,6 +143,7 @@ export function AppShell({ sidebarCollapsed, podeAtender, children }: AppShellPr
       */}
       <BarraInferior />
       <ChatSuspenso />
+      <BotaoOtis variante="flutuante" />
     </div>
     </ProvedorDoChatSuspenso>
   );

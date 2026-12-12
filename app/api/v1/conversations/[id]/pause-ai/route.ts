@@ -36,6 +36,7 @@ import type { NextRequest } from "next/server";
 
 import { audit } from "@/lib/audit";
 import { ok, fail } from "@/lib/api/wrappers";
+import { recusaDoOtis } from "@/lib/otis/conversa";
 import { requireRole } from "@/lib/auth/require-role";
 import { registrarTrocaDeComando } from "@/lib/inbox/atividade-de-comando";
 import { createClient } from "@/lib/supabase/server";
@@ -71,12 +72,14 @@ export async function POST(_req: NextRequest, ctx: RouteCtx): Promise<Response> 
   // escopo pausar o automático de uma conversa que ele nem enxerga.
   const { data: convData, error: convErr } = await supabase
     .from("conversations")
-    .select("id, contact_id, status, assigned_to_user_id, bot_silenced_until")
+    .select("id, contact_id, status, assigned_to_user_id, bot_silenced_until, otis_user_id")
     .eq("id", id)
     .eq("organization_id", org.orgId)
     .maybeSingle();
   if (convErr) return fail("internal_error", convErr.message, 500, { requestId });
   if (!convData) return fail("not_found", t("Conversa não encontrada."), 404, { requestId });
+
+  if ((convData as { otis_user_id?: string | null }).otis_user_id) return recusaDoOtis(requestId, user.idioma);
 
   const conv = convData as unknown as {
     id: string;

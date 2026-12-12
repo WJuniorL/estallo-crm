@@ -87,6 +87,7 @@ export async function GET(): Promise<Response> {
       .from("contacts")
       .select(COLUNAS_DO_CONTATO, pagina === 0 ? { count: "exact" } : undefined)
       .eq("organization_id", org.orgId)
+      .eq("kind", "person")
       .is("is_merged_into", null)
       .eq("is_anonymized", false)
       .order("created_at", { ascending: true })

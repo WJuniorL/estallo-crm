@@ -79,12 +79,8 @@ interface FieldChange {
 
 function buildFieldChanges(a: AgentVersionRow, b: AgentVersionRow): FieldChange[] {
   const fields: Array<[keyof AgentVersionRow, string]> = [
-    ["provider", "Provider"],
-    ["model", "Model"],
     ["channel_session_id", "Canal"],
     ["max_steps", "max_steps"],
-    ["token_budget", "token_budget"],
-    ["cost_budget_cents", "cost_budget_cents"],
     ["history_message_window", "history_message_window"],
     ["history_token_window", "history_token_window"],
     ["handoff_tool_enabled", "handoff_tool_enabled"],

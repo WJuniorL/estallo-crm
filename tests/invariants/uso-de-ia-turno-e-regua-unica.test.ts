@@ -43,8 +43,7 @@ function ultimaLinha(saida: string): string {
 function totais(purpose: string | null = null, agente: string | null = null): Totais {
   const literal = (v: string | null) => (v ? `'${v}'` : "null");
   const saida = sql(`
-    set role authenticated;
-    select set_config('request.jwt.claims', '{"sub":"${USUARIO}","role":"authenticated"}', false);
+    set role service_role;
     select public.fn_uso_de_ia('${ORG}', '${DESDE}', '${ATE}', ${literal(agente)}, ${literal(purpose)})::text;
   `);
   return (JSON.parse(ultimaLinha(saida)) as { totais: Totais }).totais;

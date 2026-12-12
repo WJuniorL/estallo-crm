@@ -5,7 +5,7 @@ import { requireRole } from "@/lib/auth/require-role";
 import { requireSupportWrite } from "@/lib/impersonate/support";
 import { createClient } from "@/lib/supabase/server";
 import { gerarMudancas } from "@/lib/propostas/assistente";
-import { LlmBudgetExceededError, LlmProviderUnknownError, LlmModelNotEnabledError } from "@/lib/agent-engine/edge/llm/run-model-call";
+import { LlmBudgetExceededError, LlmProviderUnknownError } from "@/lib/agent-engine/edge/llm/run-model-call";
 
 vi.mock("@/lib/propostas/porta", () => ({ sePropostasDesligadas: vi.fn(async () => null) }));
 vi.mock("@/lib/auth/require-role", () => ({ requireRole: vi.fn() }));
@@ -26,7 +26,7 @@ function pedido(corpo: unknown): NextRequest {
 }
 
 interface MundoOpts {
-  lancarNoGerar?: "orcamento" | "provider" | "model";
+  lancarNoGerar?: "orcamento" | "provider";
   status?: string;
   suporteReadOnly?: boolean;
   briefingJson?: Record<string, unknown> | null;
@@ -108,10 +108,7 @@ function montarMundoDeAssistente(opts: MundoOpts = {}) {
       throw new LlmBudgetExceededError();
     }
     if (opts.lancarNoGerar === "provider") {
-      throw new LlmProviderUnknownError("xyz");
-    }
-    if (opts.lancarNoGerar === "model") {
-      throw new LlmModelNotEnabledError("modelo-x");
+      throw new LlmProviderUnknownError();
     }
     return {
       mudancas: [{ tipo: "editar_proposta", campo: "titulo", de: "x", para: "y" }],

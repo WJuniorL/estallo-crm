@@ -25,7 +25,6 @@ import type pg from "pg";
 import type { Logger } from "../../obs/logger";
 import type { ProviderRegistry } from "../../edge/llm/providers";
 import { runModelCall, type LlmEdgeConfig } from "../../edge/llm/run-model-call";
-import type { LlmResolveOverride } from "../../edge/llm/credentials";
 import { extrairObjetoJsonDoTexto } from "@/lib/agent-engine/texto/extrair-json-do-texto";
 import type { EvidenciaComercial } from "./evidencias-comerciais";
 import type { ContextoDaRevisao } from "./contexto-da-revisao";
@@ -269,8 +268,6 @@ export async function classifyPromise(
   ids: { tenantId: string; leadId?: string | null; jobId?: string },
   args: {
     candidate: string;
-    model?: string;
-    llmOverride?: LlmResolveOverride;
     /** Somente evidências recolhidas das consultas reais do servidor neste turno. */
     commercialEvidence?: readonly EvidenciaComercial[];
     /** Conversa curada pelo servidor, nunca autorização comercial. */
@@ -286,8 +283,6 @@ export async function classifyPromise(
       ...(ids.leadId != null ? { leadId: ids.leadId } : {}),
       ...(ids.jobId !== undefined ? { jobId: ids.jobId } : {}),
       purpose: "promise_semantic",
-      ...(args.model !== undefined ? { model: args.model } : {}),
-      ...(args.llmOverride !== undefined ? { llmOverride: args.llmOverride } : {}),
       ...(args.commercialEvidence?.length ? { system: INSTRUCAO_COM_EVIDENCIAS } : {}),
       messages: args.commercialEvidence?.length
         ? [

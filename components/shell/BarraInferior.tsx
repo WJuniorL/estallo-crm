@@ -5,6 +5,7 @@ import { usePathname } from "next/navigation";
 
 import { ContadorDaFila } from "@/components/shell/ContadorDaFila";
 import { ContadorDeCasos } from "@/components/shell/ContadorDeCasos";
+import { BotaoOtis } from "@/components/otis/BotaoOtis";
 import { GavetaDeNavegacao } from "@/components/shell/MobileSidebar";
 import { useAuth } from "@/hooks/auth/AuthProvider";
 import { useT } from "@/hooks/i18n/useT";
@@ -118,10 +119,10 @@ export function BarraInferior() {
     .filter((d): d is NavDestination => d !== undefined)
     .slice(0, VAGAS);
 
-  // Sem nenhuma aba não há barra: um rodapé com só o "Mais" ocuparia altura da
-  // tela para repetir o hambúrguer que já está na barra de cima. Acontece com
-  // papel `viewer` numa instalação com quase tudo desligado.
-  if (abas.length === 0) return null;
+  // Sem aba nenhuma a barra ainda existe para quem é membro: é a única porta do
+  // Otis no celular. Sem organização resolvida, ou no suporte (sem Otis), não há
+  // o que mostrar além do hambúrguer que já está em cima.
+  if (abas.length === 0 && (!activeOrg?.role || user.support)) return null;
 
   return (
     <nav
@@ -194,6 +195,10 @@ export function BarraInferior() {
         */}
         <li className="flex min-w-0 flex-1">
           <GavetaDeNavegacao comoAba />
+        </li>
+        {/* A sexta vaga, no canto direito: o Otis. */}
+        <li className="flex min-w-0 flex-1">
+          <BotaoOtis variante="aba" />
         </li>
       </ul>
     </nav>

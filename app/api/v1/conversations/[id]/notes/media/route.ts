@@ -27,6 +27,7 @@ import { randomUUID } from "node:crypto";
 import { type NextRequest } from "next/server";
 
 import { fail, ok } from "@/lib/api/wrappers";
+import { recusaDoOtis } from "@/lib/otis/conversa";
 import { resolveAuthDual, tetoDeEscritaDoToken } from "@/lib/api/auth-dual";
 import { IDIOMA_PADRAO } from "@/lib/i18n/idiomas";
 import { extFromMime, MAX_MEDIA_BYTES } from "@/lib/messaging/media/types";
@@ -71,12 +72,13 @@ export async function POST(req: NextRequest, ctx: RouteCtx): Promise<Response> {
 
   const { data: conv, error: convErr } = await supabase
     .from("conversations")
-    .select("id")
+    .select("id, otis_user_id")
     .eq("id", conversationId)
     .eq("organization_id", activeOrg.orgId)
     .maybeSingle();
   if (convErr) return fail("internal_error", t("Erro ao validar conversa."), 500, { requestId });
   if (!conv) return fail("not_found", t("Conversa não encontrada."), 404, { requestId });
+  if (conv.otis_user_id) return recusaDoOtis(requestId, authz.idioma ?? IDIOMA_PADRAO);
 
   // Guard de DoS: rejeita pelo Content-Length ANTES de bufferizar o corpo.
   const declared = Number(req.headers.get("content-length") ?? 0);

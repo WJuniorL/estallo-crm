@@ -1,15 +1,14 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
-const mocks = vi.hoisted(() => ({ channels: vi.fn(), publish: vi.fn(), platformKey: vi.fn() }));
+const mocks = vi.hoisted(() => ({ channels: vi.fn(), publish: vi.fn() }));
 vi.mock('@/lib/channels/selectable', () => ({ listSelectableChannels: mocks.channels }));
 vi.mock('@/lib/ai/agents/publish', () => ({ publishAgentVersion: mocks.publish }));
-vi.mock('@/lib/ai/runtime/agent', () => ({ chaveDePlataforma: mocks.platformKey }));
 vi.mock('@/lib/supabase/admin', () => ({ createAdminClient: vi.fn() }));
 
 import { publishFirstVersion } from '@/lib/ai/agents/first-publication';
 
 const org = 'org-A', agentId = 'agent-A', user = 'admin-A';
-const selection = { channelId: 'channel-A', provider: 'openai', model: 'model-A', credentialId: 'credential-A' };
+const selection = { channelId: 'channel-A' };
 type Row = Record<string, unknown> & { id: string };
 
 /** Stateful PostgREST seam: retries see the exact draft persisted by the first call. */
@@ -65,7 +64,7 @@ function publish(db: ReturnType<typeof database>, prompt = 'PROMPT ORIGINAL', pi
 beforeEach(() => {
   vi.clearAllMocks();
   mocks.channels.mockResolvedValue([{ id: 'channel-A' }]);
-  mocks.platformKey.mockReturnValue(null);
+  vi.stubEnv('OPENAI_API_KEY', 'chave-da-instalacao');
   mocks.publish.mockResolvedValue({ ok: true });
 });
 
@@ -77,8 +76,8 @@ describe('primeira publicação e retomada segura da reconciliação', () => {
     expect(await publish(db)).toMatchObject({ published: false, reason: 'failed' });
     expect(db.versions).toHaveLength(1);
     const saved = structuredClone(db.versions[0]);
-    expect(saved).toMatchObject({ system_prompt: 'PROMPT ORIGINAL', provider: 'openai', model: 'model-A',
-      credential_id: 'credential-A', channel_session_id: 'channel-A', provisioning_origin: 'legacy_reconciliation',
+    expect(saved).toMatchObject({ system_prompt: 'PROMPT ORIGINAL', provider: 'openai', model: 'gpt-6-luna',
+      credential_id: null, channel_session_id: 'channel-A', provisioning_origin: 'legacy_reconciliation',
       status: 'draft', tool_ids: [], pipeline_ids: [] });
     expect(await publish(db)).toEqual({ published: true });
     expect(db.versions).toEqual([saved]);

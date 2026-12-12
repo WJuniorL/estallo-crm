@@ -10,7 +10,12 @@ export function requestTurnDeps(): InboundTurnDeps {
   const env = loadEnv();
   const fixture = process.env.INTERNAL_AGENT_RUN_STUB === 'true';
   const llmCfg = llmEdgeConfigFromEnv(env);
-  if (fixture) llmCfg.anthropicApiKey = 'local-controlled-provider';
+  if (fixture) {
+    const chaveDeTeste = 'local-controlled-provider';
+    llmCfg.openaiApiKey = chaveDeTeste;
+    llmCfg.anthropicApiKey = chaveDeTeste;
+    llmCfg.openrouterApiKey = chaveDeTeste;
+  }
   return {
     ...(fixture
       ? {

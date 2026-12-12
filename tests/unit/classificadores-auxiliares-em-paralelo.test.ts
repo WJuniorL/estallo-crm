@@ -29,23 +29,17 @@ import { describe, expect, it } from "vitest";
 import ts from "typescript";
 
 const INBOUND = join(process.cwd(), "lib/agent-engine/agent/inbound-turn.ts");
-/**
- * O Jev na camada anti-manipulação (`perguntarManipulacaoAoJev`) entra na lista:
- * ele é "latência adicional zero" só enquanto for elemento do MESMO array — o
- * turno espera o mais lento dos três, nunca a soma.
- */
-const CLASSIFICADORES = ["classifyStage", "classifyJailbreak", "perguntarManipulacaoAoJev"] as const;
+const CLASSIFICADORES = ["classifyStage", "classifyJailbreak"] as const;
 
 /**
  * Para cada chamada a um classificador, devolve o `Promise.all` que a contém
  * como elemento de array (direto ou por um ternário), ou `null` se ela é
  * esperada sozinha.
  *
- * Também vale a chamada guardada numa `const` que é elemento do array — é assim
- * que o turno segura a promessa do Jev para gravar o custo dele quando o teto de
- * gasto derruba o classificador de sempre (R8). A promessa já corre desde a
- * `const`, então só conta se NINGUÉM a espera antes do `Promise.all`: um
- * `await` dela antes é a mesma espera em série, com outro nome.
+ * Também vale a chamada guardada numa `const` que é elemento do array. A
+ * promessa já corre desde a `const`, então só conta se NINGUÉM a espera antes
+ * do `Promise.all`: um `await` dela antes é a mesma espera em série, com outro
+ * nome.
  */
 function paralelismoDosClassificadores(texto: string) {
   const ast = ts.createSourceFile("inbound.ts", texto, ts.ScriptTarget.Latest, true);
@@ -140,19 +134,9 @@ describe("classificadores auxiliares do turno — em paralelo, nunca em série",
     ]);
   });
 
-  it("controle negativo: a promessa guardada numa const e esperada ANTES do Promise.all é acusada", () => {
-    const ancora = "    const [stageResultado, jailbreakVerdict, manipulacaoDoJev] = await Promise.all([";
-    const sabotado = fonte.replace(ancora, `    await perguntaAoJev;\n${ancora}`);
-    expect(sabotado).not.toBe(fonte);
-    const achados = paralelismoDosClassificadores(sabotado);
-    expect(achados.filter((a) => a.promiseAll === null).map((a) => a.nome)).toEqual([
-      "perguntarManipulacaoAoJev",
-    ]);
-  });
-
   it("controle negativo: dois Promise.all separados (um por classificador) são acusados", () => {
     const sabotado = fonte.replace(
-      "const [stageResultado, jailbreakVerdict, manipulacaoDoJev] = await Promise.all([",
+      "const [stageResultado, jailbreakVerdict] = await Promise.all([",
       "const [stageResultado] = await Promise.all([",
     );
     expect(sabotado).not.toBe(fonte);

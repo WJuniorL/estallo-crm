@@ -401,7 +401,6 @@ export async function handleAudioSocketConnection(socket: net.Socket, uuid: stri
     agentInstructions: agent.systemPrompt,
     voice: agent.voice,
     voiceSpeed: agent.voiceSpeed,
-    voiceModel: agent.voiceModel,
     apiKey: agent.apiKey,
     onTranscriptTurn: (turn) => appendAudioSocketTranscriptTurn(uuid, turn),
     onCallEnded: () => finalizeAudioSocketCall(uuid),

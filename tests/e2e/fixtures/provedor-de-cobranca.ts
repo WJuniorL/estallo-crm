@@ -12,6 +12,9 @@
  * `invoice.created`, portal com troca de plano, chave em query e trial_end com
  * menos de 48 h dão 400.
  *
+ * Recarga de Otis Coins: a mesma rota de checkout com `mode=payment`, relida em
+ * GET /v1/checkout/sessions/:id.
+ *
  * Páginas humanas: /checkout/:id, /fatura/:id (o "Pagar agora") e /portal/:cliente.
  * Controle do teste: `cobrarAgora`, `atrasar` e `enviarAvisoForjado`.
  * O dialeto Asaas mora em /v3 e /i/:cobranca do MESMO servidor (provedor-de-cobranca-asaas.ts).
@@ -52,6 +55,10 @@ interface SessaoDoDuble {
   id: string; customer: string; client_reference_id: string | null; success_url: string; cancel_url: string;
   product: string; unit_amount: number; interval: Intervalo; trial_end: number | null;
   metadata: Record<string, string>; status: "open" | "complete"; subscription: string | null; expires_at: number;
+}
+interface RecargaDoDuble {
+  id: string; customer: string; success_url: string; cancel_url: string; nome: string; valor: number;
+  metadata: Record<string, string>; paga: boolean; expires_at: number;
 }
 interface ClienteDoDuble { id: string; email: string; name: string; organizacao: string | null }
 interface EndpointDoDuble { id: string; url: string; secret: string; eventos: string[]; marca: string }
@@ -137,6 +144,7 @@ export async function subirProvedorDeCobranca(opcoes: { porta: number }): Promis
   const clientes = new Map<string, ClienteDoDuble>();
   const produtos = new Map<string, string>();
   const sessoes = new Map<string, SessaoDoDuble>();
+  const recargas = new Map<string, RecargaDoDuble>();
   const assinaturas = new Map<string, AssinaturaDoDuble>();
   const faturas = new Map<string, FaturaDoDuble>();
   const portais: Array<{ id: string; marca: string }> = [];
@@ -173,6 +181,11 @@ export async function subirProvedorDeCobranca(opcoes: { porta: number }): Promis
     id: s.id, object: "checkout.session", mode: "subscription", status: s.status, customer: s.customer,
     client_reference_id: s.client_reference_id, subscription: s.subscription, livemode: false, metadata: s.metadata,
     url: s.status === "open" ? `${base}/checkout/${s.id}` : null, expires_at: s.expires_at,
+  });
+  const objRecarga = (r: RecargaDoDuble) => ({
+    id: r.id, object: "checkout.session", mode: "payment", status: r.paga ? "complete" : "open",
+    payment_status: r.paga ? "paid" : "unpaid", customer: r.customer, livemode: false, metadata: r.metadata,
+    amount_total: r.valor, currency: "brl", url: r.paga ? null : `${base}/checkout/${r.id}`, expires_at: r.expires_at,
   });
   const objEndpoint = (e: EndpointDoDuble, comSegredo: boolean) => ({
     id: e.id, object: "webhook_endpoint", url: e.url, enabled_events: e.eventos, status: "enabled", livemode: false,
@@ -319,6 +332,24 @@ export async function subirProvedorDeCobranca(opcoes: { porta: number }): Promis
       produtos.set(idDoProduto, corpo.name ?? produtos.get(idDoProduto) ?? idDoProduto);
       return json(res, 200, { id: idDoProduto, object: "product", name: produtos.get(idDoProduto), active: corpo.active !== "false" });
     }
+    if (metodo === "POST" && p === "/v1/checkout/sessions" && corpo.mode === "payment") {
+      const cliente = corpo.customer ?? "";
+      const valor = Number(corpo["line_items[0][price_data][unit_amount]"]);
+      if (!clientes.has(cliente) || corpo["line_items[0][price_data][currency]"] !== "brl" || !Number.isInteger(valor)
+        || !corpo.success_url || !corpo.cancel_url) return erroDaApi(res, 400, "recarga fora do contrato");
+      const metadata = Object.fromEntries(pares.filter(([k]) => k.startsWith("metadata[")).map(([k, v]) => [k.slice(9, -1), v]));
+      const r: RecargaDoDuble = {
+        id: novoId("cs"), customer: cliente, success_url: corpo.success_url, cancel_url: corpo.cancel_url,
+        nome: corpo["line_items[0][price_data][product_data][name]"] ?? "", valor, metadata, paga: false, expires_at: agoraS() + DIA_EM_S,
+      };
+      recargas.set(r.id, r);
+      return json(res, 200, objRecarga(r));
+    }
+    const recargaLida = /^\/v1\/checkout\/sessions\/([^/]+)$/.exec(p);
+    if (metodo === "GET" && recargaLida) {
+      const r = recargas.get(recargaLida[1] ?? "");
+      return r ? json(res, 200, objRecarga(r)) : erroDaApi(res, 404, `No such session: ${recargaLida[1]}`, "resource_missing");
+    }
     if (metodo === "POST" && p === "/v1/checkout/sessions") {
       const cliente = corpo.customer ?? "";
       const valor = Number(corpo["line_items[0][price_data][unit_amount]"]);
@@ -386,6 +417,19 @@ export async function subirProvedorDeCobranca(opcoes: { porta: number }): Promis
   async function paginas(req: IncomingMessage, res: ServerResponse, url: URL): Promise<void> {
     const post = req.method === "POST";
     let achado = /^\/checkout\/([^/]+)(\/pagar)?$/.exec(url.pathname);
+    const recarga = achado ? recargas.get(achado[1] ?? "") : undefined;
+    if (recarga) {
+      if (post && achado?.[2]) {
+        recarga.paga = true;
+        await enviar("checkout.session.completed", objRecarga(recarga));
+        res.writeHead(303, { location: recarga.success_url });
+        return void res.end();
+      }
+      return pagina(res, 200, "Checkout de teste",
+        `<p>${escapar(recarga.nome)}</p><p>${reais(recarga.valor)}</p>`
+        + `<form method="post" action="/checkout/${recarga.id}/pagar"><button type="submit">Pagar com cartão de teste</button></form>`
+        + `<p><a href="${escapar(recarga.cancel_url)}">Voltar sem pagar</a></p>`);
+    }
     if (achado) {
       const s = sessoes.get(achado[1] ?? "");
       if (!s) return pagina(res, 404, "Checkout não encontrado", "<p>Sessão desconhecida.</p>");

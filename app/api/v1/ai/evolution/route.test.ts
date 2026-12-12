@@ -4,6 +4,7 @@ const requireRole = vi.fn();
 vi.mock('@/lib/auth/require-role', () => ({ requireRole: (...a: unknown[]) => requireRole(...a) }));
 
 const from = vi.fn();
+vi.mock('@/lib/supabase/admin', () => ({ createAdminClient: () => ({ from }) }));
 vi.mock('@/lib/supabase/server', () => ({ createClient: async () => ({ from }) }));
 
 import { GET } from './route';
@@ -74,7 +75,7 @@ function fakeDb(
 beforeEach(() => {
   requireRole.mockReset();
   from.mockReset();
-  requireRole.mockResolvedValue({ ok: true, org: { orgId: 'org-1' }, user: { idioma: 'pt-BR' } });
+  requireRole.mockResolvedValue({ ok: true, org: { orgId: 'org-1' }, user: { idioma: 'pt-BR', is_platform_admin: true } });
   fakeDb();
 });
 

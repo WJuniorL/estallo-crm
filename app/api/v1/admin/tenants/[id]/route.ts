@@ -68,6 +68,18 @@ export async function GET(
     return fail("not_found", "Tenant not found", 404, { requestId });
   }
 
+  // A conversa com o Otis não é uso de atendimento: fora das duas contagens.
+  const { data: canalDoOtis } = await admin
+    .from("channel_sessions")
+    .select("id")
+    .eq("organization_id", id)
+    .eq("provider", "otis")
+    .maybeSingle();
+  const mensagens = admin
+    .from("messages")
+    .select("*", { count: "exact", head: true })
+    .eq("organization_id", id);
+
   // Run counts in parallel — service role, all cross-tenant reads are intentional
   const [
     usersRes,
@@ -87,11 +99,9 @@ export async function GET(
     admin
       .from("conversations")
       .select("*", { count: "exact", head: true })
-      .eq("organization_id", id),
-    admin
-      .from("messages")
-      .select("*", { count: "exact", head: true })
-      .eq("organization_id", id),
+      .eq("organization_id", id)
+      .is("otis_user_id", null),
+    canalDoOtis ? mensagens.neq("channel_session_id", canalDoOtis.id) : mensagens,
     admin
       .from("crm_leads")
       .select("*", { count: "exact", head: true })

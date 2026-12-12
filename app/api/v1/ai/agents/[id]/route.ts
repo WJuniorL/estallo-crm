@@ -13,6 +13,7 @@ import { resolveAuthDual, tetoDeEscritaDoToken } from "@/lib/api/auth-dual";
 import { ok, fail } from "@/lib/api/wrappers";
 import { audit } from "@/lib/audit";
 import { createAdminClient } from "@/lib/supabase/admin";
+import { recusaDoTeto } from "@/lib/planos/tetos-do-agente";
 import { traduzir } from "@/lib/i18n/dicionario";
 import {
   agentPatchSchema,
@@ -23,7 +24,7 @@ import {
 export const dynamic = "force-dynamic";
 
 const AGENT_COLUMNS =
-  "id, organization_id, name, description, model, system_prompt, is_active, is_default, kind, channel, priority, published_version_id, paused_at, operation_mode, operation_revision, archived_at, config, guardrails, active_kb_version_id, created_at, updated_at";
+  "id, organization_id, name, description, system_prompt, is_active, is_default, kind, channel, priority, published_version_id, paused_at, operation_mode, operation_revision, archived_at, config, guardrails, active_kb_version_id, created_at, updated_at";
 
 type RouteCtx = { params: Promise<{ id: string }> };
 
@@ -150,7 +151,7 @@ export async function PATCH(req: NextRequest, ctx: RouteCtx): Promise<Response> 
 
   // ─── CONTEÚDO DE VERSÃO PUBLICADA NÃO SE EDITA PELO CADASTRO ───────────
   //
-  // `system_prompt` e `model` existem nas DUAS tabelas. Quando há versão
+  // `system_prompt` existe nas DUAS tabelas. Quando há versão
   // publicada, é a versão que o motor lê (`agent-config.ts:123`) — gravar em
   // `ai_agents` devolvia 200, a tela mostrava o texto novo, e o agente seguia
   // respondendo ao cliente com o prompt anterior. Sem erro em lugar nenhum.
@@ -161,7 +162,7 @@ export async function PATCH(req: NextRequest, ctx: RouteCtx): Promise<Response> 
   //
   // Sem versão publicada, `ai_agents.system_prompt` É a fonte legítima (é o que
   // `workers/ai-response-worker.ts` lê), e continua editável. (issue #456)
-  const CONTEUDO_DA_VERSAO = ["system_prompt", "model"] as const;
+  const CONTEUDO_DA_VERSAO = ["system_prompt"] as const;
   if (existing.published_version_id != null) {
     const barrados = CONTEUDO_DA_VERSAO.filter((c) => patch[c] !== undefined);
     if (barrados.length > 0) {
@@ -169,7 +170,7 @@ export async function PATCH(req: NextRequest, ctx: RouteCtx): Promise<Response> 
         "state_conflict",
         `Este agente tem uma versão publicada, e é ela que o atendimento executa. ` +
           `Mudança de conteúdo (${barrados.join(", ")}) = versão draft nova; publica. ` +
-          `Edite pela aba Modelo do editor de versões.`,
+          `Edite pelo editor de versões.`,
         409,
         {
           requestId,
@@ -177,6 +178,14 @@ export async function PATCH(req: NextRequest, ctx: RouteCtx): Promise<Response> 
         },
       );
     }
+  }
+
+  // Só quando o valor MUDA: a tela devolve o `config` inteiro, e quem desceu de
+  // plano precisa conseguir salvar o resto (o motor já corta no teto).
+  const trechos = patch.config?.rag_top_k;
+  if (trechos !== undefined && trechos !== (existing.config as { rag_top_k?: unknown } | null)?.rag_top_k) {
+    const acima = await recusaDoTeto(admin, organizationId, { rag_top_k: trechos }, authz.idioma ?? "pt-BR");
+    if (acima) return fail("plan_limit_reached", acima.message, 409, { requestId, details: acima });
   }
 
   // Build UPDATE payload. Para `config`, faz merge preservando defaults.
@@ -187,7 +196,6 @@ export async function PATCH(req: NextRequest, ctx: RouteCtx): Promise<Response> 
   if (patch.name !== undefined) update.name = patch.name;
   if (patch.description !== undefined) update.description = patch.description;
   if (patch.is_active !== undefined) update.is_active = patch.is_active;
-  if (patch.model !== undefined) update.model = patch.model;
   if (patch.system_prompt !== undefined) update.system_prompt = patch.system_prompt;
   if (patch.guardrails !== undefined) update.guardrails = patch.guardrails;
 

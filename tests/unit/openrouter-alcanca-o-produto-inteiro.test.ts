@@ -48,7 +48,7 @@ describe("a chave da OpenRouter chega ao seam", () => {
     // decifragem AES — está coberto no invariante com Postgres real. Aqui o
     // alvo é a existência do RAMO, que é o que faltava.
     const fonte = readFileSync("lib/agent-engine/edge/llm/credentials.ts", "utf8");
-    expect(fonte).toMatch(/provider === 'openrouter' && cfg\.openrouterApiKey/);
+    expect(fonte).toMatch(/openrouter: cfg\.openrouterApiKey/);
   });
 });
 
@@ -85,59 +85,9 @@ describe("capacidade num roteador é do MODELO, não do provedor", () => {
   });
 });
 
-describe("o aviso de boot lê a mesma régua que a execução", () => {
-  it("OPENROUTER_API_KEY conta como chave de IA configurada", () => {
-    const fonte = readFileSync("lib/env.ts", "utf8");
-    const condicao = /if \(\s*!env\.AI_GATEWAY_API_KEY\s*&&\s*!env\.ANTHROPIC_API_KEY([^)]*)\)/.exec(fonte);
-    expect(condicao, "não achei o aviso de chave de IA no lib/env.ts — instrumento cego").not.toBeNull();
-    expect(
-      condicao?.[1],
-      "o boot avisa que a IA está muda numa instalação só-OpenRouter, em que ela não está",
-    ).toContain("OPENROUTER_API_KEY");
-  });
-});
-
-describe("o worker de mídia obedece ao painel", () => {
-  it("lê o binding de visao_de_imagem antes de resolver o modelo", () => {
-    // O ponto é editável na tela (sem `fixo`, fora dos governados pelo agente
-    // publicado). Enquanto o worker resolvia só pela config da org, a tela
-    // aceitava a escolha, dizia "salvo", gravava a linha — e a descrição de
-    // imagem seguia no modelo padrão. É a classe de defeito que o próprio
-    // `gateway-binding.ts` declara ter vindo matar.
-    const fonte = readFileSync("workers/media-derive-worker.ts", "utf8");
-    expect(fonte).toMatch(/lerBindingDoPonto\(\s*admin,\s*row\.organization_id,\s*"visao_de_imagem"\s*\)/);
-    expect(fonte).toContain("ai_purpose_bindings");
-  });
-
+describe("o worker de mídia", () => {
   it("a chave da OpenRouter é passada ao seam da derivação", () => {
     const fonte = readFileSync("workers/media-derive-worker.ts", "utf8");
     expect(fonte).toMatch(/openrouterApiKey: process\.env\.OPENROUTER_API_KEY/);
-  });
-});
-
-describe("o instalador grava o provedor escolhido no banco", () => {
-  it("o install.sh atualiza settings.llm.provider quando não é anthropic", () => {
-    // `fn_seed_org_llm_defaults` semeia 'anthropic' fixo. Sem esta atualização,
-    // a pergunta "qual IA vai atender" não muda nada para o agent-engine.
-    const fonte = readFileSync("hostgator-setup-kit/install.sh", "utf8");
-    expect(fonte).toMatch(/jsonb_set\(\s*\n?\s*coalesce\(settings, '\{\}'::jsonb\), '\{llm,provider\}'/);
-    expect(fonte).toContain("${AI_PROVIDER}");
-  });
-
-  it("o bootstrap-owner faz o mesmo (é o caminho do e2e e da doc)", () => {
-    const fonte = readFileSync("scripts/bootstrap-owner.ts", "utf8");
-    expect(fonte).toContain("aplicarProvedorEscolhido");
-    expect(fonte).toMatch(/process\.env\.AI_PROVIDER/);
-  });
-
-  it("e os dois gravam o MODELO do provedor escolhido, não só o provedor", () => {
-    // Trocar só o provider deixava `{openai, claude-sonnet-5}`: o gatilho semeia
-    // o par da Anthropic, e o id dela ia à OpenAI. A escolha em si é provada em
-    // `lib/ai/agents/escolher-modelo.test.ts`; aqui, que os dois a usam.
-    const bootstrap = readFileSync("scripts/bootstrap-owner.ts", "utf8");
-    expect(bootstrap).toMatch(/escolherModeloNoCatalogo\(admin, escolhido\)/);
-    expect(bootstrap).toMatch(/default_model: modelo/);
-    const instalador = readFileSync("hostgator-setup-kit/install.sh", "utf8");
-    expect(instalador).toMatch(/'\{llm,default_model\}'/);
   });
 });

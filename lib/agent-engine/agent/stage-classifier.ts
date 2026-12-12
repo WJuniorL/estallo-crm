@@ -27,19 +27,11 @@ import type { Logger } from '../obs/logger';
 import type { Queryable } from '../queue/queue';
 import type { ProviderRegistry } from '../edge/llm/providers';
 import { LlmBudgetExceededError, runModelCall, type LlmEdgeConfig } from '../edge/llm/run-model-call';
-import type { LlmResolveOverride } from '../edge/llm/credentials';
 import type { LeadContext } from '../edge/crm/get-lead-context';
 import { LEAD_STAGES, type LeadStage } from './lead-state';
 
-/** Knobs do classificador (env STAGE_CLASSIFIER_*; defaults conservadores no .env.example). */
-export interface StageClassifierKnobs {
-  /**
-   * modelo auxiliar BARATO do classificador (STAGE_CLASSIFIER_MODEL). Resolvido pela camada
-   * agnóstica (override de `model` no seam F2-23) — NUNCA um id hardcoded; sujeito a
-   * enabled_models da org quando a lista não é vazia. Ausente = usa o defaultModel da org.
-   */
-  model?: string;
-}
+/** Sem knobs (o modelo é o da plataforma): a presença do objeto é o que liga o classificador. */
+export type StageClassifierKnobs = Record<string, never>;
 
 /** Instrução FIXA do classificador — marcador estável (como CHECKPOINT_INSTRUCTION) p/ os testes. */
 export const STAGE_CLASSIFIER_INSTRUCTION =
@@ -154,8 +146,7 @@ export async function classifyStage(
     currentStage: LeadStage;
     /** `rolling_summary` do checkpoint vigente — o que saiu da janela de mensagens. */
     resumo?: string | null;
-    model?: string;
-    llmOverride?: LlmResolveOverride;
+
   },
   deps: { registry?: ProviderRegistry; log: Logger },
 ): Promise<LeadStage | null> {
@@ -169,8 +160,6 @@ export async function classifyStage(
         leadId: ids.leadId,
         ...(ids.jobId !== undefined ? { jobId: ids.jobId } : {}),
         purpose: 'stage_classifier',
-        ...(args.model !== undefined ? { model: args.model } : {}),
-        ...(args.llmOverride !== undefined ? { llmOverride: args.llmOverride } : {}),
         messages: [
           { role: 'user', content: buildClassifierMessage(args.context, args.currentStage, args.resumo ?? null) },
         ],

@@ -21,8 +21,10 @@
  * repo já viu divergir em silêncio (catálogo × preço). Por isso
  * `tests/unit/provedores-x-registry.test.ts` casa uma com a outra.
  *
- * `PROVEDORES` é só quem ESCREVE texto. Provedor que só decide (o Jev) mora em
- * `PROVEDORES_DE_DECISAO`, no fim deste arquivo — e o porquê está lá.
+ * `PROVEDORES` é só quem tem CHAVE cadastrável. Houve uma lista irmã ao lado
+ * desta, para um provedor que só decidia e nunca escrevia texto; ela saiu do
+ * produto em 09/12/2026, e com ela a separação que a protegia dos doze
+ * consumidores de "quem escreve".
  */
 
 /** Como a chave daquele provedor é validada e o que a tela precisa pedir. */
@@ -45,23 +47,6 @@ export interface ProvedorSuportado {
   prefixoDaChave: string;
 }
 
-/**
- * O LOGIN POR ASSINATURA (#1639) — vocabulário da credencial E da conversa.
- *
- * A linha em `ai_provider_credentials` deste provedor guarda um PAR DE TOKENOS
- * (access + refresh), não uma chave de API: quem a lê é o painel de conexão da
- * empresa, a renovação e o resolvedor da assinatura — nunca um leitor genérico
- * (`lib/ai/credentials.ts` recusa este provider de propósito: mandaria o JSON
- * dos tokens como se fosse chave).
- *
- * A constante mora aqui (e não em `./reserva-da-assinatura`) porque é
- * vocabulário: quem escreve e quem lê importam do mesmo lugar, sem ciclo. Ela
- * vem ANTES de `PROVEDORES` porque é dentro da lista, na entrada do provedor,
- * que este id é usado — um `const` declarado depois da lista estouraria em TDZ
- * na hora de avaliar o próprio array.
- */
-export const PROVEDOR_POR_ASSINATURA = "openai-assinatura";
-
 export const PROVEDORES = [
   {
     id: "anthropic",
@@ -82,26 +67,6 @@ export const PROVEDORES = [
     catalogoSincronizavel: false,
     ondePegarAChave: "https://platform.openai.com/api-keys",
     prefixoDaChave: "sk-…",
-  },
-  {
-    id: PROVEDOR_POR_ASSINATURA,
-    rotulo: "OpenAI pela assinatura (ChatGPT)",
-    quandoUsar:
-      "Conecte sua conta pessoal do ChatGPT dentro dos limites da assinatura; para operação em volume, prefira uma chave de API da organização. Uma chave da própria organização pode servir de reserva.",
-    // A assinatura não se aponta para outro endereço nem sincroniza catálogo:
-    // o endpoint é o da própria OpenAI e o modelo vem do que a conta tem.
-    aceitaEndpointProprio: false,
-    catalogoSincronizavel: false,
-    // Não existe chave a copiar aqui: quem conecta é o painel de Credenciais
-    // desta instalação (Sign in with ChatGPT por PKCE). O link aponta para o
-    // serviço cuja ASSINATURA este provedor usa — o MESMO host de
-    // `OPENAI_CODEX_MODELS_ENDPOINT`, a listagem de modelos que fala com o
-    // backend do Codex (#2602). Por isso a catraca de marca vê um destino só:
-    // `chatgpt.com`, declarado como FORNECEDOR (o código FALA com ele).
-    ondePegarAChave: "https://chatgpt.com/",
-    // Placeholder do campo de chave, que para este provedor não tem o que
-    // colar: o texto já diz a recusa antes de a pessoa tentar.
-    prefixoDaChave: "conectado pelo login — não se cola chave",
   },
   {
     id: "google",
@@ -188,75 +153,26 @@ export function ehProvedorSuportado(id: string): boolean {
 }
 
 /**
- * OS PROVEDORES QUE TÊM CHAVE MAS NÃO CONVERSAM — lista IRMÃ, não um campo.
+ * Tudo o que tem chave cadastrável: a tela de Credenciais e a rota dela.
  *
- * O Jev devolve decisão tipada (nota, escolha, sim/não), nunca texto. Se ele
- * entrasse em `PROVEDORES`, os doze consumidores de "quem escreve" (seletor do
- * agente, "Qual você contratou" do onboarding, Modelo padrão da empresa,
- * seletor de cada ponto) o ofereceriam como cérebro do atendimento, e todo
- * turno morreria em `LlmProviderUnknownError`.
- *
- * Por isso a separação é por LISTA e não por um campo `natureza` na lista
- * única: um consumidor NOVO de `PROVEDORES` simplesmente não vê o Jev, que é o
- * lado seguro. Quem precisa dele — só as superfícies de CHAVE — pede a união
- * explicitamente, e `tests/unit/provedores-de-decisao-catraca.test.ts` cobra
- * que ninguém mais a peça.
+ * Era a união de `PROVEDORES` com a lista irmã dos provedores que só decidiam;
+ * desde 09/12/2026 há uma lista só. O nome fica porque é por ele que as dez
+ * superfícies de CHAVE pedem — e porque a distinção que ele carrega (chave
+ * cadastrável, não "quem conversa") continua sendo a certa para elas.
  */
-export const PROVEDORES_DE_DECISAO = [
-  {
-    id: "typesafe",
-    rotulo: "Jev (TypeSafe AI)",
-    quandoUsar:
-      "Não conversa com o cliente: toma decisões rápidas e baratas — como perceber se o cliente está irritado — geralmente em menos de um segundo. Trabalha junto com a sua IA principal.",
-    aceitaEndpointProprio: false,
-    catalogoSincronizavel: false,
-    ondePegarAChave: "https://console.typesafe.ai/keys",
-    prefixoDaChave: "apikey_…",
-  },
-] as const satisfies readonly ProvedorSuportado[];
+export const PROVEDORES_COM_CHAVE = [...PROVEDORES] as const;
 
-export const IDS_DE_PROVEDOR_DE_DECISAO = PROVEDORES_DE_DECISAO.map(
-  (p) => p.id,
-) as unknown as readonly [
-  (typeof PROVEDORES_DE_DECISAO)[number]["id"],
-  ...(typeof PROVEDORES_DE_DECISAO)[number]["id"][],
-];
-
-/** Tudo o que tem chave cadastrável: a tela de Credenciais e a rota dela. */
-export const PROVEDORES_COM_CHAVE = [...PROVEDORES, ...PROVEDORES_DE_DECISAO] as const;
-
-/**
- * O LOGIN POR ASSINATURA — por que esta entrada fica em `PROVEDORES_COM_CHAVE`
- * embora não se pareça com uma chave.
- *
- * `PROVEDORES_COM_CHAVE` é a união das duas listas (`tests/unit/provedores-de-decisao-catraca.test.ts`
- * cobra que seja exatamente elas), e a assinatura entrou em `PROVEDORES`
- * porque o seletor do agente, o padrão da empresa e o validador de escrita
- * derivam de lá: é a lista de quem CONVERSA, e este provedor conversa.
- *
- * O que NÃO mudou: colar o par de tokens como chave continua sendo o erro que
- * este provider existe para não cometer — quem lê a linha é o painel de
- * conexão, a renovação e `resolveOrgLlmConfig` (um leitor genérico mandaria o
- * JSON dos tokens no lugar da chave), e `validateProviderKey` devolve recusa
- * explicando que a credencial nasce pelo login.
- */
-export type ProvedorComChave =
-  | (typeof PROVEDORES_COM_CHAVE)[number]["id"]
-  | typeof PROVEDOR_POR_ASSINATURA;
+export type ProvedorComChave = (typeof PROVEDORES_COM_CHAVE)[number]["id"];
 
 export const IDS_COM_CHAVE = PROVEDORES_COM_CHAVE.map((p) => p.id) as unknown as readonly [
   ProvedorComChave,
   ...ProvedorComChave[],
 ];
 
-export function ehProvedorDeDecisao(id: string): boolean {
-  return (IDS_DE_PROVEDOR_DE_DECISAO as readonly string[]).includes(id);
-}
-
 /**
- * O nome de gente de qualquer provedor que aparece numa execução, inclusive o
- * Jev. Devolve só o rótulo, e não a lista: quem precisa NOMEAR (a tela de
- * Execuções) não pede a união, e a catraca continua valendo só para CHAVE.
+ * O nome de gente de qualquer provedor que aparece numa execução. Devolve só o
+ * rótulo, e não a lista: quem precisa NOMEAR (a tela de Execuções) não precisa
+ * de tudo o que a lista carrega.
  */
 export function rotuloDoProvedor(id: string): string | undefined {
   return PROVEDORES_COM_CHAVE.find((p) => p.id === id)?.rotulo;

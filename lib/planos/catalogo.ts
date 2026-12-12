@@ -1,3 +1,4 @@
+import { APRESENTACAO_DOS_NIVEIS, DESCONTO_DO_INTERVALO } from "./apresentacao";
 import type { Intervalo } from "@/lib/cobranca/vocabulario";
 
 /**
@@ -30,9 +31,18 @@ export interface NivelDoCatalogo {
   /** Preço de cada intervalo, em centavos, do período inteiro. */
   precos: Record<Intervalo, number>;
   limites: LimitesDoNivel;
+  /** Otis Coins incluídos por mês, em qualquer intervalo. */
+  franquia_coins: number;
+  /** Até onde um agente pode ser configurado (lib/planos/tetos-do-agente.ts). */
+  tetos_do_agente: {
+    max_passos_agente: number;
+    max_mensagens_historico: number;
+    max_tokens_historico: number;
+    max_trechos_base: number;
+  };
 }
 
-export const DESCONTO_DO_INTERVALO: Record<Intervalo, number> = { mes: 0, semestre: 17, ano: 28 };
+export { DESCONTO_DO_INTERVALO };
 export const TRIAL_DIAS = 14;
 /** O nível em que quem se cadastra começa o teste grátis (mensal). */
 export const NIVEL_DO_CADASTRO = "Profissional";
@@ -50,9 +60,9 @@ const precos = (mensalCents: number): Record<Intervalo, number> => ({
 
 export const NIVEIS_DA_ESTALLO: readonly NivelDoCatalogo[] = [
   {
-    nome: "Essencial",
-    descricao: "Para começar a organizar o comercial.",
-    destaque: false,
+    ...APRESENTACAO_DOS_NIVEIS.Essencial,
+    tetos_do_agente: { max_passos_agente: 10, max_mensagens_historico: 20, max_tokens_historico: 8_000, max_trechos_base: 5 },
+    franquia_coins: 2_500,
     precos: precos(24_700),
     limites: {
       max_assentos: 4, max_canais: 3, max_pipelines: 5, max_etapas_por_pipeline: 8, max_leads: 5_000,
@@ -60,9 +70,9 @@ export const NIVEIS_DA_ESTALLO: readonly NivelDoCatalogo[] = [
     },
   },
   {
-    nome: "Profissional",
-    descricao: "Para equipes em crescimento que precisam integrar ferramentas.",
-    destaque: true,
+    ...APRESENTACAO_DOS_NIVEIS.Profissional,
+    tetos_do_agente: { max_passos_agente: 15, max_mensagens_historico: 50, max_tokens_historico: 16_000, max_trechos_base: 10 },
+    franquia_coins: 11_500,
     precos: precos(44_700),
     limites: {
       max_assentos: 15, max_canais: 10, max_pipelines: 20, max_etapas_por_pipeline: 15, max_leads: 100_000,
@@ -70,9 +80,9 @@ export const NIVEIS_DA_ESTALLO: readonly NivelDoCatalogo[] = [
     },
   },
   {
-    nome: "Escala",
-    descricao: "Para operações que escalam com volume.",
-    destaque: false,
+    ...APRESENTACAO_DOS_NIVEIS.Escala,
+    tetos_do_agente: { max_passos_agente: 25, max_mensagens_historico: 100, max_tokens_historico: 32_000, max_trechos_base: 20 },
+    franquia_coins: 30_000,
     precos: precos(94_700),
     limites: {
       max_assentos: 40, max_canais: 50, max_pipelines: null, max_etapas_por_pipeline: 25, max_leads: 500_000,
@@ -82,7 +92,9 @@ export const NIVEIS_DA_ESTALLO: readonly NivelDoCatalogo[] = [
 ];
 
 /** Um plano como a vitrine de Plano e cobrança o desenha. */
-export interface PlanoDaVitrine extends LimitesDoNivel {
+/** O teto em dólar fica de fora: a vitrine vai ao navegador da empresa. */
+export interface PlanoDaVitrine extends Omit<LimitesDoNivel, "teto_ia_usd_cents"> {
+  franquia_coins: number | null;
   /** `null` na vitrine sem cobrança ligada: não há o que escolher. */
   id: string | null;
   nome: string;
@@ -94,6 +106,9 @@ export interface PlanoDaVitrine extends LimitesDoNivel {
 export function vitrineDoCatalogo(): PlanoDaVitrine[] {
   const intervalos: Intervalo[] = ["mes", "semestre", "ano"];
   return NIVEIS_DA_ESTALLO.flatMap((n) =>
-    intervalos.map((intervalo) => ({ id: null, nome: n.nome, preco_cents: n.precos[intervalo], intervalo, ...n.limites })),
+    intervalos.map((intervalo) => {
+      const { teto_ia_usd_cents: _teto, ...limites } = n.limites;
+      return { id: null, nome: n.nome, preco_cents: n.precos[intervalo], intervalo, franquia_coins: n.franquia_coins, ...limites };
+    }),
   );
 }

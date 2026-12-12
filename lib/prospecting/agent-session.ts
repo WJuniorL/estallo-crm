@@ -68,7 +68,6 @@ export async function getAgentSession(
   const prepared = {
     agent: { id: agent.id, name: agent.name },
     version_id: metadata.version_id,
-    model_label: metadata.model_label,
   };
   if (
     metadata.state === "ready" &&
@@ -163,7 +162,6 @@ export async function saveAgentSession(
       ...next,
       ready: sameDraft && current.ready && agentProposalSchema.safeParse(next.draft).success,
       choices: sameDraft ? current.choices : [],
-      model_label: current.model_label,
       needs_continuity: sameChannel && current.needs_continuity,
     };
   });
@@ -224,7 +222,6 @@ export async function finishAgentChat(
       input: "",
       ready: response.ready,
       choices: response.choices,
-      model_label: response.model_label,
       needs_continuity: response.needs_continuity,
       enable_router_continuity: false,
     };

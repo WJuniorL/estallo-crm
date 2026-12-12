@@ -67,6 +67,14 @@ export interface EventHandler {
    *            reativação (reativação é sem rajada, spec §1.3).
    */
   naOrgParada: "roda" | "pula";
+  /**
+   * `"lenta"`: o handler espera um serviço demorado (modelo respondendo a uma
+   * pessoa). O dreno comum não lê os eventos dele — é sequencial, e um deles
+   * seguraria as mensagens de cliente de todas as organizações. Quem os drena é
+   * um laço à parte (`drainEventLog(admin, { raia: "lenta" })`), com o mesmo
+   * claim, retry e descarte. Não misture raias no mesmo tipo de evento.
+   */
+  raia?: "lenta";
   handle(row: EventRow): Promise<HandlerResult>;
 }
 

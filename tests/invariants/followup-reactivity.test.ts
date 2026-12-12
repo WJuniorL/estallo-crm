@@ -886,6 +886,33 @@ describe("applyReactivityEvent — anti-Tomik: paused_handoff SEMPRE tem consumi
     expect(Number(afterTick.steps_taken)).toBe(1); // ESTE enrollment foi processado pelo tick de verdade
   });
 
+  it("a retomada dos Otis Coins (migration 0731) emite um ai.handoff_resolved que este consumidor aceita", async () => {
+    const org = nextOrgId();
+    await seedOrg(org);
+    const contactId = await seedContact(org);
+    const conversationId = await seedConversation(org, contactId);
+    const { pointerId, versionId } = await seedFlow(org, SIMPLE_GRAPH, { handoffPolicy: "pause" });
+    const enrollmentId = await seedEnrollment({ org, pointerId, versionId, contactId, currentNodeId: "w1", status: "paused_handoff" });
+    await pool.query(
+      `update conversations set coins_silenciada_em = now(), bot_silenced_until = 'infinity',
+              last_handoff_reason = 'saldo_de_otis_coins_zerado' where id = $1`,
+      [conversationId],
+    );
+
+    await pool.query(`select fn_otis_retomar($1)`, [org]);
+
+    // a linha que a função SQL gravou, sem remontar o payload aqui
+    const { rows } = await pool.query<EventRow>(
+      `select * from event_log where organization_id = $1 and event_type = 'ai.handoff_resolved'`,
+      [org],
+    );
+    expect(rows).toHaveLength(1);
+    expect(await applyReactivityEvent(reactivityDb(), () => new Date(), rows[0]!)).toEqual({ matched: true, reacted: 1 });
+    const retomada = await getEnrollment(enrollmentId);
+    expect(retomada.status).toBe("active");
+    expect(retomada.next_eval_at).not.toBeNull();
+  });
+
   it("re-drenar o fechamento (mesmo event_log row) é idempotente — não reagenda 2x", async () => {
     const org = nextOrgId();
     await seedOrg(org);

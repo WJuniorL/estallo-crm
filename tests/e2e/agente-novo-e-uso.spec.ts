@@ -7,12 +7,8 @@
  * vez de aparecer pronto por seed. Seed prova que a tela funciona quando alguém
  * já colocou os dados lá; não prova que alguém consegue chegar lá sozinho.
  *
- * O que ele NÃO consegue provar, e por quê: a organização de teste já tem
- * credencial de IA e número de WhatsApp (outros seeds do repo criam), e o caso
- * "instalei agora e não tenho nada" não se monta daqui — a página é Server
- * Component, as duas listagens acontecem NO SERVIDOR, e interceptar no
- * navegador não as alcança (a primeira versão tentava, e passava sem medir
- * nada). Esse caso é coberto onde ele cabe: no componente, por
+ * A organização de teste tem um número de WhatsApp semeado. O caso sem
+ * números é coberto no componente, por
  * `tests/unit/agente-salva-sem-numero-conectado.test.tsx` (a tela SEM nenhum
  * número na lista), e no banco, por
  * `tests/invariants/rascunho-de-agente-sem-numero.test.ts` (o rascunho sem
@@ -25,7 +21,7 @@
 import * as fs from "node:fs";
 import * as path from "node:path";
 
-import { test, expect, type Page } from "./helpers/test";
+import { test, expect } from "./helpers/test";
 
 import { loginComoAdmin, lerCreds, type CredsE2E } from "./helpers/login-admin";
 
@@ -54,12 +50,10 @@ test.describe("Criar um agente pela tela", () => {
     const criar = page.getByRole("button", { name: /criar agent/i });
     await expect(criar).toBeDisabled();
 
-    // E ela diz o que falta — as exigências que o servidor também impõe.
-    // Escritas como instrução, não como acusação — um formulário recém-aberto
-    // que já diz "obrigatório" em vermelho trata o usuário como quem errou.
-    for (const exigencia of [/escolha o modelo/i, /escolha a chave de acesso/i]) {
-      await expect(page.getByText(exigencia).first()).toBeVisible();
-    }
+    // As instruções já vêm preenchidas. O nome é o que falta para criar.
+    await expect(page.getByText("Dê um nome para este agente.", { exact: true })).toBeVisible();
+    await expect(page.locator("textarea:not(#description)")).toHaveValue(/\S/);
+    await expect(page.getByText(/escolha o modelo|escolha a chave de acesso/i)).toHaveCount(0);
 
     // ⚠️ O NÚMERO DE WHATSAPP NÃO ESTÁ NESSA LISTA, e a ausência é o teste.
     //
@@ -86,17 +80,16 @@ test.describe("Criar um agente pela tela", () => {
 
     await page.locator("#name").fill(nome);
     await page
-      .locator("textarea")
-      .first()
+      .locator("textarea:not(#description)")
       .fill(
         "Você é a recepção de uma clínica odontológica. Atenda com educação, responda dúvidas sobre horários e ajude a marcar consulta.",
       );
 
-    // Os três campos que a tela exige. São comboboxes do Radix, NÃO `<select>`
+    // O canal que a tela exige. É um combobox do Radix, NÃO `<select>`
     // nativo: não existe `<option>` no DOM até o menu abrir, e procurar por
     // `option` devolve zero — que lê como "a tela não tem modelo nenhum" quando
     // na verdade o instrumento é que estava olhando o lugar errado.
-    for (const id of ["model", "credential_id", "channel_session_id"]) {
+    for (const id of ["channel_session_id"]) {
       const gatilho = page.locator(`#${id}`);
       if ((await gatilho.count()) === 0) continue;
       await gatilho.click();
@@ -181,7 +174,8 @@ test.describe("Olhar o consumo de IA", () => {
     // contava CHAMADAS ao modelo e "Tempo de resposta" media UMA chamada — os
     // rótulos antigos não podem voltar (migration 0586 e a tela honesta).
     for (const rotulo of [
-      /custo no período/i,
+      // O custo em dinheiro é só da plataforma; a empresa vê coins.
+      /otis coins no período/i,
       /chamadas de ia/i,
       /turnos do agente/i,
       /taxa de cache/i,

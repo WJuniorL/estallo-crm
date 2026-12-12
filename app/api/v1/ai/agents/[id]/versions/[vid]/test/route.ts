@@ -235,7 +235,7 @@ export async function POST(req: NextRequest, ctx: Ctx): Promise<Response> {
     });
     return fail(
       "preview_failed",
-      err instanceof LlmConteudoBloqueadoError ? err.message : t("Não foi possível executar o teste. Confira modelo, credencial e materiais do agente."),
+      err instanceof LlmConteudoBloqueadoError ? err.message : t("Não foi possível executar o teste. Confira os materiais do agente; se continuar, avise o administrador da plataforma."),
       422,
       { requestId },
     );
@@ -252,5 +252,7 @@ export async function POST(req: NextRequest, ctx: Ctx): Promise<Response> {
     metadata: { run_id: runRow.id, dry_run: true },
   });
 
-  return ok(resultPayload, { requestId });
+  // Custo em dinheiro é da plataforma, e esta rota também atende token de integração.
+  const { cost_cents: _custo, ...semDinheiro } = resultPayload;
+  return ok(semDinheiro, { requestId });
 }

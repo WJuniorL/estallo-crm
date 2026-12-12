@@ -37,6 +37,7 @@ vi.mock("@/hooks/i18n/useT", () => ({ useT: () => (s: string) => s }));
 vi.mock("next/navigation", () => ({ usePathname: () => estado.caminho }));
 // Os contadores leem React Query; a presença deles tem teste próprio. Aqui
 // interessa que a barra os POSICIONE, então viram marcas visíveis.
+vi.mock("@/components/otis/BotaoOtis", () => ({ BotaoOtis: () => <button type="button">Otis</button> }));
 vi.mock("@/components/shell/ContadorDaFila", () => ({
   ContadorDaFila: ({ compacto }: { compacto: boolean }) => (
     <span data-testid="contador-fila" data-compacto={String(compacto)} />
@@ -72,12 +73,12 @@ describe("a barra de abas do celular", () => {
     expect(barra.className).toContain("md:hidden");
   });
 
-  it("cabem quatro abas mais o `Mais`, e não mais que isso", () => {
+  it("cabem quatro abas mais o `Mais` e o Otis, e não mais que isso", () => {
     estado.role = "admin";
     montar();
-    // Cinco vagas: quatro destinos e a gaveta. Numa tela de 360px cada vaga tem
-    // ~72px — a sexta aba não teria onde escrever o rótulo.
-    expect(screen.getAllByRole("listitem")).toHaveLength(5);
+    // Seis vagas: quatro destinos, a gaveta e o Otis. Numa tela de 360px cada
+    // uma tem ~60px, e o rótulo trunca.
+    expect(screen.getAllByRole("listitem")).toHaveLength(6);
     expect(screen.getByTestId("mais").getAttribute("data-como-aba")).toBe("true");
   });
 

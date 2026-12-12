@@ -96,7 +96,7 @@ describe("scrubMessage", () => {
     expect(scrubMessage("doc 123.456.789 ok")).toBe("doc [PHONE] ok");
   });
 
-  // O mesmo texto vai ao Sentry e ao Jev, e a tela do Jev promete ao admin que
+  // O texto vai ao Sentry, e a tela promete ao admin que
   // o telefone sai apagado. O padrão antigo exigia o DDD colado ao número, sem
   // parênteses: `(11) 98765-4321` e `98765-4321` — os jeitos mais comuns de
   // escrever — saíam inteiros. O critério é o número sumir, não o rótulo: 11
@@ -128,7 +128,7 @@ describe("scrubMessage", () => {
     }
   });
 
-  // A tela do Jev promete apagar o CPF. Quem digita rápido não segue a máscara.
+  // A tela promete apagar o CPF. Quem digita rápido não segue a máscara.
   it("apaga CPF com qualquer separador entre os blocos", () => {
     for (const cpf of [
       "123.456.789-09",

@@ -113,9 +113,6 @@ describe("o id da ferramenta remota (item 6)", () => {
 /** O mínimo que o schema da versão exige: o resto tem default. */
 const BASE = {
   system_prompt: "prompt de teste suficientemente longo",
-  provider: "anthropic",
-  model: "claude",
-  credential_id: null,
   channel_session_id: null,
 };
 

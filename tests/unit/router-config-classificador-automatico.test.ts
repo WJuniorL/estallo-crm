@@ -169,7 +169,7 @@ describe("migration 0530 — a cura estreita", () => {
 });
 
 describe("loadActiveRouter — o contrato que o default tem de cumprir", () => {
-  it("roteador sem classifier_model carrega null (o seam decide)", async () => {
+  it("roteador sem classifier_model carrega com os defaults", async () => {
     // É a linha que o default novo produz: `{'sticky': true, 'min_confidence': 0.6}`.
     const router = await loadActiveRouter(
       poolCom([
@@ -179,25 +179,8 @@ describe("loadActiveRouter — o contrato que o default tem de cumprir", () => {
       "org1",
       "cs1",
     );
-    expect(router?.classifierModel).toBeNull();
     expect(router?.sticky).toBe(true);
     expect(router?.minConfidence).toBe(0.6);
-  });
-
-  it("modelo escolhido de propósito continua valendo", async () => {
-    // A cura da migration é estreita e o leitor é o mesmo: quem escolheu um
-    // modelo continua com ele. Nem aqui o leitor pode "limpar tudo que é
-    // Claude" — no Anthropic nativo o alias `claude-haiku-4-5` resolve (0104).
-    const router = await loadActiveRouter(
-      poolCom([
-        [{ id: "r1", name: "X", config: { classifier_model: "anthropic/claude-sonnet-5", classifier_provider: "anthropic" }, fallback_agent_id: null }],
-        [],
-      ]),
-      "org1",
-      "cs1",
-    );
-    expect(router?.classifierModel).toBe("anthropic/claude-sonnet-5");
-    expect(router?.classifierProvider).toBe("anthropic");
   });
 });
 
@@ -224,8 +207,6 @@ describe("classifyIntent — o que o roteador em 'Automático' manda ao seam", (
         router: {
           id: 'r1',
           name: 'Roteador Hubiss',
-          classifierModel: null,
-          classifierProvider: null,
           sticky: true,
           minConfidence: 0.6,
           fallbackAgentId: null,

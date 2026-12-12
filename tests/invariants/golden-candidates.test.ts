@@ -11,7 +11,7 @@ import {
  * OS CANDIDATOS AO GOLDEN SET (migration 0428, issue #1695) — isolamento,
  * escrita, forma da linha, deduplicação do retry e prazo.
  *
- * Arquivo próprio pelo mesmo motivo de `jev-observacoes.test.ts`: acrescentar a
+ * Arquivo próprio pelo mesmo motivo das outras provas próprias: acrescentar a
  * tabela a `TABLES` seria editar um invariante congelado. A varredura
  * `rls-completude-varredura.test.ts` aponta para cá em `PROVA_PROPRIA`.
  *

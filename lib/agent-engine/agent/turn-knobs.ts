@@ -29,7 +29,6 @@ export function turnKnobsFromEnv(env: Env): InboundTurnKnobs {
     },
     compaction: {
       triggerMessages: env.COMPACTION_TRIGGER_MESSAGES,
-      ...(env.COMPACTION_MODEL !== undefined ? { model: env.COMPACTION_MODEL } : {}),
       transcriptMaxTokens: env.COMPACTION_TRANSCRIPT_MAX_TOKENS,
     },
     prune: {
@@ -37,14 +36,8 @@ export function turnKnobsFromEnv(env: Env): InboundTurnKnobs {
       minResultTokens: env.PRUNE_TOOL_RESULTS_MIN_RESULT_TOKENS,
     },
     goldenCandidates: env.GOLDEN_CANDIDATES_ENABLED,
-    stageClassifier: {
-      ...(env.STAGE_CLASSIFIER_MODEL !== undefined ? { model: env.STAGE_CLASSIFIER_MODEL } : {}),
-    },
-    jailbreak: {
-      ...(env.JAILBREAK_CLASSIFIER_MODEL !== undefined
-        ? { model: env.JAILBREAK_CLASSIFIER_MODEL }
-        : {}),
-    },
+    stageClassifier: {},
+    jailbreak: {},
     // As duas chaves da INSTALAÇÃO (issue #1034) são lidas a CADA ACESSO, e não
     // uma vez só: este objeto é montado no boot do worker e consumido a cada
     // turno, então um snapshot aqui faria a tela de admin mentir até o próximo
@@ -57,10 +50,6 @@ export function turnKnobsFromEnv(env: Env): InboundTurnKnobs {
       get enabled() {
         return promessaSemanticaDaInstalacao(env.PROMISE_SEMANTIC_ENABLED);
       },
-      ...(env.PROMISE_SEMANTIC_MODEL !== undefined ? { model: env.PROMISE_SEMANTIC_MODEL } : {}),
-    },
-    followupAi: {
-      ...(env.FOLLOWUP_AI_MODEL !== undefined ? { model: env.FOLLOWUP_AI_MODEL } : {}),
     },
     allowlistTtlMs: env.AI_ALLOWLIST_TTL_DAYS * 24 * 60 * 60 * 1000,
   };

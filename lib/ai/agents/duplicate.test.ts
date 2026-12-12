@@ -4,17 +4,12 @@
  * (prompt, ferramentas, credencial, canal, handoff, budgets, follow-up) mora em
  * `ai_agent_versions`.
  */
-import { describe, it, expect, vi } from "vitest";
+import { describe, it, expect } from "vitest";
 
 import { duplicateAgentWithVersion } from "./duplicate";
 
 // O módulo `login_codex` DESLIGADO em todo o arquivo, salvo onde um caso o liga:
 // os casos com `anthropic` provam que a régua do #2458 não toca os outros.
-const modulo = vi.hoisted(() => ({ loginCodex: false }));
-vi.mock("@/lib/instalacao/modulos", () => ({
-  moduloLigado: vi.fn(async () => modulo.loginCodex),
-}));
-
 const ORG = "org-1";
 const ACTOR = "user-1";
 
@@ -123,7 +118,9 @@ describe("duplicateAgentWithVersion", () => {
     expect(versao!.row.split_max_chars).toBe(240);
     expect(versao!.row.followup).toEqual(VERSAO_PUBLICADA.followup);
     expect((versao!.row.followup as { callback_enabled: boolean }).callback_enabled).toBe(false);
-    expect(versao!.row.credential_id).toBe("cred-1");
+    // o motor é o da plataforma: a cópia não herda a credencial da origem
+    expect(versao!.row.credential_id).toBeNull();
+    expect(versao!.row.model).toBe("gpt-6-luna");
     expect(versao!.row.channel_session_id).toBe("chan-1");
     expect(versao!.row.system_prompt).toBe("prompt da versao");
   });
@@ -188,10 +185,9 @@ describe("duplicateAgentWithVersion", () => {
     expect(versao, "sem a v1 a cópia é a casca que este módulo existe para não produzir").toBeDefined();
     expect(versao!.row.status).toBe("draft");
     expect(versao!.row.version_number).toBe(1);
-    // A ponte do formato legado: `model` vira provider/modelo e os dois nulos
-    // que o corpo legado nunca teve.
-    expect(versao!.row.provider).toBe("anthropic");
-    expect(versao!.row.model).toBe("claude-sonnet-4-6");
+    // O `model` do agente legado não atravessa: vale o motor da plataforma.
+    expect(versao!.row.provider).toBe("openai");
+    expect(versao!.row.model).toBe("gpt-6-luna");
     expect(versao!.row.credential_id).toBeNull();
     expect(versao!.row.channel_session_id).toBeNull();
     expect(versao!.row.system_prompt).toBe("prompt do agente");
@@ -228,33 +224,5 @@ describe("duplicateAgentWithVersion", () => {
     });
 
     expect(res).toEqual({ ok: false, error: "no_version_to_duplicate" });
-  });
-});
-
-describe("duplicar com a assinatura do ChatGPT na origem (#2458)", () => {
-  const ORIGEM_ASSINATURA = { ...VERSAO_PUBLICADA, provider: "openai-assinatura", model: "gpt-5.5" };
-  const pedido = { orgId: ORG, agentId: "agent-1", actorUserId: ACTOR, requireVersion: true };
-
-  it("módulo desligado: recusa com a frase do módulo e não grava nem o agente", async () => {
-    modulo.loginCodex = false;
-    const { db, inserts } = makeDb({ agent: AGENTE_MCP, published: ORIGEM_ASSINATURA });
-    const res = await duplicateAgentWithVersion(db, pedido);
-    expect(res).toEqual({
-      ok: false,
-      error: "provedor_desligado",
-      message: expect.stringMatching(/assinatura do ChatGPT está desligada/),
-    });
-    expect(inserts).toEqual([]);
-  });
-
-  it("módulo ligado: copia a assinatura como copia qualquer provedor", async () => {
-    modulo.loginCodex = true;
-    const { db, inserts } = makeDb({ agent: AGENTE_MCP, published: ORIGEM_ASSINATURA });
-    const res = await duplicateAgentWithVersion(db, pedido);
-    expect(res.ok).toBe(true);
-    expect(inserts.find((i) => i.table === "ai_agent_versions")!.row.provider).toBe(
-      "openai-assinatura",
-    );
-    modulo.loginCodex = false;
   });
 });

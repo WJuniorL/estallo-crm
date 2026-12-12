@@ -50,7 +50,6 @@ function abrir() {
     agentInstructions: "",
     voice: "marin",
     voiceSpeed: 1,
-    voiceModel: "gpt-realtime",
     onTranscriptTurn: () => {},
     onCallEnded: () => {},
     knowledgeSourceIdsPromise: Promise.resolve([]),

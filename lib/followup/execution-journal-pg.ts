@@ -1,4 +1,5 @@
 import { randomUUID } from "node:crypto";
+import { ehContatoTecnico } from "@/lib/contacts/kind";
 import { isDeepStrictEqual } from "node:util";
 import type pg from "pg";
 import { z } from "zod";
@@ -335,7 +336,7 @@ export class PgExecutionJournal implements ExecutionJournal {
       row.is_blocked ||
       row.is_anonymized ||
       row.is_personal ||
-      row.contact_kind === "whatsapp_group"
+      ehContatoTecnico(row.contact_kind)
     ) {
       throw new StaleServiceBoundaryError();
     }
@@ -394,7 +395,7 @@ export class PgExecutionJournal implements ExecutionJournal {
     ).rows[0];
     if (!contato)
       throw new ExecutionTaskConfigurationError("aplicar_em_inexistente", "O lead ou contato de «Aplicar em» não existe nesta organização.");
-    if (contato.is_anonymized || contato.kind === "whatsapp_group")
+    if (contato.is_anonymized || ehContatoTecnico(contato.kind))
       throw new ExecutionTaskConfigurationError("aplicar_em_indisponivel", "O contato de «Aplicar em» foi anonimizado ou é um grupo.");
     return { ...row, contact_id: contactId, lead_id: lead ? lead.id : null, conversation_id: null };
   }
@@ -1861,7 +1862,7 @@ export class PgExecutionJournal implements ExecutionJournal {
           [row.organization_id, reads.contact_id],
         )
       ).rows[0];
-      if (!contato || contato.is_anonymized || contato.kind === "whatsapp_group")
+      if (!contato || contato.is_anonymized || ehContatoTecnico(contato.kind))
         throw new ExecutionTaskConfigurationError("contato_indisponivel", "O contato do lead não existe nesta organização, foi anonimizado ou é um grupo.");
       const funil = (
         await client.query<{ id: string; settings: unknown }>(

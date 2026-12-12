@@ -13,6 +13,7 @@ import { loadPublishedAgentConfig } from './agent-config';
 import { getLeadContext } from '../edge/crm/get-lead-context';
 import { fusoDaOrganizacao } from './fuso-da-org';
 import type { CrmEdgeConfig } from '../edge/crm/mcp-client';
+import { NAO_REVELE_O_MOTOR } from '@/lib/ai/modelo-da-plataforma';
 import { runModelCall, type LlmEdgeConfig } from '../edge/llm/run-model-call';
 
 export interface DraftReplyInput {
@@ -85,7 +86,8 @@ export async function generateDraftReply(
     `[MODO RASCUNHO] Gere UMA resposta pronta para o vendedor humano enviar ao cliente. ` +
     `Escreva como o vendedor (NÃO se identifique como assistente/IA, NÃO use disclosure de bot). ` +
     `Responda só com o texto da mensagem, sem aspas nem comentários.` +
-    blocoDecisao;
+    blocoDecisao +
+    `\n\n${NAO_REVELE_O_MOTOR}`;
 
   const messages: ModelMessage[] = ctx.context.messages.map((m) => ({
     role: m.direction === 'inbound' ? 'user' : 'assistant',
@@ -103,8 +105,6 @@ export async function generateDraftReply(
     purpose: 'draft_suggestion',
     system,
     messages,
-    model: agent.model,
-    llmOverride: { provider: agent.provider, credentialId: agent.credentialId },
     // SEM tools, SEM maxSteps → o SDK para no 1º step (default stepCountIs(1)):
     // result.text vem pronto, sem risco do modelo tentar chamar send_message.
   });

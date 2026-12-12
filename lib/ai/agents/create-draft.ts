@@ -1,6 +1,7 @@
 import { randomUUID } from "node:crypto";
 import type pg from "pg";
-import { agentMcpCreateSchema, type VersionInput } from "./validation";
+import { motorDaPlataforma } from "@/lib/ai/modelo-da-plataforma";
+import { agentMcpCreateSchema } from "./validation";
 
 /** One record recipe for the REST/Supabase adapter and transactional setup. */
 export function mcpAgentDraftRecords(
@@ -11,13 +12,15 @@ export function mcpAgentDraftRecords(
   const input = agentMcpCreateSchema.parse(raw);
   const agentId = ids.agentId ?? randomUUID();
   const versionId = ids.versionId ?? randomUUID();
+  // Colunas NOT NULL, gravadas como histórico: quem decide o motor é a plataforma.
+  const motor = motorDaPlataforma();
   return {
     agent: {
       id: agentId,
       organization_id: context.orgId,
       name: input.name,
       description: input.description ?? null,
-      model: `${input.version.provider}/${input.version.model}`,
+      model: `${motor.provider}/${motor.model}`,
       system_prompt: input.version.system_prompt,
       kind: "mcp_agent" as const,
       priority: input.priority,
@@ -27,6 +30,8 @@ export function mcpAgentDraftRecords(
     },
     version: {
       ...input.version,
+      ...motor,
+      credential_id: null,
       id: versionId,
       organization_id: context.orgId,
       agent_id: agentId,
@@ -91,10 +96,9 @@ export async function createMcpAgentDraft(
     agent = updated.rows[0];
   }
   // Keys come only from the strict canonical schema, never from raw user input.
-  const entries = Object.entries(v).filter(([, value]) => value !== undefined) as [
-    keyof VersionInput,
-    unknown,
-  ][];
+  const entries = Object.entries({ ...v, ...motorDaPlataforma() }).filter(
+    ([, value]) => value !== undefined,
+  );
   const columns = entries.map(([key]) => key);
   const values = entries.map(([key, value]) =>
     ["followup", "trigger_config"].includes(key) ? JSON.stringify(value) : value,

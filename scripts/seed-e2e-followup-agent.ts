@@ -1,16 +1,9 @@
 /**
  * Seed E2E de fixtures pro editor de mcp_agent (Task 7.2 — seletor de fluxo
- * de follow-up): 1 `ai_provider_credentials` + 1 `channel_sessions`, os 2
- * FKs `not null` que `POST /api/v1/ai/agents` (Mode B) exige pra criar um
- * agent+v1 draft. Não existe fixture pronta pra isso no repo (grep
- * confirmou) — os testes de agente existentes não cobrem a criação via UI/API
- * ainda. Mesmo padrão de scripts/seed-e2e-queue.ts (idempotente por
- * label/session_name únicos, service role, grava bloco em .e2e-creds.json).
- *
- * A credential nasce SEM `validated_at` (não precisamos publicar o agent
- * nesta task, só salvar draft — publish é que exige credential validada).
- * `api_key_encrypted/iv/tag` recebem bytea placeholder (nunca decifrados nos
- * caminhos exercitados pelo teste).
+ * de follow-up): 1 `channel_sessions`, o FK `not null` que `POST /api/v1/ai/agents`
+ * (Mode B) exige pra criar um agent+v1 draft. Idempotente por session_name,
+ * service role, grava bloco em .e2e-creds.json (padrão de seed-e2e-queue.ts).
+ * A chave de IA é a da instalação (env do servidor): não há o que semear.
  *
  * Run: npx tsx scripts/seed-e2e-followup-agent.ts
  */
@@ -46,39 +39,11 @@ const admin = createClient(SUPABASE_URL, SERVICE_ROLE, {
 });
 
 const CREDS_PATH = path.join(process.cwd(), ".e2e-creds.json");
-const CREDENTIAL_LABEL = "E2E Followup Agent Credential";
 const SESSION_NAME = "e2e-followup-agent-session";
 
 interface Creds {
   org_id: string;
   followup_agent_fixtures?: unknown;
-}
-
-async function ensureCredential(orgId: string): Promise<string> {
-  const { data: existing } = await admin
-    .from("ai_provider_credentials")
-    .select("id")
-    .eq("organization_id", orgId)
-    .eq("label", CREDENTIAL_LABEL)
-    .maybeSingle();
-  if (existing) return (existing as { id: string }).id;
-
-  const { data, error } = await admin
-    .from("ai_provider_credentials")
-    .insert({
-      organization_id: orgId,
-      provider: "anthropic",
-      label: CREDENTIAL_LABEL,
-      api_key_encrypted: "\\x00",
-      api_key_iv: "\\x00",
-      api_key_tag: "\\x00",
-      api_key_last4: "e2e1",
-      is_active: true,
-    } as never)
-    .select("id")
-    .single();
-  if (error || !data) throw new Error(`insert ai_provider_credentials: ${error?.message}`);
-  return (data as { id: string }).id;
 }
 
 async function ensureChannelSession(orgId: string): Promise<string> {
@@ -108,13 +73,12 @@ async function main(): Promise<void> {
   const creds = JSON.parse(fs.readFileSync(CREDS_PATH, "utf8")) as Creds;
   const orgId = creds.org_id;
 
-  const credentialId = await ensureCredential(orgId);
   const channelSessionId = await ensureChannelSession(orgId);
 
-  creds.followup_agent_fixtures = { credential_id: credentialId, channel_session_id: channelSessionId };
+  creds.followup_agent_fixtures = { channel_session_id: channelSessionId };
   fs.writeFileSync(CREDS_PATH, JSON.stringify(creds, null, 2));
   console.log(
-    `\n✅ Followup agent fixtures seed completo. credential=${credentialId} channel_session=${channelSessionId}`,
+    `\n✅ Followup agent fixtures seed completo. channel_session=${channelSessionId}`,
   );
 }
 

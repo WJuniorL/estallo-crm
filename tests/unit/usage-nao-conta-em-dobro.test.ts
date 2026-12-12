@@ -27,7 +27,8 @@ describe("a rota de uso lê UMA tabela de telemetria", () => {
   // lugar junto — agora ela mora no corpo da função.
   const corpoDaFuncao = (() => {
     const baseline = readFileSync("supabase/baseline.sql", "utf8");
-    const inicio = baseline.search(/^create or replace function public\.fn_uso_de_ia\(/m);
+    // A ÚLTIMA definição é a que o banco instala (a 0727 redefiniu a função).
+    const inicio = baseline.lastIndexOf("\ncreate or replace function public.fn_uso_de_ia(");
     return inicio === -1 ? "" : baseline.slice(inicio, baseline.indexOf("$$;", inicio));
   })();
 
@@ -88,9 +89,10 @@ describe("o provedor derivado do modelo", () => {
     });
   });
 
-  it("o Jev é typesafe, não OpenRouter — mesmo com a barra no id", async () => {
-    // `typesafe/jev-1.13.0` tem barra, e o ramo da barra atribuiria o custo do
-    // Jev à OpenRouter na divisão por provedor da tela de Uso.
+  it("a linha histórica da segunda camada de decisão não vira OpenRouter pela barra", async () => {
+    // `typesafe/jev-1.13.0` tem barra, e o ramo da barra atribuiria o custo
+    // dela à OpenRouter na divisão por provedor da tela de Uso. Nada emite
+    // mais esses modelos; a régua existe pelas linhas que já estão no banco.
     const { providerDoModelo } = await import("@/lib/ai/log-invocation");
     expect(providerDoModelo("typesafe/jev-1.13.0")).toBe("typesafe");
     expect(providerDoModelo("jev-1.13.0")).toBe("typesafe");

@@ -247,7 +247,7 @@ describe("a visão de imagem respeita o teto de gasto", () => {
     const aviso = avisoInsertMock.mock.calls[0]![0] as Record<string, string>;
     expect(aviso.kind).toBe("midia_nao_lida");
     expect(aviso.body).toContain("limite de gasto com IA");
-    expect(aviso.body).toContain("Uso de IA › Orçamento");
+    expect(aviso.body).toContain("peça ao suporte");
     expect(aviso.body).not.toContain("Agente de IA → Provedores");
   });
 
@@ -266,13 +266,14 @@ describe("a visão de imagem respeita o teto de gasto", () => {
     );
   });
 
-  it("sem teto, a visão segue igual e o gate nem consulta o banco", async () => {
+  it("sem teto, a visão segue igual e o gate não consulta o orçamento", async () => {
     await deriveMessageMedia(eventRow());
     const texto = await depsDaChamada().describeImage(Buffer.from("jpeg"), "image/jpeg");
 
     expect(texto).toBe("descrição de mentira");
     expect(generateText).toHaveBeenCalledTimes(1);
-    expect(poolQueryMock).not.toHaveBeenCalled();
+    // Só a leitura do saldo de Otis Coins, que tem interruptor próprio; sem linha, a empresa é isenta.
+    expect(poolQueryMock.mock.calls.map(([sql]) => sql)).toEqual([expect.stringContaining("from otis_saldos")]);
     expect(avisoInsertMock).not.toHaveBeenCalled();
   });
 
@@ -299,7 +300,7 @@ describe("a visão de imagem respeita o teto de gasto", () => {
     expect(aviso.kind).toBe("midia_nao_lida");
     expect(aviso.title).toContain("áudio");
     expect(aviso.body).toContain("o áudio não foi enviado ao provedor");
-    expect(aviso.body).toContain("Uso de IA › Orçamento");
+    expect(aviso.body).toContain("peça ao suporte");
   });
 
   it("o degrau 3 sem teto segue igual: o áudio vai ao modelo", async () => {
@@ -317,6 +318,7 @@ describe("a visão de imagem respeita o teto de gasto", () => {
 
   it("os degraus 1 e 2 da transcrição ficam fora do gate: com o teto estourado o áudio ainda vira texto", async () => {
     armarTeto();
+    vi.stubEnv("OPENAI_API_KEY", "chave-da-instalacao");
     linhaDaMensagem = { ...linhaDaMensagem, type: "audio", media_mime: "audio/ogg", media_storage_path: "org1/conv1/msg1.ogg" };
 
     await deriveMessageMedia(eventRow());

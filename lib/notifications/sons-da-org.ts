@@ -10,7 +10,7 @@
  *                 `settings.sons_de_aviso` — renomeá-la apagaria o som de quem
  *                 já escolheu um;
  *   - `pessoa` — a IA precisa de alguém: passou a conversa para uma pessoa
- *                 (`handoff`), ficou sem saldo no provedor e as respostas
+ *                 (`handoff`), ficou indisponível e as respostas
  *                 estão esperando a recarga (`espera-de-saldo.ts`), ou rascunhou
  *                 uma proposta que só uma pessoa pode revisar e enviar
  *                 (`lib/propostas/aviso-de-revisao.ts`).
@@ -60,6 +60,15 @@ export function extensaoDoAudio(tipo: TipoDeAudio): string {
   return tipo === "audio/mpeg" ? "mp3" : tipo === "audio/ogg" ? "ogg" : "wav";
 }
 
+/** O aviso de `espera-de-saldo.ts`, que nasce no idioma da organização (pt e es). */
+export function ehAvisoDeIaParada(aviso: { kind: string; title?: string | null }): boolean {
+  return (
+    aviso.kind === "other" &&
+    (aviso.title === "A inteligência artificial está indisponível" ||
+      aviso.title === "La inteligencia artificial no está disponible")
+  );
+}
+
 /**
  * Qual som um aviso da Central pede — `null` = aviso sem som próprio.
  *
@@ -73,9 +82,9 @@ export function somDoAviso(aviso: { kind: string; ref_kind: string | null; title
   // este som o rascunho ficava esperando, e o aviso não existia fora da Central.
   if (aviso.kind === "proposta_pronta_para_revisao") return "pessoa";
   if (ehAvisoDeEtapa(aviso)) return "venda";
-  // A IA ficou sem saldo no provedor (`espera-de-saldo.ts`): as respostas estão
-  // paradas até alguém recarregar — é o aviso que mais pede uma pessoa.
-  if (aviso.kind === "other" && aviso.ref_kind === "ai_provider_credential") return "pessoa";
+  // A IA parou (`espera-de-saldo.ts`): as respostas estão
+  // paradas até o serviço voltar — é o aviso que mais pede uma pessoa.
+  if (ehAvisoDeIaParada(aviso)) return "pessoa";
   return null;
 }
 

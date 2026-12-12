@@ -70,6 +70,15 @@ describe("fn_cobranca_ligada e fn_limite_do_plano", () => {
     expect(limite(ORG_COM_TETO, "ia_usd_cents")).toBe("500");
   });
 
+  it("⭐ os tetos do agente (migration 0730) saem das colunas do plano", () => {
+    chaveDeCobranca("ligado");
+    sql(`update public.cobranca_planos set max_passos_agente = 10, max_mensagens_historico = 20,
+           max_tokens_historico = 8000, max_trechos_base = 5 where id = '${PLANO_COM_TETO}';`);
+    expect(
+      ["agente_passos", "agente_mensagens", "agente_tokens_historico", "agente_trechos"].map((r) => limite(ORG_COM_TETO, r)),
+    ).toEqual(["10", "20", "8000", "5"]);
+  });
+
   it("plano sem teto e org sem assinatura (isenta): sem limite", () => {
     chaveDeCobranca("ligado");
     for (const recurso of RECURSOS_DO_PLANO) {

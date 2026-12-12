@@ -40,14 +40,6 @@ vi.mock("sonner", () => ({
 
 import { AgentForm } from "@/app/app/ai/agents/[id]/_components/AgentForm";
 
-const CREDENCIAIS = [
-  {
-    id: "11111111-1111-4111-8111-111111111111",
-    provider: "anthropic",
-    label: "chave da casa",
-    is_active: true,
-  },
-];
 const SESSOES = [
   { id: "22222222-2222-4222-8222-222222222222", label: "WhatsApp da clínica", status: "WORKING" },
 ];
@@ -58,7 +50,7 @@ function montar() {
     <QueryClientProvider client={qc}>
       <AgentForm
         mode="create"
-        credentials={CREDENCIAIS as never}
+        iaConfigurada
         channelSessions={SESSOES as never}
       />
     </QueryClientProvider>,

@@ -44,7 +44,7 @@ Playwright 1 · Sentry 11 · WAHA 2026.11.1 (engine NOWEB) · Upstash Redis · V
   `lib/auth/politica-mfa.ts`.
 - **Filas** — event sourcing leve: `event_log` + workers drenados por cron. Trigger Postgres
   **nunca** faz HTTP.
-- **IA** — Vercel AI Gateway (Anthropic primário; embeddings pela OpenAI ou pelo Google, escolha da organização), RAG por tenant,
+- **IA** — motor único da plataforma com a chave da instalação (`lib/ai/modelo-da-plataforma.ts`; a organização não cadastra chave nem escolhe modelo), embeddings pela OpenAI, RAG por tenant,
   guardrails before-send.
 - **Tempo real** — Supabase Realtime (`postgres_changes` para inbox/kanban, `broadcast` para
   sinais leves). **Storage** — bucket privado `whatsapp-media`, URL assinada.
@@ -485,9 +485,9 @@ itens envelhecem em ritmos diferentes, e o cabeçalho passava a mentir por todos
   higieniza — não confie nele como única camada.
 - Não commite screenshot/dump com dado real de cliente.
 - Descadastro (STOP): quem bloqueia é só a regra de `lib/opt-out/deteccao.ts`, quando o próprio cliente
-  manda o STOP (não há bloqueio à mão no produto — `lib/channels/pos-entrada.ts` é o único escritor); o Jev
-  (`lib/ai/decisao/pedidos.ts`) só é perguntado onde ela disse não, e nunca bloqueia ninguém — no
-  máximo abre um aviso na Central ("Avisar a equipe").
+  manda o STOP (não há bloqueio à mão no produto — `lib/channels/pos-entrada.ts` é o único escritor).
+  Ela é a ÚNICA camada que bloqueia: a segunda camada de opinião que existia ao lado dela foi
+  removida em 09/12/2026.
 
 ## Packaging — se você tocou `Dockerfile*`, `docker-compose*.yml` ou `hostgator-setup-kit/`
 

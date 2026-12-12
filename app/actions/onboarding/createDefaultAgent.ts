@@ -84,17 +84,7 @@ export type CreateAgentResult =
       ok: true;
       agent_id: string;
       publish_error?: string;
-      publish_blocked_by?: "canal" | "modelo" | "chave";
-      /**
-       * Provedor cuja chave colada no wizard ainda não foi confirmada. Só
-       * aparece quando `publish_blocked_by` é "chave" e existe chave gravada
-       * esperando validação — é o que permite à tela dizer "espere um instante"
-       * em vez de "cole uma chave" para quem acabou de colar a sua (#1007).
-       */
-      chave_em_verificacao?: string;
-      provider?: string;
-      /** Catálogo vazio e catálogo sem modelo que sirva pedem conselhos opostos. */
-      motivo_do_modelo?: "catalogo_vazio" | "nenhum_com_ferramentas";
+      publish_blocked_by?: "canal" | "chave";
       /** As regras da casa não foram gravadas — o agente existe assim mesmo. */
       regras_nao_salvas?: string;
     }
@@ -186,10 +176,6 @@ export async function createDefaultAgent(formData: FormData): Promise<CreateAgen
         // para o dono. Funcionavam no runtime e não tinham superfície de
         // configuração, que é o invariante 6 do Sistema Vivo quebrado.
         //
-        // O que travava a virada era o editor novo exigir `credential_id`, e
-        // instalação pelo kit não ter nenhuma linha em `ai_provider_credentials`.
-        // Isso foi resolvido: a versão aceita `credential_id: null` (= a chave da
-        // instalação) e o seletor oferece essa opção.
         kind: "mcp_agent",
         is_default: true,
         is_active: true,
@@ -270,10 +256,6 @@ export async function createDefaultAgent(formData: FormData): Promise<CreateAgen
     };
   }
 
-  // Mesma postura, outra causa: o provedor escolhido na instalação ainda não
-  // tem modelo no catálogo desta instalação (o da OpenRouter só chega no cron
-  // diário). Avançar calado deixaria a pessoa achar que o funcionário está no
-  // ar — e ele não responde uma única mensagem.
   // Sem chave utilizável: o agente fica rascunho e a tela explica. Avançar
   // calado deixaria a pessoa achar que o funcionário está no ar.
   if (!publicacao.published && publicacao.reason === "sem_chave") {
@@ -281,23 +263,6 @@ export async function createDefaultAgent(formData: FormData): Promise<CreateAgen
       ok: true,
       agent_id: agent.id,
       publish_blocked_by: "chave",
-      provider: publicacao.provider,
-      // A chave colada existe, mas o provedor ainda não confirmou. A tela usa
-      // isto para não pedir de novo uma chave que a pessoa já colou.
-      ...(publicacao.chaveEmVerificacao
-        ? { chave_em_verificacao: publicacao.chaveEmVerificacao }
-        : {}),
-      ...(regrasNaoSalvas ? { regras_nao_salvas: regrasNaoSalvas } : {}),
-    };
-  }
-
-  if (!publicacao.published && publicacao.reason === "no_model") {
-    return {
-      ok: true,
-      agent_id: agent.id,
-      publish_blocked_by: "modelo",
-      provider: publicacao.provider,
-      motivo_do_modelo: publicacao.motivo,
       ...(regrasNaoSalvas ? { regras_nao_salvas: regrasNaoSalvas } : {}),
     };
   }

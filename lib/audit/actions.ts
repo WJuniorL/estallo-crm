@@ -1024,19 +1024,6 @@ export const AUDIT_ACTIONS = [
   // o pedido de pessoa — e a volta ao bipe do produto.
   "settings.notification_sound_updated",
   "settings.notification_sound_removed",
-  // O interruptor do Jev (PATCH /api/v1/ai/jev). Ligar manda cada mensagem
-  // recebida dos clientes, uma de cada vez e sem o histórico da conversa, para
-  // um fornecedor nos EUA: "quem ligou, quando, e se o aceite foi dado ali" é a
-  // pergunta de LGPD que só estas linhas respondem.
-  // `desligado` também sai quando a exclusão da última chave apta dele o
-  // desliga (`DELETE /api/v1/ai/credentials/:id`, metadata.motivo "chave_excluida").
-  "ai.jev.ligado",
-  "ai.jev.desligado",
-  "ai.jev.modo_alterado",
-  // Uma tarefa do Jev mudou de estado (observando/decidindo/desligada) pelo
-  // PATCH com `tarefa`; metadata.tarefa diz qual, e estado_anterior o de antes.
-  "ai.jev.tarefa_alterada",
-  "ai.jev.modo_roteador_alterado",
   // O pedido de descadastro é do cliente e o padrão é irreversível — mas a
   // regra W-02 do catálogo de negócio prevê o override: admin desbloqueia à
   // mão. Sem esta linha, a ação existiria sem rastro de QUEM a desfez, que é
@@ -1103,6 +1090,10 @@ export const AUDIT_ACTIONS = [
   "cobranca.provedor_conectado",
   "cobranca.modo_publicado",
   "cobranca.checkout_iniciado",
+  "otis.recarga_iniciada",
+  "otis.recarga_creditada",
+  "otis.conversa_criada",
+  "otis.proposta_confirmada",
   "cobranca.estado_mudou",
   "cobranca.assinatura_cancelada",
   "cobranca.org_suspensa",
@@ -1127,6 +1118,8 @@ export const AUDIT_ACTIONS = [
   "ai.login_codex_conectado",
   // A conta da empresa foi desconectada pela própria tela de Credenciais.
   "ai.login_codex_desconectado",
+  // Migration 0733: as chaves próprias de IA foram apagadas; a linha guarda quantas.
+  "ai.byok_removed",
 
   // Contato pessoal (spec 21): marcar e desmarcar, no padrão de
   // `contact.blocked` / `contact.unblocked`. Eventos NOVOS de propósito — nunca

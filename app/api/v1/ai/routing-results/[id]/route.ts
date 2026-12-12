@@ -25,8 +25,7 @@ export async function PATCH(req: NextRequest, ctx: { params: Promise<{ id: strin
   const parsed = bodySchema.safeParse(await req.json().catch(() => null));
   if (!parsed.success) return fail('invalid_body', 'Revisão inválida.', 422, { requestId, details: parsed.error.issues });
   const db = createAdminClient();
-  const tabela = db.from('jev_router_decisions' as 'jev_observacoes');
-  const { data: atual, error } = await tabela.select('id,router_id,revisao,agent_id_esperado')
+  const { data: atual, error } = await db.from('jev_router_decisions').select('id,router_id,revisao,agent_id_esperado')
     .eq('organization_id', authz.org.orgId).eq('id', id).maybeSingle();
   if (error) return fail('query_failed', 'Não foi possível carregar a decisão.', 500, { requestId });
   if (!atual) return fail('not_found', 'Decisão não encontrada.', 404, { requestId });
@@ -41,7 +40,7 @@ export async function PATCH(req: NextRequest, ctx: { params: Promise<{ id: strin
   if (antes.revisao === parsed.data.revisao && antes.agent_id_esperado === esperado) {
     return ok({ alterado: false }, { requestId });
   }
-  const { error: updateError } = await db.from('jev_router_decisions' as 'jev_observacoes')
+  const { error: updateError } = await db.from('jev_router_decisions')
     .update({ revisao: parsed.data.revisao, agent_id_esperado: esperado,
       revisado_por: parsed.data.revisao ? authz.user.id : null,
       revisado_em: parsed.data.revisao ? new Date().toISOString() : null } as never)

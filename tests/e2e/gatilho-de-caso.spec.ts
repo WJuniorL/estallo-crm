@@ -47,7 +47,7 @@ interface Creds {
   org_id: string;
   users: Record<string, { email: string }>;
   admin_totp?: { factor_id: string; secret: string };
-  followup_agent_fixtures?: { credential_id: string; channel_session_id: string };
+  followup_agent_fixtures?: { channel_session_id: string };
 }
 
 function loadCreds(): Creds {
@@ -222,9 +222,6 @@ test.describe("gatilho de caso aberto", () => {
           name: `E2E Agente Caso ${marca}`,
           version: {
             system_prompt: "Agente de teste E2E do gatilho de caso.",
-            provider: "anthropic",
-            model: "claude-sonnet-4-6",
-            credential_id: fixtures.credential_id,
             channel_session_id: fixtures.channel_session_id,
             followup: { enabled: true, flow_pointer_ids: [flowId] },
           },

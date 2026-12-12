@@ -27,7 +27,6 @@ type AgentSetup = Omit<
 export type CreatedProspectingAgent = {
   agent: { id: string; name: string };
   version_id: string;
-  model_label: string;
 };
 type Props = {
   campaign: { id: string; name: string };

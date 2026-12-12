@@ -59,7 +59,6 @@ import { escolherVersoesDaTela } from "@/lib/ai/agents/versoes-da-tela";
 
 const ORG = "33333333-3333-4333-8333-333333333333";
 const AGENTE = "44444444-4444-4444-8444-444444444444";
-const CREDENCIAL = "11111111-1111-4111-8111-111111111111";
 const CANAL = "22222222-2222-4222-8222-222222222222";
 
 vi.mock("@/lib/supabase/admin", () => ({ createAdminClient: vi.fn() }));
@@ -199,14 +198,10 @@ const PROMPT_NOVO = "Você é a recepção da clínica. Atenda com educação e 
 
 const VERSION_PAYLOAD = {
   system_prompt: PROMPT_NOVO,
-  provider: "anthropic",
-  model: "claude-sonnet-5",
-  credential_id: CREDENCIAL,
   tool_ids: [],
   channel_session_id: CANAL,
   max_steps: 10,
   token_budget: 50000,
-  cost_budget_cents: 50,
   history_message_window: 20,
   history_token_window: 8000,
   handoff_keywords: [],
@@ -216,7 +211,6 @@ const VERSION_PAYLOAD = {
   split_max_chars: 600,
   followup: { enabled: false, flow_pointer_ids: [] },
   operator_enabled: false,
-  operator_model: null,
   operator_tool_ids: [],
   pipeline_ids: [],
   knowledge_source_ids: [],
@@ -268,13 +262,14 @@ describe("saveAgentDraftAction — em qual versão a escrita cai", () => {
   it("cria um rascunho VIGENTE, que é o que a tela reabre e o botão publica", async () => {
     const versoes = [
       versao(5, "draft", "trabalho antigo, parado no rascunho v5"),
-      versao(6, "published", "o texto que atende hoje"),
+      { ...versao(6, "published", "o texto que atende hoje"), cost_budget_cents: 128 },
     ];
     const res = await salvar(versoes, "v6");
 
     expect(res.data?.version_number).toBe(7);
     const nova = versoes.find((v) => v.id === res.data!.version_id)!;
     expect(nova.system_prompt).toBe(PROMPT_NOVO);
+    expect(nova.cost_budget_cents).toBe(128);
     expect(nova.status).toBe("draft");
 
     // O acoplamento que fecha o laço: a versão em que o servidor escreveu é a
@@ -424,7 +419,7 @@ describe("nenhum chamador de produção decide a publicada pelo palpite", () => 
         p !== "lib/ai/agents/versoes-da-tela.ts" &&
         readFileSync(join(raiz, p), "utf8").includes("escolherVersoesDaTela("),
     )
-    .map((p) => relative(".", p));
+    .map((p) => relative(".", p).replaceAll("\\", "/"));
 
   it("a sonda enxerga alguma coisa (controle positivo)", () => {
     // Sem isto, uma varredura que devolvesse zero arquivo — pasta renomeada,

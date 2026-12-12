@@ -40,9 +40,8 @@ vi.mock("@/lib/ai/gateway", () => ({
   gatewayConfig: () => ({ apiKey: "dublê" }),
   gatewayHeaders: () => ({}),
   isEmbeddingProviderConfigured: () => false,
-  // Resolvido via `resolverModeloDoPonto`; qualquer valor não-nulo serve, porque
-  // quem consome é o `generateText` dublê logo abaixo.
-  resolveLanguageModel: () => "modelo-dublê",
+  // Quem consome o modelo é o `generateText` dublê logo abaixo.
+  modeloDaPlataforma: () => ({ model: "modelo-dublê", modelId: "anthropic/claude-sonnet-4-6" }),
 }));
 vi.mock("@/lib/ai/budget/check", () => ({ getBudgetStatus: vi.fn() }));
 // Hoje `elegivelParaWorkerLegado` devolve SEMPRE false e o veto é inalcançável.
@@ -51,10 +50,6 @@ vi.mock("@/lib/ai/agents/no-ar", async (importOriginal) => ({
   ...(await importOriginal<typeof import("@/lib/ai/agents/no-ar")>()),
   elegivelParaWorkerLegado: vi.fn(() => false),
 }));
-vi.mock("@/lib/ai/gateway-binding", async (importOriginal) => {
-  const real = await importOriginal<typeof import("@/lib/ai/gateway-binding")>();
-  return { ...real, resolverModeloDoPonto: vi.fn(real.resolverModeloDoPonto) };
-});
 // O SDK nunca é alcançado de verdade: se o guard deixar passar, esta sentinela é
 // que prova a passagem — e nenhum byte sai para provedor nenhum.
 vi.mock("ai", () => ({
@@ -69,7 +64,6 @@ import { createAdminClient } from "@/lib/supabase/admin";
 import { LIMIAR_PADRAO_PCT } from "@/lib/agent-engine/edge/llm/orcamento";
 import type { EventRow } from "@/lib/event-log/dispatcher";
 import { elegivelParaWorkerLegado } from "@/lib/ai/agents/no-ar";
-import { resolverModeloDoPonto } from "@/lib/ai/gateway-binding";
 import { TITULO_TETO_DO_PLANO } from "@/lib/agent-engine/edge/llm/orcamento";
 
 const ORG_ID = "22222222-2222-4222-8222-222222222222";
@@ -366,12 +360,6 @@ describe("o teto de IA do plano no caminho legado (forçado: hoje o veto é inal
   beforeEach(() => vi.mocked(elegivelParaWorkerLegado).mockReturnValue(true));
   afterEach(() => vi.mocked(elegivelParaWorkerLegado).mockReturnValue(false));
 
-  const comOrigem = (origem: "padrao" | "credencial_da_organizacao") =>
-    vi.mocked(resolverModeloDoPonto).mockResolvedValueOnce({
-      model: "modelo-dublê" as never,
-      modelId: "anthropic/claude-sonnet-4-6",
-      origem,
-    });
   const itensDoPlano = (operacoes: Operacao[]) =>
     itensDeOrcamento(operacoes).filter((o) => o.tipo === "insert" && o.row.ref_kind === "plano");
 
@@ -380,7 +368,6 @@ describe("o teto de IA do plano no caminho legado (forçado: hoje o veto é inal
       { enforcement_mode: "off", current_month_consumed_cents: 1500 },
       { avisosNoMes: 0, itensAbertos: 0, tetoDoPlano: 1000 },
     );
-    comOrigem("padrao");
 
     expect(await processMessageReceived(eventRow)).toEqual({ status: "skipped", reason: "budget_exceeded" });
     expect(itensDoPlano(operacoes)).toHaveLength(1);
@@ -393,23 +380,11 @@ describe("o teto de IA do plano no caminho legado (forçado: hoje o veto é inal
     ).toBeGreaterThan(0);
   });
 
-  it("chave da organização (BYOK): o teto do plano nem é lido", async () => {
-    const { operacoes, rpcs } = montar(
-      { enforcement_mode: "off", current_month_consumed_cents: 1500 },
-      { avisosNoMes: 0, itensAbertos: 0, tetoDoPlano: 1000 },
-    );
-    comOrigem("credencial_da_organizacao");
-    await processMessageReceived(eventRow).catch(() => null);
-    expect(rpcs).not.toContain("fn_limite_do_plano");
-    expect(itensDoPlano(operacoes)).toEqual([]);
-  });
-
   it("AI_BUDGET_ENFORCEMENT=off desliga o teto do plano (D-9)", async () => {
     const { operacoes, rpcs } = montar(
       { enforcement_env: "off", current_month_consumed_cents: 1500 },
       { avisosNoMes: 0, itensAbertos: 0, tetoDoPlano: 1000 },
     );
-    comOrigem("padrao");
     await processMessageReceived(eventRow).catch(() => null);
     expect(rpcs).not.toContain("fn_limite_do_plano");
     expect(itensDoPlano(operacoes)).toEqual([]);

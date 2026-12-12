@@ -27,6 +27,8 @@ function confirmOnOs(on: boolean): void {
   });
 }
 
+const permissaoNoServidor = (): NotificationPermissionState => "unsupported";
+
 export function useNotificationPermission(): {
   permission: NotificationPermissionState;
   enabled: boolean;
@@ -60,7 +62,10 @@ export function useNotificationPermission(): {
    * primeiro PR a mudar o timing o bastante para perder a corrida ficou vermelho
    * sem ter quebrado nada.
    */
-  const permission = useSyncExternalStore(assinarPermissao, getPermission, getPermission);
+  // O 3º argumento é o que a HIDRATAÇÃO usa: tem de repetir o do servidor. Com
+  // `getPermission` ali, quem bloqueou os avisos desenhava um parágrafo a mais
+  // que o HTML recebido (erro 418 do React em Configurações › Notificações).
+  const permission = useSyncExternalStore(assinarPermissao, getPermission, permissaoNoServidor);
   const [enabled, setEnabledState] = useState(false);
 
   useEffect(() => {

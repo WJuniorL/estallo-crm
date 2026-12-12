@@ -491,8 +491,7 @@ export function frameMediaBody(type: string, caption: string | null, derived: st
 
 /**
  * O que o CLIENTE digitou na última mensagem dele, e nada que o sistema compôs
- * em volta — `''` quando ela é mídia. É o dado que sai para um fornecedor sob o
- * aceite "cada mensagem, sozinha" (o Jev, R4).
+ * em volta — `''` quando ela é mídia.
  *
  * O `body` de uma mídia no contexto é COMPOSTO (`corpoDaMensagem`): transcrição,
  * descrição da imagem ou texto do PDF, e a moldura de instrução do agente. Isso é

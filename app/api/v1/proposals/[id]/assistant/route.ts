@@ -7,7 +7,7 @@ import { requireRole } from "@/lib/auth/require-role";
 import { requireSupportWrite } from "@/lib/impersonate/support";
 import { env } from "@/lib/env";
 import { llmEdgeConfigFromEnv } from "@/lib/agent-engine/edge/llm/credentials";
-import { LlmBudgetExceededError, LlmProviderUnknownError, LlmModelNotEnabledError } from "@/lib/agent-engine/edge/llm/run-model-call";
+import { LlmBudgetExceededError, LlmProviderUnknownError } from "@/lib/agent-engine/edge/llm/run-model-call";
 import { getSkillsPool } from "@/lib/ai/skills/db";
 import { gerarMudancas, type EstadoDaProposta } from "@/lib/propostas/assistente";
 import { createClient } from "@/lib/supabase/server";
@@ -77,8 +77,7 @@ export async function POST(req: NextRequest, ctx: Ctx): Promise<Response> {
   } catch (err) {
     if (
       err instanceof LlmBudgetExceededError ||
-      err instanceof LlmProviderUnknownError ||
-      err instanceof LlmModelNotEnabledError
+      err instanceof LlmProviderUnknownError
     ) {
       return ok(
         {

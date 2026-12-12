@@ -20,6 +20,7 @@ import type { Message } from "@/lib/types/messaging";
 import { lerRemetenteDeGrupo, rotuloDoRemetente } from "@/lib/messaging/remetente-de-grupo";
 import { CitationButton } from "@/components/ai/CitationButton";
 import { MediaRenderer } from "@/components/inbox/media/MediaRenderer";
+import { PropostaDoOtis, propostaDaMensagem } from "@/components/otis/PropostaDoOtis";
 import { MediaUnavailable } from "@/components/inbox/media/MediaUnavailable";
 import { ContactCard } from "@/components/inbox/media/ContactCard";
 import { LocationCard } from "@/components/inbox/media/LocationCard";
@@ -132,6 +133,7 @@ export function MessageBubble({
   // Pino com coordenadas: o cartão substitui o corpo, que é só o mesmo link em texto.
   const localizacao = localizacaoDaMensagem(message);
   const anuncio = anuncioDaMensagem(message.metadata);
+  const proposta = propostaDaMensagem(message);
   // Figurinha sem caption: sem moldura de bolha (padrão WhatsApp).
   const isBareSticker = hasMedia && message.type === "sticker" && !message.body;
   // Apagada pelo autor ("apagar para todos"). A linha continua no histórico —
@@ -463,6 +465,8 @@ export function MessageBubble({
                 <FormatacaoWhatsApp texto={message.body} />
               </div>
             )}
+
+            {proposta && <PropostaDoOtis proposta={proposta} />}
           </>
         )}
 

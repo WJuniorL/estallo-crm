@@ -64,7 +64,7 @@ export async function classifyFollowupReply(
   db: pg.Pool,
   cfg: LlmEdgeConfig,
   ids: { tenantId: string; leadId: string; jobId: string },
-  args: { candidateText: string; classes: string[]; hint?: string; model?: string },
+  args: { candidateText: string; classes: string[]; hint?: string },
   deps: { registry?: ProviderRegistry; log: Logger },
 ): Promise<string> {
   const call = await runModelCall(
@@ -75,7 +75,6 @@ export async function classifyFollowupReply(
       leadId: ids.leadId,
       jobId: ids.jobId,
       purpose: 'followup_classify',
-      ...(args.model !== undefined ? { model: args.model } : {}),
       messages: [{ role: 'user', content: buildClassifyMessage(args.candidateText, args.classes, args.hint) }],
     },
     { registry: deps.registry, log: deps.log },
@@ -202,7 +201,7 @@ export async function planFollowupTiming(
   db: pg.Pool,
   cfg: LlmEdgeConfig,
   ids: { tenantId: string; leadId: string; jobId: string },
-  args: { context: LeadContext; esperas: EsperaParaPlanejar[]; model?: string },
+  args: { context: LeadContext; esperas: EsperaParaPlanejar[] },
   deps: { registry?: ProviderRegistry; log: Logger; clock?: () => Date },
 ): Promise<{ propostas: PropostaDeEsperaBruta[]; modelo: string }> {
   const now = (deps.clock ?? ((): Date => new Date()))();
@@ -214,7 +213,6 @@ export async function planFollowupTiming(
       leadId: ids.leadId,
       jobId: ids.jobId,
       purpose: 'followup_decide_timing',
-      ...(args.model !== undefined ? { model: args.model } : {}),
       messages: [
         {
           role: 'user',

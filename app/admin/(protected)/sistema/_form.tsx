@@ -310,15 +310,6 @@ export const MODULOS_NA_TELA: ReadonlyArray<{
       "Ligado, você cria planos e cobra as empresas hospedadas aqui, com teste grátis e suspensão automática por falta de pagamento. Empresas que já existem ficam isentas; você escolhe quem passa a pagar. Desligado, os limites dos planos deixam de valer e as empresas suspensas por falta de pagamento são liberadas; nada é cancelado no provedor de pagamento.",
     foraDoMenu: "Não cria porta no menu do CRM: a tela é Cobrança, aqui no Admin.",
   },
-  {
-    modulo: "login_codex",
-    id: "modulo-login-codex",
-    rotulo: "Login do Codex por assinatura",
-    descricao:
-      "Ligado, cada empresa vê em Credenciais a opção de conectar a própria conta do Codex. Vem desligado: sem isto, nada aparece para as empresas, e a alternativa continua sendo a chave de API da organização.",
-    foraDoMenu: "Não cria porta no menu do CRM: ele libera um painel em",
-    painelEm: "/app/ai/credentials",
-  },
 ];
 
 /**

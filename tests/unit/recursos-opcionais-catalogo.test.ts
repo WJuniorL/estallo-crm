@@ -131,7 +131,7 @@ describe("o estado nunca lança e nunca inventa 'desligado'", () => {
   it("settings malformado não derruba nenhuma linha", () => {
     const lixo: FontesDeEstado = {
       modulos: [...MODULOS_OPCIONAIS],
-      settings: { routing: "x", security: [1], crm: null, jev: 42, base_de_conhecimento: "google" },
+      settings: { routing: "x", security: [1], crm: null, base_de_conhecimento: "google" },
       servidor: { email: true },
     };
     for (const r of RECURSOS_OPCIONAIS) expect(() => estadoDoRecurso(r, lixo)).not.toThrow();

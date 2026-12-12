@@ -20,7 +20,8 @@
  */
 
 import { embedText } from "@/lib/ai/embed";
-import { modeloDeEmbedding, resolverChaveDeEmbedding } from "@/lib/ai/embeddings/chave";
+import { registrarUsoDeEmbedding } from "@/lib/ai/embeddings/registrar-uso";
+import { MODELO_DE_EMBEDDING, resolverChaveDeEmbedding } from "@/lib/ai/embeddings/chave";
 import { anonymize, detectResidualPii, padroesDaIngestao } from "@/lib/ai/anonymize";
 import { perfilDaOrganizacao } from "@/lib/legal/perfil-do-pais";
 import { chunkText, computeContentHash } from "@/lib/ai/rag/chunker";
@@ -162,10 +163,7 @@ export async function ingestConversationsBatch(
   const cap = args.cap ?? 50;
   const admin = createAdminClient();
 
-  // A chave é resolvida UMA vez por lote, e POR ORGANIZAÇÃO: a versão anterior
-  // perguntava ao `process.env`, então uma organização que tivesse cadastrado a
-  // chave pela tela era tratada como se não tivesse nenhuma.
-  const chave = await resolverChaveDeEmbedding(organizationId, "embedding_indexar");
+  const chave = await resolverChaveDeEmbedding();
   if (!chave) {
     console.warn(
       "[kb-conversations] organização sem chave de embedding; lote adiado",
@@ -186,6 +184,8 @@ export async function ingestConversationsBatch(
     .eq("organization_id", organizationId)
     .eq("usable_for_rag", true)
     .eq("status", "resolved")
+    // O que alguém perguntou ao Otis nunca vira base de conhecimento.
+    .is("otis_user_id", null)
     .gt("usable_for_rag_marked_at", sinceTs.toISOString())
     .is("rag_review_status", null)
     .limit(cap);
@@ -216,7 +216,7 @@ export async function ingestConversationsBatch(
       knowledgeSourceId: sourceId,
       agentId,
       sourceType: "conversas",
-      embeddingModel: modeloDeEmbedding(chave.provedor),
+      embeddingModel: MODELO_DE_EMBEDDING,
     });
     versionId = v.versionId;
   } catch (err) {
@@ -335,8 +335,18 @@ export async function ingestConversationsBatch(
 
       let embedding: number[];
       try {
+        const inicio = Date.now();
         const embedded = await embedText(content, { organizationId, chave });
         embedding = embedded.embedding;
+        // ponytail: uma linha por trecho; agrupar se a tabela pesar.
+        await registrarUsoDeEmbedding({
+          organizationId,
+          purpose: "embedding_indexar",
+          model: embedded.model,
+          tokens: embedded.promptTokens,
+          latencyMs: Date.now() - inicio,
+          semCobranca: true,
+        });
       } catch (err) {
         console.error(
           "[kb-conversations] embed failed for conv",

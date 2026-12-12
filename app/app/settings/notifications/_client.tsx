@@ -29,10 +29,12 @@ const LABELS: Record<NotifyCategory, string> = {
   mention: "Você foi mencionado",
   call_inbound: "Ligação recebida",
   handoff: "Precisa de uma pessoa",
+  otis_coins: "Otis Coins",
 };
 
 const AJUDA: Partial<Record<NotifyCategory, string>> = {
   handoff: "Quando o assistente passa a conversa para alguém da equipe.",
+  otis_coins: "Quando o saldo está acabando ou acaba. Só administradores e gerentes recebem.",
 };
 
 type EmailPrefs = { categorias: string[]; disponivel: boolean };

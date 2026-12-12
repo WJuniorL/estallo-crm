@@ -362,8 +362,8 @@ describe("o teto de orçamento nasce desarmado, e o gate faz o que promete", () 
         }
       }
       expect(
-        sql(`select has_table_privilege('authenticated', 'public.ai_budgets', 'SELECT');`),
-        "a leitura FICA (escopada pela policy de SELECT da 0150) — tirá-la quebra clone com painel próprio",
+        sql(`select has_column_privilege('authenticated', 'public.ai_budgets', 'organization_id', 'SELECT');`),
+        "a leitura de colunas não monetárias continua permitida sob a RLS",
       ).toBe("t");
     });
   });

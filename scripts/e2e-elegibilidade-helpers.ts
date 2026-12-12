@@ -51,7 +51,6 @@ interface Creds {
   elegibilidade?: {
     channel_session_id: string;
     waha_path_token: string;
-    credential_id: string;
     pipeline_id: string;
     stage_id: string;
     webhook_source_id: string;
@@ -387,7 +386,7 @@ async function main(): Promise<void> {
           );
           const agentId = aRows[0]!.id;
 
-          // Uma versão publicada cujo canal/credencial JÁ batem com a fixture
+          // Uma versão publicada cujo canal JÁ bate com a fixture
           // serve os três casos — só o `followup` (coluna FORA do trigger de
           // imutabilidade) precisa acompanhar o `pointerId`. Procuramos por
           // conteúdo, não pelo ponteiro: o ponteiro pode estar atrás de um
@@ -395,9 +394,9 @@ async function main(): Promise<void> {
           const { rows: pub } = await cli.query<{ id: string }>(
             `select id from ai_agent_versions
               where agent_id = $1 and status = 'published'
-                and channel_session_id = $2 and credential_id = $3
+                and channel_session_id = $2
               order by version_number desc limit 1`,
-            [agentId, fix.channel_session_id, fix.credential_id],
+            [agentId, fix.channel_session_id],
           );
 
           let versionId: string;
@@ -421,21 +420,21 @@ async function main(): Promise<void> {
               await cli.query(
                 `update ai_agent_versions
                     set status = 'published', published_at = now(),
-                        channel_session_id = $2, credential_id = $3, followup = $4::jsonb
+                        channel_session_id = $2, followup = $3::jsonb
                   where id = $1`,
-                [versionId, fix.channel_session_id, fix.credential_id, followup],
+                [versionId, fix.channel_session_id, followup],
               );
             } else {
               const { rows: nv } = await cli.query<{ id: string }>(
                 `insert into ai_agent_versions
                    (organization_id, agent_id, version_number, system_prompt, provider, model,
-                    credential_id, channel_session_id, status, published_at, followup)
+                    channel_session_id, status, published_at, followup)
                  values ($1, $2,
                          (select coalesce(max(version_number), 0) + 1 from ai_agent_versions where agent_id = $2),
                          'Agente de teste E2E.', 'anthropic', 'claude-sonnet-4-6',
-                         $3, $4, 'published', now(), $5::jsonb)
+                         $3, 'published', now(), $4::jsonb)
                  returning id`,
-                [creds.org_id, agentId, fix.credential_id, fix.channel_session_id, followup],
+                [creds.org_id, agentId, fix.channel_session_id, followup],
               );
               versionId = nv[0]!.id;
             }

@@ -2,7 +2,6 @@ import { requireSupportWrite } from "@/lib/impersonate/support";
 /**
  * GET  /api/v1/ai/agents  — list agents da org ativa (manager+).
  *                            Inclui kind, priority, published_version_id, paused_at, operation_mode, operation_revision, archived_at,
- *                            e o provider/model da VERSÃO PUBLICADA (ver abaixo).
  *                            Filtro `?include_archived=true` opcional.
  * POST /api/v1/ai/agents  — create agent (admin). UM caminho de escrita.
  *                            Mode A (corpo legado, Spec 05 / EPIC-06): body sem
@@ -28,8 +27,9 @@ import { resolveAuthDual, tetoDeEscritaDoToken } from "@/lib/api/auth-dual";
 import { ok, fail } from "@/lib/api/wrappers";
 import { audit } from "@/lib/audit";
 import { createAdminClient } from "@/lib/supabase/admin";
+import { recusaDoTeto } from "@/lib/planos/tetos-do-agente";
 import { mcpAgentDraftRecords } from "@/lib/ai/agents/create-draft";
-import { codigoDoEscopo, mensagemDoEscopo, validarEscopoDaVersao } from "@/lib/ai/agents/escopo";
+import { mensagemDoEscopo, validarEscopoDaVersao } from "@/lib/ai/agents/escopo";
 import { agentCreateSchema } from "@/lib/ai/guardrails-schema";
 import { corpoLegadoComoCorpoDeCriacao } from "@/lib/ai/agents/legado-para-versao";
 import { agentMcpCreateSchema } from "@/lib/ai/agents/validation";
@@ -38,26 +38,10 @@ import { traduzir } from "@/lib/i18n/dicionario";
 export const dynamic = "force-dynamic";
 
 const AGENT_COLUMNS =
-  "id, organization_id, name, description, model, system_prompt, is_active, is_default, kind, priority, published_version_id, paused_at, operation_mode, operation_revision, archived_at, config, guardrails, active_kb_version_id, created_at, updated_at";
-
-/**
- * As mesmas colunas MAIS o join da versão publicada — só para a LISTAGEM.
- *
- * Existe porque `useAgentsList` refaz a busca por esta rota depois da primeira
- * pintura: sem o join aqui, o "modelo em vigor" do cartão voltava a ser o id do
- * CADASTRO no primeiro refetch, e o conserto durava um instante. Duas fontes para
- * a mesma lista têm de pedir as mesmas colunas.
- *
- * NÃO entra no POST de propósito: agente recém-criado tem
- * `published_version_id = null` por construção, o embed seria sempre nulo, e
- * pedi-lo ali faz o tipo gerado da linha inserida deixar de resolver (`GenericStringError`).
- */
-const AGENT_COLUMNS_COM_VERSAO =
-  AGENT_COLUMNS +
-  ", versao_publicada:ai_agent_versions!ai_agents_published_version_id_fkey(provider, model)";
+  "id, organization_id, name, description, system_prompt, is_active, is_default, kind, priority, published_version_id, paused_at, operation_mode, operation_revision, archived_at, config, guardrails, active_kb_version_id, created_at, updated_at";
 
 const VERSION_COLUMNS =
-  "id, organization_id, agent_id, version_number, system_prompt, provider, model, credential_id, tool_ids, trigger_config, channel_session_id, max_steps, token_budget, cost_budget_cents, history_message_window, history_token_window, handoff_keywords, handoff_tool_enabled, handoff_legal_enabled, proposal_ai_draft_enabled, cases_enabled, split_messages, split_max_chars, followup, operator_enabled, operator_model, operator_tool_ids, status, published_at, superseded_at, created_at, created_by,pipeline_ids,knowledge_source_ids,provisioning_origin,inbound_debounce_ms";
+  "id, organization_id, agent_id, version_number, system_prompt, tool_ids, trigger_config, channel_session_id, max_steps, token_budget, history_message_window, history_token_window, handoff_keywords, handoff_tool_enabled, handoff_legal_enabled, proposal_ai_draft_enabled, cases_enabled, split_messages, split_max_chars, followup, operator_enabled, operator_tool_ids, status, published_at, superseded_at, created_at, created_by,pipeline_ids,knowledge_source_ids,provisioning_origin,inbound_debounce_ms";
 
 // ---------------------------------------------------------------------------
 // GET — list
@@ -79,7 +63,7 @@ export async function GET(req: NextRequest): Promise<Response> {
 
   let query = supabase
     .from("ai_agents")
-    .select(AGENT_COLUMNS_COM_VERSAO)
+    .select(AGENT_COLUMNS)
     .eq("organization_id", organizationId);
 
   if (!includeArchived) {
@@ -152,12 +136,7 @@ export async function POST(req: NextRequest): Promise<Response> {
         details: parseLegado.error.flatten(),
       });
     }
-    // `model` omitido mantém o default que o Modo A sempre gravou — não o
-    // DEFAULT da coluna, que é outro (`claude-sonnet-4-6`).
-    corpo = corpoLegadoComoCorpoDeCriacao({
-      ...parseLegado.data,
-      model: parseLegado.data.model ?? "anthropic/claude-sonnet-5",
-    });
+    corpo = corpoLegadoComoCorpoDeCriacao(parseLegado.data);
     veioDoCorpoLegado = true;
   }
   const parsed = agentMcpCreateSchema.safeParse(corpo);
@@ -169,9 +148,12 @@ export async function POST(req: NextRequest): Promise<Response> {
   }
   const input = parsed.data;
 
+  const acima = await recusaDoTeto(admin, organizationId, input.version, authz.idioma ?? "pt-BR");
+  if (acima) return fail("plan_limit_reached", acima.message, 409, { requestId, details: acima });
+
   // Validate scope before the first write; a rejected form leaves no orphan.
   const escopo = await validarEscopoDaVersao(admin, organizationId, input.version);
-  if (!escopo.ok) return fail(codigoDoEscopo(escopo), mensagemDoEscopo(escopo), 422, { requestId });
+  if (!escopo.ok) return fail("validation_failed", mensagemDoEscopo(escopo), 422, { requestId });
   const records = mcpAgentDraftRecords({ orgId: organizationId, userId: authUserId ?? "" }, input);
   const { data: agentRow, error: agentError } = await admin
     .from("ai_agents")

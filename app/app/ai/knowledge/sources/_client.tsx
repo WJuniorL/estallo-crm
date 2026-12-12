@@ -8,10 +8,8 @@ import { Plus, RefreshCw } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { useRealtimeChannel } from "@/hooks/realtime/useRealtimeChannel";
 import {
-  chaveQueryKey,
   sourcesQueryKey,
   useArquivarSource,
-  useEstadoDaChave,
   useKnowledgeSources,
   useReindexAll,
   useReindexSource,
@@ -19,10 +17,6 @@ import {
 } from "@/hooks/ai/useKnowledgeSources";
 import { KnowledgeSourceCard } from "@/components/ai/KnowledgeSourceCard";
 import { NovoMaterialDialog } from "@/components/ai/NovoMaterialDialog";
-import {
-  ChaveDeConhecimento,
-  type EstadoDaChave,
-} from "@/components/ai/ChaveDeConhecimento";
 import { StatusDaBase } from "@/components/ai/StatusDaBase";
 import type { AgenteQueUsa } from "@/lib/ai/knowledge/agentes-que-usam";
 
@@ -30,24 +24,23 @@ export type { AgenteQueUsa };
 
 interface Props {
   initialSources: SourceRow[];
-  initialChave: EstadoDaChave;
+  /** A instalação tem chave de IA para preparar o material? */
+  podeIndexar: boolean;
   agentes: AgenteQueUsa[];
 }
 
-export function AcervoClient({ initialSources, initialChave, agentes }: Props) {
+export function AcervoClient({ initialSources, podeIndexar, agentes }: Props) {
   const t = useT();
   const qc = useQueryClient();
   const [novoAberto, setNovoAberto] = useState(false);
 
   const { data: sources } = useKnowledgeSources({ initialData: initialSources });
-  const { data: chave } = useEstadoDaChave(initialChave);
   const reindex = useReindexSource();
   const reindexAll = useReindexAll();
   const arquivar = useArquivarSource();
 
   const recarregar = useCallback(() => {
     qc.invalidateQueries({ queryKey: sourcesQueryKey() });
-    qc.invalidateQueries({ queryKey: chaveQueryKey() });
   }, [qc]);
 
   // Pelo hook compartilhado: `.channel()` cru assina como ANÔNIMO (o cookie de
@@ -62,7 +55,6 @@ export function AcervoClient({ initialSources, initialChave, agentes }: Props) {
 
   const lista = (sources ?? []).filter((s) => s.status !== "archived");
   const arquivados = (sources ?? []).filter((s) => s.status === "archived");
-  const estado = chave ?? initialChave;
 
   function usadoPor(sourceId: string): string[] {
     return agentes.filter((a) => a.materiais.includes(sourceId)).map((a) => a.nome);
@@ -70,8 +62,12 @@ export function AcervoClient({ initialSources, initialChave, agentes }: Props) {
 
   return (
     <div className="space-y-5">
-      <ChaveDeConhecimento estado={estado} onChaveCadastrada={recarregar} />
-      <StatusDaBase materiais={lista} podeIndexar={estado.pode_indexar} />
+      {!podeIndexar ? (
+        <p className="rounded-lg border border-warning/40 p-4 text-sm" role="alert">
+          {t("A inteligência artificial não está configurada nesta instalação. Avise o administrador da plataforma.")}
+        </p>
+      ) : null}
+      <StatusDaBase materiais={lista} podeIndexar={podeIndexar} />
 
       <div className="flex items-center justify-between gap-3">
         <p className="text-sm text-text-muted">
@@ -84,7 +80,7 @@ export function AcervoClient({ initialSources, initialChave, agentes }: Props) {
             <Button
               variant="outline"
               onClick={() => reindexAll.mutate()}
-              disabled={reindexAll.isPending || !estado.pode_indexar}
+              disabled={reindexAll.isPending || !podeIndexar}
               data-testid="acervo-reindexar-tudo"
             >
               <RefreshCw
@@ -105,7 +101,7 @@ export function AcervoClient({ initialSources, initialChave, agentes }: Props) {
         aberto={novoAberto}
         onFechar={() => setNovoAberto(false)}
         onCriado={recarregar}
-        podeIndexar={estado.pode_indexar}
+        podeIndexar={podeIndexar}
       />
 
       {lista.length === 0 ? (

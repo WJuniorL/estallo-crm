@@ -9,6 +9,8 @@
 
 import { z } from "zod";
 
+import { chaveDaPlataforma, motorDaPlataforma, VARIAVEL_DA_CHAVE } from "./ai/modelo-da-plataforma";
+
 import { RETENCAO_TETO_DIAS } from "@/lib/retencao/politica";
 
 const isProd = process.env.NODE_ENV === "production";
@@ -279,8 +281,12 @@ const schema = z.object({
   UPSTASH_REDIS_REST_URL: required("UPSTASH_REDIS_REST_URL"),
   UPSTASH_REDIS_REST_TOKEN: required("UPSTASH_REDIS_REST_TOKEN"),
 
-  // AI providers — env-gated. Worker no-ops with skip="ai_gateway_key_missing"
-  // when AI_GATEWAY_API_KEY is absent, so production boot must not be fatal.
+  // IA: a chave e o modelo são da INSTALAÇÃO (nenhuma organização cadastra os
+  // dela). Quem decide é `lib/ai/modelo-da-plataforma.ts`; sem a chave do
+  // provedor escolhido o app sobe e toda chamada de IA recusa.
+  // AI_PROVIDER: openai (padrão) | anthropic | openrouter. AI_MODEL: gpt-6-luna.
+  AI_PROVIDER: z.string().optional().default(""),
+  AI_MODEL: z.string().optional().default(""),
   AI_GATEWAY_API_KEY: z.string().optional().default(""),
   AI_GATEWAY_BASE_URL: z.string().optional().default(""),
   // OpenRouter: alternativa ao gateway da Vercel, compatível com a API da
@@ -316,11 +322,6 @@ const schema = z.object({
   // da OpenAI da organização — assim como `TRANSCRIPTION_MODEL`. Leitura
   // tolerante em `idiomasDaTranscricao` (grafia errada não derruba o worker).
   TRANSCRIPTION_LANGUAGES: z.string().optional().default(""),
-  // Endereço da API do Jev (TypeSafe AI). Vazio é ausente: vale
-  // https://api.typesafe.ai. Existe para o dublê do e2e — a CHAVE nunca vem
-  // daqui, é por organização (BYOK). Quem lê é `baseDaApiDoJev()`, em
-  // lib/ai/decisao/cliente.ts.
-  JEV_API_BASE_URL: z.string().optional().default(""),
   // Endereço de TESTE da API do provedor de cobrança. Existe só para o dublê
   // do e2e (tests/e2e/fixtures/provedor-de-cobranca.ts, porta 3995). Quem lê é
   // `baseDeTesteDaCobranca()` (lib/cobranca/provedores/base-de-teste.ts), que
@@ -372,6 +373,18 @@ const schema = z.object({
    * Mesmo raciocínio de APP_ACCENT_HEX, algumas linhas abaixo.
    */
   AI_BUDGET_ENFORCEMENT: z.string().optional().default("on"),
+  /**
+   * Gate de Otis Coins: `off` | `avisar` (só registra) | `bloquear` (padrão).
+   * `z.string()` pelo mesmo motivo da linha acima; a normalização é `chaveDeCoins`
+   * (lib/otis/gate.ts), que resolve valor desconhecido para `bloquear`.
+   */
+  OTIS_COINS_ENFORCEMENT: z.string().optional().default("bloquear"),
+  /** Otis na plataforma. Número inválido ou vazio cai no padrão (lib/otis/knobs.ts). */
+  OTIS_CAMBIO_USD_BRL: z.string().optional(),
+  OTIS_ALERTA_CUSTO_FATOR: z.string().optional(),
+  OTIS_ALERTA_CUSTO_PISO_USD_CENTS: z.string().optional(),
+  OTIS_ANTILOOP_COINS_CONVERSA_24H: z.string().optional(),
+  OTIS_ANTILOOP_COINS_ORG_HORA: z.string().optional(),
 
   // As duas chaves do MOTOR que também são comportamento da INSTALAÇÃO (issue
   // #1034): o modo do portão de disclosure do atendimento e a camada semântica
@@ -519,10 +532,11 @@ const schema = z.object({
    */
   PROSPECCAO_RETENTION_DAYS: z.string().optional().default(""),
   /**
-   * Observações do Jev (migration 0421): o par Jev × mecanismo de hoje que o
-   * cartão compara, sem texto de cliente. `z.string()` pela MESMA razão das
-   * irmãs acima — quem interpreta é `lib/retencao/politica.ts`. Padrão 90, piso
-   * 30 (a janela da concordância).
+   * Decisões de roteamento guardadas para revisão humana
+   * (`jev_router_decisions`, migration 0421). O nome da variável é histórico e
+   * fica: renomeá-la obrigaria todo operador de VPS a editar o `.env` à mão.
+   * `z.string()` pela MESMA razão das irmãs acima — quem interpreta é
+   * `lib/retencao/politica.ts`. Padrão 90, piso 30.
    */
   JEV_OBSERVACOES_RETENTION_DAYS: z.string().optional().default(""),
   /**
@@ -705,52 +719,17 @@ if (env.NODE_ENV === "production") {
   }
 }
 
-// Este processo só conhece as chaves do AMBIENTE. As credenciais cadastradas em
-// IA › Credenciais moram no banco e são resolvidas mais tarde, no contexto da
-// organização; por isso ausência aqui nunca pode virar diagnóstico de "IA muda".
-// `OPENROUTER_API_KEY` entra na condição porque `resolveLanguageModel`
-// (lib/ai/gateway.ts) a trata como configuração válida no ambiente, assim como
-// gateway e Anthropic.
-// `OPENAI_API_KEY` entra pelo mesmo motivo, com a diferença que o aviso não
-// precisa esconder: ela atende os pontos do provedor que a ORGANIZAÇÃO escolheu
-// (é o último degrau de `resolverModeloDoPonto`, lib/ai/gateway-binding.ts).
-// Sem esta linha, uma instalação que responde pelo OpenAI lia no boot que
-// "nenhuma chave de IA" estava configurada — issue #1181.
-if (
-  !env.AI_GATEWAY_API_KEY &&
-  !env.ANTHROPIC_API_KEY &&
-  !env.OPENROUTER_API_KEY &&
-  !env.OPENAI_API_KEY
-) {
+// A IA é a da instalação: faltar a chave do provedor escolhido deixa todo
+// agente mudo, e o boot é o primeiro lugar em que quem opera pode ler isso.
+if (!chaveDaPlataforma()) {
   console.warn(
-    "[env] Nenhuma chave de IA configurada no ambiente " +
-      "(AI_GATEWAY_API_KEY, ANTHROPIC_API_KEY, OPENROUTER_API_KEY ou OPENAI_API_KEY). " +
-      "Isto não prova que o agente está sem credencial: cada organização pode ter uma chave " +
-      "cadastrada em IA › Credenciais. A falta real só é conhecida quando a resolução completa " +
-      "do turno não encontra chave em nenhum degrau.",
+    `[env] ${VARIAVEL_DA_CHAVE[motorDaPlataforma().provider]} ausente — a inteligência artificial desta instalação não responde.`,
   );
 }
-// Este aviso ANUNCIAVA UM DESFECHO que o boot não tem como saber, e a correção
-// aqui é a mesma que o bloco de cima já pagou uma vez. Ele dizia "RAG embedding
-// unavailable" e "voice-note transcription is off" — as duas afirmações são
-// falsas numa instalação onde a organização cadastrou a chave PELA TELA:
-// o preparo de material resolve a chave por uma escada (ponto de IA →
-// credencial da organização → gateway → este env — `lib/ai/embeddings/chave.ts`),
-// e a transcrição já caía na credencial da org antes disso
-// (`workers/media-derive-worker.ts`).
-//
-// Quem lê um aviso de boot não consegue conferir o desfecho; ele acredita. E
-// acreditar em "está desligado" quando está ligado faz a pessoa ir cadastrar
-// uma chave que ela já tem — ou, pior, desistir do recurso. Então o aviso passou
-// a dizer só o que ESTE processo sabe: o que a variável é, e o que fazer se não
-// houver chave em lugar nenhum.
+// Preparo de material (embeddings): AI_GATEWAY_API_KEY, OPENAI_API_KEY ou
+// OPENROUTER_API_KEY. Transcrição de áudio e voz: OPENAI_API_KEY.
 if (!env.OPENAI_API_KEY) {
-  console.warn(
-    "[env] OPENAI_API_KEY ausente — ela é o ÚLTIMO degrau da escada de chave da OpenAI " +
-      "(preparo de material do acervo e transcrição de áudio). Se alguma organização já " +
-      "cadastrou a chave em IA › Credenciais, os dois seguem funcionando por ela; se não " +
-      "cadastrou nenhuma, ambos ficam parados até que alguém cadastre — pela tela ou aqui.",
-  );
+  console.warn("[env] OPENAI_API_KEY ausente — transcrição de áudio e chamada de voz ficam paradas.");
 }
 if (!env.IMPERSONATE_COOKIE_SECRET || env.IMPERSONATE_COOKIE_SECRET.length < 32) {
   console.warn(

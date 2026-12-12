@@ -64,6 +64,10 @@
     { "id": "cronCobranca", "lane": "app", "col": 7, "type": "api", "label": "cron api/v1/cron/cobranca (43 * * * *, scheduler)", "sublabel": "reconciliação de 6 h; régua; 80% da IA; audit cobranca.rodada só com efeito" },
     { "id": "rotasCliente", "lane": "app", "col": 4, "type": "api", "label": "api/v1/cobranca/assinatura/{checkout,sincronizar,plano,cancelar,gerenciar}", "sublabel": "admin da org; permiteOrgSuspensa; checkout em 3 fases" },
     { "id": "hub", "lane": "cliente", "col": 5, "type": "ui", "label": "/account-suspended › Pagar agora · Já paguei", "sublabel": "PainelDaAssinatura no hub do suspenso por cobrança" },
+    { "id": "recargaUi", "lane": "cliente", "col": 7, "type": "ui", "label": "/app/ai/usage › Recarregar Otis Coins", "sublabel": "components/otis/RecargaDeCoins.tsx; botões só para admin; gerente vê 'peça ao administrador'" },
+    { "id": "rotaRecarga", "lane": "app", "col": 8, "type": "api", "label": "POST otis/recarga/checkout", "sublabel": "admin; só o id do pacote (lib/otis/pacotes.ts); reserva em otis_recarga_checkouts; audit otis.recarga_iniciada" },
+    { "id": "recargaHandler", "lane": "app", "col": 9, "type": "service", "label": "recargaSinalHandler", "sublabel": "relê a sessão na Stripe (paga, empresa, pacote, valor); audit otis.recarga_creditada" },
+    { "id": "otisSaldos", "lane": "db", "col": 7, "type": "table", "label": "otis_saldos + otis_movimentos", "sublabel": "fn_otis_creditar_recarga: uma vez por sessão; saldo que sobe religa o atendimento" },
     { "id": "email", "lane": "app", "col": 7, "type": "service", "label": "lib/email/roteador.ts · marcaDaSaida", "sublabel": "avisos da régua ao cliente; troca de chave aos admins full; melhor esforço" }
   ],
   "edges": [
@@ -159,7 +163,13 @@
     { "id": "e90", "from": "asaas", "to": "rotaWebhook", "label": "aviso com asaas-access-token (token estático: só acorda a leitura, nunca gravado)" },
     { "id": "e91", "from": "billing", "to": "asaas", "label": "Assinar com CPF/CNPJ (vai ao Asaas, não ao banco); Pagar agora abre a fatura (invoiceUrl)" },
     { "id": "e92", "from": "hub", "to": "asaas", "label": "Pagar agora abre a fatura do Asaas" },
-    { "id": "e93", "from": "telaConexao", "to": "asaas", "label": "webhook manual: passo a passo copiável, token mostrado uma vez" }
+    { "id": "e93", "from": "telaConexao", "to": "asaas", "label": "webhook manual: passo a passo copiável, token mostrado uma vez" },
+    { "id": "e94", "from": "recargaUi", "to": "rotaRecarga", "label": "id do pacote" },
+    { "id": "e95", "from": "rotaRecarga", "to": "adaptador", "label": "iniciarRecarga (pagamento único)" },
+    { "id": "e96", "from": "eventLog", "to": "recargaHandler", "label": "otis.recarga_sinal (a rota do webhook separa da assinatura)" },
+    { "id": "e97", "from": "recargaHandler", "to": "adaptador", "label": "lerRecarga" },
+    { "id": "e98", "from": "recargaHandler", "to": "otisSaldos", "label": "fn_otis_creditar_recarga" },
+    { "id": "e99", "from": "otisSaldos", "to": "recargaUi", "label": "saldo" }
   ],
   "cards": [
     {

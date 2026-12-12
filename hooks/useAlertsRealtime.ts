@@ -9,6 +9,7 @@ const KIND_LABELS: Record<AlertKind, string> = {
   waha_ban: "Alerta WAHA",
   lgpd_at_risk: "Prazo LGPD",
   ai_budget: "Budget IA",
+  ai_cost_spike: "Custo de IA fora do normal",
   tenant_pending_overflow: "Overflow de conversas",
 };
 

@@ -28,6 +28,8 @@ describe("a volta do provedor passa pela ponte (cookie de sessão Strict)", () =
     ["para=hub", "/account-suspended"],
     ["para=hub&voltou=1", "/account-suspended?voltou=1"],
     ["", "/app/settings/billing"],
+    ["para=recarga", "/app/ai/usage?recarga=cancelada"],
+    ["para=recarga&voltou=1", "/app/ai/usage?recarga=paga"],
   ])("%s → %s", (query, destino) => {
     expect(destinoDaVolta(new URLSearchParams(query))).toBe(destino);
   });

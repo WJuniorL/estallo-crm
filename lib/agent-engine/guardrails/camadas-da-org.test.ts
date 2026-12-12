@@ -1,8 +1,7 @@
 /**
  * O PADRÃO DO AMBIENTE que as telas dizem é o que o worker faz.
  *
- * A tela de Segurança (e o cartão do Jev, que depende da camada anti-manipulação)
- * rodam no servidor web; quem roda a camada é o worker, a partir de
+ * A tela de Segurança roda no servidor web; quem roda a camada é o worker, a partir de
  * `turnKnobsFromEnv`. Os dois lados eram escritos à mão, e discordavam: a tela
  * dizia "Desligada" sem `JAILBREAK_CLASSIFIER_MODEL`, e o worker rodava a
  * camada — o knob existe sempre. Aqui os dois são comparados, sem número fixo.
@@ -19,11 +18,8 @@ const oWorkerRodaAManipulacao = (env: Partial<Env>) =>
   camadaLigada(null, turnKnobsFromEnv(env as Env).jailbreak !== undefined);
 
 describe("padrão das camadas fora do worker", () => {
-  it.each([
-    ["sem JAILBREAK_CLASSIFIER_MODEL", {}],
-    ["com JAILBREAK_CLASSIFIER_MODEL", { JAILBREAK_CLASSIFIER_MODEL: "anthropic/claude-haiku-4-5" }],
-  ])("a manipulação, %s: a tela diz o que o worker faz", (_caso, env) => {
-    expect(padraoDasCamadasNoAmbiente(env).jailbreak).toBe(oWorkerRodaAManipulacao(env));
+  it("a manipulação: a tela diz o que o worker faz", () => {
+    expect(padraoDasCamadasNoAmbiente({}).jailbreak).toBe(oWorkerRodaAManipulacao({}));
   });
 
   it("a escolha da organização vence o padrão, e camada desconhecida é ignorada", () => {

@@ -17,6 +17,7 @@ import type pg from 'pg';
 
 import { lerJanelaDeAtendimento, type JanelaDeAtendimento } from './janela-de-atendimento';
 import { lerTextoDoAvisoForaDoHorario } from './aviso-fora-do-horario';
+import { logger } from '@/lib/logger';
 
 export interface PublishedAgentConfig {
   operationMode?: 'automatic' | 'assisted';
@@ -26,9 +27,6 @@ export interface PublishedAgentConfig {
   versionId: string;
   agentName: string;
   systemPrompt: string;
-  provider: string;
-  model: string;
-  credentialId: string | null;
   maxSteps: number;
   historyMessageWindow: number;
   historyTokenWindow: number;
@@ -92,7 +90,6 @@ export interface PublishedAgentConfig {
    */
   operatorEnabled: boolean;
   /** modelo do papel Operador. `null` = herda `model` (o do Conversador). */
-  operatorModel: string | null;
   /**
    * Capacidades do papel Operador — INDEPENDENTES de `toolIds` (do Conversador).
    * Vazio = o papel roda sem mão, que é estado legítimo e observável: ele ainda
@@ -132,9 +129,6 @@ interface Row {
   version_id: string;
   agent_name: string;
   system_prompt: string;
-  provider: string;
-  model: string;
-  credential_id: string | null;
   max_steps: number;
   history_message_window: number;
   history_token_window: number;
@@ -152,7 +146,6 @@ interface Row {
   active_kb_version_id: string | null;
   config: Record<string, unknown> | null;
   operator_enabled: boolean | null;
-  operator_model: string | null;
   operator_tool_ids: string[] | null;
   pipeline_ids: string[] | null;
   knowledge_source_ids: string[] | null;
@@ -165,9 +158,6 @@ const SELECT_AGENT_CONFIG_COLUMNS = `a.operation_mode,a.paused_at,a.operation_re
             v.id as version_id,
             a.name as agent_name,
             v.system_prompt,
-            v.provider,
-            v.model,
-            v.credential_id,
             v.max_steps,
             v.history_message_window,
             v.history_token_window,
@@ -185,7 +175,6 @@ const SELECT_AGENT_CONFIG_COLUMNS = `a.operation_mode,a.paused_at,a.operation_re
             a.active_kb_version_id,
             a.config,
             v.operator_enabled,
-            v.operator_model,
             v.operator_tool_ids,
             v.pipeline_ids,
             v.knowledge_source_ids,
@@ -238,9 +227,6 @@ function mapAgentConfigRow(r: Row): PublishedAgentConfig {
     versionId: r.version_id,
     agentName: r.agent_name,
     systemPrompt: r.system_prompt,
-    provider: r.provider,
-    model: r.model,
-    credentialId: r.credential_id,
     maxSteps: r.max_steps,
     historyMessageWindow: r.history_message_window,
     historyTokenWindow: r.history_token_window,
@@ -266,7 +252,6 @@ function mapAgentConfigRow(r: Row): PublishedAgentConfig {
     // como null/undefined, e a direção segura é o papel DESLIGADO — nunca gastar
     // modelo por causa de um schema desatualizado.
     operatorEnabled: r.operator_enabled ?? false,
-    operatorModel: r.operator_model,
     // `?? []` cobre o clone sem a 0112: sem coluna, o papel roda sem mão em vez
     // de herdar a lista do Conversador — a direção segura é agir de menos.
     operatorToolIds: r.operator_tool_ids ?? [],
@@ -304,7 +289,50 @@ export async function loadPublishedAgentConfig(
   );
   const r = rows[0];
   if (r === undefined) return null;
-  return mapAgentConfigRow(r);
+  return comTetosDoPlano(db, organizationId, mapAgentConfigRow(r));
+}
+
+/**
+ * O teto do plano como CLAMP (migration 0730): agente salvo antes do teto, ou
+ * empresa que desceu de plano, continua atendendo, dentro do limite. Sem
+ * assinatura ou com a cobrança desligada, a função devolve nulo e nada muda.
+ * Falha de leitura segue com a config como está: nunca derruba o turno.
+ */
+async function comTetosDoPlano(
+  db: pg.Pool,
+  organizationId: string,
+  config: PublishedAgentConfig,
+): Promise<PublishedAgentConfig> {
+  try {
+    const { rows } = await db.query<{
+      passos: number | null;
+      mensagens: number | null;
+      tokens: number | null;
+      trechos: number | null;
+    }>(
+      `select public.fn_limite_do_plano($1, 'agente_passos') as passos,
+              public.fn_limite_do_plano($1, 'agente_mensagens') as mensagens,
+              public.fn_limite_do_plano($1, 'agente_tokens_historico') as tokens,
+              public.fn_limite_do_plano($1, 'agente_trechos') as trechos`,
+      [organizationId],
+    );
+    const t = rows[0];
+    const ate = (valor: number, teto: unknown) =>
+      typeof teto === 'number' ? Math.min(valor, teto) : valor;
+    return {
+      ...config,
+      maxSteps: ate(config.maxSteps, t?.passos),
+      historyMessageWindow: ate(config.historyMessageWindow, t?.mensagens),
+      historyTokenWindow: ate(config.historyTokenWindow, t?.tokens),
+      ragTopK: ate(config.ragTopK, t?.trechos),
+    };
+  } catch (e) {
+    logger.warn('tetos do agente: leitura falhou, turno segue sem teto', {
+      organization_id: organizationId,
+      error: e instanceof Error ? e.message.slice(0, 160) : String(e),
+    });
+    return config;
+  }
 }
 
 /**
@@ -330,7 +358,7 @@ export async function loadPublishedAgentConfigById(
   );
   const r = rows[0];
   if (r === undefined) return null;
-  return mapAgentConfigRow(r);
+  return comTetosDoPlano(db, organizationId, mapAgentConfigRow(r));
 }
 
 /**
@@ -366,7 +394,7 @@ export async function loadAgentVersionConfig(
  where a.organization_id=$1 and a.id=$2 and v.id=$3 and a.archived_at is null`,
     [organizationId, agentId, versionId],
   );
-  return rows[0] ? mapAgentConfigRow(rows[0]) : null;
+  return rows[0] ? comTetosDoPlano(db, organizationId, mapAgentConfigRow(rows[0])) : null;
 }
 
 /** Read-only selection for assistance: honor an existing conversation owner. */

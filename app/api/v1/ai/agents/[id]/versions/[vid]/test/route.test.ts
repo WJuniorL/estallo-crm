@@ -155,7 +155,7 @@ describe("POST .../versions/:vid/test — core compartilhado", () => {
     expect(res.status).toBe(422);
     expect(body.error).toMatchObject({
       code: "preview_failed",
-      message: "Não foi possível executar o teste. Confira modelo, credencial e materiais do agente.",
+      message: "Não foi possível executar o teste. Confira os materiais do agente; se continuar, avise o administrador da plataforma.",
     });
     expect(body.error?.message).not.toContain("AI_GATEWAY_API_KEY");
     // ⚠️ `failed`, não `"error"`. Este teste cobrava `"error"` — e passava,

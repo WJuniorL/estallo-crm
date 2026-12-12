@@ -27,6 +27,7 @@ import { haQuemAtendaASessao } from '@/lib/ai/agents/quem-atende-a-sessao';
 import { decidirElegibilidadeDaConversa } from '@/lib/ai/elegibilidade/consulta-pg';
 import { deveCederTurnoAoRetorno } from '@/lib/followup/ceder-turno-ao-retorno';
 import { ehOperante } from '@/lib/organizacao/operante';
+import { silenciarPorAntiLoop, silenciarSemCoins } from '@/lib/otis/gate';
 
 const DRAIN_CONSUMER = 'agent-engine';
 
@@ -326,9 +327,8 @@ async function processEvent(
   // foram todos pausados — exatamente o caso que o parágrafo acima diz estar
   // cobrindo, entrando pela outra porta.
   //
-  // A pergunta mora em `haQuemAtendaASessao` porque o worker de clima faz a
-  // MESMA antes de perguntar ao Jev pelos pedidos do cliente: ele só conta um
-  // pedido que a regra de hoje deixou passar onde este turno rodaria.
+  // A pergunta mora em `haQuemAtendaASessao` porque já teve um segundo
+  // chamador, e as duas cópias divergiram uma vez neste repositório.
   const haQuem = await haQuemAtendaASessao(pool, event.organization_id, p.channel_session_id);
   if (haQuem === false) {
     log.info('drain: nenhum agente publicado para a sessão — turno pulado (sem gasto)', {
@@ -435,6 +435,46 @@ async function processEvent(
       event_id: event.id,
       error: (err instanceof Error ? err.message : String(err)).slice(0, 160),
     });
+  }
+
+  // TETO ANTI-LOOP: a conversa que consumiu muito acima do normal vai para a
+  // fila humana sem virar job. As outras seguem.
+  if (!canAssist) {
+    try {
+      if (await silenciarPorAntiLoop(pool, event.organization_id, p.conversation_id)) {
+        log.warn('drain: teto anti-loop — conversa na fila humana, sem job', {
+          event_id: event.id,
+          conversation_id: p.conversation_id,
+        });
+        return 'processado';
+      }
+    } catch (err) {
+      log.warn('drain: teto anti-loop falhou — seguindo para o turno', {
+        event_id: event.id,
+        error: (err instanceof Error ? err.message : String(err)).slice(0, 160),
+      });
+    }
+  }
+
+  // SEM OTIS COINS (só em `bloquear`): a conversa que chega vai para a fila
+  // humana sem virar job. Depois das travas acima, para só alcançar conversa que
+  // a IA atenderia; o assistido fica de fora (ali quem responde já é gente).
+  if (!canAssist) {
+    try {
+      if (await silenciarSemCoins(pool, event.organization_id, p.conversation_id)) {
+        log.info('drain: sem Otis Coins — conversa na fila humana, sem job', {
+          event_id: event.id,
+          conversation_id: p.conversation_id,
+        });
+        return 'processado';
+      }
+    } catch (err) {
+      // O turno tem o mesmo gate: enfileirar é seguro.
+      log.warn('drain: desligamento por saldo falhou — seguindo para o turno', {
+        event_id: event.id,
+        error: (err instanceof Error ? err.message : String(err)).slice(0, 160),
+      });
+    }
   }
 
   // Mídia ainda virando texto: ESPERAR. Sem isto o turno era despachado no mesmo

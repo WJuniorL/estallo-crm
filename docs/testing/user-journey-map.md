@@ -3569,3 +3569,46 @@ passam pelos handlers do gesto individual e auditam (`contact.bulk_action`, `con
 **Não coberto pela tela:** seleção e ações em massa, o seletor de país e o lápis do Inbox ainda
 não têm spec e2e.
 
+
+## J-otis — Otis e Otis Coins, a série inteira pela tela `[P0]` (2026-12-11)
+
+Ambiente: Supabase local com o `baseline.sql` + `bootstrap-owner.ts`, `next build` + `next start`,
+worker rodando, `OTIS_COINS_ENFORCEMENT=bloquear`. IA, WAHA e Stripe são dublês locais: nada aqui
+prova modelo real, WhatsApp real nem cobrança real. Evidência em `evidence/otis/`.
+
+| #        | Caso                                                                  | Resultado                                                                                                                                                              |
+| -------- | --------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| J-otis.1 | Empresa nova: Uso de IA mostra saldo e consumo em coins               | PASS. 26 rotas da organização sem nome de provedor ou modelo (texto, `title`, `placeholder`, `aria-label`); `/app/ai/credentials` e `/app/ai/providers` dão 404        |
+| J-otis.2 | Formulário do agente respeita os tetos do plano                       | PASS (ações, mensagens e tamanho do histórico; salvar travado acima do teto). Os dois campos removidos não aparecem. `rag_top_k` não está nesse formulário: não medido |
+| J-otis.3 | Mensagem do cliente (webhook do WAHA) gera resposta                   | PASS: envio chegou ao WAHA falso e o saldo caiu 5; retentativa do mesmo job não cobrou de novo                                                                        |
+| J-otis.4 | Saldo zerado: fila humana, uma nota, faixa, nada enviado              | PASS com duas mensagens seguidas. Gerente e atendente veem "Peça ao administrador" e levam 403 no checkout                                                            |
+| J-otis.5 | Recarga pelo dublê religa sozinha                                     | PASS (`tests/e2e/otis-recarga.spec.ts` cobre a compra e o crédito). Com chave de teste, só compra quem também administra a plataforma                                 |
+| J-otis.6 | Botão do Otis, chat suspenso, Inbox, funil por proposta, privacidade  | PASS no computador e em 360 px; gerente e atendente não veem a conversa do administrador                                                                              |
+| J-otis.7 | Notificações: categoria Otis Coins                                    | PASS: in-app ligada por padrão                                                                                                                                         |
+| J-otis.8 | `/admin/usage` com margem, alerta no painel, edição de franquia/tetos | PASS: o teto novo vale no formulário do agente                                                                                                                         |
+| J-otis.9 | Telas novas em espanhol                                               | PASS: uso, recarga, faixa, agente, notificações, chat, proposta e a resposta sem saldo                                                                                |
+| J-otis.10 | Faixas no topo (coins; coins + cobrança + conexão caída) em 1440, 1024 e 360 px | PASS: no Inbox a tela não passa da janela e o botão do Otis não cobre "Gravar áudio" |
+| J-otis.11 | A empresa não vê custo do provedor (tela e API); o admin de plataforma vê       | PASS nos dois sentidos; `/api/v1/ai/budget` dá 403 à empresa                          |
+| J-otis.12 | Sem `OTIS_COINS_ENFORCEMENT` no `.env`, saldo zerado                            | PASS: o padrão é `bloquear` e a faixa aparece                                         |
+
+Achados, corrigidos no mesmo passo:
+
+- Com faixa no topo a casca passava da janela e o botão do Otis cobria "Gravar áudio".
+  `components/app/FaixasDoTopo.tsx` publica a altura em `--faixas-topo`, e a casca a desconta.
+- `/app/settings/notifications` dava o erro 418 do React com os avisos bloqueados no navegador: o
+  snapshot de servidor da permissão lia o navegador.
+- `/admin/usage`: gráfico titulado em R$ com valores em US$.
+
+A migration 0737 reserva à plataforma as colunas e a função que retornam valores em dinheiro. A rota de uso da empresa e a ferramenta de consulta do Otis continuam entregando coins.
+
+### Capturas da validação
+
+As imagens estão na [pasta de evidências do Otis](../../evidence/otis/).
+
+- **Uso de IA e limites** — `evidence/otis/01-hub-de-ia.png`, `evidence/otis/01-sem-tela-de-chave-credentials.png`, `evidence/otis/01-sem-tela-de-chave-providers.png`, `evidence/otis/01-uso-de-ia-org-nova.png`, `evidence/otis/02-agente-acima-do-teto.png`, `evidence/otis/03-uso-depois-do-atendimento.png`.
+- **Saldo e recarga** — `evidence/otis/04-conversa-religada.png`, `evidence/otis/04-recarga-chave-de-teste-so-plataforma.png`, `evidence/otis/04-recarga-checkout-duble.png`, `evidence/otis/04-recarga-gerente.png`, `evidence/otis/04-recarga-pacotes.png`, `evidence/otis/04-recarga-saldo-creditado.png`, `evidence/otis/04-sem-coins-agent.png`, `evidence/otis/04-sem-coins-inbox-admin.png`, `evidence/otis/04-sem-coins-manager.png`, `evidence/otis/e2e-recarga-creditada.png`, `evidence/otis/e2e-recarga-pacotes.png`.
+- **Otis no Inbox e no celular** — `evidence/otis/05-celular-barra.png`, `evidence/otis/05-celular-conversa-otis.png`, `evidence/otis/05-celular-otis-no-inbox.png`, `evidence/otis/05-celular-resposta.png`, `evidence/otis/05-chat-suspenso-resposta.png`, `evidence/otis/05-chat-suspenso.png`, `evidence/otis/05-cobre-1024-inbox.png`, `evidence/otis/05-cobre-1440-inbox.png`, `evidence/otis/05-funil-criado.png`, `evidence/otis/05-funil-no-crm.png`, `evidence/otis/05-otis-no-inbox.png`, `evidence/otis/05-outro-usuario-agent.png`, `evidence/otis/05-outro-usuario-manager.png`, `evidence/otis/05-proposta-de-funil.png`.
+- **Notificações e administração** — `evidence/otis/06-notificacoes-otis-coins.png`, `evidence/otis/07-admin-dashboard-alerta.png`, `evidence/otis/07-admin-plano-editando.png`, `evidence/otis/07-admin-plano-salvo.png`, `evidence/otis/07-admin-usage-margem.png`.
+- **Faixas no topo e hidratação** — `evidence/otis/08-faixas-coins-1024.png`, `evidence/otis/08-faixas-coins-1440.png`, `evidence/otis/08-faixas-coins-360.png`, `evidence/otis/08-faixas-coins-cobranca-conexao-1024.png`, `evidence/otis/08-faixas-coins-cobranca-conexao-1440.png`, `evidence/otis/08-faixas-coins-cobranca-conexao-360.png`, `evidence/otis/08-faixas-rolado.png`, `evidence/otis/08-faixas-sem-faixa-1024.png`, `evidence/otis/08-faixas-sem-faixa-1440.png`, `evidence/otis/08-faixas-sem-faixa-360.png`, `evidence/otis/08-notificacoes-sem-erro.png`.
+- **Visibilidade do custo** — `evidence/otis/09-custo-billing-admin.png`, `evidence/otis/09-custo-billing-plataforma.png`, `evidence/otis/09-custo-usage-admin.png`, `evidence/otis/09-custo-usage-plataforma.png`.
+- **Telas em espanhol** — `evidence/otis/es-agente-teto.png`, `evidence/otis/es-chat-otis.png`, `evidence/otis/es-notificacoes.png`, `evidence/otis/es-otis-no-inbox.png`, `evidence/otis/es-otis-sem-coins-agente.png`, `evidence/otis/es-sem-coins-admin.png`, `evidence/otis/es-uso-de-ia.png`.

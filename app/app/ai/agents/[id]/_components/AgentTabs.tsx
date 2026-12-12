@@ -15,8 +15,8 @@ import { UsoDasCapacidades } from "./UsoDasCapacidades";
 import { VersionHistory } from "./VersionHistory";
 import { ProposalsPanel } from "./ProposalsPanel";
 import type { AgentRow } from "@/hooks/ai/useAgent";
+import type { TetosDoAgente } from "@/lib/planos/tetos-do-agente";
 import type { AgentVersionRow } from "@/hooks/ai/useAgentVersions";
-import type { CredentialRow } from "@/hooks/ai/useCredentials";
 
 interface Props {
   /** Funis da org, para a marcação de escopo do agente (spec 17 passo 3). */
@@ -24,6 +24,7 @@ interface Props {
   cobertura?: CoberturaPorFunil;
   /** O acervo da organização, para a seção "o que ele consulta" (0181). */
   materiais?: MaterialDoAcervo[];
+  tetos?: TetosDoAgente;
   agent: AgentRow;
   draft: AgentVersionRow | null;
   published: AgentVersionRow | null;
@@ -32,11 +33,7 @@ interface Props {
   /** Rascunho anterior à publicada: existe, mas não abre nem publica. */
   draftObsoleto?: AgentVersionRow | null;
   versions: AgentVersionRow[];
-  credentials: CredentialRow[];
-  /** Provedores cuja chave veio na instalação — ver `AgentForm`. */
-  provedoresDaInstalacao?: string[];
-  /** Os provedores que a instalação oferece — ver `AgentForm`. */
-  provedoresOferecidos?: readonly string[];
+  iaConfigurada: boolean;
   channelSessions: ChannelSessionLite[];
   routerMembership?: { routerId: string; routerName: string } | null;
   readOnly?: boolean;
@@ -75,13 +72,12 @@ export function AgentTabs(props: Props) {
           published={props.published}
           base={props.base}
           draftObsoleto={props.draftObsoleto}
-          credentials={props.credentials}
-          provedoresDaInstalacao={props.provedoresDaInstalacao}
-          provedoresOferecidos={props.provedoresOferecidos}
+          iaConfigurada={props.iaConfigurada}
           channelSessions={props.channelSessions}
           funis={props.funis}
           cobertura={props.cobertura}
           materiais={props.materiais}
+          tetos={props.tetos}
           routerMembership={props.routerMembership}
           readOnly={props.readOnly}
           organizationTimezone={props.organizationTimezone}

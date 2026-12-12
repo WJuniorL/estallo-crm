@@ -4,12 +4,12 @@
  * `llm_calls.error_message` é lido pela tela de Execuções, e o texto de erro de
  * um provedor às vezes ecoa o que recebeu — inclusive o cabeçalho com a chave.
  * Dois redatores se somam: `redigirMensagemDoProvedor` (segredo) e
- * `scrubMessage` (dado do titular, e também o que vai ao Sentry e ao Jev).
+ * `scrubMessage` (dado do titular, e também o que vai ao Sentry).
  *
- * A chave do Jev (`apikey_<hex>_<hex>`) não tem `sk-` nem vem sempre depois de
+ * A chave no formato `apikey_<hex>_<hex>` não tem `sk-` nem vem sempre depois de
  * `Bearer`, então nenhum padrão antigo a pegava solta.
  *
- * Os casos de `sk-`/`AIza`/`Bearer` estão aqui porque ESCREVER o caso do Jev
+ * Os casos de `sk-`/`AIza`/`Bearer` estão aqui porque ESCREVER aquele caso
  * revelou que os quatro padrões antigos nunca casaram: o arquivo tinha o byte
  * de backspace (0x08) onde devia estar `\b`, e o regex exigia um backspace
  * antes da chave. Nenhum teste os exercitava.
@@ -35,26 +35,26 @@ afterEach(() => {
 });
 
 // Formato real (prefixo + 36 hex + 64 hex), valores inventados.
-const CHAVE_DO_JEV = `apikey_${"a1b2c3d4".repeat(4)}abcd_${"0f1e2d3c".repeat(8)}`;
+const CHAVE_SOLTA = `apikey_${"a1b2c3d4".repeat(4)}abcd_${"0f1e2d3c".repeat(8)}`;
 
-describe("a chave do Jev é redigida", () => {
+describe("a chave solta de provedor é redigida", () => {
   it("num erro que ecoa a chave, a mensagem gravada não a contém", () => {
-    const erro = Object.assign(new Error(`invalid api key: ${CHAVE_DO_JEV} (request 42)`), { status: 401 });
+    const erro = Object.assign(new Error(`invalid api key: ${CHAVE_SOLTA} (request 42)`), { status: 401 });
     const { error_message, error_code } = normalizarErro(erro);
-    expect(error_message).not.toContain(CHAVE_DO_JEV);
+    expect(error_message).not.toContain(CHAVE_SOLTA);
     expect(error_message).not.toMatch(/0f1e2d3c/);
     expect(error_message).toContain("[CHAVE]");
     expect(error_code).toBe("credencial_recusada");
   });
 
   it("o redator de telemetria também a apaga inteira, sem deixar pedaço numérico", () => {
-    const saida = scrubMessage(`falhou com ${CHAVE_DO_JEV}`);
+    const saida = scrubMessage(`falhou com ${CHAVE_SOLTA}`);
     expect(saida).toBe("falhou com [CHAVE]");
   });
 
   it("o redator de SEGREDO a apaga sozinho, sem o scrub por trás", () => {
     scrub.desligado = true;
-    const saida = redigirMensagemDoProvedor(`invalid api key: ${CHAVE_DO_JEV} (request 42)`);
+    const saida = redigirMensagemDoProvedor(`invalid api key: ${CHAVE_SOLTA} (request 42)`);
     expect(saida).toBe("invalid api key: [CHAVE] (request 42)");
   });
 

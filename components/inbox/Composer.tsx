@@ -132,6 +132,12 @@ interface Props {
    * aplicativos de mensagem num painel pequeno. Sem a dica de atalho.
    */
   compacto?: boolean;
+  /**
+   * Conversa com o Otis: é um bate-papo, não um atendimento. Some a nota
+   * interna, o agendamento, a sugestão de IA, as respostas rápidas e o cartão de
+   * contato. Texto, emoji, anexo e áudio ficam.
+   */
+  otis?: boolean;
 }
 
 export const Composer = forwardRef<ComposerHandle, Props>(function Composer(
@@ -151,6 +157,7 @@ export const Composer = forwardRef<ComposerHandle, Props>(function Composer(
     onCancelarResposta,
     rascunho = null,
     compacto = false,
+    otis = false,
   },
   ref,
 ) {
@@ -173,7 +180,9 @@ export const Composer = forwardRef<ComposerHandle, Props>(function Composer(
   const [pendingEm, setPendingEm] = useState<"reply" | "note">("reply");
   const [contactPickerOpen, setContactPickerOpen] = useState(false);
   const [menuDismissed, setMenuDismissed] = useState(false);
-  const [mode, setMode] = useState<"reply" | "note">(initialMode);
+  const [modoEscolhido, setMode] = useState<"reply" | "note">(initialMode);
+  // Derivado, e não estado: o composer não remonta ao trocar de conversa.
+  const mode = otis ? "reply" : modoEscolhido;
   /**
    * Menção de atendente (#2372) — e o motivo de ser quatro estados.
    *
@@ -204,7 +213,7 @@ export const Composer = forwardRef<ComposerHandle, Props>(function Composer(
   /** Horário escolhido no relógio: com ele, o Enviar AGENDA em vez de enviar (só em Responder). */
   const [agendarPara, setAgendarPara] = useState<Date | null>(null);
   const [relogioAberto, setRelogioAberto] = useState(false);
-  const agendando = mode === "reply" && agendarPara !== null;
+  const agendando = !otis && mode === "reply" && agendarPara !== null;
   const templates = useMessageTemplates();
   const slash = resolveSlash(text);
   const slashFiltrados = slash.open ? filtrarTemplates(templates.data ?? [], slash.query) : [];
@@ -212,6 +221,7 @@ export const Composer = forwardRef<ComposerHandle, Props>(function Composer(
   // o menu aberto — e o Enter, reservado ao menu, nunca enviaria. O menu só
   // conta como aberto enquanto há resposta rápida que case com o termo.
   const menuOpen =
+    !otis &&
     mode === "reply" &&
     slash.open &&
     !menuDismissed &&
@@ -571,6 +581,7 @@ export const Composer = forwardRef<ComposerHandle, Props>(function Composer(
           </div>
         )}
         <div className="ibx-composer-heading">
+          {!otis && (
           <div className="ibx-compose-modes">
             <button
               type="button"
@@ -590,6 +601,7 @@ export const Composer = forwardRef<ComposerHandle, Props>(function Composer(
               {t("Nota interna")}
             </button>
           </div>
+          )}
           <span className="ibx-compose-hint">
             {mode === "note"
               ? t("Enter salva a nota · Shift + Enter quebra a linha")
@@ -610,7 +622,7 @@ export const Composer = forwardRef<ComposerHandle, Props>(function Composer(
           <div className="mb-1 flex items-start gap-2 rounded-md border-l-2 border-primary bg-muted/60 px-2 py-1.5">
             <div className="min-w-0 flex-1">
               <div className="text-[11px] font-medium text-accent-text">
-                {respondendo.direction === "outbound" ? t("Você") : t("Cliente")}
+                {respondendo.direction === "outbound" ? t("Você") : otis ? "Otis" : t("Cliente")}
               </div>
               <div className="line-clamp-2 text-xs text-muted-foreground">
                 {respondendo.type === "contact"
@@ -666,9 +678,9 @@ export const Composer = forwardRef<ComposerHandle, Props>(function Composer(
             // Anexo sai na hora; com horário escolhido, só o texto é agendado.
             disabled={respostaBarrada || agendando}
             onPick={escolherArquivo}
-            onPickContact={mode === "reply" ? () => setContactPickerOpen(true) : undefined}
+            onPickContact={mode === "reply" && !otis ? () => setContactPickerOpen(true) : undefined}
           />
-          {mode === "reply" && (
+          {mode === "reply" && !otis && (
             <Button
               type="button"
               size="icon"
@@ -702,7 +714,7 @@ export const Composer = forwardRef<ComposerHandle, Props>(function Composer(
               });
             }}
           />
-          {mode === "reply" && (
+          {mode === "reply" && !otis && (
             <ReplyReviewPanel conversationId={conversationId} disabled={isDisabled} />
           )}
           <textarea

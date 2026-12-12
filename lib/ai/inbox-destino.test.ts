@@ -52,7 +52,6 @@ describe("destinos da Central", () => {
     ["followup_dead", "followup_enrollment", `/app/ai/followups/enrollments/${ID}`],
     ["qr_rescan", "channel_session", "/app/connections"], ["conhecimento_nao_indexado", "ai_knowledge_source", "/app/ai/knowledge/sources"],
     ["other", "agenda_reminder_sender", "/app/settings/tenant/agenda"],
-    ["other", "ai_provider_credential", "/app/ai/credentials"],
     // O caso aberto na Central, na hora (`lib/escalacao/caso-na-central.handler.ts`).
     ["other", "agent_case", `/app/ai/cases?caso=${ID}`],
   ])("%s/%s abre somente contexto real", async (kind, ref, href) => {
@@ -122,7 +121,7 @@ describe("destinos da Central", () => {
     expect(comRef?.destination.estado).toBe("indisponivel");
   });
 
-  it("o aviso do Jev leva à conversa como 'Abrir a conversa' — e só para quem a enxerga", async () => {
+  it("o aviso histórico da segunda camada de decisão leva à conversa — e só para quem a enxerga", async () => {
     for (const kind of ["jev_pedido_de_humano", "jev_parar_de_receber"]) {
       const [visivel] = await resolverDestinosDosAvisos(leitor().client, ORG, "agent", [aviso(kind)]);
       expect(visivel?.destination, kind).toEqual({ estado: "disponivel", rotulo: "Abrir a conversa", href: `/app/inbox/${ID}` });

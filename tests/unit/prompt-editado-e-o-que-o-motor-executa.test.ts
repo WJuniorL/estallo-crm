@@ -150,12 +150,12 @@ describe("PATCH /api/v1/ai/agents/:id — conteúdo de versão publicada não se
     expect(r.corpo.error.code).toBe("state_conflict");
   });
 
-  it("recusa também o modelo — ele é conteúdo de versão do mesmo jeito", async () => {
+  it("recusa o modelo: a organização não o escolhe", async () => {
     const r = await patch(
       { model: "anthropic/claude-haiku-4-5" },
       agente({ published_version_id: VERSAO }),
     );
-    expect(r.status, JSON.stringify(r.corpo)).toBe(409);
+    expect(r.status, JSON.stringify(r.corpo)).toBe(422);
     expect(gravado).toBeNull();
   });
 

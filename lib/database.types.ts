@@ -4479,10 +4479,15 @@ export type Database = {
         Row: {
           arquivado_em: string | null
           created_at: string
+          franquia_coins: number | null
           id: string
           intervalo: string
           max_assentos: number | null
           max_canais: number | null
+          max_mensagens_historico: number | null
+          max_passos_agente: number | null
+          max_tokens_historico: number | null
+          max_trechos_base: number | null
           moeda: string
           nome: string
           oferecido_ao_cliente: boolean
@@ -4497,10 +4502,15 @@ export type Database = {
         Insert: {
           arquivado_em?: string | null
           created_at?: string
+          franquia_coins?: number | null
           id?: string
           intervalo: string
           max_assentos?: number | null
           max_canais?: number | null
+          max_mensagens_historico?: number | null
+          max_passos_agente?: number | null
+          max_tokens_historico?: number | null
+          max_trechos_base?: number | null
           moeda?: string
           nome: string
           oferecido_ao_cliente?: boolean
@@ -4514,10 +4524,15 @@ export type Database = {
         Update: {
           arquivado_em?: string | null
           created_at?: string
+          franquia_coins?: number | null
           id?: string
           intervalo?: string
           max_assentos?: number | null
           max_canais?: number | null
+          max_mensagens_historico?: number | null
+          max_passos_agente?: number | null
+          max_tokens_historico?: number | null
+          max_trechos_base?: number | null
           moeda?: string
           nome?: string
           oferecido_ao_cliente?: boolean
@@ -5337,6 +5352,7 @@ export type Database = {
           active_agent_set_at: string | null
           active_ai_agent_id: string | null
           active_intent: string | null
+          anti_loop_em: string | null
           assigned_at: string | null
           assigned_to_user_id: string | null
           assigned_to_user_name: string | null
@@ -5345,6 +5361,7 @@ export type Database = {
           bot_silenced_until: string | null
           channel: string
           channel_session_id: string
+          coins_silenciada_em: string | null
           contact_id: string
           contato_trava_humano: boolean
           created_at: string
@@ -5360,6 +5377,7 @@ export type Database = {
           last_outbound_at: string | null
           metadata: NonNullable<Json>
           organization_id: string
+          otis_user_id: string | null
           provider_conversation_id: string | null
           rag_review_status: string | null
           reply_context_revision: number
@@ -5387,6 +5405,7 @@ export type Database = {
           active_agent_set_at?: string | null
           active_ai_agent_id?: string | null
           active_intent?: string | null
+          anti_loop_em?: string | null
           assigned_at?: string | null
           assigned_to_user_id?: string | null
           assigned_to_user_name?: string | null
@@ -5395,6 +5414,7 @@ export type Database = {
           bot_silenced_until?: string | null
           channel?: string
           channel_session_id: string
+          coins_silenciada_em?: string | null
           contact_id: string
           contato_trava_humano?: boolean
           created_at?: string
@@ -5410,6 +5430,7 @@ export type Database = {
           last_outbound_at?: string | null
           metadata?: NonNullable<Json>
           organization_id: string
+          otis_user_id?: string | null
           provider_conversation_id?: string | null
           rag_review_status?: string | null
           reply_context_revision?: number
@@ -5432,6 +5453,7 @@ export type Database = {
           active_agent_set_at?: string | null
           active_ai_agent_id?: string | null
           active_intent?: string | null
+          anti_loop_em?: string | null
           assigned_at?: string | null
           assigned_to_user_id?: string | null
           assigned_to_user_name?: string | null
@@ -5440,6 +5462,7 @@ export type Database = {
           bot_silenced_until?: string | null
           channel?: string
           channel_session_id?: string
+          coins_silenciada_em?: string | null
           contact_id?: string
           contato_trava_humano?: boolean
           created_at?: string
@@ -5455,6 +5478,7 @@ export type Database = {
           last_outbound_at?: string | null
           metadata?: NonNullable<Json>
           organization_id?: string
+          otis_user_id?: string | null
           provider_conversation_id?: string | null
           rag_review_status?: string | null
           reply_context_revision?: number
@@ -8680,75 +8704,6 @@ export type Database = {
           },
         ]
       }
-      jev_observacoes: {
-        Row: {
-          concordou: boolean | null
-          confianca_jev: number | null
-          conversation_id: string | null
-          created_at: string
-          estado: string
-          id: string
-          intencao_atual: string | null
-          intencao_jev: string | null
-          job_id: string | null
-          latencia_ms: number | null
-          message_id: string | null
-          modelo: string | null
-          organization_id: string
-          probabilidade_jev: number | null
-          rotulo_atual: string | null
-          rotulo_jev: string | null
-          tarefa: string
-        }
-        ComputedFields: never
-        Insert: {
-          concordou?: never
-          confianca_jev?: number | null
-          conversation_id?: string | null
-          created_at?: string
-          estado: string
-          id?: string
-          intencao_atual?: string | null
-          intencao_jev?: string | null
-          job_id?: string | null
-          latencia_ms?: number | null
-          message_id?: string | null
-          modelo?: string | null
-          organization_id: string
-          probabilidade_jev?: number | null
-          rotulo_atual?: string | null
-          rotulo_jev?: string | null
-          tarefa: string
-        }
-        Update: {
-          concordou?: never
-          confianca_jev?: number | null
-          conversation_id?: string | null
-          created_at?: string
-          estado?: string
-          id?: string
-          intencao_atual?: string | null
-          intencao_jev?: string | null
-          job_id?: string | null
-          latencia_ms?: number | null
-          message_id?: string | null
-          modelo?: string | null
-          organization_id?: string
-          probabilidade_jev?: number | null
-          rotulo_atual?: string | null
-          rotulo_jev?: string | null
-          tarefa?: string
-        }
-        Relationships: [
-          {
-            foreignKeyName: "jev_observacoes_organization_id_fkey"
-            columns: ["organization_id"]
-            isOneToOne: false
-            referencedRelation: "organizations"
-            referencedColumns: ["id"]
-          },
-        ]
-      }
       jev_router_decisions: {
         Row: {
           agent_id_esperado: string | null
@@ -9348,6 +9303,7 @@ export type Database = {
           cache_read_tokens: number
           cache_write_tokens: number
           contact_id: string | null
+          coins: number | null
           cost_cents: number | null
           created_at: string
           error_code: string | null
@@ -9361,6 +9317,8 @@ export type Database = {
           model: string
           organization_id: string
           origem_da_escolha: string | null
+          origem_do_consumo: string | null
+          otis_pergunta_id: string | null
           output_tokens: number
           provider: string
           purpose: string
@@ -9373,6 +9331,7 @@ export type Database = {
           cache_read_tokens?: number
           cache_write_tokens?: number
           contact_id?: string | null
+          coins?: number | null
           cost_cents?: number | null
           created_at?: string
           error_code?: string | null
@@ -9386,6 +9345,7 @@ export type Database = {
           model: string
           organization_id: string
           origem_da_escolha?: string | null
+          otis_pergunta_id?: string | null
           output_tokens?: number
           provider: string
           purpose?: string
@@ -9397,6 +9357,7 @@ export type Database = {
           cache_read_tokens?: number
           cache_write_tokens?: number
           contact_id?: string | null
+          coins?: number | null
           cost_cents?: number | null
           created_at?: string
           error_code?: string | null
@@ -9410,6 +9371,7 @@ export type Database = {
           model?: string
           organization_id?: string
           origem_da_escolha?: string | null
+          otis_pergunta_id?: string | null
           output_tokens?: number
           provider?: string
           purpose?: string
@@ -9666,6 +9628,7 @@ export type Database = {
           media_url: string | null
           metadata: NonNullable<Json>
           organization_id: string
+          otis_user_id: string | null
           read_at: string | null
           reply_to_message_id: string | null
           revoked_at: string | null
@@ -9706,6 +9669,7 @@ export type Database = {
           media_url?: string | null
           metadata?: NonNullable<Json>
           organization_id: string
+          otis_user_id?: string | null
           read_at?: string | null
           reply_to_message_id?: string | null
           revoked_at?: string | null
@@ -9745,6 +9709,7 @@ export type Database = {
           media_url?: string | null
           metadata?: NonNullable<Json>
           organization_id?: string
+          otis_user_id?: string | null
           read_at?: string | null
           reply_to_message_id?: string | null
           revoked_at?: string | null
@@ -10613,6 +10578,165 @@ export type Database = {
           updated_at?: string
         }
         Relationships: []
+      }
+      otis_movimentos: {
+        Row: {
+          chave_idem: string
+          coins: number
+          created_at: string
+          id: string
+          organization_id: string
+          tipo: string
+          valor_cents: number | null
+        }
+        Insert: {
+          chave_idem: string
+          coins: number
+          created_at?: string
+          id?: string
+          organization_id: string
+          tipo: string
+          valor_cents?: number | null
+        }
+        Update: {
+          chave_idem?: string
+          coins?: number
+          created_at?: string
+          id?: string
+          organization_id?: string
+          tipo?: string
+          valor_cents?: number | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "otis_movimentos_organization_id_fkey"
+            columns: ["organization_id"]
+            isOneToOne: false
+            referencedRelation: "organizations"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      otis_recarga_checkouts: {
+        Row: {
+          expira_em: string
+          organization_id: string
+          pacote: string | null
+          sessao_id: string | null
+          url: string | null
+        }
+        Insert: {
+          expira_em: string
+          organization_id: string
+          pacote?: string | null
+          sessao_id?: string | null
+          url?: string | null
+        }
+        Update: {
+          expira_em?: string
+          organization_id?: string
+          pacote?: string | null
+          sessao_id?: string | null
+          url?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "otis_recarga_checkouts_organization_id_fkey"
+            columns: ["organization_id"]
+            isOneToOne: true
+            referencedRelation: "organizations"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      otis_propostas: {
+        Row: {
+          acao: string
+          created_at: string
+          dados: Json
+          expira_em: string
+          organization_id: string
+          pergunta_id: string
+          usada_em: string | null
+          user_id: string
+        }
+        Insert: {
+          acao: string
+          created_at?: string
+          dados: Json
+          expira_em: string
+          organization_id: string
+          pergunta_id: string
+          usada_em?: string | null
+          user_id: string
+        }
+        Update: {
+          acao?: string
+          created_at?: string
+          dados?: Json
+          expira_em?: string
+          organization_id?: string
+          pergunta_id?: string
+          usada_em?: string | null
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "otis_propostas_organization_id_fkey"
+            columns: ["organization_id"]
+            isOneToOne: false
+            referencedRelation: "organizations"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "otis_propostas_pergunta_id_fkey"
+            columns: ["pergunta_id"]
+            isOneToOne: true
+            referencedRelation: "messages"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      otis_saldos: {
+        Row: {
+          avisou_baixo_em: string | null
+          ciclo_inicio: string
+          franquia_coins: number
+          franquia_concedida: number
+          organization_id: string
+          recarga_coins: number
+          updated_at: string
+          zerado_em: string | null
+        }
+        Insert: {
+          avisou_baixo_em?: string | null
+          ciclo_inicio?: string
+          franquia_coins?: number
+          franquia_concedida?: number
+          organization_id: string
+          recarga_coins?: number
+          updated_at?: string
+          zerado_em?: string | null
+        }
+        Update: {
+          avisou_baixo_em?: string | null
+          ciclo_inicio?: string
+          franquia_coins?: number
+          franquia_concedida?: number
+          organization_id?: string
+          recarga_coins?: number
+          updated_at?: string
+          zerado_em?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "otis_saldos_organization_id_fkey"
+            columns: ["organization_id"]
+            isOneToOne: true
+            referencedRelation: "organizations"
+            referencedColumns: ["id"]
+          },
+        ]
       }
       passagens_de_atendimento: {
         Row: {
@@ -14573,6 +14697,62 @@ export type Database = {
         Args: Record<PropertyKey, never>
         Returns: string[]
       }
+      fn_otis_conceder_franquia: { Args: { p_org: string }; Returns: boolean }
+      fn_otis_conversa: {
+        Args: { p_org: string; p_user: string }
+        Returns: {
+          conversation_id: string
+          criada: boolean
+        }[]
+      }
+      fn_admin_uso: {
+        Args: { p_desde: string; p_org?: string }
+        Returns: Json
+      }
+      fn_admin_otis_uso: {
+        Args: { p_desde: string }
+        Returns: {
+          chamadas: number
+          chamadas_sem_custo: number
+          coins_assistente: number
+          coins_consumidos: number
+          coins_vendidos: number
+          custo_assistente_cents: number
+          custo_cents: number
+          organization_id: string
+          recargas_cents: number
+          recargas_sem_valor: number
+        }[]
+      }
+      fn_otis_alertar_custo_anormal: {
+        Args: { p_fator: number; p_piso_cents: number }
+        Returns: number
+      }
+      fn_otis_anti_loop: {
+        Args: {
+          p_conversation: string
+          p_max_conversa: number
+          p_max_org_hora: number
+          p_org: string
+        }
+        Returns: boolean
+      }
+      fn_otis_creditar_recarga: {
+        Args: {
+          p_coins: number
+          p_org: string
+          p_sessao: string
+          p_valor_cents?: number
+        }
+        Returns: boolean
+      }
+      fn_otis_preco_do_atendimento: { Args: never; Returns: number }
+      fn_otis_retomar: { Args: { p_org: string }; Returns: number }
+      fn_otis_silenciar: {
+        Args: { p_conversation: string; p_org: string }
+        Returns: boolean
+      }
+      fn_otis_virar_ciclos: { Args: never; Returns: number }
       fn_passagem_devolvida: {
         Args: { p_conversation_id: string; p_organization_id: string }
         Returns: number

@@ -92,6 +92,9 @@ export interface DependenciasDaStripe {
 /** Nunca `invoice.created`: resposta não-2xx a ele atrasa em até 72 h a finalização da fatura. */
 export const EVENTOS_DO_WEBHOOK_STRIPE = [
   "checkout.session.completed",
+  // Pix e boleto da recarga de Otis Coins confirmam depois. Endpoint criado antes
+  // desta linha só passa a recebê-lo quando a chave é conectada de novo.
+  "checkout.session.async_payment_succeeded",
   "customer.subscription.created",
   "customer.subscription.updated",
   "customer.subscription.deleted",
@@ -267,9 +270,41 @@ const eventoDaStripe = z.object({
   id: z.string().startsWith("evt_"),
   type: z.string().min(1),
   data: z.object({
-    object: z.object({ customer: z.union([z.string(), z.object({ id: z.string() })]).nullish() }),
+    object: z.object({
+      id: z.string().optional(),
+      mode: z.string().nullish(),
+      metadata: z.record(z.string(), z.string()).nullish(),
+      customer: z.union([z.string(), z.object({ id: z.string() })]).nullish(),
+    }),
   }),
 });
+
+/** `metadata.tipo` da sessão de recarga de Otis Coins. */
+export const TIPO_DA_RECARGA = "otis_recarga";
+
+const sessaoDeRecarga = z.object({
+  id: z.string(),
+  mode: z.string(),
+  status: z.string().nullish(),
+  payment_status: z.string(),
+  livemode: z.boolean(),
+  amount_total: z.number().int().nullish(),
+  currency: z.string().nullish(),
+  metadata: z.record(z.string(), z.string()).nullish(),
+});
+export type SessaoDeRecarga = z.infer<typeof sessaoDeRecarga>;
+
+export interface AdaptadorStripe extends AdaptadorDeCobranca {
+  /** Checkout de pagamento único. Preço e quantidade vêm do pacote do servidor. */
+  iniciarRecarga: (p: {
+    clienteRef: string;
+    orgId: string;
+    pacote: { id: string; coins: number; precoCents: number };
+    urlDeVolta: string;
+    chaveIdempotencia: string;
+  }) => Promise<{ url: string; sessaoId: string; expiraEm: Date }>;
+  lerRecarga: (sessaoId: string) => Promise<SessaoDeRecarga>;
+}
 
 /**
  * `Stripe-Signature: t=<unix>,v1=<hex>[,v1=<hex>]` = HMAC-SHA256(segredo,
@@ -315,15 +350,21 @@ function lerEvento(corpoCru: string): SinalDoWebhook | null {
   }
   const evento = eventoDaStripe.safeParse(json);
   if (!evento.success) return null;
-  const cliente = evento.data.data.object.customer;
+  const { customer: cliente, id, mode, metadata } = evento.data.data.object;
+  const orgDaRecarga = UUID.safeParse(metadata?.organization_id);
+  const recarga =
+    evento.data.type.startsWith("checkout.session.") && mode === "payment" && metadata?.tipo === TIPO_DA_RECARGA && id && orgDaRecarga.success
+      ? { sessaoId: id, orgId: orgDaRecarga.data }
+      : null;
   return {
+    ...(recarga ? { recarga } : {}),
     eventoId: evento.data.id,
     tipo: evento.data.type,
     clienteRef: typeof cliente === "string" ? cliente : (cliente?.id ?? null),
   };
 }
 
-export function criarAdaptadorStripe(dep: DependenciasDaStripe): AdaptadorDeCobranca {
+export function criarAdaptadorStripe(dep: DependenciasDaStripe): AdaptadorStripe {
   const base = dep.baseUrl ?? STRIPE_API_BASE;
   if (!baseAceita(base)) throw new Error("base da API da Stripe recusada: só a oficial ou loopback");
   const buscar = dep.fetch ?? fetch;
@@ -495,6 +536,49 @@ export function criarAdaptadorStripe(dep: DependenciasDaStripe): AdaptadorDeCobr
     // A assinatura só nasce depois do pagamento (Checkout desde a basil): sem ref aqui.
     // A SESSÃO fica: é a id que a troca de plano expira no provedor (#2609).
     return { url, expiraEm: new Date(sessao.expires_at * 1000), assinaturaRef: null, sessaoId: sessao.id };
+  }
+
+  async function iniciarRecarga(p: Parameters<AdaptadorStripe["iniciarRecarga"]>[0]): ReturnType<AdaptadorStripe["iniciarRecarga"]> {
+    const orgId = UUID.parse(p.orgId);
+    const sucesso = new URL(p.urlDeVolta);
+    sucesso.searchParams.set("voltou", "1");
+    // `coins` e `valor_cents` são o que o servidor vendeu NESTA sessão: o crédito
+    // confere contra eles, então mudar o preço depois não deixa compra paga sem coins.
+    const metadados = {
+      tipo: TIPO_DA_RECARGA,
+      organization_id: orgId,
+      pacote: p.pacote.id,
+      coins: String(p.pacote.coins),
+      valor_cents: String(p.pacote.precoCents),
+    };
+    const sessao = ler(
+      sessaoDeCheckout,
+      await chamar(
+        "POST",
+        "/checkout/sessions",
+        {
+          mode: "payment",
+          customer: p.clienteRef,
+          client_reference_id: orgId,
+          line_items: [
+            { price_data: { currency: "brl", unit_amount: p.pacote.precoCents, product_data: { name: `${p.pacote.coins} Otis Coins` } }, quantity: 1 },
+          ],
+          metadata: metadados,
+          payment_intent_data: { metadata: metadados },
+          success_url: sucesso.toString(),
+          cancel_url: p.urlDeVolta,
+          locale: "pt-BR",
+        },
+        `${p.chaveIdempotencia}:recarga`,
+      ),
+    );
+    const url = linkSeguro(sessao.url);
+    if (url === null) throw new ErroDoProvedor(200, "resposta_invalida", false);
+    return { url, sessaoId: sessao.id, expiraEm: emData(sessao.expires_at) };
+  }
+
+  async function lerRecarga(sessaoId: string): Promise<SessaoDeRecarga> {
+    return ler(sessaoDeRecarga, await chamar("GET", `/checkout/sessions/${encodeURIComponent(sessaoId)}`));
   }
 
   /**
@@ -680,6 +764,8 @@ export function criarAdaptadorStripe(dep: DependenciasDaStripe): AdaptadorDeCobr
     verificarWebhook: verificarWebhookStripe,
     garantirCliente,
     iniciarAssinatura,
+    iniciarRecarga,
+    lerRecarga,
     expirarSessao,
     lerSituacao,
     trocarPlano,

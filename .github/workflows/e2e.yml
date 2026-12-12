@@ -641,7 +641,6 @@ jobs:
         conversa-vira-lead.spec.ts contato-salva-email.spec.ts
         contato-pessoal-sai-da-operacao.spec.ts
         confirmar-dado-do-contato.spec.ts
-        credenciais-de-ia.spec.ts
         invite-lifecycle.spec.ts
         agente-novo-e-uso.spec.ts
         agente-papeis-operador.spec.ts
@@ -843,12 +842,6 @@ jobs:
       # ambiente, o lugar dela é aqui embaixo COM o motivo medido, nunca uma
       # exclusão preventiva "por garantia" — que é exatamente a dívida entrando
       # pela porta de serviço que este bloco existe para barrar.
-      #
-      # `prova-painel-provedores` esteve aqui e SAIU: em 2026-08-08 o caso F3 exigia
-      # mais de 50 modelos da OpenRouter e o catálogo chegava ao CI com 2 linhas — a
-      # spec media a sorte do ambiente. `scripts/seed-e2e-catalogo-openrouter.ts`
-      # (main, 2026-08-09) semeia o catálogo no job, então a condição que a excluía
-      # deixou de existir e ela voltou para a lista de execução.
       #
       # `inbox-tempo-real` entrou aqui em 2026-08-26, no dia seguinte ao merge, e o
       # motivo é medido nos dois eixos que importam — não é "está flaky, tira".
@@ -1067,59 +1060,13 @@ jobs:
       SPECS_PARTE_4: >-
         vps-fresh-onboarding.spec.ts
 
-      # `jev-decisoes-rapidas` entrou na PARTE_5 em 2026-09-23, pelo relógio e não
-      # pela família. A família dela (`prova-painel-provedores`,
-      # `credenciais-de-ia`) mora na PARTE_1 — e a PARTE_1 é a mais apertada.
-      # Medido nas 5 últimas rodadas verdes da main (runs 35921818285,
-      # 35920487831, 35918022238, 35914742522, 35893024353), relógio do JOB:
+      # A folga de cada parte, que decide onde uma spec nova entra (medida nas 5
+      # últimas rodadas verdes da main de 2026-09-23, relógio do JOB):
       #
       #     parte 1 → máx 1570s · folga 230s
       #     parte 2 → máx 1373s · folga 427s
       #     parte 3 → máx 1481s · folga 319s
       #     parte 5 → máx 1352s · folga 448s   ← a maior
-      #
-      # Ela não depende da vizinhança: sobe o próprio dublê (porta 3996, a do
-      # `JEV_API_BASE_URL` que o `.env.e2e` grava), semeia a entrada de mensagens
-      # com o seed da `conversa-vira-lead` e apaga a chave e o `settings.jev` que
-      # criou, antes e depois. PREVISÃO, não medida: ~1,5 min de Playwright.
-      #
-      # `jev-roteador` entrou junto dela em 2026-09-25 (onda 2 do Jev, bloco
-      # 2.2), pelo mesmo motivo e com o mesmo isolamento: sobe o próprio dublê
-      # (a mesma porta 3996, com `DUBLE_JEV_RESPOSTAS` forçando a escolha do
-      # Jev), semeia um número, dois agentes e um roteador ativo SÓ dela pelo
-      # service role e apaga tudo no fim. Roda depois da `jev-decisoes-rapidas`
-      # — as duas nunca disputam a porta, porque a parte roda uma spec por vez.
-      # PREVISÃO, não medida: ~1 min.
-      #
-      # `jev-pedidos` entrou junto delas em 2026-09-26 (onda 3 do Jev, bloco
-      # 3.1), pelo mesmo motivo e com o mesmo isolamento: sobe o próprio dublê
-      # (a mesma porta 3996, com `DUBLE_JEV_RESPOSTAS` forçando a resposta das
-      # perguntas dos pedidos), manda as mensagens pela mesma entrada da
-      # `jev-decisoes-rapidas`, publica um agente SÓ dela no número (sem agente
-      # no ar, o Jev não é perguntado) e apaga o agente, a chave, o
-      # `settings.jev` e as observações dos pedidos no fim. Roda depois das
-      # outras duas do Jev: escoa a fila antes de ligar, como a primeira.
-      # O bloco 3.2 acrescentou um quarto cliente e o aviso na Central ("Avisar
-      # a equipe"), que ela também apaga no fim.
-      # PREVISÃO, não medida: ~2 min.
-      #
-      # `jev-followup` entrou junto delas em 2026-09-26 (onda 4.1 do Jev, a
-      # tarefa que lê a resposta ao follow-up e só observa), pelo mesmo motivo e
-      # com o mesmo isolamento: sobe o próprio dublê (a mesma porta 3996, só para
-      # a chave passar no teste), publica dois follow-ups SÓ dela pelas rotas do
-      # construtor (um Classificar de uma saída, o controle, e um de duas) e os
-      # desativa no fim, com a chave e o `settings.jev`. A vizinhança aqui
-      # importa, e é o cuidado que ela exige: a ordem é por CAMINHO, então
-      # `followup-builder`, `-journey`, `-dossie` e `-queue` rodam antes dela, e a
-      # `followup-builder` deixa publicado um Classificar de DUAS saídas — que
-      # tiraria a tarefa do "Não roda" que ela mede primeiro. Por isso ela
-      # desativa, pela rota de desativar, todo follow-up ativo com Classificar de
-      # duas saídas ou mais, e cancela, pela rota de cancelar, toda inscrição viva
-      # numa versão com ele, antes de medir. Nenhuma spec depois dela nesta parte
-      # fala de follow-up (`grep -c followup` em `jev-pedidos`, `jev-roteador`,
-      # `marca-logo`, `olhar-telas-do-epico`, `qa-l12-*` e `suporte-temporario`:
-      # zero em todas, medido em 2026-09-26).
-      # PREVISÃO, não medida: ~1 min.
       #
       # `contadores-do-menu` entrou aqui em 2026-09-27 pela folga da parte (a
       # maior, acima). Semeia o próprio canal, contato, conversa escalada e caso
@@ -1148,10 +1095,6 @@ jobs:
         extensoes-versao.spec.ts
         suporte-temporario.spec.ts
         olhar-telas-do-epico.spec.ts
-        jev-decisoes-rapidas.spec.ts
-        jev-roteador.spec.ts
-        jev-pedidos.spec.ts
-        jev-followup.spec.ts
         buffer-ssr-caixa-orfa.spec.ts
         contadores-do-menu.spec.ts
         honorarios-instalar-e-pagar.spec.ts
@@ -1210,14 +1153,16 @@ jobs:
       # MODULO_COBRANCA é da instalação, e as duas a medem/restauram (a
       # `desligada` a apaga e confere a ausência; a outra devolve o valor
       # anterior no `finally`). PREVISÃO, não medida: ~1 min + ~2,5 min.
+      # `otis-recarga` (2026-12-11): recarga de Otis Coins contra o mesmo dublê da Stripe (porta 3995).
+      # Semeia a própria empresa, pessoas e plano, e devolve as chaves da cobrança no `finally`.
       SPECS_PARTE_6: >-
         celular-cabe-na-tela.spec.ts
         fonte-de-captacao-assina-os-envios.spec.ts
         inbox-busca-e-filtros-dizem-a-verdade.spec.ts
         mapas-em-provedores.spec.ts
         modulo-de-dados-na-ficha-do-contato.spec.ts
+        otis-recarga.spec.ts
         painel-de-configuracao-da-instalacao.spec.ts
-        prova-painel-provedores.spec.ts
         qa-l12-inbox.spec.ts
         recursos-opcionais.spec.ts
         redes-sociais-volta-nao-desloga.spec.ts
@@ -1260,17 +1205,6 @@ jobs:
       # o motivo de cada uma está escrito neste arquivo — no topo do workflow ou
       # logo abaixo. (Este parágrafo dizia "as duas" com três na lista: número
       # em prosa envelhece, e por isso ele saiu.)
-      #
-      # `jev-chave-real` entrou aqui em 2026-09-23: EXIGE UMA CHAVE PAGA da
-      # TypeSafe AI (`JEV_API_KEY`), e segredo de repositório público não é
-      # lugar para ela. Não é o caso de ficar no CI e pular os casos pagos, como
-      # a `acervo-de-conhecimento` faz: aqui a chave é a spec inteira, e mesmo
-      # com ela este job a reprovaria — o `pnpm e2e:env` aponta o Jev do
-      # servidor para o dublê, e ela recusa medir o dublê. O que o CI prova é a
-      # `jev-decisoes-rapidas` (PARTE_5), contra um dublê que responde o contrato
-      # MEDIDO na API real. O que só esta prova é que o contrato ainda é esse — a
-      # versão fixada responde e a chave passa no teste. Sem a chave, ela pula; o
-      # cabeçalho dela tem a receita para rodar contra a API de verdade.
       #
       # `modelos-do-parceiro-editar-apagar` entrou aqui em 2026-09-26: o servidor
       # do app tem de NASCER apontado para um dublê do provedor intermediado
@@ -1316,7 +1250,6 @@ jobs:
         inbox-tempo-real.spec.ts
         cadastro-sem-confirmacao-de-email.spec.ts
         aviso-de-caso-chega-no-whatsapp.spec.ts
-        jev-chave-real.spec.ts
         modelos-do-parceiro-editar-apagar.spec.ts
         cobranca-stripe-teste.spec.ts
         logo-moldura-no-tema-escuro.spec.ts
@@ -2031,10 +1964,10 @@ jobs:
       # A maioria das specs roda o próprio seed num `beforeAll`. Estas TRÊS não
       # — ou o cabeçalho manda rodar à mão, ou a fixture é de outra spec.
       #
-      # `seed-e2e-followup-agent` (credencial de IA + sessão de canal) é o caso
+      # `seed-e2e-followup-agent` (sessão de canal) é o caso
       # sutil: `followup-builder` o roda no próprio `beforeAll`, mas
       # `agente-novo-e-uso` PRECISA das mesmas fixtures e vem ANTES na ordem
-      # alfabética — em banco fresco os comboboxes de credencial e canal abrem
+      # alfabética — em banco fresco o combobox de canal abre
       # com a opção desabilitada e o clique estoura por timeout. Medido: o
       # ensaio local passou porque o banco tinha as fixtures de uma rodada
       # anterior; o CI, fresco, reprovou. Rodar aqui torna a precondição
@@ -2050,11 +1983,12 @@ jobs:
           pnpm exec tsx scripts/seed-e2e-escalacao.ts
           pnpm exec tsx --env-file=.env.local scripts/seed-e2e-capacidades-ausentes.ts
           pnpm exec tsx scripts/seed-e2e-followup-agent.ts
-          # O catálogo da OpenRouter não existe em banco fresco (o baseline
-          # semeia só anthropic/openai/google; os demais vêm do cron diário, que
-          # busca na internet). Sem esta linha, `prova-painel-provedores` mede a
-          # sorte do ambiente em vez da tela.
-          pnpm exec tsx scripts/seed-e2e-catalogo-openrouter.ts
+          # Publicar um agente exige a chave de IA da instalação. É placeholder:
+          # nenhuma spec destas partes depende de resposta do modelo. Os caminhos
+          # que chamam o provedor (teste do agente, quadro do onboarding, clima no
+          # dreno) levam 401 e caem no desvio de falha. A parte 4 (VPS fresca) fica
+          # sem a chave, de propósito.
+          echo "OPENAI_API_KEY=sk-e2e-placeholder-nao-e-segredo" >> .env.e2e
 
       # O que ficou DE FORA (e por quê) é declarado no passo de summary —
       # cobertura parcial silenciosa se lê como cobertura total.
@@ -2244,17 +2178,6 @@ jobs:
           name: evidencia-parte-${{ matrix.parte }}
           path: evidencia-gerada/
           if-no-files-found: warn
-          retention-days: 7
-
-      # A prova das três telas do roteador deve existir também quando o teste
-      # passa. Apenas capturas sintéticas deste teste, sem traces ou credenciais.
-      - name: Guardar prova visual do roteador JEV
-        if: ${{ !cancelled() && matrix.parte == 5 }}
-        uses: actions/upload-artifact@v7
-        with:
-          name: jev-roteador-telas
-          path: test-results/**/jev-roteador-*.png
-          if-no-files-found: ignore
           retention-days: 7
 
       # ── ONDE A MEDIÇÃO FICA ───────────────────────────────────────────────

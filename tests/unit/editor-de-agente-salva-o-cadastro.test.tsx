@@ -88,9 +88,6 @@ import { revalidatePath } from "next/cache";
 // 1. A TELA
 // ---------------------------------------------------------------------------
 
-const CREDENCIAIS = [
-  { id: CREDENCIAL, provider: "anthropic", label: "chave da casa", is_active: true },
-];
 const SESSOES = [{ id: CANAL, label: "WhatsApp da clínica", status: "WORKING" }];
 
 const AGENTE_ROW = {
@@ -155,7 +152,7 @@ function abrirEditor() {
       <AgentForm
         mode="edit"
         agent={AGENTE_ROW as never}
-        credentials={CREDENCIAIS as never}
+        iaConfigurada
         channelSessions={SESSOES as never}
         draft={null}
         published={VERSAO as never}
@@ -303,9 +300,6 @@ function adminDuble(agente: Record<string, unknown>) {
 
 const VERSION_PAYLOAD = {
   system_prompt: VERSAO.system_prompt,
-  provider: "anthropic",
-  model: "claude-sonnet-5",
-  credential_id: CREDENCIAL,
   tool_ids: [],
   channel_session_id: CANAL,
   max_steps: 10,
@@ -320,7 +314,6 @@ const VERSION_PAYLOAD = {
   split_max_chars: 600,
   followup: { enabled: false, flow_pointer_ids: [] },
   operator_enabled: false,
-  operator_model: null,
   operator_tool_ids: [],
   pipeline_ids: [],
   knowledge_source_ids: [],

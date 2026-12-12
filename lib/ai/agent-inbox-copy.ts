@@ -99,11 +99,11 @@ export const KIND_LABEL = {
   // devia estar recebendo mensagem e não recebe, e é isso que faz alguém abrir
   // o aviso. O passo que conserta fica no corpo.
   followup_sem_agente: "Um follow-up está publicado e não está disparando",
-  // Diz QUEM percebeu: o pedido não foi visto pela regra de hoje, e o aviso é
-  // uma leitura do Jev — quem abre precisa saber que a conversa não foi passada
-  // nem o contato bloqueado. O que fazer vai no corpo.
-  jev_pedido_de_humano: "Pedido para falar com uma pessoa, percebido pelo Jev",
-  jev_parar_de_receber: "Pedido para parar de receber mensagens, percebido pelo Jev",
+  // Sem emissor desde 09/12/2026; os rótulos ficam para as linhas históricas.
+  // Quem abre precisa saber que a conversa não foi passada nem o contato
+  // bloqueado — o que fazer vai no corpo.
+  jev_pedido_de_humano: "Pedido para falar com uma pessoa",
+  jev_parar_de_receber: "Pedido para parar de receber mensagens",
   proposta_travada: "Uma proposta ficou presa em envio e voltou a rascunho",
   proposta_pronta_para_revisao: "Uma proposta está pronta para revisão",
   // Rótulo do KIND, embaixo de todo item org_reativada. Desde a 0583 o `title`
@@ -114,6 +114,11 @@ export const KIND_LABEL = {
   // Régua de cobrança ou teto de IA do plano: quem resolve é o admin, em Plano e cobrança.
   cobranca: "Plano e cobrança da empresa precisam de atenção",
   email_de_login_trocado: "O e-mail de login de uma pessoa da equipe foi trocado",
+  otis_coins_baixo: "Seus Otis Coins estão acabando",
+  otis_coins_zerado: "Seus Otis Coins acabaram",
+  otis_coins_retomado: "O atendimento automático voltou",
+  otis_anti_loop: "Atendimento automático desligado por uso acima do normal",
+  otis_custo_anormal: "Custo de IA fora do normal",
   other: "Aviso do assistente",
 } as const satisfies Record<InboxKind, string>;
 

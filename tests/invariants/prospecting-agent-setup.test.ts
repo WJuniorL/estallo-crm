@@ -4,9 +4,8 @@ import type { SupabaseClient } from "@supabase/supabase-js";
 import { afterAll, beforeAll, expect, it, vi } from "vitest";
 import { seedGov, GOV_ADMIN } from "./gov-helpers";
 vi.mock("@/lib/audit", () => ({ audit: vi.fn().mockResolvedValue(undefined) }));
-vi.mock("@/lib/ai/runtime/agent", () => ({
-  chaveDePlataforma: (provider: string) => (provider === "openai" ? "test-key-never-sent" : null),
-}));
+// A publicação exige a chave de IA da instalação (o provedor vem do vitest.db.config).
+process.env.ANTHROPIC_API_KEY = "test-key-never-sent";
 import { setupProspectingAgent } from "@/lib/prospecting/agent-setup";
 import { prospectingAgentSetupSchema } from "@/lib/prospecting/agent-setup-schema";
 import {
@@ -39,7 +38,7 @@ function publicationClient(failOnce = false): SupabaseClient {
         },
         async maybeSingle() {
           const { rows } = await pool.query(
-            "select provider,credential_id from ai_agent_versions where organization_id=$1 and agent_id=$2 and id=$3",
+            "select handoff_legal_enabled from ai_agent_versions where organization_id=$1 and agent_id=$2 and id=$3",
             [filters.organization_id, filters.agent_id, filters.id],
           );
           return { data: rows[0] ?? null, error: null };
@@ -181,7 +180,6 @@ it("keeps the pending user turn across reload and retries it once; canceled and 
     draft: {},
     ready: false,
     choices: [],
-    model_label: "Modelo do CRM",
     needs_continuity: false,
   };
   await expect(

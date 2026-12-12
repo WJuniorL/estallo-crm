@@ -69,8 +69,8 @@ describe("qual som cada aviso pede", () => {
     expect(somDoAviso({ kind: "other", ref_kind: "lead" })).toBeNull();
   });
 
-  it("IA sem saldo no provedor → som de pessoa (as respostas param até alguém recarregar)", () => {
-    expect(somDoAviso({ kind: "other", ref_kind: "ai_provider_credential" })).toBe("pessoa");
+  it("IA indisponível → som de pessoa (as respostas param até o serviço voltar)", () => {
+    expect(somDoAviso({ kind: "other", ref_kind: null, title: "A inteligência artificial está indisponível" })).toBe("pessoa");
   });
 
   it("proposta rascunhada pela IA → som de pessoa (só uma pessoa revisa e envia)", () => {

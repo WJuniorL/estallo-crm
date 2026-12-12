@@ -42,7 +42,6 @@ import {
   type RouterMemberInput,
   type RouterTestResult,
 } from "@/hooks/ai/useRouters";
-import type { ClassifierModelOption } from "@/lib/ai/classifier-models";
 import type { ChannelSessionLite } from "../../agents/[id]/_components/AgentForm";
 import { useFollowupFlows } from "@/hooks/followup/useFollowupFlows";
 // #2155 — funil/etapa de DESTINO da intenção: o card vai para o funil do produto.
@@ -59,8 +58,6 @@ interface Props {
   initialState: RouterDetailState;
   agents: AgentLite[];
   channelSessions: ChannelSessionLite[];
-  /** Só os modelos que esta organização consegue usar — ver lib/ai/classifier-models. */
-  classifierModels: ClassifierModelOption[];
 }
 
 interface DraftMember extends RouterMemberInput {
@@ -68,23 +65,8 @@ interface DraftMember extends RouterMemberInput {
 }
 
 const NONE = "__none__";
-/** "deixa o sistema escolher" — grava null nos dois campos e volta ao padrão. */
 const AUTO = "__auto__";
-
-/**
- * A chave do seletor carrega provedor E modelo (`provider::model_id`) porque os
- * dois precisam ser gravados juntos: `resolveOrgLlmConfig` decide o provedor pela
- * config da ORGANIZAÇÃO, então um id de modelo salvo sozinho viaja para o
- * provedor errado e a classificação falha em toda mensagem.
- */
-function classifierKeyFrom(config: Record<string, unknown> | null | undefined): string {
-  const cfg = config ?? {};
-  const model = cfg["classifier_model"];
-  const provider = cfg["classifier_provider"];
-  if (typeof model !== "string" || model.trim() === "") return AUTO;
-  if (typeof provider !== "string" || provider.trim() === "") return AUTO;
-  return `${provider}::${model}`;
-}
+/** "deixa o sistema escolher" — grava null nos dois campos e volta ao padrão. */
 
 /**
  * #2415 — o recorte que o baseline, o `currentMembers` (payload do PUT) e a
@@ -117,7 +99,6 @@ export function RouterEditorClient({
   initialState,
   agents,
   channelSessions,
-  classifierModels,
 }: Props) {
   const t = useT();
   const nextRouter = useNextRouter();
@@ -132,9 +113,6 @@ export function RouterEditorClient({
   const [name, setName] = React.useState(router.name);
   const [isActive, setIsActive] = React.useState(router.is_active);
   const [fallbackAgentId, setFallbackAgentId] = React.useState(router.fallback_agent_id ?? "");
-  // Uma chave só para os dois campos: escolher modelo sem levar o provedor junto
-  // manda o id para o provedor da ORG, e a classificação falha sempre.
-  const [classifier, setClassifier] = React.useState(() => classifierKeyFrom(router.config));
   const [contextMessageCount, setContextMessageCount] = React.useState(() =>
     typeof router.config?.context_message_count === "number" ? router.config.context_message_count : 4);
   const [draftMembers, setDraftMembers] = React.useState<DraftMember[]>(() =>
@@ -184,7 +162,6 @@ export function RouterEditorClient({
       name: router.name,
       isActive: router.is_active,
       fallbackAgentId: router.fallback_agent_id ?? "",
-      classifier: classifierKeyFrom(router.config),
       contextMessageCount: typeof router.config?.context_message_count === "number" ? router.config.context_message_count : 4,
       members: members.map(camposDoMembro),
     }),
@@ -197,7 +174,6 @@ export function RouterEditorClient({
     name !== baseline.name ||
     isActive !== baseline.isActive ||
     fallbackAgentId !== baseline.fallbackAgentId ||
-    classifier !== baseline.classifier ||
     contextMessageCount !== baseline.contextMessageCount ||
     JSON.stringify(currentMembers) !== JSON.stringify(baseline.members);
 
@@ -254,22 +230,15 @@ export function RouterEditorClient({
         name !== baseline.name ||
         isActive !== baseline.isActive ||
         fallbackAgentId !== baseline.fallbackAgentId ||
-        classifier !== baseline.classifier ||
         contextMessageCount !== baseline.contextMessageCount
       ) {
-        const [provider, modelId] = classifier.split("::");
         await updateRouter.mutateAsync({
           name,
           is_active: isActive,
           fallback_agent_id: fallbackAgentId || null,
-          // O PATCH mescla `config` com a existente, então mandar só estes dois
-          // campos preserva sticky/min_confidence.
-          config: {
-            ...(classifier === AUTO
-              ? { classifier_model: null, classifier_provider: null }
-              : { classifier_model: modelId, classifier_provider: provider }),
-            context_message_count: contextMessageCount,
-          },
+          // O PATCH mescla `config` com a existente, então mandar só este campo
+          // preserva sticky/min_confidence.
+          config: { context_message_count: contextMessageCount },
         });
       }
       if (JSON.stringify(currentMembers) !== JSON.stringify(baseline.members)) {
@@ -360,37 +329,7 @@ export function RouterEditorClient({
           </Card>
 
           <Card className="space-y-3 p-4">
-            <h3 className="text-sm font-medium">{t("Modelo que identifica a intenção")}</h3>
-            <div className="space-y-1">
-              <Label htmlFor="router-classifier">{t("Modelo do classificador")}</Label>
-              <Select
-                value={classifier}
-                onValueChange={setClassifier}
-                disabled={!canManage || classifierModels.length === 0}
-              >
-                <SelectTrigger id="router-classifier">
-                  <SelectValue />
-                </SelectTrigger>
-                <SelectContent>
-                  <SelectItem value={AUTO}>{t("Automático — usa o provedor da organização")}</SelectItem>
-                  {classifierModels.map((m) => (
-                    <SelectItem key={`${m.provider}::${m.model_id}`} value={`${m.provider}::${m.model_id}`}>
-                      {m.display_name} · {m.provider}
-                      {m.origem === "plataforma" ? ` (${t("chave desta instalação")})` : ""}
-                    </SelectItem>
-                  ))}
-                </SelectContent>
-              </Select>
-              <p className="text-xs text-muted-foreground">
-                {classifierModels.length === 0
-                  ? t(
-                      "Nenhuma chave de IA utilizável nesta organização — cadastre uma em Agentes IA › Credenciais para poder escolher o modelo.",
-                    )
-                  : t(
-                      "Só aparecem modelos de provedores com chave cadastrada aqui. Se a conta do provedor estiver sem crédito, a identificação falha e tudo cai no fallback.",
-                    )}
-              </p>
-            </div>
+            <h3 className="text-sm font-medium">{t("Como a intenção é identificada")}</h3>
             <div className="space-y-1">
               <Label htmlFor="router-context-count">{t("Mensagens anteriores para o roteamento")}</Label>
               <Input id="router-context-count" type="number" min={0} max={16} step={1}
@@ -398,7 +337,7 @@ export function RouterEditorClient({
                 onChange={(e) => setContextMessageCount(Math.max(0, Math.min(16, Number(e.target.value) || 0)))} />
               <p className="text-xs text-muted-foreground">{t("Além da mensagem atual; inclui cliente e atendente.")}</p>
               <details className="text-xs text-muted-foreground"><summary className="cursor-pointer">{t("Como funciona")}</summary>
-                {t("Vale para a sua IA principal, que classifica com estas mensagens anteriores. O Jev recebe só a mensagem atual. Mais mensagens podem aumentar custo e demora.")}
+                {t("Vale para a IA que classifica com estas mensagens anteriores. Mais mensagens podem aumentar custo e demora.")}
               </details>
             </div>
           </Card>
@@ -821,13 +760,7 @@ function TestPanel({
   // definição de padrão que volta pela porta dos fundos. A cerca em
   // `tests/unit/confianca-do-handoff-nao-e-similaridade.test.ts` passou a cobrir
   // `app/app/ai` por causa desta linha.
-  //
-  // Decidindo (e com a IA principal respondendo), em produção vale a escolha do
-  // Jev — e este bloco diz o que ACONTECERIA, então lê inteiro o lado que vale.
-  // Lendo a intenção e a confiança da IA ao lado do agente do Jev, ele dizia
-  // "cairia no atendimento padrão" com o agente do Jev logo abaixo.
-  const vale = result?.jev?.decide ? result.jev : result;
-  const confianca = vale?.confidence ?? null;
+  const confianca = result?.confidence ?? null;
   const abaixoDoMinimo =
     confianca !== null && result !== undefined && confianca < result.min_confidence;
   return (
@@ -867,7 +800,7 @@ function TestPanel({
         {result && (
           <div className="rounded-md border border-border/60 p-3 text-sm" data-testid="teste-resultado">
             <p>
-              {t("Intenção")}: <span className="font-medium">{vale?.intent_name ?? t("nenhuma casou")}</span>
+              {t("Intenção")}: <span className="font-medium">{result.intent_name ?? t("nenhuma casou")}</span>
               {confianca !== null && (
                 <span className="ml-2 text-xs text-muted-foreground">
                   {t("confiança")} {(confianca * 100).toFixed(0)}%
@@ -883,89 +816,13 @@ function TestPanel({
             <p>
               {t("Agente que atenderia")}:{" "}
               <span className="font-medium" data-testid="teste-agente-que-atenderia">
-                {vale?.agent_name ?? t("nenhum (sem fallback)")}
+                {result.agent_name ?? t("nenhum (sem fallback)")}
               </span>
             </p>
           </div>
         )}
-        {result?.jev && <EscolhasLadoALado result={result} jev={result.jev} />}
       </CardContent>
     </Card>
   );
 }
 
-/**
- * A escolha da IA principal e a do Jev, lado a lado, na mesma frase — é aqui que
- * quem configura vê se os dois levariam o cliente ao MESMO agente antes de
- * deixar o Jev decidir. Nada disto é gravado como comparação (só o atendimento
- * de verdade conta no cartão do Jev).
- */
-function EscolhasLadoALado({
-  result,
-  jev,
-}: {
-  result: RouterTestResult;
-  jev: NonNullable<RouterTestResult["jev"]>;
-}) {
-  const t = useT();
-  const porcento = (n: number) => `${(n * 100).toFixed(0)}%`;
-  const jevAbaixoDoMinimo = jev.intent_name !== null && jev.confidence !== null && jev.confidence < result.min_confidence;
-  // A mesma marca dos dois lados: decidindo, o bloco de cima lê só o Jev, e a
-  // escolha da IA abaixo do mínimo (que leva ao de reserva) ficava sem motivo.
-  const iaAbaixoDoMinimo =
-    result.intent_name !== null && result.confidence !== null && result.confidence < result.min_confidence;
-  return (
-    <div className="grid gap-2 sm:grid-cols-2" data-testid="teste-com-o-jev">
-      <div className="rounded-md border border-border/60 p-3 text-sm" data-testid="teste-escolha-da-ia">
-        <p className="text-xs text-muted-foreground">{t("Sua IA escolheu")}</p>
-        <p className="font-medium">
-          {result.ia_consultada === false ? t("Não foi necessário consultar a IA principal.") : result.confidence === null ? t("não respondeu") : (result.agent_name ?? t("nenhum (sem fallback)"))}
-        </p>
-        {result.confidence !== null && (
-          <p className="text-xs text-muted-foreground">
-            {result.intent_name ?? t("nenhuma intenção")} · {porcento(result.confidence)}
-            {iaAbaixoDoMinimo && ` — ${t("abaixo do mínimo")}`}
-          </p>
-        )}
-      </div>
-      <div className="rounded-md border border-border/60 p-3 text-sm" data-testid="teste-escolha-do-jev">
-        <p className="text-xs text-muted-foreground">{t("O Jev escolheu")}</p>
-        <p className="font-medium">
-          {jev.respondeu ? (jev.agent_name ?? t("nenhum (sem fallback)")) : t("não respondeu")}
-        </p>
-        {/* Sem motivo, "não respondeu" não levava a lugar nenhum: o porquê (a
-            chave, o crédito, o roteador sem intenções) está no cartão dele. */}
-        {!jev.respondeu && (
-          <Link className="text-xs underline underline-offset-4" href="/app/ai/providers">
-            {t("Ver o motivo no cartão do Jev")}
-          </Link>
-        )}
-        {jev.respondeu && jev.confidence !== null && (
-          <p className="text-xs text-muted-foreground">
-            {jev.intent_name ?? t("nenhuma intenção")} · {porcento(jev.confidence)}
-            {jevAbaixoDoMinimo && ` — ${t("abaixo do mínimo")}`}
-          </p>
-        )}
-      </div>
-      <p className="text-xs text-muted-foreground sm:col-span-2" data-testid="teste-quem-decide">
-        {result.modo_roteador === "sob_demanda" && jev.estado === "decidindo"
-          ? jev.decide
-            ? t("O Jev decidiu sozinho; a IA principal não foi chamada.")
-            : t("O Jev precisou de reserva. A IA principal foi consultada; sem resposta válida, valem as regras de fallback do roteador.")
-          : jev.decide
-          ? t("O Jev decide esta tarefa: em produção, vale a escolha dele, e a sua IA fica de reserva.")
-          : jev.estado === "observando"
-            ? // Sem a resposta da IA não há "escolha da sua IA": vale a regra de sempre.
-              result.confidence === null
-              ? t(
-                  "O Jev só observa esta tarefa. Sem a resposta da sua IA, em produção vale a regra de sempre: o agente que já atendia a conversa ou o “Agente de fallback” do roteador.",
-                )
-              : t("O Jev só observa esta tarefa: em produção, vale a escolha da sua IA.")
-            : // Sem a resposta da IA, vale a regra de sempre, tenha o Jev respondido ou não (R2).
-              result.confidence === null
-              ? t("O Jev decide esta tarefa, mas sem a resposta da sua IA vale a regra de sempre — nunca só o Jev.")
-              : t("O Jev decide esta tarefa, mas não respondeu: em produção, a sua IA decidiria no lugar dele.")}
-      </p>
-    </div>
-  );
-}

@@ -61,6 +61,7 @@ export interface ConversaEmHandoff {
   last_handoff_at: string | null;
   last_outbound_at: string | null;
   status_changed_at: string | null;
+  last_handoff_reason?: string | null;
 }
 
 /**
@@ -122,7 +123,8 @@ export type MotivoDeNaoDevolver =
   | "status_nao_devolvivel"
   | "sessao_sem_agente"
   | "sem_relogio"
-  | "dentro_do_prazo";
+  | "dentro_do_prazo"
+  | "teto_anti_loop";
 
 export function avaliarDevolucao(
   c: ConversaEmHandoff,
@@ -131,6 +133,9 @@ export function avaliarDevolucao(
   const minutos = sel.prazoPorOrg.get(c.organization_id);
   if (minutos === undefined) return { devolver: false, motivo: "sem_prazo" };
   if (!estaComHumanoDuravel(c)) return { devolver: false, motivo: "nao_esta_com_humano" };
+  // Desligada por consumo fora do normal (migration 0736): devolver pelo prazo
+  // religaria o laço. Só uma pessoa religa.
+  if (c.last_handoff_reason === "limite_anti_loop") return { devolver: false, motivo: "teto_anti_loop" };
   if (!STATUS_DEVOLVIVEIS.has(c.status ?? "")) {
     return { devolver: false, motivo: "status_nao_devolvivel" };
   }

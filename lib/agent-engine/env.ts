@@ -207,7 +207,6 @@ const envSchema = z.object({
   LEAD_RECALL_VECTOR_WEIGHT: z.coerce.number().min(0).default(0.5),
   // Compaction + flush pré-compaction.
   COMPACTION_TRIGGER_MESSAGES: z.coerce.number().int().positive().default(40),
-  COMPACTION_MODEL: z.string().min(1).optional(),
   COMPACTION_TRANSCRIPT_MAX_TOKENS: z.coerce.number().int().positive().default(400),
   // Pruning de tool results antigos.
   PRUNE_TOOL_RESULTS_WINDOW_TURNS: z.coerce.number().int().positive().default(4),
@@ -222,20 +221,11 @@ const envSchema = z.object({
     .enum(['true', 'false'])
     .default('true')
     .transform((v) => v === 'true'),
-  // Classificadores auxiliares. Sem valor = o modelo econômico do provedor do
-  // agente (`PONTOS_DE_TIER_ECONOMICO` em lib/ai/pontos/resolver.ts), com o do
-  // agente como reserva. Preenchido = esse modelo, no provider default da org.
-  STAGE_CLASSIFIER_MODEL: z.string().min(1).optional(),
-  JAILBREAK_CLASSIFIER_MODEL: z.string().min(1).optional(),
   // Camada SEMÂNTICA de promessa na cadeia before_send (1 chamada por envio quando on).
   PROMISE_SEMANTIC_ENABLED: z
     .enum(['true', 'false'])
     .default('true')
     .transform((v) => v === 'true'),
-  PROMISE_SEMANTIC_MODEL: z.string().min(1).optional(),
-  // Onda 5 (Task 5.1) — modelo auxiliar dos turnos classify/decide_timing do
-  // sistema de fluxos de follow-up (sem valor = default da org).
-  FOLLOWUP_AI_MODEL: z.string().min(1).optional(),
   // Loop do agente — teto de steps de tool-calls por run.
   AGENT_MAX_STEPS: z.coerce.number().int().positive().default(8),
   // Teto de mensagens FÍSICAS enviadas ao lead por turno (send_message + send_template

@@ -31,7 +31,6 @@ import { classifyStage } from "../../lib/agent-engine/agent/stage-classifier";
 import { classifyJailbreak } from "../../lib/agent-engine/guardrails/jailbreak/classifier";
 import {
   LlmBudgetExceededError,
-  LlmModelNotEnabledError,
   runModelCall,
 } from "../../lib/agent-engine/edge/llm/run-model-call";
 import type * as SeamDeModelo from "../../lib/agent-engine/edge/llm/run-model-call";
@@ -72,7 +71,7 @@ beforeEach(() => {
 
 describe("classificador de estágio — advisório de verdade", () => {
   it("falha do fornecedor degrada para null (sem sugestão) em vez de subir", async () => {
-    chamada.mockRejectedValue(new LlmModelNotEnabledError("modelo-que-sumiu-do-painel"));
+    chamada.mockRejectedValue(new Error("modelo-que-sumiu-do-painel"));
     const { log, warns } = logSpy();
 
     const sugestao = await classifyStage(
@@ -106,8 +105,8 @@ describe("classificador anti-jailbreak — advisório de verdade", () => {
 
     const veredito = await classifyJailbreak(db, cfg, ids, { message: "quanto custa?" }, { log });
 
-    // `falhou`: o `none` é o degrade, não um veredito — quem soma outro sinal
-    // ao dele (o Jev) precisa da diferença.
+    // `falhou`: o `none` é o degrade, não um veredito — quem somasse outro
+    // sinal ao dele precisaria da diferença.
     expect(veredito).toEqual({ flag: false, level: "none", reason: null, falhou: true });
     expect(warns.map((w) => w.msg)).toContain(
       "jailbreak: classificador falhou — turno segue sem sinal",

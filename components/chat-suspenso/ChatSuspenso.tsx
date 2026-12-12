@@ -20,6 +20,7 @@ import { ChannelLogo } from "@/components/inbox/ChannelLogo";
 import { corDoAvatar } from "@/components/inbox/ConversationListItem";
 import { RetentionNotice } from "@/components/inbox/RetentionNotice";
 import { JanelaFechadaAviso } from "@/components/inbox/JanelaFechadaAviso";
+import { IconeOtis, IMAGEM_DO_OTIS } from "@/components/otis/IconeOtis";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -73,7 +74,9 @@ function AvatarDoContato({
   const c = conversa?.contacts;
   return (
     <Avatar className={className}>
-      {c?.avatar_storage_path && !c.is_anonymized ? (
+      {conversa?.otis_user_id ? (
+        <AvatarImage src={IMAGEM_DO_OTIS} alt="" className="object-contain" />
+      ) : c?.avatar_storage_path && !c.is_anonymized ? (
         <AvatarImage src={`/api/v1/contacts/${c.id}/avatar`} alt="" className="object-cover" />
       ) : null}
       <AvatarFallback className={cn("text-xs font-semibold", corDoAvatar(nome))}>
@@ -157,7 +160,7 @@ function Doca({ chat }: { chat: ChatSuspensoApi }) {
     <aside
       aria-label={t("Chats suspensos")}
       style={{ bottom: elevado ? ACIMA_DA_CHAMADA : "var(--chat-suspenso-base)" }}
-      className="ibx fixed right-2 z-40 flex items-end gap-2 [--chat-suspenso-base:5rem] md:right-4 md:[--chat-suspenso-base:1rem]"
+      className="ibx fixed right-2 z-40 flex items-end gap-2 [--chat-suspenso-base:5rem] md:right-4 md:[--chat-suspenso-base:4.75rem]"
       onKeyDown={(e) => {
         if (e.key === "Escape" && !e.defaultPrevented && !minimizado) {
           e.stopPropagation();
@@ -173,7 +176,7 @@ function Doca({ chat }: { chat: ChatSuspensoApi }) {
             // `p-2` e canto `rounded-3xl` (não `rounded-full`): o X de fechar de
             // cada avatar sobra para fora do avatar, e com o canto em meia-lua
             // e pouco respiro a rolagem do trilho o cortava.
-            className="chat-suspenso-entrada flex max-h-[min(558px,calc(100dvh-7rem))] flex-col gap-2.5 overflow-y-auto rounded-3xl border border-border bg-background/90 p-2 shadow-lg backdrop-blur-sm"
+            className="chat-suspenso-entrada flex max-h-[min(558px,calc(100dvh-10rem))] flex-col gap-2.5 overflow-y-auto rounded-3xl border border-border bg-background/90 p-2 shadow-lg backdrop-blur-sm"
           >
             {abertos.map((id) => (
               <Tooltip key={id}>
@@ -220,7 +223,7 @@ function Doca({ chat }: { chat: ChatSuspensoApi }) {
         aria-label={ativo ? `${t("Chat com")} ${nomeDe(ativo)}` : undefined}
         aria-hidden={minimizado}
         className={cn(
-          "relative flex h-[min(558px,calc(100dvh-7rem))] w-[min(380px,calc(100vw-5.5rem))] flex-col overflow-hidden rounded-2xl border border-border bg-background shadow-2xl",
+          "relative flex h-[min(558px,calc(100dvh-10rem))] w-[min(380px,calc(100vw-5.5rem))] flex-col overflow-hidden rounded-2xl border border-border bg-background shadow-2xl",
           minimizado ? "pointer-events-none invisible absolute right-0" : "chat-suspenso-entrada",
         )}
       >
@@ -294,7 +297,12 @@ function PainelDaConversa({
       )}
     >
       <header className="flex shrink-0 items-center gap-2.5 border-b border-border px-3 py-2.5">
-        {conversa?.contact_id ? (
+        {conversa?.otis_user_id ? (
+          <div className="flex min-w-0 flex-1 items-center gap-2.5">
+            <IconeOtis size={36} />
+            <h2 className="truncate text-sm font-semibold text-foreground">Otis</h2>
+          </div>
+        ) : conversa?.contact_id ? (
           <div className="flex min-w-0 flex-1 items-center gap-2.5">
             <Link
               href={`/app/contacts/${conversa.contact_id}`}
@@ -400,6 +408,7 @@ function PainelDaConversa({
               conversationId={conversationId}
               active={visivel}
               compacto
+              otis={!!conversa.otis_user_id}
               blockedReason={blockedReason}
               janelaFechada={motivoDaJanela}
               contactName={conversa.contacts?.name ?? null}

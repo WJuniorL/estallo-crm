@@ -238,23 +238,6 @@ describe("validarRespostaDoFluxo", () => {
     expect(r).toEqual({ resultado: "respondeu", respostas: [{ campo: "cpf", valor: "12345678900" }] });
   });
 
-  it("usa o modelo auxiliar do turno — sem ele, instalação sem default_model nunca teria validador", async () => {
-    runModelCallMock.mockReset();
-    runModelCallMock.mockResolvedValue({ result: { text: '{"respostas":[]}' } } as never);
-    await validarRespostaDoFluxo(
-      db,
-      cfg,
-      { tenantId: "o", leadId: "l", jobId: "j" },
-      base,
-      { log: logger, aux: { model: "gpt-5.4-mini", llmOverride: { provider: "openai", credentialId: null } } },
-    );
-    expect(runModelCallMock.mock.calls[0]![2]).toMatchObject({
-      purpose: "flow_validate",
-      model: "gpt-5.4-mini",
-      llmOverride: { provider: "openai", credentialId: null },
-    });
-  });
-
   describe("lastro na mensagem (achado 4 da prova do #1130)", () => {
     const respostaDoModelo = (json: unknown) =>
       runModelCallMock.mockResolvedValue({ result: { text: JSON.stringify(json) } } as never);

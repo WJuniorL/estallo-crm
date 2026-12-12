@@ -146,19 +146,12 @@ function avisoDaChave(status: BudgetStatus, t: (texto: string) => string = (text
 }
 
 /**
- * A RESSALVA DE MEDIÇÃO — o furo debaixo de tudo, dito onde a pessoa decide.
- *
- * O produto só sabe calcular o custo de três famílias de modelo
- * (`lib/agent-engine/edge/llm/pricing.ts`, casamento por prefixo). Fora delas o
- * custo é gravado como NULO e o gasto somado fica MENOR que o real — no limite,
- * zero. Um card que promete "Parar a IA ao chegar em US$ X" nessa instalação
- * promete uma parada que nunca dispara. Prometer é pior que não oferecer.
+ * A RESSALVA DE MEDIÇÃO: quando o preço de uma chamada não é conhecido, o custo
+ * é gravado como NULO e o gasto somado fica MENOR que o real.
  */
 const AVISO_DE_MEDICAO =
-  "Parte do que a IA gastou este mês não entra nesta conta: o produto ainda não sabe " +
-  "o preço do modelo que está em uso, então o número abaixo é MENOR que o real e a " +
-  "parada no limite pode não acontecer. Enquanto isso, acompanhe o gasto direto no " +
-  "painel do seu provedor de IA.";
+  "Parte do que a IA gastou este mês não entra nesta conta, então o número abaixo é " +
+  "MENOR que o real e a parada no limite pode não acontecer. Avise o administrador da plataforma.";
 
 export function BudgetCard({ initialData, isAdmin }: Props) {
   const tagDoIdioma = useTagDeIdioma();
@@ -187,7 +180,7 @@ export function BudgetCard({ initialData, isAdmin }: Props) {
           <h2 className="text-base font-semibold tracking-tight">{t("Orçamento mensal de IA")}</h2>
           <p className="mt-0.5 text-xs text-muted-foreground">
             {t("Gasto de")} {mesCorrente(tagDoIdioma)} ·{" "}
-            {t("valores em dólar (é a moeda em que o provedor de IA cobra)")}
+            {t("valores em dólar")}
           </p>
         </div>
         <div className="flex flex-wrap items-center gap-2">
@@ -388,7 +381,7 @@ function EditBudgetDialog({ status }: { status: BudgetStatus }) {
           <DialogTitle>{t("Orçamento de IA")}</DialogTitle>
           <DialogDescription>
             {t(
-              "Escolha o que acontece quando o gasto do mês chega ao limite. Os valores são em dólar — é a moeda em que o provedor de IA cobra.",
+              "Escolha o que acontece quando o gasto do mês chega ao limite. Os valores são em dólar.",
             )}
           </DialogDescription>
         </DialogHeader>
@@ -423,7 +416,7 @@ function EditBudgetDialog({ status }: { status: BudgetStatus }) {
                 (status.gasto_incompleto
                   ? " " +
                     t(
-                      "⚠️ Atenção: o produto ainda não sabe o preço do modelo em uso, então o gasto medido é menor que o real e esta parada pode não disparar.",
+                      "⚠️ Atenção: parte do gasto não está sendo medida, então esta parada pode não disparar.",
                     )
                   : "")
               }

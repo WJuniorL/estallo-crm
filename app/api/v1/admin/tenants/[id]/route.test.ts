@@ -88,6 +88,8 @@ function contadorVazio() {
   builder.then = (resolve: (v: unknown) => unknown) =>
     Promise.resolve({ count: 0, data: [], error: null }).then(resolve);
   builder.single = async () => ({ data: ORG, error: null });
+  // O canal interno do Otis: esta organização não tem.
+  builder.maybeSingle = async () => ({ data: null, error: null });
   return builder;
 }
 

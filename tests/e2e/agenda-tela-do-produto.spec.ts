@@ -247,15 +247,16 @@ test.describe("a Agenda como o dono do produto a usa", () => {
   });
 
   test("evidência visual da tela do produto", async () => {
+    const agenda = page.getByRole("main").getByTestId("tela-agenda");
     // As três fotos que existiam eram todas da VITRINE. Esta é a primeira da
     // tela que o cliente abre.
     await page.setViewportSize({ width: 1440, height: 1000 });
     await page.goto("/app/agenda");
-    await expect(page.getByTestId("tela-agenda")).toBeVisible({ timeout: ESPERA });
+    await expect(agenda).toBeVisible({ timeout: ESPERA });
     await page.screenshot({ path: "evidence/calendario/tela-do-produto-claro.png", fullPage: true });
 
     await page.setViewportSize({ width: 390, height: 844 });
-    await expect(page.getByTestId("tela-agenda")).toBeVisible();
+    await expect(agenda).toBeVisible();
     await page.screenshot({ path: "evidence/calendario/tela-do-produto-celular.png", fullPage: true });
 
     const estouro = await page.evaluate(

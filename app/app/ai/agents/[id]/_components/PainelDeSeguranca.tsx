@@ -116,19 +116,9 @@ function Conferencia({
                       : t("Desligada por você")}
               </span>
             </div>
-            {c.escolha.consultaModelo ? (
-              <p className="text-xs text-muted-foreground">
-                {t("Custa")} {t(c.escolha.custo)}
-                {t(". O modelo usado se escolhe em")}{" "}
-                <a className="underline underline-offset-2" href="/app/ai/providers">
-                  {t("Provedores de IA")}
-                </a>
-                .
-              </p>
-            ) : (
-              // Sem modelo, sem link para Provedores: a camada não usa nenhum.
-              <p className="text-xs text-muted-foreground">{t(c.escolha.custo)}</p>
-            )}
+            <p className="text-xs text-muted-foreground">
+              {c.escolha.consultaModelo ? `${t("Custa")} ${t(c.escolha.custo)}.` : t(c.escolha.custo)}
+            </p>
           </div>
         )}
       </div>

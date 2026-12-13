@@ -27,10 +27,11 @@ interface AppShellProps {
    * 403 a cada minuto em nome de ninguém.
    */
   podeAtender: boolean;
+  semCoins?: boolean;
   children: ReactNode;
 }
 
-export function AppShell({ sidebarCollapsed, podeAtender, children }: AppShellProps) {
+export function AppShell({ sidebarCollapsed, podeAtender, semCoins = false, children }: AppShellProps) {
   useInboundMessageAlerts();
   useInboundCallAlerts();
   useCrmAlerts();
@@ -141,9 +142,9 @@ export function AppShell({ sidebarCollapsed, podeAtender, children }: AppShellPr
         Ela própria se esconde acima de `md` — o mesmo corte em que a barra
         lateral aparece, logo acima.
       */}
-      <BarraInferior />
+      <BarraInferior semCoins={semCoins} />
       <ChatSuspenso />
-      <BotaoOtis variante="flutuante" />
+      <BotaoOtis variante="flutuante" semCoins={semCoins} />
     </div>
     </ProvedorDoChatSuspenso>
   );

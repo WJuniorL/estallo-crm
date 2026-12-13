@@ -11,7 +11,7 @@ import { showApiError } from "@/components/feedback/ApiErrorToast";
 import { usePecaDoRodape, type PecaDoRodape } from "@/lib/ui/rodape-ocupado";
 import { cn } from "@/lib/utils";
 
-import { IconeOtis } from "./IconeOtis";
+import { IconeOtisComExpressao } from "./IconeOtis";
 
 /**
  * O que o botão flutuante ocupa no rodapé (`bottom-4` mais `size-12`): a casca e
@@ -28,7 +28,7 @@ const NA_BARRA: PecaDoRodape = { dono: "components/otis/BotaoOtis.tsx#aba", dist
  * No computador flutua no canto inferior direito. No celular é a última vaga da
  * barra de baixo (`variante="aba"`): flutuando ali ele cobriria o composer.
  */
-export function BotaoOtis({ variante }: { variante: "flutuante" | "aba" }) {
+export function BotaoOtis({ variante, semCoins = false }: { variante: "flutuante" | "aba"; semCoins?: boolean }) {
   const t = useT();
   const router = useRouter();
   const pathname = usePathname();
@@ -69,7 +69,7 @@ export function BotaoOtis({ variante }: { variante: "flutuante" | "aba" }) {
           : "fixed bottom-4 right-4 z-30 hidden size-12 items-center justify-center rounded-full border border-border bg-background shadow-lg transition-transform hover:scale-105 motion-reduce:transition-none md:flex",
       )}
     >
-      <IconeOtis size={aba ? 22 : 40} />
+      <IconeOtisComExpressao size={aba ? 22 : 40} semCoins={semCoins} />
       {aba && <span className="w-full truncate text-center text-[10px] leading-tight">Otis</span>}
     </button>
   );

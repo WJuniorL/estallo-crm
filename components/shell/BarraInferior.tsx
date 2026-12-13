@@ -98,7 +98,7 @@ const VAGAS = 4;
  * `SidebarContent`: ausente quer dizer "não filtra por área", e um `?? []`
  * esconderia Análise e Agente de IA de uma vez.
  */
-export function BarraInferior() {
+export function BarraInferior({ semCoins = false }: { semCoins?: boolean }) {
   const t = useT();
   const pathname = usePathname();
   const { user, activeOrg } = useAuth();
@@ -198,7 +198,7 @@ export function BarraInferior() {
         </li>
         {/* A sexta vaga, no canto direito: o Otis. */}
         <li className="flex min-w-0 flex-1">
-          <BotaoOtis variante="aba" />
+          <BotaoOtis variante="aba" semCoins={semCoins} />
         </li>
       </ul>
     </nav>

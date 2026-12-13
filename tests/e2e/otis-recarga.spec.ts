@@ -81,7 +81,58 @@ test("[P0] recarga de Otis Coins: só o administrador compra, e o pagamento cred
 
     await page.goto("/app/ai/usage#recarga");
     await expect(page.getByText("Pagamento em modo de teste: nenhuma cobrança real é feita.")).toBeVisible();
+    const otisTriste = page.locator('[role="alert"] img[src="/otis/otis-cabeca-triste.webp"]');
+    const otisComCoin = page.locator('#recarga img[src="/otis/otis-tronco-otiscoins.webp"]');
+    const rostoNoComputador = page.locator('[data-botao-otis="flutuante"] [data-expressao]');
+    const rostoNoCelular = page.locator('[data-botao-otis="aba"] [data-expressao]');
+    for (const arte of [otisTriste, otisComCoin]) {
+      await expect(arte).toBeVisible();
+      await expect.poll(() => arte.evaluate((img: HTMLImageElement) => img.naturalWidth)).toBeGreaterThan(0);
+    }
+    await expect(rostoNoComputador).toHaveAttribute("data-expressao", "triste");
+    const camadaTriste = rostoNoComputador.locator('img[src="/otis/otis-cabeca-triste.webp"]');
+    await expect(camadaTriste).toHaveCSS("opacity", "1");
+    await expect(camadaTriste).toHaveCSS("transition-property", "none");
+    await page.emulateMedia({ reducedMotion: "no-preference" });
+    await expect(camadaTriste).toHaveCSS("transition-property", "opacity");
+    await expect(camadaTriste).toHaveCSS("transition-duration", "0.2s");
+    const opacidadesNoMeio = await rostoNoComputador.evaluate((rosto) => {
+      const imagens = [...rosto.querySelectorAll("img")];
+      // A troca em um documento aberto pode ser medida sem depender da navegação do checkout.
+      rosto.dataset.expressao = "neutra";
+      const animacoes = rosto.getAnimations({ subtree: true });
+      for (const animacao of animacoes) {
+        animacao.pause();
+        animacao.currentTime = 100;
+      }
+      const opacidades = imagens.map((img) => Number(getComputedStyle(img).opacity));
+      rosto.dataset.expressao = "triste";
+      for (const animacao of animacoes) animacao.cancel();
+      return opacidades;
+    });
+    expect(opacidadesNoMeio).toHaveLength(2);
+    for (const opacidade of opacidadesNoMeio) {
+      expect(opacidade).toBeGreaterThan(0);
+      expect(opacidade).toBeLessThan(1);
+    }
+    await page.emulateMedia({ reducedMotion: "reduce" });
+    await expect(camadaTriste).toHaveCSS("opacity", "1");
     await page.screenshot({ path: `${EVIDENCIA}/e2e-recarga-pacotes.png` });
+    const viewport = page.viewportSize()!;
+    await page.setViewportSize({ width: 360, height: 800 });
+    await page.emulateMedia({ colorScheme: "dark" });
+    await expect(page.locator("html")).toHaveAttribute("data-theme", "dark");
+    await expect(rostoNoCelular).toBeVisible();
+    await expect(rostoNoCelular).toHaveAttribute("data-expressao", "triste");
+    for (const arte of [otisTriste, otisComCoin]) {
+      await expect(arte).toBeVisible();
+      const { x, width } = (await arte.boundingBox())!;
+      expect(x).toBeGreaterThanOrEqual(0);
+      expect(x + width).toBeLessThanOrEqual(360);
+    }
+    await page.screenshot({ path: `${EVIDENCIA}/e2e-recarga-artes-celular.png` });
+    await page.emulateMedia({ colorScheme: "light" });
+    await page.setViewportSize(viewport);
     await page.getByRole("button", { name: /2\.500 Otis Coins/ }).click();
     await page.waitForURL((url) => url.origin === duble!.base && url.pathname.startsWith("/checkout/"));
     expect(await saldoDe(org), "abrir o checkout não credita").toBe(0);
@@ -90,6 +141,9 @@ test("[P0] recarga de Otis Coins: só o administrador compra, e o pagamento cred
     await drenarAte(request, "crédito da recarga", async () => (await saldoDe(org!)) === 2500);
     await page.reload();
     await expect(page.getByText("2.500", { exact: true })).toBeVisible();
+    await expect(otisTriste).toHaveCount(0);
+    await expect(rostoNoComputador).toHaveAttribute("data-expressao", "neutra");
+    await expect(camadaTriste).toHaveCSS("opacity", "0");
     await page.screenshot({ path: `${EVIDENCIA}/e2e-recarga-creditada.png` });
     const entradas = await db.from("otis_movimentos").select("coins").eq("organization_id", org).eq("tipo", "recarga");
     expect(entradas.data).toEqual([{ coins: 2500 }]);

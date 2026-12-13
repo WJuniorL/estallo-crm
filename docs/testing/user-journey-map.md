@@ -3609,8 +3609,8 @@ Em 13/12, a jornada de recarga validou a cabeça triste na faixa sem saldo e o O
 As duas artes carregaram no computador e no celular a 360 px. A faixa sumiu após o crédito da recarga.
 O botão do Otis mostrou o rosto triste sem saldo e o neutro após o crédito. O teste mediu as duas imagens
 parcialmente visíveis no meio da transição de 200 ms e confirmou a troca imediata com movimento reduzido.
-Capturas em [computador no tema claro](../../evidence/otis/e2e-recarga-pacotes.png) e
-[celular no tema escuro](../../evidence/otis/e2e-recarga-artes-celular.png).
+Capturas no computador com tema claro em `evidence/otis/e2e-recarga-pacotes.png` e no
+celular com tema escuro em `evidence/otis/e2e-recarga-artes-celular.png`.
 
 - **Uso de IA e limites** — `evidence/otis/01-hub-de-ia.png`, `evidence/otis/01-sem-tela-de-chave-credentials.png`, `evidence/otis/01-sem-tela-de-chave-providers.png`, `evidence/otis/01-uso-de-ia-org-nova.png`, `evidence/otis/02-agente-acima-do-teto.png`, `evidence/otis/03-uso-depois-do-atendimento.png`.
 - **Saldo e recarga** — `evidence/otis/04-conversa-religada.png`, `evidence/otis/04-recarga-chave-de-teste-so-plataforma.png`, `evidence/otis/04-recarga-checkout-duble.png`, `evidence/otis/04-recarga-gerente.png`, `evidence/otis/04-recarga-pacotes.png`, `evidence/otis/04-recarga-saldo-creditado.png`, `evidence/otis/04-sem-coins-agent.png`, `evidence/otis/04-sem-coins-inbox-admin.png`, `evidence/otis/04-sem-coins-manager.png`, `evidence/otis/e2e-recarga-creditada.png`, `evidence/otis/e2e-recarga-pacotes.png`.

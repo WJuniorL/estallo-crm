@@ -173,9 +173,12 @@ export async function GET(req: NextRequest) {
     }
   }
 
-  // ---- Otis Coins, recargas e custo: agregado no banco (migration 0736) ----
+  // Otis Coins, recargas, mensalidade e custo agregados no banco.
   const cambio = numeroDoAmbiente("OTIS_CAMBIO_USD_BRL", CAMBIO_PADRAO) || CAMBIO_PADRAO;
-  const { data: otisRows, error: otisErr } = await admin.rpc("fn_admin_otis_uso", { p_desde: startIso });
+  const { data: otisRows, error: otisErr } = await admin.rpc("fn_admin_otis_uso", {
+    p_desde: startIso,
+    p_incluir_mensalidade: true,
+  });
   const otisPorOrg = new Map(
     ((otisRows ?? []) as Array<LinhaDoUso & { organization_id: string }>).map((r) => [r.organization_id, r]),
   );

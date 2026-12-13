@@ -1,9 +1,9 @@
 ---
 name: deskcomm-instalar
-description: 'Guia de instalação e operação do DeskcommCRM numa VPS (HostGator ou qualquer servidor com Docker), para quem não é técnico ou instala para um cliente. Use SEMPRE que alguém quiser instalar, subir, configurar, atualizar, fazer backup ou restaurar o CRM, trocar domínio, cor ou e-mails, conectar o WhatsApp, ou quando aparecer erro de instalação — SSL/cadeado, DNS, Supabase (connection string, pooler, IPv6), chave de IA, Resend, proxy (Traefik, CloudPanel, Hostinger), "app reiniciando", "esqueci a senha", "perdi o autenticador" — mesmo que a pessoa não diga a palavra "instalar". Conduz passo a passo, roda os scripts do kit e explica em português simples.'
+description: 'Guia de instalação e operação do DeskcommCRM numa VPS com Docker, para quem não é técnico ou instala para um cliente. Use SEMPRE que alguém quiser instalar, subir, configurar, atualizar, fazer backup ou restaurar o CRM, trocar domínio, cor ou e-mails, conectar o WhatsApp, ou quando aparecer erro de instalação — SSL/cadeado, DNS, Supabase (connection string, pooler, IPv6), chave de IA, Resend, proxy (Traefik, CloudPanel, Hostinger), "app reiniciando", "esqueci a senha", "perdi o autenticador" — mesmo que a pessoa não diga a palavra "instalar". Conduz passo a passo, roda os scripts do kit e explica em português simples.'
 metadata:
   publico: leigo, agência, operador de VPS
-  fonte-de-verdade: hostgator-setup-kit/install.sh
+  fonte-de-verdade: vps-setup-kit/install.sh
 ---
 
 # Instalar e operar o DeskcommCRM
@@ -24,7 +24,7 @@ instalar **é** o produto. Seu trabalho é fazer dar certo, não explicar por qu
 5. **Nunca ecoe segredos** (chaves, senhas, tokens) de volta no chat, nem os grave em arquivo que
    não seja o `.env` da instalação.
 
-A fonte da verdade é o instalador, `hostgator-setup-kit/install.sh` — ele valida cada resposta na
+A fonte da verdade é o instalador, `vps-setup-kit/install.sh` — ele valida cada resposta na
 hora (chave da Anthropic testada numa chamada real, connection string testada com uma conexão real).
 Quando este guia e o instalador discordarem, o instalador está certo: leia o trecho dele e siga.
 
@@ -35,7 +35,7 @@ Três perguntas, uma por vez, antes de qualquer comando:
 | pergunta | por que importa |
 |---|---|
 | **Onde estamos rodando?** — dentro da VPS (por SSH), no computador da pessoa, ou no computador de uma agência que vai instalar na VPS de um cliente | O instalador roda **dentro da VPS**. Fora dela, você só prepara (domínio, Supabase, chaves) e monta o comando que ela vai colar no servidor |
-| **Já tem servidor?** | Sem servidor: o `comecar.sh`, no computador da pessoa, nomeia o plano (2 vCPU / 4 GB, 80 GB, Ubuntu 22.04/24.04, datacenter em São Paulo — o de 1 vCPU / 2 GB **não** dá conta do WhatsApp) e abre o link de parceria. Ele roda de qualquer pasta, sem clone — e este guia pode ter sido aberto fora de um: `curl -fsSL https://raw.githubusercontent.com/melgarafael/DeskcommCRM/main/hostgator-setup-kit/comecar.sh \| bash` (dentro de um clone, `bash hostgator-setup-kit/comecar.sh`) |
+| **Já tem servidor?** | Sem servidor: o `comecar.sh`, no computador da pessoa, nomeia o plano (2 vCPU / 4 GB, 80 GB, Ubuntu 22.04/24.04, datacenter em São Paulo — o de 1 vCPU / 2 GB **não** dá conta do WhatsApp) e mostra o comando de instalação. Ele roda de qualquer pasta, sem clone — e este guia pode ter sido aberto fora de um: `curl -fsSL https://raw.githubusercontent.com/melgarafael/DeskcommCRM/main/vps-setup-kit/comecar.sh \| bash` (dentro de um clone, `bash vps-setup-kit/comecar.sh`) |
 | **É para você ou para um cliente?** | Para cliente, leia `references/agencia.md` antes de pedir qualquer chave: o token do Supabase é uma chave mestra da **conta**, e o plano grátis permite **2 projetos por usuário** |
 
 ## O caminho principal, na ordem
@@ -93,7 +93,7 @@ cá. Registradores, passo a passo: `references/dominio-e-dns.md`.
 ```bash
 git clone https://github.com/melgarafael/DeskcommCRM.git deskcommcrm   # se ainda não clonou
 cd deskcommcrm
-bash hostgator-setup-kit/install.sh
+bash vps-setup-kit/install.sh
 ```
 
 Prefira o modo interativo e responda os prompts com o que a pessoa te deu. Ele valida cada campo
@@ -104,7 +104,7 @@ acontece se pular cada opcional: `references/o-que-a-instalacao-pede.md`.
 Se precisar do modo sem perguntas (`--yes` com `.env` pronto), duas armadilhas medidas:
 
 - **não copie** as linhas `APP_IMAGE`, `WORKER_IMAGE`, `SCHEDULER_IMAGE` e `*_PULL_POLICY` do
-  `.env.hostgator.example` — elas apontam para o canal móvel `stable`, e a instalação deve ficar
+  `.env.vps.example` — elas apontam para o canal móvel `stable`, e a instalação deve ficar
   presa a uma versão numerada. Deixe ausentes; o instalador põe a última versão publicada.
 - telemetria não é consentida por automação: se `SENTRY_DSN` estiver ausente, `--yes` grava
   `SENTRY_DSN=off`. Só deixe `SENTRY_DSN=` vazio quando a pessoa já tiver aceitado explicitamente
@@ -125,10 +125,10 @@ caminho. Se a pessoa já tiver a chave em mãos, ótimo: ela é validada na hora
 3. Onboarding: nome da empresa, o que ela faz, fuso horário; depois o WhatsApp — deixe o app do
    celular **já aberto em Aparelhos conectados** antes de clicar, o QR vale só uns minutos.
 4. Agendar backup diário (o Supabase grátis **não** faz backup sozinho):
-   `crontab -e` → `0 3 * * *  cd /caminho/deskcommcrm && bash hostgator-setup-kit/backup.sh`.
+   `crontab -e` → `0 3 * * *  cd /caminho/deskcommcrm && bash vps-setup-kit/backup.sh`.
    Os arquivos ficam **na mesma VPS**; copiar para fora é manual.
 5. Atualizar é pela **tela** (menu → rodapé → "Nova versão" → "Atualizar agora"); o instalador já
-   deixou o agente de atualização rodando. `bash hostgator-setup-kit/update.sh` é o caminho manual.
+   deixou o agente de atualização rodando. `bash vps-setup-kit/update.sh` é o caminho manual.
 
 ## Quando der problema
 
@@ -140,10 +140,10 @@ com o diagnóstico e o comando de cada um. Os mais frequentes:
 | site sem cadeado / não abre | DNS ainda não aponta, ou portas 80/443 fechadas | `getent ahosts <domínio>` vs `curl -s https://api.ipify.org` |
 | app reiniciando em loop | falta uma chave no `.env` | `docker compose -f docker-compose.prod.yml logs app \| grep '\[env\]'` |
 | "Network unreachable" no banco | connection string Direct (IPv6) | trocar pela **Session pooler** |
-| "esqueci minha senha" com link para `localhost:3000` | Site URL do Supabase não configurado | `export SUPABASE_ACCESS_TOKEN=sbp_... && bash hostgator-setup-kit/marca-emails.sh` |
+| "esqueci minha senha" com link para `localhost:3000` | Site URL do Supabase não configurado | `export SUPABASE_ACCESS_TOKEN=sbp_... && bash vps-setup-kit/marca-emails.sh` |
 | "Conectar novo WhatsApp" nunca conclui (v1.17.0) | nome de sessão maior que o WAHA aceita (issue #667; corrigido na `main` em 10/set, PR #658) | conectar pelo onboarding, que usa nome curto — ou atualizar |
-| esqueci a senha / perdi o autenticador | — | `bash hostgator-setup-kit/reset-password.sh <email>` / `reset-mfa.sh <email>` |
-| "está tudo no ar?" | — | `bash hostgator-setup-kit/healthcheck.sh` |
+| esqueci a senha / perdi o autenticador | — | `bash vps-setup-kit/reset-password.sh <email>` / `reset-mfa.sh <email>` |
+| "está tudo no ar?" | — | `bash vps-setup-kit/healthcheck.sh` |
 
 Os scripts do kit, o que cada um faz e o que imprime: `references/scripts-do-kit.md`. Use-os em
 vez de reimplementar: eles carregam correções de instalações reais.
@@ -160,5 +160,5 @@ vez de reimplementar: eles carregam correções de instalações reais.
 - Não desliga o Traefik/Nginx da hospedagem para "liberar as portas": o instalador publica o CRM
   através dele.
 - Não afirma que um problema "já foi corrigido" sem conferir a versão instalada
-  (`bash hostgator-setup-kit/healthcheck.sh` mostra) — as armadilhas deste guia foram medidas na
+  (`bash vps-setup-kit/healthcheck.sh` mostra) — as armadilhas deste guia foram medidas na
   v1.17.0 e envelhecem.

@@ -24,7 +24,7 @@ plataforma inteira — ver `docs/white-label.md`.
   **Configurações › Marca** — e ficam quando o CRM atualiza.
 - Nunca edite constante de marca no código nem títulos das telas: a marca some no próximo update e,
   se virar PR, entra em silêncio para todas as instalações do mundo (já aconteceu: PR #465).
-- E-mails de acesso com a marca e o link certo: `export SUPABASE_ACCESS_TOKEN=sbp_... && bash hostgator-setup-kit/marca-emails.sh`
+- E-mails de acesso com a marca e o link certo: `export SUPABASE_ACCESS_TOKEN=sbp_... && bash vps-setup-kit/marca-emails.sh`
   (token do cliente).
 - `SUPPORT_EMAIL`: o endereço que os **usuários do cliente** veem — o da agência, se ela dá suporte.
 - O PDF de LGPD **não** leva marca: nomeia o controlador (a empresa do cliente) e o DPO. É lei, não
@@ -32,7 +32,7 @@ plataforma inteira — ver `docs/white-label.md`.
 
 ## Entrega que a agência faz no fim
 
-1. `bash hostgator-setup-kit/healthcheck.sh` verde.
+1. `bash vps-setup-kit/healthcheck.sh` verde.
 2. Backup diário agendado no cron e explicado ao cliente (os arquivos ficam na VPS dele).
 3. Dono logado, WhatsApp conectado pelo onboarding, verificação em duas etapas ligada **se o
    cliente quiser** (Configurações › Segurança).

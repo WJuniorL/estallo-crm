@@ -43,7 +43,7 @@ v1. Backfill é feito por job que decifra com a key antiga e recifra com a nova.
    - UPDATE ai_provider_credentials SET ... WHERE id = $1
 5. Atualize `AI_CRED_AES_KEY` no `.env` da instalação e recrie os contêineres — env var
    é lida no boot, então editar o arquivo sozinho não troca chave nenhuma. Quem recria
-   tudo é `bash hostgator-setup-kit/update.sh`, que roda o `up -d` sem nomear serviço;
+   tudo é `bash vps-setup-kit/update.sh`, que roda o `up -d` sem nomear serviço;
    à mão, o comando (e a armadilha dos **dois** `-f` num host com proxy reverso próprio)
    está em [`deploy.md`](deploy.md).
 6. Suba os contêineres do CRM de volta.

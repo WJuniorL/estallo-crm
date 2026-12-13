@@ -38,6 +38,7 @@ export interface SinalDoWebhook {
   readonly clienteRef: string | null;
   /** Só no aviso de uma sessão de recarga de Otis Coins: o ponteiro dela. Nunca vira cobrança de assinatura. */
   recarga?: { sessaoId: string; orgId: string };
+  estornoId?: string;
 }
 
 /** A única verdade que o provedor nos dá — relida na API. Tradução: `lib/cobranca/estado.ts`. */

@@ -12,7 +12,7 @@
 set -euo pipefail
 
 RAIZ="$(cd "$(dirname "$0")/../.." && pwd)"
-SCRIPT="${RAIZ}/hostgator-setup-kit/extensao.sh"
+SCRIPT="${RAIZ}/vps-setup-kit/extensao.sh"
 falhas=0
 
 ok()   { echo "  ok   — $1"; }

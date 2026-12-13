@@ -29,7 +29,8 @@
 import { randomUUID } from "node:crypto";
 import { NextResponse, type NextRequest } from "next/server";
 
-import { fail } from "@/lib/api/wrappers";
+import { fail, ok } from "@/lib/api/wrappers";
+import { consultarAcessoDaAssinatura } from "@/lib/cobranca/acesso-da-assinatura-db";
 import { appDaMeta } from "@/lib/channels/meta/app";
 import { lerEnvelopeMeta } from "@/lib/channels/meta/envelope";
 import { parseMetaWebhook, verificationChallenge, verifyMetaSignature } from "@/lib/channels/meta/webhook";
@@ -117,6 +118,11 @@ export async function POST(req: NextRequest, ctx: RouteCtx): Promise<NextRespons
 
   const eventos = parseMetaWebhook(leitura.envelope);
   const admin = createAdminClient();
+  const acesso = await consultarAcessoDaAssinatura(admin, session.organizationId);
+  if (acesso.tipo === "somente_leitura") {
+    return ok({ status: "ignored", reason: "plano_expirado" }, { requestId });
+  }
+
   const now = new Date().toISOString();
   /**
    * Desfecho de cada ingestão. Existe porque a versão anterior fazia

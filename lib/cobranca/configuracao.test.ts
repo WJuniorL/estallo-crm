@@ -7,28 +7,12 @@ vi.mock("@/lib/instalacao/config", () => ({
   valorDaInstalacao: async (chave: string) => valores.get(chave) ?? { valor: null, fonte: "ausente" },
 }));
 
-import { chaveDoProvedor, provedorDaInstalacao, segredoDoWebhook, toleranciaDias } from "./configuracao";
+import { chaveDoProvedor, provedorDaInstalacao, segredoDoWebhook } from "./configuracao";
 
 const doBanco = (valor: string) => ({ valor, fonte: "banco" as const });
 const doEnv = (valor: string) => ({ valor, fonte: "ambiente" as const });
 
 beforeEach(() => valores.clear());
-
-describe("tolerância da régua (D-5: padrão 7, de 5 a 30)", () => {
-  it.each([
-    [undefined, 7],
-    [doBanco("10"), 10],
-    [doBanco("0"), 5],
-    [doBanco("3"), 5],
-    [doBanco("45"), 30],
-    [doBanco("7.5"), 7],
-    [doBanco("sete"), 7],
-    [doEnv("12"), 7],
-  ] as const)("%j → %i dias", async (linha, dias) => {
-    if (linha) valores.set("COBRANCA_TOLERANCIA_DIAS", linha);
-    expect(await toleranciaDias()).toBe(dias);
-  });
-});
 
 describe("provedor e credenciais valem só quando vieram da tela (banco), nunca do .env", () => {
   it("provedor gravado pela Conexão", async () => {

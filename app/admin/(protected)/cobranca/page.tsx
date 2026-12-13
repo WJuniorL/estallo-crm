@@ -2,7 +2,6 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 
 import { requirePlatformAdmin } from "@/lib/auth/requirePlatformAdmin";
-import { toleranciaDias } from "@/lib/cobranca/configuracao";
 import { ROTULO_DO_ERRO, ROTULO_DO_ESTADO } from "@/lib/cobranca/rotulos";
 import { leituraAtrasada, lerVisaoGeral, montarChecklist } from "@/lib/cobranca/visao-geral";
 import type { ErroDeLeitura, EstadoDaAssinatura } from "@/lib/cobranca/vocabulario";
@@ -57,7 +56,7 @@ export default async function CobrancaPage({ searchParams }: { searchParams: Pro
   const { aba } = await searchParams;
   const inicial: AbaDaCobranca = ABAS_DA_COBRANCA.find((a) => a === aba) ?? "visao-geral";
 
-  const [planos, clientes, visao, tolerancia] = await Promise.all([
+  const [planos, clientes, visao, estornosIrregulares] = await Promise.all([
     admin.from("cobranca_planos").select(COLUNAS_DO_PLANO).order("nome"),
     admin
       .from("organizations")
@@ -66,7 +65,8 @@ export default async function CobrancaPage({ searchParams }: { searchParams: Pro
       )
       .order("display_name"),
     lerVisaoGeral(admin),
-    toleranciaDias(),
+    admin.from("otis_recarga_estornos").select("movimento_id, organization_id, usados, organizations(display_name)")
+      .eq("estado", "confirmado").gt("usados", 20).order("updated_at", { ascending: false }).limit(10),
   ]);
   if (planos.error || clientes.error) {
     throw new Error(`cobrança: leitura falhou (${planos.error?.code ?? clientes.error?.code})`);
@@ -77,6 +77,12 @@ export default async function CobrancaPage({ searchParams }: { searchParams: Pro
   const data = new Intl.DateTimeFormat(idioma, { dateStyle: "short" });
   const quando = (v: string | null) => (v ? data.format(new Date(v)) : "—");
   const agora = new Date();
+  const alertasDeEstorno = (estornosIrregulares.data ?? []) as unknown as Array<{
+    movimento_id: string;
+    organization_id: string;
+    usados: number;
+    organizations: { display_name: string } | null;
+  }>;
 
   const clientesDaTela =
     pagantes.length === 0 ? (
@@ -135,12 +141,27 @@ export default async function CobrancaPage({ searchParams }: { searchParams: Pro
         </p>
       </header>
       <FaixaDoModoDeTeste modo={visao.modo} idioma={idioma} />
+      {alertasDeEstorno.length > 0 && (
+        <section aria-labelledby="estornos-acima-do-limite" className="space-y-2 rounded-md border border-warning-fg/30 bg-warning-bg p-4 text-sm text-warning-fg">
+          <h2 id="estornos-acima-do-limite" className="font-semibold">{t("Estornos de recarga acima do limite de uso")}</h2>
+          <ul className="space-y-1">
+            {alertasDeEstorno.map((alerta) => (
+              <li key={alerta.movimento_id}>
+                <Link href={`/admin/tenants/${alerta.organization_id}`} className="underline">
+                  {alerta.organizations?.display_name ?? t("Abrir empresa")}
+                </Link>
+                {" · "}{t("{n} coins usados antes do estorno").replace("{n}", String(alerta.usados))}
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
       <AbasDaCobranca
         inicial={inicial}
         paineis={{
           "visao-geral": <VisaoGeral dados={visao} checklist={montarChecklist(visao)} idioma={idioma} agora={agora} />,
           conexao: <ConexaoDaCobranca provedor={visao.provedor} modo={visao.modo} last4={visao.chaveLast4} urlDoWebhook={visao.urlDoWebhook} />,
-          regua: <ReguaDaCobranca tolerancia={tolerancia} />,
+          regua: <ReguaDaCobranca />,
           planos: <PlanosDaInstalacao planos={lista} />,
           clientes: clientesDaTela,
         }}

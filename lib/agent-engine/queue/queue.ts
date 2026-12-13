@@ -129,6 +129,7 @@ const CLAIM_SQL = `
     select distinct on (coalesce(j.contact_id, j.id)) j.id
     from job_queue j
     where j.status = 'pending' and j.run_after <= now()
+      and public.fn_org_operante(j.organization_id)
       and (j.contact_id is null
            or not exists (select 1 from job_queue r
                           where r.contact_id = j.contact_id and r.status = 'running'))
@@ -165,7 +166,7 @@ const CLAIM_SQL = `
  * numa instalação ociosa ele rodava 4×/s para sempre — a issue #258. Este aqui
  * custa 1 statement e 54 B, e é servido por `idx_job_queue_claim` (o parcial de
  * `status='pending'` que já existe): Index Only Scan, 1 buffer, 0,010 ms medidos
- * com 50 mil linhas na tabela — não degrada com o histórico.
+ * com 50 mil linhas na tabela antes do filtro de organização operante.
  *
  * A garantia não é "o claim nunca perde um job por causa desta leitura". Ela é
  * MAIS FRACA e é a verdadeira: como a leitura é uma FOTO (o `now()` dela é o
@@ -208,7 +209,8 @@ export async function faltaParaOProximoJob(pool: Pool): Promise<number | null> {
                    )::int
             end as falta_ms
        from job_queue
-      where status = 'pending'`,
+      where status = 'pending'
+        and public.fn_org_operante(organization_id)`,
   );
   return rows[0]?.falta_ms ?? null;
 }

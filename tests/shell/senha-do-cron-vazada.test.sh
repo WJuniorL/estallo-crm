@@ -17,7 +17,7 @@
 set -uo pipefail
 
 RAIZ="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
-KIT="$RAIZ/hostgator-setup-kit"
+KIT="$RAIZ/vps-setup-kit"
 WORK="$(mktemp -d)"
 [ -n "${MANTER:-}" ] || trap 'rm -rf "$WORK"' EXIT; echo "WORK=$WORK"
 
@@ -68,8 +68,8 @@ chmod +x "$WORK/bin/"*
 # com a senha escrita — o estado de toda instalação anterior ao #1054.
 novo_projeto() {  # novo_projeto <nome> <legado:0|1|sem-drain>
   local p="$WORK/$1"
-  mkdir -p "$p/proj/hostgator-setup-kit" "$p/log"
-  cp "$KIT/_common.sh" "$KIT/_i18n.sh" "$KIT/agent.sh" "$p/proj/hostgator-setup-kit/"
+  mkdir -p "$p/proj/vps-setup-kit" "$p/log"
+  cp "$KIT/_common.sh" "$KIT/_i18n.sh" "$KIT/agent.sh" "$p/proj/vps-setup-kit/"
   : > "$p/proj/docker-compose.prod.yml"
   printf 'INTERNAL_SECRET="segredo-do-scheduler-9z9z"\nINTERNAL_CRON_SECRET="%s"\nNEXT_PUBLIC_APP_URL="%s"\n' "$VELHA" "$URL" > "$p/proj/.env"
   case "$2" in
@@ -80,7 +80,7 @@ novo_projeto() {  # novo_projeto <nome> <legado:0|1|sem-drain>
   esac
   # Os embrulhos com o NOME que a função confere.
   for nome in update install; do
-    cat > "$p/proj/hostgator-setup-kit/$nome.sh" <<ROTEIRO
+    cat > "$p/proj/vps-setup-kit/$nome.sh" <<ROTEIRO
 set -euo pipefail
 source "\$(dirname "\$0")/_common.sh"
 enter_project
@@ -93,7 +93,7 @@ ROTEIRO
 
 rodar() {  # rodar <cenario> <script> [VAR=valor...]
   local p="$WORK/$1" s="$2"; shift 2
-  ( cd "$p/proj" && env PATH="$WORK/bin:$PATH" DUBLE_LOG="$p/log" "$@" bash "hostgator-setup-kit/$s" ) > "$p/log/saida-$s" 2>&1
+  ( cd "$p/proj" && env PATH="$WORK/bin:$PATH" DUBLE_LOG="$p/log" "$@" bash "vps-setup-kit/$s" ) > "$p/log/saida-$s" 2>&1
 }
 
 valor_env() { grep -E "^$2=" "$WORK/$1/proj/.env" | tail -1 | cut -d= -f2- | tr -d '"'; }

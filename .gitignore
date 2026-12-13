@@ -18,7 +18,7 @@ build/
 # Env — ignora todo .env*, exceto os templates de exemplo
 .env*
 !.env.example
-!.env.hostgator.example
+!.env.vps.example
 !.env.voip.example
 
 # Asterisk — credenciais reais do trunk SIP/ARI (módulo VoIP, migration 0231),

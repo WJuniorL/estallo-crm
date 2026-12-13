@@ -36,7 +36,7 @@ describe("TenantActions — o tipo da suspensão decide a saída", () => {
     render(<TenantActions organization={org("suspended", "cobranca")} counts={COUNTS} />);
     expect(screen.getByTestId("tipo-da-suspensao").textContent).toBe("Suspensa por falta de pagamento");
     expect(screen.queryByRole("button", { name: "Reativar tenant" })).toBeNull();
-    expect(screen.getByText("Para reativar, use o card Cobrança: Dar prazo ou Tornar isenta.")).toBeTruthy();
+    expect(screen.getByText("A reativação acontece após o pagamento. Use Tornar isenta para retirar a assinatura.")).toBeTruthy();
   });
 
   it("suspensão administrativa: diz o tipo e mantém 'Reativar tenant'", () => {

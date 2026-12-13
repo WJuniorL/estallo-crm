@@ -110,7 +110,7 @@ disparar. Entrada do turno em `lib/agent-engine/agent/inbound-turn.ts`; diagrama
 | `workers/`              | Workers de `event_log` + crons                                                                                  |
 | `components/`, `hooks/` | React compartilhado; convenções nos README de cada pasta                                                        |
 | `supabase/migrations/`  | Schema versionado (`MANIFEST.md` = histórico); `supabase/baseline.sql` é o que o self-host aplica               |
-| `hostgator-setup-kit/`  | Kit de instalação/atualização da VPS (`install.sh`, `update.sh`, `diagnostico.sh`, `healthcheck.sh`)            |
+| `vps-setup-kit/`  | Kit de instalação/atualização da VPS (`install.sh`, `update.sh`, `diagnostico.sh`, `healthcheck.sh`)            |
 | `scripts/`              | CLIs de operação e QA — ver `scripts/README.md`                                                                 |
 | `tests/`                | `unit/`, `invariants/`, `e2e/`, `shell/`, `journeys/`, `fixtures/`                                              |
 | `docs/`                 | Doutrina, PRDs, specs, regras de negócio, runbooks, design system — entrada em `docs/index.md`                  |
@@ -151,7 +151,7 @@ pnpm playwright test tests/e2e/x.spec.ts    # uma spec e2e
 ⚠️ **`pnpm gov:verify` não cobre tudo.** Ele omite `test:db`, `test:e2e` **e** `test:shell`.
 Se a mudança toca schema/RLS/tabela tenant-aware, rode `pnpm test:db`. Se toca UI ou fluxo de
 usuário, rode `pnpm test:e2e` com evidência visual. Se toca `Dockerfile*`, `docker-compose*` ou
-`hostgator-setup-kit/`, rode `pnpm test:shell` — é o único gate que exercita o kit.
+`vps-setup-kit/`, rode `pnpm test:shell` — é o único gate que exercita o kit.
 
 **Referência de CI.** Os workflows estão ligados neste fork desde 31/10/2026, e os jobs executam desde a regularização da cobrança (05/11/2026); a publicação de imagens no GHCR ainda não foi provada. A branch protection descrita abaixo é a do upstream (`melgarafael/DeskcommCRM`).
 
@@ -489,7 +489,7 @@ itens envelhecem em ritmos diferentes, e o cabeçalho passava a mentir por todos
   Ela é a ÚNICA camada que bloqueia: a segunda camada de opinião que existia ao lado dela foi
   removida em 09/12/2026.
 
-## Packaging — se você tocou `Dockerfile*`, `docker-compose*.yml` ou `hostgator-setup-kit/`
+## Packaging — se você tocou `Dockerfile*`, `docker-compose*.yml` ou `vps-setup-kit/`
 
 Lei completa em [`docs/doctrine/packaging.md`](docs/doctrine/packaging.md). O não-negociável:
 

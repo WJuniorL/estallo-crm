@@ -12,7 +12,6 @@ vi.mock("@/lib/cobranca/provedores", () => ({
   },
 }));
 vi.mock("@/lib/cobranca/emails", () => ({ enviarAvisoAosAdmins: vi.fn() }));
-vi.mock("@/lib/cobranca/configuracao", () => ({ toleranciaDias: async () => 7 }));
 
 import { ErroDoProvedor } from "@/lib/cobranca/provedores/contrato";
 
@@ -82,7 +81,6 @@ function rpc(nome: string): Resposta {
 const deps = (): DependenciasDaCobranca => ({
   adaptador: () => ({ lerSituacao: ler, cancelarNoFim } as unknown as AdaptadorDeCobranca),
   agora: () => AGORA,
-  tolerancia: async () => 7,
   enviarAviso,
 });
 const rodar = () => sincronizar(banco.cliente as never, ORG, deps());

@@ -189,7 +189,14 @@ export async function resolveApiToken(
   // Exceção: quem pede `permiteOrgSuspensa` recebe o token MARCADO e recusa por
   // ferramenta (o `/api/mcp`, para a de privacidade).
   const orgDoToken = Array.isArray(data.organizations) ? data.organizations[0] : data.organizations;
-  const orgSuspensa = !ehOperante(orgDoToken?.status);
+  let orgSuspensa = !ehOperante(orgDoToken?.status);
+  if (!orgSuspensa) {
+    const { data: operante, error: erroDoAcesso } = await supabase.rpc("fn_org_operante", { p_org: data.organization_id });
+    if (erroDoAcesso) {
+      throw new ApiTokenError("lookup_failed", `Organization access lookup failed: ${erroDoAcesso.message}`);
+    }
+    orgSuspensa = operante !== true;
+  }
   if (orgSuspensa && !opcoes.permiteOrgSuspensa) {
     throw new ApiTokenError("org_suspended", "Organization suspended.");
   }

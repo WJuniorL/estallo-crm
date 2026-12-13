@@ -224,6 +224,10 @@ export async function runAgent(input: RunAgentInput): Promise<RunAgentResult> {
     return { run_id: run.id, status: "skipped" };
   }
 
+  const operante = await admin.rpc("fn_org_operante", { p_org: run.organization_id });
+  if (operante.error) throw new Error(`org_operante_ilegivel: ${operante.error.code}`);
+  if (operante.data !== true) return { run_id: run.id, status: "skipped", abort_reason: "org_suspended" };
+
   // 2) Promote to running. For non-dry-run rows, the partial unique index
   // (status='running' AND is_dry_run=false) protects from double-execution.
   const { error: promoteErr } = await admin

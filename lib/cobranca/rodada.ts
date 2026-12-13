@@ -5,21 +5,24 @@
  *  1. reconciliação — relê pela API quem `fn_cobranca_reconciliaveis` marca
  *     `precisa_reler`: 50 por rodada, a nunca lida primeiro. Cura o webhook
  *     perdido, o provedor que desistiu de avisar e a VPS que ficou fora do ar;
- *  2. régua só com o banco para as demais. Quem teve a leitura FALHANDO nesta
- *     rodada não passa pela régua: com o provedor fora, suspender seria decidir
- *     sobre uma linha velha;
+ *  2. régua só com o banco para as demais. O fim da tolerância usa a data já
+ *     confirmada e continua valendo quando o provedor está indisponível.
+ *     A desconexão é tentada novamente enquanto houver canais ativos;
  *  3. aviso de 80% do teto de IA do plano, um por empresa por mês (a função
  *     do banco deduplica); de 100% em diante quem fala é o bloqueio do motor.
  * Cada empresa é isolada: a falha de uma vira contagem e log, e a rodada segue.
  */
 import type { SupabaseClient } from "@supabase/supabase-js";
 
+import { desligarCanaisPorPlanoExpirado } from "@/lib/channels/desligar-por-plano-expirado";
 import type { AcaoDaRegua } from "@/lib/cobranca/regua";
+import type { EstadoDaAssinatura } from "@/lib/cobranca/vocabulario";
 import { traduzir } from "@/lib/i18n/dicionario";
 import { normalizarIdioma, type Idioma } from "@/lib/i18n/idiomas";
 import { logger } from "@/lib/logger";
 import { ehOperante } from "@/lib/organizacao/operante";
 
+import { acessoDaAssinatura } from "./acesso-da-assinatura";
 import { aplicarRegua, sincronizar, type DependenciasDaCobranca } from "./sincronizar";
 
 export interface ResumoDaRodada {
@@ -39,6 +42,14 @@ interface Reconciliavel {
   organization_id: string;
   relida_em: string | null;
   precisa_reler: boolean;
+}
+
+interface AssinaturaDaRodada {
+  organization_id: string;
+  estado: EstadoDaAssinatura;
+  trial_ate: string | null;
+  vencida_desde: string | null;
+  proximo_vencimento: string | null;
 }
 
 const instante = (v: string | null) => (v === null ? Number.MIN_SAFE_INTEGER : Date.parse(v));
@@ -82,13 +93,23 @@ export async function rodadaDaCobranca(admin: SupabaseClient, deps: Dependencias
 
   const { data: todas, error: erroDaLista } = await admin
     .from("cobranca_assinaturas")
-    .select("organization_id")
+    .select("organization_id, estado, trial_ate, vencida_desde, proximo_vencimento")
     .not("organization_id", "is", null);
   if (erroDaLista) throw new Error(`cobranca: assinaturas ilegíveis (${erroDaLista.code ?? "sem_codigo"})`);
-  for (const { organization_id: org } of (todas ?? []) as Array<{ organization_id: string }>) {
-    if (jaVistas.has(org)) continue;
+  const agora = (deps.agora ?? (() => new Date()))();
+  for (const assinatura of (todas ?? []) as AssinaturaDaRodada[]) {
+    const org = assinatura.organization_id;
+    const acesso = acessoDaAssinatura({
+      estado: assinatura.estado,
+      trialAte: assinatura.trial_ate,
+      vencidaDesde: assinatura.vencida_desde,
+      proximoVencimento: assinatura.proximo_vencimento,
+    }, agora);
     try {
-      contar(await aplicarRegua(admin, org, deps));
+      if (!jaVistas.has(org) || acesso.tipo === "somente_leitura") {
+        contar(await aplicarRegua(admin, org, deps));
+      }
+      if (acesso.tipo === "somente_leitura") await desligarCanaisPorPlanoExpirado(admin, org);
     } catch (e) {
       falhou(org, e);
     }

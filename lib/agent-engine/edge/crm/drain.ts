@@ -26,7 +26,6 @@ import { TIPOS_DERIVAVEIS, DERIVACAO_TERMINADA } from '@/lib/messaging/media/der
 import { haQuemAtendaASessao } from '@/lib/ai/agents/quem-atende-a-sessao';
 import { decidirElegibilidadeDaConversa } from '@/lib/ai/elegibilidade/consulta-pg';
 import { deveCederTurnoAoRetorno } from '@/lib/followup/ceder-turno-ao-retorno';
-import { ehOperante } from '@/lib/organizacao/operante';
 import { silenciarPorAntiLoop, silenciarSemCoins } from '@/lib/otis/gate';
 
 const DRAIN_CONSUMER = 'agent-engine';
@@ -263,11 +262,12 @@ async function processEvent(
   // Organização parada (suspensa, redigida, arquivada) não gera turno: o evento
   // é consumido sem job. Vai na MESMA consulta do modo externo — uma ida ao banco
   // por evento, não duas — e vem ANTES do `canAssist`, que desliga o gate.
-  const { rows: modeRows } = await pool.query<{ mode: string | null; status: string | null }>(
-    `select settings->>'ai_dispatch_mode' as mode, status from organizations where id = $1`,
+  const { rows: modeRows } = await pool.query<{ mode: string | null; operante: boolean }>(
+    `select settings->>'ai_dispatch_mode' as mode, public.fn_org_operante(id) as operante
+       from organizations where id = $1`,
     [event.organization_id],
   );
-  if (!ehOperante(modeRows[0]?.status)) {
+  if (!modeRows[0]?.operante) {
     log.info('drain: organização não operante — evento consumido sem job', { event_id: event.id });
     return 'processado';
   }

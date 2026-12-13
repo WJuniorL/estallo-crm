@@ -71,7 +71,6 @@ vi.mock("@/lib/cobranca/provedores", () => ({
     },
   }),
 }));
-vi.mock("@/lib/cobranca/configuracao", () => ({ toleranciaDias: async () => 7 }));
 vi.mock("@/lib/cobranca/emails", () => ({ enviarAvisoAosAdmins: vi.fn() }));
 
 import { ErroDoProvedor } from "@/lib/cobranca/provedores/contrato";

@@ -13,7 +13,7 @@
 #   2. NODE_EXTRA_CA_CERTS apontando para o caminho fixo lá dentro, que é o
 #      que o Node soma à trust store padrão na hora do handshake TLS.
 #
-# Quem entra aqui: dc() do hostgator-setup-kit/_common.sh, e SÓ quando a
+# Quem entra aqui: dc() do vps-setup-kit/_common.sh, e SÓ quando a
 # variável está declarada e o arquivo existe no disco (ca_do_supabase_ok) —
 # um bind para arquivo inexistente faria o compose criar um DIRETÓRIO no lugar
 # da CA. A verificação de certificado e de hostname continua LIGADA; este
@@ -24,7 +24,7 @@
 #
 # Os clientes Postgres EFÊMEROS do kit (`docker run postgres:17-alpine psql`)
 # não passam por este arquivo — eles recebem a mesma CA por `pg_container`
-# (-v + PGSSLROOTCERT) em hostgator-setup-kit/_common.sh.
+# (-v + PGSSLROOTCERT) em vps-setup-kit/_common.sh.
 services:
   app:
     environment:

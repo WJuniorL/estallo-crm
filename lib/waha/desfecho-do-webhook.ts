@@ -24,6 +24,7 @@
  */
 import type { SupabaseClient } from "@supabase/supabase-js";
 
+import { consultarAcessoDaAssinatura } from "@/lib/cobranca/acesso-da-assinatura-db";
 import { logger } from "@/lib/logger";
 import { FalhaTransitoriaDeIngestao, PREFIXO_TRANSITORIA } from "@/lib/waha/falha-transitoria";
 import type { WahaEnvelope } from "@/lib/waha/envelope";
@@ -67,6 +68,13 @@ export async function processarEventoWaha(
   logId: string | null,
 ): Promise<DesfechoDoEvento> {
   try {
+    const acesso = await consultarAcessoDaAssinatura(admin, session.organization_id).catch(() => {
+      throw new FalhaTransitoriaDeIngestao("assinatura", {});
+    });
+    if (acesso.tipo === "somente_leitura") {
+      await gravarDesfecho(admin, logId, { status: "processed", error_message: "plano_expirado" });
+      return "processado";
+    }
     await dispatchWahaEvent(admin, session, envelope, requestId);
   } catch (err) {
     if (err instanceof FalhaTransitoriaDeIngestao) {

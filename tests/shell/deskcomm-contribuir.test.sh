@@ -303,7 +303,7 @@ assert_exit "$?" 0 "--desarmar sai com 0"
 if git config --get core.hooksPath >/dev/null; then falha "--desarmar limpa core.hooksPath"; else ok "--desarmar limpa core.hooksPath"; fi
 
 echo "5. pre-voo.sh"
-clone="$TMP/c5"; clonar "$clone" "root@vps-123.hostgator.com.br"
+clone="$TMP/c5"; clonar "$clone" "root@vps-123.example.com"
 cd "$clone" || exit 1; git switch -q -c feat/coisa
 # a main anda (branch atrasada) — commit direto no principal
 printf 'select 9;\n' > "$principal/outro.txt"; git -C "$principal" add -A; git -C "$principal" commit -q -m "main anda"

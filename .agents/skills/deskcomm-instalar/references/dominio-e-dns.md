@@ -17,7 +17,7 @@ Abra o painel onde o domínio foi comprado e procure "DNS", "Zona DNS" ou "Geren
 | **Registro.br** | Painel → domínio → *Editar zona* (se o domínio usa os servidores DNS do Registro.br) | *Tipo* `A`, *Nome* `crm` (o subdomínio; vazio ou `@` para o domínio raiz), *Dados* o IP da VPS |
 | **GoDaddy** | *Meus produtos* → domínio → *DNS* → *Adicionar registro* | *Tipo* `A`, *Nome* `crm`, *Valor* o IP, *TTL* padrão |
 | **Cloudflare** | *DNS* → *Records* → *Add record* | *Type* `A`, *Name* `crm`, *IPv4* o IP, **Proxy status: DNS only (nuvem cinza)** — a laranja esconde o IP e o instalador diz que o domínio não aponta para cá; volte para laranja só depois do cadeado, se quiser |
-| **Hostinger / HostGator (painel de domínio)** | *Domínios* → domínio → *DNS / Zona DNS* | igual: `A`, `crm`, IP |
+| **Painel do provedor do domínio** | *Domínios* → domínio → *DNS / Zona DNS* | igual: `A`, `crm`, IP |
 | **Google Domains / Squarespace** | *DNS* → *Registros personalizados* | igual |
 
 Se o domínio foi comprado num lugar e os servidores DNS apontam para outro (ex.: comprado na
@@ -61,7 +61,7 @@ Nessas VPS, todo `docker compose ... up -d` leva os **dois** arquivos de compose
 
 ## Trocar o domínio depois
 
-Rode `bash hostgator-setup-kit/install.sh` de novo, corrija o `DOMAIN` pelo número na tela de
+Rode `bash vps-setup-kit/install.sh` de novo, corrija o `DOMAIN` pelo número na tela de
 conferência e aponte o registro A do domínio novo. Os links dos e-mails de acesso precisam
-acompanhar: com o token do Supabase, `bash hostgator-setup-kit/marca-emails.sh` regrava Site URL e
+acompanhar: com o token do Supabase, `bash vps-setup-kit/marca-emails.sh` regrava Site URL e
 Redirect URLs.

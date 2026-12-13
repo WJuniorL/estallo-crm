@@ -1,6 +1,10 @@
 import { createHmac } from "node:crypto";
 import { describe, expect, it, vi } from "vitest";
 
+vi.mock("@/lib/cobranca/acesso-da-assinatura-db", () => ({
+  consultarAcessoDaAssinatura: async () => ({ tipo: "liberado" }),
+}));
+
 /**
  * O CONTRATO do webhook do canal intermediado — e por que o defeito aqui era
  * diferente dos outros dois canais.

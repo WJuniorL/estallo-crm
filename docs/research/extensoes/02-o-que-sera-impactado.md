@@ -60,7 +60,7 @@ Uma operação externa já aceita não pode ser “desfeita” pelo desligamento
 
 Reutilizar contatos e vínculos existentes, aplicando DIRC antes de criar campos. Dados de nicho não justificam duplicar identidade nem enfraquecer RLS. Métricas globais não recebem contatos, nomes de organizações ou conteúdo operacional; identidade comunitária para avaliações é separada do login local. Downloads, instalações reportadas e uso reportado são indicadores diferentes. Medir também falhas, retiradas após erro e recuperação: estrelas não substituem saúde operacional.
 
-**CONFIRMADO — atualização muda banco antes de imagens.** O kit reaplica o baseline (`hostgator-setup-kit/update.sh:145`) e fixa imagens do app, worker e scheduler (`:230`). O rollback atual alcança as três imagens disponíveis (`hostgator-setup-kit/agent.sh:303`); não reverte o schema. Comentários antigos em marca ainda descrevem rollback só do app, portanto não devem fundamentar o desenho.
+**CONFIRMADO — atualização muda banco antes de imagens.** O kit reaplica o baseline (`vps-setup-kit/update.sh:145`) e fixa imagens do app, worker e scheduler (`:230`). O rollback atual alcança as três imagens disponíveis (`vps-setup-kit/agent.sh:303`); não reverte o schema. Comentários antigos em marca ainda descrevem rollback só do app, portanto não devem fundamentar o desenho.
 
 **PROPOSTA — transição preservando quem já instalou:**
 

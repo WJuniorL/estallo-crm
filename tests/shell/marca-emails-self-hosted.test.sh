@@ -20,7 +20,7 @@
 set -uo pipefail
 
 ROOT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd -P)"
-SCRIPT="$ROOT_DIR/hostgator-setup-kit/marca-emails.sh"
+SCRIPT="$ROOT_DIR/vps-setup-kit/marca-emails.sh"
 FAILS=0
 
 check() {
@@ -150,7 +150,7 @@ echo "update.sh: o aviso do Site URL, por topologia"
 
 aviso() {  # aviso <nome> <SINGLE_SERVER> <NEXT_PUBLIC_SUPABASE_URL>
   env -u SUPABASE_ACCESS_TOKEN SINGLE_SERVER="$2" NEXT_PUBLIC_SUPABASE_URL="$3" NO_COLOR=1 \
-    bash -c '. "$1/hostgator-setup-kit/_common.sh"; set +e; aviso_do_site_url https://crm.exemplo.com.br' \
+    bash -c '. "$1/vps-setup-kit/_common.sh"; set +e; aviso_do_site_url https://crm.exemplo.com.br' \
     _ "$ROOT_DIR" > "$WORK/$1.out" 2>&1
   echo $? > "$WORK/$1.rc"
 }
@@ -178,7 +178,7 @@ check "update.sh URL vazia (controle): segue com o aviso da nuvem" diz up-vazia 
 
 # A fiação: o update.sh imprime o aviso pela função, e não mais por um texto
 # próprio que ignora a topologia.
-UP="$ROOT_DIR/hostgator-setup-kit/update.sh"
+UP="$ROOT_DIR/vps-setup-kit/update.sh"
 # Ancorada na CHAMADA: o comentário que aponta a função também tem o nome.
 check "update.sh chama aviso_do_site_url" grep -qE '^ *aviso_do_site_url ' "$UP"
 check "update.sh não receita o token sbp_ fora da função" bash -c '! grep -qF "SUPABASE_ACCESS_TOKEN=sbp_" "$1"' _ "$UP"

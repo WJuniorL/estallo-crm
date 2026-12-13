@@ -97,7 +97,7 @@ existe em `auth.users` e tem `platform_admins.scope='full'` com `revoked_at is n
 
 **MEDIDO, com uma consequência HIPOTÉTICA.** As RPCs têm
 `grant execute … to service_role` (migration:698-706), e o `.env` do kit guarda
-`SUPABASE_SERVICE_ROLE_KEY` e `SUPABASE_DB_URL` (`hostgator-setup-kit/install.sh:760-761, 1245-1246`).
+`SUPABASE_SERVICE_ROLE_KEY` e `SUPABASE_DB_URL` (`vps-setup-kit/install.sh:760-761, 1245-1246`).
 Um comando shell que falasse com o banco — em vez de falar com o app — perderia, **cada item
 medido acima**:
 
@@ -123,7 +123,7 @@ não a fez**, com recibo em `extension_operations` e **nenhuma** linha de audito
 Concretamente, três condições — e nenhuma é opcional:
 
 1. **Zero uso de `SUPABASE_SERVICE_ROLE_KEY`/`SUPABASE_DB_URL` no comando.** Um teste de cerca que
-   varra `hostgator-setup-kit/*.sh` e reprove qualquer coisa que combine `fn_extensions_` com `psql`
+   varra `vps-setup-kit/*.sh` e reprove qualquer coisa que combine `fn_extensions_` com `psql`
    ou com a service key. Custo: ~40 linhas de teste, uma tarde.
 2. **A política de origem passa a existir nos DOIS lados.** Portar `assertCatalogOrigin` para dentro
    de `fn_extensions_admit_catalog` como CHECK de forma (https obrigatório fora do laboratório,
@@ -457,7 +457,7 @@ E o sintoma do lado de quem usa — "o card sumiu depois da atualização" — �
 
 | # | Risco | Régua | Severidade | O que o barraria | Custo de barrar |
 |---|---|---|---|---|---|
-| R1 | Comando shell no kit falando com o banco contorna origem, DNS-pinning, MFA, parser estrito **e a auditoria inteira** (`grep -c api_audit_log` na migration → 0) | MEDIDO (guardas e grants); HIPOTÉTICO (o comando não existe) | **Alta** | Comando = cliente HTTP fino das rotas `/api/v1/extensions/*`; teste de cerca que reprova `fn_extensions_` + service key em `hostgator-setup-kit/*.sh` | ~1 dia (cerca) |
+| R1 | Comando shell no kit falando com o banco contorna origem, DNS-pinning, MFA, parser estrito **e a auditoria inteira** (`grep -c api_audit_log` na migration → 0) | MEDIDO (guardas e grants); HIPOTÉTICO (o comando não existe) | **Alta** | Comando = cliente HTTP fino das rotas `/api/v1/extensions/*`; teste de cerca que reprova `fn_extensions_` + service key em `vps-setup-kit/*.sh` | ~1 dia (cerca) |
 | R2 | Regex de origem do SQL (`^https?://…`) aceita `http://192.168.1.1`; a política estrita vive só em `service.ts:647` | MEDIDO (migration:172 × `download.ts:68-81`) | **Média** | Portar a forma da política para CHECK na RPC (sem DNS, sem HTTP) | migration + baseline + MANIFEST, ~1 dia |
 | R3 | Typosquatting de publicador: `slug` só valida forma; zero registro, zero nome reservado | MEDIDO por ausência | **Alta** (com vitrine) | Lista de prefixos reservados no contrato **e** no SQL + similaridade ≤1 na vitrine + origem sempre visível na tela | ~1 dia + UI |
 | R4 | Até 64.000 caracteres de texto livre de terceiro renderizados no CRM de alguém, sem moderação | MEDIDO (`manifest.ts:15-19`) | **Média** (atenuada: texto não-linkificado, `ExtensionGuide.tsx:321`) | Revisão humana antes de publicar (já é a política) + canal de denúncia + poder de despublicar | processo, não código |

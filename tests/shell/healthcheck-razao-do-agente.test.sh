@@ -16,7 +16,7 @@
 set -uo pipefail
 
 REPO_ROOT="$(cd "$(dirname "$0")/../.." && pwd)"
-KIT_REAL="$(cd "$REPO_ROOT/hostgator-setup-kit" && pwd)"
+KIT_REAL="$(cd "$REPO_ROOT/vps-setup-kit" && pwd)"
 FAILS=0
 
 check() {  # check <descrição> <comando...>
@@ -29,7 +29,7 @@ trap 'rm -rf "$WORK"' EXIT
 mkdir -p "$WORK/bin"
 printf '#!/usr/bin/env bash\nexit 0\n' > "$WORK/bin/docker"
 # O agente está no cron: é o ramo que lê o .update-agent.log.
-printf '#!/usr/bin/env bash\necho "*/5 * * * * cd /x && bash hostgator-setup-kit/agent.sh >/dev/null 2>&1"\n' \
+printf '#!/usr/bin/env bash\necho "*/5 * * * * cd /x && bash vps-setup-kit/agent.sh >/dev/null 2>&1"\n' \
   > "$WORK/bin/crontab"
 chmod +x "$WORK/bin/docker" "$WORK/bin/crontab"
 

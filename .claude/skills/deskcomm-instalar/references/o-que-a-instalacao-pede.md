@@ -1,6 +1,6 @@
 # O que a instalação pede — na ordem, e o que acontece se pular
 
-Fonte: a lista `FIELDS` e os validadores de `hostgator-setup-kit/install.sh` (v1.17.0). O
+Fonte: a lista `FIELDS` e os validadores de `vps-setup-kit/install.sh` (v1.17.0). O
 instalador mostra uma tela de conferência numerada antes de gravar; para corrigir um valor, digite
 o número dele. `voltar` refaz a pergunta anterior. Interrompeu? Rode de novo: ele retoma do
 `.env.partial` (o token do Supabase nunca é guardado ali).
@@ -25,13 +25,13 @@ a do provedor escolhido. No modo `--yes`, sem escolha, o padrão é Anthropic.
 | `OWNER_PASSWORD` | senha do dono — secreta | mínimo 8 caracteres |
 
 Se o token do Supabase for informado e as 4 credenciais estiverem vazias, o instalador **cria o
-projeto** e preenche as quatro sozinho (`hostgator-setup-kit/supabase-provision.sh`).
+projeto** e preenche as quatro sozinho (`vps-setup-kit/supabase-provision.sh`).
 
 ## Opcionais — e o que acontece se pular (Enter)
 
 | campo | se pular |
 |---|---|
-| `SUPABASE_ACCESS_TOKEN` (token pessoal, **não fica salvo**) | projeto criado à mão (4 cópias); os e-mails de acesso saem no modelo em inglês do Supabase e o **Site URL fica `localhost:3000`** — "esqueci minha senha", confirmação de cadastro e aceite de convite chegam com link quebrado até alguém configurar Authentication › URL Configuration (`Site URL = https://DOMÍNIO`, `Redirect = https://DOMÍNIO/auth/confirm`). O instalador imprime essa pendência no fim; `hostgator-setup-kit/marca-emails.sh` resolve depois, com o token |
+| `SUPABASE_ACCESS_TOKEN` (token pessoal, **não fica salvo**) | projeto criado à mão (4 cópias); os e-mails de acesso saem no modelo em inglês do Supabase e o **Site URL fica `localhost:3000`** — "esqueci minha senha", confirmação de cadastro e aceite de convite chegam com link quebrado até alguém configurar Authentication › URL Configuration (`Site URL = https://DOMÍNIO`, `Redirect = https://DOMÍNIO/auth/confirm`). O instalador imprime essa pendência no fim; `vps-setup-kit/marca-emails.sh` resolve depois, com o token |
 | **chave do provedor escolhido** (`ANTHROPIC_API_KEY`, `OPENROUTER_API_KEY` ou `OPENAI_API_KEY`) | o agente **não responde** até alguém cadastrar a chave em **IA › Credenciais** — cifrada no banco, sem mexer no `.env` e sem reiniciar. A tela final da instalação lembra o caminho. Quem digita uma chave tem ela validada na hora (prefixo + chamada real ao provedor: uma chave sem crédito passa; "recusada" é 401) |
 | `OPENAI_API_KEY` extra (quando a IA não é OpenAI) | o agente **não ouve áudio** nem indexa/consulta a base de conhecimento até alguém cadastrar a chave da OpenAI em IA › Credenciais (não precisa mexer no `.env`) |
 | `APP_NAME` (padrão `DeskcommCRM`) | é a **semente** do nome; depois muda em Configurações › Marca |

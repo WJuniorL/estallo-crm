@@ -36,8 +36,10 @@ beforeEach(() => {
 });
 
 describe("as chaves da cobrança só se escrevem pela tela de Cobrança", () => {
-  it("controle: a sonda enxerga as seis chaves da cobrança (Stripe e Asaas)", () => {
-    expect(DA_COBRANCA).toHaveLength(6);
+  it("controle: a sonda enxerga as chaves da cobrança (Stripe e Asaas)", () => {
+    expect(DA_COBRANCA).toEqual(expect.arrayContaining([
+      "COBRANCA_PROVEDOR", "STRIPE_SECRET_KEY", "STRIPE_WEBHOOK_SECRET", "ASAAS_API_KEY", "ASAAS_WEBHOOK_TOKEN",
+    ]));
   });
 
   it.each(DA_COBRANCA)("salvar %s pela ação genérica é recusado sem gravar nem auditar", async (chave) => {

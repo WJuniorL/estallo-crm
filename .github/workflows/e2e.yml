@@ -1593,7 +1593,7 @@ jobs:
             -v ON_ERROR_STOP=1 -q -f supabase/baseline.sql
 
       # A chave de cifra dos segredos, como o install.sh semeia em TODA instalação
-      # (`ensure_encryption_key`, em hostgator-setup-kit/_common.sh). Sem ela,
+      # (`ensure_encryption_key`, em vps-setup-kit/_common.sh). Sem ela,
       # `fn_encrypt_oauth` levanta "NUVEMSHOP_OAUTH_ENCRYPTION_KEY ausente" e
       # qualquer tela que guarda segredo cifrado recusa o salvamento — medido na
       # `email-da-instalacao-pela-tela.spec.ts`, a primeira a exercitar isso

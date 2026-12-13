@@ -93,6 +93,17 @@ test("[P0] recarga de Otis Coins: só o administrador compra, e o pagamento cred
     await page.screenshot({ path: `${EVIDENCIA}/e2e-recarga-creditada.png` });
     const entradas = await db.from("otis_movimentos").select("coins").eq("organization_id", org).eq("tipo", "recarga");
     expect(entradas.data).toEqual([{ coins: 2500 }]);
+
+    await page.goto(`/admin/tenants/${org}`);
+    await page.getByText("Recargas de Otis Coins", { exact: true }).click();
+    await page.getByRole("button", { name: "Estornar", exact: true }).click();
+    await page.getByRole("button", { name: "Confirmar estorno", exact: true }).click();
+    await expect(page.getByRole("status").filter({ hasText: "Estorno confirmado." })).toBeVisible();
+    expect(await saldoDe(org)).toBe(0);
+    const estornos = await db.from("otis_movimentos").select("coins").eq("organization_id", org).eq("tipo", "estorno");
+    expect(estornos.data).toEqual([{ coins: -2500 }]);
+    expect(duble.chamadas.filter((chamada) => chamada.caminho === "/v1/refunds")).toHaveLength(1);
+    await page.screenshot({ path: `${EVIDENCIA}/e2e-estorno-confirmado.png` });
     expect(duble.falhas).toEqual([]);
   } finally {
     await ctxGerente?.close();

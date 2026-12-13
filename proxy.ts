@@ -5,6 +5,7 @@ import { env } from "@/lib/env";
 import { fetchDoServidor } from "@/lib/supabase/fetch-do-servidor";
 import { urlDoSupabaseNoServidor } from "@/lib/supabase/url-do-servidor";
 import { isPublicPath } from "@/lib/auth/public-paths";
+import { CABECALHO_METODO_HTTP } from "@/lib/auth/metodo-da-requisicao";
 import { CABECALHO_SEM_CSS, PARAMETRO_SEM_CSS } from "@/lib/branding/sem-css-personalizado";
 import {
   verifyImpersonateCookieEdge,
@@ -14,6 +15,7 @@ import {
 const COOKIE_NAME = "sb-deskcomm-auth";
 
 export async function proxy(request: NextRequest) {
+  request.headers.set(CABECALHO_METODO_HTTP, request.method);
   // Saída de emergência do CSS personalizado. ANTES do `NextResponse.next`: ele
   // copia os cabeçalhos da requisição no momento em que é criado, e o que for
   // posto depois não chega aos Server Components. Sempre gravado, para um

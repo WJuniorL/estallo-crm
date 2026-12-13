@@ -43,7 +43,7 @@ unset $(git rev-parse --local-env-vars 2>/dev/null) 2>/dev/null
 export GIT_AUTHOR_NAME=t GIT_AUTHOR_EMAIL=t@t.t GIT_COMMITTER_NAME=t GIT_COMMITTER_EMAIL=t@t.t
 
 REPO_ROOT="$(cd "$(dirname "$0")/../.." && pwd -P)"
-COMMON="$REPO_ROOT/hostgator-setup-kit/_common.sh"
+COMMON="$REPO_ROOT/vps-setup-kit/_common.sh"
 
 WORK="$(mktemp -d)"
 # Guarda de raio de ação: com TMPDIR apontando para diretório inexistente o
@@ -351,11 +351,11 @@ check "e de fato não chamou o docker" docker_nao_falou
 # derrubar tudo faria a guarda mentir sobre uma instalação que não existe mais
 # — a mesma classe de defeito que este conserto veio tirar.
 check "o install.sh só grava o marcador quando o app está saudável" \
-  grep -qE 'if \[ "\$\{APP_SAUDAVEL:-0\}" = 1 \]; then' "$REPO_ROOT/hostgator-setup-kit/install.sh"
+  grep -qE 'if \[ "\$\{APP_SAUDAVEL:-0\}" = 1 \]; then' "$REPO_ROOT/vps-setup-kit/install.sh"
 check "e a receita de 'recomeçar' apaga o marcador junto com o .env" \
-  grep -q 'rm -f .env ${MARCA_INSTALACAO_NOME' "$REPO_ROOT/hostgator-setup-kit/install.sh"
+  grep -q 'rm -f .env ${MARCA_INSTALACAO_NOME' "$REPO_ROOT/vps-setup-kit/install.sh"
 check "e o painel de recuperação do install.sh também o apaga" \
-  grep -q 'rm -f \${MARCA_INSTALACAO_NOME' "$REPO_ROOT/hostgator-setup-kit/install.sh"
+  grep -q 'rm -f \${MARCA_INSTALACAO_NOME' "$REPO_ROOT/vps-setup-kit/install.sh"
 check "e o marcador está no .gitignore (estado da VPS, não do repositório)" \
   grep -qx '.deskcomm-instalado' "$REPO_ROOT/.gitignore"
 # O update.sh também grava, com o app saudável. Depois deste conserto, uma
@@ -366,7 +366,7 @@ check "e o marcador está no .gitignore (estado da VPS, não do repositório)" \
 # seguinte. A prova é a ORDEM: a gravação mora dentro do bloco do app saudável.
 check "o update.sh grava o marcador só depois de o app voltar saudável" \
   awk '/^if \[ -n "\$ok" \]; then$/{d=1; next} d && /^(else|elif|fi)/{exit} d && /marcar_instalacao_feita/{achou=1; exit} END{exit !achou}' \
-    "$REPO_ROOT/hostgator-setup-kit/update.sh"
+    "$REPO_ROOT/vps-setup-kit/update.sh"
 
 # ─────────────────────────────────────────────────────────────────────────────
 echo
@@ -378,7 +378,7 @@ echo '── 7. O NOME ANTIGO FOI REMOVIDO: nada chama mais o critério do .env'
 check "a função do critério antigo (compose + .env) não existe mais" \
   bash -c '! grep -q "^instalacao_do_kit_ja_existe()" "$0"' "$COMMON"
 check "e ninguém no kit a chama" \
-  bash -c '! grep -rq "instalacao_do_kit_ja_existe" hostgator-setup-kit/' "$REPO_ROOT"
+  bash -c '! grep -rq "instalacao_do_kit_ja_existe" vps-setup-kit/' "$REPO_ROOT"
 
 printf '\nprovas: %d vermelho(s) de %d\n' "$FAILS" "$TOTAL"
 if [ "$FAILS" -eq 0 ]; then

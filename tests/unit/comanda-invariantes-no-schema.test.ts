@@ -65,11 +65,19 @@ describe("invariante 1 — nada é apagado", () => {
 
 describe("invariante 2 — saldo é sempre derivado", () => {
   it("nenhuma tabela do módulo tem coluna de saldo", () => {
-    const suspeitas = [
-      ...bloco.matchAll(/^\s*(\w*balance\w*|\w*saldo\w*|points_total|total_points)\s/gim),
-    ];
+    const nomes = "sales|sale_items|commission_rules|commissions|financial_entries|loyalty_ledger|recurring_entries";
+    const formatoTabela = new RegExp(
+      `^[ \\t]*create table(?: if not exists)? public\\.(${nomes})\\s*\\(([\\s\\S]*?)^[ \\t]*\\);`,
+      "gim",
+    );
+    const tabelas = [...bloco.matchAll(formatoTabela)];
+    expect(new Set(tabelas.map((tabela) => tabela[1]))).toEqual(new Set(nomes.split("|")));
+    const suspeitas = tabelas.flatMap(([, nome, corpo]) =>
+      [...(corpo ?? "").matchAll(/^\s*(\w*balance\w*|\w*saldo\w*|points_total|total_points)\s/gim)]
+        .map((coluna) => `${nome}.${coluna[1]}`),
+    );
     expect(
-      suspeitas.map((m) => m[1]),
+      suspeitas,
       "saldo gravado diverge dos lançamentos no primeiro estorno, sem dar sinal",
     ).toEqual([]);
   });

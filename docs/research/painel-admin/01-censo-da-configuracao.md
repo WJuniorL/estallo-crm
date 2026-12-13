@@ -261,8 +261,8 @@ são de outra jurisdição:
 
 | chave | quem consome | onde |
 |---|---|---|
-| `NUVEMSHOP_OAUTH_ENCRYPTION_KEY` | o **Postgres** | `hostgator-setup-kit/_common.sh:1034` semeia em `private.app_secrets`; `private.fn_oauth_key()` a lê |
-| `SUPABASE_DB_ADMIN_URL` | o **kit** (DDL) | `hostgator-setup-kit/_common.sh:434`; o app é PROIBIDO de lê-la por `tests/unit/env-ddl-fora-do-app.test.ts` |
+| `NUVEMSHOP_OAUTH_ENCRYPTION_KEY` | o **Postgres** | `vps-setup-kit/_common.sh:1034` semeia em `private.app_secrets`; `private.fn_oauth_key()` a lê |
+| `SUPABASE_DB_ADMIN_URL` | o **kit** (DDL) | `vps-setup-kit/_common.sh:434`; o app é PROIBIDO de lê-la por `tests/unit/env-ddl-fora-do-app.test.ts` |
 | `WAHA_WEBHOOK_BASE_URL` | o **compose** | `docker-compose.prod.yml:138` monta `WHATSAPP_HOOK_URL` do contêiner WAHA |
 
 **Quatro são órfãs de verdade — ninguém, em lugar nenhum, as lê:**
@@ -270,7 +270,7 @@ são de outra jurisdição:
 ```bash
 rg -n "VERCEL_AI_GATEWAY_URL" -g '!node_modules' .   # → só .env.example:129 e docs/SETUP.md:274
 rg -n "CPF_ENCRYPTION_KEY"    -g '!node_modules' . | grep -vE "^\./(tests|docs|scripts)/"
-# → .env.example, .env.hostgator.example, install.sh (gera e grava). Nenhum leitor.
+# → .env.example, .env.vps.example, install.sh (gera e grava). Nenhum leitor.
 ```
 
 E duas delas são piores que inertes: **`CPF_ENCRYPTION_KEY` e `WAHA_BYO_ENCRYPTION_KEY`
@@ -415,7 +415,7 @@ primeira no próprio cabeçalho. Copiar este molde é a decisão barata.
   A GUC é override (VPS/psql/testes); a fonte normal é a tabela, porque **o Supabase
   cloud não permite `ALTER DATABASE … SET` de GUC custom (42501)**.
 - **Quem semeia:** o kit, não o app —
-  `hostgator-setup-kit/_common.sh:1034` faz `insert into private.app_secrets … on conflict do update`,
+  `vps-setup-kit/_common.sh:1034` faz `insert into private.app_secrets … on conflict do update`,
   a partir de `NUVEMSHOP_OAUTH_ENCRYPTION_KEY` do `.env`.
 - **Guarda:** `k` com menos de 32 caracteres → `raise exception 'NUVEMSHOP_OAUTH_ENCRYPTION_KEY ausente'`
   (`0041:46-52`). `revoke all … from public` nas duas funções, `grant execute … to service_role`

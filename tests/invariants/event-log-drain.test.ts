@@ -155,7 +155,12 @@ class FakeQuery implements PromiseLike<{ data: unknown; error: { message: string
 
   private toSql(): string {
     if (this.mode === "select") {
-      let q = `select ${this.selectCols} from public.${this.table}${this.buildWhere()}`;
+      const colunas = this.selectCols.replace(
+        "cobranca_assinaturas(estado, trial_ate, vencida_desde, proximo_vencimento)",
+        `(select to_jsonb(a) from public.cobranca_assinaturas a where a.organization_id = organizations.id)
+          as cobranca_assinaturas`,
+      );
+      let q = `select ${colunas} from public.${this.table}${this.buildWhere()}`;
       if (this.orderCol) q += ` order by ${this.orderCol} ${this.orderAsc ? "asc" : "desc"}`;
       if (this.limitN !== undefined) q += ` limit ${this.limitN}`;
       return q;

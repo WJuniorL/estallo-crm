@@ -13,15 +13,17 @@ import { MfaEnrollGate } from "@/components/auth/MfaEnrollGate";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { modulosLigados } from "@/lib/instalacao/modulos";
 import { capacidadesLigadas } from "@/lib/organizacao/capacidades";
-import { ehOperante } from "@/lib/organizacao/operante";
+import { ehOperante, podeConsultarOrganizacao, tipoDaSuspensao } from "@/lib/organizacao/operante";
 import { ImpersonateBanner } from "@/components/app/ImpersonateBanner";
 import { ConexaoCaidaBanner } from "@/components/app/ConexaoCaidaBanner";
 import { FaixaDaCobranca } from "@/components/cobranca/FaixaDaCobranca";
 import { FaixaSemCoins } from "@/components/otis/FaixaSemCoins";
 import { FaixasDoTopo } from "@/components/app/FaixasDoTopo";
+import { ModalPlanoExpirado } from "@/components/cobranca/ModalPlanoExpirado";
 import { coinsBloqueiam } from "@/lib/otis/gate";
 import { coinsDaChamada } from "@/lib/otis/precos";
 import { faixaDaCobranca, type FaixaDaCobranca as Faixa } from "@/lib/cobranca/faixa";
+import { acessoDaAssinatura } from "@/lib/cobranca/acesso-da-assinatura";
 import { logger } from "@/lib/logger";
 import { IdiomaProvider } from "@/lib/i18n/IdiomaProvider";
 import { listarConexoesCaidas, type ConexaoCaida } from "@/lib/channels/health";
@@ -60,6 +62,7 @@ export default async function AppLayout({ children }: { children: React.ReactNod
   // EPIC-11: gate /app/* on org not being suspended (S-11.08).
   let conexoesCaidas: ConexaoCaida[] = [];
   let faixa: Faixa = null;
+  let somenteLeitura = false;
   let semCoins = false;
   let orgFuso: string | null = null;
   let enrolled = false;
@@ -94,7 +97,7 @@ export default async function AppLayout({ children }: { children: React.ReactNod
     const [orgRes, conexoes, isEnrolled, mfaRequired, modulos] = await Promise.all([
       admin
         .from("organizations")
-        .select("onboarded_at, status, settings, timezone")
+        .select("onboarded_at, status, suspended_kind, settings, timezone")
         .eq("id", activeOrg.orgId)
         .maybeSingle(),
       listarConexoesCaidas(admin, activeOrg.orgId),
@@ -116,13 +119,16 @@ export default async function AppLayout({ children }: { children: React.ReactNod
 
     // Suspensão ANTES de onboarding: a org suspensa que nunca terminou o
     // onboarding ia para `/onboarding` e escapava da tela da suspensão.
-    if (!ehOperante(orgRow?.status)) redirect("/account-suspended");
-    if (orgRow && !orgRow.onboarded_at && !user.support && env.ONBOARDING_GUIADO === "ligado") redirect("/onboarding");
+    if (!podeConsultarOrganizacao(orgRow?.status, orgRow?.suspended_kind)) redirect("/account-suspended");
+    somenteLeitura = tipoDaSuspensao(orgRow?.status, orgRow?.suspended_kind) === "cobranca";
+    if (ehOperante(orgRow?.status) && !orgRow?.onboarded_at && !user.support && env.ONBOARDING_GUIADO === "ligado") redirect("/onboarding");
     // G4-02: expõe visibility_mode ao client (inbox decide visões visíveis).
     // Fonte confiável (admin client, org do cookie validado) — nunca do body.
     const mode = (orgRow?.settings as { visibility_mode?: VisibilityMode } | null)?.visibility_mode;
     activeOrg = {
       ...activeOrg,
+      org_status: orgRow?.status ?? null,
+      suspended_kind: orgRow?.suspended_kind ?? null,
       visibility_mode: mode ?? DEFAULT_VISIBILITY_MODE,
       // Mesma linha de `settings` já lida acima — nenhuma consulta a mais.
       cliente_pela_agenda: clientePelaAgendaLigado(orgRow?.settings),
@@ -149,7 +155,14 @@ export default async function AppLayout({ children }: { children: React.ReactNod
         });
       } else {
         orgFuso = orgRow?.timezone ?? null;
-        faixa = faixaDaCobranca(data, new Date(), roleAtLeast(activeOrg.role, "admin"));
+        const agora = new Date();
+        somenteLeitura ||= acessoDaAssinatura(data ? {
+          estado: data.estado,
+          trialAte: data.trial_ate,
+          vencidaDesde: data.vencida_desde,
+          proximoVencimento: data.proximo_vencimento,
+        } : null, agora).tipo === "somente_leitura";
+        if (!somenteLeitura) faixa = faixaDaCobranca(data, agora, roleAtLeast(activeOrg.role, "admin"));
       }
     }
 
@@ -249,6 +262,7 @@ export default async function AppLayout({ children }: { children: React.ReactNod
               <ConexaoCaidaBanner caidas={conexoesCaidas} />
               {faixa !== null && <FaixaDaCobranca faixa={faixa} fuso={orgFuso} />}
               {semCoins && activeOrg && <FaixaSemCoins admin={roleAtLeast(activeOrg.role, "admin")} />}
+              <ModalPlanoExpirado somenteLeitura={somenteLeitura} />
             </FaixasDoTopo>
             {needsMfaGate ? (
               // Gate always mounted for MFA-required roles; it latches the blocking

@@ -1,6 +1,6 @@
 # Instalar o DeskcommCRM numa VPS com Coolify
 
-Este guia é para quem tem uma VPS (testado na HostGator) e quer usar o **Coolify** nela. No
+Este guia é para quem tem uma VPS e quer usar o **Coolify** nela. No
 fim, o CRM **e o banco de dados dele** estarão rodando na mesma VPS, atrás do proxy do
 Coolify, com o seu domínio e o cadeado do HTTPS.
 
@@ -8,9 +8,9 @@ Quem instala o CRM e o banco é o **instalador do kit**, por um comando no termi
 e não o painel do Coolify. O Coolify fica com o papel de porteiro: é o proxy dele que
 recebe as visitas do seu domínio e as entrega ao CRM.
 
-Sem Coolify, use o guia [Deploy na HostGator](../deploy-hostgator/README.md): é mais curto.
+Sem Coolify, use o guia [Instala??o em VPS](../deploy-vps/README.md): é mais curto.
 
-Tudo o que este guia afirma foi medido numa VPS de teste da HostGator em 06 e 07/10/2026.
+Tudo o que este guia afirma foi medido numa VPS de teste em 06 e 07/10/2026.
 As provas estão em [`evidence/2026-10-07-coolify-consumo/`](../../evidence/2026-10-07-coolify-consumo/README.md).
 O que não foi medido está escrito como "não medido nesta versão".
 
@@ -29,7 +29,7 @@ Coolify e o proxy dele ocupam, em repouso, cerca de **506 MiB de memória** (MiB
 Confira esta lista. Cada item diz onde conseguir.
 
 - **Um computador com terminal.** Mac: o app Terminal. Windows: o PowerShell.
-- **Os dados da VPS**, no painel da HostGator: o IP, a porta SSH `22022` e a senha do root
+- **Os dados da VPS**, no painel do servidor: o IP, a porta SSH configurada e a senha do root
   (ou a sua chave pública cadastrada lá).
 - **Um domínio seu**, com acesso ao painel de DNS. Se o DNS for no Cloudflare, a nuvem do
   registro precisa ficar **cinza**.
@@ -53,9 +53,9 @@ guia. Desligue a atualização automática do Coolify nas configurações dele (
 tela não foi conferido nesta versão) e pule para o [Passo 3](#passo-3--criar-o-admin-e-fechar-o-painel).
 
 **Alternativa: banco no Supabase Cloud (não medida com Coolify nesta versão).** Em vez do
-Passo 5, dá para rodar `TRAEFIK_NETWORK=coolify bash hostgator-setup-kit/install.sh` e
+Passo 5, dá para rodar `TRAEFIK_NETWORK=coolify bash vps-setup-kit/install.sh` e
 responder com as chaves de um projeto do Supabase Cloud (o
-[README do kit](../../hostgator-setup-kit/README.md) ensina a pegá-las; use a conexão
+[README do kit](../../vps-setup-kit/README.md) ensina a pegá-las; use a conexão
 **Session pooler**, nunca a Direct). Isso gasta menos memória na VPS e tira o banco de lá,
 mas depende de mais uma conta. Esse caminho **não foi medido com Coolify** nesta versão.
 
@@ -64,7 +64,7 @@ mas depende de mais uma conta. Esse caminho **não foi medido com Coolify** nest
 No terminal do seu computador:
 
 ```bash
-ssh -p 22022 root@SEU-IP
+ssh -p PORTA-SSH root@SEU-IP
 ```
 
 Troque `SEU-IP` pelo IP da sua VPS. Todos os comandos dos próximos passos rodam **dentro
@@ -78,13 +78,12 @@ aparece na tela: é assim mesmo.
 
 **Se der errado:**
 
-- "Connection timed out" ou "Connection refused" → faltou o `-p 22022`. Na VPS medida, a
-  porta 22 estava fechada.
+- "Connection timed out" ou "Connection refused" → confira o IP, a porta SSH e o firewall.
 - `Permission denied (publickey,password).` → a senha não foi aceita. Redefina a senha do
-  root no painel da HostGator, ou crie uma chave no seu computador (`ssh-keygen -t ed25519`,
+  root no painel do servidor, ou crie uma chave no seu computador (`ssh-keygen -t ed25519`,
   depois `cat ~/.ssh/id_ed25519.pub`) e cole o resultado no painel.
 - "REMOTE HOST IDENTIFICATION HAS CHANGED" depois de reinstalar a VPS → rode no seu
-  computador `ssh-keygen -R "[SEU-IP]:22022"`, com os colchetes e as aspas (sem eles o
+  computador `ssh-keygen -R "[SEU-IP]:PORTA-SSH"`, com os colchetes e as aspas (sem eles o
   comando não acha a entrada), ou o comando que a própria mensagem mostra.
 
 ## Passo 1 — Apontar o domínio
@@ -138,7 +137,7 @@ túnel do Passo 3 funciona nos dois casos.
 **1. Abra o túnel.** Num **segundo** terminal do seu computador (deixe o primeiro aberto):
 
 ```bash
-ssh -p 22022 -N -L 8000:localhost:8000 -L 6001:localhost:6001 -L 6002:localhost:6002 root@SEU-IP
+ssh -p PORTA-SSH -N -L 8000:localhost:8000 -L 6001:localhost:6001 -L 6002:localhost:6002 root@SEU-IP
 ```
 
 Depois abra `http://localhost:8000` no navegador. O túnel leva o painel do Coolify até o
@@ -220,15 +219,12 @@ mas **não foi medido de fora** (a VPS de teste não tinha IPv6 público).
 
 ## Passo 4 — Ligar o proxy do Coolify
 
-O assistente tenta falar com a própria VPS pela porta SSH padrão, a 22. Na HostGator a
-porta é a 22022, então ele mostra a caixa **"Server is not reachable"** com **Port** `22`,
-e um aviso de erro com "Connection refused".
+O assistente tenta usar a porta SSH padrão, a 22. Se o servidor usa outra porta, pode aparecer
+**"Server is not reachable"**.
 
 ![Caixa Server is not reachable com a porta 22](coolify-03-servidor-nao-alcancavel.png)
 
-Na própria caixa, troque **Port** para `22022` e clique em **Check Again**.
-
-![A mesma caixa com a porta 22022 antes do Check Again](coolify-04-porta-22022-check-again.png)
+Na própria caixa, informe em **Port** a porta SSH do servidor e clique em **Check Again**.
 
 O assistente marca **Server** e **Connection** como concluídos e chega a **Complete**.
 Clique em **Skip setup**, embaixo. Ele encerra o assistente sem criar projeto: este guia
@@ -252,7 +248,7 @@ nada, espere mais um pouco e rode de novo.
 **Se der errado:**
 
 - Depois do Check Again a caixa continua "Server is not reachable" → confira se digitou
-  `22022` mesmo e clique em Check Again de novo.
+  a porta SSH do servidor e clique em Check Again de novo.
 - Passaram 10 minutos e o comando não mostra `coolify-proxy` → não medido nesta versão
   (na VPS de teste ele sempre subiu sozinho). Abra Servers › localhost › Proxy no painel e
   veja o que ele diz.
@@ -274,7 +270,7 @@ TRAEFIK_NETWORK=coolify \
 TRAEFIK_ENTRYPOINT=https \
 TRAEFIK_ENTRYPOINT_HTTP=http \
 API_GW_HTTP_PORT=8001 \
-bash hostgator-setup-kit/install-single-server.sh --domain crm.SEUDOMINIO.com.br
+bash vps-setup-kit/install-single-server.sh --domain crm.SEUDOMINIO.com.br
 ```
 
 O que cada linha diz ao instalador:
@@ -498,7 +494,7 @@ Todos os números, as réguas e o que ficou de fora estão em
 Na VPS:
 
 ```bash
-cd ~/deskcommcrm && bash hostgator-setup-kit/update.sh
+cd ~/deskcommcrm && bash vps-setup-kit/update.sh
 ```
 
 Ele atualiza o CRM **e** o banco. A porta do banco (8001) e a rede do proxy ficam como
@@ -538,7 +534,7 @@ VPS se perder sem uma cópia fora dela, **tudo se perde**.
 **1. Faça o backup e guarde uma cópia protegida**, na VPS:
 
 ```bash
-cd ~/deskcommcrm && (umask 077 && bash hostgator-setup-kit/backup.sh)
+cd ~/deskcommcrm && (umask 077 && bash vps-setup-kit/backup.sh)
 D=~/deskcomm-guardado-$(date +%F-%H%M); mkdir -p -m 700 $D && cp -p .env $D/env && cp -p .runtime/supabase/.env $D/env-supabase && cp -p .runtime/admin-credentials $D/ && cp -rp backups $D/
 ```
 
@@ -559,7 +555,7 @@ a leitura aberta (`644`), e quem os protegia era a pasta fechada.
   **seu computador**:
 
   ```bash
-  scp -P 22022 -r root@SEU-IP:deskcomm-guardado-AAAA-MM-DD-HHMM/backups .
+  scp -P PORTA-SSH -r root@SEU-IP:deskcomm-guardado-AAAA-MM-DD-HHMM/backups .
   ```
 
 - as **chaves** (`env`, `env-supabase` e `admin-credentials`, na mesma pasta guardada).
@@ -570,7 +566,7 @@ a leitura aberta (`644`), e quem os protegia era a pasta fechada.
 Levar a cópia para fora não foi medido nesta versão.
 
 **Restaurar:** o kit tem o `restore.sh`
-([`hostgator-setup-kit/restore.sh`](../../hostgator-setup-kit/restore.sh)), que só
+([`vps-setup-kit/restore.sh`](../../vps-setup-kit/restore.sh)), que só
 restaura num banco vazio. Restaurar não foi medido nesta versão.
 
 ## Problemas comuns
@@ -664,7 +660,7 @@ WhatsApp e a configuração. Não tem volta.** Faça o backup e leve-o para fora
 **1. Backup e cópia protegida** (o mesmo da seção [Backup](#backup-o-banco-agora-mora-nesta-vps)):
 
 ```bash
-cd ~/deskcommcrm && (umask 077 && bash hostgator-setup-kit/backup.sh)
+cd ~/deskcommcrm && (umask 077 && bash vps-setup-kit/backup.sh)
 D=~/deskcomm-guardado-$(date +%F-%H%M); mkdir -p -m 700 $D && cp -p .env $D/env && cp -p .runtime/supabase/.env $D/env-supabase && cp -p .runtime/admin-credentials $D/ && cp -rp backups $D/
 ```
 

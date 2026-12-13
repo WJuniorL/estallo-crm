@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # conferir-isolamento-do-kit.sh — roda a conferência de regras de isolamento do
-# `hostgator-setup-kit/update.sh` contra um banco que acabou de receber o
+# `vps-setup-kit/update.sh` contra um banco que acabou de receber o
 # `supabase/baseline.sql` deste checkout (issue #1909).
 #
 #   bash scripts/conferir-isolamento-do-kit.sh <container> <banco>
@@ -60,7 +60,7 @@ set -euo pipefail
 CONTAINER="${1:?uso: $0 <container> <banco>}"
 BANCO="${2:?uso: $0 <container> <banco>}"
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
-KIT="$ROOT/hostgator-setup-kit"
+KIT="$ROOT/vps-setup-kit"
 
 release="${CONFERENCIA_KIT_RELEASE:-}"
 if [ -z "$release" ] && [ -n "${GH_TOKEN:-}" ] && command -v gh >/dev/null 2>&1; then
@@ -88,7 +88,11 @@ update_sh_da() {  # update_sh_da <tag> — caminho de uma cópia do update.sh da
     [ "$(git -C "$ROOT" rev-parse --is-shallow-repository)" = true ] && profundidade="--depth=1"
     git -C "$ROOT" fetch -q --no-tags $profundidade "${CONFERENCIA_KIT_REMOTE:-origin}" "+refs/tags/$1:refs/tags/$1"
   fi
-  git -C "$ROOT" show "$1:hostgator-setup-kit/update.sh" > "$TMP/$1"
+  local caminho="vps-setup-kit/update.sh"
+  if ! git -C "$ROOT" cat-file -e "$1:$caminho" 2>/dev/null; then
+    caminho="$(git -C "$ROOT" ls-tree -r --name-only "$1" | grep -E '^[^/]+-setup-kit/update\.sh$')"
+  fi
+  git -C "$ROOT" show "$1:$caminho" > "$TMP/$1"
   printf '%s' "$TMP/$1"
 }
 

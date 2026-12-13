@@ -57107,6 +57107,379 @@ grant execute on function public.fn_otis_anti_loop(uuid, uuid, integer, integer)
 
 notify pgrst, 'reload schema';
 
+-- ---- Tolerância do plano expirado (migration 0738) ----
+-- manifest: aplica cinco dias corridos para renovação e protege as escritas diretas da empresa sem retirar a leitura dos dados.
+
+create or replace function public.fn_cobranca_fim_da_tolerancia(p_assinatura public.cobranca_assinaturas)
+returns timestamptz
+language sql
+stable
+set search_path = ''
+as $$
+  select (case p_assinatura.estado
+    when 'em_atraso' then p_assinatura.vencida_desde
+    when 'cancelada' then coalesce(p_assinatura.proximo_vencimento, p_assinatura.vencida_desde)
+    when 'trial' then p_assinatura.trial_ate
+  end) + interval '120 hours'
+$$;
+
+revoke execute on function public.fn_cobranca_fim_da_tolerancia(public.cobranca_assinaturas) from public, anon, authenticated;
+grant execute on function public.fn_cobranca_fim_da_tolerancia(public.cobranca_assinaturas) to service_role;
+
+create or replace function public.fn_org_operante(p_org uuid)
+returns boolean
+language sql
+stable
+security invoker
+set search_path = ''
+as $$
+  select exists (
+    select 1
+      from public.organizations o
+      left join public.cobranca_assinaturas a on a.organization_id = o.id
+     where o.id = p_org
+       and o.status = 'active'
+       and coalesce(public.fn_cobranca_fim_da_tolerancia(a) > now(), true)
+  );
+$$;
+
+revoke execute on function public.fn_org_operante(uuid) from public, anon, authenticated;
+grant execute on function public.fn_org_operante(uuid) to service_role;
+
+create or replace function public.fn_cobranca_suspender_se_devendo(p_org uuid, p_motivo text)
+returns jsonb
+language plpgsql
+security invoker
+set search_path = ''
+as $$
+begin
+  perform 1
+    from public.cobranca_assinaturas a
+   where a.organization_id = p_org
+     and public.fn_cobranca_fim_da_tolerancia(a) <= now()
+   for update;
+  if not found then
+    return jsonb_build_object('changed', false, 'motivo', 'nao_deve');
+  end if;
+  return public.fn_suspender_organizacao(p_org, 'cobranca', p_motivo, null);
+end;
+$$;
+
+revoke execute on function public.fn_cobranca_suspender_se_devendo(uuid, text) from public, anon, authenticated;
+grant execute on function public.fn_cobranca_suspender_se_devendo(uuid, text) to service_role;
+
+-- A escrita direta pela REST e as RPCs invoker continuam sujeitas à RLS.
+-- Para não revelar o estado da assinatura de outra empresa, a função também
+-- verifica o vínculo do usuário antes de informar se uma escrita é permitida.
+create or replace function public.fn_plano_permite_escrita(p_org uuid)
+returns boolean
+language sql
+stable
+security definer
+set search_path = ''
+as $$
+  select (
+    p_org in (select * from public.fn_user_org_ids()) or public.fn_is_platform_admin()
+  ) and not exists (
+    select 1
+      from public.cobranca_assinaturas a
+     where a.organization_id = p_org
+       and public.fn_cobranca_fim_da_tolerancia(a) <= now()
+  )
+$$;
+
+revoke execute on function public.fn_plano_permite_escrita(uuid) from public, anon;
+grant execute on function public.fn_plano_permite_escrita(uuid) to authenticated;
+
+-- RPCs SECURITY DEFINER podem gravar sem passar pela RLS da sessão.
+-- O papel da conexão permite distinguir essas chamadas das rotinas de serviço.
+create or replace function public.fn_plano_bloquear_escrita_indireta()
+returns trigger
+language plpgsql
+security invoker
+set search_path = ''
+as $$
+declare
+  org_anterior uuid;
+  org_nova uuid;
+begin
+  if current_user <> 'authenticated' and current_setting('role', true) = 'authenticated' then
+    if tg_op <> 'INSERT' then org_anterior := (to_jsonb(old)->>tg_argv[0])::uuid; end if;
+    if tg_op <> 'DELETE' then org_nova := (to_jsonb(new)->>tg_argv[0])::uuid; end if;
+    if exists (
+      select 1 from public.cobranca_assinaturas a
+       where a.organization_id in (org_anterior, org_nova)
+         and public.fn_cobranca_fim_da_tolerancia(a) <= now()
+    ) then
+      raise exception 'plano_expirado' using errcode = '42501';
+    end if;
+  end if;
+  if tg_op = 'DELETE' then return old; end if;
+  return new;
+end
+$$;
+revoke execute on function public.fn_plano_bloquear_escrita_indireta() from public, anon, authenticated;
+
+do $$
+declare
+  tabela record;
+  regra text;
+begin
+  for tabela in
+    select c.relname, case when c.relname = 'organizations' then 'id' else 'organization_id' end as org,
+           array(
+             select distinct p.polcmd::text
+               from pg_catalog.pg_policy p
+              where p.polrelid = c.oid and p.polpermissive
+                and exists (
+                  select 1 from unnest(p.polroles) as papel(oid)
+                   where case when papel.oid = 0 then true
+                              else pg_has_role('authenticated', papel.oid, 'USAGE') end
+                )
+           ) as comandos_permitidos
+      from pg_catalog.pg_class c
+      join pg_catalog.pg_namespace n on n.oid = c.relnamespace
+     where n.nspname = 'public'
+       and c.relkind in ('r', 'p')
+       and c.relrowsecurity
+       and exists (
+         select 1 from pg_catalog.pg_attribute a
+          where a.attrelid = c.oid and a.attnum > 0 and not a.attisdropped
+            and a.atttypid = 'uuid'::regtype
+            and a.attname = case when c.relname = 'organizations' then 'id' else 'organization_id' end
+       )
+  loop
+    regra := format('(%I is null or public.fn_plano_permite_escrita(%I))', tabela.org, tabela.org);
+    execute format('drop policy if exists plano_expirado_insert on public.%I', tabela.relname);
+    execute format('drop policy if exists plano_expirado_update on public.%I', tabela.relname);
+    execute format('drop policy if exists plano_expirado_delete on public.%I', tabela.relname);
+    -- Só restringe operações já abertas pela RLS. Tabelas que só o serviço
+    -- ou uma RPC protegida pode gravar continuam sem políticas de escrita.
+    if tabela.comandos_permitidos && array['a', '*'] then
+      execute format('create policy plano_expirado_insert on public.%I as restrictive for insert to authenticated with check (%s)', tabela.relname, regra);
+    end if;
+    if tabela.comandos_permitidos && array['w', '*'] then
+      execute format('create policy plano_expirado_update on public.%I as restrictive for update to authenticated using (%s) with check (%s)', tabela.relname, regra, regra);
+    end if;
+    if tabela.comandos_permitidos && array['d', '*'] then
+      execute format('create policy plano_expirado_delete on public.%I as restrictive for delete to authenticated using (%s)', tabela.relname, regra);
+    end if;
+    execute format('drop trigger if exists trg_plano_expirado_escrita_indireta on public.%I', tabela.relname);
+    execute format(
+      'create trigger trg_plano_expirado_escrita_indireta before insert or update or delete on public.%I for each row execute function public.fn_plano_bloquear_escrita_indireta(%L)',
+      tabela.relname, tabela.org
+    );
+  end loop;
+
+  if to_regclass('storage.objects') is not null then
+    regra := $regra$case
+      when split_part(name, '/', 1) ~* '^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$'
+      then public.fn_plano_permite_escrita(split_part(name, '/', 1)::uuid)
+      else true
+    end$regra$;
+    execute 'drop policy if exists plano_expirado_insert on storage.objects';
+    execute 'drop policy if exists plano_expirado_update on storage.objects';
+    execute 'drop policy if exists plano_expirado_delete on storage.objects';
+    execute format('create policy plano_expirado_insert on storage.objects as restrictive for insert to authenticated with check (%s)', regra);
+    execute format('create policy plano_expirado_update on storage.objects as restrictive for update to authenticated using (%s) with check (%s)', regra, regra);
+    execute format('create policy plano_expirado_delete on storage.objects as restrictive for delete to authenticated using (%s)', regra);
+  end if;
+end $$;
+
+-- manifest: soma o equivalente mensal dos planos ativos de produção à visão de margem da plataforma.
+
+create or replace function public.fn_admin_otis_uso(p_desde timestamptz, p_incluir_mensalidade boolean)
+returns table (
+  organization_id uuid,
+  coins_consumidos numeric,
+  coins_assistente numeric,
+  chamadas bigint,
+  chamadas_sem_custo bigint,
+  custo_cents numeric,
+  custo_assistente_cents numeric,
+  coins_vendidos bigint,
+  recargas_cents bigint,
+  recargas_sem_valor bigint,
+  mensalidade_brl_cents bigint
+)
+language sql
+stable
+security definer
+set search_path = ''
+as $$
+  with uso as (
+    select * from public.fn_admin_otis_uso(p_desde)
+  ),
+  mensalidades as (
+    select a.organization_id,
+           round(p.preco_cents::numeric / case p.intervalo
+             when 'semestre' then 6
+             when 'ano' then 12
+             else 1
+           end)::bigint as mensalidade_brl_cents
+      from public.cobranca_assinaturas a
+      join public.cobranca_planos p on p.id = a.plano_id
+     where p_incluir_mensalidade and a.estado = 'ativa'
+       and a.modo = 'producao' and a.provedor_assinatura_id is not null
+  )
+  select coalesce(u.organization_id, m.organization_id),
+         coalesce(u.coins_consumidos, 0), coalesce(u.coins_assistente, 0),
+         coalesce(u.chamadas, 0), coalesce(u.chamadas_sem_custo, 0),
+         coalesce(u.custo_cents, 0), coalesce(u.custo_assistente_cents, 0),
+         coalesce(u.coins_vendidos, 0), coalesce(u.recargas_cents, 0), coalesce(u.recargas_sem_valor, 0),
+         coalesce(m.mensalidade_brl_cents, 0)
+    from uso u
+    full join mensalidades m on m.organization_id = u.organization_id
+$$;
+
+revoke execute on function public.fn_admin_otis_uso(timestamptz, boolean) from public, anon, authenticated;
+grant execute on function public.fn_admin_otis_uso(timestamptz, boolean) to service_role;
+
+-- manifest: permite propostas de rascunho de agente e de automação desativada, além de funis.
+
+alter table public.otis_propostas
+  drop constraint if exists otis_propostas_acao_check;
+alter table public.otis_propostas
+  add constraint otis_propostas_acao_check check (acao in ('criar_funil', 'criar_agente', 'criar_automacao'));
+
+-- manifest: reserva e retira o saldo do pacote por ordem de compra e registra estornos idempotentes da Stripe.
+
+create table if not exists public.otis_recarga_estornos (
+  movimento_id uuid primary key references public.otis_movimentos(id) on delete cascade,
+  organization_id uuid not null references public.organizations(id) on delete cascade,
+  tentativa uuid not null default gen_random_uuid(),
+  estado text not null check (estado in ('reservado', 'confirmado', 'cancelado')),
+  usados integer not null check (usados >= 0),
+  retirados integer not null check (retirados >= 0),
+  stripe_ref text,
+  updated_at timestamptz not null default now()
+);
+alter table public.otis_recarga_estornos enable row level security;
+revoke all on public.otis_recarga_estornos from public, anon, authenticated;
+grant select, insert, update, delete on public.otis_recarga_estornos to service_role;
+
+-- O débito existente já consome a franquia primeiro. O saldo de recarga é
+-- distribuído dos pacotes mais novos aos mais antigos, o inverso do consumo.
+create or replace function public.fn_otis_recargas_para_estorno(p_org uuid)
+returns table (
+  id uuid, sessao_id text, coins integer, valor_cents integer,
+  usados integer, restantes integer, estado text, criada_em timestamptz
+)
+language sql stable security definer set search_path = ''
+as $$
+  with saldo as (
+    select coalesce(
+      (select s.recarga_coins from public.otis_saldos s where s.organization_id = p_org),
+      (select -sum(m.coins) from public.otis_movimentos m where m.organization_id = p_org
+        and (m.chave_idem like 'recarga\_guardada:%' or m.chave_idem like 'recarga\_devolvida:%')),
+      0
+    ) as disponivel
+  ),
+  compras as (
+    select m.id, substr(m.chave_idem, 9) as sessao, m.coins, m.valor_cents, m.created_at,
+           e.estado, e.usados, e.retirados,
+           coalesce(sum(m.coins) filter (where e.estado is null or e.estado = 'cancelado')
+             over (order by m.created_at desc, m.id desc rows between unbounded preceding and 1 preceding), 0) as coins_mais_novos
+      from public.otis_movimentos m
+      left join public.otis_recarga_estornos e on e.movimento_id = m.id and e.organization_id = p_org
+     where m.organization_id = p_org and m.tipo = 'recarga' and left(m.chave_idem, 11) = 'recarga:cs_'
+  ),
+  calculado as (
+    select c.*, greatest(0, least(c.coins, s.disponivel - c.coins_mais_novos))::integer as livre
+      from compras c cross join saldo s
+  )
+  select c.id, c.sessao, c.coins, c.valor_cents,
+         case when c.estado in ('reservado', 'confirmado') then c.usados else c.coins - c.livre end,
+         case when c.estado in ('reservado', 'confirmado') then c.retirados else c.livre end,
+         coalesce(c.estado, 'disponivel'), c.created_at
+    from calculado c
+$$;
+revoke execute on function public.fn_otis_recargas_para_estorno(uuid) from public, anon, authenticated;
+grant execute on function public.fn_otis_recargas_para_estorno(uuid) to service_role;
+
+create or replace function public.fn_otis_estorno_da_recarga(
+  p_org uuid, p_movimento uuid, p_operacao text, p_stripe_ref text default null, p_tentativa uuid default null
+)
+returns jsonb
+language plpgsql security definer set search_path = ''
+as $$
+declare
+  v_recarga record;
+  v_atual public.otis_recarga_estornos;
+  v_delta integer;
+  v_tipo text;
+  v_saldo_ativo boolean;
+begin
+  if p_operacao is null or p_operacao not in ('reservar', 'confirmar', 'cancelar') then raise exception 'operacao_de_estorno_invalida'; end if;
+  if p_operacao = 'confirmar' and (p_stripe_ref is null or left(p_stripe_ref, 3) <> 're_') then
+    raise exception 'referencia_de_estorno_invalida';
+  end if;
+
+  perform pg_catalog.pg_advisory_xact_lock(pg_catalog.hashtextextended('otis:estorno:' || p_org::text, 0));
+  perform 1 from public.otis_saldos where organization_id = p_org for update;
+  v_saldo_ativo := found;
+  select * into v_recarga from public.fn_otis_recargas_para_estorno(p_org) r where r.id = p_movimento;
+  if not found then return jsonb_build_object('estado', 'ausente'); end if;
+  select * into v_atual from public.otis_recarga_estornos where movimento_id = p_movimento and organization_id = p_org;
+  if v_atual.estado = 'confirmado' then
+    return jsonb_build_object('estado', 'confirmado', 'mudou', false, 'usados', v_atual.usados);
+  end if;
+
+  if p_operacao = 'cancelar' then
+    if v_atual.estado is distinct from 'reservado' or v_atual.tentativa is distinct from p_tentativa then
+      return jsonb_build_object('estado', 'ignorado');
+    end if;
+    v_delta := v_atual.retirados;
+    v_tipo := 'cancelado';
+  elsif v_atual.estado = 'reservado' then
+    if p_operacao = 'reservar' then
+      return jsonb_build_object('estado', 'reservado', 'tentativa', v_atual.tentativa, 'usados', v_atual.usados, 'mudou', false);
+    end if;
+    v_tipo := 'confirmado';
+  else
+    if p_operacao = 'reservar' and v_recarga.usados > 20 then
+      return jsonb_build_object('estado', 'uso_excedido', 'usados', v_recarga.usados);
+    end if;
+    insert into public.otis_recarga_estornos (movimento_id, organization_id, estado, usados, retirados)
+      values (p_movimento, p_org, 'reservado', v_recarga.usados, v_recarga.restantes)
+      on conflict (movimento_id) do update set estado = excluded.estado, tentativa = gen_random_uuid(),
+        usados = excluded.usados, retirados = excluded.retirados, stripe_ref = null
+      returning * into v_atual;
+    v_delta := -v_atual.retirados;
+    v_tipo := case when p_operacao = 'confirmar' then 'confirmado' else 'reservado' end;
+  end if;
+
+  if v_delta <> 0 then
+    if v_saldo_ativo then
+      update public.otis_saldos set recarga_coins = recarga_coins + v_delta, updated_at = now()
+       where organization_id = p_org;
+    else
+      insert into public.otis_movimentos (organization_id, tipo, coins, chave_idem)
+        values (p_org, 'ajuste', -v_delta,
+          case when v_delta < 0 then 'recarga_devolvida:' else 'recarga_guardada:' end
+            || 'estorno:' || v_atual.tentativa::text);
+    end if;
+  end if;
+
+  update public.otis_recarga_estornos set estado = v_tipo, stripe_ref = p_stripe_ref, updated_at = now()
+   where movimento_id = p_movimento and organization_id = p_org;
+  if v_tipo = 'confirmado' then
+    insert into public.otis_movimentos (organization_id, tipo, coins, chave_idem)
+      values (p_org, 'estorno', -v_atual.retirados, 'estorno:' || p_movimento::text)
+      on conflict (organization_id, chave_idem) do nothing;
+    if v_atual.usados > 20 then
+      insert into public.agent_inbox_items (organization_id, kind, severity, title, body, ref_kind, ref_id)
+        values (null, 'cobranca', 'warn', 'Estorno de recarga acima do limite de uso',
+          pg_catalog.format('O estorno foi confirmado pela Stripe após o uso de %s coins do pacote. O saldo restante foi retirado.', v_atual.usados),
+          'otis_recarga', p_movimento);
+    end if;
+  end if;
+  return jsonb_build_object('estado', v_tipo, 'tentativa', v_atual.tentativa, 'mudou', true,
+    'usados', v_atual.usados, 'retirados', v_atual.retirados);
+end $$;
+revoke execute on function public.fn_otis_estorno_da_recarga(uuid, uuid, text, text, uuid) from public, anon, authenticated;
+grant execute on function public.fn_otis_estorno_da_recarga(uuid, uuid, text, text, uuid) to service_role;
+
 -- ---- VARREDURA anon: função nova nasce exposta em quem ATUALIZA (migration 0116) ----
 --
 -- ⚠️ DE PROPÓSITO, NENHUMA FUNÇÃO É CRIADA DEPOIS DESTE BLOCO. Apêndice que cria

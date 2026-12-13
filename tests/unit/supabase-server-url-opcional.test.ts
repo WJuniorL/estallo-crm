@@ -20,7 +20,7 @@ import {
  * Uma instalação tem hoje UM endereço de Supabase só, e ele é público por
  * necessidade: `NEXT_PUBLIC_SUPABASE_URL` é queimada no bundle e entregue ao
  * navegador por `<PublicEnvScript/>`. Numa instalação com o Supabase na mesma
- * rede (Kong/self-host, o caminho que o `hostgator-setup-kit/healthcheck.sh`
+ * rede (Kong/self-host, o caminho que o `vps-setup-kit/healthcheck.sh`
  * já reconhece como topologia válida) o caminho curto existe e não precisa sair
  * para a internet — mas colocá-lo na `NEXT_PUBLIC_*` publicaria o endpoint
  * interno para qualquer pessoa que abrir as ferramentas do navegador.

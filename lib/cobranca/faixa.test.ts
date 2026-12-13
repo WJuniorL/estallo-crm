@@ -47,7 +47,7 @@ describe("faixaDaCobranca (PR 3a)", () => {
 
   it("⭐ em atraso: a faixa leva ao link de pagamento", () => {
     expect(faixaDaCobranca(linha({ estado: "em_atraso", vencida_desde: em(-48), link_de_pagamento: "https://invoice.stripe.com/i/x" }), AGORA)).toEqual({
-      tipo: "atraso", desde: em(-48), link: "https://invoice.stripe.com/i/x",
+      tipo: "tolerancia", ate: em(72), link: "https://invoice.stripe.com/i/x", administra: true,
     });
   });
 
@@ -56,15 +56,17 @@ describe("faixaDaCobranca (PR 3a)", () => {
   });
 
   it("cancelada e sem período pago: assinar de novo", () => {
-    expect(faixaDaCobranca(linha({ estado: "cancelada", proximo_vencimento: em(-1) }), AGORA)).toEqual({ tipo: "cancelada" });
+    expect(faixaDaCobranca(linha({ estado: "cancelada", proximo_vencimento: em(-121) }), AGORA)).toEqual({ tipo: "cancelada" });
   });
 
   it("⭐ teste grátis que acabou SEM assinatura: a faixa diz isso (a empresa nunca pagou nada) e leva a assinar", () => {
-    expect(faixaDaCobranca(linha({ estado: "em_atraso", vencida_desde: em(-24), provedor: null }), AGORA)).toEqual({ tipo: "teste_acabou", desde: em(-24) });
+    expect(faixaDaCobranca(linha({ estado: "em_atraso", vencida_desde: em(-121), provedor: null }), AGORA)).toEqual({ tipo: "teste_acabou", desde: em(-121) });
   });
 
   it("⭐ quem não administra vê só o atraso, sem link, para avisar quem administra", () => {
-    expect(faixaDaCobranca(linha({ estado: "em_atraso", vencida_desde: em(-48), link_de_pagamento: "https://x" }), AGORA, false)).toEqual({ tipo: "avise_o_admin" });
+    expect(faixaDaCobranca(linha({ estado: "em_atraso", vencida_desde: em(-48), link_de_pagamento: "https://x" }), AGORA, false)).toEqual({
+      tipo: "tolerancia", ate: em(72), link: null, administra: false,
+    });
     expect(faixaDaCobranca(linha({ estado: "trial", trial_ate: em(48) }), AGORA, false)).toBeNull();
   });
 

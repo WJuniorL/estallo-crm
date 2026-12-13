@@ -32,7 +32,7 @@ describe("pr-alcanca-o-e2e", () => {
     [".github/workflows/e2e.yml"],
     [".github/actions/preparar-node/action.yml"],
     ["lib/agent-engine/playbooks/platform.md"],
-    ["hostgator-setup-kit/install.sh"],
+    ["vps-setup-kit/install.sh"],
   ])("%s → roda", (caminho) => {
     expect(responde(["docs/leia.md", caminho])).toBe("sim");
   });

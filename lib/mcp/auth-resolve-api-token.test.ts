@@ -95,9 +95,10 @@ type Resposta = { data: LinhaDoToken | null; error: { message: string } | null }
 /** O que `fn_plano_libera_api` responde no caso (padrão: o plano libera). */
 let planoLibera: { data: boolean | null; error: { message: string } | null } = { data: true, error: null };
 
-function adminDeTokens(resposta: Resposta, reg: Registro) {
+function adminDeTokens(resposta: Resposta, reg: Registro, operante: boolean) {
   return {
     rpc: async (nome: string) => {
+      if (nome === "fn_org_operante") return { data: operante, error: null };
       if (nome !== "fn_plano_libera_api") throw new Error(`rpc inesperado: ${nome}`);
       return planoLibera;
     },
@@ -130,10 +131,10 @@ function adminDeTokens(resposta: Resposta, reg: Registro) {
   };
 }
 
-function armar(resposta: Resposta, libera: typeof planoLibera = { data: true, error: null }): Registro {
+function armar(resposta: Resposta, libera: typeof planoLibera = { data: true, error: null }, operante = true): Registro {
   planoLibera = libera;
   const reg: Registro = { colunas: [], filtros: [], updates: [], filtrosDeUpdate: [], idsAtualizados: [] };
-  vi.mocked(createAdminClient).mockReturnValue(adminDeTokens(resposta, reg) as never);
+  vi.mocked(createAdminClient).mockReturnValue(adminDeTokens(resposta, reg, operante) as never);
   return reg;
 }
 
@@ -438,6 +439,13 @@ describe("validateBearerToken — a tradução para MCP não mudou", () => {
     armar(achou(linhaViva()));
     const r = await validateBearerToken(`Bearer ${PLAINTEXT}`, { permiteOrgSuspensa: true });
     expect(r).not.toHaveProperty("orgSuspensa");
+  });
+
+  it("recusa o token após a tolerância mesmo antes de a cobrança gravar a suspensão", async () => {
+    const registro = armar(achou(linhaViva()), undefined, false);
+    await expect(validateBearerToken(`Bearer ${PLAINTEXT}`))
+      .rejects.toMatchObject({ httpStatus: 403, codigo: "org_suspended" });
+    expect(registro.updates).toEqual([]);
   });
 
   it("erro que NÃO é `ApiTokenError` sobe inteiro, sem virar recusa de auth", async () => {

@@ -16,6 +16,7 @@
 import type { NextRequest, NextResponse } from "next/server";
 import { fail, ok } from "@/lib/api/wrappers";
 import { audit } from "@/lib/audit";
+import { consultarAcessoDaAssinatura } from "@/lib/cobranca/acesso-da-assinatura-db";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { slugToEvent } from "@/lib/nuvemshop/config";
 import { verifyHmac } from "@/lib/nuvemshop/oauth";
@@ -101,6 +102,14 @@ export async function POST(req: NextRequest, ctx: RouteCtx): Promise<NextRespons
       metadata: { event, store_id: storeId },
     });
     return fail("unauthenticated", "invalid_signature", 401);
+  }
+
+  try {
+    if ((await consultarAcessoDaAssinatura(admin, integration.organization_id)).tipo === "somente_leitura") {
+      return ok({ accepted: false, reason: "plano_expirado" });
+    }
+  } catch {
+    return fail("upstream_unavailable", "assinatura_indisponivel", 503);
   }
 
   const externalId = externalIdFor(event, body);

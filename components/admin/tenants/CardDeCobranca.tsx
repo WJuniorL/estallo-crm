@@ -8,7 +8,6 @@ import { toast } from "sonner";
 import { showApiError } from "@/components/feedback/ApiErrorToast";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
-import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { useT } from "@/hooks/i18n/useT";
 import { apiClient } from "@/lib/api/client";
@@ -31,11 +30,6 @@ export interface AssinaturaDoCard {
   provedor: string | null;
   plano_agendado_id: string | null;
   proximo_vencimento: string | null;
-}
-
-/** `YYYY-MM-DD` do campo de data → fim daquele dia no fuso de quem clicou, em ISO UTC. */
-export function fimDoDia(dia: string): string {
-  return new Date(`${dia}T23:59:59`).toISOString();
 }
 
 /** A frase de cada recurso que passa do plano; `{n}` é quanto remover. */
@@ -91,7 +85,6 @@ export function CardDeCobranca({
   const queryClient = useQueryClient();
   const ativos = planos.filter((p) => p.arquivado_em === null);
   const [escolhido, setEscolhido] = useState(ativos[0]?.id ?? "");
-  const [prazo, setPrazo] = useState("");
   const [ocupado, setOcupado] = useState(false);
   const [remover, setRemover] = useState<ReturnType<typeof oQueRemover>>([]);
   const base = `/api/v1/admin/tenants/${orgId}/assinatura`;
@@ -121,7 +114,7 @@ export function CardDeCobranca({
       <h2 id="cobranca-do-tenant" className="text-base font-semibold">{t("Cobrança")}</h2>
       {suspensaPorCobranca && (
         <p role="status" className="text-sm text-warning-fg">
-          {t("Suspensa por falta de pagamento. Dar prazo ou tornar isenta a reativa na hora.")}
+          {t("Suspensa por falta de pagamento. A empresa volta a operar quando o pagamento for confirmado.")}
         </p>
       )}
       {assinatura ? (
@@ -143,12 +136,6 @@ export function CardDeCobranca({
             <>
               <dt className="text-muted-foreground">{t("Teste grátis até")}</dt>
               <dd>{data.format(new Date(assinatura.trial_ate))}</dd>
-            </>
-          )}
-          {assinatura.prazo_extra_ate && (
-            <>
-              <dt className="text-muted-foreground">{t("Prazo extra até")}</dt>
-              <dd>{data.format(new Date(assinatura.prazo_extra_ate))}</dd>
             </>
           )}
         </dl>
@@ -224,21 +211,6 @@ export function CardDeCobranca({
 
       {(assinatura || suspensaPorCobranca) && (
         <div className="flex flex-wrap items-end gap-2">
-          {assinatura && (
-            <>
-              <div className="space-y-1">
-                <Label htmlFor="prazo-ate">{t("Dar prazo até")}</Label>
-                <Input id="prazo-ate" type="date" value={prazo} onChange={(e) => setPrazo(e.target.value)} />
-              </div>
-              <Button
-                variant="outline"
-                disabled={ocupado || !prazo}
-                onClick={() => agir(() => apiClient.post(`${base}/prazo`, { ate: fimDoDia(prazo) }), t("Prazo concedido."))}
-              >
-                {t("Dar prazo")}
-              </Button>
-            </>
-          )}
           <Button variant="outline" disabled={ocupado} onClick={() => agir(() => apiClient.delete(base), t("A empresa agora é isenta."))}>
             {t("Tornar isenta")}
           </Button>

@@ -7,21 +7,26 @@ import { Button } from "@/components/ui/button";
 import { useT } from "@/hooks/i18n/useT";
 import { apiClient } from "@/lib/api/client";
 import { ApiError } from "@/lib/api/types";
+import type { PropostaDoOtis as PropostaGravada } from "@/lib/otis/propostas";
 import type { Message } from "@/lib/types/messaging";
 
-export interface Proposta {
+export type Proposta = PropostaGravada & {
   id: string;
-  acao: "criar_funil";
-  dados: { name: string; description: string | null };
   expira_em: string;
   confirmada_em?: string;
-}
+};
+
+const textoDaProposta = {
+  criar_funil: { titulo: "Criar funil de vendas", confirmacao: "Funil criado.", href: "/app/kanban", link: "Abrir funis" },
+  criar_agente: { titulo: "Criar rascunho de agente de IA", confirmacao: "Rascunho de agente criado.", href: "/app/ai/agents", link: "Abrir agentes" },
+  criar_automacao: { titulo: "Criar automação desativada", confirmacao: "Automação criada e desativada.", href: "/app/settings/automacoes", link: "Abrir automações" },
+} satisfies Record<PropostaGravada["acao"], { titulo: string; confirmacao: string; href: string; link: string }>;
 
 /** Só a resposta do Otis carrega proposta (`external_id` dele, gravado pelo servidor). */
 export function propostaDaMensagem(m: Message): Proposta | null {
   if (!m.external_id?.startsWith("otis-resposta:")) return null;
   const p = m.metadata?.otis_proposta as Proposta | undefined;
-  return p?.acao === "criar_funil" && typeof p.dados?.name === "string" ? p : null;
+  return p && Object.hasOwn(textoDaProposta, p.acao) && typeof p.dados?.name === "string" ? p : null;
 }
 
 /** O que o Otis propôs e o botão que confirma. Nada acontece sem este clique. */
@@ -31,6 +36,8 @@ export function PropostaDoOtis({ proposta }: { proposta: Proposta }) {
   const [feita, setFeita] = useState(false);
   const [erro, setErro] = useState<string | null>(null);
   const confirmada = feita || Boolean(proposta.confirmada_em);
+  const texto = textoDaProposta[proposta.acao];
+  const descricao = "description" in proposta.dados ? proposta.dados.description : undefined;
   // Medido ao montar; um clique depois do prazo o servidor recusa com a mesma frase.
   const [expirada] = useState(() => Date.parse(proposta.expira_em) <= Date.now());
 
@@ -49,14 +56,14 @@ export function PropostaDoOtis({ proposta }: { proposta: Proposta }) {
 
   return (
     <div className="mt-2 flex flex-col gap-1 rounded-md border border-border bg-background p-3 text-foreground">
-      <p className="text-xs text-muted-foreground">{t("Criar funil de vendas")}</p>
+      <p className="text-xs text-muted-foreground">{t(texto.titulo)}</p>
       <p className="font-semibold wrap-anywhere">{proposta.dados.name}</p>
-      {proposta.dados.description && <p className="text-sm wrap-anywhere">{proposta.dados.description}</p>}
+      {descricao && <p className="text-sm wrap-anywhere">{descricao}</p>}
       {confirmada ? (
         <p role="status" className="text-sm">
-          {t("Funil criado.")}{" "}
-          <Link href="/app/kanban" className="font-semibold underline">
-            {t("Abrir funis")}
+          {t(texto.confirmacao)}{" "}
+          <Link href={texto.href} className="font-semibold underline">
+            {t(texto.link)}
           </Link>
         </p>
       ) : expirada ? (

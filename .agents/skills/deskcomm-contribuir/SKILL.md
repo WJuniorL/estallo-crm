@@ -132,7 +132,7 @@ rm -f tsconfig*.tsbuildinfo; pnpm typecheck; echo exit=$?
 pnpm lint; echo exit=$?
 pnpm lint:channels; echo exit=$?
 pnpm test:unit > /tmp/vt.log 2>&1; echo exit=$?; grep -aE "Test Files|Tests " /tmp/vt.log | tail -2
-pnpm test:shell; echo exit=$?          # se tocou hostgator-setup-kit/, Dockerfile* ou compose
+pnpm test:shell; echo exit=$?          # se tocou vps-setup-kit/, Dockerfile* ou compose
 pnpm test:db; echo exit=$?             # se tocou schema/RLS/RBAC (precisa de Docker)
 pnpm build; echo exit=$?
 ```

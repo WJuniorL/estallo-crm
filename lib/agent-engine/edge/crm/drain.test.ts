@@ -22,7 +22,7 @@ it('org em ai_dispatch_mode=external: evento vira done SEM enfileirar job', asyn
   const query = vi.fn().mockImplementation((sql: string) => {
     calls.push(sql);
     if (sql.includes('returning e.id')) return { rows: [event] };            // claim
-    if (sql.includes("ai_dispatch_mode")) return { rows: [{ mode: 'external', status: 'active' }] }; // guard
+    if (sql.includes("ai_dispatch_mode")) return { rows: [{ mode: 'external', operante: true }] }; // guard
     if (sql.includes('is_group')) return { rows: [{ is_group: false }] };
     return { rows: [] };                                                      // reaper / done
   });
@@ -39,13 +39,13 @@ it('org não operante: evento vira done SEM job, antes de qualquer outra consult
   const query = vi.fn().mockImplementation((sql: string) => {
     calls.push(sql);
     if (sql.includes('returning e.id')) return { rows: [event] };
-    if (sql.includes('ai_dispatch_mode')) return { rows: [{ mode: null, status: 'suspended' }] };
+    if (sql.includes('ai_dispatch_mode')) return { rows: [{ mode: null, operante: false }] };
     if (sql.includes('is_group')) return { rows: [{ is_group: false }] };
     if (sql.includes('tem_agente')) return { rows: [{ tem_agente: true, tem_roteador: false }] };
     return { rows: [] };
   });
   await drainTick({ query } as unknown as pg.Pool, knobs, log);
-  expect(calls.find((s) => s.includes('ai_dispatch_mode'))).toMatch(/\bstatus\b/);
+  expect(calls.find((s) => s.includes('ai_dispatch_mode'))).toMatch(/fn_org_operante/);
   expect(calls.some((s) => s.includes('is_group')), 'parou antes de ler a conversa').toBe(false);
   expect(calls.some((s) => s.includes('job_queue'))).toBe(false);
   expect(calls.some((s) => s.includes("status = 'done'"))).toBe(true);
@@ -72,7 +72,7 @@ function poolFalso(
   const query = vi.fn().mockImplementation((sql: string) => {
     calls.push(sql);
     if (sql.includes('returning e.id')) return { rows: [eventoDeAudio(Number(process.env.__ESPERA__ ?? 0))] };
-    if (sql.includes('ai_dispatch_mode')) return { rows: [{ mode: null, status: 'active' }] };
+    if (sql.includes('ai_dispatch_mode')) return { rows: [{ mode: null, operante: true }] };
     if (sql.includes('is_group')) return { rows: [{ is_group: false }] };
     if (sql.includes('tem_agente')) return { rows: [capacidade] };
     // A consulta real filtra por TIPOS_DERIVAVEIS — linha de texto não entra. O
@@ -231,7 +231,7 @@ it('coalescência exclui job em hold (held_run_after) — sessão morta não seq
   const query = vi.fn().mockImplementation((sql: string) => {
     calls.push(sql);
     if (sql.includes('returning e.id')) return { rows: [eventoDeAudio(0)] };
-    if (sql.includes('ai_dispatch_mode')) return { rows: [{ mode: null, status: 'active' }] };
+    if (sql.includes('ai_dispatch_mode')) return { rows: [{ mode: null, operante: true }] };
     if (sql.includes('is_group')) return { rows: [{ is_group: false }] };
     if (sql.includes('tem_agente')) return { rows: [{ tem_agente: true, tem_roteador: false }] };
     if (sql.includes('media_derived_status')) return { rows: [{ type: 'text', media_derived_status: null }] };
@@ -317,7 +317,7 @@ function poolElegibilidade(
   const query = vi.fn().mockImplementation((sql: string) => {
     calls.push(sql);
     if (sql.includes('returning e.id')) return { rows: [{ ...event, created_at: new Date().toISOString() }] };
-    if (sql.includes('ai_dispatch_mode')) return { rows: [{ mode: null, status: 'active' }] };
+    if (sql.includes('ai_dispatch_mode')) return { rows: [{ mode: null, operante: true }] };
     if (sql.includes('is_group')) return { rows: [{ is_group: false }] };
     if (sql.includes('tem_agente')) return { rows: [{ tem_agente: true, tem_roteador: false }] };
     if (sql.includes("direction = 'inbound'")) {

@@ -56,7 +56,7 @@ export PATH="$tmp/bin:$PATH"
 # carregá-lo, o primeiro `grep` sem casamento derrubaria a suíte inteira em
 # silêncio — e um arquivo de teste que morre cedo passa por "verde".
 # shellcheck disable=SC1090
-. "$RAIZ/hostgator-setup-kit/_common.sh"
+. "$RAIZ/vps-setup-kit/_common.sh"
 set +e
 
 echo "caso 0 — GUARDA DE VACUIDADE: a função existe"
@@ -224,7 +224,7 @@ v="$(veredito_da_imagem_do_app 1.17.16 "")"
 [ "$v" = "indisponivel" ] && ok "sem sonda de controle: indisponível" || nao "sem controle" "indisponivel" "$v"
 
 echo "caso 14 — o agente CONSULTA o veredito antes de anunciar"
-AGENTE="$(cat "$RAIZ/hostgator-setup-kit/agent.sh")"
+AGENTE="$(cat "$RAIZ/vps-setup-kit/agent.sh")"
 case "$AGENTE" in
   *veredito_da_imagem_do_app*) ok "agent.sh consulta o veredito" ;;
   *) nao "agent.sh consulta o veredito" "chamada a veredito_da_imagem_do_app" "ausente" ;;
@@ -292,7 +292,7 @@ echo "caso 17 — o gatilho cobre INTERRUPCAO, nao so saida normal"
 # Se o processo for interrompido (Ctrl+C, cron matando, reinicio da maquina), um
 # `trap ... EXIT` sozinho nao dispara em todos os casos — e a instalacao fica com
 # as pecas paradas, exatamente o desfecho medido.
-UP="$(cat "$RAIZ/hostgator-setup-kit/update.sh")"
+UP="$(cat "$RAIZ/vps-setup-kit/update.sh")"
 case "$UP" in
   *"trap restaurar_servicos EXIT INT TERM HUP"*) ok "cobre EXIT, INT, TERM e HUP" ;;
   *) nao "gatilho cobre sinais" "trap ... EXIT INT TERM HUP" "so EXIT" ;;
@@ -308,7 +308,7 @@ echo "caso 18 — o banco RELIGA logo depois do banco, nao no fim do script"
 # Esses tres minutos existem mesmo quando tudo da certo, e ninguem os mediu
 # porque o alvo era outro. A volta tem de acontecer assim que o banco termina;
 # o gatilho continua existindo, mas como rede de seguranca, nao como caminho.
-UP="$(cat "$RAIZ/hostgator-setup-kit/update.sh")"
+UP="$(cat "$RAIZ/vps-setup-kit/update.sh")"
 declare -F religar_o_supabase >/dev/null 2>&1   && ok "religar_o_supabase esta declarada"   || nao "religar_o_supabase existe" "declarada em _common.sh" "ausente"
 
 pos_religa="$(printf '%s' "$UP" | grep -n "religar_o_supabase" | head -1 | cut -d: -f1)"
@@ -353,7 +353,7 @@ religar_o_supabase > "$tmp/religa2.txt" 2>&1
 # com proxy externo o roteamento vem de LABELS; com o Caddy do proprio kit a
 # regra mora num arquivo dentro do conteiner, e o aviso assume o apelido `app`
 # na rede interna.
-export KIT_DIR="$RAIZ/hostgator-setup-kit"
+export KIT_DIR="$RAIZ/vps-setup-kit"
 # shellcheck disable=SC1090
 . "$KIT_DIR/manutencao.sh"
 set +e
@@ -463,7 +463,7 @@ grep -q 'rm -f deskcomm-manutencao' "$diario" \
 echo "caso 27 — o aviso desce ANTES de o CRM subir, nunca depois"
 # Com o Caddy os dois disputam o apelido `app`: o Docker faz rodizio, e metade
 # das pessoas veria "estamos atualizando" com o CRM ja no ar.
-COMUM="$(cat "$RAIZ/hostgator-setup-kit/_common.sh")"
+COMUM="$(cat "$RAIZ/vps-setup-kit/_common.sh")"
 p_desce="$(printf '%s' "$COMUM" | grep -n "manutencao_desce" | head -1 | cut -d: -f1)"
 p_up="$(printf '%s' "$COMUM" | grep -n "dc up -d app worker scheduler" | head -1 | cut -d: -f1)"
 if [ -n "$p_desce" ] && [ -n "$p_up" ] && [ "$p_desce" -lt "$p_up" ]; then
@@ -475,7 +475,7 @@ fi
 echo "caso 28 — o aviso sobe ANTES de o CRM parar"
 # Entre parar e anunciar, quem estivesse com a tela aberta veria exatamente o
 # erro de navegador que esta onda existe para tirar.
-UP="$(cat "$RAIZ/hostgator-setup-kit/update.sh")"
+UP="$(cat "$RAIZ/vps-setup-kit/update.sh")"
 q_sobe="$(printf '%s' "$UP" | grep -n "manutencao_sobe" | head -1 | cut -d: -f1)"
 q_para="$(printf '%s' "$UP" | grep -n "pausar_o_que_fala_com_o_banco" | head -1 | cut -d: -f1)"
 if [ -n "$q_sobe" ] && [ -n "$q_para" ] && [ "$q_sobe" -lt "$q_para" ]; then

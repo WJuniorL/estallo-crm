@@ -15,7 +15,7 @@ export const db = createClient(credenciais.url, credenciais.serviceRole, { auth:
 export const senha = `Local-${randomUUID()}!`;
 
 export const CHAVES_DA_COBRANCA = [
-  "MODULO_COBRANCA", "COBRANCA_PROVEDOR", "COBRANCA_TOLERANCIA_DIAS",
+  "MODULO_COBRANCA", "COBRANCA_PROVEDOR",
   "STRIPE_SECRET_KEY", "STRIPE_WEBHOOK_SECRET", "ASAAS_API_KEY", "ASAAS_WEBHOOK_TOKEN",
 ] as const;
 

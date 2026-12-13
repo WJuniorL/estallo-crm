@@ -3,7 +3,7 @@
 # Plano da Landing Page — deskcomm.com.br
 
 > Plano de conteúdo, layout, narrativa e direção de arte. **Não é código.**
-> Decisões travadas: hero **A Mesa Viva** · eixo **dono do negócio** com trilhas paralelas para dev · banner HostGator **reconstruído responsivo** com a marca deles preservada.
+> Decisões travadas: hero **A Mesa Viva** e eixo **dono do negócio** com trilhas paralelas para dev.
 
 ---
 
@@ -85,7 +85,6 @@ HEADER (sticky, fino)
  ├─ 10. Instalação — um comando
  ├─ 11. Quanto custa — honestidade como argumento
  ├─ 12. FAQ citável
- ├─ 13. BANNER HostGator (reconstruído)          ◄ conversão VPS
 FOOTER
 ```
 
@@ -342,7 +341,7 @@ Bloco de código real, copiável:
 
 ```bash
 git clone https://github.com/melgarafael/DeskcommCRM.git
-cd DeskcommCRM/hostgator-setup-kit
+cd DeskcommCRM/vps-setup-kit
 bash install.sh
 ```
 
@@ -390,22 +389,6 @@ Formato deliberado (é o que a pesquisa de GEO mediu como eficaz): **pergunta li
 10. Preciso de cartão de crédito para testar?
 
 A 9 é a mais importante e quase ninguém responde: _"Cada mensagem passa por sete verificações antes de sair, e todas ficam registradas — inclusive as que barraram um envio. Quando o agente não deve seguir sozinho, ele passa para um humano com resumo do que aconteceu."_
-
----
-
-## 13. BANNER HOSTGATOR — reconstruído
-
-Reconstruído em HTML fluido (o original é 1680×600 fixo e quebra no celular), **mantendo os sinais visuais da HostGator** — laranja `#F67922`, navy `#073f60` — como um bloco de **parceiro claramente delimitado**. A ruptura de paleta vira intencional em vez de acidental: uma faixa de largura total, com respiro antes e depois, lida como "aqui começa outra coisa".
-
-Removidos: **OpenClaw** e **Hermes** — não têm relação com o Deskcomm e diluem a conversão.
-
-> **Eyebrow:** Parceiro oficial
-> **Título:** Soberania com IA é na HostGator
-> **Corpo:** Datacenter no Brasil: o CRM guarda os seus dados sem tirá-los do país. É onde o DeskcommCRM foi feito para rodar.
-> **CTA:** Assinar a VPS com desconto da parceria →
-> **Microcopy:** link de parceria — assinar por ele apoia o projeto
-
-⚠️ O corpo dizia "sem transferência internacional de dados", e isso só é inteiro enquanto nenhum provedor de IA estrangeiro estiver ligado: a IA de atendimento manda a conversa ao provedor conectado, e o Jev, quando ligado, manda cada mensagem dos clientes à TypeSafe AI, nos EUA, uma de cada vez e sem o resto da conversa. A ressalva completa está em [`docs/white-label.md`](../white-label.md), "O argumento jurídico que fecha venda no Brasil".
 
 ---
 

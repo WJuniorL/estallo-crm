@@ -1092,6 +1092,8 @@ export const AUDIT_ACTIONS = [
   "cobranca.checkout_iniciado",
   "otis.recarga_iniciada",
   "otis.recarga_creditada",
+  "otis.estorno_solicitado",
+  "otis.estorno_confirmado",
   "otis.conversa_criada",
   "otis.proposta_confirmada",
   "cobranca.estado_mudou",

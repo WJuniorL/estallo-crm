@@ -4,8 +4,8 @@ import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 
 const RAIZ = process.cwd();
-const template = readFileSync(join(RAIZ, ".env.hostgator.example"), "utf8");
-const install = readFileSync(join(RAIZ, "hostgator-setup-kit/install.sh"), "utf8");
+const template = readFileSync(join(RAIZ, ".env.vps.example"), "utf8");
+const install = readFileSync(join(RAIZ, "vps-setup-kit/install.sh"), "utf8");
 
 function linhasAtivasDaChave(texto: string, chave: string): string[] {
   return texto

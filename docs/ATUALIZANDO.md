@@ -10,7 +10,7 @@ Entre no seu servidor (o mesmo acesso SSH que você usou pra instalar), vá até
 do projeto e rode:
 
 ```bash
-bash hostgator-setup-kit/update.sh
+bash vps-setup-kit/update.sh
 ```
 
 Pronto. Pode deixar rodando — leva alguns minutos. No fim, você vê **`✓ Atualização
@@ -41,12 +41,12 @@ recente**, é porque não havia nada novo pra baixar; está tudo certo.
   termina limpo**, o **fim** da saída diz o que fazer, e a resposta depende da causa:
   - **banco ocupado ou fora de alcance:** repita a atualização num horário de pouco movimento,
     com o comando que a própria tela mostra
-    (`bash hostgator-setup-kit/update.sh --to <versão> --force`);
+    (`bash vps-setup-kit/update.sh --to <versão> --force`);
   - **permissão** (`must be owner`, `permission denied`): repetir não resolve — a conexão do
     `.env` não é a dona do banco. Declare `SUPABASE_DB_ADMIN_URL` e repita;
   - **qualquer outra coisa:** guarde a mensagem e peça ajuda.
   O backup feito antes da atualização **não** volta por cima do banco em uso: o `restore.sh` só
-  restaura num banco vazio (ver `hostgator-setup-kit/README.md`). Se precisar voltar o banco ao
+  restaura num banco vazio (ver `vps-setup-kit/README.md`). Se precisar voltar o banco ao
   estado anterior, peça ajuda.
 
 ## Dicas
@@ -56,8 +56,8 @@ recente**, é porque não havia nada novo pra baixar; está tudo certo.
 - **Automático (opcional):** dá pra agendar pra toda semana. Rode `crontab -e` e adicione
   (troque o caminho pela pasta do seu projeto):
   ```
-  0 4 * * 0  cd /caminho/do/deskcommcrm && bash hostgator-setup-kit/update.sh
+  0 4 * * 0  cd /caminho/do/deskcommcrm && bash vps-setup-kit/update.sh
   ```
   Isso atualiza todo domingo às 4h da manhã, já com backup automático.
-- **Deu algo estranho?** Rode `bash hostgator-setup-kit/healthcheck.sh` pra ver o estado
+- **Deu algo estranho?** Rode `bash vps-setup-kit/healthcheck.sh` pra ver o estado
   de tudo de uma vez.

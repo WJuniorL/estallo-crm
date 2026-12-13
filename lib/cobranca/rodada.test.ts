@@ -2,8 +2,9 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 
 import { bancoFalso, valorDoFiltro, type BancoFalso, type Cadeia, type Resposta } from "@/tests/helpers/banco-falso-da-cobranca";
 
-const h = vi.hoisted(() => ({ sincronizar: vi.fn(), aplicarRegua: vi.fn() }));
+const h = vi.hoisted(() => ({ sincronizar: vi.fn(), aplicarRegua: vi.fn(), desligarCanais: vi.fn() }));
 vi.mock("./sincronizar", () => ({ sincronizar: h.sincronizar, aplicarRegua: h.aplicarRegua }));
+vi.mock("@/lib/channels/desligar-por-plano-expirado", () => ({ desligarCanaisPorPlanoExpirado: h.desligarCanais }));
 vi.mock("@/lib/logger", () => ({ logger: { warn: vi.fn(), error: vi.fn(), info: vi.fn() } }));
 
 import { LIMITE_DA_RECONCILIACAO, rodadaDaCobranca } from "./rodada";
@@ -11,6 +12,7 @@ import { LIMITE_DA_RECONCILIACAO, rodadaDaCobranca } from "./rodada";
 interface Mundo {
   reconciliaveis: Array<{ organization_id: string; relida_em: string | null; precisa_reler: boolean }>;
   todas: string[];
+  vencidaDesde: Record<string, string>;
   planos: Array<{ id: string; teto_ia_usd_cents: number }>;
   assinaturasDePlano: Array<{ organization_id: string; plano_id: string }>;
   orgs: Array<{ id: string; status: string; locale: string | null }>;
@@ -23,7 +25,13 @@ function responder(c: Cadeia): Resposta {
   if (c.tabela === "cobranca_planos") return { data: m.planos };
   if (c.tabela === "organizations") return { data: m.orgs };
   if (valorDoFiltro(c, "in", "plano_id") !== undefined) return { data: m.assinaturasDePlano };
-  return { data: m.todas.map((organization_id) => ({ organization_id })) };
+  return { data: m.todas.map((organization_id) => ({
+    organization_id,
+    estado: m.vencidaDesde[organization_id] ? "em_atraso" : "ativa",
+    vencida_desde: m.vencidaDesde[organization_id] ?? null,
+    trial_ate: null,
+    proximo_vencimento: null,
+  })) };
 }
 function rpc(nome: string, args: Record<string, unknown>): Resposta {
   if (nome === "fn_cobranca_reconciliaveis") return { data: m.reconciliaveis };
@@ -33,7 +41,7 @@ function rpc(nome: string, args: Record<string, unknown>): Resposta {
 
 beforeEach(() => {
   vi.clearAllMocks();
-  m = { reconciliaveis: [], todas: [], planos: [], assinaturasDePlano: [], orgs: [], gasto: {} };
+  m = { reconciliaveis: [], todas: [], vencidaDesde: {}, planos: [], assinaturasDePlano: [], orgs: [], gasto: {} };
   banco = bancoFalso(responder, rpc);
   h.sincronizar.mockResolvedValue({ tipo: "aplicada", estado: "ativa", mudou: false, acao: "nada" });
   h.aplicarRegua.mockResolvedValue("nada");
@@ -57,13 +65,23 @@ describe("rodadaDaCobranca", () => {
     expect(r.relidas).toBe(50);
   });
 
-  it("⭐ leitura que falha na reconciliação não deixa a régua rodar para essa empresa", async () => {
+  it("leitura que falha na reconciliação adia a régua de empresa ainda liberada", async () => {
     m.reconciliaveis = [{ organization_id: "A", relida_em: null, precisa_reler: true }];
     m.todas = ["A", "B"];
     h.sincronizar.mockResolvedValue({ tipo: "falhou", erro: "provedor_fora", transitorio: true });
     const r = await rodar();
     expect(h.aplicarRegua.mock.calls.map((c) => c[1])).toEqual(["B"]);
     expect(r.falhas).toBe(1);
+  });
+
+  it("vence a tolerância mesmo com provedor fora e tenta desligar somente a empresa expirada", async () => {
+    m.reconciliaveis = [{ organization_id: "A", relida_em: null, precisa_reler: true }];
+    m.todas = ["A", "B", "C"];
+    m.vencidaDesde = { A: "2026-12-01T00:00:00Z", B: "2026-12-05T00:00:00Z" };
+    h.sincronizar.mockResolvedValue({ tipo: "falhou", erro: "provedor_fora", transitorio: true });
+    await rodadaDaCobranca(banco.cliente as never, { agora: () => new Date("2026-12-06T00:00:00Z") });
+    expect(h.aplicarRegua.mock.calls.map((c) => c[1])).toEqual(["A", "B", "C"]);
+    expect(h.desligarCanais.mock.calls.map((c) => c[1])).toEqual(["A"]);
   });
 
   it("régua só com o banco para quem não foi relido, e as contagens saem por ação", async () => {

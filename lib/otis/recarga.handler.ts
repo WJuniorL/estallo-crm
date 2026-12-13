@@ -4,8 +4,7 @@
  * no valor que o servidor registrou ao criá-la), e o crédito é uma vez por sessão (`fn_otis_creditar_recarga`).
  * Um sinal forjado via `emit_event` não credita nada que não tenha sido pago.
  *
- * Estorno ou reembolso na Stripe NÃO retira coins: o reembolso aparece na Visão
- * geral da cobrança e o ajuste é manual.
+ * A confirmação de estorno é relida pelo webhook de cobrança em estorno.ts.
  */
 import { audit } from "@/lib/audit";
 import { adaptadorStripe, modoDoProvedor } from "@/lib/cobranca/provedores";

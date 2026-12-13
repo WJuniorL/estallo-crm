@@ -15,7 +15,7 @@ import { useT } from "@/hooks/i18n/useT";
 // Sem `cd <pasta>`: o instalador não fixa o nome da pasta do clone
 // (REPO_DIR é configurável, default "deskcommcrm" minúsculo) — quem tem
 // acesso ao servidor já sabe entrar na pasta onde instalou.
-const COMANDO_MANUAL = "bash hostgator-setup-kit/update.sh";
+const COMANDO_MANUAL = "bash vps-setup-kit/update.sh";
 
 /** Tira o "v" das versões: a tela fala "1.1.0", não "v1.1.0". */
 function semV(versao: string | undefined): string {
@@ -38,8 +38,8 @@ function semV(versao: string | undefined): string {
 function comandoDeVolta(fromVersion: string | undefined): string {
   const anterior = semV(fromVersion);
   return /^\d+\.\d+\.\d+/.test(anterior)
-    ? `bash hostgator-setup-kit/update.sh --to v${anterior} --force`
-    : "bash hostgator-setup-kit/update.sh --force";
+    ? `bash vps-setup-kit/update.sh --to v${anterior} --force`
+    : "bash vps-setup-kit/update.sh --force";
 }
 
 const PASSOS = [

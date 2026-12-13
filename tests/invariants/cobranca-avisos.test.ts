@@ -6,10 +6,8 @@ import { assinar, comoAnon, comoServidor, comoUsuario, criarOrg, criarPlano, err
  * O AVISO DA RÉGUA E O ITEM DA CENTRAL NASCEM JUNTOS — spec da cobrança do
  * revendedor §3.2 (garantias), §7d, D-5; migration 0601, seção E.
  *
- * "Ninguém é suspenso sem aviso final gravado há 48 h JUNTO com o item na
- * Central": o `ultimo_aviso` e o item precisam da mesma transação, ou a régua
- * suspenderia por um aviso que a empresa nunca viu. E o mesmo aviso da mesma
- * dívida ganha uma vez só: cron e sinal correndo juntos não duplicam o item.
+ * O `ultimo_aviso` e o item da Central são gravados na mesma transação.
+ * Cron e webhook simultâneos registram o aviso da mesma dívida uma vez só.
  */
 
 const P = "c0b3a003-0000-4000-8000";
@@ -100,8 +98,22 @@ describe("fn_cobranca_suspender_se_devendo", () => {
     expect(valor(`select status from public.organizations where id = '${DEVEDORA}';`)).toBe("active");
   });
 
-  it("ainda em dívida: suspende por cobrança", () => {
-    estado("em_atraso");
+  it("dívida dentro da tolerância e cancelamento com período pago preservam o acesso", () => {
+    valor(`update public.cobranca_assinaturas
+      set estado = 'em_atraso', vencida_desde = now() - interval '119 hours'
+      where organization_id = '${DEVEDORA}'; select 1;`);
+    expect(suspender()).toMatchObject({ changed: false });
+    valor(`update public.cobranca_assinaturas
+      set estado = 'cancelada', proximo_vencimento = now() + interval '24 hours'
+      where organization_id = '${DEVEDORA}'; select 1;`);
+    expect(suspender()).toMatchObject({ changed: false });
+    expect(valor(`select status from public.organizations where id = '${DEVEDORA}';`)).toBe("active");
+  });
+
+  it("dívida de cinco dias corridos: suspende por cobrança", () => {
+    valor(`update public.cobranca_assinaturas
+      set estado = 'em_atraso', vencida_desde = now() - interval '120 hours'
+      where organization_id = '${DEVEDORA}'; select 1;`);
     expect(suspender()).toMatchObject({ changed: true });
     expect(valor(`select status || '|' || suspended_kind from public.organizations where id = '${DEVEDORA}';`)).toBe("suspended|cobranca");
   });

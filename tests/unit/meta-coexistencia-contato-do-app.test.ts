@@ -3,6 +3,10 @@ import { createHmac } from "node:crypto";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
+vi.mock("@/lib/cobranca/acesso-da-assinatura-db", () => ({
+  consultarAcessoDaAssinatura: async () => ({ tipo: "liberado" }),
+}));
+
 /**
  * Coexistência: o que a empresa faz no ENDEREÇO do app WhatsApp Business chega
  * ao CRM. A Meta entrega no campo `smb_app_state_sync`, que o parser descartava

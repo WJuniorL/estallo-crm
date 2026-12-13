@@ -28,7 +28,7 @@ const SCRIPTS = [
   ...readdirSync(join(RAIZ, "tests", "shell"))
     .filter((f) => f.endsWith(".sh"))
     .map((f) => join("tests", "shell", f)),
-  join("hostgator-setup-kit", "test-validators.sh"),
+  join("vps-setup-kit", "test-validators.sh"),
 ];
 
 /** Linhas de código, sem comentário de linha inteira. */

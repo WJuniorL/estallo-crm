@@ -42,7 +42,7 @@ operador de agentes (a régua é a pergunta da brecha "Faturamento e planos", §
 gerenciado, atualizações, pacotes de agente, avaliação por cliente e SLA.
 
 **Invariante 2.** Nada que o cliente precise para **operar sozinho** pode ficar atrás de
-pagamento. Existe um caminho self-host que funciona ponta a ponta (`hostgator-setup-kit/install.sh`)
+pagamento. Existe um caminho self-host que funciona ponta a ponta (`vps-setup-kit/install.sh`)
 e ele nunca é sabotado — a mesma regra de ouro que já vale para a parceria de infraestrutura.
 
 **Invariante 3.** Nenhum serviço de produção constrói na máquina do cliente, e a atualização

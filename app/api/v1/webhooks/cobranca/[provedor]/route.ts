@@ -25,6 +25,7 @@ import { EVENTOS_DE_RISCO_STRIPE } from "@/lib/cobranca/provedores/stripe";
 import { PROVEDORES_DE_COBRANCA, type ProvedorDeCobranca } from "@/lib/cobranca/vocabulario";
 import { moduloLigado } from "@/lib/instalacao/modulos";
 import { logger } from "@/lib/logger";
+import { processarSinalDeEstorno } from "@/lib/otis/estorno";
 import { createAdminClient } from "@/lib/supabase/admin";
 
 export const dynamic = "force-dynamic";
@@ -90,6 +91,18 @@ export async function POST(req: NextRequest, { params }: Rota) {
       error_message: "assinatura_invalida",
     });
     return fail("unauthorized", "Assinatura inválida.", 401, { requestId });
+  }
+
+  if (provedor === "stripe" && sinal.estornoId) {
+    try {
+      const estado = await processarSinalDeEstorno(admin, sinal.estornoId);
+      return ok({ recebido: true, estorno: estado }, { requestId });
+    } catch (erro) {
+      logger.warn("cobranca.estorno_nao_reconciliado", {
+        request_id: requestId, codigo: erro instanceof Error ? erro.name : null,
+      });
+      return fail("unavailable", "Tente de novo em instantes.", 503, { requestId });
+    }
   }
 
   const agora = new Date().toISOString();

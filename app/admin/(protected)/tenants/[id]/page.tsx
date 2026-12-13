@@ -5,6 +5,7 @@ import {
   type AssinaturaDoCard,
   type PlanoDoCard,
 } from "@/components/admin/tenants/CardDeCobranca";
+import { RecargasOtisCard } from "@/components/admin/tenants/RecargasOtisCard";
 import { moduloLigado } from "@/lib/instalacao/modulos";
 import { createAdminClient } from "@/lib/supabase/admin";
 
@@ -21,6 +22,7 @@ export default async function TenantDetailPage({ params }: TenantDetailPageProps
     <div className="space-y-6">
       <TenantOverviewClient id={id} cobrancaLigada={cobranca !== null} />
       {cobranca && <CardDeCobranca orgId={id} {...cobranca} />}
+      {cobranca && <RecargasOtisCard orgId={id} />}
     </div>
   );
 }

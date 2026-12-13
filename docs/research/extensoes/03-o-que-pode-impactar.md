@@ -52,7 +52,7 @@ Comunicação ocorre por capacidades públicas, com identificadores sob namespac
 
 ## Dados e rollback: conflito real com o modelo atual
 
-**CONFIRMADO:** [CLAUDE.md](../../../CLAUDE.md) exige migration, apêndice idempotente no baseline e MANIFEST juntos. [agent.sh](../../../hostgator-setup-kit/agent.sh) restaura imagens anteriores de app/worker/scheduler quando disponíveis; não restaura o banco. Desativar uma extensão não torna seus registros descartáveis.
+**CONFIRMADO:** [CLAUDE.md](../../../CLAUDE.md) exige migration, apêndice idempotente no baseline e MANIFEST juntos. [agent.sh](../../../vps-setup-kit/agent.sh) restaura imagens anteriores de app/worker/scheduler quando disponíveis; não restaura o banco. Desativar uma extensão não torna seus registros descartáveis.
 
 Há duas opções distintas. Manter schema oficial no baseline preserva o instalador atual, mas todos os bancos recebem essas estruturas e sua evolução continua vinculada ao CRM. Instalar schema específico somente com o pacote exige runner, inventário, recuperação e backup próprios, além de revisão explícita da doutrina atual. **Não existe dispensa automática porque chamamos a mudança de “plugin”.**
 

@@ -1,5 +1,10 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
+vi.mock("@/lib/cobranca/acesso-da-assinatura-db", () => ({
+  consultarAcessoDaAssinatura: async () => ({ tipo: acessoDaEmpresa }),
+}));
+
+let acessoDaEmpresa: "liberado" | "somente_leitura";
 /**
  * O webhook WAHA não perde a mensagem quando o banco falha por um instante.
  *
@@ -146,6 +151,7 @@ beforeEach(() => {
   ops.length = 0;
   roteiro = [];
   despachos = 0;
+  acessoDaEmpresa = "liberado";
   arquivoPendente = [];
   avisoAberto = false;
   updateFalha = false;
@@ -185,6 +191,13 @@ describe.each(ROTAS)("rota $nome", ({ chamar }) => {
     const res = await chamar();
     expect(res.status).toBe(200);
     expect(desfechosGravados()).toEqual([{ status: "processed", error_message: null }]);
+  });
+
+  it("confirma a entrega da empresa com plano expirado sem ingerir o evento", async () => {
+    acessoDaEmpresa = "somente_leitura";
+    expect((await chamar()).status).toBe(200);
+    expect(despachos).toBe(0);
+    expect(desfechosGravados()).toEqual([{ status: "processed", error_message: "plano_expirado" }]);
   });
 });
 

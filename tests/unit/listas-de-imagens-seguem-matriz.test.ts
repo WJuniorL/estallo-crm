@@ -5,7 +5,7 @@ import { describe, expect, it } from "vitest";
 
 const RAIZ = process.cwd();
 const publish = readFileSync(join(RAIZ, ".github/workflows/publish-image.yml"), "utf8");
-const common = readFileSync(join(RAIZ, "hostgator-setup-kit/_common.sh"), "utf8");
+const common = readFileSync(join(RAIZ, "vps-setup-kit/_common.sh"), "utf8");
 const tagSoNasceDaMain = readFileSync(join(RAIZ, "tests/unit/tag-so-nasce-da-main.test.ts"), "utf8");
 const packaging = readFileSync(join(RAIZ, "tests/unit/packaging-artefato-do-cliente.test.ts"), "utf8");
 

@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Prova do `hostgator-setup-kit/update.sh` num repositório git descartável, com
+# Prova do `vps-setup-kit/update.sh` num repositório git descartável, com
 # `docker` e `crontab` substituídos por dublês — nada aqui toca a máquina de
 # quem roda (nenhum container sobe, nenhum crontab real é escrito).
 #
@@ -32,7 +32,7 @@ set -uo pipefail
 unset $(git rev-parse --local-env-vars)
 export GIT_AUTHOR_NAME=t GIT_AUTHOR_EMAIL=t@t.t GIT_COMMITTER_NAME=t GIT_COMMITTER_EMAIL=t@t.t
 
-# O namespace das imagens publicadas, lido da FONTE (hostgator-setup-kit/_common.sh)
+# O namespace das imagens publicadas, lido da FONTE (vps-setup-kit/_common.sh)
 # em vez de repetido aqui. Este arquivo tinha o literal em 29 lugares — fixtures e
 # asserções —, o que amarrava a suíte a UM publicador: um fork que publica as
 # próprias imagens fica vermelho sem ter quebrado nada. O que estes casos provam é
@@ -46,7 +46,7 @@ export GIT_AUTHOR_NAME=t GIT_AUTHOR_EMAIL=t@t.t GIT_COMMITTER_NAME=t GIT_COMMITT
 # `tests/unit/namespace-das-imagens.test.ts`, que assere o literal UMA vez e
 # confere que o compose, o `.env` de exemplo e o workflow de publicação dizem o
 # mesmo. Se você veio parar aqui procurando a guarda do namespace, é lá.
-NS="$(sed -n 's/^IMG_NS="\(.*\)"$/\1/p' "$(cd "$(dirname "${BASH_SOURCE[0]}")/../../hostgator-setup-kit" && pwd)/_common.sh" | head -1)"
+NS="$(sed -n 's/^IMG_NS="\(.*\)"$/\1/p' "$(cd "$(dirname "${BASH_SOURCE[0]}")/../../vps-setup-kit" && pwd)/_common.sh" | head -1)"
 [ -n "$NS" ] || { echo "não consegui ler IMG_NS de _common.sh"; exit 1; }
 # Exportado porque o dublê de `docker` (escrito mais abaixo num heredoc quoted)
 # resolve $NS em tempo de execução, já dentro de outro processo.
@@ -56,7 +56,7 @@ export NS
 # Capturado ANTES de qualquer `cd`: o script muda de diretório várias vezes, e
 # `${BASH_SOURCE[0]}` é relativo ao cwd de quem invocou. Resolvê-lo lá embaixo
 # devolvia string vazia, e o `.` virava `/_common.sh`.
-KIT_DIR_TESTE="$(cd "$(dirname "${BASH_SOURCE[0]}")/../../hostgator-setup-kit" && pwd)"
+KIT_DIR_TESTE="$(cd "$(dirname "${BASH_SOURCE[0]}")/../../vps-setup-kit" && pwd)"
 
 REPO_ROOT="$(cd "$(dirname "$0")/../.." && pwd)"
 WORK="$(mktemp -d)"
@@ -190,21 +190,21 @@ export PATH="$WORK/bin:$PATH"
 
 # ── Instalação de mentira: repo git + kit + .env ─────────────────────────────
 PROJ="$WORK/estallo-crm"
-mkdir -p "$PROJ/hostgator-setup-kit" "$PROJ/supabase"
-cp "$REPO_ROOT/hostgator-setup-kit/_common.sh" "$REPO_ROOT/hostgator-setup-kit/_i18n.sh" \
-   "$REPO_ROOT/hostgator-setup-kit/update.sh" \
-   "$REPO_ROOT/hostgator-setup-kit/agent.sh" "$REPO_ROOT/hostgator-setup-kit/manutencao.sh" \
-   "$PROJ/hostgator-setup-kit/"
+mkdir -p "$PROJ/vps-setup-kit" "$PROJ/supabase"
+cp "$REPO_ROOT/vps-setup-kit/_common.sh" "$REPO_ROOT/vps-setup-kit/_i18n.sh" \
+   "$REPO_ROOT/vps-setup-kit/update.sh" \
+   "$REPO_ROOT/vps-setup-kit/agent.sh" "$REPO_ROOT/vps-setup-kit/manutencao.sh" \
+   "$PROJ/vps-setup-kit/"
 # O aviso de manutencao entra no fixture porque o `update.sh` o carrega com
 # `source` DURO, como faz com o `_common.sh`. Deixa-lo de fora nao da um vermelho
 # que fale de manutencao: da 22 casos vermelhos espalhados, todos dizendo "a
 # atualizacao nao explicou nada" — porque o script morre na linha 21, antes de
 # qualquer mensagem. Foi exatamente o que aconteceu ao escrever isto.
-cp -R "$REPO_ROOT/hostgator-setup-kit/manutencao" "$PROJ/hostgator-setup-kit/"
+cp -R "$REPO_ROOT/vps-setup-kit/manutencao" "$PROJ/vps-setup-kit/"
 # backup.sh de mentira: deixa um rastro. É o marco "o script já começou a
 # mexer" — a guarda de retrocesso só vale se abortar ANTES dele.
 BACKUP_MARK="$WORK/backup-rodou"
-cat > "$PROJ/hostgator-setup-kit/backup.sh" <<STUB
+cat > "$PROJ/vps-setup-kit/backup.sh" <<STUB
 #!/usr/bin/env bash
 touch "$BACKUP_MARK"
 STUB
@@ -242,7 +242,7 @@ run_update() {  # run_update <args...> → saída em $OUTFILE, status em $RC
   # o harness no meio do caso — a suíte saía 1 sem imprimir QUAL prova falhou,
   # que é justamente o silêncio que este arquivo existe para caçar.
   RC=0
-  bash hostgator-setup-kit/update.sh "$@" > "$OUTFILE" 2>&1 || RC=$?
+  bash vps-setup-kit/update.sh "$@" > "$OUTFILE" 2>&1 || RC=$?
 }
 
 echo "── 1. Alvo anterior ao instalado é recusado antes do backup"
@@ -257,7 +257,7 @@ run_update
 check "aborta com status != 0" test "$RC" -ne 0
 check "não chegou a rodar o backup" test ! -f "$BACKUP_MARK"
 check "mesmo recusando, deixou o agente da tela instalado (com cd no diretório do projeto)" \
-  grep -q "cd ${PROJ} && bash hostgator-setup-kit/agent.sh" "$FAKE_CRONTAB"
+  grep -q "cd ${PROJ} && bash vps-setup-kit/agent.sh" "$FAKE_CRONTAB"
 
 echo "── 3. --force é a saída explícita de quem quer mesmo voltar"
 run_update --to v0.9.0 --force
@@ -420,7 +420,7 @@ git -C "$PROJ" checkout --quiet -- supabase/baseline.sql
 # completo) não tinha como pegar.
 SRC="$WORK/src"
 mkdir -p "$SRC"
-cp -R "$PROJ/hostgator-setup-kit" "$SRC/"
+cp -R "$PROJ/vps-setup-kit" "$SRC/"
 mkdir -p "$SRC/supabase"; printf 'select 1;\n' > "$SRC/supabase/baseline.sql"
 # shellcheck disable=SC2016  # o ${APP_IMAGE} é literal DENTRO do compose
 printf 'services:\n  app:\n    image: \${APP_IMAGE:-x}\n' > "$SRC/docker-compose.prod.yml"
@@ -480,7 +480,7 @@ AGENTE="$WORK/agente"
 clona_raso "$AGENTE"
 cd "$AGENTE" || exit 1
 : > "$DOCKER_LOG"; : > "$CURL_LOG"; rm -f "$BACKUP_MARK"
-bash hostgator-setup-kit/agent.sh > "$WORK/agente.out" 2>&1
+bash vps-setup-kit/agent.sh > "$WORK/agente.out" 2>&1
 check "o agente chegou a executar o update (o app de mentira pediu)" \
   grep -q '"kind":"run_progress"\|"kind":"run_result"' "$CURL_LOG"
 check "NÃO reiniciou o container" test -z "$(grep -F 'up -d app' "$DOCKER_LOG" || true)"
@@ -506,7 +506,7 @@ cd "$CONTIDA2" || exit 1
 check "fixture: ainda é raso, e a origin CONTINUA alcançável (nada quebrado)" \
   test "$(git rev-parse --is-shallow-repository)" = "true"
 : > "$CURL_LOG"
-FORCE_UNSHALLOW_FAIL=1 bash hostgator-setup-kit/agent.sh > "$WORK/agente-contida2.out" 2>&1
+FORCE_UNSHALLOW_FAIL=1 bash vps-setup-kit/agent.sh > "$WORK/agente-contida2.out" 2>&1
 check "o heartbeat diz explicitamente que não conseguiu comparar (CONTIDA=2 isolado)" \
   grep -q '"compare_failed":true' "$CURL_LOG"
 check "e não anuncia a tag que não conseguiu confirmar" \
@@ -525,7 +525,7 @@ cd "$SEM_TAG" || exit 1
 check "fixture: nenhuma tag v* conhecida localmente" test -z "$(git tag -l 'v*')"
 git remote set-url origin "$WORK/nao-existe"   # fetch --tags vai falhar (FETCH_OK=0)
 : > "$CURL_LOG"
-bash hostgator-setup-kit/agent.sh > "$WORK/agente-sem-tag.out" 2>&1
+bash vps-setup-kit/agent.sh > "$WORK/agente-sem-tag.out" 2>&1
 check "sem tag nenhuma conhecida e sem conseguir buscar, o heartbeat diz que não sabe (fallback isolado)" \
   grep -q '"compare_failed":true' "$CURL_LOG"
 check "e não anuncia versão nenhuma" \
@@ -663,9 +663,9 @@ CASO11="$WORK/caso11"
 cp -R "$PROJ" "$CASO11"
 cd "$CASO11" || exit 1
 NOVO_COMMON="$WORK/common-novo.sh"
-cp hostgator-setup-kit/_common.sh "$NOVO_COMMON"
+cp vps-setup-kit/_common.sh "$NOVO_COMMON"
 # Kit ANTIGO: a linha do cron carrega o segredo, como antes do conserto.
-python3 - "$CASO11/hostgator-setup-kit/_common.sh" <<'PATCH'
+python3 - "$CASO11/vps-setup-kit/_common.sh" <<'PATCH'
 import sys
 p = sys.argv[1]
 s = open(p, encoding="utf-8").read()
@@ -686,13 +686,13 @@ open(p, "w", encoding="utf-8").write(s)
 PATCH
 git add -A; git commit --quiet -m "kit antigo (linha do cron com o segredo)"
 # Tag de destino: kit NOVO.
-cp "$NOVO_COMMON" hostgator-setup-kit/_common.sh
+cp "$NOVO_COMMON" vps-setup-kit/_common.sh
 git add -A; git commit --quiet -m "kit novo (linha do cron aponta para o arquivo)"
 git tag v9.9.9
 git checkout --quiet HEAD~1   # a instalação está no kit ANTIGO
 : > "$FAKE_CRONTAB"
 rm -f "$CASO11/.env.cron-drain"
-bash hostgator-setup-kit/update.sh --to v9.9.9 --skip-backup > "$WORK/saida11.txt" 2>&1
+bash vps-setup-kit/update.sh --to v9.9.9 --skip-backup > "$WORK/saida11.txt" 2>&1
 check "a linha do cron aponta para o arquivo de cabeçalho (conserto aplicado nesta passada)" \
   grep -q -- "-H @" "$FAKE_CRONTAB"
 check "  e o segredo NÃO está escrito na linha do cron" \
@@ -758,7 +758,7 @@ check "caminho feliz: a saída não fala em arquitetura nem em construção loca
 # ponta a ponta pelo update.sh; aqui se prova que o install.sh a chama — e logo
 # depois do `up -d` que pode falhar, não em outro lugar qualquer.
 check "install.sh chama a recuperação depois de um up -d que pode falhar" \
-  bash -c "grep -A1 'if ! dc up -d; then' '$REPO_ROOT/hostgator-setup-kit/install.sh' | grep -q 'construir_aqui_e_subir'"
+  bash -c "grep -A1 'if ! dc up -d; then' '$REPO_ROOT/vps-setup-kit/install.sh' | grep -q 'construir_aqui_e_subir'"
 
 echo "── 12b. Worker, scheduler e voz com image: + build:; o app SEM build:, de propósito (#1060)"
 # A parte boa medida no Compose fica: com `image:` + `build:` no mesmo bloco,

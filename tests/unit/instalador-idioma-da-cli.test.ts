@@ -2,7 +2,7 @@
 /**
  * O IDIOMA DA CLI DO INSTALADOR: QUEM DECIDE, O QUE PERSISTE, O QUE FICA SEM TRADUÇÃO.
  *
- * `hostgator-setup-kit/_i18n.sh` é o motor: `t()` devolve o espanhol da tabela
+ * `vps-setup-kit/_i18n.sh` é o motor: `t()` devolve o espanhol da tabela
  * `_ES` quando `IDIOMA_CLI=es` e, em qualquer outro caso, a própria chave em
  * português. Seis defeitos possíveis que este arquivo vigia:
  *
@@ -33,7 +33,7 @@ import path from "node:path";
 
 import { afterEach, describe, expect, it } from "vitest";
 
-const KIT = path.join(process.cwd(), "hostgator-setup-kit");
+const KIT = path.join(process.cwd(), "vps-setup-kit");
 const temporarios: string[] = [];
 
 afterEach(() => {
@@ -239,7 +239,7 @@ describe("toda chave literal de t() do instalador tem entrada em _ES", () => {
       const sem = chavesUsadas(arquivo)
         .filter((c) => !tabela.has(c.chave))
         .map((c) => `${arquivo}:${c.linha} ${JSON.stringify(c.chave.slice(0, 90))}`);
-      expect(sem, `${sem.length} chave(s) sem entrada em _ES (hostgator-setup-kit/_i18n.sh): em espanhol saem em português.`).toEqual([]);
+      expect(sem, `${sem.length} chave(s) sem entrada em _ES (vps-setup-kit/_i18n.sh): em espanhol saem em português.`).toEqual([]);
     });
   }
 });

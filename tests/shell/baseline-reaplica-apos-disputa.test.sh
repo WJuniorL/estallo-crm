@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Prova de `reaplicar_baseline` (hostgator-setup-kit/_common.sh), com `docker`
+# Prova de `reaplicar_baseline` (vps-setup-kit/_common.sh), com `docker`
 # substituído por um dublê que devolve a saída do psql passada a passada.
 #
 #   bash tests/shell/baseline-reaplica-apos-disputa.test.sh
@@ -90,7 +90,7 @@ rodar() {
     # o PID do bash filho, e a prova não teria como ler o que o kit registrou.
     export RODADA_DO_BANCO_ARQUIVO="$1/rodada.txt"
     rm -f "$1/rodada.txt"
-    source "$3/hostgator-setup-kit/_common.sh" >/dev/null 2>&1
+    source "$3/vps-setup-kit/_common.sh" >/dev/null 2>&1
     if reaplicar_baseline "$1/baseline.sql" "$1/apply.log"; then rc=0; else rc=1; fi
     printf "%s" "$rc" > "$1/rc"
     printf "%s" "${BASELINE_INESPERADO-<nunca definido>}" > "$1/inesperado"

@@ -195,7 +195,7 @@ sin eso un contenedor de compose común no puede entrar en ella."
   ["✓ docker, git, openssl, curl ok"]="✓ docker, git, openssl, curl ok"
   ["⚠ Este servidor tem ~{1}MB de RAM. O CRM sobe, mas fica no limite:"]="⚠ Este servidor tiene ~{1}MB de RAM. El CRM arranca, pero queda al límite:"
   ["  são 7 contêineres e o WhatsApp usa ~150MB por número conectado."]="  son 7 contenedores, y WhatsApp usa ~150MB por número conectado."
-  ["  Adicione swap antes de operar — ver docs/runbooks/waha-hostgator.md."]="  Agrega swap antes de operar — consulta docs/runbooks/waha-hostgator.md."
+  ["  Adicione swap antes de operar — ver docs/runbooks/waha-em-vps.md."]="  Agrega swap antes de operar — consulta docs/runbooks/waha-em-vps.md."
   ["✓ rodando dentro do repositório"]="✓ corriendo dentro del repositorio"
   ["✓ repositório em ./{1}"]="✓ repositorio en ./{1}"
   ["Clonando {1} ..."]="Clonando {1} ..."
@@ -245,7 +245,7 @@ y, si de verdad es un Traefik, pon REVERSE_PROXY=traefik en el .env y vuelve a e
   ["  segundo proxy nelas não funciona: o Docker recusa e a instalação para."]="  segundo proxy en ellos no funciona: Docker lo rechaza y la instalación se detiene."
   ["  Como resolver, na ordem do mais provável:"]="  Cómo resolverlo, en orden de lo más probable:"
   ["  1. Já é outro Estallo CRM neste servidor? Então use aquele — entre na"]="  1. ¿Ya es otro Estallo CRM en este servidor? Entonces usa aquel — entra en"
-  ["     pasta dele e rode: bash hostgator-setup-kit/update.sh"]="     su carpeta y ejecuta: bash hostgator-setup-kit/update.sh"
+  ["     pasta dele e rode: bash vps-setup-kit/update.sh"]="     su carpeta y ejecuta: bash vps-setup-kit/update.sh"
   ["  2. Não usa mais o que está ocupando? Desligue e rode este instalador de novo:"]="  2. ¿Ya no usas lo que lo está ocupando? Apágalo y vuelve a ejecutar este instalador:"
   ["       docker stop {1}"]="       docker stop {1}"
   ["  3. Quer manter os dois no ar? Aí o CRM tem de sair por um proxy só, e isso"]="  3. ¿Quieres mantener los dos activos? Entonces el CRM tiene que salir por un solo proxy, y eso"
@@ -277,9 +277,9 @@ y, si de verdad es un Traefik, pon REVERSE_PROXY=traefik en el .env y vuelve a e
   ["  Instalando pelo canal 'stable' (a última versão completa)."]="  Instalando por el canal 'stable' (la última versión completa)."
   ["⚠ As imagens do worker e do agendador ainda não estão publicadas."]="⚠ Las imágenes del worker y del agendador todavía no están publicadas."
   ["  Elas serão construídas neste servidor — leva alguns minutos a mais."]="  Se van a construir en este servidor — toma algunos minutos más."
-  ["  Rode 'bash hostgator-setup-kit/update.sh' quando a próxima versão sair."]="  Ejecuta 'bash hostgator-setup-kit/update.sh' cuando salga la próxima versión."
+  ["  Rode 'bash vps-setup-kit/update.sh' quando a próxima versão sair."]="  Ejecuta 'bash vps-setup-kit/update.sh' cuando salga la próxima versión."
   ["⚠ Não consegui descobrir a última versão publicada (rede?)."]="⚠ No pude averiguar la última versión publicada (¿red?)."
-  ["  Instalando pelo canal 'latest'. Depois rode: bash hostgator-setup-kit/update.sh"]="  Instalando por el canal 'latest'. Después ejecuta: bash hostgator-setup-kit/update.sh"
+  ["  Instalando pelo canal 'latest'. Depois rode: bash vps-setup-kit/update.sh"]="  Instalando por el canal 'latest'. Después ejecuta: bash vps-setup-kit/update.sh"
 
   # ── install.sh: FIELDS[] — los prompts de la entrevista, vía field_at() ──
   ["Domínio do CRM (ex: crm.suaempresa.com.br)"]="Dominio del CRM (ej: crm.tuempresa.com.mx)"
@@ -390,7 +390,7 @@ identifica su red y pon TRAEFIK_NETWORK=<nombre> en el .env antes de volver a in
   ["URL Configuration, preencha:"]="URL Configuration, completa:"
   ["Depois é só salvar — não precisa reiniciar nada aqui."]="Después solo guarda — no hace falta reiniciar nada aquí."
   ["Para o instalador fazer isso sozinho da próxima vez, rode"]="Para que el instalador haga esto solo la próxima vez, ejecuta"
-  ["\`bash hostgator-setup-kit/install.sh\` de novo e informe o token de"]="\`bash hostgator-setup-kit/install.sh\` de nuevo e indica el token de"
+  ["\`bash vps-setup-kit/install.sh\` de novo e informe o token de"]="\`bash vps-setup-kit/install.sh\` de nuevo e indica el token de"
   ["acesso quando ele perguntar (supabase.com/dashboard/account/tokens)."]="acceso cuando lo pida (supabase.com/dashboard/account/tokens)."
 
   # ── install.sh: pendencia_dos_emails_proprio() — Supabase self-hosted ───

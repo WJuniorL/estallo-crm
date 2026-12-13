@@ -12,7 +12,7 @@
 Um módulo opcional com dados próprios — o primeiro é a comanda do financeiro — precisa de
 tabelas. Hoje só existe um caminho para uma tabela chegar a quem instala: migration + apêndice
 idempotente no `supabase/baseline.sql` + linha no MANIFEST. O kit aplica o `baseline.sql`
-**inteiro**, na instalação e em toda atualização (`hostgator-setup-kit/install.sh:1820`,
+**inteiro**, na instalação e em toda atualização (`vps-setup-kit/install.sh:1820`,
 `update.sh:144-156`); não existe seletor por módulo. Resultado: toda instalação recebe as tabelas
 de todo módulo, inclusive quem nunca vai usá-lo.
 

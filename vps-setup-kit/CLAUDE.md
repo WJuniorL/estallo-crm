@@ -35,7 +35,7 @@ discordarem, vale o guia; quando o guia e `install.sh` discordarem, vale o insta
 
 ## O que a pessoa precisa ter (peça uma por vez, quando chegar a hora)
 
-- Um **servidor VPS** (HostGator é a parceria e o caminho testado; qualquer VPS com Docker serve).
+- Um servidor VPS com Docker e acesso SSH.
   Sem servidor: `bash comecar.sh` no computador dela nomeia o plano (2 vCPU / 4 GB) e abre o link.
 - Um **domínio** (ex.: `crm.empresadela.com.br`) apontado para o IP do servidor com um registro A.
   Cloudflare: nuvem cinza até o cadeado aparecer.
@@ -60,7 +60,7 @@ discordarem, vale o guia; quando o guia e `install.sh` discordarem, vale o insta
 3. **Rode o instalador no modo interativo**, respondendo os prompts com o que ela te deu:
 
    ```bash
-   bash hostgator-setup-kit/install.sh
+   bash vps-setup-kit/install.sh
    ```
 
    Ele valida cada resposta na hora, aceita `voltar`, retoma se interromper e mostra uma tela de
@@ -74,9 +74,9 @@ discordarem, vale o guia; quando o guia e `install.sh` discordarem, vale o insta
    admin. **A verificação em duas etapas é opcional** — liga em Configurações › Segurança. No
    onboarding, o WhatsApp é conectado por QR (deixe o app do celular já aberto em Aparelhos
    conectados; o QR vale poucos minutos).
-5. **Deixe pronto para durar:** backup diário no cron (`bash hostgator-setup-kit/backup.sh`; o
+5. **Deixe pronto para durar:** backup diário no cron (`bash vps-setup-kit/backup.sh`; o
    Supabase grátis não faz sozinho) e explique que atualizar é pela tela (menu → rodapé → "Nova
-   versão"); `bash hostgator-setup-kit/update.sh` é o caminho manual, com backup antes.
+   versão"); `bash vps-setup-kit/update.sh` é o caminho manual, com backup antes.
 
 ## Quando der problema (você resolve)
 
@@ -85,9 +85,9 @@ discordarem, vale o guia; quando o guia e `install.sh` discordarem, vale o insta
 | sem cadeado / site não abre | `getent ahosts <domínio>` vs `curl -s https://api.ipify.org`; portas 80/443; `docker compose -f docker-compose.prod.yml restart caddy` |
 | app reiniciando em loop | `docker compose -f docker-compose.prod.yml logs app \| grep '\[env\] Falha de validação'` — diz a variável que falta |
 | "Network unreachable" no banco | trocar a connection string pela **Session pooler** |
-| "esqueci minha senha" com link para `localhost:3000` | Supabase na nuvem: `export SUPABASE_ACCESS_TOKEN=sbp_... && bash hostgator-setup-kit/marca-emails.sh`. Supabase na VPS (single-server) ou próprio: o token não serve — confira `SITE_URL` e `ADDITIONAL_REDIRECT_URLS` no `.env` do Supabase (no single-server, `.runtime/supabase/.env`) e RECRIE o auth, porque `restart` não relê o `.env`: single-server, `cd .runtime/supabase && docker compose up -d --no-deps auth` (o `dc_supabase` do kit); próprio, `docker compose up -d auth` na pasta do Supabase dele |
-| esqueci a senha / perdi o autenticador | `bash hostgator-setup-kit/reset-password.sh <email>` / `bash hostgator-setup-kit/reset-mfa.sh <email>` |
-| está tudo no ar? | `bash hostgator-setup-kit/healthcheck.sh` |
+| "esqueci minha senha" com link para `localhost:3000` | Supabase na nuvem: `export SUPABASE_ACCESS_TOKEN=sbp_... && bash vps-setup-kit/marca-emails.sh`. Supabase na VPS (single-server) ou próprio: o token não serve — confira `SITE_URL` e `ADDITIONAL_REDIRECT_URLS` no `.env` do Supabase (no single-server, `.runtime/supabase/.env`) e RECRIE o auth, porque `restart` não relê o `.env`: single-server, `cd .runtime/supabase && docker compose up -d --no-deps auth` (o `dc_supabase` do kit); próprio, `docker compose up -d auth` na pasta do Supabase dele |
+| esqueci a senha / perdi o autenticador | `bash vps-setup-kit/reset-password.sh <email>` / `bash vps-setup-kit/reset-mfa.sh <email>` |
+| está tudo no ar? | `bash vps-setup-kit/healthcheck.sh` |
 
 O catálogo inteiro (proxy da hospedagem, Cloudflare, WAHA 401, QR, "usuário já existe", `update.sh`
 recusando, Windows) está no guia: `.agents/skills/deskcomm-instalar/references/problemas-e-armadilhas.md`.

@@ -1,10 +1,12 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 import type { AuthUser, UserOrgMembership } from "@/lib/auth/types";
+import { CAMINHO_COM_MODAL_DE_RENOVACAO } from "@/lib/cobranca/plano-expirado";
 import { ehOperante } from "@/lib/organizacao/operante";
 
-const estado = vi.hoisted(() => ({ cookie: undefined as string | undefined }));
+const estado = vi.hoisted(() => ({ cookie: undefined as string | undefined, metodo: "GET" }));
 vi.mock("next/headers", () => ({
+  headers: async () => new Headers({ "x-metodo-da-requisicao": estado.metodo }),
   cookies: async () => ({
     get: () => (estado.cookie ? { value: estado.cookie } : undefined),
     getAll: () => [],
@@ -48,6 +50,7 @@ function usuario(organizations: UserOrgMembership[], extra: Partial<AuthUser> = 
 
 beforeEach(() => {
   estado.cookie = undefined;
+  estado.metodo = "GET";
 });
 
 describe("orgAtivaSemPortao / resolveActiveOrg — a org parada", () => {
@@ -90,15 +93,21 @@ describe("orgAtivaSemPortao / resolveActiveOrg — a org parada", () => {
     ["cookie na ativa", ATIVA, [membro(SUSPENSA, "suspended", "administrativa"), membro(ATIVA, "active")]],
     ["só a suspensa", undefined, [membro(SUSPENSA, "suspended", "administrativa")]],
     ["cookie órfão", "ffffffff-0000-4000-8000-00000000000f", [membro(SUSPENSA, "suspended", null)]],
-  ] as const)("sem laço (%s): resolveActiveOrg redireciona SÓ quando a org de orgAtivaSemPortao não opera", async (_nome, cookie, orgs) => {
+  ] as const)("sem laço (%s): leitura consulta a organização escolhida pelo cookie quando permitido", async (_nome, cookie, orgs) => {
     estado.cookie = cookie;
     const u = usuario([...orgs]);
     const semPortao = await orgAtivaSemPortao(u);
-    if (ehOperante(semPortao?.org_status)) {
+    if (ehOperante(semPortao?.org_status) || semPortao?.suspended_kind === "cobranca") {
       await expect(resolveActiveOrg(u)).resolves.toMatchObject({ orgId: semPortao!.orgId });
     } else {
       await expect(resolveActiveOrg(u)).rejects.toThrow("redirect:/account-suspended");
     }
+  });
+
+  it("na escrita, a org suspensa por cobrança segue para o modal de renovação", async () => {
+    estado.metodo = "POST";
+    const u = usuario([membro(SUSPENSA, "suspended", "cobranca")]);
+    await expect(resolveActiveOrg(u)).rejects.toThrow(`redirect:${CAMINHO_COM_MODAL_DE_RENOVACAO}`);
   });
 
   it("acompanhamento ativo entra como operante; encerrado segue para /support-ended", async () => {

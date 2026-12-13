@@ -143,7 +143,7 @@ describe("o fio entre o kit e a rota fala a MESMA língua", () => {
   const nomesDaRota = ["disputa_de_banco", "retentativas_do_banco", "passada_do_banco"];
 
   it("o kit imprime as três chaves com os nomes da rota, planas", () => {
-    const comum = readFileSync(join(raiz, "hostgator-setup-kit", "_common.sh"), "utf8");
+    const comum = readFileSync(join(raiz, "vps-setup-kit", "_common.sh"), "utf8");
 
     for (const nome of nomesDaRota) expect(comum).toContain(nome);
     // O objeto aninhado era exatamente o que a rota descartava.
@@ -151,7 +151,7 @@ describe("o fio entre o kit e a rota fala a MESMA língua", () => {
   });
 
   it("o agent.sh manda o corpo PLANO — nenhum `rodada_do_banco` aninhado", () => {
-    const agente = readFileSync(join(raiz, "hostgator-setup-kit", "agent.sh"), "utf8");
+    const agente = readFileSync(join(raiz, "vps-setup-kit", "agent.sh"), "utf8");
 
     expect(agente).toContain("${RODADA_DO_BANCO}");
     // A chave ANINHADA antiga (`"rodada_do_banco":`) saiu do corpo do run_result —

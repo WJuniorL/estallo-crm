@@ -77,7 +77,7 @@ When finishing an epic:
    - Schema change shipped as a **triple**: file in `supabase/migrations/`, idempotent appendix
      in `supabase/baseline.sql` and a `-- manifest: <what and why>` line in the `.sql` header (not in `MANIFEST.md`, which is history). The self-host kit applies **only the baseline** —
      a migration that never gets there never reaches whoever installed on a VPS. No CI job checks this
-   - **If you touched `Dockerfile*`, `docker-compose*.yml` or `hostgator-setup-kit/`:** the change
+   - **If you touched `Dockerfile*`, `docker-compose*.yml` or `vps-setup-kit/`:** the change
      reaches people who **already** installed. Law in [`docs/doctrine/packaging.md`](docs/doctrine/packaging.md).
      CI rejects `build:`-only service, install on a moving tag and broken image (`imagens-ok`);
      what stays with you is the rest: new variable with a default that does not break an old `.env`, and the

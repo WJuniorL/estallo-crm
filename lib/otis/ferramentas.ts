@@ -18,15 +18,14 @@ import { PONTOS_DE_IA } from "@/lib/ai/pontos/registro";
 import { roleAtLeast, type Role } from "@/lib/auth/types";
 import { logger } from "@/lib/logger";
 import { lerAbandonoHoras } from "@/lib/metrics/atrito";
+import { agentCreateSchema } from "@/lib/ai/guardrails-schema";
+import { createAutomationRuleSchema } from "@/lib/schemas/webhooks";
+
+import type { PropostaDoOtis } from "./propostas";
 
 /** Consultas por pergunta; depois disso o modelo é mandado responder com o que tem. */
 export const MAX_CONSULTAS_POR_PERGUNTA = 4;
 const MAX_CARACTERES_DO_RESULTADO = 6000;
-
-export interface PropostaDoOtis {
-  acao: "criar_funil";
-  dados: { name: string; description: string | null };
-}
 
 export interface ContextoDasFerramentas {
   db: pg.Pool;
@@ -68,6 +67,7 @@ const periodo = z.object({
 });
 
 const inicioDe = (dias = 30) => new Date(Date.now() - dias * 86_400_000).toISOString();
+const RECADINHO_DA_PROPOSTA = "Proposta preparada; NADA foi criado ainda. Peça para a pessoa conferir e tocar em Confirmar.";
 
 export function ferramentasDoOtis(ctx: ContextoDasFerramentas): ToolSet {
   const { db, organizationId: org, userId, papel } = ctx;
@@ -189,12 +189,32 @@ export function ferramentasDoOtis(ctx: ContextoDasFerramentas): ToolSet {
       }),
       execute: async ({ nome, descricao }) => {
         ctx.aoPropor({ acao: "criar_funil", dados: { name: nome, description: descricao || null } });
-        return "Proposta preparada; NADA foi criado ainda. Peça para a pessoa conferir e tocar em Confirmar, abaixo da sua resposta.";
+        return RECADINHO_DA_PROPOSTA;
+      },
+    });
+    ferramentas.propor_criar_automacao = tool({
+      description:
+        "Prepara uma automação desativada para a pessoa confirmar. Use apenas se a pessoa pedir para criar uma automação e informar o evento e o que deve acontecer. Não invente IDs. Nunca solicite nem inclua segredos de webhook.",
+      inputSchema: createAutomationRuleSchema,
+      execute: async (dados) => {
+        if (dados.actions.some((acao) => acao.type === "call_webhook" && (acao.config.secret || acao.config.secret_enc))) {
+          return "Use a tela de Automações para configurar o segredo de webhook.";
+        }
+        ctx.aoPropor({ acao: "criar_automacao", dados });
+        return RECADINHO_DA_PROPOSTA;
       },
     });
   }
 
   if (roleAtLeast(papel, "admin")) {
+    ferramentas.propor_criar_agente = tool({
+      description: "Prepara um rascunho de agente de IA para confirmação. Use apenas quando a pessoa pedir para criar um agente.",
+      inputSchema: agentCreateSchema,
+      execute: async (dados) => {
+        ctx.aoPropor({ acao: "criar_agente", dados });
+        return RECADINHO_DA_PROPOSTA;
+      },
+    });
     ferramentas.plano_da_empresa = tool({
       description: "O plano contratado pela empresa e a franquia mensal de Otis Coins.",
       inputSchema: z.object({}),

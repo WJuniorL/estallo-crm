@@ -1,5 +1,6 @@
 "use client";
 
+import Image from "next/image";
 import { useState } from "react";
 
 import { Button } from "@/components/ui/button";
@@ -59,8 +60,18 @@ export function RecargaDeCoins({ admin, disponivel, teste, retorno }: Props) {
   }
 
   return (
-    <Card id="recarga" className="flex flex-col gap-3 p-4">
-      <h2 className="text-base font-semibold">{t("Recarregar Otis Coins")}</h2>
+    <Card id="recarga" className="relative flex flex-col gap-3 p-4 sm:pr-40">
+      <div className="flex min-h-14 items-center gap-3 sm:min-h-0">
+        <h2 className="flex-1 text-base font-semibold">{t("Recarregar Otis Coins")}</h2>
+        <Image
+          src="/otis/otis-tronco-otiscoins.webp"
+          alt=""
+          width={247}
+          height={256}
+          className="h-14 w-auto shrink-0 sm:absolute sm:right-5 sm:top-1/2 sm:h-28 sm:max-h-[calc(100%-2rem)] sm:-translate-y-1/2"
+          unoptimized
+        />
+      </div>
       {retorno === "paga" && (
         <p role="status" className="text-sm font-medium">
           {t("Pedido recebido. Os coins entram no saldo quando o pagamento é confirmado: no cartão, em instantes; no Pix ou boleto, pode demorar mais. Atualize a página para conferir.")}

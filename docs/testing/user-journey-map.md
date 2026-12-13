@@ -3605,6 +3605,13 @@ A migration 0737 reserva à plataforma as colunas e a função que retornam valo
 
 As imagens estão na [pasta de evidências do Otis](../../evidence/otis/).
 
+Em 13/12, a jornada de recarga validou a cabeça triste na faixa sem saldo e o Otis com a moeda no cartão de recarga.
+As duas artes carregaram no computador e no celular a 360 px. A faixa sumiu após o crédito da recarga.
+O botão do Otis mostrou o rosto triste sem saldo e o neutro após o crédito. O teste mediu as duas imagens
+parcialmente visíveis no meio da transição de 200 ms e confirmou a troca imediata com movimento reduzido.
+Capturas em [computador no tema claro](../../evidence/otis/e2e-recarga-pacotes.png) e
+[celular no tema escuro](../../evidence/otis/e2e-recarga-artes-celular.png).
+
 - **Uso de IA e limites** — `evidence/otis/01-hub-de-ia.png`, `evidence/otis/01-sem-tela-de-chave-credentials.png`, `evidence/otis/01-sem-tela-de-chave-providers.png`, `evidence/otis/01-uso-de-ia-org-nova.png`, `evidence/otis/02-agente-acima-do-teto.png`, `evidence/otis/03-uso-depois-do-atendimento.png`.
 - **Saldo e recarga** — `evidence/otis/04-conversa-religada.png`, `evidence/otis/04-recarga-chave-de-teste-so-plataforma.png`, `evidence/otis/04-recarga-checkout-duble.png`, `evidence/otis/04-recarga-gerente.png`, `evidence/otis/04-recarga-pacotes.png`, `evidence/otis/04-recarga-saldo-creditado.png`, `evidence/otis/04-sem-coins-agent.png`, `evidence/otis/04-sem-coins-inbox-admin.png`, `evidence/otis/04-sem-coins-manager.png`, `evidence/otis/e2e-recarga-creditada.png`, `evidence/otis/e2e-recarga-pacotes.png`.
 - **Otis no Inbox e no celular** — `evidence/otis/05-celular-barra.png`, `evidence/otis/05-celular-conversa-otis.png`, `evidence/otis/05-celular-otis-no-inbox.png`, `evidence/otis/05-celular-resposta.png`, `evidence/otis/05-chat-suspenso-resposta.png`, `evidence/otis/05-chat-suspenso.png`, `evidence/otis/05-cobre-1024-inbox.png`, `evidence/otis/05-cobre-1440-inbox.png`, `evidence/otis/05-funil-criado.png`, `evidence/otis/05-funil-no-crm.png`, `evidence/otis/05-otis-no-inbox.png`, `evidence/otis/05-outro-usuario-agent.png`, `evidence/otis/05-outro-usuario-manager.png`, `evidence/otis/05-proposta-de-funil.png`.

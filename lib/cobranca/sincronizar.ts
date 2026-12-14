@@ -333,7 +333,7 @@ export async function aplicarRegua(
     if (error) throw new Error(`cobranca: transição de tempo não gravada (${error.code ?? "sem_codigo"})`);
     if (!gravou) return "nada";
     if (decisao.estado !== linha.estado) {
-      auditar("cobranca.estado_mudou", orgId, { de: linha.estado, para: decisao.estado, status_bruto: "regua:fim_do_teste" });
+      auditar("cobranca.estado_mudou", orgId, { de: linha.estado, para: decisao.estado, status_bruto: linha.estado === "trial" ? "regua:fim_do_teste" : "regua:vencimento_manual" });
     }
   }
 

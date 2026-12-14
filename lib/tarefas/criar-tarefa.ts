@@ -18,6 +18,7 @@
  */
 import type { SupabaseClient } from "@supabase/supabase-js";
 
+import { instanteDe, partesNoFuso } from "@/lib/agenda/fuso";
 import { audit } from "@/lib/audit";
 import { logger } from "@/lib/logger";
 import { nomeDoContato } from "@/lib/contacts/rotulo-do-contato";
@@ -27,12 +28,13 @@ import { registraAtividadeDaTarefa } from "@/lib/tarefas/atividade";
 import { PRIORIDADES_DA_TAREFA, type PrioridadeDaTarefa } from "@/lib/tarefas/tipos";
 
 /**
- * Quem fica com a tarefa: o dono do negócio, ou uma pessoa escolhida na regra.
+ * Quem fica com a tarefa: o dono do negócio, uma pessoa escolhida na regra, ou
+ * `ninguem` — escolha explícita da regra, para a equipe pegar na lista.
  *
  * `dono_do_lead` é a forma nominal — quem monta a regra não sabe (nem deve
  * saber) o uuid de quem vai atender amanhã; o dono muda, a regra não.
  */
-export type AtribuicaoDaTarefa = "dono_do_lead" | { usuario_id: string };
+export type AtribuicaoDaTarefa = "dono_do_lead" | "ninguem" | { usuario_id: string };
 
 export interface PedidoDeTarefa {
   organizationId: string;
@@ -40,6 +42,8 @@ export interface PedidoDeTarefa {
   titulo: string;
   /** De quantos dias o prazo cai a partir de agora. `0` = vence hoje. */
   venceEmDias: number;
+  /** Hora fixa do prazo (`HH:MM`) no fuso da organização. Ausente = a hora de agora. */
+  venceAs?: { hora: string; fuso: string } | null;
   atribuirA: AtribuicaoDaTarefa;
   prioridade: PrioridadeDaTarefa;
   leadId?: string | null;
@@ -102,18 +106,29 @@ export function prepararRegistroDaTarefa(
       organization_id: pedido.organizationId,
       title: interpolarTitulo(pedido.titulo, valores),
       description: pedido.descricao ?? null,
-      due_date: new Date(agora.getTime() + pedido.venceEmDias * 86_400_000).toISOString(),
+      due_date: prazoDaTarefa(pedido, agora).toISOString(),
       priority: pedido.prioridade,
       status: "pending",
       lead_id: lead?.id ?? null,
       contact_id: pedido.contactId ?? lead?.contact_id ?? null,
-      assigned_to:
-        typeof pedido.atribuirA === "object"
-          ? pedido.atribuirA.usuario_id
-          : (lead?.owner_user_id ?? null),
+      assigned_to: responsavel(pedido.atribuirA, lead),
       created_by: null,
     },
   };
+}
+
+function prazoDaTarefa(pedido: PedidoDeTarefa, agora: Date): Date {
+  const dia = new Date(agora.getTime() + pedido.venceEmDias * 86_400_000);
+  if (!pedido.venceAs) return dia;
+  const { ano, mes, dia: diaDoMes } = partesNoFuso(dia, pedido.venceAs.fuso);
+  const [hora, minuto] = pedido.venceAs.hora.split(":").map(Number);
+  return instanteDe({ ano, mes, dia: diaDoMes, hora: hora!, minuto: minuto! }, pedido.venceAs.fuso);
+}
+
+function responsavel(atribuirA: AtribuicaoDaTarefa, lead?: LeadDoPedido | null): string | null {
+  if (atribuirA === "ninguem") return null;
+  if (typeof atribuirA === "object") return atribuirA.usuario_id;
+  return lead?.owner_user_id ?? null;
 }
 
 /**
@@ -160,9 +175,7 @@ export function recusaDeConfiguracao(
   titulo: string,
   valores: { lead?: LeadDoPedido | null; contact?: ContatoDoPedido | null },
 ): "sem_dono" | "titulo_vazio" | null {
-  const atribuido =
-    typeof atribuirA === "object" ? atribuirA.usuario_id : (valores.lead?.owner_user_id ?? null);
-  if (!atribuido) return "sem_dono";
+  if (atribuirA !== "ninguem" && !responsavel(atribuirA, valores.lead)) return "sem_dono";
   if (!interpolarTitulo(titulo, valores)) return "titulo_vazio";
   return null;
 }
@@ -176,8 +189,7 @@ export function recusaDeConfiguracao(
  * ordem contrária deixaria push apontando para tarefa que não existe.
  *
  * `sem_dono` não é erro de infraestrutura: a regra pediu "dono do negócio" e o
- * negócio não tem dono. Não criamos tarefa órfã — ela não lembra ninguém, e a
- * lista de tarefas sem responsável vira ruído que ensina o time a ignorar.
+ * negócio não tem dono. Só nasce sem responsável quando a regra pediu `ninguem`.
  */
 export async function criarTarefaInterna(
   db: SupabaseClient,

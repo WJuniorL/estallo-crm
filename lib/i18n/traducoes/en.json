@@ -7737,6 +7737,8 @@
   "Você fez muitas perguntas seguidas. Tente de novo em um minuto.": "You've asked too many questions in a row. Try again in a minute.",
   "As perguntas dos colegas aparecem aqui em alguns segundos.": "Your colleagues' questions appear here within a few seconds.",
   "Trechos do acervo ligados à pergunta.": "Library excerpts related to the question.",
+  "O assistente passou a conversa para a equipe": "The assistant handed the conversation to the team",
+  "Horário do prazo (opcional)": "Due time (optional)",
   "O cliente pediu para falar com uma pessoa": "The client asked to speak with a person",
   "O cliente parece ter pedido para não receber mais mensagens": "The client appears to have asked to stop receiving messages",
   "O limite de gasto com IA foi atingido — o cliente não pediu uma pessoa": "The AI spending limit was reached — the client didn't ask for a person",

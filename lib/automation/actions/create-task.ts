@@ -32,10 +32,13 @@ async function execute(ctx: ActionCtx, config: Record<string, unknown>): Promise
     return { type: "create_task", status: "skipped", detail: { reason: "no_target" } };
   }
 
+  const venceAs = await horaDoPrazo(ctx, config.vence_as);
+
   const resultado = await criarTarefaInterna(ctx.admin, {
     organizationId: ctx.organizationId,
     titulo,
     venceEmDias,
+    venceAs,
     atribuirA,
     prioridade: prioridade as "low" | "medium" | "high" | "urgent",
     leadId: lead?.id ?? null,
@@ -67,9 +70,19 @@ async function execute(ctx: ActionCtx, config: Record<string, unknown>): Promise
   };
 }
 
-/** `dono_do_lead` (nominal) ou `{ usuario_id }` — o resto é configuração torta. */
+async function horaDoPrazo(ctx: ActionCtx, hora: unknown) {
+  if (typeof hora !== "string" || !hora) return null;
+  const { data } = await ctx.admin
+    .from("organizations")
+    .select("timezone")
+    .eq("id", ctx.organizationId)
+    .maybeSingle();
+  return { hora, fuso: (data?.timezone as string | undefined) || "America/Sao_Paulo" };
+}
+
+/** `dono_do_lead`, `ninguem` ou `{ usuario_id }` — o resto é configuração torta. */
 function atribuicao(bruto: unknown): AtribuicaoDaTarefa | null {
-  if (bruto === "dono_do_lead") return "dono_do_lead";
+  if (bruto === "dono_do_lead" || bruto === "ninguem") return bruto;
   if (bruto && typeof bruto === "object" && !Array.isArray(bruto)) {
     const usuarioId = (bruto as { usuario_id?: unknown }).usuario_id;
     if (typeof usuarioId === "string" && usuarioId.trim()) {

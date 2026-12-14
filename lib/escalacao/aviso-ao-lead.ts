@@ -120,16 +120,16 @@ const ABERTURAS: Record<MotivoDoAviso, readonly string[]> = {
   pediu_humano: [
     "Claro! Já estou chamando alguém da equipe para falar com você.",
     "Sem problema. Acabei de acionar uma pessoa do time para continuar daqui.",
-    "Perfeito. Passei sua conversa para um atendente humano agora.",
+    "Perfeito. Passei sua conversa para um atendente agora.",
   ],
   orcamento_de_ia: [
     "Vou passar seu atendimento para uma pessoa da equipe.",
     "A partir daqui quem continua com você é alguém do time.",
-    "Estou transferindo esta conversa para um atendente humano.",
+    "Estou transferindo esta conversa para um atendente.",
   ],
   outro: [
     "Esse caso é melhor resolvido por uma pessoa. Já acionei o time.",
-    "Prefiro não arriscar aqui: passei seu pedido para um atendente humano.",
+    "Prefiro não arriscar aqui: passei seu pedido para um atendente.",
     "Vou pedir ajuda de alguém da equipe para cuidar disso com você.",
   ],
 };

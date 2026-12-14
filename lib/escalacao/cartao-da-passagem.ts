@@ -42,7 +42,7 @@
  * prova de que a tela mostra o que a função decidiu é a prova em tela (DoD 12).
  */
 import {
-  FRASE_DO_MOTIVO,
+  fraseDoMotivo,
   FRASE_DO_MOTIVO_DO_AVISO,
   PISO_DO_BRIEFING,
   tentativaDaPassagemSchema,
@@ -215,7 +215,7 @@ export function montarCartoesDaPassagem(
       optOut,
       recolhido: !ultima,
       titulo: optOut ? TITULO_OPT_OUT : TITULO_PADRAO,
-      motivo: FRASE_DO_MOTIVO[p.motivo_codigo],
+      motivo: fraseDoMotivo(p.motivo_codigo, p.origem),
       clienteQuer: anonimizada ? null : texto(p.title),
       resumo: semContexto ? null : corpo,
       semContexto,

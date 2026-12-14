@@ -141,6 +141,17 @@ export const FRASE_DO_MOTIVO = {
 } satisfies Record<MotivoDaPassagem, string>;
 
 
+/**
+ * A ferramenta do modelo grava sempre `requested_human`, mas ele também
+ * transfere por roteiro (avaliação de troca, pagamento) sem o cliente pedir.
+ */
+export function fraseDoMotivo(codigo: MotivoDaPassagem, origem?: OrigemDaPassagem) {
+  if (codigo === "requested_human" && origem === "ferramenta_do_modelo") {
+    return "O assistente passou a conversa para a equipe";
+  }
+  return FRASE_DO_MOTIVO[codigo];
+}
+
 /** A frase em português de cada motivo de o cliente NÃO ter sido avisado. */
 export const FRASE_DO_MOTIVO_DO_AVISO = {
   na_fila_canal_fora: "A mensagem ficou na fila porque o canal está fora do ar",
@@ -418,11 +429,12 @@ export async function registrarPassagem(
 export function corpoCurtoDoAviso(
   entrada: {
     motivoCodigo: MotivoDaPassagem;
+    origem?: OrigemDaPassagem;
     aviso?: DesfechoDoAvisoDaPassagem | null;
   },
   traduzirTexto: (texto: string) => string,
 ): string {
-  const motivo = traduzirTexto(FRASE_DO_MOTIVO[entrada.motivoCodigo]);
+  const motivo = traduzirTexto(fraseDoMotivo(entrada.motivoCodigo, entrada.origem));
   const partes = [motivo];
   const linha = linhaDoAvisoAoCliente(entrada.aviso, traduzirTexto);
   if (linha !== null) partes.push(linha);

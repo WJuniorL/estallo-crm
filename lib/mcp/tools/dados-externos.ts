@@ -24,6 +24,7 @@
 import { z } from "zod";
 
 import { abrirAcesso } from "@/lib/external-db/acesso";
+import { aplicarEntrada } from "@/lib/external-db/entrada";
 import { colunasDaTabela, listarTabelas } from "@/lib/external-db/introspeccao";
 import { LeituraInvalidaError, lerTabela } from "@/lib/external-db/leitura";
 import { LIMITE_FILTROS, LIMITE_LINHAS } from "@/lib/external-db/limites";
@@ -307,6 +308,14 @@ const consultarInputShape = {
     .optional()
     .describe("Como ordenar as linhas."),
   limite: z.number().int().min(1).max(LIMITE_LINHAS.maximo).optional().default(20),
+  entrada: z
+    .number()
+    .positive()
+    .optional()
+    .describe(
+      "Valor de entrada em reais, numa tabela de parcelamento (colunas preco_avista, total e parcelas). " +
+        "Cada linha volta com `com_entrada`: parcela e total já calculados sobre o saldo. Use esses valores.",
+    ),
 };
 
 /** Tira os VALORES de filtro do audit; mantém só coluna/operador. */
@@ -532,7 +541,7 @@ export const crmQueryExternalData: McpToolDefinition<typeof consultarInputShape>
         truncadoPorBytes = true;
         break;
       }
-      linhas.push(linha);
+      linhas.push(input.entrada ? aplicarEntrada(linha, input.entrada) : linha);
       bytes += tamanho;
     }
 

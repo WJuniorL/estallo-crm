@@ -11,7 +11,9 @@
  *     paga (`aplicarLeitura`) — subir no dia 1 e descer no dia 28 não compensa;
  *   - teste vencido sem assinatura no provedor: vale na hora, porque o plano é só
  *     a escolha do que o Assinar vai cobrar (a régua pode já ter posto `em_atraso`);
- *   - em dívida com assinatura, ou cancelada: recusa ("regularize antes");
+ *   - cancelada e sem assinatura viva: vale na hora também (para assinar de novo em
+ *     outro plano); com período pago correndo, a empresa não sobe de plano sem pagar;
+ *   - em dívida com assinatura viva: recusa ("regularize antes");
  *   - sem cobrança valendo, com link de pagamento em aberto e sem assinatura: a sessão é
  *     expirada NO PROVEDOR e a troca vale na hora (#2609); sem a id da sessão
  *     guardada não há o que expirar, e a recusa continua até o link ser pago ou
@@ -28,8 +30,9 @@ import type { SupabaseClient } from "@supabase/supabase-js";
 
 import { adaptador as adaptadorPadrao } from "@/lib/cobranca/provedores";
 import { ErroDoProvedor, type AdaptadorDeCobranca } from "@/lib/cobranca/provedores/contrato";
+import { mensalidadeEquivalente } from "@/lib/cobranca/intervalo";
 import { excedenteDoPlano, lerUsoDaOrganizacao } from "@/lib/cobranca/uso";
-import type { EstadoDaAssinatura, Intervalo, ProvedorDeCobranca } from "@/lib/cobranca/vocabulario";
+import { semAssinaturaViva, type EstadoDaAssinatura, type Intervalo, type ProvedorDeCobranca } from "@/lib/cobranca/vocabulario";
 
 export type ResultadoDaTroca =
   | {
@@ -50,6 +53,7 @@ interface Atual {
   trial_ate: string | null;
   provedor: ProvedorDeCobranca | null;
   provedor_assinatura_id: string | null;
+  assinaturas_vivas: number;
   proximo_vencimento: string | null;
   checkout_url: string | null;
   checkout_expira_em: string | null;
@@ -114,7 +118,7 @@ export async function trocarPlanoDaOrg(
   const agora = (deps.agora ?? (() => new Date()))();
   const { data: lida, error } = await admin
     .from("cobranca_assinaturas")
-    .select("plano_id, plano_agendado_id, estado, trial_ate, provedor, provedor_assinatura_id, proximo_vencimento, checkout_url, checkout_expira_em, checkout_sessao_id")
+    .select("plano_id, plano_agendado_id, estado, trial_ate, provedor, provedor_assinatura_id, assinaturas_vivas, proximo_vencimento, checkout_url, checkout_expira_em, checkout_sessao_id")
     .eq("organization_id", orgId)
     .maybeSingle();
   if (error) return recusa(500, "internal_error", "Não foi possível ler a assinatura.");
@@ -127,12 +131,14 @@ export async function trocarPlanoDaOrg(
   });
   if (planoId === atual.plano_id && atual.plano_agendado_id === null) return nada("nenhum");
   if (planoId === atual.plano_agendado_id) return nada("agendado");
-  // Nunca houve assinatura no provedor (inclui o teste vencido): não há dívida de
-  // um plano contratado, e travar aqui prenderia a empresa no plano do teste.
-  const nuncaAssinou = atual.provedor_assinatura_id === null && atual.estado !== "cancelada";
-  if (!nuncaAssinou && EM_DIVIDA.includes(atual.estado)) return recusa(409, "pagamento_pendente", "Regularize o pagamento antes de trocar de plano.");
+  // Sem assinatura viva (teste vencido, ou cancelada) não há dívida de um plano
+  // contratado, e travar aqui prenderia a empresa no plano antigo.
+  const semCobranca = semAssinaturaViva(atual);
+  // A id de uma assinatura morta não trava intervalo nem leva preço ao provedor.
+  const assinaturaRef = semCobranca ? null : atual.provedor_assinatura_id;
+  if (!semCobranca && EM_DIVIDA.includes(atual.estado)) return recusa(409, "pagamento_pendente", "Regularize o pagamento antes de trocar de plano.");
   const emTeste = atual.estado === "trial" && atual.trial_ate !== null && Date.parse(atual.trial_ate) > agora.getTime();
-  const valeNaHora = emTeste || nuncaAssinou;
+  const valeNaHora = emTeste || semCobranca;
 
   const [novo, antigo] = await Promise.all([lerPlanoCompleto(admin, planoId), lerPlanoCompleto(admin, atual.plano_id)]);
   if (novo === "erro" || antigo === "erro") return recusa(500, "internal_error", "Não foi possível ler o plano.");
@@ -140,7 +146,7 @@ export async function trocarPlanoDaOrg(
   // O intervalo (mensal, semestral, anual) só trava com assinatura VIVA no provedor:
   // antes do primeiro pagamento ele é só a escolha do que o Assinar vai cobrar.
   // ponytail: trocar intervalo de assinatura viva pede proração entre períodos; até lá, cancelar e assinar de novo.
-  const intervaloTravado = atual.provedor_assinatura_id !== null;
+  const intervaloTravado = assinaturaRef !== null;
   if (!novo || !antigo || (!desfazendo && (novo.arquivado_em !== null || (intervaloTravado && novo.intervalo !== antigo.intervalo)))) {
     return recusa(422, "plano_invalido", "Escolha um plano ativo com o mesmo intervalo de cobrança.");
   }
@@ -149,10 +155,12 @@ export async function trocarPlanoDaOrg(
   // antigo deixa de valer. Sem a id da sessão guardada (linha anterior à 0641)
   // não há o que expirar, e o link continuaria valendo FORA: vale a recusa.
   const linkEmAberto = atual.checkout_url !== null && atual.checkout_expira_em !== null && Date.parse(atual.checkout_expira_em) > agora.getTime();
-  const bloqueia = !desfazendo && valeNaHora && atual.provedor !== null && atual.provedor_assinatura_id === null && linkEmAberto;
+  const bloqueia = !desfazendo && valeNaHora && atual.provedor !== null && assinaturaRef === null && linkEmAberto;
   // O `atual.provedor !== null` repete uma condição de `bloqueia` de propósito:
   // é ele que estreita o tipo aqui embaixo (`bloqueia` sozinho não estreita nada).
-  const sessaoAExperrar = bloqueia && atual.provedor !== null && atual.checkout_sessao_id !== null
+  // Asaas cancelada com link aberto: o "Assinar de novo" já criou a assinatura, e
+  // apagar só a cobrança a deixaria viva com o preço antigo. Vale a recusa.
+  const sessaoAExperrar = bloqueia && atual.provedor !== null && atual.checkout_sessao_id !== null && !(atual.estado === "cancelada" && atual.provedor === "asaas")
     ? { provedor: atual.provedor, id: atual.checkout_sessao_id }
     : null;
   if (bloqueia && sessaoAExperrar === null) {
@@ -163,6 +171,11 @@ export async function trocarPlanoDaOrg(
     if ((deps.origem ?? "empresa") === "empresa" && !novo.oferecido_ao_cliente) {
       return recusa(422, "plano_invalido", "Este plano não está disponível para troca. Fale com quem administra o sistema.");
     }
+    // O acesso segue até o fim do que foi pago (§7f): subir agora daria o plano maior de graça até lá.
+    const pagoAte = atual.estado === "cancelada" && atual.proximo_vencimento !== null && Date.parse(atual.proximo_vencimento) > agora.getTime();
+    if (pagoAte && (deps.origem ?? "empresa") === "empresa" && mensalidadeEquivalente(novo.preco_cents, novo.intervalo) > mensalidadeEquivalente(antigo.preco_cents, antigo.intervalo)) {
+      return recusa(409, "state_conflict", "Seu período pago ainda está valendo. Um plano maior pode ser escolhido quando ele terminar.");
+    }
     const uso = await lerUsoDaOrganizacao(admin, orgId);
     if (!uso) return recusa(500, "internal_error", "Não foi possível medir o uso da empresa.");
     const excedente = excedenteDoPlano(uso, novo);
@@ -171,7 +184,7 @@ export async function trocarPlanoDaOrg(
     }
   }
 
-  const provedorDaTroca = atual.provedor && atual.provedor_assinatura_id ? { provedor: atual.provedor, ref: atual.provedor_assinatura_id } : null;
+  const provedorDaTroca = atual.provedor && assinaturaRef ? { provedor: atual.provedor, ref: assinaturaRef } : null;
   const aoProvedor = (p: Plano) =>
     (deps.adaptador ?? adaptadorPadrao)(provedorDaTroca!.provedor).trocarPlano({
       assinaturaRef: provedorDaTroca!.ref,

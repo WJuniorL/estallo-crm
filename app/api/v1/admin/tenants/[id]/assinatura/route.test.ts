@@ -87,7 +87,7 @@ beforeEach(() => {
     org: { id: TENANT, status: "active", suspended_kind: null },
     assinatura: {
       organization_id: TENANT, plano_id: BASICO.id, plano_agendado_id: null, estado: "trial",
-      trial_ate: new Date(Date.now() + 5 * DIA).toISOString(), provedor: null, prazo_extra_ate: null,
+      trial_ate: new Date(Date.now() + 5 * DIA).toISOString(), provedor: null, provedor_assinatura_id: null, prazo_extra_ate: null,
     },
     assentos: 1,
     canais: 1,
@@ -178,20 +178,21 @@ describe("PATCH — trocar plano (§7e; PR 2 sem provedor)", () => {
     expect(escritas()).toEqual([]);
   });
   it("outro intervalo ou plano arquivado → 422 plano_invalido", async () => {
+    m.assinatura = { ...m.assinatura, provedor: "stripe", provedor_assinatura_id: "sub_1" };
     expect((await PATCH(pedido("PATCH", { plano_id: ANUAL.id }), ctx())).status).toBe(422);
     expect((await PATCH(pedido("PATCH", { plano_id: VELHO.id }), ctx())).status).toBe(422);
     expect(escritas()).toEqual([]);
   });
-  it.each([["em_atraso"], ["cancelada"]])("estado %s → 409 pagamento_pendente", async (estado) => {
-    m.assinatura = { ...m.assinatura, estado };
+  it.each([["em_atraso"], ["cancelada"]])("estado %s com assinatura → 409 pagamento_pendente", async (estado) => {
+    m.assinatura = { ...m.assinatura, estado, provedor: "stripe", provedor_assinatura_id: "sub_1" };
     const res = await PATCH(pedido("PATCH", { plano_id: PRO.id }), ctx());
     expect((await res.json()).error.code).toBe("pagamento_pendente");
     expect(escritas()).toEqual([]);
   });
-  it("teste vencido sem pagamento → 409 pagamento_pendente", async () => {
+  it("teste vencido sem assinatura no provedor: a troca vale na hora", async () => {
     m.assinatura = { ...m.assinatura, trial_ate: new Date(Date.now() - DIA).toISOString() };
-    expect((await (await PATCH(pedido("PATCH", { plano_id: PRO.id }), ctx())).json()).error.code).toBe("pagamento_pendente");
-    expect(escritas()).toEqual([]);
+    const res = await PATCH(pedido("PATCH", { plano_id: PRO.id }), ctx());
+    expect((await res.json()).data).toMatchObject({ changed: true, plano_id: PRO.id });
   });
   it("com provedor, depois do teste: agenda para a próxima cobrança paga e muda o preço no provedor", async () => {
     m.assinatura = { ...m.assinatura, estado: "ativa", trial_ate: null, provedor: "stripe", provedor_assinatura_id: "sub_1", proximo_vencimento: "2026-11-01T00:00:00.000Z" };

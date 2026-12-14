@@ -92,6 +92,12 @@ describe("trocarPlanoDaOrg", () => {
     expect(trocarNoProvedor).not.toHaveBeenCalled();
   });
 
+  it.each(["trial", "em_atraso"])("⭐ teste vencido (%s) sem assinatura no provedor: escolhe o plano que vai assinar, na hora", async (estado) => {
+    m.linha = { ...EM_TESTE, estado, trial_ate: "2026-10-01T00:00:00Z" };
+    expect(await trocar("pro")).toMatchObject({ ok: true, changed: true, quando: "imediato", planoId: "pro" });
+    expect(trocarNoProvedor).not.toHaveBeenCalled();
+  });
+
   it("uso acima do plano novo: 409 plan_limit_reached com o que remover, antes do provedor", async () => {
     m.assentos = 3;
     expect(await trocar("mini")).toMatchObject({ ok: false, code: "plan_limit_reached", details: { excedente: { assentos: 2 } } });

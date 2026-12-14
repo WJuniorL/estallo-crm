@@ -28,6 +28,7 @@ services:
     env_file: /opt/stacks/estallo-crm/runtime.env
     environment:
       SUPABASE_DB_ADMIN_URL: ""
+      OPENAI_REASONING_EFFORT: "none"
       EVENT_LOG_WORKER_DRAINS: "true"
     networks: [internal, NetPratica]
     logging: *logging
@@ -68,6 +69,7 @@ services:
     env_file: /opt/stacks/estallo-crm/runtime.env
     environment:
       SUPABASE_DB_ADMIN_URL: ""
+      OPENAI_REASONING_EFFORT: "none"
     networks: [internal]
     logging: *logging
     healthcheck:

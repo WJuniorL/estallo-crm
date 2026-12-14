@@ -184,7 +184,7 @@ describe("PATCH — trocar plano (§7e; PR 2 sem provedor)", () => {
     expect(escritas()).toEqual([]);
   });
   it.each([["em_atraso"], ["cancelada"]])("estado %s com assinatura → 409 pagamento_pendente", async (estado) => {
-    m.assinatura = { ...m.assinatura, estado, provedor: "stripe", provedor_assinatura_id: "sub_1" };
+    m.assinatura = { ...m.assinatura, estado, provedor: "stripe", provedor_assinatura_id: "sub_1", assinaturas_vivas: 1 };
     const res = await PATCH(pedido("PATCH", { plano_id: PRO.id }), ctx());
     expect((await res.json()).error.code).toBe("pagamento_pendente");
     expect(escritas()).toEqual([]);

@@ -43,8 +43,8 @@ const trocar = (planoId: string, origem?: "empresa" | "dono") =>
     origem,
   });
 const escritas = () => banco.cadeias.filter((c) => c.tabela === "cobranca_assinaturas" && operacao(c) === "update");
-const EM_TESTE = { plano_id: "basico", plano_agendado_id: null, estado: "trial", trial_ate: "2026-10-20T00:00:00Z", provedor: null, provedor_assinatura_id: null, proximo_vencimento: null, checkout_url: null, checkout_expira_em: null, checkout_sessao_id: null };
-const PAGANDO = { ...EM_TESTE, estado: "ativa", provedor: "stripe", provedor_assinatura_id: "sub_1", proximo_vencimento: "2026-11-01T00:00:00Z" };
+const EM_TESTE = { plano_id: "basico", plano_agendado_id: null, estado: "trial", trial_ate: "2026-10-20T00:00:00Z", provedor: null, provedor_assinatura_id: null, proximo_vencimento: null, checkout_url: null, checkout_expira_em: null, checkout_sessao_id: null, assinaturas_vivas: 0 };
+const PAGANDO = { ...EM_TESTE, estado: "ativa", provedor: "stripe", provedor_assinatura_id: "sub_1", proximo_vencimento: "2026-11-01T00:00:00Z", assinaturas_vivas: 1 };
 
 beforeEach(() => {
   vi.clearAllMocks();
@@ -96,6 +96,29 @@ describe("trocarPlanoDaOrg", () => {
     m.linha = { ...EM_TESTE, estado, trial_ate: "2026-10-01T00:00:00Z" };
     expect(await trocar("pro")).toMatchObject({ ok: true, changed: true, quando: "imediato", planoId: "pro" });
     expect(trocarNoProvedor).not.toHaveBeenCalled();
+  });
+
+  const CANCELADA = { ...PAGANDO, estado: "cancelada", assinaturas_vivas: 0, proximo_vencimento: "2026-10-01T00:00:00Z" };
+
+  it("⭐ cancelada sem assinatura viva: escolhe outro plano e período na hora, sem tocar na assinatura morta", async () => {
+    m.linha = { ...CANCELADA };
+    expect(await trocar("anual")).toMatchObject({ ok: true, changed: true, quando: "imediato", planoId: "anual" });
+    expect(trocarNoProvedor).not.toHaveBeenCalled();
+  });
+
+  it("⭐ cancelada com período pago correndo: a empresa não sobe de plano de graça; desce, e o dono atribui", async () => {
+    m.linha = { ...CANCELADA, proximo_vencimento: "2026-11-01T00:00:00Z" };
+    expect(await trocar("pro")).toMatchObject({ ok: false, status: 409, code: "state_conflict" });
+    expect(escritas()).toEqual([]);
+    expect(await trocar("pro", "dono")).toMatchObject({ ok: true, quando: "imediato" });
+    m.linha = { ...CANCELADA, plano_id: "pro", proximo_vencimento: "2026-11-01T00:00:00Z" };
+    expect(await trocar("basico")).toMatchObject({ ok: true, quando: "imediato" });
+  });
+
+  it("Asaas cancelada com o link do 'Assinar de novo' aberto: recusa, e não apaga a cobrança", async () => {
+    m.linha = { ...CANCELADA, provedor: "asaas", checkout_url: "https://pagar.exemplo/a1", checkout_expira_em: "2026-10-10T13:00:00Z", checkout_sessao_id: "pay_1" };
+    expect(await trocar("pro")).toMatchObject({ ok: false, code: "checkout_em_aberto" });
+    expect(expirarSessao).not.toHaveBeenCalled();
   });
 
   it("uso acima do plano novo: 409 plan_limit_reached com o que remover, antes do provedor", async () => {

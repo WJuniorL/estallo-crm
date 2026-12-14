@@ -3,7 +3,7 @@ import type { SupabaseClient } from "@supabase/supabase-js";
 import { provedorDaInstalacao } from "@/lib/cobranca/configuracao";
 import { sugestaoDoCadastro } from "@/lib/cobranca/documento";
 import { lerUsoDaOrganizacao, type UsoDaOrganizacao } from "@/lib/cobranca/uso";
-import type { EstadoDaAssinatura, Modo, ProvedorDeCobranca } from "@/lib/cobranca/vocabulario";
+import { semAssinaturaViva, type EstadoDaAssinatura, type Modo, type ProvedorDeCobranca } from "@/lib/cobranca/vocabulario";
 
 export interface AssinaturaDoPainel {
   estado: EstadoDaAssinatura;
@@ -127,6 +127,6 @@ export async function lerPainelDaAssinatura(db: SupabaseClient, orgId: string): 
           .map((p) => ({ id: p.id, nome: p.nome, preco_cents: p.preco_cents, intervalo: p.intervalo }))
       : [],
     catalogo: ofertados.map(({ arquivado_em: _a, oferecido_ao_cliente: _o, ...p }) => p),
-    intervaloTravado: Boolean((a as { provedor_assinatura_id?: string | null } | null)?.provedor_assinatura_id),
+    intervaloTravado: a ? !semAssinaturaViva(a) && Boolean(a.provedor_assinatura_id) : false,
   };
 }

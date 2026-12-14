@@ -37,3 +37,11 @@ export type ErroDeLeitura = (typeof ERROS_DE_LEITURA)[number];
 
 export const RECURSOS_DO_PLANO = ["assentos", "canais", "ia_usd_cents", "pipelines", "etapas", "leads", "automacoes", "webhooks", "agente_passos", "agente_mensagens", "agente_tokens_historico", "agente_trechos"] as const;
 export type RecursoDoPlano = (typeof RECURSOS_DO_PLANO)[number];
+
+/**
+ * Não há cobrança valendo no provedor: nunca assinou, ou a assinatura cancelada já
+ * não está viva. Aí o plano é só a escolha do que o Assinar vai cobrar.
+ */
+export function semAssinaturaViva(a: { estado: string; provedor_assinatura_id?: string | null; assinaturas_vivas?: number }): boolean {
+  return a.estado === "cancelada" ? a.assinaturas_vivas === 0 : a.provedor_assinatura_id === null;
+}

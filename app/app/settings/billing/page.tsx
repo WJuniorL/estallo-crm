@@ -89,7 +89,11 @@ export default async function BillingPage({ searchParams }: { searchParams: Prom
             <EscolhaDePlano
               planos={vitrine}
               atualId={painel.plano?.id ?? null}
-              podeEscolher={(a.estado === "trial" || a.estado === "ativa" || (a.estado === "em_atraso" && !painel.intervaloTravado)) && !a.cancela_no_fim}
+              podeEscolher={
+                a.estado === "cancelada"
+                  ? a.assinaturas_vivas === 0
+                  : (a.estado === "trial" || a.estado === "ativa" || (a.estado === "em_atraso" && !painel.intervaloTravado)) && !a.cancela_no_fim
+              }
               intervaloTravado={painel.intervaloTravado}
             />
           )}

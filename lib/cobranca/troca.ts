@@ -9,8 +9,10 @@
  *     qualquer um ativo (plano negociado);
  *   - depois do teste, com provedor: fica AGENDADA e vira na próxima cobrança
  *     paga (`aplicarLeitura`) — subir no dia 1 e descer no dia 28 não compensa;
- *   - em dívida, ou teste vencido sem assinatura: recusa ("regularize antes");
- *   - teste com link de pagamento em aberto e sem assinatura: a sessão é
+ *   - teste vencido sem assinatura no provedor: vale na hora, porque o plano é só
+ *     a escolha do que o Assinar vai cobrar (a régua pode já ter posto `em_atraso`);
+ *   - em dívida com assinatura, ou cancelada: recusa ("regularize antes");
+ *   - sem cobrança valendo, com link de pagamento em aberto e sem assinatura: a sessão é
  *     expirada NO PROVEDOR e a troca vale na hora (#2609); sem a id da sessão
  *     guardada não há o que expirar, e a recusa continua até o link ser pago ou
  *     expirar (`checkout_em_aberto`);
@@ -125,11 +127,12 @@ export async function trocarPlanoDaOrg(
   });
   if (planoId === atual.plano_id && atual.plano_agendado_id === null) return nada("nenhum");
   if (planoId === atual.plano_agendado_id) return nada("agendado");
-  if (EM_DIVIDA.includes(atual.estado)) return recusa(409, "pagamento_pendente", "Regularize o pagamento antes de trocar de plano.");
+  // Nunca houve assinatura no provedor (inclui o teste vencido): não há dívida de
+  // um plano contratado, e travar aqui prenderia a empresa no plano do teste.
+  const nuncaAssinou = atual.provedor_assinatura_id === null && atual.estado !== "cancelada";
+  if (!nuncaAssinou && EM_DIVIDA.includes(atual.estado)) return recusa(409, "pagamento_pendente", "Regularize o pagamento antes de trocar de plano.");
   const emTeste = atual.estado === "trial" && atual.trial_ate !== null && Date.parse(atual.trial_ate) > agora.getTime();
-  if (!emTeste && !atual.provedor) {
-    return recusa(409, "pagamento_pendente", "O teste grátis acabou e não há pagamento. A troca de plano vale depois da assinatura.");
-  }
+  const valeNaHora = emTeste || nuncaAssinou;
 
   const [novo, antigo] = await Promise.all([lerPlanoCompleto(admin, planoId), lerPlanoCompleto(admin, atual.plano_id)]);
   if (novo === "erro" || antigo === "erro") return recusa(500, "internal_error", "Não foi possível ler o plano.");
@@ -146,7 +149,7 @@ export async function trocarPlanoDaOrg(
   // antigo deixa de valer. Sem a id da sessão guardada (linha anterior à 0641)
   // não há o que expirar, e o link continuaria valendo FORA: vale a recusa.
   const linkEmAberto = atual.checkout_url !== null && atual.checkout_expira_em !== null && Date.parse(atual.checkout_expira_em) > agora.getTime();
-  const bloqueia = !desfazendo && emTeste && atual.provedor !== null && atual.provedor_assinatura_id === null && linkEmAberto;
+  const bloqueia = !desfazendo && valeNaHora && atual.provedor !== null && atual.provedor_assinatura_id === null && linkEmAberto;
   // O `atual.provedor !== null` repete uma condição de `bloqueia` de propósito:
   // é ele que estreita o tipo aqui embaixo (`bloqueia` sozinho não estreita nada).
   const sessaoAExperrar = bloqueia && atual.provedor !== null && atual.checkout_sessao_id !== null
@@ -226,11 +229,11 @@ export async function trocarPlanoDaOrg(
       }
       return recusa(502, "provedor_recusou", "O provedor de pagamento recusou a troca.");
     }
-  } else if (!emTeste) {
+  } else if (!valeNaHora) {
     return recusa(409, "state_conflict", "A assinatura ainda não foi criada no provedor. Conclua o pagamento antes de trocar.");
   }
 
-  const campos = emTeste
+  const campos = valeNaHora
     ? {
         plano_id: novo.id,
         plano_agendado_id: null,
@@ -245,8 +248,8 @@ export async function trocarPlanoDaOrg(
   let pedido = admin.from("cobranca_assinaturas").update(campos).eq("organization_id", orgId).eq("plano_id", atual.plano_id);
   pedido = atual.plano_agendado_id ? pedido.eq("plano_agendado_id", atual.plano_agendado_id) : pedido.is("plano_agendado_id", null);
   pedido = atual.provedor ? pedido.eq("provedor", atual.provedor) : pedido.is("provedor", null);
-  // No teste grátis, o link (ou a reserva dele) gravado depois da leitura faz esta troca perder.
-  if (emTeste) {
+  // Na troca imediata, o link (ou a reserva dele) gravado depois da leitura faz esta troca perder.
+  if (valeNaHora) {
     pedido = atual.checkout_expira_em ? pedido.eq("checkout_expira_em", atual.checkout_expira_em) : pedido.is("checkout_expira_em", null);
   }
   const { data: gravada, error: erroDaGravacao } = await pedido.select("organization_id").maybeSingle();
@@ -264,7 +267,7 @@ export async function trocarPlanoDaOrg(
       : recusa(409, "state_conflict", `A assinatura mudou enquanto você trocava o plano. Recarregue e tente de novo.${aviso}`);
   }
 
-  return emTeste
+  return valeNaHora
     ? { ok: true, changed: true, quando: "imediato", planoId: novo.id, planoAgendadoId: null, valeAPartirDe: null, de: atual.plano_id }
     : {
         ok: true, changed: true, quando: "agendado", planoId: atual.plano_id,

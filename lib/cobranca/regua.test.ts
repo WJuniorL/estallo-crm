@@ -48,6 +48,17 @@ describe("sem dívida", () => {
 });
 
 describe("a dívida e os avisos", () => {
+  it("⭐ plano pago à mão (sem provedor) vence na data gravada: em_atraso desde ela", () => {
+    const manual = { temProvedor: false, assinaturasVivas: 0 };
+    expect(decidir(a({ ...manual, proximoVencimento: em(1) })).estado).toBe("ativa");
+    expect(decidir(a(manual)).estado).toBe("ativa");
+    const d = decidir(a({ ...manual, proximoVencimento: ha(24) }));
+    expect(d.estado).toBe("em_atraso");
+    expect(d.gravarVencidaDesde).toEqual(ha(24));
+    expect(d.acao).toEqual({ tipo: "avisar", aviso: "venceu", debitoDesde: ha(24), data: ha(24), origem: "atraso" });
+    expect(decidir(a({ ...manual, proximoVencimento: ha(24 * 6) })).acao).toEqual({ tipo: "suspender", debitoDesde: ha(24 * 6) });
+  });
+
   it("⭐ teste vencido sem provedor vira em_atraso desde o fim do teste, e avisa 'venceu'", () => {
     const d = decidir(a({ estado: "trial", temProvedor: false, assinaturasVivas: 0, trialAte: ha(24) }));
     expect(d.estado).toBe("em_atraso");

@@ -86,6 +86,14 @@ export function decidirRegua(
     gravar = vencida;
   }
 
+  // Plano lançado à mão (pago fora do provedor): ninguém relê, então quem faz o
+  // vencimento valer é a data gravada. Sem data, a concessão não vence.
+  if (estado === "ativa" && !a.temProvedor && a.proximoVencimento && a.proximoVencimento.getTime() <= t) {
+    estado = "em_atraso";
+    vencida = a.proximoVencimento;
+    gravar = vencida;
+  }
+
   const suspensaPorCobranca = suspensao === "cobranca";
   if ((estado === "ativa" || estado === "trial") && suspensaPorCobranca) return decisao({ tipo: "reativar" });
 
@@ -103,7 +111,7 @@ export function decidirRegua(
   }
 
   if (debito !== null) {
-    const origem: OrigemDaDivida = estado === "cancelada" ? "cancelamento" : a.temProvedor ? "atraso" : "teste";
+    const origem: OrigemDaDivida = estado === "cancelada" ? "cancelamento" : a.temProvedor || a.proximoVencimento ? "atraso" : "teste";
     if (suspensaPorCobranca) {
       // Um e-mail de "suspensa" e silêncio para sempre não recupera receita: um
       // lembrete por semana. `debitoDesde` = agora − 7 d faz a função SQL aceitar

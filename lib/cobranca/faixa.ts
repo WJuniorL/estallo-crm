@@ -77,7 +77,8 @@ export function faixaDaCobranca(
   }
   if (!administra) return a.estado === "em_atraso" ? { tipo: "avise_o_admin" } : null;
   if (a.estado === "em_atraso") {
-    return a.provedor === null
+    // Sem provedor mas com vencimento gravado é plano pago à mão: "seu teste acabou" seria mentira.
+    return a.provedor === null && a.proximo_vencimento === null
       ? { tipo: "teste_acabou", desde: a.vencida_desde }
       : { tipo: "atraso", desde: a.vencida_desde, link: a.link_de_pagamento };
   }

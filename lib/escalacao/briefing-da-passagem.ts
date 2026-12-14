@@ -43,7 +43,8 @@
 import { renderDeclaracaoParaHumano, type DeclaracaoDoTurno } from "@/lib/agent-engine/agent/declaracao";
 
 import {
-  FRASE_DO_MOTIVO,
+  fraseDoMotivo,
+  type OrigemDaPassagem,
   PISO_DO_BRIEFING,
   type MotivoDaPassagem,
   type TentativaDaPassagem,
@@ -136,7 +137,7 @@ export interface EntradaDoBriefing {
    * de um agente MCP). É DADO não confiável: aparece rotulado e entre aspas, e
    * nunca vai a log nem a `api_audit_log`.
    */
-  motivo?: { codigo: MotivoDaPassagem; texto?: string | null } | null;
+  motivo?: { codigo: MotivoDaPassagem; texto?: string | null; origem?: OrigemDaPassagem } | null;
   /** Só quando a passagem veio do "Não consigo → escalar" de um caso. */
   caso?: {
     titulo: string;
@@ -239,7 +240,7 @@ export function montarBriefingDaPassagem(e: EntradaDoBriefing): BriefingDaPassag
   const blocos: string[] = [];
 
   if (e.motivo) {
-    blocos.push(`Por que a IA passou: ${FRASE_DO_MOTIVO[e.motivo.codigo]}`);
+    blocos.push(`Por que a IA passou: ${fraseDoMotivo(e.motivo.codigo, e.motivo.origem)}`);
     const escrito = limpo(e.motivo.texto);
     // Autoria variável (o modelo na ferramenta, uma pessoa no MCP), e não
     // confiável em nenhum dos casos: sai entre aspas, como citação.

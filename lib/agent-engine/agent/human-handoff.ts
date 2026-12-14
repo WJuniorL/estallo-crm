@@ -415,7 +415,7 @@ async function corpoDaCentral(
   opts: {
     reason: string;
     avisoAoLead?: DesfechoDoAviso;
-    passagem?: { motivoCodigo: MotivoDaPassagem; idioma?: Idioma };
+    passagem?: { motivoCodigo: MotivoDaPassagem; origem?: OrigemDaPassagem; idioma?: Idioma };
     log: Logger;
   },
 ): Promise<string> {
@@ -426,7 +426,8 @@ async function corpoDaCentral(
     const linha = linhaDoAvisoAoCliente(aviso, t);
     return [`${t('Motivo')}: ${opts.reason}.`, ...(linha === null ? [] : [linha])].join(' · ');
   }
-  return corpoCurtoDoAviso({ motivoCodigo: opts.passagem.motivoCodigo, aviso }, t);
+  const { motivoCodigo, origem } = opts.passagem;
+  return corpoCurtoDoAviso({ motivoCodigo, ...(origem ? { origem } : {}), aviso }, t);
 }
 
 /**
@@ -529,7 +530,7 @@ export async function applyRequestHumanHandoff(
     ...(opts.contextoDoTurno?.declaracaoDoTurno !== undefined
       ? { declaracaoDoTurno: opts.contextoDoTurno.declaracaoDoTurno }
       : {}),
-    motivo: { codigo: 'requested_human', texto: porQue },
+    motivo: { codigo: 'requested_human', texto: porQue, origem: 'ferramenta_do_modelo' },
   });
 
   // #2210: o handoff só carrega a marca quando a causa é a falta de texto —

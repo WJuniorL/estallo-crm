@@ -267,8 +267,11 @@ const acoesFixas = [
       /** Título com `{{lead.title}}` e `{{contact.name}}`. */
       titulo: z.string().min(1).max(200),
       vence_em_dias: z.number().int().min(0).max(365),
+      /** Hora fixa do prazo (`HH:MM`, fuso da organização). */
+      vence_as: z.string().regex(/^([01]\d|2[0-3]):[0-5]\d$/).optional(),
       atribuir_a: z.union([
         z.literal("dono_do_lead"),
+        z.literal("ninguem"),
         z.object({ usuario_id: z.string().uuid() }),
       ]),
       prioridade: z.enum(["low", "medium", "high", "urgent"]),

@@ -13000,6 +13000,8 @@ export const DICIONARIO: Traducoes = {
   // TELA: `requested_human` é vocabulário de constraint, não texto para uma
   // pessoa ler. Acrescentadas no fim do bloco, nunca reordenando o arquivo (ele
   // é disputado por quatro ondas e cinco PRs abertos).
+  "O assistente passou a conversa para a equipe": { es: "El asistente pasó la conversación al equipo" },
+  "Horário do prazo (opcional)": { es: "Hora límite (opcional)" },
   "O cliente pediu para falar com uma pessoa":
     { es: "El cliente pidió hablar con una persona" },
   "O cliente parece ter pedido para não receber mais mensagens":

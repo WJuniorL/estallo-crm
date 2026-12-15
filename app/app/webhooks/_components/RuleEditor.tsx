@@ -20,6 +20,16 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { Combobox } from "@/components/ui/combobox";
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+} from "@/components/ui/alert-dialog";
 import { Plus, Trash, CaretUp, CaretDown } from "@/lib/ui/icons";
 import { acoesQueFechamLaco, createAutomationRuleSchema, TRIGGER_EVENTS } from "@/lib/schemas/webhooks";
 import {
@@ -292,6 +302,33 @@ export function RuleEditor({ open, onOpenChange, rule, modo = "painel", modelo =
   });
   const [webhookSourceId, setWebhookSourceId] = React.useState(QUALQUER_FONTE);
 
+  // Alterações não salvas (só na página): o `passo` sobe quando o formulário é
+  // preenchido a partir da regra/modelo, e a foto de referência é tirada DEPOIS
+  // disso — assim, abrir uma regra não a deixa "suja".
+  const [passo, setPasso] = React.useState(0);
+  const [referencia, setReferencia] = React.useState<string | null>(null);
+  const passoVisto = React.useRef(0);
+  const saiu = React.useRef(false);
+  const [confirmandoSaida, setConfirmandoSaida] = React.useState(false);
+  const chave = JSON.stringify([
+    name, triggerEvent, conditions, conditionLogic, actions, configDaData, configDoTempo, webhookSourceId,
+  ]);
+  React.useEffect(() => {
+    if (passoVisto.current === passo) return;
+    passoVisto.current = passo;
+    setReferencia(chave);
+  }, [passo, chave]);
+  const sujo = modo === "pagina" && referencia !== null && chave !== referencia;
+  React.useEffect(() => {
+    if (!sujo) return;
+    const avisar = (e: BeforeUnloadEvent) => {
+      if (saiu.current) return;
+      e.preventDefault();
+    };
+    window.addEventListener("beforeunload", avisar);
+    return () => window.removeEventListener("beforeunload", avisar);
+  }, [sujo]);
+
   const create = useCreateAutomationRule();
   const update = useUpdateAutomationRule();
   const saving = create.isPending || update.isPending;
@@ -349,6 +386,7 @@ export function RuleEditor({ open, onOpenChange, rule, modo = "painel", modelo =
       pipeline_id: tempoGuardado?.pipeline_id ?? "",
       stage_id: etapaGuardada?.stage_id ?? "",
     });
+    setPasso((p) => p + 1);
   }, [open, rule, modelo]);
 
   const curatedFields = triggerEvent ? CURATED_FIELDS[triggerEvent] : [];
@@ -385,7 +423,7 @@ export function RuleEditor({ open, onOpenChange, rule, modo = "painel", modelo =
     });
   };
 
-  const onSubmit = async () => {
+  const onSubmit = async (ativar = false) => {
     const payload = {
       name,
       trigger_event: triggerEvent,
@@ -448,13 +486,23 @@ export function RuleEditor({ open, onOpenChange, rule, modo = "painel", modelo =
       return;
     }
     try {
+      let id = rule?.id;
       if (rule) {
-        await update.mutateAsync({ id: rule.id, ...parsed.data });
-        toast.success(t("Automação atualizada."));
+        await update.mutateAsync({ id: rule.id, ...parsed.data, ...(ativar ? { is_active: true } : {}) });
       } else {
-        await create.mutateAsync(parsed.data);
-        toast.success(t("Automação criada — ligue quando estiver pronta."));
+        // O POST nunca aceita `is_active`: a regra nasce pausada e é ligada em seguida.
+        const criada = await create.mutateAsync(parsed.data);
+        id = criada.data.id;
+        if (ativar) await update.mutateAsync({ id, is_active: true });
       }
+      toast.success(
+        ativar
+          ? t("Automação salva e ligada.")
+          : rule
+            ? t("Automação atualizada.")
+            : t("Automação criada — ligue quando estiver pronta."),
+      );
+      saiu.current = true;
       onOpenChange(false);
     } catch {
       /* showApiError já mostrou o toast */
@@ -853,13 +901,30 @@ export function RuleEditor({ open, onOpenChange, rule, modo = "painel", modelo =
         </p>
       ) : null}
 
-      <div className="flex justify-end gap-2">
-        <Button type="button" variant="ghost" onClick={() => onOpenChange(false)}>
+      <div className="flex flex-wrap justify-end gap-2">
+        <Button
+          type="button"
+          variant="ghost"
+          onClick={() => (sujo ? setConfirmandoSaida(true) : onOpenChange(false))}
+        >
           {t("Cancelar")}
         </Button>
-        <Button type="button" onClick={onSubmit} disabled={saving}>
-          {saving ? t("Salvando…") : isEdit ? t("Salvar alterações") : t("Criar automação")}
-        </Button>
+        {modo === "pagina" ? (
+          <>
+            <Button type="button" variant={rule?.is_active ? "default" : "secondary"} onClick={() => onSubmit(false)} disabled={saving}>
+              {saving ? t("Salvando…") : isEdit ? t("Salvar alterações") : t("Salvar rascunho")}
+            </Button>
+            {rule?.is_active ? null : (
+              <Button type="button" onClick={() => onSubmit(true)} disabled={saving}>
+                {t("Salvar e ativar")}
+              </Button>
+            )}
+          </>
+        ) : (
+          <Button type="button" onClick={() => onSubmit(false)} disabled={saving}>
+            {saving ? t("Salvando…") : isEdit ? t("Salvar alterações") : t("Criar automação")}
+          </Button>
+        )}
       </div>
     </div>
   );
@@ -867,6 +932,27 @@ export function RuleEditor({ open, onOpenChange, rule, modo = "painel", modelo =
   if (modo === "pagina") {
     return (
       <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_20rem]">
+        <AlertDialog open={confirmandoSaida} onOpenChange={setConfirmandoSaida}>
+          <AlertDialogContent>
+            <AlertDialogHeader>
+              <AlertDialogTitle>{t("Sair sem salvar?")}</AlertDialogTitle>
+              <AlertDialogDescription>
+                {t("As alterações desta automação ainda não foram salvas e serão perdidas.")}
+              </AlertDialogDescription>
+            </AlertDialogHeader>
+            <AlertDialogFooter>
+              <AlertDialogCancel>{t("Continuar editando")}</AlertDialogCancel>
+              <AlertDialogAction
+                onClick={() => {
+                  saiu.current = true;
+                  onOpenChange(false);
+                }}
+              >
+                {t("Sair sem salvar")}
+              </AlertDialogAction>
+            </AlertDialogFooter>
+          </AlertDialogContent>
+        </AlertDialog>
         <div>{formulario}</div>
         <div className="space-y-4 lg:sticky lg:top-4 lg:self-start">
           <ResumoDaAutomacao

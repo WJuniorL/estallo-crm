@@ -13357,6 +13357,14 @@ export type Database = {
         Args: { p_limite?: number; p_retencao_dias?: number }
         Returns: number
       }
+      fn_expurgar_execucoes_de_regras: {
+        Args: { p_limite?: number; p_retencao_dias?: number }
+        Returns: number
+      }
+      fn_expurgar_payloads_de_regras: {
+        Args: { p_limite?: number; p_retencao_dias?: number }
+        Returns: number
+      }
       fn_expurgar_nonces_de_oauth: {
         Args: { p_limite?: number; p_retencao_dias?: number }
         Returns: number

@@ -191,7 +191,7 @@ test.describe("webhooks & automações — fluxo completo", () => {
         page.waitForResponse(
           (r) => r.url().includes("/api/v1/automation-rules") && r.request().method() === "POST",
         ),
-        page.getByRole("button", { name: "Criar automação" }).click(),
+        page.getByRole("button", { name: "Salvar rascunho" }).click(),
       ]);
       ruleCreated = true;
       await expectToast(page, "Automação criada — ligue quando estiver pronta.");

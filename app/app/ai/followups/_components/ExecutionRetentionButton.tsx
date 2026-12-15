@@ -23,12 +23,12 @@ import {
   type ExecutionRetentionView,
 } from "@/lib/followup/execution-retention";
 
-const ENDPOINT = "/api/v1/ai/followup-flows/retention";
+const ENDPOINT_DO_FOLLOWUP = "/api/v1/ai/followup-flows/retention";
 
-function ExecutionRetentionControl({ orgId }: { orgId: string | null }) {
+function ExecutionRetentionControl({ orgId, endpoint }: { orgId: string | null; endpoint: string }) {
   const t = useT();
   const queryClient = useQueryClient();
-  const queryKey = ["followup", "execution-retention", orgId] as const;
+  const queryKey = ["followup", "execution-retention", endpoint, orgId] as const;
   const [open, setOpen] = useState(false);
   const [draft, setDraft] = useState<{ payload_days: string; metadata_days: string } | null>(null);
   const [validationError, setValidationError] = useState(false);
@@ -37,11 +37,11 @@ function ExecutionRetentionControl({ orgId }: { orgId: string | null }) {
     queryKey,
     enabled: open,
     queryFn: async ({ signal }) =>
-      (await apiClient.get<{ data: ExecutionRetentionView }>(ENDPOINT, { signal })).data,
+      (await apiClient.get<{ data: ExecutionRetentionView }>(endpoint, { signal })).data,
   });
   const mutation = useMutation({
     mutationFn: async (policy: ExecutionRetentionView["policy"]) =>
-      (await apiClient.patch<{ data: ExecutionRetentionView }>(ENDPOINT, policy)).data,
+      (await apiClient.patch<{ data: ExecutionRetentionView }>(endpoint, policy)).data,
     onSuccess: (view) => {
       queryClient.setQueryData(queryKey, view);
       setDraft(null);
@@ -194,7 +194,7 @@ function ExecutionRetentionControl({ orgId }: { orgId: string | null }) {
 }
 
 /** A troca de empresa desmonta o formulário e mantém caches separados. */
-export function ExecutionRetentionButton() {
+export function ExecutionRetentionButton({ endpoint = ENDPOINT_DO_FOLLOWUP }: { endpoint?: string } = {}) {
   const orgId = orgDaAba()?.orgId ?? null;
-  return <ExecutionRetentionControl key={orgId} orgId={orgId} />;
+  return <ExecutionRetentionControl key={orgId} orgId={orgId} endpoint={endpoint} />;
 }

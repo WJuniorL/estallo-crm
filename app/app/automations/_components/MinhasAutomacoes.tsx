@@ -22,7 +22,8 @@ import {
   AlertDialogHeader,
   AlertDialogTitle,
 } from "@/components/ui/alert-dialog";
-import { Robot, Plus, Trash, PencilSimple } from "@/lib/ui/icons";
+import { Robot, Plus, Trash, PencilSimple, DownloadSimple, UploadSimple } from "@/lib/ui/icons";
+import { exportarAutomacoes, lerAutomacoes } from "@/lib/automation/importar-exportar";
 import { SeloDeAutoria } from "@/components/operacao/SeloDeAutoria";
 import {
   useAutomationRules,
@@ -49,6 +50,7 @@ export function MinhasAutomacoes({ onVerTemplates }: { onVerTemplates: () => voi
   const [deleting, setDeleting] = React.useState<AutomationRuleRow | null>(null);
   const [busca, setBusca] = React.useState("");
   const [situacao, setSituacao] = React.useState("todas");
+  const arquivoRef = React.useRef<HTMLInputElement>(null);
 
   const rules = data?.data ?? [];
   const ativas = rules.filter((r) => r.is_active).length;
@@ -85,6 +87,31 @@ export function MinhasAutomacoes({ onVerTemplates }: { onVerTemplates: () => voi
       } as never,
       { onSuccess: () => toast.success(t("Automação duplicada — ela nasce pausada.")) },
     );
+
+  const exportar = () => {
+    const url = URL.createObjectURL(new Blob([exportarAutomacoes(rules)], { type: "application/json" }));
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = "automacoes.json";
+    a.click();
+    URL.revokeObjectURL(url);
+  };
+
+  const importar = async (arquivo: File | undefined) => {
+    if (!arquivo) return;
+    const { validas, erros } = lerAutomacoes(await arquivo.text());
+    let criadas = 0;
+    for (const regra of validas) {
+      try {
+        await create.mutateAsync(regra);
+        criadas += 1;
+      } catch {
+        erros.push(regra.name);
+      }
+    }
+    if (criadas > 0) toast.success(`${criadas} ${criadas === 1 ? t("automação importada") : t("automações importadas")} — ${t("elas nascem pausadas.")}`);
+    if (erros.length > 0) toast.error(`${t("Não foi possível importar")}: ${erros.slice(0, 3).join("; ")}`);
+  };
 
   if (isLoading) {
     return (
@@ -123,6 +150,23 @@ export function MinhasAutomacoes({ onVerTemplates }: { onVerTemplates: () => voi
         <p className="text-sm text-muted-foreground sm:ml-auto">
           {rules.length} {rules.length === 1 ? t("automação") : t("automações")} · {ativas} {ativas === 1 ? t("ativa") : t("ativas")}
         </p>
+        <input
+          ref={arquivoRef}
+          type="file"
+          accept="application/json,.json"
+          className="sr-only"
+          aria-label={t("Importar automações")}
+          onChange={(e) => {
+            void importar(e.target.files?.[0]);
+            e.target.value = "";
+          }}
+        />
+        <Button type="button" variant="outline" className="w-full sm:w-auto" onClick={() => arquivoRef.current?.click()}>
+          <UploadSimple /> {t("Importar")}
+        </Button>
+        <Button type="button" variant="outline" className="w-full sm:w-auto" disabled={rules.length === 0} onClick={exportar}>
+          <DownloadSimple /> {t("Exportar")}
+        </Button>
         <Button asChild className="w-full sm:w-auto">
           <Link href="/app/automations/new">
             <Plus /> {t("Nova automação")}

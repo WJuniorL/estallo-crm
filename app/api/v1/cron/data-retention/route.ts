@@ -116,6 +116,11 @@ export interface ResultadoDaRetencao {
   payloads_automacao_tem_resto?: boolean;
   lotes_execucoes_automacao?: number;
   execucoes_automacao_tem_resto?: boolean;
+  /** As Regras (automation_rule_runs, migration 0744): mesmo prazo por organização. */
+  execucoes_de_regras_com_payload_expurgado?: number;
+  execucoes_de_regras_apagadas?: number;
+  payloads_de_regras_tem_resto?: boolean;
+  execucoes_de_regras_tem_resto?: boolean;
   jobs_apagados: number;
   auditoria_apagada: number;
   lotes_fila: number;
@@ -226,6 +231,8 @@ export interface PodaDb {
       | "fn_expurgar_observacoes_do_jev"
       | "fn_expurgar_candidatos_do_golden"
       | "fn_expurgar_telemetria_de_ia_vencida"
+    | "fn_expurgar_payloads_de_regras"
+    | "fn_expurgar_execucoes_de_regras"
       | "fn_expurgar_checkpoints_superados"
       | "fn_expurgar_payloads_de_automacao"
       | "fn_expurgar_execucoes_de_automacao",
@@ -293,6 +300,8 @@ async function drenar(
     | "fn_expurgar_observacoes_do_jev"
     | "fn_expurgar_candidatos_do_golden"
     | "fn_expurgar_telemetria_de_ia_vencida"
+    | "fn_expurgar_payloads_de_regras"
+    | "fn_expurgar_execucoes_de_regras"
     | "fn_expurgar_checkpoints_superados"
     | "fn_expurgar_payloads_de_automacao"
     | "fn_expurgar_execucoes_de_automacao",
@@ -612,8 +621,14 @@ export async function podarHistorico(
   // checkpoints herdados. Falha em uma poda não impede a outra nem a LGPD.
   const payloadsDeAutomacao = await executarDreno(falhas, "fn_expurgar_payloads_de_automacao", () => drenar(db, "fn_expurgar_payloads_de_automacao", EXECUTION_RETENTION_DEFAULTS.payload_days), zerado);
   const execucoesDeAutomacao = await executarDreno(falhas, "fn_expurgar_execucoes_de_automacao", () => drenar(db, "fn_expurgar_execucoes_de_automacao", EXECUTION_RETENTION_DEFAULTS.metadata_days), zerado);
+  const payloadsDeRegras = await executarDreno(falhas, "fn_expurgar_payloads_de_regras", () => drenar(db, "fn_expurgar_payloads_de_regras", EXECUTION_RETENTION_DEFAULTS.payload_days), zerado);
+  const execucoesDeRegras = await executarDreno(falhas, "fn_expurgar_execucoes_de_regras", () => drenar(db, "fn_expurgar_execucoes_de_regras", EXECUTION_RETENTION_DEFAULTS.metadata_days), zerado);
 
   return {
+    execucoes_de_regras_com_payload_expurgado: payloadsDeRegras.apagadas,
+    execucoes_de_regras_apagadas: execucoesDeRegras.apagadas,
+    payloads_de_regras_tem_resto: payloadsDeRegras.temResto,
+    execucoes_de_regras_tem_resto: execucoesDeRegras.temResto,
     execucoes_com_payload_expurgado: payloadsDeAutomacao.apagadas,
     execucoes_de_automacao_apagadas: execucoesDeAutomacao.apagadas,
     lotes_payloads_automacao: payloadsDeAutomacao.lotes,

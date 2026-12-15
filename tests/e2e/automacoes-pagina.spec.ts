@@ -53,7 +53,7 @@ test.describe("página Automações", () => {
   test("cria do zero com busca tolerante, liga, e abre um template sem salvar nada", async ({
     page,
   }) => {
-    await login(page, creds.users.manager.email);
+    await login(page, creds.users.manager!.email);
     await page.goto(`${APP_URL}/app/automations`);
 
     await expect(page.getByRole("heading", { name: "Automações", exact: true })).toBeVisible();
@@ -92,7 +92,7 @@ test.describe("página Automações", () => {
       page.waitForResponse(
         (r) => r.url().includes("/api/v1/automation-rules") && r.request().method() === "POST",
       ),
-      page.getByRole("button", { name: "Criar automação" }).click(),
+      page.getByRole("button", { name: "Salvar rascunho" }).click(),
     ]);
     await page.waitForURL(/\/app\/automations$/);
 
@@ -128,7 +128,7 @@ test.describe("página Automações", () => {
     page,
   }) => {
     await page.setViewportSize({ width: 390, height: 844 });
-    await login(page, creds.users.manager.email);
+    await login(page, creds.users.manager!.email);
     await page.goto(`${APP_URL}/app/automations/new`);
     await expect(page.locator("#rule-name")).toBeVisible();
     const estouro = await page.evaluate(
@@ -136,5 +136,46 @@ test.describe("página Automações", () => {
     );
     expect(estouro, "a página rola na horizontal no celular").toBeLessThanOrEqual(0);
     await foto(page, "07-editor-390px");
+  });
+
+  test("\"Salvar e ativar\" liga na hora, e sair com alteração pendente pede confirmação", async ({
+    page,
+  }) => {
+    const nome = `E2E Ativar ${Date.now()}`;
+    await login(page, creds.users.manager!.email);
+    await page.goto(`${APP_URL}/app/automations/new`);
+    await page.locator("#rule-name").fill(nome);
+
+    // Alteração pendente: Cancelar não sai sem perguntar.
+    await page.getByRole("button", { name: "Cancelar" }).click();
+    await expect(page.getByRole("alertdialog", { name: "Sair sem salvar?" })).toBeVisible();
+    await foto(page, "08-sair-sem-salvar");
+    await page.getByRole("button", { name: "Continuar editando" }).click();
+    await expect(page).toHaveURL(/\/app\/automations\/new/);
+
+    await page.getByRole("combobox", { name: "Gatilho" }).click();
+    await page.getByPlaceholder("Buscar gatilho…").fill("contato novo");
+    await page.getByRole("option", { name: "Quando entrar um contato novo (webhook)" }).click();
+    await page.getByRole("combobox", { name: "Adicionar ação" }).click();
+    await page.getByPlaceholder("Buscar ação…").fill("tag");
+    await page.getByRole("option", { name: "Adicionar tag" }).click();
+    await page.getByLabel("Tags", { exact: true }).fill("e2e-ativar");
+    await page.getByLabel("Tags", { exact: true }).press("Enter");
+
+    await page.getByRole("button", { name: "Salvar e ativar" }).click();
+    await page.waitForURL(/\/app\/automations$/);
+    await expect(page.getByRole("switch", { name: `Pausar ${nome}` })).toBeVisible();
+
+    // Regra aberta para editar sem mexer em nada: Cancelar sai direto.
+    await page.getByText(nome, { exact: true }).click({ trial: true }).catch(() => undefined);
+    await page.getByRole("button", { name: "Editar automação" }).first().click();
+    await page.waitForURL(/\/app\/automations\/[0-9a-f-]{36}/);
+    await expect(page.locator("#rule-name")).toHaveValue(nome);
+    await page.getByRole("button", { name: "Cancelar" }).click();
+    await page.waitForURL(/\/app\/automations$/);
+
+    await page.getByRole("button", { name: "Excluir automação" }).first().click();
+    await page.getByRole("button", { name: /Excluir/ }).last().click();
+    await expect(page.getByText(nome, { exact: true })).toHaveCount(0);
   });
 });

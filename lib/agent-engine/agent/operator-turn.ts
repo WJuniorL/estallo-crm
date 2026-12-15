@@ -52,7 +52,7 @@ import { buildMcpTurnTools } from '../edge/crm/mcp-tools';
 import { runModelCall } from '../edge/llm/run-model-call';
 import { avisarCapacidadesAusentes } from './inbound-turn';
 import { maoDoOperador } from './entrega-de-capacidade';
-import { criaRetornoDbPg } from '../../followup/retorno-pg';
+import { criaRetornoDbPg } from '../../retornos/retorno-pg';
 import { emitAgentActivityForContact } from '../../leads/agent-activity';
 import { copyDaPromessaSemDono } from '../../ai/agent-inbox-copy';
 import { normalizarIdioma, type Idioma } from '@/lib/i18n/idiomas';
@@ -592,7 +592,7 @@ export function createOperatorTurnHandler(deps: InboundTurnDeps) {
  * Sem promessa declarada não há dono a apurar, e a query não acontece — o papel
  * roda a cada turno e a maioria não promete nada.
  *
- * `buscaRetornoVivo` é REUSADO de `lib/followup/retorno-pg.ts` em vez de um SQL
+ * `buscaRetornoVivo` é REUSADO de `lib/retornos/retorno-pg.ts` em vez de um SQL
  * novo aqui: é a mesma regra que decide se o lead tem retorno em voo no Radar de
  * Risco. Duas queries para a mesma pergunta viram, com o tempo, duas respostas.
  */

@@ -402,7 +402,7 @@ export async function agendaRetornoNoCrm(
       quando: resultado.retorno.quando,
       prometido_para: resultado.retorno.prometidoPara,
     },
-    origem: "lib/followup/retorno-crm.agendaRetornoNoCrm",
+    origem: "lib/retornos/retorno-crm.agendaRetornoNoCrm",
     ...(deps.requestId ? { requestId: deps.requestId } : {}),
   });
 
@@ -447,7 +447,7 @@ export async function cancelaRetornoNoCrm(
       retorno_id: resultado.retorno.id,
       quando: resultado.retorno.quando,
     },
-    origem: "lib/followup/retorno-crm.cancelaRetornoNoCrm",
+    origem: "lib/retornos/retorno-crm.cancelaRetornoNoCrm",
     ...(deps.requestId ? { requestId: deps.requestId } : {}),
   });
 

@@ -96,7 +96,7 @@ export async function registrarTrocaDeComando(entrada: Entrada): Promise<void> {
      * (`visibility_mode='own_and_unassigned'`), negócio do agent B: agent A lê 0,
      * agent B lê 1, manager lê 1.
      *
-     * É o mesmo padrão de `lib/followup/retorno-crm.ts`, que já passa lista de
+     * É o mesmo padrão de `lib/retornos/retorno-crm.ts`, que já passa lista de
      * admin. Doutrina do service role satisfeita: `organizationId` vem de fonte
      * confiável (o cookie validado pela rota), e todo filtro é explícito.
      */

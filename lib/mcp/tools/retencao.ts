@@ -7,7 +7,7 @@
  * (`docs/doctrine/sistema-vivo.md`) executável pelo agente que o dono configura.
  *
  * ⚠️ FACHADA FINA (Decisão 4 do briefing). Nenhuma regra de negócio nasce aqui:
- *   - o retorno é de `lib/followup/retorno.ts` + `retorno-crm.ts`, a MESMA regra
+ *   - o retorno é de `lib/retornos/retorno.ts` + `retorno-crm.ts`, a MESMA regra
  *     que o motor do agente executa sobre `pg.Pool`;
  *   - o radar é de `lib/leads/radar-de-risco.ts`, extraído da rota que a tela usa;
  *   - o encerramento é de `lib/leads/encerramento.ts`, extraído das rotas de
@@ -45,8 +45,8 @@ import {
   agendaRetornoNoCrm,
   cancelaRetornoNoCrm,
   listaRetornosNoCrm,
-} from "@/lib/followup/retorno-crm";
-import { duracaoLegivel } from "@/lib/followup/retorno";
+} from "@/lib/retornos/retorno-crm";
+import { duracaoLegivel } from "@/lib/retornos/retorno";
 import { ApiError } from "@/lib/api/types";
 import { encerraDemanda } from "@/lib/leads/encerramento";
 import { carregaRadarDeRisco } from "@/lib/leads/radar-de-risco";

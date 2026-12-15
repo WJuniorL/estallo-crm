@@ -117,7 +117,7 @@ import {
   type NoDeGatilho,
 } from "./agent-followup-gate";
 import { emPausaDeReentrada, type BaseDaPausa, type FatosDaReentrada } from "./pausa-de-reentrada";
-import { contatosComRetornoVivo } from "./retorno-segura-o-fluxo";
+import { contatosComRetornoVivo } from "@/lib/retornos/retorno-segura-o-fluxo";
 
 /**
  * Status que ocupam a vaga do índice único `idx_followup_enrollments_one_live`

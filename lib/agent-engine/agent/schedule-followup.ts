@@ -13,7 +13,7 @@
  * passado / fora da janela aceitável (knobs) → ensino, sem agendar nada.
  *
  * ⚠️ A REGRA NÃO MORA MAIS AQUI (IA 360 · wave 2). Janela, guard anti-empilhamento
- * e formato do payload vivem em `lib/followup/retorno.ts`, compartilhados com a
+ * e formato do payload vivem em `lib/retornos/retorno.ts`, compartilhados com a
  * capacidade configurável na tela e com a rota do humano. O que sobrou neste
  * arquivo é o que é só do modelo: a whitelist do payload e o ENSINO em português —
  * texto que existe para o LLM se corrigir, e que não faz sentido numa rota REST.
@@ -21,8 +21,8 @@
 import { z } from 'zod';
 import type pg from 'pg';
 
-import { duracaoLegivel, agendaRetorno } from '@/lib/followup/retorno';
-import { criaRetornoDbPg } from '@/lib/followup/retorno-pg';
+import { duracaoLegivel, agendaRetorno } from '@/lib/retornos/retorno';
+import { criaRetornoDbPg } from '@/lib/retornos/retorno-pg';
 import { emitAgentActivityForContact } from '@/lib/leads/agent-activity';
 
 import { findForbiddenKey, zodIssuesSummary } from './lead-state';

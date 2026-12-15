@@ -73,7 +73,7 @@ import type { SelectableChannel as ChannelSessionLite } from "@/lib/channels/sel
 import type { AgentRow } from "@/hooks/ai/useAgent";
 import type { AgentVersionRow } from "@/hooks/ai/useAgentVersions";
 import type { FunilDaResposta } from "@/hooks/pipelines/usePipelines";
-import { callbacksHabilitados } from "@/lib/followup/callback-policy";
+import { callbacksHabilitados } from "@/lib/retornos/callback-policy";
 
 /**
  * O canal oferecido no seletor é exatamente o que `listSelectableChannels`

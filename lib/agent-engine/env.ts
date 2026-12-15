@@ -10,7 +10,7 @@ import {
   RETORNO_MAX_AHEAD_MS_PADRAO,
   RETORNO_MIN_AHEAD_MS_PADRAO,
   RETORNO_STAGGER_WINDOW_MS_PADRAO,
-} from '@/lib/followup/janela';
+} from '@/lib/retornos/janela';
 import { esforcoDeRaciocinioOpenAI } from '@/lib/agent-engine/edge/llm/providers';
 
 const envSchema = z.object({
@@ -158,7 +158,7 @@ const envSchema = z.object({
   CRON_STAGGER_WINDOW_MS: z.coerce.number().int().min(0).default(RETORNO_STAGGER_WINDOW_MS_PADRAO),
   CRON_RETRY_BASE_MS: z.coerce.number().int().positive().default(30_000),
   CRON_BATCH_SIZE: z.coerce.number().int().positive().default(100),
-  // Janela aceitável do retorno agendado — os DEFAULTS vêm de lib/followup/janela.ts
+  // Janela aceitável do retorno agendado — os DEFAULTS vêm de lib/retornos/janela.ts
   // porque o mesmo agendamento é validado aqui (worker) e dentro do Next (a
   // capacidade que o dono liga na tela). Dois defaults fariam o MESMO horário ser
   // aceito num caminho e recusado no outro, sem ninguém saber qual está certo.

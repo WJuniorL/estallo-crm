@@ -28,7 +28,7 @@ import type { McpAuthResult } from '@/lib/mcp/auth';
 import type { McpContext } from '@/lib/mcp/types';
 import { modulosLigados } from '@/lib/instalacao/modulos';
 import { capacidadesDaOrganizacao } from '@/lib/organizacao/capacidades';
-import { filtrarToolsComCallbackDesabilitado } from '@/lib/followup/callback-policy';
+import { filtrarToolsComCallbackDesabilitado } from '@/lib/retornos/callback-policy';
 
 import type { Logger } from '../../obs/logger';
 import type { CrmEdgeConfig } from './mcp-client';

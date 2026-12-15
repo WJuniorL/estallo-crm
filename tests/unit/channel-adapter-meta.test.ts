@@ -286,13 +286,7 @@ describe("adapter meta_cloud — mídia recebida", () => {
           mime_type: "audio/ogg; codecs=opus",
         }),
       })
-      .mockResolvedValueOnce({
-        ok: true,
-        status: 200,
-        statusText: "OK",
-        headers: new Headers({ "content-type": "audio/ogg" }),
-        arrayBuffer: async () => bytes.buffer,
-      });
+      .mockResolvedValueOnce(new Response(bytes, { status: 200, headers: { "content-type": "audio/ogg" } }));
     vi.stubGlobal("fetch", spy);
 
     const media = await a().fetchInboundMedia!({

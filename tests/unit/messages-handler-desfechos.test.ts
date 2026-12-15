@@ -37,7 +37,7 @@ const signedUrl = vi.fn<() => Promise<{ data: { signedUrl: string } | null; erro
   async () => ({ data: { signedUrl: 'https://signed.example/a.jpg' }, error: null }),
 );
 vi.mock('@/lib/supabase/admin', () => ({
-  createAdminClient: () => ({ storage: { from: () => ({ createSignedUrl: signedUrl }) } }),
+  createAdminClient: () => ({ storage: { from: () => ({ info: async () => ({ data: { size: 1024 }, error: null }), createSignedUrl: signedUrl }) } }),
 }));
 // Audit é fire-and-forget e escreve em outra tabela; fora do escopo dos desfechos.
 vi.mock('@/lib/audit', () => ({ audit: vi.fn(async () => {}) }));

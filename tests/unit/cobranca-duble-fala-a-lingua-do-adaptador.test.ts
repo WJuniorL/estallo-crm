@@ -70,7 +70,7 @@ describe("dublê do e2e × adaptador Stripe", () => {
     expect(preparo.segredo).toBe(duble.segredoDoWebhook());
     expect(duble.urlDoWebhook()).toBe(urlDoReceptor);
 
-    const cliente = await s.garantirCliente({ id: ORG, nome: "Loja Contrato", email: "admin@contrato.test", documento: null });
+    const cliente = await s.garantirCliente({ id: ORG, nome: "Loja Contrato", email: "admin@contrato.test" });
     expect(duble.clienteDaOrg(ORG)).toBe(cliente);
     expect(await s.clienteExiste(cliente)).toBe(true);
     expect(await s.clienteExiste("cus_de_outra_conta")).toBe(false);
@@ -115,7 +115,7 @@ describe("dublê do e2e × adaptador Stripe", () => {
 
   it("teste grátis de 3 dias vira trial_end no provedor: em teste lá, sem existir ainda, e o produto repetido é aceito", async () => {
     const s = await stripe();
-    const cliente = await s.garantirCliente({ id: ORG_EM_TESTE, nome: "Loja em Teste", email: "admin@teste.test", documento: null });
+    const cliente = await s.garantirCliente({ id: ORG_EM_TESTE, nome: "Loja em Teste", email: "admin@teste.test" });
     const fim = new Date(Date.now() + 3 * 86_400_000);
     const inicio = await s.iniciarAssinatura({ clienteRef: cliente, orgId: ORG_EM_TESTE, plano: ESSENCIAL, trialAte: fim, urlDeVolta: VOLTA, chaveIdempotencia: "contrato-2" });
     expect((await fetch(`${inicio.url}/pagar`, { method: "POST", redirect: "manual" })).status).toBe(303);

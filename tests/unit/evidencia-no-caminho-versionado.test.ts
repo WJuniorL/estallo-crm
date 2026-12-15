@@ -165,15 +165,6 @@ const QUARENTENA = new Set([
   "docs/research/extensoes/05-bancada-eventos.md",
   "docs/research/extensoes/06-bancada-estado-e-dados.md",
   "docs/research/extensoes/07-perfil-comparacao-executor.md",
-  "experiments/extensoes/README.md",
-  "experiments/extensoes/common.test.mjs",
-  "experiments/extensoes/console-process.test.mjs",
-  "experiments/extensoes/console.spec.mjs",
-  "experiments/extensoes/playwright.config.mjs",
-  "experiments/extensoes/runtime/container/quotas.mjs",
-  "experiments/extensoes/runtime/container/runner.mjs",
-  "experiments/extensoes/runtime/verify.mjs",
-  "experiments/extensoes/runtime/workspace.test.mjs",
   // ── Instrumento que já aponta para o caminho certo e só EXPLICA o errado ──
   // A prosa deste script contrasta `evidence/` com o caminho ignorado para
   // dizer por que grava onde grava. É menção que DOCUMENTA a decisão, análoga à

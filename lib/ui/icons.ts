@@ -167,7 +167,6 @@ export {
   GoogleLogo,
   MapPin,
   ArrowsOutSimple,
-  // /admin/modulos: módulo opcional com tabela própria (ADR-0002)
   Stack,
   // CRM › Tags: oportunidade, contato, nome e salvar (diálogo "Nova Tag")
   Target,

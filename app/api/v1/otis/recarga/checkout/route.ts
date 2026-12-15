@@ -166,5 +166,5 @@ async function criarCliente(
   const { data, error } = await admin.from("organizations").select("legal_name, display_name").eq("id", orgId).maybeSingle();
   if (error) throw new Error(`otis: empresa ilegível (${error.code})`);
   const nomes = data as { legal_name: string | null; display_name: string } | null;
-  return stripe.garantirCliente({ id: orgId, nome: nomes?.legal_name || nomes?.display_name || orgId, email, documento: null });
+  return stripe.garantirCliente({ id: orgId, nome: nomes?.legal_name || nomes?.display_name || orgId, email });
 }

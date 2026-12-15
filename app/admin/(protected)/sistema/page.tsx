@@ -6,7 +6,7 @@ import { loadAuthUser } from "@/lib/auth/server";
 import { lerAssinaturaDasEntregas } from "@/lib/channels/assinatura-das-entregas";
 import { tagDeIdioma } from "@/lib/i18n/datas";
 import { carregarComportamentoDaInstalacao } from "@/lib/instalacao/comportamento-servidor";
-import { MODULOS_AINDA_NAO_LIGAVEIS, MODULOS_OPCIONAIS_POR_FLAG, modulosLigados, type ModuloOpcional } from "@/lib/instalacao/modulos";
+import { MODULOS_AINDA_NAO_LIGAVEIS, modulosLigados } from "@/lib/instalacao/modulos";
 import type { TipoDeSuspensao } from "@/lib/organizacao/operante";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { traduzir } from "@/lib/i18n/dicionario";
@@ -101,14 +101,6 @@ export default async function Page() {
   const escondidos = MODULOS_AINDA_NAO_LIGAVEIS.filter((m) => !ligados.includes(m));
   const fontes = { modulos: ligados, settings: null, servidor };
 
-  // Os módulos que NÃO se ligam por interruptor aqui (módulo de tabela, ADR-0002)
-  // aparecem com o caminho de onde se instalam — saem do catálogo, sem lista escrita.
-  const modulosDeOutraTela = RECURSOS_OPCIONAIS.filter(
-    (r) =>
-      r.nivel === "instalacao" &&
-      r.modulo &&
-      !(MODULOS_OPCIONAIS_POR_FLAG as readonly ModuloOpcional[]).includes(r.modulo),
-  );
   const outrasChaves = RECURSOS_OPCIONAIS.filter(
     (r) => r.nivel === "instalacao" && !r.modulo && r.href !== "/admin/sistema",
   );
@@ -131,23 +123,6 @@ export default async function Page() {
           {traduzir("Módulos", idioma)}
         </h2>
         <FormularioDeModulos ligados={ligados} escondidos={escondidos} suspensasPorCobranca={suspensasPorCobranca} />
-        {modulosDeOutraTela.length > 0 && (
-          <ul className="space-y-3">
-            {modulosDeOutraTela.map((r) => {
-              const estado = estadoDoRecurso(r, fontes);
-              return (
-                <LinhaDoRecurso
-                  key={r.id}
-                  recurso={r}
-                  estado={estado}
-                  rotuloDoEstado={traduzir(ROTULO_DO_ESTADO[estado], idioma)}
-                  ajustar={r.href}
-                  idioma={idioma}
-                />
-              );
-            })}
-          </ul>
-        )}
       </section>
 
       <section className="space-y-3" aria-labelledby="bloco-comportamento">

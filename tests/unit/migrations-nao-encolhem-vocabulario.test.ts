@@ -65,6 +65,13 @@ const DIR_MIGRATIONS = path.join(process.cwd(), "supabase", "migrations");
  * dado existente faz o `update.sh` de um clone quebrar no meio.
  */
 const REMOCOES_DELIBERADAS: Record<string, { valores: string[]; porque: string }> = {
+  "20261214120000_0742_remover_modulos_e_asaas.sql::webhook_events_log_provider_check": {
+    valores: ["asaas"],
+    porque:
+      "Remoção DE PROPÓSITO: a cobrança deixou de ter o provedor Asaas (só Stripe). A migration " +
+      "apaga as linhas de webhook do Asaas antes de reconstruir a constraint, e produção não " +
+      "tinha assinatura nem evento dele — por isso o `update.sh` de um clone não quebra.",
+  },
   "20260918231000_0312_aviso_de_followup_sem_agente.sql::agent_inbox_items_kind_check": {
     valores: ["aviso_de_caso_nao_entregue"],
     porque:

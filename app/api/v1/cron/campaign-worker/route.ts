@@ -4,7 +4,7 @@
  * A lógica inteira mora em `lib/campanhas/rodada.ts`; esta rota só autentica,
  * chama e audita **quando houve efeito**. Rodada que não enviou, não pulou, não
  * concluiu e não promoveu nada não é mutação e não ocupa linha de auditoria —
- * mesmo critério de `asaas-reconcile` e `attendant-heartbeat`, e o que
+ * mesmo critério de `attendant-heartbeat`, e o que
  * `tests/unit/cron-audita-so-quando-ha-efeito.test.ts` varre no AST.
  *
  * No máximo uma mensagem por NÚMERO por rodada: o ritmo é o produto, e quem

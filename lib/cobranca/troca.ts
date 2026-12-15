@@ -57,7 +57,7 @@ interface Atual {
   proximo_vencimento: string | null;
   checkout_url: string | null;
   checkout_expira_em: string | null;
-  /** A id da sessão de pagamento no provedor (Stripe `cs_…`, Asaas `pay_…`) — #2609. */
+  /** A id da sessão de pagamento no provedor (Stripe `cs_…`) — #2609. */
   checkout_sessao_id: string | null;
 }
 interface Plano {
@@ -158,9 +158,7 @@ export async function trocarPlanoDaOrg(
   const bloqueia = !desfazendo && valeNaHora && atual.provedor !== null && assinaturaRef === null && linkEmAberto;
   // O `atual.provedor !== null` repete uma condição de `bloqueia` de propósito:
   // é ele que estreita o tipo aqui embaixo (`bloqueia` sozinho não estreita nada).
-  // Asaas cancelada com link aberto: o "Assinar de novo" já criou a assinatura, e
-  // apagar só a cobrança a deixaria viva com o preço antigo. Vale a recusa.
-  const sessaoAExperrar = bloqueia && atual.provedor !== null && atual.checkout_sessao_id !== null && !(atual.estado === "cancelada" && atual.provedor === "asaas")
+  const sessaoAExperrar = bloqueia && atual.provedor !== null && atual.checkout_sessao_id !== null
     ? { provedor: atual.provedor, id: atual.checkout_sessao_id }
     : null;
   if (bloqueia && sessaoAExperrar === null) {
@@ -226,13 +224,6 @@ export async function trocarPlanoDaOrg(
       await aoProvedor(novo);
     } catch (e) {
       if (!(e instanceof ErroDoProvedor)) throw e;
-      if (e.codigo === "pagamento_do_periodo_pendente") {
-        return recusa(
-          409,
-          "pagamento_do_periodo_pendente",
-          'A mensalidade de agora ainda não foi paga. Pague em "Pagar agora" e troque de plano depois que o pagamento for confirmado (Pix: minutos; boleto: até 1 dia útil).',
-        );
-      }
       if (e.transitorio) {
         // A resposta pode ter se perdido com o preço já mudado: não afirme "nada mudou".
         const ok = await reconciliar();
@@ -252,9 +243,7 @@ export async function trocarPlanoDaOrg(
         plano_agendado_id: null,
         updated_at: agora.toISOString(),
         // O link em aberto sem assinatura foi EXPIRADO no provedor (#2609); o que
-        // sobra sai junto, e o próximo "Assinar" parte do plano gravado. Com a
-        // assinatura já no provedor (o Asaas a cria no Assinar), o provedor acabou de
-        // pôr o preço novo na fatura aberta: o link é o mesmo e fica.
+        // sobra sai junto, e o próximo "Assinar" parte do plano gravado.
         ...(atual.checkout_url && !provedorDaTroca ? { checkout_url: null, checkout_expira_em: null, checkout_sessao_id: null } : {}),
       }
     : { plano_agendado_id: novo.id === atual.plano_id ? null : novo.id, updated_at: agora.toISOString() };

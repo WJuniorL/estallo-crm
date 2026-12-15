@@ -87,13 +87,10 @@ export const O_QUE_FICA = {
   messages_count_total: "quantas mensagens ele trocou",
   messages_recent: "as 100 mensagens mais recentes dele",
   leads: "as oportunidades abertas para ele: título, estado e valor",
-  honorarios_contratos: "o contrato de honorários dele (sem a divisão interna do escritório)",
-  honorarios_parcelas: "as parcelas que ele paga",
   orders: "os pedidos dele na loja",
   activities: "o que foi registrado sobre ele e quando",
   checkpoints: "o resumo que a máquina fez da conversa com ele (LGPD art. 20)",
   appointments: "os compromissos dele, com o link da reunião e a anotação que o PDF já imprime",
-  sales: "as compras dele e por que foram canceladas ou estornadas",
   proposals: "as propostas comerciais enviadas a ele",
   tasks: "o que se combinou fazer para ele",
   webhook_captures:
@@ -143,9 +140,6 @@ const TEXTO_DA_IA_NO_CASO =
 
 /** Campos que saem de cada linha da seção (ou do objeto, quando a seção é um só). */
 export const CAMPOS_DA_EQUIPE: Readonly<Record<string, Readonly<Record<string, string>>>> = {
-  honorarios_contratos: {
-    repasse_advogado_pct: "quanto o escritório repassa ao advogado: divisão interna, não dado dele",
-  },
   meeting_deliveries: { run_after: "quando a fila interna vai tentar de novo" },
   activities: { source_module: "telemetria: qual módulo do sistema registrou a atividade" },
   appointments: {
@@ -189,7 +183,6 @@ export const CAMPOS_DA_EQUIPE: Readonly<Record<string, Readonly<Record<string, s
  * `agent` não é nota de pessoa: sai em todo país (`ATORES_DO_CASO_QUE_ESCREVEM_PARA_A_EQUIPE`).
  */
 export const NOTAS_SOBRE_O_TITULAR: Readonly<Record<string, Readonly<Record<string, string>>>> = {
-  sales: { notes: "anotação que o atendente escreveu na comanda" },
   "b2b.pessoa": { notes: "anotação da equipe sobre a pessoa na base de empresas" },
   "b2b.vinculos": { notes: "anotação da equipe sobre o vínculo com a empresa" },
   contact_field_proposals: { motivo_recusa: "por que a equipe recusou a proposta de gravar um dado dele" },

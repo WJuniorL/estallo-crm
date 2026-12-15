@@ -26,11 +26,11 @@ export async function provedorDaInstalacao(): Promise<ProvedorDeCobranca | null>
  * A chave de API do provedor. Um literal por provedor, de propósito: a cerca
  * `painel-nao-promete-o-que-nao-cumpre` procura `valorDaInstalacao("<CHAVE>")`.
  */
-export async function chaveDoProvedor(id: ProvedorDeCobranca): Promise<string | null> {
-  return doBanco(id === "stripe" ? await valorDaInstalacao("STRIPE_SECRET_KEY") : await valorDaInstalacao("ASAAS_API_KEY"));
+export async function chaveDoProvedor(_id: ProvedorDeCobranca): Promise<string | null> {
+  return doBanco(await valorDaInstalacao("STRIPE_SECRET_KEY"));
 }
 
-/** O segredo com que o aviso do provedor é conferido: o `whsec_` da Stripe, o token do Asaas. */
-export async function segredoDoWebhook(id: ProvedorDeCobranca): Promise<string | null> {
-  return doBanco(id === "stripe" ? await valorDaInstalacao("STRIPE_WEBHOOK_SECRET") : await valorDaInstalacao("ASAAS_WEBHOOK_TOKEN"));
+/** O segredo com que o aviso do provedor é conferido: o `whsec_` da Stripe. */
+export async function segredoDoWebhook(_id: ProvedorDeCobranca): Promise<string | null> {
+  return doBanco(await valorDaInstalacao("STRIPE_WEBHOOK_SECRET"));
 }

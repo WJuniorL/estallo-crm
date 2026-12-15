@@ -52,7 +52,7 @@ export interface PassoDoChecklist {
   href: string | null;
 }
 
-const CHAVE_DO_PROVEDOR: Record<ProvedorDeCobranca, string> = { stripe: "STRIPE_SECRET_KEY", asaas: "ASAAS_API_KEY" };
+const CHAVE_DO_PROVEDOR: Record<ProvedorDeCobranca, string> = { stripe: "STRIPE_SECRET_KEY" };
 
 export async function lerVisaoGeral(admin: SupabaseClient): Promise<DadosDaVisaoGeral> {
   const provedor = await provedorDaInstalacao();
@@ -78,13 +78,13 @@ export async function lerVisaoGeral(admin: SupabaseClient): Promise<DadosDaVisao
     admin
       .from("webhook_events_log")
       .select("id", { count: "exact", head: true })
-      .in("provider", ["stripe", "asaas"])
+      .eq("provider", "stripe")
       .eq("valid_signature", true)
       .in("status", ["error", "dead"]),
     admin
       .from("webhook_events_log")
       .select("id", { count: "exact", head: true })
-      .in("provider", ["stripe", "asaas"])
+      .eq("provider", "stripe")
       .eq("valid_signature", false)
       .gte("received_at", desde24h),
     admin.from("cobranca_planos").select("id").eq("padrao_no_cadastro", true).is("arquivado_em", null).limit(1).maybeSingle(),
@@ -114,10 +114,8 @@ export async function lerVisaoGeral(admin: SupabaseClient): Promise<DadosDaVisao
     ultimaLeituraEm: relidas.at(-1) ?? null,
     // Checkout concluído em teste grátis também conta: a Stripe só cobra quando o
     // teste acaba (14 dias por padrão), e o passo não pode ficar desmarcado até lá.
-    // No Asaas, NÃO: o Assinar cria a assinatura ACTIVE sem pagamento nenhum, e o
-    // clique de quem fechou a fatura sem pagar passaria por compra.
     compraConcluida: assinaturas.some(
-      (a) => a.estado === "ativa" || (a.estado === "trial" && a.assinaturas_vivas > 0 && a.provedor !== "asaas"),
+      (a) => a.estado === "ativa" || (a.estado === "trial" && a.assinaturas_vivas > 0),
     ),
     emailPronto,
     planoDoCadastro: planoDoCadastro.data !== null,
@@ -133,7 +131,6 @@ export async function lerVisaoGeral(admin: SupabaseClient): Promise<DadosDaVisao
 }
 
 export function montarChecklist(d: DadosDaVisaoGeral): PassoDoChecklist[] {
-  const asaas = d.provedor === "asaas";
   return [
     {
       id: "chave",
@@ -155,16 +152,12 @@ export function montarChecklist(d: DadosDaVisaoGeral): PassoDoChecklist[] {
     },
     {
       id: "aviso",
-      // Prova, não promessa: só o primeiro aviso VÁLIDO marca o passo. Na Stripe, a
-      // compra concluída também (sobrevive à poda de 90 dias do arquivo de avisos);
-      // no Asaas, não: a releitura do cron ativa sem aviso nenhum, e um aviso
-      // cadastrado à mão com o token errado passaria por pronto.
-      feito: d.ultimoAvisoEm !== null || (!asaas && d.compraConcluida),
+      // Prova, não promessa: o primeiro aviso VÁLIDO marca o passo, ou a compra
+      // concluída (sobrevive à poda de 90 dias do arquivo de avisos).
+      feito: d.ultimoAvisoEm !== null || d.compraConcluida,
       titulo: "Receba o primeiro aviso de pagamento",
-      comoFazer: asaas
-        ? "Ele chega automaticamente quando alguém assina ou paga. Se ao conectar o sistema pediu o cadastro manual do aviso no Asaas, confira lá a URL e o token (perdeu o token? Conecte de novo para gerar outro). A compra de teste do próximo passo dispara o primeiro aviso."
-        : "Ele chega sozinho quando alguém paga. Faça a compra de teste do passo seguinte.",
-      href: asaas ? "/admin/cobranca?aba=conexao" : null,
+      comoFazer: "Ele chega sozinho quando alguém paga. Faça a compra de teste do passo seguinte.",
+      href: null,
     },
     {
       id: "compra",
@@ -173,9 +166,7 @@ export function montarChecklist(d: DadosDaVisaoGeral): PassoDoChecklist[] {
       comoFazer:
         d.modo === "producao"
           ? "Em produção, faça uma compra real de valor baixo com uma empresa sua e cancele depois — ou pule este passo."
-          : asaas
-            ? "Crie uma empresa de teste com outro e-mail seu (ex.: voce+teste@example.com), abra o convite numa janela anônima, clique em Assinar em Plano e cobrança informando um CPF válido e confirme o recebimento da cobrança no painel do sandbox do Asaas."
-            : "Crie uma empresa de teste com outro e-mail seu (ex.: voce+teste@seudominio.com), abra o convite numa janela anônima, clique em Assinar em Plano e cobrança e pague com o cartão 4242 4242 4242 4242 (qualquer validade futura e qualquer CVC).",
+          : "Crie uma empresa de teste com outro e-mail seu (ex.: voce+teste@seudominio.com), abra o convite numa janela anônima, clique em Assinar em Plano e cobrança e pague com o cartão 4242 4242 4242 4242 (qualquer validade futura e qualquer CVC).",
       href: "/admin/tenants/new",
     },
     {
@@ -189,9 +180,7 @@ export function montarChecklist(d: DadosDaVisaoGeral): PassoDoChecklist[] {
       id: "publicar",
       feito: d.modo === "producao",
       titulo: "Troque para a chave de produção",
-      comoFazer: asaas
-        ? "Quando a compra de teste der certo, cole em Conexão a chave de produção do Asaas (começa com $aact_prod_). Até lá, clientes reais NÃO conseguem pagar."
-        : "Quando a compra de teste der certo, cole em Conexão a chave de produção (sk_live_ ou rk_live_). Até lá, clientes reais NÃO conseguem pagar.",
+      comoFazer: "Quando a compra de teste der certo, cole em Conexão a chave de produção (sk_live_ ou rk_live_). Até lá, clientes reais NÃO conseguem pagar.",
       href: "/admin/cobranca?aba=conexao",
     },
   ];

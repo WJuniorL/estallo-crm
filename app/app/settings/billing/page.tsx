@@ -78,8 +78,6 @@ export default async function BillingPage({ searchParams }: { searchParams: Prom
               linkDePagamento={a.link_de_pagamento}
               cancelaNoFim={a.cancela_no_fim}
               planosParaTroca={[]}
-              provedor={painel.checkout.provedor}
-              documentoDoCadastro={painel.checkout.documentoDoCadastro}
               voltouDoCheckout={params.voltou === "1"}
               noHub={false}
               fuso={painel.fuso}

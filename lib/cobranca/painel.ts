@@ -1,7 +1,6 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
 
 import { provedorDaInstalacao } from "@/lib/cobranca/configuracao";
-import { sugestaoDoCadastro } from "@/lib/cobranca/documento";
 import { lerUsoDaOrganizacao, type UsoDaOrganizacao } from "@/lib/cobranca/uso";
 import { semAssinaturaViva, type EstadoDaAssinatura, type Modo, type ProvedorDeCobranca } from "@/lib/cobranca/vocabulario";
 
@@ -51,12 +50,8 @@ export interface DadosDoPainel {
   intervaloTravado: boolean;
   /** IANA da empresa (`organizations.timezone`): as datas do painel e do recado saem nele. */
   fuso: string | null;
-  /**
-   * O que o "Assinar" precisa saber: QUEM cobra — o provedor da assinatura; sem
-   * ele, o da instalação (D-8) — e o CNPJ do cadastro, só se o dígito confere,
-   * para pré-preencher o documento que o Asaas exige.
-   */
-  checkout: { provedor: ProvedorDeCobranca | null; documentoDoCadastro: string | null };
+  /** QUEM cobra no "Assinar": o provedor da assinatura; sem ele, o da instalação (D-8). */
+  checkout: { provedor: ProvedorDeCobranca | null };
 }
 
 interface PlanoLido extends PlanoDoCatalogo {
@@ -119,7 +114,6 @@ export async function lerPainelDaAssinatura(db: SupabaseClient, orgId: string): 
     fuso: (org.data as { timezone: string | null } | null)?.timezone ?? null,
     checkout: {
       provedor: (a?.provedor as ProvedorDeCobranca | null | undefined) ?? daInstalacao,
-      documentoDoCadastro: sugestaoDoCadastro((org.data as { cnpj: string | null } | null)?.cnpj ?? null),
     },
     planosParaTroca: plano
       ? ofertados

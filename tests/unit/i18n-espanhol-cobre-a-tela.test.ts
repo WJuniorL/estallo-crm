@@ -986,11 +986,6 @@ const DADO_DO_OPERADOR_CONGELADO: { arquivo: string; expressao: string; motivo: 
       "dicionário sobre o mesmo valor",
   },
   {
-    arquivo: "app/app/settings/tenant/financeiro/_client.tsx",
-    expressao: "r",
-    motivo: "valor de Object.entries(TIPO_DE_CONTA), tabela fechada do módulo iterada na linha 115",
-  },
-  {
     arquivo: "app/onboarding/done/_client.tsx",
     expressao: "passo",
     motivo:
@@ -1055,12 +1050,6 @@ const DADO_DO_OPERADOR_CONGELADO: { arquivo: string; expressao: string; motivo: 
     arquivo: "components/empty/EmptyState.tsx",
     expressao: "subcopy",
     motivo: "prop subcopy do componente de estado vazio: mesmo caso do headline (linha 43)",
-  },
-  {
-    arquivo: "components/extensions/ExtensionsManager.tsx",
-    expressao: "message",
-    motivo:
-      "parâmetro message do callback invalidateContext (linha 146), frase de erro repassada por quem o chama",
   },
   {
     arquivo: "components/inbox/CRMSidePanel.tsx",

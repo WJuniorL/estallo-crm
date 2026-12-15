@@ -30,7 +30,7 @@
  * quem desenha passa por `t()`/`traduzir()`.
  */
 import type { Role } from "@/lib/auth/types";
-import { MODULOS_OPCIONAIS, MODULOS_OPCIONAIS_POR_FLAG, MODULOS_SO_DA_INSTALACAO, type ModuloOpcional } from "@/lib/instalacao/modulos";
+import { MODULOS_OPCIONAIS, MODULOS_SO_DA_INSTALACAO, type ModuloOpcional } from "@/lib/instalacao/modulos";
 import { NAV_CATALOG, type NavMetadata } from "@/lib/navigation/catalogo";
 import { vendaPeloCanalLigada } from "@/lib/conversoes/venda-pelo-canal";
 import { capacidadesLigadas, type CapacidadeDaOrganizacao } from "@/lib/organizacao/capacidades";
@@ -113,17 +113,6 @@ const TEXTO_DO_MODULO: Record<ModuloOpcional, { nome: string; oQueFaz: string }>
     nome: "Empresas e pessoas (venda para empresas)",
     oQueFaz: "Cadastro de empresas por CNPJ, das pessoas que decidem nelas e importação de planilha.",
   },
-  honorarios: {
-    nome: "Honorários",
-    oQueFaz: "Contratos de honorários com parcelas e o controle do que já foi pago.",
-  },
-  // #1907 item 4 — a linha do catálogo de recursos opcionais (#1876): a
-  // comanda, o caixa e as comissões. Módulo de tabela, então o `href` do mapa
-  // (`MODULOS_OPCIONAIS_POR_FLAG`) já aponta para `/admin/modulos`.
-  financeiro: {
-    nome: "Comandas",
-    oQueFaz: "A comanda do atendimento: itens, forma de pagamento, comissões e fidelidade.",
-  },
   cobranca: {
     nome: "Cobrança dos seus clientes",
     oQueFaz: "Você cria planos e cobra as empresas desta instalação, com teste grátis e suspensão de quem não paga.",
@@ -145,10 +134,7 @@ const MODULOS: RecursoOpcional[] = MODULOS_OPCIONAIS.map((modulo) => ({
   nivel: "instalacao" as const,
   padrao: "desligado" as const,
   quemDecide: "dono_do_servidor" as const,
-  // Módulo por chave liga em /admin/sistema; módulo de tabela (ADR-0002) se instala em /admin/modulos.
-  href: (MODULOS_OPCIONAIS_POR_FLAG as readonly ModuloOpcional[]).includes(modulo)
-    ? "/admin/sistema"
-    : "/admin/modulos",
+  href: "/admin/sistema",
   modulo,
   ler: (f: FontesDeEstado): EstadoDoRecurso =>
     f.modulos === null ? "nao_lido" : f.modulos.includes(modulo) ? "ligado" : "desligado",
@@ -559,15 +545,6 @@ const DA_EMPRESA: RecursoOpcional[] = [
     padrao: "varia",
     quemDecide: "admin",
     href: "/app/settings/tenant",
-  },
-  {
-    id: "extensoes",
-    nome: "Extensões",
-    oQueFaz: "Pacotes de fora do núcleo, instalados e ativados por empresa.",
-    nivel: "organizacao",
-    padrao: "desligado",
-    quemDecide: "admin",
-    href: "/app/extensions",
   },
   {
     id: "propostas_da_empresa",

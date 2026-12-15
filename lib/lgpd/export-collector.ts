@@ -192,32 +192,6 @@ export interface AppointmentRow {
 }
 
 /**
- * A comanda do titular (migrations 0350-0359).
- *
- * Entra porque a anonimização APAGA: a 0359 pôs `sales` na cascata de redação
- * (`notes`, `cancel_reason`, `reverse_reason`), e neste repo redigir e exportar
- * andam juntos. Valor, forma de pagamento e datas a cascata PRESERVA — é
- * registro financeiro da organização —, e ainda assim entram aqui pela mesma
- * razão que `starts_at` da agenda entra: "gastei tanto, em tal dia, pago
- * assim" é informação a respeito dele, e é a mais legível deste bloco.
- *
- * Os ITENS não entram: `sale_items.description` é o nome do serviço, não dado
- * de pessoa, e a cascata não o toca — as duas pontas continuam espelhadas.
- */
-export interface SaleRow {
-  id: string;
-  number: number;
-  status: string;
-  total_cents: number;
-  currency: string;
-  notes: string | null;
-  cancel_reason: string | null;
-  reverse_reason: string | null;
-  finalized_at: string | null;
-  created_at: string;
-}
-
-/**
  * Proposta comercial SOBRE a pessoa.
  *
  * A migration 0477 liga `destinatario_nome`, `briefing_json` e
@@ -296,36 +270,6 @@ export interface CaptureRow {
   remote_ip: string | null;
   user_agent: string | null;
   received_at: string;
-}
-
-/**
- * Contrato de honorários (advocacia) — módulo opcional, ADR-0002 D8: todo
- * módulo com dados declara sua seção de export, mesmo sem estar na cascata de
- * redação (achado da revisão do PR #1578). O vínculo é `lead_id`, não
- * `contact_id` direto — o contrato pertence ao CASO, não à pessoa em geral —
- * por isso deriva dos ids de `leads` já coletados acima, e não de uma consulta
- * própria por contato.
- */
-export interface HonorariosContratoRow {
-  id: string;
-  lead_id: string | null;
-  modelo: string;
-  valor_fixo_cents: number | null;
-  percentual_exito: number | null;
-  repasse_advogado_pct: number | null;
-  created_at: string;
-}
-
-/** O calendário de parcelas do contrato acima — o titular tem direito de ver
- * o que foi combinado e o que já foi pago, do mesmo jeito que vê `sales`. */
-export interface HonorariosParcelaRow {
-  id: string;
-  contrato_id: string;
-  numero: number;
-  vencimento: string;
-  valor_cents: number;
-  status: string;
-  financial_entry_id: string | null;
 }
 
 export interface AuditRow {
@@ -633,19 +577,10 @@ export interface ExportPayload {
   messages_count_total: number;
   messages_recent: MessageRow[];
   leads: LeadRow[];
-  /**
-   * Módulo opcional de honorários (advocacia, ADR-0002). Vazio nas instalações
-   * que não o instalaram, ou quando o titular não tem contrato — nunca ausente:
-   * campo obrigatório é o que faz um caminho de export novo não compilar se
-   * esquecer, a mesma razão de `case_chat_messages`.
-   */
-  honorarios_contratos: HonorariosContratoRow[];
-  honorarios_parcelas: HonorariosParcelaRow[];
   orders: OrderRow[];
   activities: ActivityRow[];
   checkpoints: CheckpointRow[];
   appointments: AppointmentRow[];
-  sales: SaleRow[];
   proposals: ProposalRow[];
   tasks: TaskRow[];
   webhook_captures: CaptureRow[];
@@ -1316,49 +1251,6 @@ export async function collectExportData(args: CollectArgs): Promise<ExportPayloa
     }
   }
 
-  // Honorários — módulo opcional (ADR-0002/D8). Deriva dos ids de `leads` já
-  // coletados: o contrato é `lead_id`, não `contact_id` direto.
-  //
-  // Módulo pode não estar instalado nesta instalação — a tabela então não
-  // existe (42P01) — e o bloco sai vazio nesse caso, sem falhar o export
-  // inteiro por causa de um módulo que a organização nem ligou.
-  let honorarios_contratos: HonorariosContratoRow[] = [];
-  let honorarios_parcelas: HonorariosParcelaRow[] = [];
-  const leadIds = leads.map((l) => l.id);
-  if (leadIds.length > 0) {
-    const { data, error } = await admin
-      .from("honorarios_contratos")
-      .select(
-        "id, lead_id, modelo, valor_fixo_cents, percentual_exito, repasse_advogado_pct, created_at",
-      )
-      .eq("organization_id", organizationId)
-      .in("lead_id", leadIds);
-    // Qualquer OUTRO erro lança: o worker marca a tentativa como falha e tenta de
-    // novo, em vez de entregar ao titular um export sem o contrato como se fosse
-    // completo (ADR-0002 D8 — seção de módulo ilegível nunca sai como completa).
-    if (error) {
-      if (error.code !== "42P01") {
-        throw new Error(`honorarios_contratos_load_failed: ${error.message}`);
-      }
-    } else if (data) {
-      honorarios_contratos = data;
-      const contratoIds = data.map((c) => c.id);
-      if (contratoIds.length > 0) {
-        const { data: parcelas, error: erroParcelas } = await admin
-          .from("honorarios_parcelas")
-          .select("id, contrato_id, numero, vencimento, valor_cents, status, financial_entry_id")
-          .eq("organization_id", organizationId)
-          .in("contrato_id", contratoIds)
-          .order("numero", { ascending: true });
-        if (erroParcelas) {
-          throw new Error(`honorarios_parcelas_load_failed: ${erroParcelas.message}`);
-        } else if (parcelas) {
-          honorarios_parcelas = parcelas;
-        }
-      }
-    }
-  }
-
   // Orders (contact_id when available, otherwise external_customer_id).
   let orders: OrderRow[] = [];
   {
@@ -1464,39 +1356,6 @@ export async function collectExportData(args: CollectArgs): Promise<ExportPayloa
     } else if (data) {
       conferirTeto("appointments", data, 500);
       appointments = data;
-    }
-  }
-
-  // Comandas — contact_id direto em sales (migrations 0350-0359).
-  //
-  // A 0359 acrescentou esta tabela à cascata de redação; este bloco é a outra
-  // metade, escrita no mesmo PR. Sem ele, o titular pediria acesso e receberia
-  // um relatório que não menciona nenhuma compra que ele fez — o defeito que
-  // `tests/unit/lgpd-exporta-o-que-redige.test.ts` existe para pegar, e que
-  // pegou este bloco antes de ele ser escrito.
-  let sales: SaleRow[] = [];
-  if (contactId) {
-    const { data, error } = await admin
-      .from("sales")
-      .select(
-        "id, number, status, total_cents, currency, notes, cancel_reason, reverse_reason, finalized_at, created_at",
-      )
-      .eq("organization_id", organizationId)
-      .eq("contact_id", contactId)
-      .order("created_at", { ascending: false })
-      .limit(500);
-    // #1907: a comanda é tabela do módulo `financeiro`. Sem ele instalado, `sales`
-    // não existe (42P01 no Postgres, PGRST205 pelo PostgREST) e o bloco sai vazio
-    // sem registrar falha. Instalado, a leitura acontece mesmo com o módulo
-    // suspenso: o titular tem direito ao que já está gravado.
-    if (error && error.code !== "42P01" && error.code !== "PGRST205") {
-      logger.warn("[lgpd-export-worker] sales load failed", {
-        request_id: requestId,
-        error: error.message,
-      });
-    } else if (data) {
-      conferirTeto("sales", data, 500);
-      sales = data;
     }
   }
 
@@ -2274,13 +2133,10 @@ export async function collectExportData(args: CollectArgs): Promise<ExportPayloa
     messages_count_total,
     messages_recent,
     leads,
-    honorarios_contratos,
-    honorarios_parcelas,
     orders,
     activities,
     checkpoints,
     appointments,
-    sales,
     proposals,
     tasks,
     webhook_captures,
@@ -2465,13 +2321,10 @@ function emptyPayload(
     messages_count_total: 0,
     messages_recent: [],
     leads: [],
-    honorarios_contratos: [],
-    honorarios_parcelas: [],
     orders: [],
     activities: [],
     checkpoints: [],
     appointments: [],
-    sales: [],
     proposals: [],
     tasks: [],
     webhook_captures: [],

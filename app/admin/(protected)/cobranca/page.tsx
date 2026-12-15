@@ -160,7 +160,7 @@ export default async function CobrancaPage({ searchParams }: { searchParams: Pro
         inicial={inicial}
         paineis={{
           "visao-geral": <VisaoGeral dados={visao} checklist={montarChecklist(visao)} idioma={idioma} agora={agora} />,
-          conexao: <ConexaoDaCobranca provedor={visao.provedor} modo={visao.modo} last4={visao.chaveLast4} urlDoWebhook={visao.urlDoWebhook} />,
+          conexao: <ConexaoDaCobranca modo={visao.modo} last4={visao.chaveLast4} urlDoWebhook={visao.urlDoWebhook} />,
           regua: <ReguaDaCobranca />,
           planos: <PlanosDaInstalacao planos={lista} />,
           clientes: clientesDaTela,

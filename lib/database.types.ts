@@ -34,45 +34,6 @@ export type Database = {
   }
   public: {
     Tables: {
-      account_plans: {
-        Row: {
-          created_at: string
-          direction: string
-          id: string
-          is_active: boolean
-          name: string
-          organization_id: string
-          updated_at: string
-        }
-        ComputedFields: never
-        Insert: {
-          created_at?: string
-          direction: string
-          id?: string
-          is_active?: boolean
-          name: string
-          organization_id: string
-          updated_at?: string
-        }
-        Update: {
-          created_at?: string
-          direction?: string
-          id?: string
-          is_active?: boolean
-          name?: string
-          organization_id?: string
-          updated_at?: string
-        }
-        Relationships: [
-          {
-            foreignKeyName: "account_plans_organization_id_fkey"
-            columns: ["organization_id"]
-            isOneToOne: false
-            referencedRelation: "organizations"
-            referencedColumns: ["id"]
-          },
-        ]
-      }
       ad_conversion_dispatches: {
         Row: {
           attempted_at: string
@@ -4545,104 +4506,6 @@ export type Database = {
         }
         Relationships: []
       }
-      commission_rules: {
-        Row: {
-          attendant_user_id: string | null
-          created_at: string
-          event_type_id: string | null
-          id: string
-          organization_id: string
-          percent: number
-          name: string
-          is_active: boolean
-        }
-        Insert: {
-          attendant_user_id?: string | null
-          created_at?: string
-          event_type_id?: string | null
-          id?: string
-          organization_id: string
-          percent: number
-          name?: string
-          is_active?: boolean
-        }
-        Update: {
-          attendant_user_id?: string | null
-          created_at?: string
-          event_type_id?: string | null
-          id?: string
-          organization_id?: string
-          percent?: number
-          name?: string
-          is_active?: boolean
-        }
-        Relationships: [
-          {
-            foreignKeyName: "commission_rules_event_type_id_fkey"
-            columns: ["event_type_id"]
-            referencedRelation: "calendar_event_types"
-            referencedColumns: ["id"]
-          },
-          {
-            foreignKeyName: "commission_rules_organization_id_fkey"
-            columns: ["organization_id"]
-            referencedRelation: "organizations"
-            referencedColumns: ["id"]
-          },
-        ]
-      }
-      commissions: {
-        Row: {
-          amount_cents: number
-          attendant_user_id: string
-          created_at: string
-          id: string
-          organization_id: string
-          paid_at: string | null
-          percent: number
-          reversed_at: string | null
-          sale_item_id: string
-          status: string
-        }
-        Insert: {
-          amount_cents: number
-          attendant_user_id: string
-          created_at?: string
-          id?: string
-          organization_id: string
-          paid_at?: string | null
-          percent: number
-          reversed_at?: string | null
-          sale_item_id: string
-          status?: string
-        }
-        Update: {
-          amount_cents?: number
-          attendant_user_id?: string
-          created_at?: string
-          id?: string
-          organization_id?: string
-          paid_at?: string | null
-          percent?: number
-          reversed_at?: string | null
-          sale_item_id?: string
-          status?: string
-        }
-        Relationships: [
-          {
-            foreignKeyName: "commissions_organization_id_fkey"
-            columns: ["organization_id"]
-            referencedRelation: "organizations"
-            referencedColumns: ["id"]
-          },
-          {
-            foreignKeyName: "commissions_sale_item_id_fkey"
-            columns: ["sale_item_id"]
-            referencedRelation: "sale_items"
-            referencedColumns: ["id"]
-          },
-        ]
-      }
       companies: {
         Row: {
           brasilapi_raw: Json | null
@@ -7076,222 +6939,6 @@ export type Database = {
           },
         ]
       }
-      extension_artifacts: {
-        Row: {
-          byte_length: number
-          created_at: string
-          document: string
-          id: string
-          manifest: NonNullable<Json>
-          sha256: string
-        }
-        ComputedFields: never
-        Insert: {
-          byte_length: number
-          created_at?: string
-          document: string
-          id?: string
-          manifest: NonNullable<Json>
-          sha256: string
-        }
-        Update: {
-          byte_length?: number
-          created_at?: string
-          document?: string
-          id?: string
-          manifest?: NonNullable<Json>
-          sha256?: string
-        }
-        Relationships: []
-      }
-      extension_catalogs: {
-        Row: {
-          admitted_at: string
-          admitted_by: string | null
-          digest: string
-          id: string
-          origin: string
-          revision: number
-          snapshot: NonNullable<Json>
-        }
-        ComputedFields: never
-        Insert: {
-          admitted_at?: string
-          admitted_by?: string | null
-          digest: string
-          id?: string
-          origin: string
-          revision: number
-          snapshot: NonNullable<Json>
-        }
-        Update: {
-          admitted_at?: string
-          admitted_by?: string | null
-          digest?: string
-          id?: string
-          origin?: string
-          revision?: number
-          snapshot?: NonNullable<Json>
-        }
-        Relationships: []
-      }
-      extension_installations: {
-        Row: {
-          artifact_id: string
-          catalog_id: string
-          id: string
-          installed_at: string
-          installed_by: string | null
-          name: string
-          previous_artifact_id: string | null
-          publisher: string
-          removed_at: string | null
-          removed_by: string | null
-          revision: number
-          version: string
-        }
-        ComputedFields: never
-        Insert: {
-          artifact_id: string
-          catalog_id: string
-          id?: string
-          installed_at?: string
-          installed_by?: string | null
-          name: string
-          previous_artifact_id?: string | null
-          publisher: string
-          removed_at?: string | null
-          removed_by?: string | null
-          revision?: number
-          version: string
-        }
-        Update: {
-          artifact_id?: string
-          catalog_id?: string
-          id?: string
-          installed_at?: string
-          installed_by?: string | null
-          name?: string
-          previous_artifact_id?: string | null
-          publisher?: string
-          removed_at?: string | null
-          removed_by?: string | null
-          revision?: number
-          version?: string
-        }
-        Relationships: [
-          {
-            foreignKeyName: "extension_installations_artifact_id_fkey"
-            columns: ["artifact_id"]
-            isOneToOne: false
-            referencedRelation: "extension_artifacts"
-            referencedColumns: ["id"]
-          },
-          {
-            foreignKeyName: "extension_installations_catalog_id_fkey"
-            columns: ["catalog_id"]
-            isOneToOne: false
-            referencedRelation: "extension_catalogs"
-            referencedColumns: ["id"]
-          },
-          {
-            foreignKeyName: "extension_installations_previous_artifact_id_fkey"
-            columns: ["previous_artifact_id"]
-            isOneToOne: false
-            referencedRelation: "extension_artifacts"
-            referencedColumns: ["id"]
-          },
-        ]
-      }
-      extension_operations: {
-        Row: {
-          actor_id: string | null
-          admission_digest: string | null
-          admission_revision: number | null
-          catalog_id: string | null
-          created_at: string
-          entry: Json | null
-          error_code: string | null
-          id: string
-          installation_id: string | null
-          kind: string
-          name: string | null
-          organization_id: string | null
-          publisher: string | null
-          request: NonNullable<Json>
-          request_fingerprint: string
-          result: Json | null
-          status: string
-          updated_at: string
-          version: string | null
-        }
-        ComputedFields: never
-        Insert: {
-          actor_id?: string | null
-          admission_digest?: string | null
-          admission_revision?: number | null
-          catalog_id?: string | null
-          created_at?: string
-          entry?: Json | null
-          error_code?: string | null
-          id: string
-          installation_id?: string | null
-          kind: string
-          name?: string | null
-          organization_id?: string | null
-          publisher?: string | null
-          request: NonNullable<Json>
-          request_fingerprint: string
-          result?: Json | null
-          status: string
-          updated_at?: string
-          version?: string | null
-        }
-        Update: {
-          actor_id?: string | null
-          admission_digest?: string | null
-          admission_revision?: number | null
-          catalog_id?: string | null
-          created_at?: string
-          entry?: Json | null
-          error_code?: string | null
-          id?: string
-          installation_id?: string | null
-          kind?: string
-          name?: string | null
-          organization_id?: string | null
-          publisher?: string | null
-          request?: NonNullable<Json>
-          request_fingerprint?: string
-          result?: Json | null
-          status?: string
-          updated_at?: string
-          version?: string | null
-        }
-        Relationships: [
-          {
-            foreignKeyName: "extension_operations_catalog_id_fkey"
-            columns: ["catalog_id"]
-            isOneToOne: false
-            referencedRelation: "extension_catalogs"
-            referencedColumns: ["id"]
-          },
-          {
-            foreignKeyName: "extension_operations_installation_id_fkey"
-            columns: ["installation_id"]
-            isOneToOne: false
-            referencedRelation: "extension_installations"
-            referencedColumns: ["id"]
-          },
-          {
-            foreignKeyName: "extension_operations_organization_id_fkey"
-            columns: ["organization_id"]
-            isOneToOne: false
-            referencedRelation: "organizations"
-            referencedColumns: ["id"]
-          },
-        ]
-      }
       external_db_connections: {
         Row: {
           created_at: string
@@ -7375,151 +7022,6 @@ export type Database = {
             columns: ["organization_id"]
             isOneToOne: false
             referencedRelation: "organizations"
-            referencedColumns: ["id"]
-          },
-        ]
-      }
-      financial_accounts: {
-        Row: {
-          created_at: string
-          currency: string
-          id: string
-          is_active: boolean
-          kind: string
-          name: string
-          opening_balance_cents: number
-          organization_id: string
-          updated_at: string
-        }
-        ComputedFields: never
-        Insert: {
-          created_at?: string
-          currency?: string
-          id?: string
-          is_active?: boolean
-          kind?: string
-          name: string
-          opening_balance_cents?: number
-          organization_id: string
-          updated_at?: string
-        }
-        Update: {
-          created_at?: string
-          currency?: string
-          id?: string
-          is_active?: boolean
-          kind?: string
-          name?: string
-          opening_balance_cents?: number
-          organization_id?: string
-          updated_at?: string
-        }
-        Relationships: [
-          {
-            foreignKeyName: "financial_accounts_organization_id_fkey"
-            columns: ["organization_id"]
-            isOneToOne: false
-            referencedRelation: "organizations"
-            referencedColumns: ["id"]
-          },
-        ]
-      }
-      financial_entries: {
-        Row: {
-          account_id: string
-          account_plan_id: string | null
-          amount_cents: number
-          created_at: string
-          created_by_user_id: string | null
-          currency: string
-          description: string | null
-          direction: string
-          entry_date: string
-          id: string
-          organization_id: string
-          origin: string
-          paid_at: string | null
-          recurring_entry_id: string | null
-          reverses_entry_id: string | null
-          sale_id: string | null
-          status: string
-          updated_at: string
-        }
-        ComputedFields: never
-        Insert: {
-          account_id: string
-          account_plan_id?: string | null
-          amount_cents: number
-          created_at?: string
-          created_by_user_id?: string | null
-          currency?: string
-          description?: string | null
-          direction: string
-          entry_date?: string
-          id?: string
-          organization_id: string
-          origin?: string
-          paid_at?: string | null
-          recurring_entry_id?: string | null
-          reverses_entry_id?: string | null
-          sale_id?: string | null
-          status?: string
-          updated_at?: string
-        }
-        Update: {
-          account_id?: string
-          account_plan_id?: string | null
-          amount_cents?: number
-          created_at?: string
-          created_by_user_id?: string | null
-          currency?: string
-          description?: string | null
-          direction?: string
-          entry_date?: string
-          id?: string
-          organization_id?: string
-          origin?: string
-          paid_at?: string | null
-          recurring_entry_id?: string | null
-          reverses_entry_id?: string | null
-          sale_id?: string | null
-          status?: string
-          updated_at?: string
-        }
-        Relationships: [
-          {
-            foreignKeyName: "financial_entries_account_id_fkey"
-            columns: ["account_id"]
-            isOneToOne: false
-            referencedRelation: "financial_accounts"
-            referencedColumns: ["id"]
-          },
-          {
-            foreignKeyName: "financial_entries_account_plan_id_fkey"
-            columns: ["account_plan_id"]
-            isOneToOne: false
-            referencedRelation: "account_plans"
-            referencedColumns: ["id"]
-          },
-          {
-            foreignKeyName: "financial_entries_organization_id_fkey"
-            columns: ["organization_id"]
-            isOneToOne: false
-            referencedRelation: "organizations"
-            referencedColumns: ["id"]
-          },
-          {
-            foreignKeyName: "financial_entries_recurring_entry_id_fkey"
-            columns: ["recurring_entry_id"]
-            isOneToOne: false
-            referencedRelation: "recurring_entries"
-            referencedColumns: ["id"]
-          },
-          {
-            foreignKeyName: "financial_entries_reverses_entry_id_fkey"
-            columns: ["reverses_entry_id"]
-            isOneToOne: false
-            referencedRelation: "financial_entries"
             referencedColumns: ["id"]
           },
         ]
@@ -9409,64 +8911,6 @@ export type Database = {
           },
         ]
       }
-      loyalty_ledger: {
-        Row: {
-          contact_id: string
-          created_at: string
-          created_by_user_id: string | null
-          id: string
-          idempotency_key: string | null
-          organization_id: string
-          points: number
-          reason: string
-          sale_id: string | null
-          sale_item_id: string | null
-        }
-        Insert: {
-          contact_id: string
-          created_at?: string
-          created_by_user_id?: string | null
-          id?: string
-          idempotency_key?: string | null
-          organization_id: string
-          points: number
-          reason: string
-          sale_id?: string | null
-          sale_item_id?: string | null
-        }
-        Update: {
-          contact_id?: string
-          created_at?: string
-          created_by_user_id?: string | null
-          id?: string
-          idempotency_key?: string | null
-          organization_id?: string
-          points?: number
-          reason?: string
-          sale_id?: string | null
-          sale_item_id?: string | null
-        }
-        Relationships: [
-          {
-            foreignKeyName: "loyalty_ledger_contact_id_fkey"
-            columns: ["contact_id"]
-            referencedRelation: "contacts"
-            referencedColumns: ["id"]
-          },
-          {
-            foreignKeyName: "loyalty_ledger_organization_id_fkey"
-            columns: ["organization_id"]
-            referencedRelation: "organizations"
-            referencedColumns: ["id"]
-          },
-          {
-            foreignKeyName: "loyalty_ledger_sale_id_fkey"
-            columns: ["sale_id"]
-            referencedRelation: "sales"
-            referencedColumns: ["id"]
-          },
-        ]
-      }
       map_provider_credentials: {
         Row: {
           api_key_encrypted: string
@@ -10041,65 +9485,6 @@ export type Database = {
           },
         ]
       }
-      modulo_secoes_lgpd: {
-        Row: {
-          colunas: string[]
-          colunas_agora: string[]
-          colunas_redigidas: string[]
-          colunas_rotulo: string[]
-          ligacao: string
-          modulo: string
-          tabela: string
-        }
-        ComputedFields: never
-        Insert: {
-          colunas?: string[]
-          colunas_agora?: string[]
-          colunas_redigidas?: string[]
-          colunas_rotulo?: string[]
-          ligacao: string
-          modulo: string
-          tabela: string
-        }
-        Update: {
-          colunas?: string[]
-          colunas_agora?: string[]
-          colunas_redigidas?: string[]
-          colunas_rotulo?: string[]
-          ligacao?: string
-          modulo?: string
-          tabela?: string
-        }
-        Relationships: []
-      }
-      modulos_instalados: {
-        Row: {
-          estado: string
-          instalado_em: string
-          instalado_por: string | null
-          modulo: string
-          motivo_suspensao: string | null
-          reaplicado_em: string | null
-        }
-        ComputedFields: never
-        Insert: {
-          estado?: string
-          instalado_em?: string
-          instalado_por?: string | null
-          modulo: string
-          motivo_suspensao?: string | null
-          reaplicado_em?: string | null
-        }
-        Update: {
-          estado?: string
-          instalado_em?: string
-          instalado_por?: string | null
-          modulo?: string
-          motivo_suspensao?: string | null
-          reaplicado_em?: string | null
-        }
-        Relationships: []
-      }
       nuvemshop_products: {
         Row: {
           available_qty: number
@@ -10425,55 +9810,6 @@ export type Database = {
             foreignKeyName: "org_voice_calls_organization_id_fkey"
             columns: ["organization_id"]
             isOneToOne: true
-            referencedRelation: "organizations"
-            referencedColumns: ["id"]
-          },
-        ]
-      }
-      organization_extensions: {
-        Row: {
-          configuration: NonNullable<Json>
-          deactivated_by_removal_at: string | null
-          enabled: boolean
-          installation_id: string
-          organization_id: string
-          revision: number
-          updated_at: string
-          updated_by: string | null
-        }
-        ComputedFields: never
-        Insert: {
-          configuration: NonNullable<Json>
-          deactivated_by_removal_at?: string | null
-          enabled: boolean
-          installation_id: string
-          organization_id: string
-          revision: number
-          updated_at?: string
-          updated_by?: string | null
-        }
-        Update: {
-          configuration?: NonNullable<Json>
-          deactivated_by_removal_at?: string | null
-          enabled?: boolean
-          installation_id?: string
-          organization_id?: string
-          revision?: number
-          updated_at?: string
-          updated_by?: string | null
-        }
-        Relationships: [
-          {
-            foreignKeyName: "organization_extensions_installation_id_fkey"
-            columns: ["installation_id"]
-            isOneToOne: false
-            referencedRelation: "extension_installations"
-            referencedColumns: ["id"]
-          },
-          {
-            foreignKeyName: "organization_extensions_organization_id_fkey"
-            columns: ["organization_id"]
-            isOneToOne: false
             referencedRelation: "organizations"
             referencedColumns: ["id"]
           },
@@ -10827,52 +10163,6 @@ export type Database = {
           },
           {
             foreignKeyName: "passagens_de_atendimento_organization_id_fkey"
-            columns: ["organization_id"]
-            isOneToOne: false
-            referencedRelation: "organizations"
-            referencedColumns: ["id"]
-          },
-        ]
-      }
-      payment_methods: {
-        Row: {
-          account_id: string | null
-          created_at: string
-          id: string
-          is_active: boolean
-          name: string
-          organization_id: string
-          updated_at: string
-        }
-        ComputedFields: never
-        Insert: {
-          account_id?: string | null
-          created_at?: string
-          id?: string
-          is_active?: boolean
-          name: string
-          organization_id: string
-          updated_at?: string
-        }
-        Update: {
-          account_id?: string | null
-          created_at?: string
-          id?: string
-          is_active?: boolean
-          name?: string
-          organization_id?: string
-          updated_at?: string
-        }
-        Relationships: [
-          {
-            foreignKeyName: "payment_methods_account_id_fkey"
-            columns: ["account_id"]
-            isOneToOne: false
-            referencedRelation: "financial_accounts"
-            referencedColumns: ["id"]
-          },
-          {
-            foreignKeyName: "payment_methods_organization_id_fkey"
             columns: ["organization_id"]
             isOneToOne: false
             referencedRelation: "organizations"
@@ -11735,77 +11025,6 @@ export type Database = {
           },
         ]
       }
-      recurring_entries: {
-        Row: {
-          account_id: string
-          account_plan_id: string | null
-          amount_cents: number
-          created_at: string
-          created_by_user_id: string | null
-          currency: string
-          day_of_month: number
-          direction: string
-          id: string
-          is_active: boolean
-          name: string
-          organization_id: string
-          updated_at: string
-        }
-        ComputedFields: never
-        Insert: {
-          account_id: string
-          account_plan_id?: string | null
-          amount_cents: number
-          created_at?: string
-          created_by_user_id?: string | null
-          currency?: string
-          day_of_month: number
-          direction: string
-          id?: string
-          is_active?: boolean
-          name: string
-          organization_id: string
-          updated_at?: string
-        }
-        Update: {
-          account_id?: string
-          account_plan_id?: string | null
-          amount_cents?: number
-          created_at?: string
-          created_by_user_id?: string | null
-          currency?: string
-          day_of_month?: number
-          direction?: string
-          id?: string
-          is_active?: boolean
-          name?: string
-          organization_id?: string
-          updated_at?: string
-        }
-        Relationships: [
-          {
-            foreignKeyName: "recurring_entries_account_id_fkey"
-            columns: ["account_id"]
-            isOneToOne: false
-            referencedRelation: "financial_accounts"
-            referencedColumns: ["id"]
-          },
-          {
-            foreignKeyName: "recurring_entries_account_plan_id_fkey"
-            columns: ["account_plan_id"]
-            isOneToOne: false
-            referencedRelation: "account_plans"
-            referencedColumns: ["id"]
-          },
-          {
-            foreignKeyName: "recurring_entries_organization_id_fkey"
-            columns: ["organization_id"]
-            isOneToOne: false
-            referencedRelation: "organizations"
-            referencedColumns: ["id"]
-          },
-        ]
-      }
       reentry_knob_pointers: {
         Row: {
           organization_id: string
@@ -11967,164 +11186,6 @@ export type Database = {
           user_id?: string
         }
         Relationships: []
-      }
-      sale_items: {
-        Row: {
-          attendant_user_id: string | null
-          commission_percent: number
-          created_at: string
-          description: string
-          discount_cents: number
-          event_type_id: string | null
-          id: string
-          organization_id: string
-          quantity: number
-          sale_id: string
-          total_cents: number
-          unit_price_cents: number
-        }
-        Insert: {
-          attendant_user_id?: string | null
-          commission_percent?: number
-          created_at?: string
-          description: string
-          discount_cents?: number
-          event_type_id?: string | null
-          id?: string
-          organization_id: string
-          quantity?: number
-          sale_id: string
-          total_cents: number
-          unit_price_cents: number
-        }
-        Update: {
-          attendant_user_id?: string | null
-          commission_percent?: number
-          created_at?: string
-          description?: string
-          discount_cents?: number
-          event_type_id?: string | null
-          id?: string
-          organization_id?: string
-          quantity?: number
-          sale_id?: string
-          total_cents?: number
-          unit_price_cents?: number
-        }
-        Relationships: [
-          {
-            foreignKeyName: "sale_items_event_type_id_fkey"
-            columns: ["event_type_id"]
-            referencedRelation: "calendar_event_types"
-            referencedColumns: ["id"]
-          },
-          {
-            foreignKeyName: "sale_items_organization_id_fkey"
-            columns: ["organization_id"]
-            referencedRelation: "organizations"
-            referencedColumns: ["id"]
-          },
-          {
-            foreignKeyName: "sale_items_sale_id_fkey"
-            columns: ["sale_id"]
-            referencedRelation: "sales"
-            referencedColumns: ["id"]
-          },
-        ]
-      }
-      sales: {
-        Row: {
-          appointment_id: string | null
-          attendant_user_id: string | null
-          cancel_reason: string | null
-          cancelled_at: string | null
-          contact_id: string | null
-          created_at: string
-          created_by_user_id: string | null
-          currency: string
-          discount_cents: number
-          finalized_at: string | null
-          id: string
-          notes: string | null
-          number: number
-          organization_id: string
-          payment_method_id: string | null
-          reverse_reason: string | null
-          reversed_at: string | null
-          status: string
-          total_cents: number
-          updated_at: string
-        }
-        Insert: {
-          appointment_id?: string | null
-          attendant_user_id?: string | null
-          cancel_reason?: string | null
-          cancelled_at?: string | null
-          contact_id?: string | null
-          created_at?: string
-          created_by_user_id?: string | null
-          currency?: string
-          discount_cents?: number
-          finalized_at?: string | null
-          id?: string
-          notes?: string | null
-          number: number
-          organization_id: string
-          payment_method_id?: string | null
-          reverse_reason?: string | null
-          reversed_at?: string | null
-          status?: string
-          total_cents?: number
-          updated_at?: string
-        }
-        Update: {
-          appointment_id?: string | null
-          attendant_user_id?: string | null
-          cancel_reason?: string | null
-          cancelled_at?: string | null
-          contact_id?: string | null
-          created_at?: string
-          created_by_user_id?: string | null
-          currency?: string
-          discount_cents?: number
-          finalized_at?: string | null
-          id?: string
-          notes?: string | null
-          number?: number
-          organization_id?: string
-          payment_method_id?: string | null
-          reverse_reason?: string | null
-          reversed_at?: string | null
-          status?: string
-          total_cents?: number
-          updated_at?: string
-        }
-        Relationships: [
-          {
-            foreignKeyName: "sales_appointment_id_fkey"
-            columns: ["appointment_id"]
-            referencedRelation: "calendar_appointments"
-            referencedColumns: ["id"]
-          },
-          {
-            foreignKeyName: "sales_contact_id_fkey"
-            columns: ["contact_id"]
-            referencedRelation: "contacts"
-            referencedColumns: ["id"]
-          },
-          {
-            foreignKeyName: "sales_organization_id_fkey"
-            columns: ["organization_id"]
-            referencedRelation: "organizations"
-            referencedColumns: ["id"]
-          },
-          {
-            foreignKeyName: "sales_payment_method_id_fkey"
-            columns: ["payment_method_id"]
-            referencedRelation: "payment_methods"
-            referencedColumns: ["id"]
-          },
-        ]
       }
       send_ledger: {
         Row: {
@@ -14029,10 +13090,6 @@ export type Database = {
         }
         Returns: string
       }
-      fn_conferir_modulos_instalados: {
-        Args: Record<PropertyKey, never>
-        Returns: undefined
-      }
       fn_configurar_pre_go_live_canal: {
         Args: {
           p_canal: string
@@ -14258,10 +13315,6 @@ export type Database = {
         }
         Returns: undefined
       }
-      fn_estornar_comanda: {
-        Args: { p_motivo: string; p_org: string; p_sale: string }
-        Returns: Json
-      }
       fn_event_log_e_registro: {
         Args: { p_event_type: string }
         Returns: boolean
@@ -14327,118 +13380,6 @@ export type Database = {
       fn_expurgar_telemetria_de_ia_vencida: {
         Args: { p_limite?: number; p_retencao_dias?: number }
         Returns: number
-      }
-      fn_extensions_admit_catalog: {
-        Args: {
-          p_actor: string
-          p_digest: string
-          p_operation: string
-          p_snapshot: Json
-        }
-        Returns: Json
-      }
-      fn_extensions_assert_actor: {
-        Args: { p_actor: string; p_organization?: string }
-        Returns: undefined
-      }
-      fn_extensions_cancel_install: {
-        Args: { p_actor: string; p_operation: string }
-        Returns: Json
-      }
-      fn_extensions_configure: {
-        Args: {
-          p_actor: string
-          p_configuration: Json
-          p_enabled: boolean
-          p_expected_revision: number
-          p_installation: string
-          p_operation: string
-          p_organization: string
-        }
-        Returns: Json
-      }
-      fn_extensions_core_update_in_progress: {
-        Args: Record<PropertyKey, never>
-        Returns: boolean
-      }
-      fn_extensions_fail_install: {
-        Args: { p_actor: string; p_error_code: string; p_operation: string }
-        Returns: Json
-      }
-      fn_extensions_fingerprint: { Args: { p_request: Json }; Returns: string }
-      fn_extensions_finish_install: {
-        Args: {
-          p_actor: string
-          p_byte_length: number
-          p_document: string
-          p_manifest: Json
-          p_operation: string
-          p_sha256: string
-        }
-        Returns: Json
-      }
-      fn_extensions_installation_counts: {
-        Args: { p_actor: string }
-        Returns: {
-          active_organizations: number
-          awaiting_reactivation: number
-          installation_id: string
-        }[]
-      }
-      fn_extensions_permissoes_validas: {
-        Args: { p_permissions: Json }
-        Returns: boolean
-      }
-      fn_extensions_prepare_install: {
-        Args: {
-          p_actor: string
-          p_catalog: string
-          p_expected_installation_revision: number
-          p_name: string
-          p_operation: string
-          p_publisher: string
-          p_version: string
-        }
-        Returns: Json
-      }
-      fn_extensions_remove_installation: {
-        Args: {
-          p_actor: string
-          p_expected_installation_revision: number
-          p_installation: string
-          p_operation: string
-        }
-        Returns: Json
-      }
-      fn_extensions_revert_install: {
-        Args: {
-          p_actor: string
-          p_expected_installation_revision: number
-          p_installation: string
-          p_operation: string
-        }
-        Returns: Json
-      }
-      fn_finalizar_comanda: {
-        Args: {
-          p_loyalty_points?: number
-          p_org: string
-          p_payment_method: string
-          p_sale: string
-        }
-        Returns: Json
-      }
-      fn_financeiro_declarar_secoes_lgpd: {
-        Args: Record<PropertyKey, never>
-        Returns: undefined
-      }
-      fn_financeiro_ligar_caixa_a_comanda: {
-        Args: Record<PropertyKey, never>
-        Returns: undefined
-      }
-      fn_financeiro_provisionar: {
-        Args: Record<PropertyKey, never>
-        Returns: undefined
       }
       fn_finish_channel_connection: {
         Args: {
@@ -14566,19 +13507,6 @@ export type Database = {
         }
         Returns: undefined
       }
-      fn_honorarios_parcela_pagar: {
-        Args: {
-          p_account_id: string
-          p_account_plan_id?: string
-          p_org: string
-          p_parcela: string
-        }
-        Returns: Json
-      }
-      fn_honorarios_provisionar: {
-        Args: Record<PropertyKey, never>
-        Returns: undefined
-      }
       fn_is_platform_admin: {
         Args: Record<PropertyKey, never>
         Returns: boolean
@@ -14698,14 +13626,6 @@ export type Database = {
           leads: number
           link_id: string
         }[]
-      }
-      fn_modulo_dados_compilar: {
-        Args: { p_artifact_id: string }
-        Returns: Json
-      }
-      fn_modulo_instalar: {
-        Args: { p_actor: string; p_modulo: string; p_operation: string }
-        Returns: Json
       }
       fn_mover_leads_em_lote: {
         Args: {
@@ -14839,15 +13759,10 @@ export type Database = {
         Args: { p_ano: number; p_org: string }
         Returns: number
       }
-      fn_proteger_modulo_provisionado: {
-        Args: Record<PropertyKey, never>
-        Returns: undefined
-      }
       fn_proteger_tabelas_de_organizacao: {
         Args: Record<PropertyKey, never>
         Returns: undefined
       }
-      fn_proximo_numero_de_comanda: { Args: { p_org: string }; Returns: number }
       fn_publish_ai_agent_version:
         | {
             Args: { p_agent_id: string; p_org_id: string; p_version_id: string }
@@ -14906,10 +13821,6 @@ export type Database = {
           user_id: string
         }[]
       }
-      fn_reaplicar_modulos_instalados: {
-        Args: Record<PropertyKey, never>
-        Returns: undefined
-      }
       fn_reativar_organizacao: {
         Args: { p_ator: string; p_kind_exigido: string; p_org: string }
         Returns: Json
@@ -14925,10 +13836,6 @@ export type Database = {
       fn_registrar_jid_do_aviso: {
         Args: { p_jid: string; p_org: string }
         Returns: undefined
-      }
-      fn_relatorio_financeiro: {
-        Args: { p_ate: string; p_de: string; p_org: string }
-        Returns: Json
       }
       fn_reply_action: {
         Args: {
@@ -15073,10 +13980,6 @@ export type Database = {
       fn_routing_unassigned_notice: {
         Args: { p_conversation: string; p_org: string; p_reason: string }
         Returns: undefined
-      }
-      fn_saldo_de_fidelidade: {
-        Args: { p_contact: string; p_org: string }
-        Returns: number
       }
       fn_semear_tipos_de_agendamento: {
         Args: { p_organization_id: string }

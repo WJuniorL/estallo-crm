@@ -20,8 +20,6 @@ import {
   WebhooksLogo,
   ArrowRight,
   Lock,
-  PuzzlePiece,
-  Stack,
   Receipt,
 } from "@/lib/ui/icons";
 import type { Icon as PhosphorIcon } from "@phosphor-icons/react";
@@ -95,23 +93,6 @@ const NAV_ITEMS: NavItem[] = [
   // sinônimos para quem não programa. "Credenciais" diz o que tem lá dentro, e
   // o cadeado diz que é algo guardado.
   { href: "/admin/configuracao", label: "Credenciais", icon: Lock },
-  // A PORTA QUE FALTAVA. O catálogo de extensões é da INSTALAÇÃO
-  // (`extension_catalogs` não tem `organization_id`), mas a única tela que o
-  // mostrava vivia no menu da EMPRESA — o dono do servidor precisava entrar
-  // numa organização qualquer para ver de onde vêm as extensões do servidor
-  // dele. Mesma divisão errada que o DEC-009 achou no e-mail.
-  //
-  // `PuzzlePiece` é o mesmo ícone da entrada de Extensões no menu da empresa
-  // (`lib/navigation/catalogo.ts`), de propósito: são duas vistas do mesmo
-  // assunto, e ícones diferentes fariam parecer dois assuntos.
-  { href: "/admin/extensoes", label: "Extensões", icon: PuzzlePiece },
-  // A PORTA QUE FALTAVA (achado da revisão do PR #1578): a tela existia e as
-  // rotas de honorários já apontavam o operador para cá na mensagem de erro
-  // ("instale em Configurações da instalação › Módulos"), mas só se chegava
-  // digitando a URL — a mesma classe de defeito que a entrada de cima corrigiu
-  // para Extensões, só que `tests/unit/navegacao-completude.test.ts` não cobre
-  // `/admin/**`, então nada acusava.
-  { href: "/admin/modulos", label: "Módulos", icon: Stack },
   // A porta da cobrança do revendedor (spec §9, §13): a tela só existe com a
   // chave `cobranca` ligada — desligada, `/admin/cobranca` responde 404 e o
   // menu do dono segue igual.

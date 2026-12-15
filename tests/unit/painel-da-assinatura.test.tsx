@@ -22,7 +22,7 @@ const EM_TESTE: DadosDoPainel = {
   uso: { assentos: 1, canais: 2, pipelines: 0, etapas: 0, leads: 0, automacoes: 0, webhooks: 0 },
   planosParaTroca: [], catalogo: [], intervaloTravado: false,
   fuso: null,
-  checkout: { provedor: null, documentoDoCadastro: null },
+  checkout: { provedor: null },
 };
 
 describe("PainelDaAssinatura", () => {

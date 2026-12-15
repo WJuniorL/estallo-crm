@@ -14,7 +14,7 @@ import {
  * é `agent`, e aqui o agent lê ZERO, então o controle positivo falharia por
  * ACERTO (o mesmo caso de webhook_lead_captures). A prova vive aqui e está
  * declarada em PROVA_PROPRIA de rls-completude-varredura.test.ts.
- * O caso "viewer lê 0 linhas de webhook_events_log com provider stripe/asaas"
+ * O caso "viewer lê 0 linhas de webhook_events_log com provider stripe"
  * entra na PR 3a, quando o CHECK de provider passar a aceitá-los.
  */
 

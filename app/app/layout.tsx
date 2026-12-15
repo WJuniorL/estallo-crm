@@ -8,7 +8,6 @@ import { AuthProvider } from "@/hooks/auth/AuthProvider";
 import { ProvedorDeCoresDasEtiquetas } from "@/components/tags/CoresDasEtiquetas";
 import { AppShell } from "./_components/AppShell";
 import { EstiloDaMarcaDaOrganizacao } from "./_components/EstiloDaMarcaDaOrganizacao";
-import { EstiloDoTemaDaExtensao } from "./_components/EstiloDoTemaDaExtensao";
 import { MfaEnrollGate } from "@/components/auth/MfaEnrollGate";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { modulosLigados } from "@/lib/instalacao/modulos";
@@ -53,10 +52,8 @@ export default async function AppLayout({ children }: { children: React.ReactNod
     redirect("/acesso-revogado");
   }
 
-  // A identidade é fixa: CSS por organização/extensão não pinta o shell do SaaS.
+  // A identidade é fixa: CSS por organização não pinta o shell do SaaS.
   const cssDaOrganizacao: string | null = null;
-  // As estruturas legadas permanecem disponíveis, sem sobrepor o Design System.
-  const cssDoTemaDaExtensao: string | null = null;
 
   // EPIC-02: gate /app/* on completed onboarding.
   // EPIC-11: gate /app/* on org not being suspended (S-11.08).
@@ -257,7 +254,6 @@ export default async function AppLayout({ children }: { children: React.ReactNod
       */}
           <div data-marca-org="" className="contents">
             <EstiloDaMarcaDaOrganizacao css={cssDaOrganizacao} />
-            <EstiloDoTemaDaExtensao css={cssDoTemaDaExtensao} />
             <FaixasDoTopo>
               <ImpersonateBanner impersonating={impersonating} />
               <ConexaoCaidaBanner caidas={conexoesCaidas} />

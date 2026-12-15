@@ -153,7 +153,6 @@ export function PipelinesClient({
   pipelines,
   etapas = {},
   podeEditarConfig,
-  comandaDisponivel = false,
 }: {
   pipelines: PipelineRow[];
   /**
@@ -164,12 +163,6 @@ export function PipelinesClient({
   etapas?: Record<string, EtapaDoFunil[]>;
   /** Vocabulário/custom fields são admin (a server action recusa o resto). */
   podeEditarConfig: boolean;
-  /**
-   * O módulo `financeiro` está instalado (#1907)? Sem ele não existe comanda, e o
-   * interruptor "abrir comanda ao ganhar" some. Ausente = desligado (falha
-   * fechada); a página sempre manda.
-   */
-  comandaDisponivel?: boolean;
 }) {
   const t = useT();
   if (pipelines.length === 0) {
@@ -206,7 +199,6 @@ export function PipelinesClient({
             <PipelineEditor
               pipeline={p}
               etapas={etapas[p.id] ?? []}
-              comandaDisponivel={comandaDisponivel}
             />
           )}
         </Card>
@@ -218,11 +210,9 @@ export function PipelinesClient({
 function PipelineEditor({
   pipeline,
   etapas: _etapas,
-  comandaDisponivel,
 }: {
   pipeline: PipelineRow;
   etapas: EtapaDoFunil[];
-  comandaDisponivel: boolean;
 }) {
   const t = useT();
   const v = pipeline.vocabulary ?? {};
@@ -237,12 +227,6 @@ function PipelineEditor({
   );
   const [wonRequired, setWonRequired] = useState(
     (pipeline.settings as { won_reason_required?: unknown } | null)?.won_reason_required === true,
-  );
-  // A comanda do ganho (#1477): opt-in, e o PADRÃO é a chave ausente — só o
-  // `true` explícito liga. Ausência aqui renderiza desmarcado, que é o mesmo
-  // que o consumidor de `lead.won` lê no banco.
-  const [comandaNoGanho, setComandaNoGanho] = useState(
-    (pipeline.settings as { comanda_no_ganho?: unknown } | null)?.comanda_no_ganho === true,
   );
   const [isPending, startTransition] = useTransition();
 
@@ -269,7 +253,6 @@ function PipelineEditor({
       lost_reasons: motivosComCategoria,
       won_reasons: wonReasons,
       won_reason_required: wonRequired,
-      comanda_no_ganho: comandaNoGanho,
     };
     startTransition(async () => {
       const r = await updatePipelineConfig(pipeline.id, patch);
@@ -372,31 +355,6 @@ function PipelineEditor({
           {t("Exigir motivo de ganho ao fechar como ganho")}
         </label>
       </div>
-
-      {/* ─── A COMANDA DO GANHO (#1477) ───────────────────────────────
-          Porta do consumidor de `lead.won`. Desligada por padrão, pela régua
-          de `docs/doctrine/extensoes.md`: quem não ativar continua com a
-          operação inteira, e em loja com checkout o valor do negócio não é
-          conta a receber. Sem o módulo `financeiro` instalado (#1907) não
-          há comanda, e o interruptor some; o valor salvo no funil fica como
-          está, e o consumidor também confere o módulo. */}
-      {comandaDisponivel && (
-        <div className="space-y-1">
-          <label className="flex items-center gap-2 text-xs">
-            <input
-              type="checkbox"
-              checked={comandaNoGanho}
-              onChange={(e) => setComandaNoGanho(e.target.checked)}
-            />
-            {t("Abrir comanda ao ganhar um lead neste funil")}
-          </label>
-          <p className="text-xs text-muted-foreground">
-            {t(
-              "Desligado, ganhar um lead não mexe no financeiro (útil para loja com checkout, infoproduto e imobiliária). Ligado, mover para a etapa de ganho ou clicar em Ganhar abre uma comanda com o valor e o contato do lead.",
-            )}
-          </p>
-        </div>
-      )}
 
       {/* Os campos saíram daqui: são um cadastro da EMPRESA (lead e contato),
           com visibilidade por funil/etapa, em CRM › Campos personalizados. */}

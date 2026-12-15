@@ -17,10 +17,9 @@ function adminQueGuarda() {
 }
 
 describe("o arquivo do webhook nunca guarda credencial no cabeçalho", () => {
-  it("⭐ o token do Asaas não entra, mesmo que o aviso caia numa rota de canal", async () => {
+  it("⭐ credencial não entra no arquivo; a assinatura fica", async () => {
     const { admin, linhas } = adminQueGuarda();
     const headers = new Headers({
-      "asaas-access-token": "tok-secreto-do-asaas",
       authorization: "Bearer qualquer",
       "x-hub-signature-256": "sha256=abc",
     });
@@ -32,7 +31,6 @@ describe("o arquivo do webhook nunca guarda credencial no cabeçalho", () => {
       headers,
     });
     const guardados = linhas[0]?.headers as Record<string, string>;
-    expect(guardados).not.toHaveProperty("asaas-access-token");
     expect(guardados).not.toHaveProperty("authorization");
     // Controle: a assinatura fica — é o que permite reconferir depois.
     expect(guardados["x-hub-signature-256"]).toBe("sha256=abc");

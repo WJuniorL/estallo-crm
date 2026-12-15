@@ -179,9 +179,7 @@ export async function sincronizar(
       ...(r.descartarAgendado ? { plano_agendado_id: null } : {}),
       ...(r.zerarAviso ? { ultimo_aviso: null, ultimo_aviso_em: null } : {}),
       // Reserva de checkout EM ANDAMENTO (sem link, prazo vivo) não é desta leitura: o
-      // checkout a fecha na fase 3 por compare-and-set nela. No Asaas o cliente é gravado
-      // ANTES de criar a assinatura, e o aviso dela pode chegar aqui no meio — limpar
-      // agora dava "link de pagamento não gravado" (500 falso) a quem acabou de assinar.
+      // checkout a fecha na fase 3 por compare-and-set nela.
       ...(r.limparCheckout && !reservaEmAndamento(linha, lidoEm)
         ? { checkout_url: null, checkout_expira_em: null, checkout_sessao_id: null }
         : {}),

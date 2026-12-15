@@ -63,11 +63,6 @@ describe("inv. 8 — um evento de cobrança, uma linha", () => {
     ).toBe(1);
   });
 
-  it("o mesmo id em outro provedor de cobrança é outro evento", () => {
-    sql(`${evento("stripe", "evt_dos_dois")};`);
-    expect(erroDe(`${evento("asaas", "evt_dos_dois")};`)).toBe("");
-  });
-
   it("controle: o índice é parcial — o arquivo dos canais segue aceitando id repetido", () => {
     sql(`${evento("generic", "evt_de_canal", ORG_A)};`);
     expect(erroDe(`${evento("generic", "evt_de_canal", ORG_A)};`)).toBe("");
@@ -80,18 +75,18 @@ describe("inv. 8 — um evento de cobrança, uma linha", () => {
     const def = valor(`select pg_get_indexdef('public.uniq_webhook_events_log_cobranca'::regclass);`);
     expect(def).toContain("CREATE UNIQUE INDEX");
     expect(def).toContain("(provider, external_id)");
-    expect(def).toContain("'stripe'::text, 'asaas'::text");
+    expect(def).toContain("'stripe'::text");
   });
 });
 
 describe("inv. 1 (parte do arquivo) — o tenant não lê a linha de cobrança", () => {
-  it("⭐ viewer de A lê 0 linhas com provider stripe ou asaas", () => {
-    sql(`${evento("stripe", "evt_invisivel")}; ${evento("asaas", "evt_invisivel")};`);
+  it("⭐ viewer de A lê 0 linhas com provider stripe", () => {
+    sql(`${evento("stripe", "evt_invisivel")};`);
     expect(
-      numero(`select count(*) from public.webhook_events_log where provider in ('stripe', 'asaas');`),
-    ).toBeGreaterThanOrEqual(2);
+      numero(`select count(*) from public.webhook_events_log where provider = 'stripe';`),
+    ).toBeGreaterThanOrEqual(1);
     expect(
-      countAs(VIEWER_A, `select count(*) from public.webhook_events_log where provider in ('stripe', 'asaas');`),
+      countAs(VIEWER_A, `select count(*) from public.webhook_events_log where provider = 'stripe';`),
     ).toBe(0);
   });
 

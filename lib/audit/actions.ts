@@ -670,34 +670,6 @@ export const AUDIT_ACTIONS = [
   // seria "sumiu". Só a rodada que expirou alguma coisa; varredura vazia não é
   // mutação.
   "agenda.pendente_expirado",
-  // O catálogo financeiro. Audita porque define PARA ONDE o dinheiro vai: a
-  // forma de pagamento escolhe a conta em que a entrada cai, e mudar isso em
-  // silêncio faria um mês inteiro cair na conta errada sem ninguém saber quem
-  // mexeu.
-  "financeiro.catalogo_criado",
-  "financeiro.catalogo_alterado",
-  "financeiro.catalogo_inativado",
-  "comanda.aberta",
-  "comanda.alterada",
-  "comanda.cancelada",
-  "comanda.item_incluido",
-  "comanda.item_removido",
-  "comanda.finalizada",
-  "comanda.estornada",
-  "financeiro.lancamento_criado",
-  "financeiro.lancamento_pago",
-  "financeiro.lancamento_removido",
-  // Módulo opcional de honorários (advocacia, ADR-0002) — contrato criado e parcela marcada
-  // como paga. Pagar uma parcela cria um `financial_entries` por baixo (DIRC "integrar"), mas
-  // o código aqui é do módulo: quem lê a auditoria do caixo núcleo não precisa saber que a
-  // origem foi uma parcela de honorários, e quem lê a do módulo não quer vasculhar o caixa.
-  "honorarios.contrato_criado",
-  "honorarios.parcela_criada",
-  "honorarios.parcela_paga",
-  "fidelidade.ponto_dado",
-  "fidelidade.ponto_resgatado",
-  "financeiro.recorrencia_gerada",
-  "comanda.faturada_em_lote",
   // A rodada de renovação — e ela só audita quando FEZ algo, como manda a regra
   // do cron desta base. Uma linha por rodada com efeito, carregando a contagem:
   // é o que permite responder "quantas agendas precisaram reconectar esta
@@ -830,27 +802,6 @@ export const AUDIT_ACTIONS = [
   // `action`, nunca por metadata.
   "proposal_template.hidden",
   "proposal_template.shown",
-  "extension.catalog_admitted",
-  "extension.installed",
-  "extension.install_failed",
-  "extension.configured",
-  "extension.deactivated",
-  "extension.preparation_cancelled",
-  // Troca de versão, desfazer a última troca e remoção da instalação. A remoção grava, além
-  // da linha da instância, um `extension.deactivated_by_removal` por organização desligada, com
-  // `metadata.reason = "installation_removed"`.
-  "extension.updated",
-  "extension.update_failed",
-  "extension.reverted",
-  "extension.removed",
-  // Nome próprio, e não `extension.deactivated`: na auditoria da organização, "nós desligamos" e
-  // "o responsável pela instalação removeu" precisam ser distinguíveis sem abrir os metadados.
-  "extension.deactivated_by_removal",
-  // Módulo opcional com tabela própria instalado NA INSTÂNCIA (ADR-0002, D3) — nunca numa
-  // organização. Passa pelo mesmo livro de recibos das extensões (`extension_operations`,
-  // kind `module_install`), mas é um código próprio: "extension.installed" fala de pacote
-  // baixado de um catálogo, e aqui não há pacote nenhum, só a função provisionadora do módulo.
-  "modulo.instalado",
   // "Cliente pela agenda" ligada ou desligada (migration 0262). Ligar reescreve
   // etiquetas de toda a organização; metadata leva as contagens.
   "crm.cliente_pela_agenda_alterado",

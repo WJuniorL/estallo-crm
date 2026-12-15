@@ -310,15 +310,3 @@ describe("scrubMessage — chaves dos provedores de cobrança (spec cobrança §
     expect(scrubMessage("use uma chave sk_live_ ou rk_live_")).toBe("use uma chave sk_live_ ou rk_live_");
   });
 });
-
-describe("o token do aviso do Asaas (spec da cobrança §2.4)", () => {
-  it("o cabeçalho asaas-access-token é sensível: o Sentry nunca o leva", () => {
-    expect(isSensitiveHeader("asaas-access-token")).toBe(true);
-    const event = sentryScrubHooks.beforeSend({
-      request: { headers: { "asaas-access-token": "valor-que-nao-pode-sair-0123", "content-type": "application/json" } },
-      // eslint-disable-next-line @typescript-eslint/no-explicit-any
-    } as any);
-    expect(event.request?.headers).not.toHaveProperty("asaas-access-token");
-    expect(event.request?.headers).toHaveProperty("content-type");
-  });
-});

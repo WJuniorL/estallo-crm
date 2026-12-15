@@ -62,7 +62,6 @@ test("[P0] recarga de Otis Coins: só o administrador compra, e o pagamento cred
     await entrar(page, admin.email);
     await page.goto("/admin/cobranca");
     await page.getByRole("tab", { name: "Conexão" }).click();
-    await page.getByLabel("Provedor").selectOption("stripe");
     await page.getByLabel("Chave secreta").fill(`rk_test_${randomBytes(16).toString("hex")}`);
     await page.getByRole("button", { name: "Testar e conectar" }).click();
     await expect(page.getByText("MODO DE TESTE").first()).toBeVisible();

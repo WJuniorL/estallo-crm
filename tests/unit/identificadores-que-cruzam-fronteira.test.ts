@@ -89,7 +89,7 @@ const FRONTEIRAS: Fronteira[] = [
     terceiro: "integrações de terceiro chamando a nossa API",
     teto: null,
     forma: UUID_V4,
-    fonte: "lib/extensions/http.ts:96 — `z.string().uuid()`, a forma que exigimos de quem chama",
+    fonte: "lib/channels/connect-waha.ts:40 — `z.string().uuid()`, a forma que exigimos de quem chama",
     lacuna:
       "a chave entra na NOSSA API, não na deles: quem impõe a forma somos nós (UUID v4) e o terceiro não publica teto nenhum sobre ela.",
     medir: () => [randomId()],
@@ -188,13 +188,10 @@ const SITES: { arquivo: string; fronteira: string; papel?: "gerador" | "validado
   { arquivo: "lib/propostas/storage.ts", fronteira: "storage.chave-de-objeto" },
   // Chave de idempotência: os geradores (manda UUID) e os validadores (exige UUID).
   { arquivo: "app/onboarding/connect-whatsapp/_client.tsx", fronteira: "api.idempotency-key", papel: "gerador" },
-  { arquivo: "components/extensions/ExtensionsManager.tsx", fronteira: "api.idempotency-key", papel: "gerador" },
-  { arquivo: "components/modulos/ModulosManager.tsx", fronteira: "api.idempotency-key", papel: "gerador" },
   { arquivo: "hooks/ai/useSkills.ts", fronteira: "api.idempotency-key", papel: "gerador" },
   { arquivo: "hooks/contacts/useImportContacts.ts", fronteira: "api.idempotency-key", papel: "gerador" },
   { arquivo: "lib/api/client.ts", fronteira: "api.idempotency-key", papel: "gerador" },
   { arquivo: "lib/api/idempotency.ts", fronteira: "api.idempotency-key", papel: "validador" },
-  { arquivo: "lib/extensions/http.ts", fronteira: "api.idempotency-key", papel: "validador" },
   // Requisição HTTP das automações: a chave vai a um TERCEIRO; sai como UUID derivado da identidade do efeito
   // (`chaveExterna`), estável entre tentativas — nem aleatória (deduplicaria nada) nem a chave interna em JSON.
   { arquivo: "lib/followup/requisicao-http.ts", fronteira: "api.idempotency-key" },
@@ -261,7 +258,7 @@ describe("todo identificador que cruza fronteira cabe no que o terceiro aceita",
 
   it("a chave de idempotência que geramos é a forma que validamos", () => {
     expect(randomId()).toMatch(UUID_V4);
-    const fonte = readFileSync(join(RAIZ, "lib", "extensions", "http.ts"), "utf8");
+    const fonte = readFileSync(join(RAIZ, "lib", "channels", "connect-waha.ts"), "utf8");
     expect(fonte).toContain("z.string().uuid()");
   });
 
@@ -330,7 +327,7 @@ describe("a varredura é de classe: site novo de fronteira reprova", () => {
 
   it("quem gera a chave gera um UUID — literal não deduplica nada, apaga tudo", () => {
     const geradores = SITES.filter((s) => s.papel === "gerador");
-    expect(geradores.length).toBeGreaterThanOrEqual(5);
+    expect(geradores.length).toBeGreaterThanOrEqual(4);
     for (const { arquivo } of geradores) {
       const fonte = readFileSync(join(RAIZ, arquivo), "utf8");
       expect(fonte, `${arquivo}: gerador sem fonte de uuid`).toMatch(/random(Id|UUID)\(/);

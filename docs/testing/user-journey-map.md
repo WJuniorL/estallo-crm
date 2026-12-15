@@ -3494,3 +3494,17 @@ celular com tema escuro em `evidence/otis/e2e-recarga-artes-celular.png`.
 - **Faixas no topo e hidratação** — `evidence/otis/08-faixas-coins-1024.png`, `evidence/otis/08-faixas-coins-1440.png`, `evidence/otis/08-faixas-coins-360.png`, `evidence/otis/08-faixas-coins-cobranca-conexao-1024.png`, `evidence/otis/08-faixas-coins-cobranca-conexao-1440.png`, `evidence/otis/08-faixas-coins-cobranca-conexao-360.png`, `evidence/otis/08-faixas-rolado.png`, `evidence/otis/08-faixas-sem-faixa-1024.png`, `evidence/otis/08-faixas-sem-faixa-1440.png`, `evidence/otis/08-faixas-sem-faixa-360.png`, `evidence/otis/08-notificacoes-sem-erro.png`.
 - **Visibilidade do custo** — `evidence/otis/09-custo-billing-admin.png`, `evidence/otis/09-custo-billing-plataforma.png`, `evidence/otis/09-custo-usage-admin.png`, `evidence/otis/09-custo-usage-plataforma.png`.
 - **Telas em espanhol** — `evidence/otis/es-agente-teto.png`, `evidence/otis/es-chat-otis.png`, `evidence/otis/es-notificacoes.png`, `evidence/otis/es-otis-no-inbox.png`, `evidence/otis/es-otis-sem-coins-agente.png`, `evidence/otis/es-sem-coins-admin.png`, `evidence/otis/es-uso-de-ia.png`.
+
+## J33 — Automações: página própria, busca tolerante, templates e histórico `[P0]` (2026-12-15)
+
+As Regras saíram da aba de Webhooks e ganharam a página `/app/automations`. A prova foi feita pela tela, com banco
+do `baseline.sql` aplicado por cima de um banco antigo (a passada de atualização), build de produção e sem os envs opcionais.
+
+- **Criar do zero** — `tests/e2e/automacoes-pagina.spec.ts`: busca o gatilho digitando "contato novu" e acha "contato novo";
+  adiciona "Aguardar um tempo" e "Adicionar tag"; o resumo ao lado mostra "Aguardar 1 hora" e "Adicionar tag: e2e-boas-vindas";
+  a regra nasce pausada e liga pelo interruptor. Capturas em `evidence/automacoes-unificadas/01` a `06`.
+- **Template** — "Usar template" abre o editor preenchido e não salva nada: a contagem de automações não muda ao sair.
+- **Celular (390 px)** — o editor não rola na horizontal e o resumo desce para baixo dos blocos (`07-editor-390px.png`).
+- **Specs antigos migrados** — `webhooks`, `automacao-diz-a-verdade`, `vps-webhook-outbound-ssrf` e `agente-organiza-operacao`
+  passaram a criar e conferir a regra na página nova; `navegacao` (dobra em 900 px) e `qa-titulos-das-telas` seguem verdes.
+- **Ainda sem prova:** tema escuro, e a espera real de uma regra durável (esperar, receber a resposta, retomar) pela tela.

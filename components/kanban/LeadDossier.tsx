@@ -214,6 +214,29 @@ export function LeadDossier({
         phone={lead.contact_phone}
       />
 
+      {/* Os dados do lead primeiro: é o que se preenche com a conversa aberta. */}
+      <div ref={campos}>
+        <BlocoRecolhivel
+          id="dossie-dados"
+          titulo={t("Dados do lead")}
+          icone={<ListChecks size={14} aria-hidden />}
+          // Recolher a ficha não desmonta o campo em edição (a gravação dele sai no blur).
+          manterMontado
+        >
+          <LeadFieldsForm lead={lead} pipelineId={pipelineId} fieldDefs={fieldDefs} />
+        </BlocoRecolhivel>
+      </div>
+
+      {/* As tarefas ANTES da linha do tempo: a timeline conta o que já
+            aconteceu, a tarefa é o que ainda falta fazer — e quem abre o card
+            para agir procura o próximo passo primeiro. */}
+      <TarefasDoNegocio
+        leadId={lead.id}
+        contactId={lead.contact_id}
+        podeEditar={podeEditarTarefas}
+        aberto={open}
+      />
+
       {/* Os dados do CLIENTE: telefone e e-mail numa aba, links (Instagram,
             site, Google Meu Negócio…) na outra. Vêm do contato, não do lead. */}
       <BlocoRecolhivel
@@ -228,16 +251,6 @@ export function LeadDossier({
           lead={{ pipeline_id: lead.pipeline_id, stage_id: lead.stage_id }}
         />
       </BlocoRecolhivel>
-
-      {/* As tarefas ANTES da linha do tempo: a timeline conta o que já
-            aconteceu, a tarefa é o que ainda falta fazer — e quem abre o card
-            para agir procura o próximo passo primeiro. */}
-      <TarefasDoNegocio
-        leadId={lead.id}
-        contactId={lead.contact_id}
-        podeEditar={podeEditarTarefas}
-        aberto={open}
-      />
 
       {/* ② timeline */}
       <BlocoRecolhivel
@@ -254,20 +267,7 @@ export function LeadDossier({
         />
       </BlocoRecolhivel>
 
-      {/* ③ campos, por último */}
-      <div ref={campos}>
-        <BlocoRecolhivel
-          id="dossie-dados"
-          titulo={t("Dados do lead")}
-          icone={<ListChecks size={14} aria-hidden />}
-          // Recolher a ficha não desmonta o campo em edição (a gravação dele sai no blur).
-          manterMontado
-        >
-          <LeadFieldsForm lead={lead} pipelineId={pipelineId} fieldDefs={fieldDefs} />
-        </BlocoRecolhivel>
-      </div>
-
-      {/* N1 — seção "Propostas", depois de "Dados do negócio". Some sozinha
+      {/* N1 — seção "Propostas", depois da linha do tempo. Some sozinha
             (null) quando a capacidade está desligada — ver PropostasDoNegocio. */}
       <PropostasDoNegocio leadId={lead.id} pipelineId={pipelineId} podeCriar={podeCriarProposta} />
       <MoveToOtherPipelineDialog

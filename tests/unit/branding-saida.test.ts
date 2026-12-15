@@ -33,9 +33,9 @@ describe("saídas com identidade fixa", () => {
       expect(legado.ler).not.toHaveBeenCalled();
     },
   );
-  it("não inventa endereço de suporte", async () => {
+  it("sem configuração, o suporte é o endereço da Estallo", async () => {
     legado.suporte.mockResolvedValue({ valor: null });
-    expect(await emailDeSuporte()).toBe("");
+    expect(await emailDeSuporte()).toBe("suporte@estallo.com.br");
   });
   it("mantém o suporte configurado pela operação", async () => {
     legado.suporte.mockResolvedValue({ valor: " ajuda@example.test " });

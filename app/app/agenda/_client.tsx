@@ -87,6 +87,7 @@ export function AgendaClient({
   tiposIniciais,
   agendamentosIniciais,
   podeMarcar,
+  podeEditarJornada,
 }: {
   /**
    * O fuso RESOLVIDO da organização (`fusoUtilizavel(activeOrg.timezone)`,
@@ -131,6 +132,7 @@ export function AgendaClient({
    * fechar. Esconder aqui é cortesia: quem decide segue sendo a rota.
    */
   podeMarcar: boolean;
+  podeEditarJornada?: boolean;
 }) {
   const localeDaData = useLocaleDeData();
   const t = useT();
@@ -890,6 +892,7 @@ export function AgendaClient({
                 horariosPorDia={horariosPorDia}
                 publicouHorarios={horarios?.publicou_horarios ?? true}
                 erroAoCarregar={horariosFalharam}
+                podeEditarJornada={podeEditarJornada}
                 fusoSuposto={horarios?.fuso_suposto ?? false}
                 fontesDefasadas={horarios?.fontes_defasadas}
                 googleCoberturaParcial={horarios?.google_cobertura_parcial}

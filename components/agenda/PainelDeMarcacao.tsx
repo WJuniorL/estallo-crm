@@ -67,6 +67,22 @@ function AvisoDeJornadaNaoPublicada({ quemLeEhODono }: { quemLeEhODono: boolean 
   );
 }
 
+function PortaDosHorarios({ pode }: { pode: boolean }) {
+  const t = useT();
+  if (!pode) {
+    return <p className="mt-2 text-xs text-text-muted">{t("Peça a um gerente para publicar os horários de atendimento.")}</p>;
+  }
+  return (
+    <Link
+      href="/app/team?aba=atendimento"
+      data-testid="ir-configurar-horarios"
+      className="mt-2 inline-block text-xs font-medium text-accent-text underline underline-offset-2 hover:text-accent-strong"
+    >
+      {t("Configurar meus horários de atendimento")}
+    </Link>
+  );
+}
+
 export function PainelDeMarcacao({
   ancora,
   agora,
@@ -77,6 +93,7 @@ export function PainelDeMarcacao({
   fuso,
   horariosPorDia,
   publicouHorarios = true,
+  podeEditarJornada = true,
   erroAoCarregar = false,
   fusoSuposto = false,
   fontesDefasadas,
@@ -132,6 +149,8 @@ export function PainelDeMarcacao({
    * Decisão 1.1 da entrega.
    */
   publicouHorarios?: boolean;
+  /** Abaixo de gerente a tela de Equipe não existe: sem porta, só a orientação. */
+  podeEditarJornada?: boolean;
   /**
    * A consulta de horários FALHOU. Sem este fio a tela mente por default: o
    * `publicouHorarios` do chamador é `horarios?.publicou_horarios ?? true`, e
@@ -704,13 +723,7 @@ export function PainelDeMarcacao({
               Instrução sem caminho é acusação: ela diz ao usuário que ele deixou
               de fazer algo e não mostra onde fazer.
             */}
-            <Link
-              href="/app/team?aba=atendimento"
-              data-testid="ir-configurar-horarios"
-              className="mt-2 inline-block text-xs font-medium text-accent-text underline underline-offset-2 hover:text-accent-strong"
-            >
-              {t("Configurar meus horários de atendimento")}
-            </Link>
+            <PortaDosHorarios pode={podeEditarJornada} />
           </div>
         )}
 
@@ -731,13 +744,7 @@ export function PainelDeMarcacao({
             <p className="mt-1 text-xs leading-4 text-text-muted">
               {t("Os dias ficam bloqueados até eu conseguir — é mais seguro que oferecer um horário que talvez não exista. Numa instalação nova, isso costuma ser a jornada de atendimento que ainda não foi publicada.")}
             </p>
-            <Link
-              href="/app/team?aba=atendimento"
-              data-testid="ir-configurar-horarios"
-              className="mt-2 inline-block text-xs font-medium text-accent-text underline underline-offset-2 hover:text-accent-strong"
-            >
-              {t("Configurar meus horários de atendimento")}
-            </Link>
+            <PortaDosHorarios pode={podeEditarJornada} />
           </div>
         )}
 

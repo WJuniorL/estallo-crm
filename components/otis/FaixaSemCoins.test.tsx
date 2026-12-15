@@ -8,7 +8,7 @@ afterEach(cleanup);
 
 it("o administrador vê o caminho para a recarga", () => {
   render(<FaixaSemCoins admin />);
-  expect(screen.getByRole("link", { name: "Recarregar Otis Coins" }).getAttribute("href")).toBe("/app/ai/usage#recarga");
+  expect(screen.getByRole("link", { name: "Recarregar OC" }).getAttribute("href")).toBe("/app/ai/usage#recarga");
 });
 
 it("os outros papéis são mandados ao administrador, sem link", () => {

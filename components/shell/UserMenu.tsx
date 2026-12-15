@@ -1,8 +1,9 @@
 "use client";
-import { useTransition } from "react";
+import { useState, useTransition } from "react";
 import { useActiveOrg, useUser, useAuth } from "@/hooks/auth/AuthProvider";
 import { useMudarPresenca, usePresencaDaEquipe } from "@/hooks/atendimento/usePresenca";
 import { PontoDePresenca } from "@/components/presenca/PontoDePresenca";
+import { HistoricoDePresenca } from "@/components/presenca/HistoricoDePresenca";
 import { ROTULO_DA_PRESENCA, STATUS_DE_PRESENCA, type StatusDePresenca } from "@/lib/atendimento/presenca";
 import { roleAtLeast } from "@/lib/auth/types";
 import {
@@ -21,7 +22,7 @@ import { ThemeToggle } from "@/components/theme/theme-toggle";
 import { SeletorDeIdioma } from "@/components/shell/SeletorDeIdioma";
 import { useT } from "@/hooks/i18n/useT";
 import Link from "next/link";
-import { SignOut, ShieldCheck } from "@/lib/ui/icons";
+import { Clock, SignOut, ShieldCheck } from "@/lib/ui/icons";
 
 function initials(name: string | null, email: string): string {
   if (name && name.trim()) {
@@ -40,6 +41,7 @@ export function UserMenu() {
   const atende = !!org && roleAtLeast(org.role, "agent");
   const presencas = usePresencaDaEquipe(atende);
   const mudar = useMudarPresenca();
+  const [historico, setHistorico] = useState(false);
   const minhaPresenca: StatusDePresenca | null = atende ? (presencas.data?.get(user.id) ?? "offline") : null;
 
   return (
@@ -92,6 +94,10 @@ export function UserMenu() {
                   </DropdownMenuRadioItem>
                 ))}
               </DropdownMenuRadioGroup>
+              <DropdownMenuItem onSelect={() => setHistorico(true)} data-testid="presenca-historico">
+                <Clock size={16} className="mr-2" aria-hidden />
+                {t("Histórico de sessões")}
+              </DropdownMenuItem>
               <DropdownMenuSeparator />
             </>
           ) : null}
@@ -137,6 +143,9 @@ export function UserMenu() {
           </DropdownMenuItem>
         </DropdownMenuContent>
       </DropdownMenu>
+      {historico ? (
+        <HistoricoDePresenca userId={user.id} nome={user.full_name ?? user.email} onClose={() => setHistorico(false)} />
+      ) : null}
     </div>
   );
 }

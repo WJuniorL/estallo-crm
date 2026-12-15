@@ -9,6 +9,7 @@ import { ChatSuspenso } from "@/components/chat-suspenso/ChatSuspenso";
 import { BotaoOtis } from "@/components/otis/BotaoOtis";
 import { BarraDeProgressoNavegacao } from "@/components/shell/BarraDeProgressoNavegacao";
 import { useCicloDePresenca } from "@/hooks/atendimento/usePresenca";
+import { AvisoDeAusencia } from "@/components/presenca/AvisoDeAusencia";
 import { useSinalDePresenca } from "@/hooks/atendimento/useSinalDePresenca";
 import { useInboundMessageAlerts } from "@/hooks/notifications/useInboundMessageAlerts";
 import { useInboundCallAlerts } from "@/hooks/calls/useInboundCallAlerts";
@@ -41,8 +42,8 @@ export function AppShell({ sidebarCollapsed, podeAtender, semCoins = false, chil
   // no Inbox e na Agenda; um emissor amarrado à tela de gestão diria que só o
   // gerente está presente.
   useSinalDePresenca(podeAtender);
-  // Presença global (0722): abrir liga, 30 min parado vira ausente, voltar religa.
-  useCicloDePresenca(podeAtender);
+  // Presença global (0722): abrir liga, 30 min parado vira ausente e abre o aviso.
+  const ausencia = useCicloDePresenca(podeAtender);
   // O navegador só deixa tocar som depois de um gesto na página. Antes o áudio
   // era destravado apenas no clique que ATIVA os alertas — e depois de um F5 o
   // bipe de mensagem nova ficava mudo para sempre. O primeiro clique ou tecla
@@ -145,6 +146,7 @@ export function AppShell({ sidebarCollapsed, podeAtender, semCoins = false, chil
       <BarraInferior semCoins={semCoins} />
       <ChatSuspenso />
       <BotaoOtis variante="flutuante" semCoins={semCoins} />
+      <AvisoDeAusencia aberto={ausencia.aviso} onVoltar={ausencia.voltar} onContinuar={ausencia.continuar} />
     </div>
     </ProvedorDoChatSuspenso>
   );

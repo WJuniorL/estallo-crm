@@ -9,8 +9,7 @@ function formatError(err: unknown, t: (texto: string) => string): string {
   if (err && typeof err === "object") {
     const obj = err as { message?: unknown; code?: unknown; details?: unknown; hint?: unknown };
     if (typeof obj.message === "string") {
-      const code = typeof obj.code === "string" ? ` [${obj.code}]` : "";
-      return `${obj.message}${code}`;
+      return obj.message;
     }
     try {
       return JSON.stringify(err);

@@ -111,13 +111,13 @@ export function UsageDashboardClient({ agents, initial }: Props) {
           <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
             {q.data.saldo && (
               <StatCard
-                label={t("Saldo de Otis Coins")}
+                label={t("Saldo de OC")}
                 value={(q.data.saldo.franquia_coins + q.data.saldo.recarga_coins).toLocaleString("pt-BR")}
                 hint={`${t("o plano inclui")} ${q.data.saldo.franquia_concedida.toLocaleString("pt-BR")} ${t("por mês; renova em")} ${proximaRenovacao(q.data.saldo.ciclo_inicio, tagDeIdioma)}`}
               />
             )}
             <StatCard
-              label={t("Otis Coins no período")}
+              label={t("OC no período")}
               value={q.data.totals.coins.toLocaleString("pt-BR")}
               hint={t("cada ação da IA tem um preço fixo em coins")}
             />

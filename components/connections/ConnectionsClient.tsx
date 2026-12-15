@@ -212,7 +212,6 @@ export function ConnectionsClient({ wahaConfigured }: { wahaConfigured: boolean 
   } = useChannelSessions({ refetchInterval: 10_000 });
   const [busyId, setBusyId] = useState<string | null>(null);
   const createKey = useRef<string | null>(null);
-  const [connectionDetail, setConnectionDetail] = useState<string | null>(null);
   const routing = useQuery({ queryKey: ["channel-routing-settings"], queryFn: () => apiClient.get<{ data: ChannelRoutingSettings }>("/api/v1/settings/routing/channels") });
   const [creating, setCreating] = useState(false);
   const [checking, setChecking] = useState(false);
@@ -262,7 +261,6 @@ export function ConnectionsClient({ wahaConfigured }: { wahaConfigured: boolean 
 
   const handleConnectNew = useCallback(async () => {
     setCreating(true);
-    setConnectionDetail(null);
     try {
       const res = await apiClient.post<{ data: ChannelSession }>(
         "/api/v1/channel-sessions",
@@ -274,7 +272,6 @@ export function ConnectionsClient({ wahaConfigured }: { wahaConfigured: boolean 
       setQr({ sessionId: res.data.id, title: t("Conectar novo WhatsApp"), novo: true });
     } catch (err) {
       toast.error(errMsg(err, "Não foi possível iniciar a conexão.", t));
-      if (err instanceof ApiError) setConnectionDetail(JSON.stringify({ code: err.code, request_id: err.requestId, ...err.details }, null, 2));
       invalidate();
     } finally {
       setCreating(false);
@@ -487,10 +484,6 @@ export function ConnectionsClient({ wahaConfigured }: { wahaConfigured: boolean 
           }
         />
       ) : null}
-      {connectionDetail && <details className="rounded-md border p-3 text-sm"><summary>{t("Detalhes para suporte")}</summary><pre className="mt-2 whitespace-pre-wrap break-words">{connectionDetail}</pre><Button variant="outline" size="sm" onClick={async () => {
-        if (await copyToClipboard(connectionDetail)) toast.success(t("Copiado!"));
-        else toast.error(t("Não foi possível copiar. Selecione e copie manualmente."));
-      }}>{t("Copiar detalhes")}</Button></details>}
       <Link href="/app/settings/atendimento" className="text-sm underline">{t("Configurar responsáveis por número")}</Link>
       {!wahaConfigured && (
         <div className="rounded-md border border-warning bg-warning-bg p-4 text-sm text-warning-fg">

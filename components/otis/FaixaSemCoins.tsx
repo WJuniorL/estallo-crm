@@ -24,7 +24,7 @@ export function FaixaSemCoins({ admin }: { admin: boolean }) {
       </div>
       {admin ? (
         <Link href="/app/ai/usage#recarga" className="font-semibold underline">
-          {t("Recarregar Otis Coins")}
+          {t("Recarregar OC")}
         </Link>
       ) : (
         <span>{t("Peça ao administrador para recarregar os Otis Coins.")}</span>

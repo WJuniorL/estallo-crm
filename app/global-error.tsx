@@ -3,7 +3,7 @@
 import * as Sentry from "@sentry/nextjs";
 import { useEffect, useState } from "react";
 
-import { copyToClipboard } from "@/lib/clipboard";
+import { LINK_DE_SUPORTE } from "@/lib/branding";
 import { traduzir } from "@/lib/i18n/dicionario";
 import { IDIOMA_PADRAO, idiomaDelNavegador, type Idioma } from "@/lib/i18n/idiomas";
 
@@ -14,8 +14,6 @@ export default function GlobalError({
   error: Error & { digest?: string };
   reset: () => void;
 }) {
-  const [eventId, setEventId] = useState<string | undefined>(undefined);
-  const [copied, setCopied] = useState(false);
   // Parte do padrão (igual ao do servidor) e ajusta depois de montar, para não
   // quebrar a hidratação do único componente que não pode falhar.
   const [idioma, setIdioma] = useState<Idioma>(IDIOMA_PADRAO);
@@ -25,11 +23,8 @@ export default function GlobalError({
   }, []);
 
   useEffect(() => {
-    const id = Sentry.captureException(error);
-    setEventId(id);
+    Sentry.captureException(error);
   }, [error]);
-
-  const displayId = eventId ?? error.digest ?? "—";
 
   return (
     <html lang={idioma}>
@@ -106,44 +101,24 @@ export default function GlobalError({
           </h1>
           <p style={{ color: "#57534e", margin: "0 0 1.5rem" }}>
             {traduzir(
-              "Tente novamente em instantes. Se persistir, contate o suporte com o ID abaixo.",
+              "Tente novamente em instantes. Se persistir, fale com a equipe Estallo.",
               idioma,
             )}
           </p>
-          <div
-            style={{
-              fontFamily: "ui-monospace, monospace",
-              fontSize: "0.75rem",
-              background: "#f5f5f4",
-              padding: "0.5rem",
-              borderRadius: 6,
-              marginBottom: "1rem",
-              wordBreak: "break-all",
-            }}
-          >
-            ID: {displayId}
-          </div>
-          <div style={{ display: "flex", gap: "0.5rem", justifyContent: "center" }}>
-            <button
-              type="button"
-              onClick={() => {
-                void copyToClipboard(displayId).then((ok) => {
-                  if (ok) {
-                    setCopied(true);
-                    setTimeout(() => setCopied(false), 2000);
-                  }
-                });
-              }}
+          <div style={{ display: "flex", gap: "0.5rem", justifyContent: "center", flexWrap: "wrap" }}>
+            <a
+              href={LINK_DE_SUPORTE}
               style={{
                 padding: "0.5rem 1rem",
                 border: "1px solid #d6d3d1",
                 background: "white",
+                color: "#1c1917",
                 borderRadius: 6,
-                cursor: "pointer",
+                textDecoration: "none",
               }}
             >
-              {copied ? traduzir("Copiado!", idioma) : traduzir("Copiar ID", idioma)}
-            </button>
+              {traduzir("Falar com a equipe Estallo", idioma)}
+            </a>
             <button
               type="button"
               onClick={() => reset()}

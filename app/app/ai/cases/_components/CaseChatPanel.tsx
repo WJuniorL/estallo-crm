@@ -444,13 +444,6 @@ function ErroDaPergunta({ erro, t }: { erro: unknown; t: (s: string) => string }
   return (
     <div className="flex flex-col gap-1 rounded-sm border border-destructive/40 px-3 py-2">
       <p className="text-sm">{texto}</p>
-      {daApi !== null && daApi.code !== "rate_limited" ? (
-        // O identificador é ANEXO, não a mensagem: quem lê não sabe o que é um
-        // uuid, mas quem instalou o sistema sabe o que fazer com ele.
-        <p className="text-xs text-muted-foreground">
-          <code className="font-mono">{daApi.requestId}</code>
-        </p>
-      ) : null}
     </div>
   );
 }

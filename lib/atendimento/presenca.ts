@@ -177,18 +177,18 @@ export function motivoDaAbertura(sessaoAnterior: string | null, sessaoAtual: str
 }
 
 /**
- * O que a inatividade pede AGORA. Só mexe em quem ela mesma tirou:
- * online parado há 30 min vira ausente; ausente-por-inatividade que voltou a
- * interagir volta a online. Ausente escolhido à mão fica como está.
+ * A inatividade tira a pessoa de online depois de 30 min parada. Voltar é
+ * decisão dela, pelo aviso na tela: mexer no mouse não religa.
+ *
+ * `status` é o da ÚLTIMA vez que houve atividade, e não o de agora: depois de o
+ * computador dormir o servidor já a marcou offline, e é justamente aí que o
+ * aviso precisa aparecer. Ausente ou offline escolhidos à mão não disparam.
  */
 export function decidirInatividade(input: {
   status: StatusDePresenca;
   ultimaInteracaoEm: number;
   agoraEm: number;
-  ausentePorInatividade: boolean;
-}): "ausente" | "online" | null {
+}): "ausente" | null {
   const parado = input.agoraEm - input.ultimaInteracaoEm >= INATIVIDADE_AUSENTE_MS;
-  if (input.status === "online" && parado) return "ausente";
-  if (input.status === "ausente" && input.ausentePorInatividade && !parado) return "online";
-  return null;
+  return input.status === "online" && parado ? "ausente" : null;
 }

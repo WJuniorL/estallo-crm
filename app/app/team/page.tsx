@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { redirect } from "next/navigation";
 
 import { requireAuth, resolveActiveOrg } from "@/lib/auth/server";
 import { traduzir } from "@/lib/i18n/dicionario";
@@ -44,7 +45,8 @@ export default async function TeamPage({
   const t = (texto: string) => traduzir(texto, user.idioma);
   const activeOrg = await resolveActiveOrg(user);
   const isAdmin = !!activeOrg && ROLE_RANK[activeOrg.role] >= ROLE_RANK.admin;
-  const isManager = !!activeOrg && ROLE_RANK[activeOrg.role] >= ROLE_RANK.manager;
+  // A API de membros exige gerente: abaixo disso a tela só mostraria erro.
+  if (!activeOrg || ROLE_RANK[activeOrg.role] < ROLE_RANK.manager) redirect("/403");
 
   return (
     <div className="flex h-full flex-col gap-6 p-6">
@@ -52,7 +54,7 @@ export default async function TeamPage({
         <div className="min-w-0">
           <h1 className="text-2xl font-semibold tracking-tight">{t("Equipe")}</h1>
           <p className="text-sm text-muted-foreground">
-            {t("Gestão de membros, roles e atendimento do tenant.")}
+            {t("Pessoas da equipe, papéis e horários de atendimento.")}
           </p>
         </div>
         {isAdmin ? (
@@ -75,30 +77,10 @@ export default async function TeamPage({
             membros", que sumia ao fechar. Manager+ vê; só admin reenvia/revoga
             (as rotas são admin-only). Ver `docs/testing/user-journey-map.md`.
           */}
-          {isManager ? <TeamInvitesClient canManage={isAdmin} /> : null}
+          <TeamInvitesClient canManage={isAdmin} />
         </TabsContent>
         <TabsContent value="attendants" className="mt-4">
-          {isManager ? (
-            <AttendantsClient canManage={isManager} organizationTimezone={fusoUtilizavel(activeOrg?.timezone)} />
-          ) : (
-            <p className="text-sm text-muted-foreground">
-              {/*
-                A recusa DIZ O QUE FAZER, e isso passou a importar porque a Agenda
-                agora manda gente para cá: o aviso "você ainda não publicou seus
-                horários" aponta para esta aba. Quem atende sem ser gerente chega
-                aqui pelo link e, antes, só lia a regra — um beco novo, criado pelo
-                próprio conserto do beco anterior.
-
-                O buraco de VERDADE continua aberto e está escrito de propósito: a
-                rota `PATCH /api/v1/attendants/availability/[user_id]` autoriza a
-                pessoa a mudar a PRÓPRIA jornada (`isSelf`), e não há tela para
-                isso. Enquanto não houver, pedir a um gerente é o caminho real.
-              */}
-              {t(
-                "Só gerentes e administradores editam os horários de atendimento da equipe. Para publicar os seus, peça a um gerente que abra esta aba e use o botão “Editar horário” ao lado do seu nome.",
-              )}
-            </p>
-          )}
+          <AttendantsClient canManage organizationTimezone={fusoUtilizavel(activeOrg.timezone)} />
         </TabsContent>
       </Tabs>
     </div>

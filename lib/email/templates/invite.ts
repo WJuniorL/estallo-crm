@@ -15,6 +15,7 @@
  * arte de ninguém é meia marca; e este é o e-mail que a pessoa abre antes de
  * ter visto qualquer tela do produto.
  */
+import { rotuloDoPapel } from "@/lib/auth/types";
 import { NEUTROS_DE_SAIDA, type MarcaDeSaida } from "@/lib/branding/saida";
 
 export interface InviteEmailOptions {
@@ -69,7 +70,7 @@ export function buildInviteEmail(opts: InviteEmailOptions): {
     </h1>
     <p style="margin:0 0 16px;font-size:15px;line-height:1.5">
       ${escapeHtml(opts.inviterName)} convidou você como
-      <strong>${escapeHtml(opts.role)}</strong> no ${escapeHtml(marca)}.
+      <strong>${escapeHtml(rotuloDoPapel(opts.role))}</strong> no ${escapeHtml(marca)}.
     </p>
     <p style="margin:24px 0">
       <a href="${opts.acceptUrl}" style="display:inline-block;padding:12px 24px;background:${opts.marca.accent};color:${opts.marca.accentFg};border-radius:6px;text-decoration:none;font-weight:600">
@@ -88,7 +89,7 @@ export function buildInviteEmail(opts: InviteEmailOptions): {
 </html>`;
 
   const text = [
-    `Você foi convidado para a ${opts.orgName} como ${opts.role} no ${marca}.`,
+    `Você foi convidado para a ${opts.orgName} como ${rotuloDoPapel(opts.role)} no ${marca}.`,
     "",
     `Aceitar: ${opts.acceptUrl}`,
     "",

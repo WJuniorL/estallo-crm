@@ -1,4 +1,5 @@
 /** Saídas de produto usam a identidade fixa; documentos legais identificam a empresa. */
+import { EMAIL_DE_SUPORTE } from "@/lib/branding";
 import { DEFAULT_APP_NAME } from "@/lib/branding";
 import { valorDaInstalacao } from "@/lib/instalacao/config";
 import { melhorFrenteSobre } from "./contraste";
@@ -33,8 +34,8 @@ export async function marcaDaSaida(_organizationId: string | null): Promise<Marc
   };
 }
 
-/** O endereço continua configurável pela operação da Estallo, sem fallback para upstream. */
+/** Configurável pela operação; sem configuração, o endereço da Estallo. */
 export async function emailDeSuporte(): Promise<string> {
   const { valor } = await valorDaInstalacao("SUPPORT_EMAIL");
-  return (valor ?? "").trim();
+  return (valor ?? "").trim() || EMAIL_DE_SUPORTE;
 }

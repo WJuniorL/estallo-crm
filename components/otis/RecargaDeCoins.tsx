@@ -95,7 +95,7 @@ export function RecargaDeCoins({ admin, disponivel, teste, retorno }: Props) {
           <div className="flex flex-wrap gap-2">
             {PACOTES_DE_RECARGA.map((p) => (
               <Button key={p.id} variant="outline" disabled={ocupado !== null} onClick={() => void comprar(p.id)}>
-                {p.coins.toLocaleString("pt-BR")} Otis Coins ·{" "}
+                {p.coins.toLocaleString("pt-BR")} OC ·{" "}
                 {(p.precoCents / 100).toLocaleString("pt-BR", { style: "currency", currency: "BRL" })}
               </Button>
             ))}

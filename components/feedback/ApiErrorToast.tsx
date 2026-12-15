@@ -5,6 +5,7 @@ import { useT } from "@/hooks/i18n/useT";
 import { traduzir } from "@/lib/i18n/dicionario";
 import { idiomaAtual } from "@/lib/i18n/IdiomaProvider";
 import { ApiError } from "@/lib/api/types";
+import { LINK_DE_SUPORTE } from "@/lib/branding";
 
 type Variant = "error" | "warning" | "info";
 
@@ -138,28 +139,29 @@ const COPY: Record<string, { variant: Variant; msg?: string }> = {
  * em cadeia da primeira tentativa).
  */
 function toastFor(err: unknown, t: (texto: string) => string): void {
-  if (err instanceof ApiError) {
-    const entry = COPY[err.code];
-    const description = err.requestId ? `ID: ${err.requestId}` : undefined;
-    if (entry) {
-      const fn =
-        entry.variant === "warning"
-          ? toast.warning
-          : entry.variant === "info"
-            ? toast.info
-            : toast.error;
-      // `entry.msg ?? err.message`: entrada sem `msg` declara só o tom e deixa
-      // passar o texto da rota, que costuma ser mais específico. Passa por
-      // `t()` do mesmo jeito: o texto da rota é pt-BR literal (ver a seção
-      // "Mensagens literais de `fail()`" em lib/i18n/dicionario.ts), e sem
-      // tradução aqui chegaria em português na tela de quem escolheu espanhol.
-      fn(entry.msg ? t(entry.msg) : t(err.message ?? err.code), { description });
-      return;
-    }
-    toast.error(t(err.message) || err.code, { description });
+  if (!(err instanceof ApiError)) {
+    toast.error(t("Erro inesperado. Tente novamente."));
     return;
   }
-  toast.error(t("Erro inesperado. Tente novamente."));
+  // Só o que aconteceu, sem código nem identificador na tela. Rota que não
+  // mandou frase (a mensagem é o próprio código) ganha um título legível.
+  const texto = err.message && err.message !== err.code ? t(err.message) : t("Algo deu errado");
+  // Erro nosso, e não recusa: oferece falar com quem conserta.
+  const options =
+    err.status === 500 || err.code === "internal_error"
+      ? {
+          action: {
+            label: t("Falar com a equipe Estallo"),
+            onClick: () => window.location.assign(LINK_DE_SUPORTE),
+          },
+        }
+      : undefined;
+  const entry = COPY[err.code];
+  const variante = entry?.variant ?? "error";
+  const fn = variante === "warning" ? toast.warning : variante === "info" ? toast.info : toast.error;
+  // Entrada sem `msg` declara só o tom e deixa passar o texto da rota, que
+  // costuma ser mais específico (pt-BR literal, traduzido por `t`).
+  fn(entry?.msg ? t(entry.msg) : texto, options);
 }
 
 /**

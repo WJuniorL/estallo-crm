@@ -373,7 +373,7 @@ describe("CaseChatPanel — pensando", () => {
 });
 
 describe("CaseChatPanel — falhas da pergunta", () => {
-  it("erro do provedor: a frase da rota fica visível e o código do pedido vira anexo copiável", () => {
+  it("erro do provedor: a frase da rota fica visível sem código do pedido na tela", () => {
     askState.error = new ApiError(
       422,
       "orcamento_esgotado",
@@ -389,8 +389,7 @@ describe("CaseChatPanel — falhas da pergunta", () => {
         "A IA parou porque o gasto do mês atingiu o limite definido. Ajuste em Uso de IA › Orçamento.",
       ),
     ).toBeInTheDocument();
-    // O id é ANEXO, não a mensagem: quem lê não sabe o que é um uuid.
-    expect(screen.getByText("req-42").tagName).toBe("CODE");
+    expect(screen.queryByText("req-42")).toBeNull();
   });
 
   it("429: a frase fala com quem perguntou, não com quem opera o servidor", () => {

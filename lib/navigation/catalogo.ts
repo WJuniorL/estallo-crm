@@ -178,6 +178,7 @@ export const NAV_CATALOG = [
   },
   {
     href: "/app/radar",
+    minRole: "agent",
     label: "Radar",
     description: "Quem esfriou e ainda está aberto — o que corre risco de morrer sem resposta.",
     icon: "ClockCountdown",
@@ -221,6 +222,7 @@ export const NAV_CATALOG = [
     // Composer do inbox. O nome "Templates" fica livre para os da Meta (HSM),
     // onde é o termo técnico correto.
     href: "/app/templates",
+    minRole: "agent",
     label: "Respostas rápidas",
     description: "Scripts salvos para responder mais rápido, seus ou da equipe.",
     icon: "FileText",
@@ -277,6 +279,7 @@ export const NAV_CATALOG = [
     // QUEM vai falar, não no número que fala. O ritmo (que é de Conexões) ela
     // herda, e só sabe deixar mais devagar.
     href: "/app/campaigns",
+    minRole: "manager",
     label: "Campanhas",
     description: "Fale com uma lista de contatos que você escolhe, no ritmo do número.",
     icon: "Megaphone",
@@ -591,6 +594,7 @@ export const NAV_CATALOG = [
   },
   {
     href: "/app/ai/inbox",
+    minRole: "agent",
     label: "Alertas",
     description: "O que a IA encontrou e precisa de uma decisão sua.",
     icon: "Flag",
@@ -620,6 +624,7 @@ export const NAV_CATALOG = [
     // Órfã: nenhum lugar do app linkava para cá. O flywheel gerava propostas de
     // melhoria do agente e a fila só era vista por quem soubesse a URL.
     href: "/app/ai/proposals",
+    minRole: "agent",
     label: "Propostas",
     description: "Melhorias que a IA sugere para si mesma, esperando sua decisão.",
     icon: "Lightbulb",
@@ -725,6 +730,7 @@ export const NAV_CATALOG = [
     // ranking (pessoas e IA), produtos, perdas e negócios esfriando. A conta é
     // de `fn_dashboard_vendas` (migration 0719).
     href: "/app/dashboard",
+    minRole: "agent",
     label: "Dashboard",
     description: "Funil, conversão, ranking da equipe e leads esfriando, com comparação ao período anterior.",
     icon: "Gauge",
@@ -734,6 +740,7 @@ export const NAV_CATALOG = [
   },
   {
     href: "/app/metrics",
+    minRole: "agent",
     label: "Desempenho",
     description: "Funil e performance por atendente nos últimos 30 dias.",
     icon: "ChartBar",
@@ -821,6 +828,7 @@ export const NAV_CATALOG = [
   },
   {
     href: "/app/team",
+    minRole: "manager",
     label: "Equipe",
     description: "Quem trabalha aqui, com qual papel e quanta conversa cada um aguenta.",
     icon: "UsersThree",

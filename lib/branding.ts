@@ -1,6 +1,10 @@
 /** Identidade central do produto. O resolvedor genérico fica como compatibilidade legada. */
 export const DEFAULT_APP_NAME = "Estallo CRM";
 
+/** Para onde vai o "Falar com a equipe Estallo" das telas de erro. */
+export const EMAIL_DE_SUPORTE = "suporte@estallo.com.br";
+export const LINK_DE_SUPORTE = `mailto:${EMAIL_DE_SUPORTE}`;
+
 export type Branding = {
   /** Nome exibido na interface e nos títulos de página. */
   name: string;

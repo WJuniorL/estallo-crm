@@ -23,6 +23,7 @@ export default async function DashboardPage() {
   const user = await requireAuth();
   const org = await resolveActiveOrg(user);
   if (!org) redirect("/app");
+  if (ROLE_RANK[org.role] < ROLE_RANK.agent) redirect("/403");
   const t = (texto: string) => traduzir(texto, user.idioma);
   const podeComparar = ROLE_RANK[org.role] >= ROLE_RANK.manager;
 

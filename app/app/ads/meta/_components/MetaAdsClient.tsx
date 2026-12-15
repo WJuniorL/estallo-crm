@@ -233,13 +233,6 @@ export function MetaAdsClient({ contaPadrao }: Props) {
           className="rounded-md border border-red-500/40 bg-red-500/10 p-4 text-sm"
         >
           <p className="font-medium">{mensagemDeErro(erro)}</p>
-          {erro instanceof ApiError && (
-            // O id da requisição vai junto: é o que liga esta tela ao log do
-            // servidor quando alguém precisar investigar.
-            <p className="mt-1 text-xs text-muted-foreground">
-              {t("Código")}: {erro.code} · {t("Requisição")}: {erro.requestId}
-            </p>
-          )}
         </div>
       )}
 

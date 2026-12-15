@@ -17,17 +17,14 @@ describe("decidirInatividade", () => {
   const ativo = agoraEm - 1000;
 
   it("online parado há 30 min vira ausente; ativo fica", () => {
-    expect(decidirInatividade({ status: "online", ultimaInteracaoEm: parado, agoraEm, ausentePorInatividade: false })).toBe("ausente");
-    expect(decidirInatividade({ status: "online", ultimaInteracaoEm: ativo, agoraEm, ausentePorInatividade: false })).toBeNull();
+    expect(decidirInatividade({ status: "online", ultimaInteracaoEm: parado, agoraEm })).toBe("ausente");
+    expect(decidirInatividade({ status: "online", ultimaInteracaoEm: ativo, agoraEm })).toBeNull();
   });
 
-  it("só volta a online quem a inatividade tirou", () => {
-    expect(decidirInatividade({ status: "ausente", ultimaInteracaoEm: ativo, agoraEm, ausentePorInatividade: true })).toBe("online");
-    expect(decidirInatividade({ status: "ausente", ultimaInteracaoEm: ativo, agoraEm, ausentePorInatividade: false })).toBeNull();
-  });
-
-  it("offline nunca é mexido pela inatividade", () => {
-    expect(decidirInatividade({ status: "offline", ultimaInteracaoEm: ativo, agoraEm, ausentePorInatividade: true })).toBeNull();
-    expect(decidirInatividade({ status: "offline", ultimaInteracaoEm: parado, agoraEm, ausentePorInatividade: false })).toBeNull();
+  it("ausente e offline não são mexidos, e voltar a mexer não religa", () => {
+    for (const status of ["ausente", "offline"] as const) {
+      expect(decidirInatividade({ status, ultimaInteracaoEm: parado, agoraEm })).toBeNull();
+      expect(decidirInatividade({ status, ultimaInteracaoEm: ativo, agoraEm })).toBeNull();
+    }
   });
 });

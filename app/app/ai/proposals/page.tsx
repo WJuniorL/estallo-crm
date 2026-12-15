@@ -23,6 +23,7 @@ export default async function ProposalsPage() {
   const user = await requireAuth();
   const activeOrg = await resolveActiveOrg(user);
   if (!activeOrg) redirect("/app");
+  if (ROLE_RANK[activeOrg.role] < ROLE_RANK.agent) redirect("/403");
   const canDecide = ROLE_RANK[activeOrg.role] >= ROLE_RANK.agent;
   const idioma = user.idioma;
 

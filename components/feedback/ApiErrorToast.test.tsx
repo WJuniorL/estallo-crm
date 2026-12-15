@@ -54,7 +54,7 @@ describe("ApiErrorToast", () => {
     expect(toast.warning).toHaveBeenCalledTimes(1);
     expect(toast.warning).toHaveBeenCalledWith(
       "Outro atendente já assumiu.",
-      expect.objectContaining({ description: "ID: req-1" }),
+      undefined,
     );
   });
 
@@ -63,7 +63,7 @@ describe("ApiErrorToast", () => {
     expect(toast.warning).toHaveBeenCalledTimes(1);
     expect(toast.warning).toHaveBeenCalledWith(
       "Este caso já foi respondido ou fechado.",
-      expect.objectContaining({ description: "ID: req-3" }),
+      undefined,
     );
   });
 
@@ -76,7 +76,7 @@ describe("ApiErrorToast", () => {
     expect(toast.error).not.toHaveBeenCalled();
     expect(toast.warning).toHaveBeenCalledWith(
       "Informe o motivo da perda.",
-      expect.objectContaining({ description: "ID: req-917" }),
+      undefined,
     );
   });
 
@@ -100,8 +100,20 @@ describe("ApiErrorToast", () => {
     expect(toast.error).toHaveBeenCalledTimes(1);
     expect(toast.error).toHaveBeenCalledWith(
       "I'm a teapot",
-      expect.objectContaining({ description: "ID: req-2" }),
+      undefined,
     );
+  });
+
+  it("nunca mostra o ID nem o código cru; erro nosso oferece falar com a equipe", () => {
+    showApiError(new ApiError(500, "internal_error", undefined, "req-segredo"));
+    showApiError(new ApiError(503, "service_unavailable", undefined, "req-segredo"));
+    expect(toast.error).toHaveBeenNthCalledWith(
+      1,
+      "Erro interno. Tente de novo em instantes.",
+      expect.objectContaining({ action: expect.objectContaining({ label: "Falar com a equipe Estallo" }) }),
+    );
+    expect(toast.error).toHaveBeenNthCalledWith(2, "Algo deu errado", undefined);
+    expect(JSON.stringify(vi.mocked(toast.error).mock.calls)).not.toMatch(/req-segredo|service_unavailable/);
   });
 
   it("calls toast.error with generic message for non-ApiError", () => {

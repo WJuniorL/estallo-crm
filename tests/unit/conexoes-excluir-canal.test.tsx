@@ -300,24 +300,3 @@ describe("frasesDoImpacto", () => {
   });
 });
 
-
-describe("copiar detalhes de conexão no self-host HTTP", () => {
-  it.each([true, false])("fallback execCommand=%s dá feedback e preserva detalhe", async (copied) => {
-    listagem.data = [];
-    getMock.mockResolvedValue({ data: { channels: [], members: [] } });
-    postMock.mockRejectedValue(new ApiError(502, "connection_repair_required", { operation: "start" }, "request-owned"));
-    vi.stubGlobal("navigator", {});
-    document.execCommand = vi.fn().mockReturnValue(copied);
-    render(wrap(<ConnectionsClient wahaConfigured />));
-    fireEvent.click(screen.getByRole("button", { name: "Conectar novo WhatsApp" }));
-    const details = await screen.findByText(/request-owned/);
-    fireEvent.click(screen.getByText("Detalhes para suporte"));
-    fireEvent.click(screen.getByRole("button", { name: "Copiar detalhes" }));
-    await waitFor(() => expect(document.execCommand).toHaveBeenCalledWith("copy"));
-    await waitFor(() => expect(copied ? toastSuccess : toastError).toHaveBeenCalledWith(
-      copied ? "Copiado!" : "Não foi possível copiar. Selecione e copie manualmente.",
-    ));
-    expect(details).toHaveTextContent("connection_repair_required");
-    expect(details).toHaveTextContent("request-owned");
-  });
-});

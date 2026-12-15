@@ -1185,8 +1185,6 @@ export const DICIONARIO: Traducoes = {
   "Atendente sem nome": { es: "Asesor sin nombre" },
   "Configurar responsáveis por número": { es: "Configurar responsables por número" },
   "Consulte os responsáveis em Atendimento.": { es: "Consulta los responsables en Atención." },
-  "Detalhes para suporte": { es: "Detalles para soporte" },
-  "Copiar detalhes": { es: "Copiar detalles" },
   "Conversa aguardando responsável": { es: "Conversación esperando responsable" },
   "Confira os responsáveis em Configurações → Atendimento.": { es: "Revisa los responsables en Configuración → Atención." },
 
@@ -3810,8 +3808,6 @@ export const DICIONARIO: Traducoes = {
   "Não foi possível registrar a ação. O motivo ficou registrado no servidor com o identificador abaixo.": { es: "No se pudo registrar la acción. El motivo quedó registrado en el servidor con el identificador de abajo." },
   "Custo da IA no período": { es: "Costo de la IA en el período" },
   "Custo no período": { es: "Costo en el período" },
-  "Otis Coins no período": { es: "Otis Coins en el período" },
-  "Saldo de Otis Coins": { es: "Saldo de Otis Coins" },
   "o plano inclui": { es: "el plan incluye" },
   "por mês; renova em": { es: "por mes; se renueva el" },
   "Sugerir o seu primeiro funil": { es: "Sugerir tu primer embudo" },
@@ -8790,9 +8786,6 @@ export const DICIONARIO: Traducoes = {
   "d em atraso": { es: "d de atraso" },
 
   // ─── Team: membros, convites, atendentes e roteamento ───
-  "Gestão de membros, roles e atendimento do tenant.": {
-    es: "Gestión de miembros, roles y atención del tenant.",
-  },
   "Convidar membros": { es: "Invitar miembros" },
   "Membros": { es: "Miembros" },
   "A gestão de atendimento está disponível para gerentes e administradores.": {
@@ -9559,7 +9552,6 @@ export const DICIONARIO: Traducoes = {
   "nenhuma mensagem entra nem sai.": { es: "ningún mensaje entra ni sale." },
   "Escanear o QR": { es: "Escanear el QR" },
   "Ver conexões": { es: "Ver conexiones" },
-  "Tente novamente em instantes. Se persistir, contate o suporte com o ID abaixo.": { es: "Inténtalo de nuevo en unos momentos. Si el problema continúa, contacta a soporte con el ID de abajo." },
   "Nada encontrado para": { es: "No se encontró nada para" },
   "Seguir o idioma da empresa": { es: "Seguir el idioma de la empresa" },
   "Não foi possível trocar o idioma. Tente de novo.": {
@@ -9870,7 +9862,6 @@ export const DICIONARIO: Traducoes = {
   // ─── Segment error boundary genérico ───
   "Algo deu errado": { es: "Algo salió mal" },
   "Copiado!": { es: "¡Copiado!" },
-  "Copiar ID": { es: "Copiar ID" },
 
   // ─── Impersonate banner (platform admin atuando como tenant) ───
   "Falha ao encerrar impersonate": { es: "No se pudo terminar el modo Impersonate" },
@@ -14145,7 +14136,6 @@ export const DICIONARIO: Traducoes = {
   // ─── PREVISÃO PONDERADA DO FUNIL (issue #1535) ───
   "Previsão": { es: "Previsión" },
   "Ponderado": { es: "Ponderado" },
-  "ponderado": { es: "ponderado" },
   "Bruto": { es: "Bruto" },
   "bruto": { es: "bruto" },
   "Chance de fechamento (0 a 100)": { es: "Probabilidad de cierre (0 a 100)" },
@@ -15206,6 +15196,18 @@ export const DICIONARIO: Traducoes = {
   "Minha presença": { es: "Mi presencia" },
   "Histórico de presença": { es: "Historial de presencia" },
   "Histórico de presença de": { es: "Historial de presencia de" },
+  "Você ficou ausente": { es: "Quedaste ausente" },
+  "Passaram 30 minutos sem atividade sua, e você deixou de receber conversas novas.": { es: "Pasaron 30 minutos sin actividad tuya y dejaste de recibir conversaciones nuevas." },
+  "Continuar ausente": { es: "Seguir ausente" },
+  "Voltar a ficar online": { es: "Volver a estar en línea" },
+  "Histórico de sessões": { es: "Historial de sesiones" },
+  "Pessoas da equipe, papéis e horários de atendimento.": { es: "Personas del equipo, roles y horarios de atención." },
+  "Peça a um gerente para publicar os horários de atendimento.": { es: "Pide a un gerente que publique los horarios de atención." },
+  "Falar com a equipe Estallo": { es: "Hablar con el equipo Estallo" },
+  "Tente novamente em instantes. Se persistir, fale com a equipe Estallo.": { es: "Inténtalo de nuevo en unos instantes. Si persiste, habla con el equipo Estallo." },
+  "Recarregar OC": { es: "Recargar OC" },
+  "Saldo de OC": { es: "Saldo de OC" },
+  "OC no período": { es: "OC en el período" },
   "Cada linha é um período online, do momento em que ficou online até ficar offline.": { es: "Cada fila es un período en línea, desde que se conectó hasta que se desconectó." },
   "Nenhum período online registrado ainda.": { es: "Aún no hay períodos en línea registrados." },
   "menos de 1 min": { es: "menos de 1 min" },

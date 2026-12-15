@@ -20,7 +20,7 @@
 // primeiro lead com valor" — e ela escondia outro defeito: a coluna somava
 // TODOS os `value_cents` e escrevia na moeda desse primeiro lead. R$ 5.000 e
 // 5.000 € viravam "R$ 10.000,00". Agora cada moeda tem o seu total, lado a lado
-// e sem conversão, e o ponderado separa igual. O caso "a moeda vem do primeiro
+// e sem conversão. O caso "a moeda vem do primeiro
 // lead" foi reescrito como "lead sem valor não entra no total": a asserção dele
 // continua valendo, a regra que o nome travava deixou de existir.
 //
@@ -116,24 +116,6 @@ describe("total da coluna do funil", () => {
     expect(semNbsp(total.textContent ?? "")).toBe("Gs. 250.000");
   });
 
-  it("⭐ em guarani o ponderado da etapa calibrada usa a mesma régua do total", () => {
-    // A linha "ponderado" (#1535) também soma `value_cents` (×100). Com
-    // `formatCents` ela sairia "Gs. 12.500.000" ao lado de um total certo.
-    montar(
-      [
-        lead({ id: "g1", currency: "PYG", value_cents: 12_500_000 }),
-        lead({ id: "g2", currency: "PYG", value_cents: 12_500_000 }),
-      ],
-      { ...etapa, win_probability: 50 } as Stage,
-    );
-
-    const ponderado = screen.getByText((texto) => semNbsp(texto).includes("ponderado"));
-    expect(semNbsp(ponderado.textContent ?? "")).toBe("ponderado Gs. 125.000");
-    expect(semNbsp(ponderado.parentElement?.textContent ?? "")).toBe(
-      "Gs. 250.000(2)ponderado Gs. 125.000",
-    );
-  });
-
   it("lead sem valor não entra no total nem traz a moeda dele", () => {
     montar([
       lead({ id: "l3", currency: "BRL", value_cents: null }),
@@ -207,28 +189,6 @@ describe("total da coluna do funil", () => {
 
     const total = screen.getByText((texto) => semNbsp(texto).includes("1,500.00"));
     expect(semNbsp(total.textContent ?? "")).toBe("$1,500.00 MXN + $100.00 USD");
-  });
-
-  it("⭐ o ponderado com duas moedas separa igual, na mesma ordem do total", () => {
-    // A primeira (EUR, mais negócios) NÃO é a primeira no alfabeto nem a de
-    // maior soma: um ponderado que ordenasse sozinho, pelo alfabeto ou pela
-    // própria soma, sairia com o real na frente e quem lê casaria as parcelas
-    // pela posição errada.
-    montar(
-      [
-        lead({ id: "w1", currency: "EUR", value_cents: 10_000 }),
-        lead({ id: "w2", currency: "EUR", value_cents: 10_000 }),
-        lead({ id: "w3", currency: "EUR", value_cents: 10_000 }),
-        lead({ id: "w4", currency: "BRL", value_cents: 900_000 }),
-      ],
-      { ...etapa, win_probability: 50 } as Stage,
-    );
-
-    const ponderado = screen.getByText((texto) => semNbsp(texto).includes("ponderado"));
-    expect(semNbsp(ponderado.textContent ?? "")).toBe("ponderado 150,00 € + R$ 4.500,00");
-    expect(semNbsp(ponderado.parentElement?.textContent ?? "")).toBe(
-      "300,00 € + R$ 9.000,00(4)ponderado 150,00 € + R$ 4.500,00",
-    );
   });
 
   it("coluna sem nenhum valor não mostra a faixa de total", () => {

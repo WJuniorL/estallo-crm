@@ -105,24 +105,6 @@ export const StageColumn = memo(function StageColumn({
   // antes, por moeda. Coluna sem valor nenhum não mostra "R$ 0,00".
   const temTotal = [...totais.values()].some((cents) => cents > 0);
 
-  // A linha "ponderado" (issue #1535): o que ESTA coluna representa quando a
-  // etapa tem chance calibrada. Ganho e perda valem 100 e 0 NA REGRA
-  // (`lib/leads/previsao.ts`), não na coluna. `null` = etapa sem calibração, e
-  // aí a linha não aparece: exibir "R$ 0,00" seria um número que ninguém
-  // calibrou lendo como uma promessa de zero.
-  //
-  // Também por moeda, com a mesma função de moeda e a mesma `primeira` do total:
-  // mesmas moedas, na mesma ordem. Arredonda por negócio, como antes.
-  const probDaColuna = stage.is_won ? 100 : stage.is_lost ? 0 : (stage.win_probability ?? null);
-  const ponderados =
-    probDaColuna === null
-      ? null
-      : somaPorMoeda(
-          leads,
-          (l) => (l.value_cents == null ? null : Math.round((l.value_cents * probDaColuna) / 100)),
-          moedaDoLead,
-        );
-
   const idsVisiveis = leads.map((l) => l.id);
   const selecionadosAqui = idsVisiveis.filter((id) => selectedLeadIds?.has(id)).length;
   const todosSelecionados = idsVisiveis.length > 0 && selecionadosAqui === idsVisiveis.length;
@@ -251,11 +233,6 @@ export const StageColumn = memo(function StageColumn({
             <span className="text-[11px] text-text-muted">
               ({selecionadosAqui > 0 ? `${selecionadosAqui}/${leads.length}` : leads.length})
             </span>
-            {temTotal && ponderados !== null && (
-              <span className="truncate text-[11px] text-text-muted">
-                {t("ponderado")} {formatSomaPorMoeda(ponderados, formatValorDoNegocio, { primeira })}
-              </span>
-            )}
           </span>
         </div>
       </div>

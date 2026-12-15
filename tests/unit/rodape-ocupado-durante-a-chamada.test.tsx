@@ -58,7 +58,7 @@ vi.mock("@/components/shell/BarraDeProgressoNavegacao", () => ({
 vi.mock("@/components/shell/BarraInferior", () => ({ BarraInferior: () => null }));
 vi.mock("@/components/otis/BotaoOtis", () => ({ BotaoOtis: () => null }));
 vi.mock("@/hooks/atendimento/useSinalDePresenca", () => ({ useSinalDePresenca: () => {} }));
-vi.mock("@/hooks/atendimento/usePresenca", () => ({ useCicloDePresenca: () => {} }));
+vi.mock("@/hooks/atendimento/usePresenca", () => ({ useCicloDePresenca: () => ({ aviso: false }) }));
 vi.mock("@/hooks/notifications/useInboundMessageAlerts", () => ({
   useInboundMessageAlerts: () => {},
 }));

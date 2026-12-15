@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { redirect } from "next/navigation";
 import { requireAuth, resolveActiveOrg } from "@/lib/auth/server";
 import { traduzir } from "@/lib/i18n/dicionario";
 import { ROLE_RANK } from "@/lib/auth/types";
@@ -11,6 +12,7 @@ export const metadata: Metadata = { title: "Desempenho" };
 export default async function MetricsPage() {
   const user = await requireAuth();
   const activeOrg = await resolveActiveOrg(user);
+  if (!activeOrg || ROLE_RANK[activeOrg.role] < ROLE_RANK.agent) redirect("/403");
   // spec 13 §6.1: agent vê as próprias (RLS); a comparação por atendente é manager+.
   const canCompare = !!activeOrg && ROLE_RANK[activeOrg.role] >= ROLE_RANK.manager;
   // `t` local em vez do hook: esta página é componente de SERVIDOR, e lá o

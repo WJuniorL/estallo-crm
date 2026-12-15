@@ -278,6 +278,7 @@ export default async function AgendaPage() {
       // leitura, que `resolveActiveOrg` resolve como `viewer` — levaria 403. A
       // tela esconder é cortesia: quem decide segue sendo a rota.
       podeMarcar={ROLE_RANK[activeOrg.role] >= ROLE_RANK.agent}
+      podeEditarJornada={ROLE_RANK[activeOrg.role] >= ROLE_RANK.manager}
       tiposIniciais={(tipos ?? []).map((t) => ({
         id: t.id,
         nome: t.name,

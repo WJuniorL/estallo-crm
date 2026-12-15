@@ -11,13 +11,13 @@
  * - `useMudarPresenca`: o PUT. A regra ("entrada não religa quem saiu de
  *   propósito", "ausente só a partir de online") mora em `fn_presenca_definir`.
  * - `useCicloDePresenca`: abrir o CRM liga (login ou entrada), 30 min sem
- *   interação vira ausente e voltar a interagir religa — só quem a inatividade
- *   tirou. A interação é compartilhada entre abas pelo localStorage: mexer numa
- *   aba não deixa a outra declarar a pessoa ausente.
+ *   interação vira ausente e abre o aviso, que só fecha no clique. A interação
+ *   é compartilhada entre abas pelo localStorage: mexer numa aba não deixa a
+ *   outra declarar a pessoa ausente.
  */
 
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { useCallback, useEffect, useRef } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 
 import { showApiError } from "@/components/feedback/ApiErrorToast";
 import { useActiveOrg, useUser } from "@/hooks/auth/AuthProvider";
@@ -25,6 +25,7 @@ import { useRealtimeChannel } from "@/hooks/realtime/useRealtimeChannel";
 import { apiClient } from "@/lib/api/client";
 import {
   decidirInatividade,
+  INATIVIDADE_AUSENTE_MS,
   motivoDaAbertura,
   type StatusDePresenca,
 } from "@/lib/atendimento/presenca";
@@ -108,16 +109,24 @@ const CHECAGEM_MS = 30_000;
 const GRAVAR_INTERACAO_MS = 15_000;
 
 /** O ciclo automático, montado uma vez na casca do app (agent+). */
-export function useCicloDePresenca(ativo: boolean): void {
+export function useCicloDePresenca(ativo: boolean): {
+  aviso: boolean;
+  voltar: () => void;
+  continuar: () => void;
+} {
   const user = useUser();
   const org = useActiveOrg();
   const orgId = org?.orgId ?? null;
   const equipe = usePresencaDaEquipe(ativo);
   const { mutateAsync } = useMudarPresenca({ silencioso: true });
   const meuStatus = equipe.data?.get(user.id) ?? null;
-  const statusRef = useRef<StatusDePresenca | null>(meuStatus);
+  const [aviso, setAviso] = useState(false);
+  const chaveAusente = `presenca:ausente-por-inatividade:${orgId}:${user.id}`;
+  // O status da última vez que a pessoa esteve ativa (ver `decidirInatividade`).
+  const statusAtivoRef = useRef<StatusDePresenca | null>(meuStatus);
   useEffect(() => {
-    statusRef.current = meuStatus;
+    const ultima = Number(localStorage.getItem(CHAVE_INTERACAO) ?? Date.now());
+    if (Date.now() - ultima < INATIVIDADE_AUSENTE_MS) statusAtivoRef.current = meuStatus;
   }, [meuStatus]);
 
   // Abertura: login (sessão nova) ou entrada (mesma sessão).
@@ -130,8 +139,12 @@ export function useCicloDePresenca(ativo: boolean): void {
       if (cancelado) return;
       const motivo = motivoDaAbertura(localStorage.getItem(chave), sessao);
       try {
-        await mutateAsync({ status: "online", motivo });
+        const { data } = await mutateAsync({ status: "online", motivo });
         if (sessao) localStorage.setItem(chave, sessao);
+        // Recarregou ainda ausente por inatividade: o aviso volta junto.
+        const chaveDoAviso = `presenca:ausente-por-inatividade:${orgId}:${user.id}`;
+        if (data.status === "online") localStorage.removeItem(chaveDoAviso);
+        setAviso(localStorage.getItem(chaveDoAviso) === "1");
       } catch {
         // Silencioso: a próxima abertura tenta de novo, e a tela segue usável.
       }
@@ -144,52 +157,56 @@ export function useCicloDePresenca(ativo: boolean): void {
   // Inatividade.
   useEffect(() => {
     if (!ativo || !orgId) return;
-    const chaveAusente = `presenca:ausente-por-inatividade:${orgId}:${user.id}`;
     let gravadaEm = 0;
-    let emVoo = false;
 
     const ultimaInteracao = () => Number(localStorage.getItem(CHAVE_INTERACAO) ?? Date.now());
 
-    const avaliar = async () => {
-      const status = statusRef.current;
-      if (!status || emVoo) return;
-      const decisao = decidirInatividade({
-        status,
-        ultimaInteracaoEm: ultimaInteracao(),
-        agoraEm: Date.now(),
-        ausentePorInatividade: localStorage.getItem(chaveAusente) === "1",
-      });
+    const avaliar = () => {
+      const status = statusAtivoRef.current;
+      if (!status || localStorage.getItem(chaveAusente) === "1") return;
+      const decisao = decidirInatividade({ status, ultimaInteracaoEm: ultimaInteracao(), agoraEm: Date.now() });
       if (!decisao) return;
-      emVoo = true;
-      try {
-        await mutateAsync({ status: decisao, motivo: "inatividade" });
-        if (decisao === "ausente") localStorage.setItem(chaveAusente, "1");
-        else localStorage.removeItem(chaveAusente);
-      } catch {
-        // Silencioso: a próxima checagem tenta de novo.
-      } finally {
-        emVoo = false;
-      }
+      localStorage.setItem(chaveAusente, "1");
+      setAviso(true);
+      // Silencioso: sem rede, o servidor tira a pessoa sozinho pelo sinal parado.
+      void mutateAsync({ status: decisao, motivo: "inatividade" }).catch(() => {});
     };
 
     const interagiu = () => {
       const agora = Date.now();
       if (agora - gravadaEm < GRAVAR_INTERACAO_MS) return;
       gravadaEm = agora;
+      // ANTES de gravar: quem volta do computador suspenso mexe no mouse antes
+      // de o relógio rodar, e gravar primeiro apagaria a inatividade.
+      avaliar();
       localStorage.setItem(CHAVE_INTERACAO, String(agora));
-      // Voltar a mexer religa na hora, sem esperar a próxima checagem.
-      if (statusRef.current === "ausente") void avaliar();
     };
+    // Outra aba respondeu ao aviso.
+    const respondido = (e: StorageEvent) => {
+      if (e.key === chaveAusente) setAviso(e.newValue === "1");
+    };
+    window.addEventListener("storage", respondido);
 
     localStorage.setItem(CHAVE_INTERACAO, String(Date.now()));
     const eventos = ["pointerdown", "keydown", "wheel", "touchstart"] as const;
     for (const e of eventos) window.addEventListener(e, interagiu, { passive: true });
-    const tique = window.setInterval(() => void avaliar(), CHECAGEM_MS);
+    const tique = window.setInterval(avaliar, CHECAGEM_MS);
     return () => {
       for (const e of eventos) window.removeEventListener(e, interagiu);
+      window.removeEventListener("storage", respondido);
       window.clearInterval(tique);
     };
-  }, [ativo, orgId, user.id, mutateAsync]);
+  }, [ativo, orgId, chaveAusente, mutateAsync]);
+
+  const responder = (status: StatusDePresenca) => {
+    localStorage.removeItem(chaveAusente);
+    localStorage.setItem(CHAVE_INTERACAO, String(Date.now()));
+    statusAtivoRef.current = status;
+    setAviso(false);
+    void mutateAsync({ status, motivo: "manual" }).catch(showApiError);
+  };
+
+  return { aviso, voltar: () => responder("online"), continuar: () => responder("ausente") };
 }
 
 export interface SessaoDePresenca {

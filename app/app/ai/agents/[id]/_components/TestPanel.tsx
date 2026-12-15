@@ -182,7 +182,7 @@ export function TestPanel({ agent, draft, published, readOnly }: Props) {
       toast.success(t("Teste executado."));
     } catch (err) {
       if (err instanceof ApiError) {
-        toast.error(t(err.message) || `${t("Erro")}: ${err.code}`);
+        toast.error(t(err.message) || t("Algo deu errado"));
       } else {
         toast.error(t("Erro inesperado."));
       }

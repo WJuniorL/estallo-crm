@@ -70,8 +70,8 @@ test("[P0] recarga de Otis Coins: só o administrador compra, e o pagamento cred
     const pg = await ctxGerente.newPage();
     await entrar(pg, gerente.email);
     await pg.goto("/app/ai/usage");
-    await expect(pg.getByText("Saldo de Otis Coins")).toBeVisible();
-    await expect(pg.getByRole("button", { name: /Otis Coins ·/ })).toHaveCount(0);
+    await expect(pg.getByText("Saldo de OC")).toBeVisible();
+    await expect(pg.getByRole("button", { name: /OC ·/ })).toHaveCount(0);
     const recusa = await pg.request.post("/api/v1/otis/recarga/checkout", {
       data: { pacote: "coins_2500" },
       headers: { origin: new URL(pg.url()).origin },
@@ -132,7 +132,7 @@ test("[P0] recarga de Otis Coins: só o administrador compra, e o pagamento cred
     await page.screenshot({ path: `${EVIDENCIA}/e2e-recarga-artes-celular.png` });
     await page.emulateMedia({ colorScheme: "light" });
     await page.setViewportSize(viewport);
-    await page.getByRole("button", { name: /2\.500 Otis Coins/ }).click();
+    await page.getByRole("button", { name: /2\.500 OC/ }).click();
     await page.waitForURL((url) => url.origin === duble!.base && url.pathname.startsWith("/checkout/"));
     expect(await saldoDe(org), "abrir o checkout não credita").toBe(0);
     await page.getByRole("button", { name: "Pagar com cartão de teste" }).click();

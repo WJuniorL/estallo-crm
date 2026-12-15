@@ -8,7 +8,7 @@ import { audit } from "@/lib/audit";
 import { escritaDeAdminOuRecusa } from "@/lib/auth/escritaDeAdminOuRecusa";
 import {
   MODULOS_AINDA_NAO_LIGAVEIS,
-  MODULOS_OPCIONAIS_POR_FLAG,
+  MODULOS_OPCIONAIS,
   gravarModulo,
   moduloLigado,
 } from "@/lib/instalacao/modulos";
@@ -17,10 +17,8 @@ import { createAdminClient } from "@/lib/supabase/admin";
 
 export type UpdateModuloResult = { ok: true } | { ok: false; error: string };
 
-// Só módulos por FLAG passam por aqui — um módulo de tabela (ADR-0002, ex. "honorarios")
-// se instala em `/admin/modulos` via `fn_modulo_instalar`, nunca por este action.
 const entradaSchema = z.object({
-  modulo: z.enum(MODULOS_OPCIONAIS_POR_FLAG),
+  modulo: z.enum(MODULOS_OPCIONAIS),
   ligado: z.boolean(),
 });
 

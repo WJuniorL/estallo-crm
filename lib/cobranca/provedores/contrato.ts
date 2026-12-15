@@ -3,8 +3,7 @@
  *
  * O provedor é INSUMO, não fonte de regra: teste grátis, régua e limites moram
  * no nosso banco. O que o provedor responde é a `Situacao`, sempre RELIDA na
- * API; o webhook só acorda a leitura (`SinalDoWebhook`). Stripe (PR 3a) e Asaas
- * (PR 3b) cabem no mesmo encaixe; Mercado Pago, depois.
+ * API; o webhook só acorda a leitura (`SinalDoWebhook`). Hoje só a Stripe.
  *
  * Sem SDK: cada adaptador recebe `fetch` e a chave por injeção, lida a cada
  * uso. Toda falha de transporte, de HTTP ou de forma da resposta sai do
@@ -54,13 +53,13 @@ export interface Situacao {
   readonly cancelaNoFim: boolean;
   /** O provedor diz que a principal está devendo. */
   readonly emAtraso: boolean;
-  /** Só quando o provedor sabe a data (Asaas); Stripe: null. */
+  /** Só quando o provedor sabe a data; Stripe: null. */
   readonly vencidaDesde: Date | null;
   /** Fim do período pago. */
   readonly proximoVencimento: Date | null;
   /** Houve pagamento confirmado (> 0) em qualquer assinatura do cliente. */
   readonly jaPagou: boolean;
-  /** Principal em teste no provedor (Stripe `trialing`): fim do teste lá. Asaas: sempre null. */
+  /** Principal em teste no provedor (Stripe `trialing`): fim do teste lá. */
   readonly emTesteNoProvedorAte: Date | null;
   /** Pagou fatura de assinatura já terminal. */
   readonly pagamentoSemAssinaturaViva: boolean;
@@ -127,22 +126,18 @@ export interface WebhookPreparado {
 export interface AdaptadorDeCobranca {
   readonly id: ProvedorDeCobranca;
   testarChave(opcoes?: { modoExigido?: Modo }): Promise<ResultadoDoTesteDaChave>;
-  prepararWebhook(
-    url: string,
-    emailDoDono: string,
-  ): Promise<WebhookPreparado | { manual: { url: string; segredo: string; eventos: string[] } }>;
+  prepararWebhook(url: string, emailDoDono: string): Promise<WebhookPreparado>;
   /** Apaga os endpoints DESTA instalação (mesma URL ou mesma marca), menos `exceto`. Devolve quantos. */
   removerWebhooks(url: string, exceto?: string): Promise<number>;
   /**
    * O cliente existe na conta DESTA chave? 404 → false; o resto sobe como
    * `ErroDoProvedor`. É a guarda da troca de chave: chave de OUTRA conta com
-   * empresas pagando pararia a leitura de todas (Stripe `GET /customers/{id}`,
-   * Asaas `GET /customers/{id}`).
+   * empresas pagando pararia a leitura de todas (Stripe `GET /customers/{id}`).
    */
   clienteExiste(clienteRef: string): Promise<boolean>;
   /** null = inválido. Corpo CRU. Tempo constante. Nunca lança. */
   verificarWebhook(corpoCru: string, headers: Headers, segredo: string, agora: Date): SinalDoWebhook | null;
-  garantirCliente(org: { id: string; nome: string; email: string; documento: string | null }): Promise<string>;
+  garantirCliente(org: { id: string; nome: string; email: string }): Promise<string>;
   iniciarAssinatura(p: {
     clienteRef: string;
     orgId: string;

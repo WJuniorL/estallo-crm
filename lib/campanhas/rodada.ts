@@ -134,7 +134,7 @@ export async function rodarUmaRodadaDeCampanha(
   }
   // `as unknown as`: a lista de colunas é montada por concatenação, e o tipo
   // gerado do PostgREST só sabe inferir literal — o mesmo caminho que
-  // `lib/asaas/*` já usa para tabela que ainda não está em `database.types.ts`.
+  // o projeto já usa para tabela que ainda não está em `database.types.ts`.
   // ponytail: o `ehOperante` aqui é cinto — o banco já cortou; ele só segura o
   // dia em que alguém tirar o filtro da consulta.
   const emExecucao = ((campanhas ?? []) as unknown as Array<

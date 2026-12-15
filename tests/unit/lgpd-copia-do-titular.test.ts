@@ -46,11 +46,10 @@ import { collectExportData, type ExportPayload } from "@/lib/lgpd/export-collect
 const SECOES_PROIBIDAS = ["conversation_notes", "case_chat_messages", "appointment_notices"];
 
 /**
- * As seis notas da equipe SOBRE o titular (doc 110, 3A), escritas à mão: fora
+ * As notas da equipe SOBRE o titular (doc 110, 3A), escritas à mão: fora
  * no Brasil, dentro em Portugal. `conversation_notes` é seção inteira no Brasil.
  */
 const NOTAS: Array<[string, string]> = [
-  ["sales", "notes"],
   ["passagens", "content"],
   ["contact_field_proposals", "motivo_recusa"],
   ["b2b.pessoa", "notes"],
@@ -72,7 +71,6 @@ const CAMPOS_PROIBIDOS: Array<[string, string]> = [
   ["passagens", "motor"],
   ["passagens", "origem"],
   ["passagens", "body"],
-  ["honorarios_contratos", "repasse_advogado_pct"],
   ["meeting_deliveries", "run_after"],
   ["avisos_de_caso", "destino_mascarado"],
   ["avisos_de_caso", "erro_codigo"],
@@ -120,7 +118,6 @@ function payloadCheio(): ExportPayload {
         meeting_state: "SEGREDO-estado",
       },
     ],
-    sales: [{ id: "SEGREDO-v", number: 7, notes: "NOTA-comanda", cancel_reason: "FICA-cancelou" }],
     // O que a IA digitou ao abrir o caso (`openCase`), para a fila da equipe.
     cases: [
       {
@@ -153,9 +150,6 @@ function payloadCheio(): ExportPayload {
       { kind: "lead_provided", actor_kind: "lead", body: "FICA-o-que-ele-informou" },
       // `human_replied`: a nota de quem resolveu (human-cases.ts) é texto da equipe.
       { id: "SEGREDO-ch", actor_kind: "human", human_action: "FICA-resolved", body: "NOTA-de-quem-resolveu" },
-    ],
-    honorarios_contratos: [
-      { id: "SEGREDO-hc", lead_id: "SEGREDO-hcl", modelo: "FICA-modelo", repasse_advogado_pct: "SEGREDO-repasse" },
     ],
     meeting_deliveries: [
       { id: "SEGREDO-md", status: "FICA-enviado", run_after: "SEGREDO-fila", appointment_id: "SEGREDO-mda" },

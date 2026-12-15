@@ -11,7 +11,7 @@
 export const ESTADOS_DA_ASSINATURA = ["trial", "ativa", "em_atraso", "cancelada"] as const;
 export type EstadoDaAssinatura = (typeof ESTADOS_DA_ASSINATURA)[number];
 
-export const PROVEDORES_DE_COBRANCA = ["stripe", "asaas"] as const;
+export const PROVEDORES_DE_COBRANCA = ["stripe"] as const;
 export type ProvedorDeCobranca = (typeof PROVEDORES_DE_COBRANCA)[number];
 
 export const MODOS = ["teste", "producao"] as const;
@@ -20,7 +20,7 @@ export type Modo = (typeof MODOS)[number];
 export const INTERVALOS = ["mes", "semestre", "ano"] as const;
 export type Intervalo = (typeof INTERVALOS)[number];
 
-/** O Asaas não tem moeda e o boleto da Stripe é só BRL. Alargar = alargar o CHECK. */
+/** Só BRL. Alargar = alargar o CHECK. */
 export const MOEDAS = ["BRL"] as const;
 export type Moeda = (typeof MOEDAS)[number];
 

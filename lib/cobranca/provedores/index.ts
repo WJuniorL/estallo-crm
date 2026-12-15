@@ -3,14 +3,11 @@
  *
  * Um só lugar monta o adaptador de produção: a chave lida a CADA uso pela
  * configuração (que só aceita o que a tela de Cobrança gravou) e a base de
- * teste, que só existe em bancada (loopback com o app em loopback). Stripe e
- * Asaas no mesmo contrato; o dublê de bancada atende os dois nos caminhos das
- * APIs reais: /v1 (Stripe) e /v3 (Asaas).
+ * teste, que só existe em bancada (loopback com o app em loopback).
  */
 import { chaveDoProvedor } from "@/lib/cobranca/configuracao";
 import { env } from "@/lib/env";
 
-import { criarAdaptadorAsaas, modoDaChaveAsaas } from "./asaas";
 import { baseDeTesteDaCobranca } from "./base-de-teste";
 import type { AdaptadorDeCobranca, Modo, ProvedorDeCobranca } from "./contrato";
 import { criarAdaptadorStripe, marcaDaInstalacao, modoDaChaveStripe, type AdaptadorStripe } from "./stripe";
@@ -39,10 +36,6 @@ export function adaptador(id: ProvedorDeCobranca, opcoes: OpcoesDoAdaptador = {}
   switch (id) {
     case "stripe":
       return adaptadorStripe(opcoes);
-    case "asaas": {
-      const teste = baseDeTesteDaCobranca();
-      return criarAdaptadorAsaas({ ...dependencias(id, opcoes), baseUrl: teste === null ? undefined : `${teste}/v3` });
-    }
   }
 }
 
@@ -50,5 +43,5 @@ export function adaptador(id: ProvedorDeCobranca, opcoes: OpcoesDoAdaptador = {}
 export async function modoDoProvedor(id: ProvedorDeCobranca): Promise<Modo | null> {
   const chave = await chaveDoProvedor(id);
   if (chave === null) return null;
-  return id === "stripe" ? modoDaChaveStripe(chave) : modoDaChaveAsaas(chave);
+  return modoDaChaveStripe(chave);
 }

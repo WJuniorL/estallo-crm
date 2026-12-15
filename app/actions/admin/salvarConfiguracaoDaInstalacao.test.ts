@@ -36,9 +36,9 @@ beforeEach(() => {
 });
 
 describe("as chaves da cobrança só se escrevem pela tela de Cobrança", () => {
-  it("controle: a sonda enxerga as chaves da cobrança (Stripe e Asaas)", () => {
+  it("controle: a sonda enxerga as chaves da cobrança (Stripe)", () => {
     expect(DA_COBRANCA).toEqual(expect.arrayContaining([
-      "COBRANCA_PROVEDOR", "STRIPE_SECRET_KEY", "STRIPE_WEBHOOK_SECRET", "ASAAS_API_KEY", "ASAAS_WEBHOOK_TOKEN",
+      "COBRANCA_PROVEDOR", "STRIPE_SECRET_KEY", "STRIPE_WEBHOOK_SECRET",
     ]));
   });
 

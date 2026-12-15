@@ -5,7 +5,7 @@ import { logger } from "@/lib/logger";
  * "Só fora de produção", medido pelo ÚNICO sinal que distingue bancada de VPS:
  * o endereço do próprio app. `NODE_ENV` não serve, porque o e2e roda
  * `next start`, que é production. Uma VPS nunca tem `NEXT_PUBLIC_APP_URL` em
- * loopback. É o molde de `EXTENSIONS_LOCAL_CATALOG_ORIGIN`.
+ * loopback.
  */
 const LOOPBACK = new Set(["127.0.0.1", "localhost", "[::1]"]);
 

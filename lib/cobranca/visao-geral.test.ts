@@ -111,43 +111,4 @@ describe("lerVisaoGeral", () => {
     expect(sem.compraConcluida).toBe(false);
   });
 
-  it("⭐ com o Asaas conectado, os 4 últimos saem da chave do Asaas (sem isso o passo da chave nunca marca)", async () => {
-    h.provedor = "asaas";
-    const v = await lerVisaoGeral(bancoFalso(leitor([]), () => ({ data: [] })).cliente as never);
-    expect(h.lidas).toEqual(["ASAAS_API_KEY"]);
-    expect(v.chaveLast4).toBe("4242");
-  });
-
-  it("⭐ Asaas em teste grátis com a assinatura criada e NADA pago não é compra concluída (o Assinar do Asaas cria a assinatura sem pagamento)", async () => {
-    const clicou = await lerVisaoGeral(
-      bancoFalso(leitor([{ estado: "trial", ultimo_erro: null, assinaturas_vivas: 1, provedor: "asaas" }]), () => ({ data: [] })).cliente as never,
-    );
-    expect(clicou.compraConcluida).toBe(false);
-    const pagou = await lerVisaoGeral(
-      bancoFalso(leitor([{ estado: "ativa", ultimo_erro: null, assinaturas_vivas: 1, provedor: "asaas" }]), () => ({ data: [] })).cliente as never,
-    );
-    expect(pagou.compraConcluida).toBe(true);
-  });
-});
-
-describe("checklist com o Asaas (PR 3b)", () => {
-  it("⭐ o aviso ensina conferir URL e token do cadastro manual e aponta a Conexão; só marca com o primeiro aviso válido", () => {
-    const asaas = { ...VAZIA, provedor: "asaas" as const, modo: "teste" as const, chaveLast4: "0001" };
-    expect(passo(asaas, "aviso")).toMatchObject({ feito: false, href: "/admin/cobranca?aba=conexao" });
-    expect(passo(asaas, "aviso")?.comoFazer).toContain("token");
-    expect(passo({ ...asaas, ultimoAvisoEm: "2026-10-06T10:00:00Z" }, "aviso")?.feito).toBe(true);
-    // A releitura do cron ativa sem aviso nenhum: com o aviso manual quebrado, compra feita NÃO prova o aviso.
-    expect(passo({ ...asaas, compraConcluida: true }, "aviso")?.feito).toBe(false);
-    expect(passo(asaas, "compra")?.comoFazer).toContain("sandbox do Asaas");
-    expect(passo(asaas, "compra")?.comoFazer).not.toContain("4242");
-    expect(passo(asaas, "publicar")?.comoFazer).toContain("$aact_prod_");
-    expect(passo(asaas, "publicar")?.comoFazer).toContain("NÃO conseguem pagar");
-  });
-
-  it("controle: a Stripe segue com o texto de sempre", () => {
-    const stripe = { ...VAZIA, provedor: "stripe" as const, modo: "teste" as const, chaveLast4: "4242" };
-    expect(passo(stripe, "aviso")?.href).toBeNull();
-    expect(passo(stripe, "compra")?.comoFazer).toContain("4242 4242 4242 4242");
-    expect(passo(stripe, "publicar")?.comoFazer).toContain("sk_live_");
-  });
 });

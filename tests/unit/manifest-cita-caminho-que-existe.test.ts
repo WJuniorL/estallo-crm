@@ -91,6 +91,18 @@ const REMOVIDOS_DE_PROPOSITO = new Set([
   "tests/invariants/jev-aviso-fecha-sozinho-e-e-unico.test.ts",
   "tests/invariants/jev-aviso-na-central.test.ts",
   "tests/invariants/jev-parar-de-receber-sobrevive-a-assumir.test.ts",
+  // Extensões, módulos de dados, Financeiro e Asaas saíram do produto (migration 0742).
+  "lib/extensions/capacidades.ts",
+  "lib/extensions/tema.ts",
+  "tests/invariants/adr-0002-d8-registro-fechado-ao-service-role.test.ts",
+  "tests/invariants/adr-0002-d8-secoes-de-modulo-na-cascata.test.ts",
+  "tests/invariants/extensoes-declarativas.test.ts",
+  "tests/invariants/modulo-instalado.test.ts",
+  "tests/invariants/modulo-suspenso-o-kit-reporta.test.ts",
+  "tests/invariants/molde-de-provisionadora.ts",
+  "tests/invariants/provisionadora-de-modulo.test.ts",
+  "tests/invariants/relatorio-financeiro-por-moeda.test.ts",
+  "tests/unit/adr-0002-funcao-provisionadora.test.ts",
 ]);
 
 function manifesto(): string {

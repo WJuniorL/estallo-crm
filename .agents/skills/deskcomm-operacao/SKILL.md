@@ -37,8 +37,6 @@ para uma skill especializada quando a pergunta deixar de ser operação cotidian
   `deskcomm-doutrina`.
 - Abrir contribuição/PR:
   `deskcomm-contribuir`.
-- Criar extensão/módulo de nicho:
-  `deskcomm-extensao`.
 
 Não duplique o procedimento especializado aqui; carregue a skill dona do assunto.
 

@@ -614,20 +614,6 @@ jobs:
     env:
       # Provider controlado; preview/assistência executam core, ferramentas e gates reais.
       INTERNAL_AGENT_RUN_STUB: "true"
-      # Única exceção HTTP do laboratório de extensões. O servidor é iniciado
-      # pela própria spec, em loopback, com SQLite e PID exclusivos.
-      EXTENSIONS_LOCAL_CATALOG_ORIGIN: "http://127.0.0.1:56331"
-      # `cobranca-asaas` [P0] entrou em 2026-10-06 (PR 3b da cobrança do
-      # revendedor) nesta parte, a de menor tempo de suíte medido no run
-      # 37407705650 (SHA 9f3e40ad2, o PR 3a verde): SUITE_SEGUNDOS por parte =
-      # 722 / 1002 / 884 / 47 / 877 / 962 (a parte 4 não conta: roda sem seeds,
-      # só instalação fresca). Usa o MESMO dublê da `cobranca-revendedor`
-      # (127.0.0.1:3995, dialeto /v3), mas em outro job: as duas nunca disputam
-      # a porta nem as chaves da instalação, que ela devolve como achou. Roda
-      # antes de `relogio-http-cron-externo` (ordem por caminho), então o tick
-      # global não a alcança no meio.
-      # MEDIDA no run 37483721555 (SHA bdc8f2ae9, 06/10/2026): 1,2 min de caso;
-      # SUITE_SEGUNDOS da parte 1 = 853.
       SPECS_PARTE_1: >-
         conversoes-reprocessamento.spec.ts
         pre-go-live-whatsapp.spec.ts
@@ -985,8 +971,6 @@ jobs:
         qa-equipe-pinta-na-hora.spec.ts
         qa-sugestao-rejeitada-e-motivo.spec.ts
         qa-l12-agenda-contatos.spec.ts
-        extensoes-recuperacao.spec.ts
-        extensoes-portas-novas.spec.ts
         motivo-do-publicar-na-tela.spec.ts
         followup-cartoes.spec.ts
         followup-modelos-de-clinica.spec.ts
@@ -1079,7 +1063,6 @@ jobs:
       # ela rodou em 39º de 77, e a parte inteira passou (77 passed). Medido:
       # 16,1 s de caso.
       SPECS_PARTE_5: >-
-        extensoes-da-instalacao.spec.ts
         admin-credencial-google.spec.ts
         admin-gestao-de-tenants.spec.ts
         agenda-primeira-pintura-no-fuso.spec.ts
@@ -1091,13 +1074,10 @@ jobs:
         fluxo-de-atendimento.spec.ts
         qa-l12-funil.spec.ts
         i18n-espanhol-na-tela.spec.ts
-        extensoes-declarativas.spec.ts
-        extensoes-versao.spec.ts
         suporte-temporario.spec.ts
         olhar-telas-do-epico.spec.ts
         buffer-ssr-caixa-orfa.spec.ts
         contadores-do-menu.spec.ts
-        honorarios-instalar-e-pagar.spec.ts
 
       # ─── PARTE 6 — nasceu em 2026-09-28, e o orçamento de 24 min a pediu ───
       #
@@ -1160,7 +1140,6 @@ jobs:
         fonte-de-captacao-assina-os-envios.spec.ts
         inbox-busca-e-filtros-dizem-a-verdade.spec.ts
         mapas-em-provedores.spec.ts
-        modulo-de-dados-na-ficha-do-contato.spec.ts
         otis-recarga.spec.ts
         painel-de-configuracao-da-instalacao.spec.ts
         qa-l12-inbox.spec.ts
@@ -1254,7 +1233,6 @@ jobs:
         cobranca-stripe-teste.spec.ts
         logo-moldura-no-tema-escuro.spec.ts
         cobranca-revendedor.spec.ts
-        cobranca-asaas.spec.ts
         cobranca-desligada.spec.ts
         cobranca-suspensao-e-limites.spec.ts
         marca-logo.spec.ts

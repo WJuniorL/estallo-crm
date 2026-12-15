@@ -102,10 +102,6 @@ describe("cobranca_assinaturas — uma linha por organização", () => {
                         where organization_id = '${ORG_2}';`);
     expect(e).toContain("23505");
     expect(e).toContain("cobranca_assinaturas_cliente");
-    expect(
-      erroDe(`update public.cobranca_assinaturas set provedor = 'asaas', provedor_cliente_id = 'cus_0510'
-                where organization_id = '${ORG_2}';`),
-    ).toBe("");
   });
 
   it("vocabulário fechado em estado, provedor, modo, último aviso e último erro", () => {

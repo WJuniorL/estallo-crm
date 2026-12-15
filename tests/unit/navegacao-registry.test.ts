@@ -113,12 +113,6 @@ describe("sidebarGroups", () => {
     // A lista é EXATA de propósito. `toContain` deixaria um sexto item entrar
     // calado no sidebar e reabrir a mesma corrida por pixel.
     //
-    // Comandas NÃO entra: ela chegou pedindo a quarta linha, e o e2e mediu o
-    // menu rolando em 1280×900 — a mesma corrida por pixel que o hub existe
-    // para encerrar. Ela mora dentro do hub, em "O dia a dia da venda", que é
-    // onde o grupo com hub recebe tela nova (ver o comentário no destino, em
-    // lib/navigation/catalogo.ts).
-
     // `/app/prospecting` NÃO está aqui, e a ausência é decisão, não esquecimento:
     // a tela existe e é alcançável pelo hub e pelo ⌘K, mas o menu já está no
     // limite — com ela seriam 20 portas e o e2e reprova por scroll em 900px. A
@@ -140,7 +134,7 @@ describe("sidebarGroups", () => {
     // E continua alcançável: o hub é a porta dela.
     expect(
       hubSections("crm", true, null).flatMap((s) => s.items.map((i) => i.href)),
-    ).toContain("/app/comandas");
+    ).toContain("/app/calls");
     expect(NAV_GROUPS.find((g) => g.id === "crm")?.hub?.href).toBe("/app/crm");
   });
 
@@ -186,7 +180,6 @@ describe("hubSections", () => {
       // menu do dia a dia com os 20 itens de sempre; a porta é o hub e o ⌘K.
       "/app/tasks/planos",
       "/app/calls",
-      "/app/comandas",
       // Estallo: Respostas rápidas saiu do menu lateral e mora aqui.
       "/app/templates",
       "/app/crm/campos",

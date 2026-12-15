@@ -91,41 +91,6 @@ const AUTHENTICATED_PERMITIDO: readonly Excecao[] = [
       "passa), então cross-org nunca lê CPF (#2522).",
   },
   {
-    fn: "fn_honorarios_parcela_pagar(uuid,uuid,uuid,uuid)",
-    razao:
-      "POST app/api/v1/honorarios/parcelas/[id]/pagar/route.ts usa createClient da " +
-      "sessão. Definer porque insere em financial_entries (fora da policy de escrita " +
-      "de honorarios_parcelas) e atualiza a parcela sob FOR UPDATE na mesma transação " +
-      "— exatamente o desenho de fn_finalizar_comanda logo abaixo, e pela mesma razão: " +
-      "sem o lock, dois cliques na mesma parcela liam 'pendente' nos dois e cada um " +
-      "lançava o SEU financial_entries, pagando em dobro no caixa. Exige " +
-      "fn_role_at_least(p_org, 'manager'), mesmo papel da RLS de honorarios_parcelas.",
-  },
-  {
-    fn: "fn_finalizar_comanda(uuid,uuid,uuid,integer)",
-    razao:
-      "POST app/api/v1/financeiro/comandas/[id]/finalizar/route.ts e " +
-      "app/api/v1/financeiro/comandas/faturar-lote/route.ts usam createClient da " +
-      "sessão — e aqui não é preferência, é requisito: a função começa por " +
-      "`auth.uid() is null` e recusa, então com a service key ela levanta " +
-      "`comanda_forbidden`. Definer porque as seis escritas (venda, item, comissão, " +
-      "lançamento na conta, ponto de fidelidade e conclusão do agendamento) têm de " +
-      "cair numa transação só, sob FOR UPDATE, e uma delas escreve em tabela que a " +
-      "policy do usuário não concede. A guarda de tenant é a mesma da casa: " +
-      "`fn_role_at_least(p_org, 'agent')` antes de qualquer escrita, e todo comando " +
-      "interno é fechado por organization_id.",
-  },
-  {
-    fn: "fn_estornar_comanda(uuid,uuid,text)",
-    razao:
-      "POST app/api/v1/financeiro/comandas/[id]/estornar/route.ts usa createClient da " +
-      "sessão. Estorno NÃO apaga: insere o contra-lançamento e carimba " +
-      "`reversed_at`, e é definer porque `fn_lancamento_pago_e_imutavel` fecha o " +
-      "UPDATE de lançamento pago para todo mundo — o caminho tem de ser este, e só " +
-      "este. Exige `fn_role_at_least(p_org, 'manager')`: desfazer dinheiro não é do " +
-      "mesmo papel que lançar.",
-  },
-  {
     fn: "fn_passagem_devolvida(uuid,uuid)",
     razao:
       "POST app/api/v1/conversations/[id]/reactivate-bot/route.ts usa createClient da " +

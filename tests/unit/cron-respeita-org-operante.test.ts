@@ -71,7 +71,6 @@ const SEM_FILTRO: Record<string, string> = {
   "proposal-promised-not-created": "só abre aviso interno de promessa vencida; sem custo nem saída",
   "proposta-travada": "só destrava proposta presa em 'enviando'; escrita interna",
   "recover-stuck-messages": "marca failed e avisa, nunca reenvia: deliberadamente não gatilhado (spec §4)",
-  "recurring-entries": "só gera lançamento financeiro pendente; escrita interna",
   "risk-watcher": "só classifica risco e registra a proposta de reativação; nada sai",
   "routing-worker": "só distribui o dono da conversa; sem custo nem saída",
   "snooze-watcher": "só reabre conversa adiada; sem custo nem saída",

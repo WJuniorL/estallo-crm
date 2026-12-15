@@ -202,7 +202,6 @@ cite cada um:
 | Desempenho, conversão, custo de IA, funil, relatório                                | `deskcomm-metricas`     |
 | O agente responde errado, passa tudo para humano, não usa a agenda; afinar o prompt | `deskcomm-prompt`       |
 | Contribuir: corrigir bug, abrir ou atualizar PR, migration, conflito com a `main`   | `deskcomm-contribuir`   |
-| Criar extensão/plugin/módulo de nicho, ou transformar um PR de nicho em pacote      | `deskcomm-extensao`     |
 | Escrever ou revisar código aqui                                                     | `deskcomm-doutrina`     |
 
 O gate de arquitetura de qualquer peça que atende pessoas é a skill `sistema-vivo` (lei em
@@ -504,26 +503,6 @@ Lei completa em [`docs/doctrine/packaging.md`](docs/doctrine/packaging.md). O n�
 - **Bump de versão não pode exigir que o operador da VPS edite arquivo à mão.**
 
 `pnpm test:shell` é o único gate que exercita o kit. Rode-o.
-
-## Extensões — se sua mudança muda comportamento
-
-Lei completa em [`docs/doctrine/extensoes.md`](docs/doctrine/extensoes.md); contrato vigente em
-[`docs/specs/extensoes-declarativas-v1.md`](docs/specs/extensoes-declarativas-v1.md). Declare o
-destino (núcleo, extensão, ambos ou infraestrutura) respondendo: **se nenhuma organização ativar
-isto, a operação comum continua inteira?** O não-negociável:
-
-- **O núcleo continua útil com zero extensões.** Nenhuma jornada do núcleo depende de extensão ativa.
-- **Extensão pede capacidade nomeada** e não importa código interno, não lê o banco e não recebe
-  cliente Supabase, ambiente ou dados do CRM. Instalar não concede autoridade.
-- **A instância decide o pacote; a organização decide o uso.** A plataforma não reativa decisão da
-  organização.
-- **Toda operação é recibo idempotente com saída pela tela; toda troca de ponteiro exige a revisão
-  que a tela viu.** Remover é lógico e preserva dados e configuração.
-- **Não anuncie SDK, código isolado ou marketplace público**, e não extraia do núcleo recurso já
-  distribuído sem equivalência e migração.
-- **Módulo oficial com dados não põe tabela no baseline para todos**
-  ([ADR-0002](docs/adr/0002-tabelas-de-modulo-num-banco-so.md)): um banco só, `public`, tabelas criadas
-  por função provisionadora fixa quando o módulo é instalado na instância.
 
 ## Critério de conclusão
 

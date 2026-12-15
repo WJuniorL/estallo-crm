@@ -115,12 +115,6 @@ describe("trocarPlanoDaOrg", () => {
     expect(await trocar("basico")).toMatchObject({ ok: true, quando: "imediato" });
   });
 
-  it("Asaas cancelada com o link do 'Assinar de novo' aberto: recusa, e não apaga a cobrança", async () => {
-    m.linha = { ...CANCELADA, provedor: "asaas", checkout_url: "https://pagar.exemplo/a1", checkout_expira_em: "2026-10-10T13:00:00Z", checkout_sessao_id: "pay_1" };
-    expect(await trocar("pro")).toMatchObject({ ok: false, code: "checkout_em_aberto" });
-    expect(expirarSessao).not.toHaveBeenCalled();
-  });
-
   it("uso acima do plano novo: 409 plan_limit_reached com o que remover, antes do provedor", async () => {
     m.assentos = 3;
     expect(await trocar("mini")).toMatchObject({ ok: false, code: "plan_limit_reached", details: { excedente: { assentos: 2 } } });
@@ -131,15 +125,6 @@ describe("trocarPlanoDaOrg", () => {
     m.linha = { ...PAGANDO };
     trocarNoProvedor.mockRejectedValue(new ErroDoProvedor(503, "api_error", true));
     expect(await trocar("pro")).toMatchObject({ ok: false, status: 503, code: "provedor_indisponivel" });
-    expect(escritas()).toEqual([]);
-  });
-
-  it("⭐ o provedor recusa por período corrente pendente (Asaas): 409 com o código da spec, e nada gravado", async () => {
-    m.linha = { ...PAGANDO };
-    trocarNoProvedor.mockRejectedValue(new ErroDoProvedor(null, "pagamento_do_periodo_pendente", false));
-    expect(await trocar("pro")).toMatchObject({
-      ok: false, status: 409, code: "pagamento_do_periodo_pendente", message: FRASE_DO_PERIODO_PENDENTE,
-    });
     expect(escritas()).toEqual([]);
   });
 

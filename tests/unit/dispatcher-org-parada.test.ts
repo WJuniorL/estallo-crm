@@ -43,7 +43,6 @@ import { followupGatilhoRetornoHandler } from "@/lib/followup/gatilho-retorno.ha
 import { followupReactivityHandler } from "@/lib/followup/reactivity.handler";
 import { avisoDeEtapaHandler } from "@/lib/leads/aviso-de-etapa.handler";
 import { avisoAoDonoDaCarteira } from "@/lib/carteira/aviso-ao-dono";
-import { comandaDoGanhoHandler } from "@/lib/financeiro/comanda-do-ganho.handler";
 import { webPushInboundHandler } from "@/lib/notifications/push.handler";
 import { emailDosAvisosHandler } from "@/lib/notifications/avisos-por-email";
 import { avisoDePropostaNoWhatsAppHandler } from "@/lib/propostas/aviso-no-whatsapp.handler";
@@ -61,7 +60,6 @@ const RODA: EventHandler[] = [
   campanhaRespostaHandler,
   avisoDeEtapaHandler,
   casoNaCentralHandler,
-  comandaDoGanhoHandler,
   mediaPersistHandler,
   lgpdExportHandler,
   lgpdRedactHandler,

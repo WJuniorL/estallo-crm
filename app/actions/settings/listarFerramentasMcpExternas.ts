@@ -28,7 +28,7 @@
  * administrador, nunca do servidor remoto.
  */
 import { loadAuthUser, resolveActiveOrg } from "@/lib/auth/server";
-import { regraPlatformAdmin } from "@/lib/extensions/http";
+import { regraPlatformAdmin } from "@/lib/auth/regra-platform-admin";
 import { supportWriteError } from "@/lib/impersonate/support";
 import { carregarServidorMcpExterno } from "@/lib/mcp/servidor-externo/carregar";
 import { toolIdRemoto, type MarcaRemota } from "@/lib/mcp/servidor-externo/ids";

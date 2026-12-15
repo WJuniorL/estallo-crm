@@ -10,51 +10,11 @@ import { cleanup, render, screen, within } from "@testing-library/react";
 
 import { NavHub } from "@/components/shell/NavHub";
 import { DICIONARIO } from "@/lib/i18n/dicionario";
-import type { ExtensionGuideView } from "@/lib/extensions/view";
 import { hubSections } from "@/lib/navigation/registry";
 
 afterEach(cleanup);
 
 describe("NavHub", () => {
-  const extensionGuide: ExtensionGuideView = {
-    organization_id: "00000000-0000-4000-8000-000000000001",
-    installation_id: "00000000-0000-4000-8000-000000000002",
-    version: "1.0.0",
-    revision: 3,
-    configuration: { density: "compact", show_description: false },
-    manifest: {
-      format_version: 1,
-      profile: "declarative",
-      publisher: "equipe-exemplo",
-      name: "rotina-comercial",
-      version: "1.0.0",
-      license: "MIT",
-      host_api: { min: 1, max: 2 },
-      permissions: ["navigation.tasks"],
-      dependencies: [],
-      data: { mode: "none" },
-      display: {
-        title: { "pt-BR": "Rotina comercial", es: "Rutina comercial" },
-        summary: { "pt-BR": "Organize os próximos passos." },
-        category: "sales",
-        icon: "ListChecks",
-      },
-      configuration: { density: "comfortable", show_description: true },
-      contributions: {
-        crm_cards: [
-          {
-            id: "primeiro-passo",
-            title: { "pt-BR": "Comece por aqui", es: "Empieza aquí" },
-            description: { "pt-BR": "Uma descrição que a configuração esconde." },
-            icon: "Lightbulb",
-            blocks: [],
-            action: { label: { "pt-BR": "Abrir tarefas" }, capability: "tasks.open" },
-          },
-        ],
-      },
-    },
-  };
-
   it("apresenta a IA nas três etapas da jornada, na ordem", () => {
     render(<NavHub modulosLigados={[]} group="ia" isPlatformAdmin role={null} title="Agente de IA" subtitle="" />);
     const secoes = screen.getAllByRole("heading", { level: 2 }).map((h) => h.textContent?.trim());
@@ -78,7 +38,7 @@ describe("NavHub", () => {
     expect(screen.getByRole("link", { name: /Agentes/ })).toBeTruthy();
   });
 
-  it("o viewer vê Extensões e Dados externos; a seção aparece filtrada, sem API Tokens nem LGPD", () => {
+  it("o viewer vê Dados externos; a seção aparece filtrada, sem API Tokens nem LGPD", () => {
     /**
      * Esta asserção dizia `not.toContain("Dados e acesso")`, e passava porque os
      * DOIS destinos daquela seção eram `admin`. "Dados externos" entrou nela sem
@@ -98,10 +58,6 @@ describe("NavHub", () => {
     expect(secoes).toContain("Sua conta");
     expect(secoes).toContain("Sua empresa");
     expect(secoes).toContain("Dados e acesso");
-    expect(screen.getByRole("link", { name: /Extensões/ })).toHaveAttribute(
-      "href",
-      "/app/extensions",
-    );
     expect(screen.getByRole("link", { name: /Dados externos/ })).toHaveAttribute(
       "href",
       "/app/integracao-dados",
@@ -206,46 +162,4 @@ describe("NavHub", () => {
     expect(textos.filter((texto) => !DICIONARIO[texto]?.es)).toEqual([]);
   });
 
-  it("integra contribuições tipadas no CRM sem aceitar destino vindo do pacote", () => {
-    render(
-      <NavHub modulosLigados={[]}
-        group="crm"
-        isPlatformAdmin={false}
-        role="viewer"
-        title="CRM"
-        subtitle=""
-        locale="es"
-        extensionGuides={[extensionGuide]}
-      />,
-    );
-
-    const contribution = screen.getByRole("link", { name: /Empieza aquí/ });
-    expect(contribution).toHaveAttribute(
-      "href",
-      "/app/extensions/00000000-0000-4000-8000-000000000002?card=primeiro-passo",
-    );
-    expect(contribution).not.toHaveTextContent("Uma descrição que a configuração esconde.");
-    expect(screen.getByText("Abre Tareas; no lee tus datos.")).toBeInTheDocument();
-  });
-
-  it("expõe falha de leitura das contribuições sem derrubar o hub do CRM", () => {
-    render(
-      <NavHub modulosLigados={[]}
-        group="crm"
-        isPlatformAdmin={false}
-        role="viewer"
-        title="CRM"
-        subtitle=""
-        extensionsUnavailable
-      />,
-    );
-
-    expect(
-      screen.getByRole("heading", { name: "Não foi possível conferir as orientações instaladas" }),
-    ).toBeInTheDocument();
-    expect(screen.getByRole("link", { name: "Gerenciar extensões" })).toHaveAttribute(
-      "href",
-      "/app/extensions",
-    );
-  });
 });

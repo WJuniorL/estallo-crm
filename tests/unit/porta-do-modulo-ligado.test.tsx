@@ -143,9 +143,7 @@ describe("ondeOModuloAparece: a tela pode dizer o que ligar vai mudar", () => {
     // O invariante que impede o defeito de voltar com o próximo módulo. Sem ele,
     // um módulo novo sem porta entra na tela com um interruptor e nenhuma pista.
     // A tela é a fonte: cada linha de módulo ou tem porta no menu (lida de
-    // `NAV_CATALOG`) ou declara `foraDoMenu`. O módulo de TABELA (`honorarios`,
-    // ADR-0002) não tem linha aqui porque não se liga por interruptor — ele se
-    // instala em `/admin/modulos`, e a porta dele já é medida acima.
+    // `NAV_CATALOG`) ou declara `foraDoMenu`.
     const semResposta = MODULOS_NA_TELA.filter(
       (m) => ondeOModuloAparece(m.modulo).length === 0 && !m.foraDoMenu,
     ).map((m) => m.modulo);
@@ -215,7 +213,6 @@ describe("o grupo é o que está NA TELA, não o rótulo do modelo de dados", ()
   it("os outros grupos seguem pelo próprio rótulo (controle)", () => {
     expect(ondeOModuloAparece("crm_b2b")[0]!.grupo).toBe("CRM");
     expect(ondeOModuloAparece("fluxos_atendimento")[0]!.grupo).toBe("Agente de IA");
-    expect(ondeOModuloAparece("honorarios")[0]!.grupo).toBe("Análise");
   });
 });
 

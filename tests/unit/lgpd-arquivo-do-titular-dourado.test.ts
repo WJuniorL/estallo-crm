@@ -112,8 +112,6 @@ function payloadRico(comMensagens: boolean): ExportPayload {
         perdido: false,
       },
     ],
-    sales: [{ id: "s1", notes: "nota do atendente", total_cents: 0 }],
-    honorarios_contratos: [{ id: "h1", repasse_advogado_pct: 30, valor_cents: 100 }],
     activities: [{ id: "a1", type: "note", source_module: "crm", created_at: "2026-01-01T00:00:00.000Z" }],
     appointments: [{ google_conflict: true, meeting_state: "ok", meeting_url: "https://meet.example/x", notes: "fica" }],
     demandas: [{ id: "d1", assunto: "cópia do título", estado: "aberta" }],
@@ -228,10 +226,10 @@ const DOURADO_PEQUENO_PT = [
 
 // BR e US saem iguais: só Portugal recebe as notas (doc 110, 3A).
 const DOURADO_RICO: Record<string, { bytes: number; sha256: string }> = {
-  "BR com mensagens": { bytes: 4444, sha256: "a2f315da96a3e561d21c460af24bf378d3d086ba4d11ff90429fdd6b1c1dc919" },
-  "BR sem mensagens": { bytes: 4063, sha256: "858726f927c1589c4eb877cfc35ec17e7fd2cfb89c19dd8d16b4bcb3b6833bce" },
-  "PT com mensagens": { bytes: 4764, sha256: "582223baae6fb6766e25c4f7016751235968eea9ffc8d2258c6392c9d7b5d65e" },
-  "US com mensagens": { bytes: 4444, sha256: "a2f315da96a3e561d21c460af24bf378d3d086ba4d11ff90429fdd6b1c1dc919" },
+  "BR com mensagens": { bytes: 4321, sha256: "d2ba91fb868da8ccfa4dc30ddb7b144254154e4ba22545c456682ed039e594da" },
+  "BR sem mensagens": { bytes: 3940, sha256: "22bdbae89429dcce9ee08f2950f05a3169803993d7db43355cb593ae901ccd28" },
+  "PT com mensagens": { bytes: 4605, sha256: "4845de0f98339063076711b21b0e4291045388f46a813ff31e60a53e599a296f" },
+  "US com mensagens": { bytes: 4321, sha256: "d2ba91fb868da8ccfa4dc30ddb7b144254154e4ba22545c456682ed039e594da" },
 };
 
 describe("data.json do titular: preso, byte a byte, à saída anterior ao #2651", () => {

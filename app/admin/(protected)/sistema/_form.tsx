@@ -21,12 +21,7 @@ import type {
   ChaveDeOrcamentoDaInstalacao,
   ComportamentoDaInstalacao,
 } from "@/lib/instalacao/comportamento";
-import type { ModuloOpcional, MODULOS_OPCIONAIS_POR_FLAG } from "@/lib/instalacao/modulos";
-
-/** Só os módulos que esta tela liga/desliga — nunca "honorarios" (módulo de
- * tabela, ADR-0002): `updateModuloDaInstalacao` não aceita esse valor, e o tipo
- * aqui existe pra isso dar erro em build, não silenciosamente em runtime. */
-type ModuloPorFlag = (typeof MODULOS_OPCIONAIS_POR_FLAG)[number];
+import type { ModuloOpcional } from "@/lib/instalacao/modulos";
 
 /** O marcador das frases da assinatura; fora do JSX porque não é prosa. */
 const MOMENTO = "{momento}";
@@ -246,7 +241,7 @@ export function FormularioDeComportamento({
  */
 /** Cada módulo, como ele aparece aqui. O texto diz o que ligar ABRE, não só o nome. */
 export const MODULOS_NA_TELA: ReadonlyArray<{
-  modulo: ModuloPorFlag;
+  modulo: ModuloOpcional;
   id: string;
   rotulo: string;
   descricao: string;
@@ -330,7 +325,7 @@ function OndeAparece({
   foraDoMenu,
   painelEm,
 }: {
-  modulo: ModuloPorFlag;
+  modulo: ModuloOpcional;
   ligado: boolean;
   /** JÁ TRADUZIDO por quem chama — ver o comentário no sítio da chamada. */
   foraDoMenu?: string;
@@ -405,7 +400,7 @@ export function FormularioDeModulos({
   const [erro, setErro] = useState<string | null>(null);
   const [pendente, startTransition] = useTransition();
 
-  function trocar(modulo: ModuloPorFlag, valor: boolean) {
+  function trocar(modulo: ModuloOpcional, valor: boolean) {
     setErro(null);
     const alternar = (ligar: boolean) =>
       setEstado((atual) => {

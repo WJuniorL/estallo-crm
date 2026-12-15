@@ -7,7 +7,7 @@
  * ── Quem pode (item 1) ──────────────────────────────────────────────────────
  *
  * O DONO DA INSTALAÇÃO, pela MESMA regra das extensões: `regraPlatformAdmin`
- * (`lib/extensions/http.ts`) cobra `is_platform_admin`, recusa sessão de
+ * (`lib/auth/regra-platform-admin.ts`) cobra `is_platform_admin`, recusa sessão de
  * suporte, exige escopo `full` e cobra `aal2` quando a política da plataforma
  * pede. A regra, e não a `Response` de API que ela também sabe produzir —
  * Server Action não devolve `Response`.
@@ -43,7 +43,7 @@ import { z } from "zod";
 
 import { audit } from "@/lib/audit";
 import { loadAuthUser, resolveActiveOrg } from "@/lib/auth/server";
-import { regraPlatformAdmin } from "@/lib/extensions/http";
+import { regraPlatformAdmin } from "@/lib/auth/regra-platform-admin";
 import { supportWriteError } from "@/lib/impersonate/support";
 import { BOLSO_MCP_EXTERNO, conferirEndpointSeguro, hostDoEndpoint, mesclarServidorMcpExterno } from "@/lib/mcp/servidor-externo/registro";
 import { SEGREDO_APAGADO, cifrarChaveMcpExterno } from "@/lib/mcp/servidor-externo/segredo";

@@ -1,94 +1,72 @@
-import { fireEvent, render, screen } from "@testing-library/react";
-import { describe, expect, it } from "vitest";
+import { fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
-import { ImageMedia } from "@/components/inbox/media/ImageMedia";
-import { StickerMedia } from "@/components/inbox/media/StickerMedia";
+import { AnexoSobDemanda } from "@/components/inbox/media/AnexoSobDemanda";
 
-describe("ImageMedia", () => {
-  it("renderiza a imagem apontando pro endpoint de mídia", () => {
-    render(<ImageMedia messageId="m1" alt="Imagem recebida" />);
-    const img = screen.getByAltText("Imagem recebida");
-    expect(img).toHaveAttribute("src", "/api/v1/messages/m1/media");
+const fetchMock = vi.fn();
+beforeEach(() => {
+  vi.stubGlobal("fetch", fetchMock);
+  URL.createObjectURL = vi.fn(() => "blob:anexo");
+  URL.revokeObjectURL = vi.fn();
+});
+afterEach(() => {
+  vi.unstubAllGlobals();
+  fetchMock.mockReset();
+});
+
+const cartao = (extra: Partial<React.ComponentProps<typeof AnexoSobDemanda>> = {}) => (
+  <AnexoSobDemanda messageId="m1" tipo="image" mime="image/jpeg" sizeBytes={2048} {...extra} />
+);
+const entregue = () => fetchMock.mockResolvedValue({ ok: true, blob: async () => new Blob(["x"]) });
+
+describe("AnexoSobDemanda", () => {
+  it("não pede o arquivo antes do clique", () => {
+    const { container } = render(cartao());
+    expect(fetchMock).not.toHaveBeenCalled();
+    expect(container.querySelector("img, video, a[href]")).toBeNull();
+    expect(screen.getByRole("button", { name: /baixar imagem \(2,0 KB\)/i })).toBeInTheDocument();
   });
 
-  it("desabilita o botão até a imagem carregar", () => {
-    render(<ImageMedia messageId="m1" alt="Imagem recebida" />);
-    const btn = screen.getByRole("button", { name: /ampliar imagem/i });
-    expect(btn).toBeDisabled();
-  });
-
-  it("habilita o botão após a imagem carregar", () => {
-    render(<ImageMedia messageId="m1" alt="Imagem recebida" />);
-    const btn = screen.getByRole("button", { name: /ampliar imagem/i });
-    fireEvent.load(screen.getByAltText("Imagem recebida"));
-    expect(btn).not.toBeDisabled();
-  });
-
-  it("abre o lightbox ao clicar depois que carrega", () => {
-    render(<ImageMedia messageId="m1" alt="Imagem recebida" />);
-    fireEvent.load(screen.getByAltText("Imagem recebida"));
+  it("baixa no clique só este anexo, mostra a imagem e amplia", async () => {
+    entregue();
+    render(cartao());
+    fireEvent.click(screen.getByRole("button", { name: /baixar/i }));
+    await waitFor(() => expect(screen.getByAltText("Imagem")).toHaveAttribute("src", "blob:anexo"));
+    expect(fetchMock).toHaveBeenCalledTimes(1);
+    expect(fetchMock).toHaveBeenCalledWith("/api/v1/messages/m1/media");
     fireEvent.click(screen.getByRole("button", { name: /ampliar imagem/i }));
     expect(screen.getByRole("dialog")).toBeInTheDocument();
   });
 
-  it("mostra fallback quando a imagem falha", () => {
-    render(<ImageMedia messageId="m1" alt="Imagem recebida" />);
-    fireEvent.error(screen.getByAltText("Imagem recebida"));
-    expect(screen.getByText("Mídia indisponível")).toBeInTheDocument();
-  });
-});
-
-describe("StickerMedia", () => {
-  it("renderiza skeleton enquanto carregando", () => {
-    render(<StickerMedia messageId="m2" />);
-    // `[data-esqueleto]`, e não `.animate-pulse`.
-    //
-    // A classe era a da implementação, e quando ela mudou (o esqueleto passou a
-    // ser uma faixa que atravessa, em vez de um pulso de opacidade — o pulso
-    // vivia entre dois contrastes e o pior deles era quase invisível) este
-    // seletor deixou de casar com qualquer coisa. O caso de presença reprovou,
-    // que é o certo; o de AUSÊNCIA, logo abaixo, passou a valer vácuo:
-    // `not.toBeInTheDocument()` contra seletor que nunca casa passa sempre,
-    // inclusive com o esqueleto preso na tela para sempre.
-    //
-    // O atributo é contrato do primitivo (`components/ui/skeleton.tsx`); a
-    // classe é detalhe dele.
-    const skeleton = document.querySelector("[data-esqueleto]");
-    expect(skeleton).toBeInTheDocument();
+  it("falha temporária oferece tentar de novo", async () => {
+    fetchMock.mockResolvedValueOnce({ ok: false, status: 502 });
+    render(cartao({ tipo: "video", mime: "video/mp4" }));
+    fireEvent.click(screen.getByRole("button", { name: /baixar/i }));
+    await screen.findByText("Tentar de novo");
+    entregue();
+    fireEvent.click(screen.getByRole("button", { name: /baixar/i }));
+    await waitFor(() => expect(document.querySelector("video")).toHaveAttribute("src", "blob:anexo"));
   });
 
-  it("renderiza a figurinha sem moldura de bolha", () => {
-    render(<StickerMedia messageId="m2" />);
-    const img = screen.getByAltText("Figurinha");
-    expect(img).toHaveAttribute("src", "/api/v1/messages/m2/media");
+  it("documento é salvo com o nome original", async () => {
+    entregue();
+    const click = vi.spyOn(HTMLAnchorElement.prototype, "click").mockImplementation(function (this: HTMLAnchorElement) {
+      expect(this.download).toBe("Orcamento.pdf");
+    });
+    render(cartao({ tipo: "document", mime: "application/pdf", fileName: "Orcamento.pdf" }));
+    fireEvent.click(screen.getByRole("button", { name: /baixar Orcamento\.pdf/i }));
+    await waitFor(() => expect(click).toHaveBeenCalledTimes(1));
+    click.mockRestore();
   });
 
-  it("remove skeleton após carregar", () => {
-    render(<StickerMedia messageId="m2" />);
-    const img = screen.getByAltText("Figurinha");
-    fireEvent.load(img);
-    // `[data-esqueleto]`, e não `.animate-pulse`.
-    //
-    // A classe era a da implementação, e quando ela mudou (o esqueleto passou a
-    // ser uma faixa que atravessa, em vez de um pulso de opacidade — o pulso
-    // vivia entre dois contrastes e o pior deles era quase invisível) este
-    // seletor deixou de casar com qualquer coisa. O caso de presença reprovou,
-    // que é o certo; o de AUSÊNCIA, logo abaixo, passou a valer vácuo:
-    // `not.toBeInTheDocument()` contra seletor que nunca casa passa sempre,
-    // inclusive com o esqueleto preso na tela para sempre.
-    //
-    // O atributo é contrato do primitivo (`components/ui/skeleton.tsx`); a
-    // classe é detalhe dele.
-    const skeleton = document.querySelector("[data-esqueleto]");
-    expect(skeleton).not.toBeInTheDocument();
+  it("acima do limite não há botão, só o aviso", () => {
+    render(cartao({ acimaDoLimite: true, naoLida: "x" }));
+    expect(screen.queryByRole("button")).toBeNull();
+    expect(screen.getByText(/ultrapassa o tamanho máximo/)).toBeInTheDocument();
   });
 
-  it("mostra caixa estável no erro (h-40 w-40)", () => {
-    render(<StickerMedia messageId="m2" />);
-    const img = screen.getByAltText("Figurinha");
-    fireEvent.error(img);
-    const stableBox = document.querySelector(".h-40.w-40");
-    expect(stableBox).toBeInTheDocument();
-    expect(screen.getByText("Mídia indisponível")).toBeInTheDocument();
+  it("mostra ao atendente por que a IA não leu", () => {
+    render(cartao({ naoLida: "o PDF não tem texto selecionável" }));
+    expect(screen.getByText(/A IA não conseguiu ler.*sem|texto selecionável/)).toBeInTheDocument();
   });
 });

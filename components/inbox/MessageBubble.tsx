@@ -111,7 +111,11 @@ export function MessageBubble({
   const isOutbound = message.direction === "outbound";
   const time = format(new Date(message.sent_at), "HH:mm", { locale: localeDaData });
   const isFailed = message.status === "failed";
-  const hasMedia = Boolean(message.media_url || message.media_storage_path);
+  // Anexo que não veio (acima do teto ou não entregue) também aparece, com o motivo.
+  const estadoDaMidia = (message.metadata as Record<string, unknown> | null)?.media_status;
+  const hasMedia = Boolean(
+    message.media_url || message.media_storage_path || estadoDaMidia === "failed" || estadoDaMidia === "too_large",
+  );
   // A retenção marcou `metadata.media_status = 'expired'` (migration 0557) e a
   // poda anulou os DOIS campos — a partir daí `hasMedia` é false e esta mensagem
   // de mídia perde o render. O aviso é o do issue #1534.

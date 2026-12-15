@@ -19,7 +19,8 @@ import {
   type ChannelProvider,
   type ChannelSessionRef,
 } from "@/lib/channels";
-import { storagePathFor } from "@/lib/messaging/media/types";
+import { MARCADOR_NAO_LIDA } from "@/lib/messaging/media/derivable";
+import { AVISO_MIDIA_ACIMA_DO_LIMITE, MediaTooLargeError, storagePathFor } from "@/lib/messaging/media/types";
 import { MENSAGEM_REDIGIDA } from "@/lib/lgpd/cascata";
 import { logger } from "@/lib/logger";
 import { createAdminClient } from "@/lib/supabase/admin";
@@ -73,6 +74,10 @@ export async function persistMessageMedia(row: EventRow): Promise<HandlerResult>
   }
   if (!msg?.media_url) return { consumer_key, status: "skipped", detail: "no media_url" };
   if (msg.media_storage_path) return { consumer_key, status: "skipped", detail: "already stored" };
+  // Acima do teto já se sabe na ingestão: não há o que baixar.
+  if (msg.metadata?.media_status === "too_large") {
+    return { consumer_key, status: "skipped", detail: "too_large" };
+  }
 
   // `derivacao` é o item 2 da #2171: todo desfecho TERMINAL da derivação
   // grava `media_derived_status` junto do motivo, para a coluna nunca ficar
@@ -87,7 +92,7 @@ export async function persistMessageMedia(row: EventRow): Promise<HandlerResult>
   // media-derive-worker (#1991), no próprio UPDATE — checar antes deixaria a
   // janela aberta. `isdistinct`, nunca `neq`: mídia sem legenda tem body NULL.
   const markStatus = async (
-    media_status: "stored" | "failed",
+    media_status: "stored" | "failed" | "too_large",
     patch: Record<string, unknown> = {},
     derivacao: { status: "failed" | "skipped"; motivo: string } | null = null,
   ): Promise<boolean> => {
@@ -169,9 +174,18 @@ export async function persistMessageMedia(row: EventRow): Promise<HandlerResult>
     });
   } catch (err) {
     const detail = err instanceof Error ? err.message : String(err);
+    // Passou do teto durante a transferência (tamanho não declarado): o desfecho
+    // é o mesmo em toda tentativa, então é terminal já na primeira.
+    if (err instanceof MediaTooLargeError) {
+      await markStatus("too_large", { media_derived_text: MARCADOR_NAO_LIDA }, {
+        status: "skipped",
+        motivo: AVISO_MIDIA_ACIMA_DO_LIMITE,
+      });
+      return { consumer_key, status: "skipped", detail: "too_large" };
+    }
     if (isLastAttempt) {
       logger.error("[media-persist] download failed permanently", { message_id: msg.id, detail });
-      await markStatus("failed", {}, {
+      await markStatus("failed", { media_derived_text: MARCADOR_NAO_LIDA }, {
         status: "failed",
         motivo: `não consegui baixar a mídia em todas as tentativas: ${detail}`,
       });
@@ -189,7 +203,7 @@ export async function persistMessageMedia(row: EventRow): Promise<HandlerResult>
         message_id: msg.id,
         detail: uploadErr.message,
       });
-      await markStatus("failed", {}, {
+      await markStatus("failed", { media_derived_text: MARCADOR_NAO_LIDA }, {
         status: "failed",
         motivo: `não consegui salvar a mídia no Storage em todas as tentativas: ${uploadErr.message}`,
       });

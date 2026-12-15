@@ -9,11 +9,7 @@
  * construção (o host nunca vem do payload). A futura MetaMediaSource
  * implementa a mesma assinatura baixando via media_id + Graph API.
  */
-import {
-  MAX_MEDIA_BYTES,
-  MediaTooLargeError,
-  type FetchedMedia,
-} from "@/lib/messaging/media/types";
+import { lerMidiaComTeto, type FetchedMedia } from "@/lib/messaging/media/types";
 
 const FETCH_TIMEOUT_MS = 30_000;
 
@@ -38,11 +34,7 @@ export async function fetchWahaMedia(
   });
   if (!res.ok) throw new Error(`waha_media_${res.status}`);
 
-  const declared = Number(res.headers.get("content-length") ?? 0);
-  if (declared > MAX_MEDIA_BYTES) throw new MediaTooLargeError();
-
-  const buffer = Buffer.from(await res.arrayBuffer());
-  if (buffer.byteLength > MAX_MEDIA_BYTES) throw new MediaTooLargeError();
+  const buffer = await lerMidiaComTeto(res);
 
   const mime = res.headers.get("content-type") || hintMime || "application/octet-stream";
   return { buffer, mime };

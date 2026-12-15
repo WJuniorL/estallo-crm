@@ -24,8 +24,8 @@ export interface EntradaDeGrupo {
   externalId: string;
   type: string;
   body: string | null;
-  mediaUrl: string | null;
-  mediaMime: string | null;
+  /** Colunas de mídia já decididas pela ingestão do canal (`midiaDaMensagem`). */
+  midia: { baixar: boolean; colunas: { media_url: string | null } & Record<string, unknown>; metadata: Record<string, unknown> };
   sentAt: string;
   remetente: RemetenteDeGrupo | null;
   rawType: string | null;
@@ -72,7 +72,7 @@ export async function gravarMensagemDeGrupo(
   db: IngestDeGrupoDb,
   e: EntradaDeGrupo,
 ): Promise<"gravada" | "grupo_desligado" | "duplicada" | "vazia"> {
-  if (!e.body && !e.mediaUrl && !e.temMidia) return "vazia";
+  if (!e.body && !e.midia.colunas.media_url && !e.temMidia) return "vazia";
   const grupo = await db.grupoLigado(e.organizationId, e.channelSessionId, e.groupChatId);
   if (!grupo) return "grupo_desligado";
 
@@ -98,14 +98,14 @@ export async function gravarMensagemDeGrupo(
     direction: e.direction,
     status: e.direction === "inbound" ? "delivered" : "sent",
     body: e.body,
-    media_url: e.mediaUrl,
-    media_mime: e.mediaMime,
+    ...e.midia.colunas,
     sent_via: "external_device",
     sent_at: e.sentAt,
     delivered_at: e.direction === "inbound" ? agora : null,
     metadata: {
       raw_type: e.rawType,
       ...(remetente?.success ? { group_sender: remetente.data } : {}),
+      ...e.midia.metadata,
     },
   });
   if (resultado === "duplicada") return "duplicada";
@@ -231,7 +231,7 @@ export function criarIngestDeGrupoDb(admin: SupabaseClient): IngestDeGrupoDb {
       // provedor é temporária, e quem a copia para o Storage é o worker de
       // `media.persist_requested`. Sem isto a foto do grupo some em horas.
       const id = (data as { id: string } | null)?.id;
-      if (id && row.media_url) {
+      if (id && row.media_url && (row.metadata as { media_status?: string } | undefined)?.media_status !== "too_large") {
         const org = row.organization_id as string;
         const { error: erroEvento } = await admin.rpc("emit_event" as never, {
           p_event_type: "media.persist_requested",

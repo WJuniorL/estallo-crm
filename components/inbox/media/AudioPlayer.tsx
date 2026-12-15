@@ -20,7 +20,7 @@ function fmt(seconds: number): string {
 interface Props {
   messageId: string;
   isOutbound: boolean;
-  /** Fonte alternativa para mídia de NOTA interna (#1863, F3) — ver ImageMedia. */
+  /** Fonte alternativa para mídia de NOTA interna (#1863, F3) — ver AnexoSobDemanda. */
   src?: string;
 }
 

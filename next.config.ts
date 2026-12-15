@@ -80,6 +80,8 @@ const nextConfig: NextConfig = {
   typedRoutes: true,
   experimental: {
     optimizePackageImports: ["@phosphor-icons/react", "lucide-react", "date-fns"],
+    // O proxy.ts corta o corpo em 10 MB por padrão; o anexo do painel vai até 16 MB (mais o multipart).
+    proxyClientMaxBodySize: "21mb",
   },
   images: {
     // O app não usa next/image de fato (só <img> raw); desligar o otimizador

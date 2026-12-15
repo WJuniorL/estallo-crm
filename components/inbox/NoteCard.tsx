@@ -7,9 +7,7 @@ import { Note as NoteIcon, Trash } from "@/lib/ui/icons";
 import type { Note } from "@/lib/types/messaging";
 
 import { AudioPlayer } from "@/components/inbox/media/AudioPlayer";
-import { DocumentCard } from "@/components/inbox/media/DocumentCard";
-import { ImageMedia } from "@/components/inbox/media/ImageMedia";
-import { VideoMedia } from "@/components/inbox/media/VideoMedia";
+import { AnexoSobDemanda } from "@/components/inbox/media/AnexoSobDemanda";
 import { kindFromMime } from "@/lib/messaging/media/upload-validation";
 import { partesDoCorpo } from "@/lib/notifications/mentions";
 
@@ -27,42 +25,25 @@ import { partesDoCorpo } from "@/lib/notifications/mentions";
  * conhece cai em documento, o fallback que sempre dá para baixar o arquivo.
  */
 export function NoteMedia({ note }: { note: Note }) {
-  const t = useT();
   if (!note.media_storage_path) return null; // nota só de texto
   const src = `/api/v1/conversations/${note.conversation_id}/notes/${note.id}/media`;
-  switch (kindFromMime(note.media_mime ?? "") ?? "document") {
-    case "image":
-      return (
-        <div className="mt-1.5">
-          <ImageMedia messageId={note.id} src={src} alt={t("Imagem da nota interna")} />
-        </div>
-      );
-    case "video":
-      return (
-        <div className="mt-1.5">
-          <VideoMedia messageId={note.id} src={src} />
-        </div>
-      );
-    case "audio":
-      return (
-        <div className="mt-1.5">
-          <AudioPlayer messageId={note.id} src={src} isOutbound={false} />
-        </div>
-      );
-    default:
-      return (
-        <div className="mt-1.5">
-          <DocumentCard
-            messageId={note.id}
-            src={src}
-            mime={note.media_mime}
-            sizeBytes={note.media_size_bytes}
-            storagePath={note.media_storage_path}
-            isOutbound={false}
-          />
-        </div>
-      );
-  }
+  const tipo = kindFromMime(note.media_mime ?? "") ?? "document";
+  return (
+    <div className="mt-1.5">
+      {tipo === "audio" ? (
+        <AudioPlayer messageId={note.id} src={src} isOutbound={false} />
+      ) : (
+        <AnexoSobDemanda
+          messageId={note.id}
+          src={src}
+          tipo={tipo}
+          mime={note.media_mime}
+          sizeBytes={note.media_size_bytes}
+          storagePath={note.media_storage_path}
+        />
+      )}
+    </div>
+  );
 }
 
 interface Props {

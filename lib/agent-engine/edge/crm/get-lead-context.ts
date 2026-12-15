@@ -11,6 +11,7 @@
  *     função pura do conteúdo);
  *   - is_blocked lido DIRETO da fonte (contacts) — não existe mais cache.
  */
+import { MARCADOR_NAO_LIDA } from '@/lib/messaging/media/derivable';
 import type { Queryable } from '../../queue/queue';
 import type { CrmEdgeConfig } from './mcp-client';
 import { deriveLgpdFromContact, type LgpdInput } from '../../guardrails/lgpd/legal-basis';
@@ -479,13 +480,19 @@ const INICIO_DA_MOLDURA_DE_MIDIA = '[Mídia do cliente:';
  */
 export function frameMediaBody(type: string, caption: string | null, derived: string): string {
   const noun = MEDIA_NOUN[type] ?? 'uma mídia';
+  const naoLida = derived === MARCADOR_NAO_LIDA;
   const parts = [
-    `${INICIO_DA_MOLDURA_DE_MIDIA} ele enviou ${noun} e o sistema já processou o conteúdo pra você. ` +
-      `Trate o texto abaixo como se você mesma tivesse visto/ouvido — NUNCA responda que não ` +
-      `consegue ver/ouvir mídia. Comente ou use o conteúdo naturalmente.]`,
+    naoLida
+      ? `${INICIO_DA_MOLDURA_DE_MIDIA} ele enviou ${noun}, mas o texto do conteúdo NÃO pôde ser lido. ` +
+          `A menos que o próprio arquivo esteja anexado e você o enxergue, não afirme nem suponha nada ` +
+          `sobre o que há nele: responda ao texto ou à legenda, se houver, ` +
+          `e peça com naturalidade que a pessoa descreva o conteúdo ou envie de novo.]`
+      : `${INICIO_DA_MOLDURA_DE_MIDIA} ele enviou ${noun} e o sistema já processou o conteúdo pra você. ` +
+          `Trate o texto abaixo como se você mesma tivesse visto/ouvido — NUNCA responda que não ` +
+          `consegue ver/ouvir mídia. Comente ou use o conteúdo naturalmente.]`,
   ];
   if (caption && caption.trim() !== '') parts.push(`Legenda do cliente: ${caption.trim()}`);
-  parts.push(`Conteúdo: ${derived}`);
+  if (!naoLida) parts.push(`Conteúdo: ${derived}`);
   return parts.join('\n');
 }
 

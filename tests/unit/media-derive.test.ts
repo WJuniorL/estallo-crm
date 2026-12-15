@@ -27,8 +27,10 @@ describe("deriveMediaText", () => {
       "uma foto de um tênis vermelho",
     );
   });
-  it("document NÃO-pdf → vazio (sem extrator)", async () => {
-    expect(await deriveMediaText("document", Buffer.from([1]), "text/csv", deps())).toBe("");
+  it("document sem leitor é recusado, em vez de voltar vazio como se tivesse lido", async () => {
+    await expect(deriveMediaText("document", Buffer.from([1]), "application/zip", deps())).rejects.toThrow(
+      "não é lido pela IA",
+    );
   });
   it("tipo sem derivação (sticker/video) → vazio", async () => {
     expect(await deriveMediaText("sticker", Buffer.from([1]), "image/webp", deps())).toBe("");

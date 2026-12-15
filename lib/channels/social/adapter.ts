@@ -1,4 +1,4 @@
-import { MAX_MEDIA_BYTES, MediaTooLargeError } from "@/lib/messaging/media/types";
+import { lerMidiaComTeto } from "@/lib/messaging/media/types";
 import { z } from "zod";
 import { assertSafeOutboundUrl } from "@/lib/automation/outbound-url";
 import { assertDestinoResolvidoSeguro } from "@/lib/automation/outbound-ip";
@@ -67,29 +67,7 @@ export const socialAdapter: ChannelAdapter = {
       headers: providerMedia ? { Authorization: `Bearer ${creds.apiKey}` } : {},
     });
     if (!response.ok) throw new Error(`Falha ao baixar mídia (HTTP ${response.status}).`);
-    if (Number(response.headers.get("content-length") ?? 0) > MAX_MEDIA_BYTES) {
-      await response.body?.cancel();
-      throw new MediaTooLargeError();
-    }
-    const chunks: Uint8Array[] = [];
-    let size = 0;
-    const reader = response.body?.getReader();
-    if (!reader) throw new Error("A mídia retornou um corpo vazio.");
-    try {
-      while (true) {
-        const { done, value } = await reader.read();
-        if (done) break;
-        size += value.byteLength;
-        if (size > MAX_MEDIA_BYTES) {
-          await reader.cancel();
-          throw new MediaTooLargeError();
-        }
-        chunks.push(value);
-      }
-    } finally {
-      reader.releaseLock();
-    }
-    const buffer = Buffer.concat(chunks);
+    const buffer = await lerMidiaComTeto(response);
     return {
       buffer,
       mime:

@@ -4,9 +4,10 @@ import { criarIngestDeGrupoDb, gravarMensagemDeGrupo, type EntradaDeGrupo, type 
 
 const ORG = "11111111-1111-4111-8111-111111111111";
 const SESS = "22222222-2222-4222-8222-222222222222";
+const semMidia = { baixar: false, colunas: { media_url: null, media_mime: null }, metadata: {} };
 const entrada = (o: Partial<EntradaDeGrupo> = {}): EntradaDeGrupo => ({
   organizationId: ORG, channelSessionId: SESS, groupChatId: "1@g.us", direction: "inbound",
-  externalId: "ext-1", type: "text", body: "oi", mediaUrl: null, mediaMime: null,
+  externalId: "ext-1", type: "text", body: "oi", midia: semMidia,
   sentAt: "2026-09-23T12:00:00.000Z", remetente: { name: "Maria", phone: "+5521999990000", lid: null }, rawType: "chat", ...o,
 });
 function db(grupo: Awaited<ReturnType<IngestDeGrupoDb["grupoLigado"]>>, dup = false) {
@@ -64,7 +65,7 @@ describe("gravarMensagemDeGrupo", () => {
 
   it("carimba a conversa com o sentido da mensagem e prévia de mídia quando não há texto", async () => {
     const d = db({ id: "g1", subject: "A", contactId: "c", conversationId: "v" });
-    await gravarMensagemDeGrupo(d, entrada({ body: null, type: "image", mediaUrl: "https://x/y.jpg" }));
+    await gravarMensagemDeGrupo(d, entrada({ body: null, type: "image", midia: { ...semMidia, colunas: { media_url: "https://x/y.jpg", media_mime: null } } }));
     expect(d.marcarConversa).toHaveBeenCalledWith(ORG, "v", "[image]", "2026-09-23T12:00:00.000Z", "inbound");
   });
 
@@ -84,7 +85,7 @@ describe("gravarMensagemDeGrupo", () => {
   it("mídia anunciada sem URL entra, como na conversa individual", async () => {
     const d = db({ id: "g1", subject: "A", contactId: "c", conversationId: "v" });
     await expect(
-      gravarMensagemDeGrupo(d, entrada({ body: null, type: "image", mediaUrl: null, temMidia: true })),
+      gravarMensagemDeGrupo(d, entrada({ body: null, type: "image", temMidia: true })),
     ).resolves.toBe("gravada");
   });
 

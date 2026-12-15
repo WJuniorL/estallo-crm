@@ -3,7 +3,8 @@ import { describe, expect, it } from "vitest";
 import {
   extFromMime,
   storagePathFor,
-  MAX_MEDIA_BYTES,
+  MAX_INBOUND_MEDIA_BYTES,
+  MAX_OUTBOUND_MEDIA_BYTES,
 } from "@/lib/messaging/media/types";
 
 describe("extFromMime", () => {
@@ -33,8 +34,9 @@ describe("storagePathFor", () => {
   });
 });
 
-describe("MAX_MEDIA_BYTES", () => {
-  it("é 50MB", () => {
-    expect(MAX_MEDIA_BYTES).toBe(52_428_800);
+describe("tetos de mídia", () => {
+  it("15 MiB na entrada e 16 MiB no painel", () => {
+    expect(MAX_INBOUND_MEDIA_BYTES).toBe(15_728_640);
+    expect(MAX_OUTBOUND_MEDIA_BYTES).toBe(16_777_216);
   });
 });

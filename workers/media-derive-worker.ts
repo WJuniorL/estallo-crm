@@ -7,7 +7,7 @@
 import { generateText } from "ai";
 import type pg from "pg";
 
-import { extractPdfText } from "@/lib/ai/rag/extractors/pdf";
+import { extractPdfText, PdfExtractError } from "@/lib/ai/rag/extractors/pdf";
 import { visaoEmVigor } from "@/lib/ai/pontos/capacidade-em-vigor";
 import { PONTO_TRANSCRICAO_DE_AUDIO, PONTO_VISAO_DE_IMAGEM } from "@/lib/ai/pontos/registro";
 import { costCents, type TokenUsage } from "@/lib/agent-engine/edge/llm/pricing";
@@ -30,7 +30,7 @@ import { createPool } from "@/lib/agent-engine/db/pool";
 import { env } from "@/lib/env";
 import type { EventRow, HandlerResult } from "@/lib/event-log/dispatcher";
 import { deriveMediaText, type DeriveDeps } from "@/lib/messaging/media/derive";
-import { MARCADOR_NAO_LIDA, TIPOS_DERIVAVEIS } from "@/lib/messaging/media/derivable";
+import { MARCADOR_NAO_LIDA, MidiaNaoLegivelError, TIPOS_DERIVAVEIS } from "@/lib/messaging/media/derivable";
 import { deriveVideoText } from "@/lib/messaging/media/video-derive";
 import {
   decidirTranscricao,
@@ -263,6 +263,8 @@ export async function deriveMessageMedia(row: EventRow): Promise<HandlerResult> 
       );
       return { consumer_key, status: "ok", detail: "transcricao_vazia" };
     }
+    // O mesmo para os outros tipos: `ready` sem texto faria a IA tratar como lido.
+    if (!text.trim()) throw new MidiaNaoLegivelError("o arquivo não tem texto que eu consiga ler");
 
     // ─── LGPD: nunca gravar transcrição em mensagem já redigida (#1991) ────
     //
@@ -307,6 +309,13 @@ export async function deriveMessageMedia(row: EventRow): Promise<HandlerResult> 
     return { consumer_key, status: "ok" };
   } catch (err) {
     const detail = err instanceof Error ? err.message : String(err);
+    const semTexto = err instanceof PdfExtractError && err.motivo === "sem_texto";
+    if (err instanceof MidiaNaoLegivelError || semTexto) {
+      const motivo = semTexto ? "o PDF não tem texto selecionável" : detail;
+      await markFailed(motivo);
+      await avisarMidiaNaoLida(msg.organization_id, rotuloDoTipo, motivo);
+      return { consumer_key, status: "ok", detail: "nao_legivel" };
+    }
     if (row.attempts >= DRAIN_MAX_ATTEMPTS - 1) {
       logger.error("[media-derive] failed permanently", { message_id: msg.id, detail });
       await markFailed(
@@ -497,7 +506,7 @@ function buildDeriveDeps(
           {
             role: "user",
             content: [
-              { type: "text", text: "Descreva objetivamente esta imagem em 1-2 frases, em português, para um atendente de vendas entender o que o cliente enviou." },
+              { type: "text", text: "Descreva objetivamente esta imagem em 1-2 frases, em português, para um atendente de vendas entender o que o cliente enviou. Se houver texto visível na imagem, transcreva-o em seguida." },
               // AI SDK v7: file part com mediaType (o antigo image part é deprecated).
               { type: "file", data: buffer, mediaType: mime.split(";")[0]! },
             ],

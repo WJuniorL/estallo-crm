@@ -76,8 +76,17 @@ export interface AutomationRuleRunActionResult {
   detail?: Record<string, unknown>;
 }
 
-/** Espelha o CHECK de `automation_rule_runs.status` (migrations 0038 e 0175). */
-export type AutomationRunStatus = "success" | "failed" | "partial" | "adiado";
+/** Espelha o CHECK de `automation_rule_runs.status` (migrations 0038, 0175 e 0743). */
+export type AutomationRunStatus =
+  | "success"
+  | "failed"
+  | "partial"
+  | "adiado"
+  | "running"
+  | "waiting"
+  | "waiting_reply"
+  | "paused"
+  | "cancelled";
 
 export interface AutomationRuleRunRow {
   id: string;

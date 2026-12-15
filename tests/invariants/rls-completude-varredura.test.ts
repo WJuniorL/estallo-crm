@@ -149,6 +149,12 @@ const PROVA_PROPRIA: readonly Excecao[] = [
       "automation_rule_runs na org A; manager B não vê, manager A vê\").",
   },
   {
+    tabela: "automation_run_steps",
+    razao:
+      "tests/invariants/automacoes-duraveis-0743.test.ts (\"um membro de uma organização não " +
+      "enxerga as execuções nem os passos de outra\") prova isolamento com `countAs` real.",
+  },
+  {
     tabela: "calendar_event_types",
     razao:
       "tests/invariants/agenda-rls.test.ts — `TABELAS_DA_AGENDA`, com " +

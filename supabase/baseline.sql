@@ -53818,6 +53818,47 @@ $$;
 revoke execute on function public.fn_claim_due_automation_runs(int, int) from public, anon, authenticated;
 grant execute on function public.fn_claim_due_automation_runs(int, int) to service_role;
 
+-- LGPD: anonimizar o contato apaga o que a execução guardou DELE — o evento que a disparou
+-- (corpo da mensagem incluso), o estado (respostas) e o detalhe dos passos. A linha e o
+-- desfecho ficam (é a prova de que a regra rodou); a execução ainda viva é cancelada.
+create or replace function public.fn_redigir_automacoes_do_contato_anonimizado()
+returns trigger
+language plpgsql
+security definer
+set search_path = public, pg_temp
+as $$
+begin
+  update public.automation_rule_runs r
+     set event_snapshot = case when r.event_snapshot is null then null
+                               else jsonb_set(jsonb_set(r.event_snapshot, '{payload}', '{}'::jsonb), '{metadata}', '{}'::jsonb) end,
+         state = '{}'::jsonb,
+         actions_result = coalesce((select jsonb_agg(e - 'detail' - 'error')
+                                      from jsonb_array_elements(
+                                             case when jsonb_typeof(r.actions_result) = 'array' then r.actions_result else '[]'::jsonb end) e), '[]'::jsonb),
+         error = null,
+         status = case when r.status in ('running', 'waiting', 'waiting_reply', 'paused') then 'cancelled' else r.status end,
+         cancel_reason = case when r.status in ('running', 'waiting', 'waiting_reply', 'paused') then 'lgpd_anonimizado' else r.cancel_reason end,
+         next_eval_at = case when r.status in ('running', 'waiting', 'waiting_reply', 'paused') then null else r.next_eval_at end,
+         claimed_until = null,
+         holds_contact = false,
+         completed_at = coalesce(r.completed_at, now()),
+         updated_at = now()
+   where r.organization_id = new.organization_id
+     and r.contact_id = new.id;
+  return new;
+end;
+$$;
+
+revoke execute on function public.fn_redigir_automacoes_do_contato_anonimizado() from public, anon, authenticated;
+grant  execute on function public.fn_redigir_automacoes_do_contato_anonimizado() to service_role;
+
+drop trigger if exists trg_redigir_automacoes_ao_anonimizar on public.contacts;
+create trigger trg_redigir_automacoes_ao_anonimizar
+  after update of is_anonymized on public.contacts
+  for each row
+  when (new.is_anonymized is true and old.is_anonymized is distinct from true)
+  execute function public.fn_redigir_automacoes_do_contato_anonimizado();
+
 notify pgrst, 'reload schema';
 
 -- ---- VARREDURA anon: função nova nasce exposta em quem ATUALIZA (migration 0116) ----

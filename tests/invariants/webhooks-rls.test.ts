@@ -117,11 +117,13 @@ describe("webhook_sources + automation_rules + automation_rule_runs — RLS (mig
   });
 
   it("manager A NÃO consegue INSERT direto em automation_rule_runs (select-only p/ authenticated)", () => {
-    const inserted = writeCountAs(
-      GOV_MANAGER,
-      `insert into public.automation_rule_runs (organization_id, rule_id, status)
+    // Desde a 0743 o INSERT é revogado de `authenticated` (a barreira é o privilégio, antes da RLS).
+    expect(() =>
+      writeCountAs(
+        GOV_MANAGER,
+        `insert into public.automation_rule_runs (organization_id, rule_id, status)
        values ('${GOV_ORG}', '${WH_RULE}', 'success')`,
-    );
-    expect(inserted).toBe(0);
+      ),
+    ).toThrow(/permission denied/);
   });
 });

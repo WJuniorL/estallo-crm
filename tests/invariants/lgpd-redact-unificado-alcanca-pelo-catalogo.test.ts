@@ -257,6 +257,11 @@ const DECISOES: Record<string, Decisao> = {
     caminho: "gatilho",
     razao: "0494 (#1964): a LINHA e o estágio ficam (é o estado do lead), mas next_action (texto) e qualification (jsonb) — texto livre que cita a pessoa — são zerados na virada de is_anonymized pelo gatilho fn_redigir_conversas_ao_anonimizar (a porta da 0391 que a app já usava em lib/lgpd/cascata.ts passo 7).",
   },
+  automation_rule_runs: {
+    decidida: "redigir",
+    caminho: "gatilho",
+    razao: "0743: a execução guarda o evento que a disparou (com o corpo da mensagem), o estado (respostas do cliente) e o detalhe dos passos. A virada de is_anonymized, pelo gatilho fn_redigir_automacoes_do_contato_anonimizado, zera tudo isso e cancela a execução ainda viva; a linha e o desfecho ficam como prova de que a regra rodou.",
+  },
   // ── manter: a linha e o conteúdo ficam, por decisão ───────────────────────
   before_send_traces: {
     decidida: "manter",

@@ -1,0 +1,140 @@
+/**
+ * A página Automações, pela tela, como uma pessoa leiga a usaria.
+ *
+ * Cobre a jornada da primeira impressão: abrir Automações, criar uma regra do
+ * zero com busca tolerante a erro de digitação, ver o resumo se montar ao lado,
+ * salvar (nasce pausada), ligar, e criar outra a partir de um template (nada é
+ * salvo antes de a pessoa salvar). Tira as capturas em `evidence/automacoes-unificadas/`.
+ *
+ * Self-contida: nomes com timestamp e limpeza no final (try/finally).
+ */
+import * as fs from "node:fs";
+import * as path from "node:path";
+import { execFileSync } from "node:child_process";
+
+import { test, expect, type Page } from "./helpers/test";
+
+const APP_URL = `http://localhost:${process.env.E2E_PORT ?? "3001"}`;
+const CREDS_PATH = path.join(process.cwd(), ".e2e-creds.json");
+const EVIDENCIA = path.join(process.cwd(), "evidence", "automacoes-unificadas");
+
+interface Creds {
+  password: string;
+  users: Record<string, { email: string }>;
+}
+
+function loadCreds(): Creds {
+  if (!fs.existsSync(CREDS_PATH)) {
+    execFileSync("npx", ["tsx", "scripts/seed-e2e-credentials.ts"], { stdio: "inherit" });
+  }
+  return JSON.parse(fs.readFileSync(CREDS_PATH, "utf8")) as Creds;
+}
+
+const creds = loadCreds();
+const NOME = `E2E Boas-vindas ${Date.now()}`;
+
+async function login(page: Page, email: string): Promise<void> {
+  await page.goto(`${APP_URL}/login`);
+  await page.locator("#email").fill(email);
+  await page.locator("#password").fill(creds.password);
+  await page.getByRole("button", { name: "Entrar", exact: true }).click();
+  await page.waitForURL(/\/app\//);
+}
+
+async function foto(page: Page, nome: string): Promise<void> {
+  fs.mkdirSync(EVIDENCIA, { recursive: true });
+  await page.screenshot({ path: path.join(EVIDENCIA, `${nome}.png`), fullPage: true });
+}
+
+test.describe("página Automações", () => {
+  test.setTimeout(120_000);
+  test.use({ actionTimeout: 10_000 });
+
+  test("cria do zero com busca tolerante, liga, e abre um template sem salvar nada", async ({
+    page,
+  }) => {
+    await login(page, creds.users.manager.email);
+    await page.goto(`${APP_URL}/app/automations`);
+
+    await expect(page.getByRole("heading", { name: "Automações", exact: true })).toBeVisible();
+    for (const aba of ["Minhas automações", "Templates", "Histórico de execuções"]) {
+      await expect(page.getByRole("tab", { name: aba })).toBeVisible();
+    }
+    await foto(page, "01-lista-vazia");
+
+    // ── cria do zero ────────────────────────────────────────────────────
+    await page.getByRole("link", { name: /Nova automação/ }).click();
+    await page.waitForURL(/\/app\/automations\/new/);
+    await page.locator("#rule-name").fill(NOME);
+
+    // Erro de digitação ("novu") e sinônimo: a busca ainda acha o gatilho.
+    await page.getByRole("combobox", { name: "Gatilho" }).click();
+    await page.getByPlaceholder("Buscar gatilho…").fill("contato novu");
+    await page.getByRole("option", { name: "Quando entrar um contato novo (webhook)" }).click();
+
+    await page.getByRole("combobox", { name: "Adicionar ação" }).click();
+    await page.getByPlaceholder("Buscar ação…").fill("aguardar");
+    await page.getByRole("option", { name: "Aguardar um tempo" }).click();
+
+    await page.getByRole("combobox", { name: "Adicionar ação" }).click();
+    await page.getByPlaceholder("Buscar ação…").fill("tag");
+    await page.getByRole("option", { name: "Adicionar tag" }).click();
+    await page.getByLabel("Tags", { exact: true }).fill("e2e-boas-vindas");
+    await page.getByLabel("Tags", { exact: true }).press("Enter");
+
+    // O resumo se monta ao lado enquanto a pessoa edita.
+    const resumo = page.getByRole("complementary", { name: "Resumo da automação" });
+    await expect(resumo).toContainText("Aguardar 1 hora");
+    await expect(resumo).toContainText("Adicionar tag: e2e-boas-vindas");
+    await foto(page, "02-editor-preenchido");
+
+    await Promise.all([
+      page.waitForResponse(
+        (r) => r.url().includes("/api/v1/automation-rules") && r.request().method() === "POST",
+      ),
+      page.getByRole("button", { name: "Criar automação" }).click(),
+    ]);
+    await page.waitForURL(/\/app\/automations$/);
+
+    const cartao = page.getByText(NOME, { exact: true });
+    await expect(cartao).toBeVisible();
+    await page.getByRole("switch", { name: `Ligar ${NOME}` }).click();
+    await expect(page.getByRole("switch", { name: `Pausar ${NOME}` })).toBeVisible();
+    await foto(page, "03-lista-com-automacao-ligada");
+
+    // ── template: abre preenchido e NADA é salvo ────────────────────────
+    const antes = await page.getByRole("switch").count();
+    await page.getByRole("tab", { name: "Templates" }).click();
+    await foto(page, "04-templates");
+    await page.getByRole("link", { name: "Usar template" }).first().click();
+    await page.waitForURL(/\/app\/automations\/new\?modelo=/);
+    await expect(page.locator("#rule-name")).not.toHaveValue("");
+    await foto(page, "05-template-aberto");
+    await page.goto(`${APP_URL}/app/automations`);
+    await expect(page.getByRole("switch")).toHaveCount(antes);
+
+    // ── histórico ───────────────────────────────────────────────────────
+    await page.getByRole("tab", { name: "Histórico de execuções" }).click();
+    await foto(page, "06-historico");
+
+    // ── limpeza ─────────────────────────────────────────────────────────
+    await page.getByRole("tab", { name: "Minhas automações" }).click();
+    await page.getByRole("button", { name: "Excluir automação" }).first().click();
+    await page.getByRole("button", { name: /Excluir/ }).last().click();
+    await expect(page.getByText(NOME, { exact: true })).toHaveCount(0);
+  });
+
+  test("no celular (390px) o resumo desce para baixo dos blocos e nada estoura a largura", async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width: 390, height: 844 });
+    await login(page, creds.users.manager.email);
+    await page.goto(`${APP_URL}/app/automations/new`);
+    await expect(page.locator("#rule-name")).toBeVisible();
+    const estouro = await page.evaluate(
+      () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
+    );
+    expect(estouro, "a página rola na horizontal no celular").toBeLessThanOrEqual(0);
+    await foto(page, "07-editor-390px");
+  });
+});

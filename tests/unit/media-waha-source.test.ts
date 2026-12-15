@@ -69,7 +69,17 @@ describe("fetchWahaMedia", () => {
     );
   });
 
-  it("rejeita mídia acima de 50MB", async () => {
+  it("aceita exatamente 15 MiB e aborta em 15 MiB + 1, mesmo sem content-length", async () => {
+    const teto = 15 * 1024 * 1024;
+    for (const [bytes, aceita] of [[teto, true], [teto + 1, false]] as const) {
+      vi.stubGlobal("fetch", vi.fn().mockResolvedValue(new Response(new Uint8Array(bytes), { status: 200 })));
+      const pedido = fetchWahaMedia(`${WAHA_BASE}/api/files/a.bin`);
+      if (aceita) expect((await pedido).buffer.byteLength).toBe(teto);
+      else await expect(pedido).rejects.toThrow(MediaTooLargeError);
+    }
+  });
+
+  it("rejeita pelo content-length declarado", async () => {
     vi.stubGlobal(
       "fetch",
       vi.fn().mockResolvedValue(

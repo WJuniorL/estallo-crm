@@ -43,6 +43,8 @@ import type { WahaEnvelope, WahaPayload } from "@/lib/waha/envelope";
 import { bareWaMessageId, chatIdFromWaMessageId, wahaEchoExternalIds } from "@/lib/waha/message-id";
 import { logger } from "@/lib/logger";
 import { nomeDeArquivoLimpo } from "@/lib/messaging/media/nome-de-arquivo";
+import { MARCADOR_NAO_LIDA } from "@/lib/messaging/media/derivable";
+import { AVISO_MIDIA_ACIMA_DO_LIMITE, MAX_INBOUND_MEDIA_BYTES } from "@/lib/messaging/media/types";
 import {
   ehNumeroInternoDeAviso,
   registrarMensagemIgnorada,
@@ -336,6 +338,62 @@ export function mediaUrlOf(p: WahaPayload): string | null {
 /** MIME da mídia: idem (payload.media.mimetype é o campo do NOWEB atual). */
 export function mediaMimeOf(p: WahaPayload): string | null {
   return p.mimetype ?? p.media?.mimetype ?? null;
+}
+
+/** Tamanho declarado pelo NOWEB (`_data.message.*.fileLength`: número, texto ou Long). */
+export function tamanhoDeclaradoOf(p: WahaPayload): number | null {
+  type Partes = Record<string, { fileLength?: unknown; message?: Partes } | undefined>;
+  const msg = (p._data as { message?: Partes } | undefined)?.message;
+  if (!msg || typeof msg !== "object") return null;
+  const partes = msg.documentWithCaptionMessage?.message ?? msg;
+  for (const chave of ["imageMessage", "videoMessage", "audioMessage", "documentMessage", "stickerMessage", "ptvMessage"]) {
+    const v = partes[chave]?.fileLength;
+    if (v == null) continue;
+    if (typeof v === "object") {
+      const { low, high } = v as { low?: number; high?: number };
+      return (high ?? 0) * 2 ** 32 + ((low ?? 0) >>> 0);
+    }
+    const n = Number(v);
+    return Number.isFinite(n) ? n : null;
+  }
+  return null;
+}
+
+const TIPOS_COM_ARQUIVO = new Set(["image", "video", "audio", "document", "sticker"]);
+
+/**
+ * Colunas de mídia da linha que vai nascer. Arquivo acima do teto, ou anunciado
+ * sem URL, não é baixado: o motivo fica em `metadata` e a IA recebe o marcador de
+ * "não li" (só na entrada). A `media_url` do arquivo grande fica, para a conversa
+ * mostrar o anexo; quem baixa olha `media_status`.
+ */
+export function midiaDaMensagem(p: WahaPayload, direction: "inbound" | "outbound") {
+  const url = mediaUrlOf(p);
+  const tamanho = tamanhoDeclaradoOf(p);
+  const grande = tamanho !== null && tamanho > MAX_INBOUND_MEDIA_BYTES;
+  const semArquivo = !url && p.hasMedia === true && TIPOS_COM_ARQUIVO.has(resolveMessageType(p));
+  const motivo = grande
+    ? AVISO_MIDIA_ACIMA_DO_LIMITE
+    : semArquivo
+      ? "O WhatsApp não entregou o arquivo."
+      : null;
+  return {
+    baixar: Boolean(url) && !grande,
+    colunas: {
+      media_url: url,
+      media_mime: mediaMimeOf(p),
+      ...(tamanho !== null ? { media_size_bytes: tamanho } : {}),
+      ...(motivo
+        ? {
+            media_derived_status: "skipped",
+            ...(direction === "inbound" ? { media_derived_text: MARCADOR_NAO_LIDA } : {}),
+          }
+        : {}),
+    },
+    metadata: motivo
+      ? { media_status: grande ? "too_large" : "failed", media_derived_motivo: motivo }
+      : {},
+  };
 }
 
 /**
@@ -636,8 +694,7 @@ async function ingerirMensagemDeGrupo(
       externalId: p.id,
       type: resolveMessageType(p),
       body: bodyOf(p),
-      mediaUrl: mediaUrlOf(p),
-      mediaMime: mediaMimeOf(p),
+      midia: midiaDaMensagem(p, direction),
       temMidia: p.hasMedia === true,
       sentAt: dataDoTimestamp(p.timestamp, now),
       // `fromMe`: quem escreveu é o dono do número — o `pushName` é o da loja.
@@ -1011,6 +1068,7 @@ async function handleInbound(
 
   const now = new Date().toISOString();
   const nomeDoArquivo = mediaFilenameOf(p);
+  const midia = midiaDaMensagem(p, "inbound");
   const { data: insertedMessage, error: insertErr } = await admin
     .from("messages")
     .insert({
@@ -1024,8 +1082,7 @@ async function handleInbound(
       status: "delivered",
       ack: p.ack ?? null,
       body: texto,
-      media_url: mediaUrlOf(p),
-      media_mime: mediaMimeOf(p),
+      ...midia.colunas,
       sent_via: "external_device",
       sent_at: dataDoTimestamp(p.timestamp, now),
       delivered_at: now,
@@ -1046,6 +1103,7 @@ async function handleInbound(
         // Cartão do anúncio de "Clique para o WhatsApp" na bolha (thumb + link),
         // como no app. Chaves documentadas em `cartaoDoAnuncio`.
         ...(atribuicao ? { anuncio: cartaoDoAnuncio(atribuicao) } : {}),
+        ...midia.metadata,
       },
     })
     .select("id")
@@ -1151,7 +1209,7 @@ async function handleInbound(
   // alcançável pelo `message_id` que o gatilho manda.
   if (insertedMessage?.id) {
     const inboundMessageId = insertedMessage.id;
-    if (mediaUrlOf(p)) {
+    if (midia.baixar) {
       admin
         .rpc("emit_event" as never, {
           p_event_type: "media.persist_requested",
@@ -1457,6 +1515,7 @@ async function handleOutboundFromUserPhone(
 
   const now = new Date().toISOString();
   const nomeDoArquivo = mediaFilenameOf(p);
+  const midia = midiaDaMensagem(p, "outbound");
   const { data: insertedOutbound, error: insertErr } = await admin
     .from("messages")
     .insert({
@@ -1470,8 +1529,7 @@ async function handleOutboundFromUserPhone(
       status: "sent",
       ack: p.ack ?? null,
       body: bodyOf(p),
-      media_url: mediaUrlOf(p),
-      media_mime: mediaMimeOf(p),
+      ...midia.colunas,
       sent_via: "external_device",
       sent_at: dataDoTimestamp(p.timestamp, now),
       reply_to_message_id: citadaId,
@@ -1484,6 +1542,7 @@ async function handleOutboundFromUserPhone(
         ...(nomeDoArquivo ? { media_filename: nomeDoArquivo } : {}),
         // Encaminhada: a bolha mostra o selo, como no app.
         ...(encaminhamentoDoPayload(p) ?? {}),
+        ...midia.metadata,
       },
     })
     .select("id")
@@ -1641,7 +1700,7 @@ async function handleOutboundFromUserPhone(
     },
   });
 
-  if (insertedOutbound?.id && mediaUrlOf(p)) {
+  if (insertedOutbound?.id && midia.baixar) {
     admin
       .rpc("emit_event" as never, {
         p_event_type: "media.persist_requested",

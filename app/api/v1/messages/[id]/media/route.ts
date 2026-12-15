@@ -14,6 +14,7 @@ import { loadAuthUser } from "@/lib/auth/server";
 import { orgAtivaDaApi } from "@/lib/auth/require-role";
 import { traduzir } from "@/lib/i18n/dicionario";
 import { logger } from "@/lib/logger";
+import { AVISO_MIDIA_ACIMA_DO_LIMITE, MediaTooLargeError } from "@/lib/messaging/media/types";
 import {
   CHANNEL_SESSION_REF_COLUMNS,
   DEFAULT_CHANNEL_PROVIDER,
@@ -67,6 +68,10 @@ export async function GET(_req: NextRequest, ctx: RouteCtx): Promise<Response> {
   }
   if (!msg) {
     return fail("not_found", t("Mensagem sem mídia."), 404, { requestId });
+  }
+  // Acima do teto de entrada: não se busca no provedor nem sob demanda.
+  if ((msg.metadata as { media_status?: string } | null)?.media_status === "too_large") {
+    return fail("payload_too_large", t(AVISO_MIDIA_ACIMA_DO_LIMITE), 413, { requestId });
   }
   if (!msg.media_storage_path && !msg.media_url) {
     // A mídia foi podada pela retenção (o marcador `expired` da migration 0557 é
@@ -152,7 +157,10 @@ export async function GET(_req: NextRequest, ctx: RouteCtx): Promise<Response> {
           "X-Request-Id": requestId,
         },
       });
-    } catch {
+    } catch (err) {
+      if (err instanceof MediaTooLargeError) {
+        return fail("payload_too_large", t(AVISO_MIDIA_ACIMA_DO_LIMITE), 413, { requestId });
+      }
       return fail("bad_gateway", t("Mídia indisponível no momento."), 502, { requestId });
     }
   }

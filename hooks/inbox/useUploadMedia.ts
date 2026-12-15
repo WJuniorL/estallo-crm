@@ -3,6 +3,7 @@ import { useMutation } from "@tanstack/react-query";
 
 import { showApiError } from "@/components/feedback/ApiErrorToast";
 import { ApiError, type ApiErrorBody } from "@/lib/api/types";
+import { MAX_OUTBOUND_MEDIA_BYTES } from "@/lib/messaging/media/types";
 
 export interface UploadedMedia {
   storage_path: string;
@@ -31,6 +32,10 @@ export function useUploadMedia() {
       filename?: string;
       destino?: DestinoDoUpload;
     }) => {
+      // O servidor recusa do mesmo jeito; aqui só evita subir 40 MB para ouvir "não".
+      if (args.file.size > MAX_OUTBOUND_MEDIA_BYTES) {
+        throw new ApiError(413, "payload_too_large", undefined, "", "Arquivo acima de 16 MB.");
+      }
       const form = new FormData();
       form.append("file", args.file, args.filename ?? (args.file instanceof File ? args.file.name : "audio"));
       const rota = args.destino === "nota" ? "notes/media" : "media";

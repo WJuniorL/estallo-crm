@@ -296,7 +296,10 @@ export const aiClassifyConfigSchema = z
 export const TIPOS_DE_ANEXO = ['image', 'video', 'audio', 'document'] as const;
 export type TipoDeAnexo = (typeof TIPOS_DE_ANEXO)[number];
 
-/** 50 MB, o teto do envio de mídia (`MAX_MEDIA_BYTES`). Escrito aqui para o esquema não importar o módulo de mensagens. */
+/**
+ * Teto de LEITURA de um grafo já salvo. O de envio (16 MB) é cobrado no upload e no envio;
+ * apertar aqui faria um fluxo antigo com anexo grande deixar de abrir inteiro.
+ */
 const TAMANHO_MAXIMO_DO_ANEXO = 50 * 1024 * 1024;
 
 /**

@@ -3,12 +3,9 @@ import { useT } from "@/hooks/i18n/useT";
 import { DERIVACAO_TERMINADA, MARCADOR_NAO_LIDA } from "@/lib/messaging/media/derivable";
 import type { Message } from "@/lib/types/messaging";
 
+import { AnexoSobDemanda } from "./AnexoSobDemanda";
 import { AudioPlayer } from "./AudioPlayer";
-import { DocumentCard } from "./DocumentCard";
-import { ImageMedia } from "./ImageMedia";
 import { nomeOriginalDoDocumento } from "./media-utils";
-import { StickerMedia } from "./StickerMedia";
-import { VideoMedia } from "./VideoMedia";
 
 /**
  * Quanto tempo o balão sustenta o "Transcrevendo…" de um áudio ainda sem
@@ -24,9 +21,8 @@ import { VideoMedia } from "./VideoMedia";
 const TETO_AVISO_TRANSCREVENDO_MS = 10 * 60_000;
 
 /**
- * Dispatcher de mídia por message.type (Onda 1). Tipo com mídia mas sem
- * renderer dedicado (location/contact futuros) cai no DocumentCard —
- * sempre dá pro atendente baixar o arquivo.
+ * Dispatcher de mídia por message.type (Onda 1). Só o áudio carrega sozinho; o
+ * resto é cartão com "Baixar". Tipo sem renderer dedicado cai em documento.
  */
 export function MediaRenderer({
   message,
@@ -38,11 +34,34 @@ export function MediaRenderer({
 }) {
   const t = useT();
   const isOutbound = message.direction === "outbound";
+  const meta = (message.metadata ?? {}) as Record<string, unknown>;
+  const acimaDoLimite = meta.media_status === "too_large";
+  const cartao = (tipo: "image" | "video" | "sticker" | "document" | "audio") => (
+    <AnexoSobDemanda
+      messageId={message.id}
+      tipo={tipo}
+      mime={message.media_mime}
+      sizeBytes={message.media_size_bytes}
+      storagePath={message.media_storage_path}
+      isOutbound={isOutbound}
+      fileName={nomeOriginalDoDocumento(message.metadata)}
+      acimaDoLimite={acimaDoLimite}
+      indisponivel={!message.media_url && !message.media_storage_path}
+      naoLida={
+        message.media_derived_status === "failed" || message.media_derived_text === MARCADOR_NAO_LIDA
+          ? ((meta.media_derived_motivo as string | undefined) ?? "")
+          : null
+      }
+    />
+  );
+  const tipo = ["image", "video", "sticker", "audio"].includes(message.type)
+    ? (message.type as "image" | "video" | "sticker" | "audio")
+    : "document";
+  // Áudio sem arquivo não tem player a mostrar: vira o mesmo cartão, sem botão.
+  if (acimaDoLimite || (tipo === "audio" && !message.media_url && !message.media_storage_path)) {
+    return cartao(tipo);
+  }
   switch (message.type) {
-    case "image":
-      return <ImageMedia messageId={message.id} alt={t("Imagem recebida")} />;
-    case "sticker":
-      return <StickerMedia messageId={message.id} />;
     case "audio": {
       const pronto = message.media_derived_status === "ready";
       const transcricao = message.media_derived_text?.trim();
@@ -90,20 +109,9 @@ export function MediaRenderer({
         </div>
       );
     }
-    case "video":
-      return <VideoMedia messageId={message.id} />;
     case "contact":
       return null;
     default:
-      return (
-        <DocumentCard
-          messageId={message.id}
-          mime={message.media_mime}
-          sizeBytes={message.media_size_bytes}
-          storagePath={message.media_storage_path}
-          isOutbound={isOutbound}
-          fileName={nomeOriginalDoDocumento(message.metadata)}
-        />
-      );
+      return cartao(tipo);
   }
 }

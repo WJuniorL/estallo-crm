@@ -10,7 +10,7 @@ import { type NextRequest } from "next/server";
 import { fail, ok } from "@/lib/api/wrappers";
 import { resolveAuthDual, tetoDeEscritaDoToken } from "@/lib/api/auth-dual";
 import { IDIOMA_PADRAO } from "@/lib/i18n/idiomas";
-import { extFromMime, MAX_MEDIA_BYTES } from "@/lib/messaging/media/types";
+import { extFromMime, MAX_OUTBOUND_MEDIA_BYTES } from "@/lib/messaging/media/types";
 import { validateOutboundMedia } from "@/lib/messaging/media/upload-validation";
 import { transcodificarNotaDeVoz } from "@/lib/messaging/media/voice-transcode";
 import { createAdminClient } from "@/lib/supabase/admin";
@@ -32,7 +32,7 @@ export async function POST(req: NextRequest, ctx: RouteCtx): Promise<Response> {
   // spec 13 §4: escrita é agent+ (viewer é read-only). Esta rota era a ÚNICA de
   // escrita em conversations/[id]/* sem o gate — e como a policy de SELECT deixa
   // o viewer enxergar toda conversa da org, o papel mais fraco do tenant tinha
-  // escrita irrestrita no bucket (50 MB por arquivo, com service_role). A irmã
+  // escrita irrestrita no bucket (16 MB por arquivo, com service_role). A irmã
   // claim/route.ts:35 é o modelo literal.
   // Sessão de navegador OU token de servidor: é o primeiro passo do envio de
   // mídia, e quem envia por token precisa subir o arquivo antes de mandar.
@@ -46,7 +46,7 @@ export async function POST(req: NextRequest, ctx: RouteCtx): Promise<Response> {
   // Rota que aceita Bearer (PUBLIC_PATHS): o que não for contado aqui não é
   // contado em lugar nenhum — mesmo teto das irmãs que já aplicam sobre
   // resolveAuthDual. Upstream de mídia é exatamente o tipo de escrita em laço
-  // que o teto existe para conter (cada upload sobe arquivo de até 50 MB).
+  // que o teto existe para conter (cada upload sobe arquivo de até 16 MB).
   const teto = await tetoDeEscritaDoToken(authz, "conversation_media", requestId);
   if (teto) return teto;
   // O ramo do token não carrega idioma de usuário: cai no padrão do produto.
@@ -73,8 +73,8 @@ export async function POST(req: NextRequest, ctx: RouteCtx): Promise<Response> {
   // o corpo inteiro. 1MB de slack pro overhead de multipart; o check
   // autoritativo continua o file.size pós-parse (Content-Length pode mentir).
   const declared = Number(req.headers.get("content-length") ?? 0);
-  if (declared > MAX_MEDIA_BYTES + 1_048_576) {
-    return fail("payload_too_large", t("Arquivo acima de 50MB."), 413, { requestId });
+  if (declared > MAX_OUTBOUND_MEDIA_BYTES + 1_048_576) {
+    return fail("payload_too_large", t("Arquivo acima de 16 MB."), 413, { requestId });
   }
 
   const form = await req.formData().catch(() => null);

@@ -39,25 +39,29 @@ function msg(over: Partial<Message>): Message {
 const UM_DIA_DEPOIS = Date.parse("2026-07-21T20:00:00.000Z") + 24 * 60 * 60_000;
 
 describe("MediaRenderer", () => {
-  it("image → ImageMedia", () => {
-    render(<MediaRenderer agora={UM_DIA_DEPOIS} message={msg({ type: "image" })} />);
-    expect(screen.getByAltText("Imagem recebida")).toBeInTheDocument();
-  });
-  it("sticker → StickerMedia", () => {
-    render(<MediaRenderer agora={UM_DIA_DEPOIS} message={msg({ type: "sticker" })} />);
-    expect(screen.getByAltText("Figurinha")).toBeInTheDocument();
+  it.each([
+    ["image", /baixar imagem/i],
+    ["sticker", /baixar figurinha/i],
+    ["video", /baixar vídeo/i],
+  ] as const)("%s → cartão com Baixar, sem pedir o arquivo", (type, nome) => {
+    const { container } = render(<MediaRenderer agora={UM_DIA_DEPOIS} message={msg({ type })} />);
+    expect(screen.getByRole("button", { name: nome })).toBeInTheDocument();
+    expect(container.querySelector("img, video")).toBeNull();
   });
   it("audio → AudioPlayer", () => {
     render(<MediaRenderer agora={UM_DIA_DEPOIS} message={msg({ type: "audio" })} />);
     expect(screen.getByRole("button", { name: /reproduzir/i })).toBeInTheDocument();
   });
-  it("video → VideoMedia", () => {
-    const { container } = render(<MediaRenderer agora={UM_DIA_DEPOIS} message={msg({ type: "video" })} />);
-    expect(container.querySelector("video")).not.toBeNull();
-  });
-  it("document (e tipos desconhecidos) → DocumentCard", () => {
+  it("document (e tipos desconhecidos) → cartão de documento", () => {
     render(<MediaRenderer agora={UM_DIA_DEPOIS} message={msg({ type: "document", media_mime: "application/pdf" })} />);
-    expect(screen.getByRole("link", { name: /baixar pdf/i })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: /baixar pdf/i })).toBeInTheDocument();
+  });
+  it("acima do limite, até o áudio vira aviso sem botão", () => {
+    render(
+      <MediaRenderer agora={UM_DIA_DEPOIS} message={msg({ type: "audio", metadata: { media_status: "too_large" } })} />,
+    );
+    expect(screen.queryByRole("button")).toBeNull();
+    expect(screen.getByText(/ultrapassa o tamanho máximo/)).toBeInTheDocument();
   });
 });
 
@@ -91,11 +95,11 @@ describe("MediaRenderer — transcrição do áudio no balão (#2057)", () => {
 describe("MessageBubble com mídia", () => {
   it("renderiza mídia E caption juntos", () => {
     render(<MessageBubble message={msg({ type: "image", body: "olha isso" })} />);
-    expect(screen.getByAltText("Imagem recebida")).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: /baixar imagem/i })).toBeInTheDocument();
     expect(screen.getByText("olha isso")).toBeInTheDocument();
   });
   it("mensagem só-texto não renderiza mídia", () => {
     render(<MessageBubble message={msg({ type: "text", body: "oi", media_url: null })} />);
-    expect(screen.queryByAltText("Imagem recebida")).not.toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: /baixar/i })).not.toBeInTheDocument();
   });
 });

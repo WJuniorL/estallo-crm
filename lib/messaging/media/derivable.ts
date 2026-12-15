@@ -40,3 +40,6 @@ export const DERIVACAO_TERMINADA: ReadonlySet<string> = new Set(["ready", "faile
  * que pode ir para o cliente, e não no worker.
  */
 export const MARCADOR_NAO_LIDA = "[o cliente enviou uma mídia que não consegui interpretar]";
+
+/** O arquivo chegou inteiro, mas não há como ler o conteúdo. Não adianta tentar de novo. */
+export class MidiaNaoLegivelError extends Error {}

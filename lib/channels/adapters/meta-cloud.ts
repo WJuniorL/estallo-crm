@@ -19,6 +19,7 @@
  *    da bolha de voz. E a Meta **não converte** — quem manda mp3 com `voice:true` erra;
  *    o outro canal converte por nós, este não.
  */
+import { lerMidiaComTeto } from "@/lib/messaging/media/types";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { metaContactsPayload } from "@/lib/channels/meta/contact-card";
 import { graphBaseUrl } from "@/lib/channels/meta/graph-base";
@@ -258,7 +259,7 @@ export const metaCloudAdapter: ChannelAdapter = {
       throw new Error(`meta_media_download_failed: ${download.status} ${download.statusText}`.trim());
     }
 
-    const buffer = Buffer.from(await download.arrayBuffer());
+    const buffer = await lerMidiaComTeto(download);
     const mime =
       download.headers.get("content-type")?.split(";")[0]?.trim() ||
       metadata.mime_type ||

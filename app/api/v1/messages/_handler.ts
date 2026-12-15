@@ -46,6 +46,7 @@ import { canalDesativado } from "@/lib/channels/desativado";
 import { conferirDefinicao } from "@/lib/channels/conferir-definicao";
 import { estadoDaJanela } from "@/lib/channels/janela";
 import { isMediaPathOwnedBy } from "@/lib/messaging/media/upload-validation";
+import { MAX_OUTBOUND_MEDIA_BYTES } from "@/lib/messaging/media/types";
 import { assertUrlDeMidiaSegura } from "@/lib/messaging/media/url-de-midia-externa";
 import {
   buildVcard,
@@ -1118,6 +1119,14 @@ export async function sendMessageHandler(
       } else if (input.media_storage_path) {
         // Storage-first: signed URL curta só pro canal baixar (nunca base64).
         const admin = createAdminClient();
+        // O objeto guardado é a verdade sobre o tamanho (`media_size_bytes` vem de quem chama).
+        const { data: objeto, error: infoErr } = await admin.storage
+          .from("whatsapp-media")
+          .info(input.media_storage_path);
+        if (infoErr) throw new Error(`storage_info_failed: ${infoErr.message}`);
+        if ((objeto?.size ?? 0) > MAX_OUTBOUND_MEDIA_BYTES) {
+          throw new Error("media_too_large: arquivo acima de 16 MB.");
+        }
         const { data: signed, error: signErr } = await admin.storage
           .from("whatsapp-media")
           .createSignedUrl(input.media_storage_path, 600);

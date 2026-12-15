@@ -17,8 +17,11 @@ describe("validateOutboundMedia", () => {
     expect(r.ok).toBe(false);
     if (!r.ok) expect(r.code).toBe("unsupported_media_type");
   });
-  it("rejeita acima de 50MB", () => {
-    const r = validateOutboundMedia("image/jpeg", 51 * 1024 * 1024);
+  it("aceita exatamente 16 MiB", () => {
+    expect(validateOutboundMedia("image/jpeg", 16 * 1024 * 1024).ok).toBe(true);
+  });
+  it("rejeita 16 MiB + 1 byte", () => {
+    const r = validateOutboundMedia("image/jpeg", 16 * 1024 * 1024 + 1);
     expect(r.ok).toBe(false);
     if (!r.ok) expect(r.code).toBe("payload_too_large");
   });

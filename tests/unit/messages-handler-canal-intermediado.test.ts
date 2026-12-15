@@ -92,6 +92,7 @@ vi.mock("@/lib/supabase/admin", () => ({
   createAdminClient: () => ({
     storage: {
       from: () => ({
+        info: async () => ({ data: { size: 1024 }, error: null }),
         createSignedUrl: async () => ({
           data: { signedUrl: "https://signed.example/a.jpg" },
           error: null,

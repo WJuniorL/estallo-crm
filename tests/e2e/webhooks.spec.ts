@@ -171,10 +171,9 @@ test.describe("webhooks & automações — fluxo completo", () => {
       await page.keyboard.press("Escape");
 
       // --- Step 4: aba Automações — criar regra + ligar ---
-      await page.getByRole("tab", { name: "Automações" }).click();
-      await page.getByRole("button", { name: /Nova automação|Criar primeira automação/ }).click();
-      const ruleSheet = page.getByRole("dialog");
-      await expect(ruleSheet).toBeVisible();
+      await page.goto(`${APP_URL}/app/automations/new`);
+      const ruleSheet = page.locator("main");
+      await expect(ruleSheet.locator("#rule-name")).toBeVisible();
       await ruleSheet.locator("#rule-name").fill(RULE_NAME);
 
       await ruleSheet.getByRole("combobox").first().click();
@@ -295,7 +294,8 @@ test.describe("webhooks & automações — fluxo completo", () => {
       // A regra não tem condição — dispara tanto pro "Lead de Teste" (passo 3)
       // quanto pro lead real (passo 5), logo pode haver 2 cards com esse nome;
       // .first() basta pra confirmar que a automação rodou com sucesso.
-      await page.getByRole("tab", { name: "Atividade" }).click();
+      await page.goto(`${APP_URL}/app/automations`);
+      await page.getByRole("tab", { name: "Histórico de execuções" }).click();
       const runTitle = page.getByText(RULE_NAME, { exact: true }).first();
       const runCard = cardOf(runTitle);
       let found = false;
@@ -368,8 +368,7 @@ test.describe("webhooks & automações — fluxo completo", () => {
       // no finally substitui a exceção pendente) — só loga e segue.
       try {
         if (ruleCreated) {
-          await page.goto(`${APP_URL}/app/webhooks`);
-          await page.getByRole("tab", { name: "Automações" }).click();
+          await page.goto(`${APP_URL}/app/automations`);
           const ruleTitle = page.getByText(RULE_NAME, { exact: true });
           // waitFor (não .count() imediato): a lista busca via rede após a
           // troca de aba — um count() síncrono aqui pegava 0 e pulava o
@@ -385,6 +384,7 @@ test.describe("webhooks & automações — fluxo completo", () => {
           }
         }
         if (sourceId) {
+          await page.goto(`${APP_URL}/app/webhooks`);
           await page.getByRole("tab", { name: "Receber dados" }).click();
           const sourceTitle = page.getByText(SOURCE_NAME, { exact: true });
           const sourceVisible = await sourceTitle

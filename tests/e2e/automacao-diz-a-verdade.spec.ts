@@ -141,11 +141,10 @@ test.describe("a automação conta o que aconteceu de verdade", () => {
       await page.keyboard.press("Escape");
 
       // ── A automação, montada pela TELA, igual à do relato ────────────────
-      await page.getByRole("tab", { name: "Automações" }).click();
-      await page.getByRole("button", { name: /Nova automação/ }).click();
+      await page.goto(`${APP_URL}/app/automations/new`);
       await page.locator("#rule-name").fill(RULE_NAME);
 
-      const editor = page.getByRole("dialog");
+      const editor = page.locator("main");
       // QUANDO: contato novo por webhook
       await editor.getByRole("combobox").first().click();
       await page.getByRole("option", { name: /contato novo \(webhook\)/i }).click();
@@ -182,7 +181,7 @@ test.describe("a automação conta o que aconteceu de verdade", () => {
       ).toBeVisible({ timeout: 10_000 });
       await numeros.first().click();
 
-      await editor.getByRole("textbox").last().fill(`Olá {{nome}}, vi que você se cadastrou.`);
+      await editor.locator("textarea").last().fill(`Olá {{nome}}, vi que você se cadastrou.`);
 
       const [salvo] = await Promise.all([
         page.waitForResponse(
@@ -235,7 +234,8 @@ test.describe("a automação conta o que aconteceu de verdade", () => {
       ).toBeGreaterThan(0);
 
       // ── A TELA: o que a aba Atividade diz ────────────────────────────────
-      await page.getByRole("tab", { name: "Atividade" }).click();
+      await page.goto(`${APP_URL}/app/automations`);
+      await page.getByRole("tab", { name: "Histórico de execuções" }).click();
       const cartao = cardDe(page.getByText(RULE_NAME, { exact: true }).first());
       await expect(
         page.getByText(RULE_NAME, { exact: true }).first(),
@@ -299,10 +299,9 @@ test.describe("a automação conta o que aconteceu de verdade", () => {
     // a feature inteira vira "manda um JSON e reza".
     await login(page, creds.users.manager!.email);
     await page.goto(`${APP_URL}/app/webhooks`);
-    await page.getByRole("tab", { name: "Automações" }).click();
-    await page.getByRole("button", { name: /Nova automação/ }).click();
+    await page.goto(`${APP_URL}/app/automations/new`);
 
-    const editor = page.getByRole("dialog");
+    const editor = page.locator("main");
     await editor.getByRole("combobox").first().click();
     await page.getByRole("option", { name: /contato novo \(webhook\)/i }).click();
 

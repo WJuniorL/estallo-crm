@@ -266,8 +266,7 @@ test.describe("o agente organiza a operação e a tela conta quem foi", () => {
       });
 
       // ---- a tela mostra "Ativa" COM a autoria do assistente ----
-      await page.goto(`${APP_URL}/app/webhooks`);
-      await page.getByRole("tab", { name: "Automações" }).click();
+      await page.goto(`${APP_URL}/app/automations`);
       const tituloDaRegra = page.getByText(REGRA, { exact: true }).first();
       await expect(tituloDaRegra).toBeVisible({ timeout: 15_000 });
       const cardDaRegra = cardDe(tituloDaRegra);
@@ -306,8 +305,8 @@ test.describe("o agente organiza a operação e a tela conta quem foi", () => {
       ).toEqual([]);
 
       // E a tentativa TEM que estar registrada: barrar em silêncio seria pior.
-      await page.goto(`${APP_URL}/app/webhooks`);
-      await page.getByRole("tab", { name: "Atividade" }).click();
+      await page.goto(`${APP_URL}/app/automations`);
+      await page.getByRole("tab", { name: "Histórico de execuções" }).click();
       const execucao = page.getByText(REGRA, { exact: true }).first();
       await expect(execucao).toBeVisible({ timeout: 20_000 });
       // A tentativa barrada TEM que aparecer como falha: barrar em silêncio

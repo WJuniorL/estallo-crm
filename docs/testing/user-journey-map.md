@@ -3497,7 +3497,7 @@ celular com tema escuro em `evidence/otis/e2e-recarga-artes-celular.png`.
 
 ## J-dashboard-tres-abas — Dashboard com vendas, IA e atendimento `[P1]` (2026-12-15)
 
-Spec: `tests/e2e/dashboard-tres-abas.spec.ts`. Evidência: `evidence/dashboard-tres-abas/`.
+Spec: `tests/e2e/dashboard-tres-abas.spec.ts`. Evidência: `evidence/dashboard-tres-abas/01-vazio.png`, `evidence/dashboard-tres-abas/02-visao-geral.png`, `evidence/dashboard-tres-abas/03-inteligencia-artificial.png`, `evidence/dashboard-tres-abas/04-atendimento-na-fila.png`, `evidence/dashboard-tres-abas/05-criterios.png`, `evidence/dashboard-tres-abas/06-celular-atendimento.png`, `evidence/dashboard-tres-abas/06-celular-geral.png`, `evidence/dashboard-tres-abas/06-celular-ia.png`.
 
 - Organização nova: sem número inventado; taxa "Sem base" e aviso de histórico insuficiente.
 - Visão geral: ganho, perda com motivo e carteira conferem com os negócios criados. O motivo abre a lista, a lista exporta CSV sem fórmula executável e a linha leva ao negócio.

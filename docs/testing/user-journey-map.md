@@ -3494,3 +3494,14 @@ celular com tema escuro em `evidence/otis/e2e-recarga-artes-celular.png`.
 - **Faixas no topo e hidratação** — `evidence/otis/08-faixas-coins-1024.png`, `evidence/otis/08-faixas-coins-1440.png`, `evidence/otis/08-faixas-coins-360.png`, `evidence/otis/08-faixas-coins-cobranca-conexao-1024.png`, `evidence/otis/08-faixas-coins-cobranca-conexao-1440.png`, `evidence/otis/08-faixas-coins-cobranca-conexao-360.png`, `evidence/otis/08-faixas-rolado.png`, `evidence/otis/08-faixas-sem-faixa-1024.png`, `evidence/otis/08-faixas-sem-faixa-1440.png`, `evidence/otis/08-faixas-sem-faixa-360.png`, `evidence/otis/08-notificacoes-sem-erro.png`.
 - **Visibilidade do custo** — `evidence/otis/09-custo-billing-admin.png`, `evidence/otis/09-custo-billing-plataforma.png`, `evidence/otis/09-custo-usage-admin.png`, `evidence/otis/09-custo-usage-plataforma.png`.
 - **Telas em espanhol** — `evidence/otis/es-agente-teto.png`, `evidence/otis/es-chat-otis.png`, `evidence/otis/es-notificacoes.png`, `evidence/otis/es-otis-no-inbox.png`, `evidence/otis/es-otis-sem-coins-agente.png`, `evidence/otis/es-sem-coins-admin.png`, `evidence/otis/es-uso-de-ia.png`.
+
+## J-dashboard-tres-abas — Dashboard com vendas, IA e atendimento `[P1]` (2026-12-15)
+
+Spec: `tests/e2e/dashboard-tres-abas.spec.ts`. Evidência: `evidence/dashboard-tres-abas/`.
+
+- Organização nova: sem número inventado; taxa "Sem base" e aviso de histórico insuficiente.
+- Visão geral: ganho, perda com motivo e carteira conferem com os negócios criados. O motivo abre a lista, a lista exporta CSV sem fórmula executável e a linha leva ao negócio.
+- Filtro de funil com busca pelo teclado; período no endereço da página; data futura recusada.
+- Uma conversa percorre IA, transferência, fila, resposta da equipe e encerramento. Cada passo muda o número certo, gravado pelos gatilhos da migration 0746.
+- Celular a 360 px nas três abas, em tema escuro, sem rolagem lateral.
+- Atendente: sem a aba de IA, e as três rotas de IA respondem 403.

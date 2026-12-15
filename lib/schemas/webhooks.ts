@@ -185,9 +185,62 @@ export const TRIGGER_EVENTS = Object.keys(ENTIDADE_ESPERADA_POR_GATILHO) as [
 
 export const conditionSchema = z.object({
   field: z.string().min(1).max(200),
-  op: z.enum(["eq", "neq", "contains"]),
+  op: z.enum(["eq", "neq", "contains", "gte", "lte", "exists", "not_exists"]),
+  /** `exists`/`not_exists` não comparam com nada: o valor pode ir vazio. */
   value: z.string().max(500),
 });
+
+/** E (todas) ou OU (qualquer uma) — a lógica que une uma lista de condições. */
+export const condicaoLogicaSchema = z.enum(["and", "or"]);
+
+/**
+ * O que toda ação pode carregar, além do próprio `config`:
+ * - `only_if`: o "Só se" — a ação só roda quando as condições valem; senão é
+ *   pulada (e registrada como pulada, nunca some do histórico);
+ * - `on_error`: o que fazer se ela falhar — `stop` (padrão, o comportamento de
+ *   sempre) ou `continue`.
+ * Opcionais de propósito: as regras gravadas não têm as chaves e seguem iguais.
+ */
+const envelopeDaAcao = {
+  only_if: z
+    .object({
+      conditions: z.array(conditionSchema).min(1).max(10),
+      logic: condicaoLogicaSchema.default("and"),
+    })
+    .optional(),
+  on_error: z.enum(["stop", "continue"]).optional(),
+};
+const comEnvelope = <S extends z.ZodRawShape>(acao: z.ZodObject<S>) => acao.extend(envelopeDaAcao);
+
+/** Ações de espera: só existem num run durável (`lib/automation/run-executor.ts`). */
+const acoesDeEspera = [
+  z.object({
+    type: z.literal("wait"),
+    config: z
+      .object({
+        /** Prazo fixo, em minutos (até 1 ano). */
+        minutes: z.number().int().min(1).max(525600).optional(),
+        /** Ou até a próxima ocorrência desta hora (`HH:MM`, fuso da organização). */
+        until_time: z.string().regex(/^([01]\d|2[0-3]):[0-5]\d$/).optional(),
+      })
+      .refine((c) => (c.minutes === undefined) !== (c.until_time === undefined), {
+        message: "Escolha um prazo em minutos OU uma hora do dia — um dos dois, não os dois.",
+      }),
+  }),
+  z.object({
+    type: z.literal("wait_for_reply"),
+    config: z.object({
+      /** Quanto esperar a resposta antes de seguir sem ela. */
+      timeout_minutes: z.number().int().min(1).max(43200),
+      /** Campo do estado da execução onde guardar o texto da resposta. */
+      save_to: z.string().trim().min(1).max(60).optional(),
+    }),
+  }),
+  z.object({
+    type: z.literal("finish"),
+    config: z.object({ outcome: z.enum(["converted", "exhausted", "custom"]) }),
+  }),
+] as const;
 
 /**
  * As ações FIXAS do motor — a fonte única de "que ações existem, e com que
@@ -353,7 +406,15 @@ export const aiDecideSchema = z.object({
   }),
 });
 
-export const actionSchema = z.discriminatedUnion("type", [...acoesFixas, aiDecideSchema]);
+const ae = acoesFixas;
+const ad = acoesDeEspera;
+// Um por um, de propósito: um `.map` perderia o tipo do `config` de cada ação.
+export const actionSchema = z.discriminatedUnion("type", [
+  comEnvelope(ae[0]), comEnvelope(ae[1]), comEnvelope(ae[2]), comEnvelope(ae[3]), comEnvelope(ae[4]),
+  comEnvelope(ae[5]), comEnvelope(ae[6]), comEnvelope(ae[7]), comEnvelope(ae[8]),
+  comEnvelope(ad[0]), comEnvelope(ad[1]), comEnvelope(ad[2]),
+  comEnvelope(aiDecideSchema),
+]);
 
 export const createWebhookSourceSchema = z.object({
   name: z.string().min(1).max(120),
@@ -381,7 +442,10 @@ export const createAutomationRuleSchema = z
     name: z.string().min(1).max(120),
     trigger_event: z.enum(TRIGGER_EVENTS),
     conditions: z.array(conditionSchema).max(10).default([]),
-    actions: z.array(actionSchema).min(1).max(10),
+    condition_logic: condicaoLogicaSchema.default("and"),
+    /** Política da regra: ver `lib/automation/settings.ts`. */
+    settings: z.record(z.string(), z.unknown()).default({}),
+    actions: z.array(actionSchema).min(1).max(20),
     /**
      * O que o gatilho precisa saber além do nome dele (#989).
      *
@@ -467,7 +531,9 @@ export const updateAutomationRuleSchema = z
     name: z.string().min(1).max(120).optional(),
     trigger_event: z.enum(TRIGGER_EVENTS).optional(),
     conditions: z.array(conditionSchema).max(10).optional(),
-    actions: z.array(actionSchema).min(1).max(10).optional(),
+    condition_logic: condicaoLogicaSchema.optional(),
+    settings: z.record(z.string(), z.unknown()).optional(),
+    actions: z.array(actionSchema).min(1).max(20).optional(),
     trigger_config: z.record(z.string(), z.unknown()).optional(),
     is_active: z.boolean().optional(),
   })

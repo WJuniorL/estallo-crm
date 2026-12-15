@@ -23,13 +23,22 @@ export async function GET(req: NextRequest): Promise<Response> {
   const rawLimit = Number(req.nextUrl.searchParams.get("limit"));
   const limit = Math.min(Number.isFinite(rawLimit) && rawLimit > 0 ? rawLimit : DEFAULT_LIMIT, MAX_LIMIT);
 
+  const status = req.nextUrl.searchParams.get("status");
+  const ruleId = req.nextUrl.searchParams.get("rule_id");
+
   const supabase = await createClient();
-  const { data, error } = await supabase
+  let consulta = supabase
     .from("automation_rule_runs")
-    .select("*, automation_rules(name)")
+    // Sem `event_snapshot`/`actions_snapshot`/`state`: o evento guarda o corpo da mensagem do cliente e a lista não precisa dele.
+    .select(
+      "id, rule_id, event_id, status, actions_result, error, created_at, updated_at, contact_id, lead_id, cursor, next_eval_at, outcome, cancel_reason, source, mode, automation_rules(name)",
+    )
     .eq("organization_id", activeOrg.orgId)
     .order("created_at", { ascending: false })
     .limit(limit);
+  if (status && /^[a-z_]{1,20}$/.test(status)) consulta = consulta.eq("status", status);
+  if (ruleId && /^[0-9a-f-]{36}$/i.test(ruleId)) consulta = consulta.eq("rule_id", ruleId);
+  const { data, error } = await consulta;
   if (error) return fail("internal_error", error.message, 500, { requestId });
 
   return ok(data ?? [], { requestId });

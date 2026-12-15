@@ -44,6 +44,7 @@ vi.mock("@/hooks/webhooks/useAutomationRules", () => ({
     isRefetching: false,
   }),
   useResendAutomationRun: () => ({ mutate: vi.fn(), isPending: false }),
+  useControlAutomationRun: () => ({ mutate: vi.fn(), isPending: false }),
 }));
 vi.mock("@/hooks/i18n/useT", () => ({ useT: () => (texto: string) => texto }));
 vi.mock("@/hooks/i18n/useLocaleDeData", () => ({

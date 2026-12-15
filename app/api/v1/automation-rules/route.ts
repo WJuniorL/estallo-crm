@@ -91,6 +91,8 @@ export async function POST(req: NextRequest): Promise<Response> {
       name: parsed.data.name,
       trigger_event: parsed.data.trigger_event,
       conditions: parsed.data.conditions,
+      condition_logic: parsed.data.condition_logic,
+      settings: parsed.data.settings,
       actions: safeActions,
       // O gatilho de data do funil (#989) precisa que a regra guarde o funil, o
       // campo e o N assinado — sem isso a varredura não sabe onde olhar. Os

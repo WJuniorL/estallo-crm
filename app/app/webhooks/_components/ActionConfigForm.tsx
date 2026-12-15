@@ -56,7 +56,11 @@ export type ActionItem =
   // #1752 — a SEQUÊNCIA: o plano mora em `organizations.settings.task_plans`,
   // e o editor só escolhe QUAL deles aplicar. `plano_id` é o id do JSON (não
   // uuid) — mesmos campos do schema da API e da ação `apply_task_plan`.
-  | { type: "apply_task_plan"; config: { plano_id: string } };
+  | { type: "apply_task_plan"; config: { plano_id: string } }
+  // 0743 — esperar (prazo em minutos OU hora do dia), esperar a resposta e encerrar.
+  | { type: "wait"; config: { minutes?: number; until_time?: string } }
+  | { type: "wait_for_reply"; config: { timeout_minutes: number; save_to?: string } }
+  | { type: "finish"; config: { outcome: "converted" | "exhausted" | "custom" } };
 
 export function defaultActionConfig(type: ActionItem["type"]): ActionItem {
   switch (type) {
@@ -82,6 +86,12 @@ export function defaultActionConfig(type: ActionItem["type"]): ActionItem {
       };
     case "apply_task_plan":
       return { type, config: { plano_id: "" } };
+    case "wait":
+      return { type, config: { minutes: 60 } };
+    case "wait_for_reply":
+      return { type, config: { timeout_minutes: 1440 } };
+    case "finish":
+      return { type, config: { outcome: "custom" } };
   }
 }
 
@@ -668,6 +678,133 @@ function ApplyTaskPlanForm({ config, onChange }: FormProps<{ plano_id: string }>
   );
 }
 
+/** Aguardar: um prazo OU uma hora do dia — um dos dois. */
+function WaitForm({ config, onChange }: FormProps<{ minutes?: number; until_time?: string }>) {
+  const t = useT();
+  const porHora = config.until_time !== undefined;
+  const unidade = config.minutes !== undefined && config.minutes % 1440 === 0 ? 1440 : config.minutes !== undefined && config.minutes % 60 === 0 ? 60 : 1;
+  const valor = config.minutes !== undefined ? config.minutes / unidade : "";
+  return (
+    <div className="space-y-3">
+      <Select
+        value={porHora ? "hora" : "prazo"}
+        onValueChange={(v) => onChange(v === "hora" ? { until_time: "09:00" } : { minutes: 60 })}
+      >
+        <SelectTrigger aria-label={t("Tipo de espera")}>
+          <SelectValue />
+        </SelectTrigger>
+        <SelectContent>
+          <SelectItem value="prazo">{t("Esperar um prazo")}</SelectItem>
+          <SelectItem value="hora">{t("Esperar até uma hora do dia")}</SelectItem>
+        </SelectContent>
+      </Select>
+      {porHora ? (
+        <div className="w-40 space-y-1">
+          <Label htmlFor="espera-hora">{t("Até as")}</Label>
+          <Input
+            id="espera-hora"
+            type="time"
+            value={config.until_time}
+            onChange={(e) => onChange({ until_time: e.target.value })}
+          />
+          <p className="text-xs text-muted-foreground">{t("No fuso da organização; se a hora já passou hoje, vale a de amanhã.")}</p>
+        </div>
+      ) : (
+        <div className="flex flex-wrap items-end gap-3">
+          <div className="w-32 space-y-1">
+            <Label htmlFor="espera-valor">{t("Esperar")}</Label>
+            <Input
+              id="espera-valor"
+              type="number"
+              min={1}
+              value={valor}
+              onChange={(e) => onChange({ minutes: Math.max(1, Math.round(Number(e.target.value) || 1)) * unidade })}
+            />
+          </div>
+          <div className="w-36 space-y-1">
+            <Label>{t("Unidade")}</Label>
+            <Select
+              value={String(unidade)}
+              onValueChange={(u) => onChange({ minutes: Math.max(1, Number(valor) || 1) * Number(u) })}
+            >
+              <SelectTrigger aria-label={t("Unidade")}>
+                <SelectValue />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value="1">{t("minutos")}</SelectItem>
+                <SelectItem value="60">{t("horas")}</SelectItem>
+                <SelectItem value="1440">{t("dias")}</SelectItem>
+              </SelectContent>
+            </Select>
+          </div>
+        </div>
+      )}
+    </div>
+  );
+}
+
+function WaitForReplyForm({ config, onChange }: FormProps<{ timeout_minutes: number; save_to?: string }>) {
+  const t = useT();
+  const unidade = config.timeout_minutes % 1440 === 0 ? 1440 : config.timeout_minutes % 60 === 0 ? 60 : 1;
+  return (
+    <div className="space-y-3">
+      <p className="text-sm text-muted-foreground">
+        {t("A automação para aqui até o cliente responder. Se ele não responder no prazo, ela segue sem a resposta. Nas ações seguintes, use «Só se» para tratar cada caso.")}
+      </p>
+      <div className="flex flex-wrap items-end gap-3">
+        <div className="w-32 space-y-1">
+          <Label htmlFor="resposta-prazo">{t("Esperar até")}</Label>
+          <Input
+            id="resposta-prazo"
+            type="number"
+            min={1}
+            value={config.timeout_minutes / unidade}
+            onChange={(e) =>
+              onChange({ ...config, timeout_minutes: Math.max(1, Math.round(Number(e.target.value) || 1)) * unidade })
+            }
+          />
+        </div>
+        <div className="w-36 space-y-1">
+          <Label>{t("Unidade")}</Label>
+          <Select
+            value={String(unidade)}
+            onValueChange={(u) => onChange({ ...config, timeout_minutes: (config.timeout_minutes / unidade) * Number(u) })}
+          >
+            <SelectTrigger aria-label={t("Unidade")}>
+              <SelectValue />
+            </SelectTrigger>
+            <SelectContent>
+              <SelectItem value="1">{t("minutos")}</SelectItem>
+              <SelectItem value="60">{t("horas")}</SelectItem>
+              <SelectItem value="1440">{t("dias")}</SelectItem>
+            </SelectContent>
+          </Select>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+function FinishForm({ config, onChange }: FormProps<{ outcome: "converted" | "exhausted" | "custom" }>) {
+  const t = useT();
+  return (
+    <div className="space-y-1">
+      <Label>{t("Como terminou")}</Label>
+      <Select value={config.outcome} onValueChange={(v) => onChange({ outcome: v as typeof config.outcome })}>
+        <SelectTrigger aria-label={t("Como terminou")}>
+          <SelectValue />
+        </SelectTrigger>
+        <SelectContent>
+          <SelectItem value="converted">{t("Deu certo (converteu)")}</SelectItem>
+          <SelectItem value="exhausted">{t("Sem resultado (esgotou as tentativas)")}</SelectItem>
+          <SelectItem value="custom">{t("Encerrada")}</SelectItem>
+        </SelectContent>
+      </Select>
+      <p className="text-xs text-muted-foreground">{t("O que vem depois desta ação não roda. O desfecho aparece no Histórico.")}</p>
+    </div>
+  );
+}
+
 export function ActionConfigForm({
   action,
   onChange,
@@ -739,5 +876,11 @@ export function ActionConfigForm({
           onChange={(config) => onChange({ type: action.type, config })}
         />
       );
+    case "wait":
+      return <WaitForm config={action.config} onChange={(config) => onChange({ type: action.type, config })} />;
+    case "wait_for_reply":
+      return <WaitForReplyForm config={action.config} onChange={(config) => onChange({ type: action.type, config })} />;
+    case "finish":
+      return <FinishForm config={action.config} onChange={(config) => onChange({ type: action.type, config })} />;
   }
 }

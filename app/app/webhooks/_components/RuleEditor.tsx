@@ -19,6 +19,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
+import { Combobox } from "@/components/ui/combobox";
 import { Plus, Trash, CaretUp, CaretDown } from "@/lib/ui/icons";
 import { acoesQueFechamLaco, createAutomationRuleSchema, TRIGGER_EVENTS } from "@/lib/schemas/webhooks";
 import {
@@ -43,17 +44,39 @@ import {
   type AutomationRuleRow,
 } from "@/hooks/webhooks/useAutomationRules";
 import { usePipelines, usePipelineStages, useWebhookSources } from "@/hooks/webhooks/useWebhookSources";
-import { TRIGGER_LABELS, ACTION_LABELS, type TriggerEvent, type ActionType } from "./labels";
+import {
+  TRIGGER_LABELS,
+  ACTION_LABELS,
+  SINONIMOS_DE_ACAO,
+  SINONIMOS_DE_GATILHO,
+  type TriggerEvent,
+  type ActionType,
+} from "./labels";
 import { ActionConfigForm, defaultActionConfig, type ActionItem } from "./ActionConfigForm";
+import { ResumoDaAutomacao } from "./ResumoDaAutomacao";
+import { TestarAutomacao } from "@/app/app/automations/_components/TestarAutomacao";
+import {
+  CondicoesEditor,
+  linhaCompleta,
+  semValor,
+  type CampoCurado,
+} from "./CondicoesEditor";
 import { useT } from "@/hooks/i18n/useT";
 
 interface Props {
   open: boolean;
   onOpenChange: (open: boolean) => void;
   rule: AutomationRuleRow | null;
+  /**
+   * `painel` (padrão): a gaveta lateral de sempre. `pagina`: o mesmo editor em
+   * tela cheia, com o resumo da regra ao lado — é o que a página Automações usa.
+   */
+  modo?: "painel" | "pagina";
+  /** Preenche o formulário de uma regra NOVA (template). Ignorado ao editar. */
+  modelo?: ModeloDeAutomacao | null;
 }
 
-type Op = "eq" | "neq" | "contains";
+type Op = "eq" | "neq" | "contains" | "gte" | "lte" | "exists" | "not_exists";
 
 interface ConditionRow {
   field: string;
@@ -61,19 +84,24 @@ interface ConditionRow {
   value: string;
 }
 
-interface CuratedField {
-  value: string;
-  label: string;
-  op: Op;
-  kind?: "stage";
-  /**
-   * O campo guarda uma LISTA (tags). Em lista, `contains` é pertinência — a tag
-   * inteira, sem diferenciar caixa (decisão do dono, #956) —, e chamar isso de
-   * "contém" na tela promete o que o motor não faz: quem lê "contém Google"
-   * espera pegar `Google Ads`. O rótulo vira "tem a tag" só nesses campos.
-   */
-  lista?: true;
+/** O "Só se" e o "se falhar" de uma ação — ficam ao lado do `config` e sobrevivem à edição dele. */
+interface EnvelopeDaAcao {
+  only_if?: { conditions: ConditionRow[]; logic?: "and" | "or" };
+  on_error?: "stop" | "continue";
 }
+type AcaoDoEditor = ActionItem & EnvelopeDaAcao;
+
+/** O que um template entrega ao editor: tudo menos o que a pessoa ainda escolhe (canal, agente, etapa...). */
+export interface ModeloDeAutomacao {
+  name: string;
+  trigger_event: TriggerEvent;
+  conditions?: ConditionRow[];
+  condition_logic?: "and" | "or";
+  actions: AcaoDoEditor[];
+  trigger_config?: Record<string, unknown>;
+}
+
+type CuratedField = CampoCurado;
 
 const LEAD_FIELDS: CuratedField[] = [
   { value: "lead.title", label: "Nome do lead", op: "eq" },
@@ -177,12 +205,6 @@ const CURATED_FIELDS: Record<TriggerEvent, CuratedField[]> = {
   "lead.stage_stale": [...LEAD_FIELDS, STAGE_FIELD],
 };
 
-const OP_LABELS: Record<Op, string> = { eq: "é", neq: "não é", contains: "contém" };
-
-function emptyCondition(): ConditionRow {
-  return { field: "", op: "eq", value: "" };
-}
-
 /**
  * O que a regra de data precisa guardar além do gatilho (#989). Os campos do
  * funil são a CHAVE (`pipelines.settings.fields[].key`), não o rótulo: é a
@@ -229,14 +251,33 @@ interface ConfigDoTempo {
 
 const QUALQUER_FONTE = "__qualquer_fonte__";
 
-export function RuleEditor({ open, onOpenChange, rule }: Props) {
+const limparLinha = (c: ConditionRow) => ({ field: c.field.trim(), op: c.op, value: semValor(c.op) ? "" : c.value.trim() });
+
+/** Tira da ação o que a tela não deve gravar: "Só se" sem nenhuma linha completa vira ausência. */
+function limparAcao(a: AcaoDoEditor): AcaoDoEditor {
+  const { only_if, ...resto } = a;
+  const linhas = (only_if?.conditions ?? []).filter(linhaCompleta).map(limparLinha);
+  return linhas.length
+    ? { ...resto, only_if: { conditions: linhas, logic: only_if?.logic ?? "and" } }
+    : (resto as AcaoDoEditor);
+}
+
+/** O que a regra sabe sobre a espera: só vale depois de uma ação "Aguardar a resposta". */
+const CAMPOS_DO_PASSO: CuratedField[] = [
+  { value: "state.resposta_recebida", label: "O cliente respondeu", op: "eq", kind: "bool", sinonimos: "resposta retorno respondeu" },
+  { value: "state.ultima_resposta", label: "Texto da resposta do cliente", op: "contains", sinonimos: "mensagem resposta" },
+];
+
+export function RuleEditor({ open, onOpenChange, rule, modo = "painel", modelo = null }: Props) {
   const t = useT();
   const isEdit = !!rule;
   const [name, setName] = React.useState("");
   const [triggerEvent, setTriggerEvent] = React.useState<TriggerEvent | "">("");
   const [conditions, setConditions] = React.useState<ConditionRow[]>([]);
-  const [advancedRows, setAdvancedRows] = React.useState<Record<number, boolean>>({});
-  const [actions, setActions] = React.useState<ActionItem[]>([]);
+  const [conditionLogic, setConditionLogic] = React.useState<"and" | "or">("and");
+  // A política da regra (`settings`) ainda não tem tela: o que veio é devolvido como veio.
+  const [settings, setSettings] = React.useState<Record<string, unknown>>({});
+  const [actions, setActions] = React.useState<AcaoDoEditor[]>([]);
   const [configDaData, setConfigDaData] = React.useState<ConfigDaData>({
     pipeline_id: "",
     campo: "",
@@ -269,19 +310,24 @@ export function RuleEditor({ open, onOpenChange, rule }: Props) {
 
   React.useEffect(() => {
     if (!open) return;
-    setName(rule?.name ?? "");
-    setTriggerEvent((rule?.trigger_event as TriggerEvent) ?? "");
-    setConditions(
-      rule?.conditions.map((c) => ({ field: c.field, op: c.op, value: c.value })) ?? [],
+    // Regra nova a partir de um template: o formulário nasce preenchido, e nada é
+    // salvo até a pessoa salvar.
+    const base = rule ?? (modelo ? { ...modelo, conditions: modelo.conditions ?? [], settings: {} } : null);
+    setName(base?.name ?? "");
+    setTriggerEvent((base?.trigger_event as TriggerEvent) ?? "");
+    setConditions(base?.conditions?.map((c) => ({ field: c.field, op: c.op, value: c.value })) ?? []);
+    setConditionLogic(
+      ((base as { condition_logic?: "and" | "or" } | null)?.condition_logic ?? "and") === "or" ? "or" : "and",
     );
-    setAdvancedRows({});
-    setActions((rule?.actions as ActionItem[] | undefined) ?? []);
-    const sourceId = rule?.trigger_config?.webhook_source_id;
+    setSettings(((base as { settings?: Record<string, unknown> } | null)?.settings ?? {}) as Record<string, unknown>);
+    setActions((base?.actions as AcaoDoEditor[] | undefined) ?? []);
+    const sourceId = (rule?.trigger_config ?? modelo?.trigger_config)?.webhook_source_id;
     setWebhookSourceId(typeof sourceId === "string" ? sourceId : QUALQUER_FONTE);
     // A configuração salva volta pelo MESMO leitor que a varredura usa: se ela
     // não reconhece o que está guardado, a tela não inventa nada e o operador
     // reescolhe — em vez de a tela mostrar um funil que o cron ignora.
-    const guardada = configDoGatilhoDeData(rule?.trigger_config);
+    const configGravada = rule?.trigger_config ?? modelo?.trigger_config;
+    const guardada = configDoGatilhoDeData(configGravada);
     setConfigDaData(
       guardada
         ? {
@@ -291,8 +337,8 @@ export function RuleEditor({ open, onOpenChange, rule }: Props) {
           }
         : { pipeline_id: "", campo: "", dias: DIAS_PADRAO },
     );
-    const silencioGuardado = configDoSilencio(rule?.trigger_config);
-    const etapaGuardada = configDaEtapaParada(rule?.trigger_config);
+    const silencioGuardado = configDoSilencio(configGravada);
+    const etapaGuardada = configDaEtapaParada(configGravada);
     const tempoGuardado = silencioGuardado ?? etapaGuardada;
     setConfigDoTempo({
       dias: tempoGuardado ? String(tempoGuardado.dias) : DIAS_PADRAO,
@@ -303,7 +349,7 @@ export function RuleEditor({ open, onOpenChange, rule }: Props) {
       pipeline_id: tempoGuardado?.pipeline_id ?? "",
       stage_id: etapaGuardada?.stage_id ?? "",
     });
-  }, [open, rule]);
+  }, [open, rule, modelo]);
 
   const curatedFields = triggerEvent ? CURATED_FIELDS[triggerEvent] : [];
   const ehGatilhoDeData = triggerEvent === GATILHO_DE_DATA_DO_FUNIL;
@@ -314,21 +360,12 @@ export function RuleEditor({ open, onOpenChange, rule }: Props) {
     (pipelinesRes?.data ?? []).find((p) => p.id === configDaData.pipeline_id)?.settings ?? null,
   ).filter((campo) => campo.type === "date");
 
-  const updateCondition = (idx: number, patch: Partial<ConditionRow>) => {
-    setConditions((prev) => prev.map((c, i) => (i === idx ? { ...c, ...patch } : c)));
-  };
-
-  const removeCondition = (idx: number) => {
-    setConditions((prev) => prev.filter((_, i) => i !== idx));
-  };
-
-  const addCondition = () => {
-    setConditions((prev) => [...prev, emptyCondition()]);
-  };
-
   const addAction = (type: ActionType) => {
     setActions((prev) => [...prev, defaultActionConfig(type)]);
   };
+
+  const mudarAcao = (idx: number, patch: Partial<EnvelopeDaAcao>) =>
+    setActions((prev) => prev.map((a, i) => (i === idx ? { ...a, ...patch } : a)));
 
   const removeAction = (idx: number) => {
     setActions((prev) => prev.filter((_, i) => i !== idx));
@@ -352,10 +389,10 @@ export function RuleEditor({ open, onOpenChange, rule }: Props) {
     const payload = {
       name,
       trigger_event: triggerEvent,
-      conditions: conditions
-        .filter((c) => c.field.trim() && c.value.trim())
-        .map((c) => ({ field: c.field.trim(), op: c.op, value: c.value.trim() })),
-      actions,
+      conditions: conditions.filter(linhaCompleta).map(limparLinha),
+      condition_logic: conditionLogic,
+      settings,
+      actions: actions.map(limparAcao),
       // `Number("")` é 0 — o que gravaria "avisar no dia" para quem não
       // digitou nada. O campo vazio vira `NaN`, que o schema recusa com a
       // mensagem certa em vez de aceitar um zero silencioso.
@@ -424,6 +461,436 @@ export function RuleEditor({ open, onOpenChange, rule }: Props) {
     }
   };
 
+  const camposDaAcao = [...curatedFields, ...CAMPOS_DO_PASSO];
+  const rotuloDoCampo = (campo: string) => {
+    const c = [...curatedFields, ...CAMPOS_DO_PASSO].find((f) => f.value === campo);
+    return c ? t(c.label) : campo;
+  };
+  const opcoesDeAcao = (Object.keys(ACTION_LABELS) as ActionType[])
+    // Os gatilhos de ganho/perda/reabertura/responsável não oferecem as ações
+    // que regravam o lead: fechariam laço (#1528).
+    .filter((actionType) => !acoesQueFechamLaco(triggerEvent, [{ type: actionType }]).length)
+    .map((actionType) => ({
+      value: actionType,
+      label: t(ACTION_LABELS[actionType]),
+      sinonimos: SINONIMOS_DE_ACAO[actionType],
+    }));
+  const opcoesDeGatilho = TRIGGER_EVENTS.map((ev) => ({
+    value: ev,
+    label: t(TRIGGER_LABELS[ev]),
+    sinonimos: SINONIMOS_DE_GATILHO[ev],
+  }));
+
+  const formulario = (
+    <div className="space-y-8">
+      <div className="space-y-2">
+        <Label htmlFor="rule-name">{t("Nome da automação")}</Label>
+        <Input
+          id="rule-name"
+          value={name}
+          onChange={(e) => setName(e.target.value)}
+          placeholder={t("Boas-vindas a contato novo")}
+          maxLength={120}
+        />
+      </div>
+
+      <section className="space-y-2">
+        <h3 className="text-lg font-semibold text-text">{t("QUANDO")}</h3>
+        <Combobox
+          aria-label={t("Gatilho")}
+          value={triggerEvent}
+          onValueChange={(v) => {
+            setTriggerEvent(v as TriggerEvent);
+            setConditions([]);
+            if (v !== "lead.created") setWebhookSourceId(QUALQUER_FONTE);
+          }}
+          placeholder={t("Escolha o gatilho")}
+          searchPlaceholder={t("Buscar gatilho…")}
+          emptyText={t("Nenhum gatilho encontrado.")}
+          options={opcoesDeGatilho}
+        />
+      {ehGatilhoDeNovoContato ? (
+        <div className="space-y-1 rounded-sm border border-border p-3">
+          <Label>{t("Fonte do formulário")}</Label>
+          <Select value={webhookSourceId} onValueChange={setWebhookSourceId}>
+            <SelectTrigger aria-label={t("Fonte do formulário")}>
+              <SelectValue placeholder={t("Qualquer fonte")} />
+            </SelectTrigger>
+            <SelectContent>
+              <SelectItem value={QUALQUER_FONTE}>{t("Qualquer fonte")}</SelectItem>
+              {webhookSourceId !== QUALQUER_FONTE && !webhookSources.some((source) => source.id === webhookSourceId) ? (
+                <SelectItem value={webhookSourceId}>{t("Fonte removida")}</SelectItem>
+              ) : null}
+              {webhookSources.map((source) => (
+                <SelectItem key={source.id} value={source.id}>{source.name}</SelectItem>
+              ))}
+            </SelectContent>
+          </Select>
+          <p className="text-xs text-muted-foreground">
+            {t("Escolha uma fonte para limitar esta automação a um formulário. Qualquer fonte mantém o comportamento geral.")}
+          </p>
+        </div>
+      ) : null}
+
+      {/* O gatilho de DATA só sabe onde olhar se a regra disser o funil e o
+          campo: o campo de data pertence a UM funil. Sem esta escolha a
+          regra é salva e nunca dispara — por isso o schema da API também
+          a recusa. */}
+      {ehGatilhoDeData ? (
+        <div className="space-y-3 rounded-sm border border-border p-3">
+          <p className="text-sm text-muted-foreground">
+            {t(
+              "O aviso sai no dia em que faltarem N dias para a data, uma vez por lead. Para avisar DEPOIS da data, use N negativo — -60 confirma a entrega 60 dias após o casamento.",
+            )}
+          </p>
+          <div className="flex flex-wrap items-end gap-3">
+            <div className="flex-1 basis-52 space-y-1">
+              <Label>{t("Funil do campo")}</Label>
+              <Select
+                value={configDaData.pipeline_id}
+                onValueChange={(v) =>
+                  // Trocar de funil zera o campo: a chave de um funil não
+                  // existe no outro, e manter a antiga seria gravar uma
+                  // regra que não acha o valor.
+                  setConfigDaData((prev) => ({ ...prev, pipeline_id: v, campo: "" }))
+                }
+              >
+                <SelectTrigger>
+                  <SelectValue placeholder={t("Escolha o funil")} />
+                </SelectTrigger>
+                <SelectContent>
+                  {(pipelinesRes?.data ?? []).map((pipeline) => (
+                    <SelectItem key={pipeline.id} value={pipeline.id}>
+                      {pipeline.name}
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+            </div>
+
+            <div className="flex-1 basis-52 space-y-1">
+              <Label>{t("Campo de data")}</Label>
+              <Select
+                value={configDaData.campo}
+                onValueChange={(v) => setConfigDaData((prev) => ({ ...prev, campo: v }))}
+                disabled={camposDeData.length === 0}
+              >
+                <SelectTrigger>
+                  <SelectValue placeholder={t("Escolha o campo")} />
+                </SelectTrigger>
+                <SelectContent>
+                  {camposDeData.map((campo) => (
+                    <SelectItem key={campo.key} value={campo.key}>
+                      {campo.label}
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+            </div>
+
+            <div className="w-40 space-y-1">
+              <Label htmlFor="dias-da-data">{t("Faltam N dias")}</Label>
+              <Input
+                id="dias-da-data"
+                type="number"
+                inputMode="numeric"
+                value={configDaData.dias}
+                min={DIAS_MIN}
+                max={DIAS_MAX}
+                onChange={(e) =>
+                  setConfigDaData((prev) => ({ ...prev, dias: e.target.value }))
+                }
+              />
+            </div>
+          </div>
+          {configDaData.pipeline_id && camposDeData.length === 0 ? (
+            <p className="text-xs text-muted-foreground">
+              {t(
+                "Este funil ainda não tem campo de data. Cadastre um em Funis → Campos personalizados para poder escolhê-lo aqui.",
+              )}
+            </p>
+          ) : null}
+        </div>
+      ) : null}
+
+      {/* #1540 — os gatilhos por TEMPO: N dias, de quem é o silêncio, e a
+          proteção de agenda. Sem esta escolha a regra é salva e a
+          varredura não sabe onde olhar — por isso o schema da API também
+          a recusa. */}
+      {ehGatilhoDeTempo ? (
+        <div className="space-y-3 rounded-sm border border-border p-3">
+          <p className="text-sm text-muted-foreground">
+            {triggerEvent === GATILHO_SILENCIO
+              ? t(
+                  "O lembrete sai quando se passarem N dias sem mensagem na direção escolhida. Chegando mensagem nova, o relógio zera — e um novo silêncio de N dias gera outro lembrete. Nada é enviado ao cliente.",
+                )
+              : t(
+                  "O lembrete sai quando se passarem N dias com o cartão na mesma etapa. Mudando a etapa, o relógio zera. Nada é enviado ao cliente.",
+                )}
+          </p>
+          <div className="flex flex-wrap items-end gap-3">
+            <div className="w-40 space-y-1">
+              <Label htmlFor="dias-do-tempo">{t("Depois de N dias")}</Label>
+              <Input
+                id="dias-do-tempo"
+                type="number"
+                inputMode="numeric"
+                value={configDoTempo.dias}
+                min={1}
+                max={3650}
+                onChange={(e) =>
+                  setConfigDoTempo((prev) => ({ ...prev, dias: e.target.value }))
+                }
+              />
+            </div>
+
+            {triggerEvent === GATILHO_SILENCIO ? (
+              <div className="flex-1 basis-52 space-y-1">
+                <Label>{t("Silêncio de")}</Label>
+                <Select
+                  value={configDoTempo.direcao}
+                  onValueChange={(v) =>
+                    setConfigDoTempo((prev) => ({
+                      ...prev,
+                      direcao: v as DirecaoDoSilencio,
+                    }))
+                  }
+                >
+                  <SelectTrigger>
+                    <SelectValue placeholder={t("De quem é o silêncio")} />
+                  </SelectTrigger>
+                  <SelectContent>
+                    {DIRECOES_DO_SILENCIO.map((direcao) => (
+                      <SelectItem key={direcao} value={direcao}>
+                        {t(
+                          direcao === "da_equipe"
+                            ? "Da equipe (nós não falamos)"
+                            : direcao === "do_cliente"
+                              ? "Do cliente (ele não respondeu)"
+                              : "De qualquer um",
+                        )}
+                      </SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
+              </div>
+            ) : null}
+          </div>
+
+          {/* #2483 — o recorte da varredura, agora DESENHADO. Antes
+              desta escolha a regra valia para todos os funis e a tela não
+              dizia isso; "Todos os funis"/"Qualquer etapa" voltam a esse
+              `null` que a API já grava. */}
+          <div className="flex flex-wrap items-end gap-3">
+            <div className="flex-1 basis-52 space-y-1">
+              <Label>{t("Funil")}</Label>
+              <Select
+                value={configDoTempo.pipeline_id || TODOS_OS_FUNIS}
+                onValueChange={(v) =>
+                  setConfigDoTempo((prev) => ({
+                    ...prev,
+                    pipeline_id: v === TODOS_OS_FUNIS ? "" : v,
+                    // Trocar de funil (ou limpar) zera a etapa: uma etapa
+                    // não existe no outro funil.
+                    stage_id: "",
+                  }))
+                }
+              >
+                <SelectTrigger aria-label={t("Funil")}>
+                  <SelectValue placeholder={t("Todos os funis")} />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value={TODOS_OS_FUNIS}>{t("Todos os funis")}</SelectItem>
+                  {(pipelinesRes?.data ?? []).map((pipeline) => (
+                    <SelectItem key={pipeline.id} value={pipeline.id}>
+                      {pipeline.name}
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+            </div>
+
+            {triggerEvent === GATILHO_ETAPA_PARADA ? (
+              <div className="flex-1 basis-52 space-y-1">
+                <Label>{t("Etapa")}</Label>
+                <Select
+                  value={configDoTempo.stage_id || QUALQUER_ETAPA}
+                  onValueChange={(v) =>
+                    setConfigDoTempo((prev) => ({
+                      ...prev,
+                      stage_id: v === QUALQUER_ETAPA ? "" : v,
+                    }))
+                  }
+                  disabled={!configDoTempo.pipeline_id}
+                >
+                  <SelectTrigger aria-label={t("Etapa")}>
+                    <SelectValue placeholder={t("Qualquer etapa")} />
+                  </SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value={QUALQUER_ETAPA}>{t("Qualquer etapa")}</SelectItem>
+                    {etapasDoTempo.map((etapa) => (
+                      <SelectItem key={etapa.id} value={etapa.id}>
+                        {etapa.name}
+                      </SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
+              </div>
+            ) : null}
+          </div>
+
+          <label className="flex items-center gap-2 text-sm">
+            <input
+              type="checkbox"
+              checked={configDoTempo.proteger_pela_agenda}
+              onChange={(e) =>
+                setConfigDoTempo((prev) => ({
+                  ...prev,
+                  proteger_pela_agenda: e.target.checked,
+                }))
+              }
+            />
+            {t("Não gerar lembrete quando o cliente tiver compromisso marcado")}
+          </label>
+        </div>
+      ) : null}
+
+      </section>
+
+      <section className="space-y-3">
+        <h3 className="text-lg font-semibold text-text">{t("SE (opcional)")}</h3>
+        <CondicoesEditor
+          linhas={conditions}
+          onChange={setConditions}
+          logica={conditionLogic}
+          onLogicaChange={setConditionLogic}
+          campos={curatedFields}
+          etapas={stages}
+          rotuloDoBotao={t("Adicionar condição")}
+          desabilitado={!triggerEvent}
+        />
+      </section>
+
+      <section className="space-y-3">
+        <h3 className="text-lg font-semibold text-text">{t("ENTÃO")}</h3>
+        {actions.map((action, idx) => (
+          <div key={idx} className="space-y-3 rounded-sm border border-border p-3">
+            <div className="flex items-center justify-between">
+              <p className="font-medium text-text">
+                <span className="mr-2 text-muted-foreground">{idx + 1}.</span>
+                {t(ACTION_LABELS[action.type])}
+              </p>
+              <div className="flex items-center gap-1">
+                <Button type="button" variant="ghost" size="icon" disabled={idx === 0} onClick={() => moveAction(idx, -1)} aria-label={t("Mover ação para cima")}>
+                  <CaretUp />
+                </Button>
+                <Button type="button" variant="ghost" size="icon" disabled={idx === actions.length - 1} onClick={() => moveAction(idx, 1)} aria-label={t("Mover ação para baixo")}>
+                  <CaretDown />
+                </Button>
+                <Button type="button" variant="ghost" size="icon" onClick={() => removeAction(idx)} aria-label={t("Remover ação")}>
+                  <Trash />
+                </Button>
+              </div>
+            </div>
+            <ActionConfigForm
+              action={action}
+              // O "Só se" e o "se falhar" ficam ao lado do config: o formulário
+              // devolve só `{type, config}`, e o resto da ação é preservado.
+              onChange={(next) => setActions((prev) => prev.map((a, i) => (i === idx ? { ...a, ...next } : a)))}
+            />
+            <details className="rounded-sm border border-dashed border-border p-2" open={!!action.only_if || action.on_error === "stop"}>
+              <summary className="cursor-pointer text-sm text-muted-foreground">
+                {t("Só se… / se falhar…")}
+              </summary>
+              <div className="mt-3 space-y-3">
+                <p className="text-sm font-medium text-text">{t("Só executar esta ação se")}</p>
+                <CondicoesEditor
+                  linhas={action.only_if?.conditions ?? []}
+                  onChange={(linhas) =>
+                    mudarAcao(idx, {
+                      only_if: linhas.length ? { conditions: linhas, logic: action.only_if?.logic ?? "and" } : undefined,
+                    })
+                  }
+                  logica={action.only_if?.logic ?? "and"}
+                  onLogicaChange={(logic) => mudarAcao(idx, { only_if: { conditions: action.only_if?.conditions ?? [], logic } })}
+                  campos={camposDaAcao}
+                  etapas={stages}
+                  rotuloDoBotao={t("Adicionar condição a esta ação")}
+                />
+                <div className="space-y-1">
+                  <Label>{t("Se esta ação falhar")}</Label>
+                  <Combobox
+                    aria-label={t("Se esta ação falhar")}
+                    value={action.on_error ?? "continue"}
+                    onValueChange={(v) => mudarAcao(idx, { on_error: v === "stop" ? "stop" : undefined })}
+                    placeholder={t("Seguir para a próxima")}
+                    options={[
+                      { value: "continue", label: t("Seguir para a próxima ação") },
+                      { value: "stop", label: t("Parar a automação") },
+                    ]}
+                  />
+                </div>
+              </div>
+            </details>
+          </div>
+        ))}
+        <Combobox
+          aria-label={t("Adicionar ação")}
+          value=""
+          semValorSelecionado
+          onValueChange={(v) => addAction(v as ActionType)}
+          disabled={actions.length >= 20}
+          placeholder={t("Adicionar ação")}
+          searchPlaceholder={t("Buscar ação…")}
+          emptyText={t("Nenhuma ação encontrada.")}
+          options={opcoesDeAcao}
+        />
+      </section>
+
+      {!isEdit ? (
+        <p className="rounded-sm border border-border bg-muted p-3 text-sm text-muted-foreground">
+          {t("A automação nasce pausada. Revise e ligue quando estiver pronta.")}
+        </p>
+      ) : null}
+
+      <div className="flex justify-end gap-2">
+        <Button type="button" variant="ghost" onClick={() => onOpenChange(false)}>
+          {t("Cancelar")}
+        </Button>
+        <Button type="button" onClick={onSubmit} disabled={saving}>
+          {saving ? t("Salvando…") : isEdit ? t("Salvar alterações") : t("Criar automação")}
+        </Button>
+      </div>
+    </div>
+  );
+
+  if (modo === "pagina") {
+    return (
+      <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_20rem]">
+        <div>{formulario}</div>
+        <div className="space-y-4 lg:sticky lg:top-4 lg:self-start">
+          <ResumoDaAutomacao
+            gatilho={triggerEvent}
+            condicoes={conditions}
+            logica={conditionLogic}
+            acoes={actions as never}
+            rotuloDoCampo={rotuloDoCampo}
+          />
+          {triggerEvent ? (
+            <TestarAutomacao
+              regra={() => ({
+                trigger_event: triggerEvent,
+                conditions: conditions.filter(linhaCompleta).map(limparLinha),
+                condition_logic: conditionLogic,
+                actions: actions.map(limparAcao),
+              })}
+            />
+          ) : null}
+        </div>
+      </div>
+    );
+  }
+
   return (
     <Sheet open={open} onOpenChange={onOpenChange}>
       <SheetContent className="w-full overflow-y-auto sm:max-w-3xl">
@@ -435,487 +902,7 @@ export function RuleEditor({ open, onOpenChange, rule }: Props) {
             )}
           </SheetDescription>
         </SheetHeader>
-
-        <div className="mt-6 space-y-8">
-          <div className="space-y-2">
-            <Label htmlFor="rule-name">{t("Nome da automação")}</Label>
-            <Input
-              id="rule-name"
-              value={name}
-              onChange={(e) => setName(e.target.value)}
-              placeholder={t("Boas-vindas a contato novo")}
-              maxLength={120}
-            />
-          </div>
-
-          <section className="space-y-2">
-            <h3 className="text-lg font-semibold text-text">{t("QUANDO")}</h3>
-            <Select
-              value={triggerEvent}
-              onValueChange={(v) => {
-                setTriggerEvent(v as TriggerEvent);
-                setConditions([]);
-                setAdvancedRows({});
-                if (v !== "lead.created") setWebhookSourceId(QUALQUER_FONTE);
-              }}
-            >
-              <SelectTrigger>
-                <SelectValue placeholder={t("Escolha o gatilho")} />
-              </SelectTrigger>
-              <SelectContent>
-                {TRIGGER_EVENTS.map((ev) => (
-                  <SelectItem key={ev} value={ev}>
-                    {t(TRIGGER_LABELS[ev])}
-                  </SelectItem>
-                ))}
-              </SelectContent>
-            </Select>
-
-            {ehGatilhoDeNovoContato ? (
-              <div className="space-y-1 rounded-sm border border-border p-3">
-                <Label>{t("Fonte do formulário")}</Label>
-                <Select value={webhookSourceId} onValueChange={setWebhookSourceId}>
-                  <SelectTrigger aria-label={t("Fonte do formulário")}>
-                    <SelectValue placeholder={t("Qualquer fonte")} />
-                  </SelectTrigger>
-                  <SelectContent>
-                    <SelectItem value={QUALQUER_FONTE}>{t("Qualquer fonte")}</SelectItem>
-                    {webhookSourceId !== QUALQUER_FONTE && !webhookSources.some((source) => source.id === webhookSourceId) ? (
-                      <SelectItem value={webhookSourceId}>{t("Fonte removida")}</SelectItem>
-                    ) : null}
-                    {webhookSources.map((source) => (
-                      <SelectItem key={source.id} value={source.id}>{source.name}</SelectItem>
-                    ))}
-                  </SelectContent>
-                </Select>
-                <p className="text-xs text-muted-foreground">
-                  {t("Escolha uma fonte para limitar esta automação a um formulário. Qualquer fonte mantém o comportamento geral.")}
-                </p>
-              </div>
-            ) : null}
-
-            {/* O gatilho de DATA só sabe onde olhar se a regra disser o funil e o
-                campo: o campo de data pertence a UM funil. Sem esta escolha a
-                regra é salva e nunca dispara — por isso o schema da API também
-                a recusa. */}
-            {ehGatilhoDeData ? (
-              <div className="space-y-3 rounded-sm border border-border p-3">
-                <p className="text-sm text-muted-foreground">
-                  {t(
-                    "O aviso sai no dia em que faltarem N dias para a data, uma vez por lead. Para avisar DEPOIS da data, use N negativo — -60 confirma a entrega 60 dias após o casamento.",
-                  )}
-                </p>
-                <div className="flex flex-wrap items-end gap-3">
-                  <div className="flex-1 basis-52 space-y-1">
-                    <Label>{t("Funil do campo")}</Label>
-                    <Select
-                      value={configDaData.pipeline_id}
-                      onValueChange={(v) =>
-                        // Trocar de funil zera o campo: a chave de um funil não
-                        // existe no outro, e manter a antiga seria gravar uma
-                        // regra que não acha o valor.
-                        setConfigDaData((prev) => ({ ...prev, pipeline_id: v, campo: "" }))
-                      }
-                    >
-                      <SelectTrigger>
-                        <SelectValue placeholder={t("Escolha o funil")} />
-                      </SelectTrigger>
-                      <SelectContent>
-                        {(pipelinesRes?.data ?? []).map((pipeline) => (
-                          <SelectItem key={pipeline.id} value={pipeline.id}>
-                            {pipeline.name}
-                          </SelectItem>
-                        ))}
-                      </SelectContent>
-                    </Select>
-                  </div>
-
-                  <div className="flex-1 basis-52 space-y-1">
-                    <Label>{t("Campo de data")}</Label>
-                    <Select
-                      value={configDaData.campo}
-                      onValueChange={(v) => setConfigDaData((prev) => ({ ...prev, campo: v }))}
-                      disabled={camposDeData.length === 0}
-                    >
-                      <SelectTrigger>
-                        <SelectValue placeholder={t("Escolha o campo")} />
-                      </SelectTrigger>
-                      <SelectContent>
-                        {camposDeData.map((campo) => (
-                          <SelectItem key={campo.key} value={campo.key}>
-                            {campo.label}
-                          </SelectItem>
-                        ))}
-                      </SelectContent>
-                    </Select>
-                  </div>
-
-                  <div className="w-40 space-y-1">
-                    <Label htmlFor="dias-da-data">{t("Faltam N dias")}</Label>
-                    <Input
-                      id="dias-da-data"
-                      type="number"
-                      inputMode="numeric"
-                      value={configDaData.dias}
-                      min={DIAS_MIN}
-                      max={DIAS_MAX}
-                      onChange={(e) =>
-                        setConfigDaData((prev) => ({ ...prev, dias: e.target.value }))
-                      }
-                    />
-                  </div>
-                </div>
-                {configDaData.pipeline_id && camposDeData.length === 0 ? (
-                  <p className="text-xs text-muted-foreground">
-                    {t(
-                      "Este funil ainda não tem campo de data. Cadastre um em Funis → Campos personalizados para poder escolhê-lo aqui.",
-                    )}
-                  </p>
-                ) : null}
-              </div>
-            ) : null}
-
-            {/* #1540 — os gatilhos por TEMPO: N dias, de quem é o silêncio, e a
-                proteção de agenda. Sem esta escolha a regra é salva e a
-                varredura não sabe onde olhar — por isso o schema da API também
-                a recusa. */}
-            {ehGatilhoDeTempo ? (
-              <div className="space-y-3 rounded-sm border border-border p-3">
-                <p className="text-sm text-muted-foreground">
-                  {triggerEvent === GATILHO_SILENCIO
-                    ? t(
-                        "O lembrete sai quando se passarem N dias sem mensagem na direção escolhida. Chegando mensagem nova, o relógio zera — e um novo silêncio de N dias gera outro lembrete. Nada é enviado ao cliente.",
-                      )
-                    : t(
-                        "O lembrete sai quando se passarem N dias com o cartão na mesma etapa. Mudando a etapa, o relógio zera. Nada é enviado ao cliente.",
-                      )}
-                </p>
-                <div className="flex flex-wrap items-end gap-3">
-                  <div className="w-40 space-y-1">
-                    <Label htmlFor="dias-do-tempo">{t("Depois de N dias")}</Label>
-                    <Input
-                      id="dias-do-tempo"
-                      type="number"
-                      inputMode="numeric"
-                      value={configDoTempo.dias}
-                      min={1}
-                      max={3650}
-                      onChange={(e) =>
-                        setConfigDoTempo((prev) => ({ ...prev, dias: e.target.value }))
-                      }
-                    />
-                  </div>
-
-                  {triggerEvent === GATILHO_SILENCIO ? (
-                    <div className="flex-1 basis-52 space-y-1">
-                      <Label>{t("Silêncio de")}</Label>
-                      <Select
-                        value={configDoTempo.direcao}
-                        onValueChange={(v) =>
-                          setConfigDoTempo((prev) => ({
-                            ...prev,
-                            direcao: v as DirecaoDoSilencio,
-                          }))
-                        }
-                      >
-                        <SelectTrigger>
-                          <SelectValue placeholder={t("De quem é o silêncio")} />
-                        </SelectTrigger>
-                        <SelectContent>
-                          {DIRECOES_DO_SILENCIO.map((direcao) => (
-                            <SelectItem key={direcao} value={direcao}>
-                              {t(
-                                direcao === "da_equipe"
-                                  ? "Da equipe (nós não falamos)"
-                                  : direcao === "do_cliente"
-                                    ? "Do cliente (ele não respondeu)"
-                                    : "De qualquer um",
-                              )}
-                            </SelectItem>
-                          ))}
-                        </SelectContent>
-                      </Select>
-                    </div>
-                  ) : null}
-                </div>
-
-                {/* #2483 — o recorte da varredura, agora DESENHADO. Antes
-                    desta escolha a regra valia para todos os funis e a tela não
-                    dizia isso; "Todos os funis"/"Qualquer etapa" voltam a esse
-                    `null` que a API já grava. */}
-                <div className="flex flex-wrap items-end gap-3">
-                  <div className="flex-1 basis-52 space-y-1">
-                    <Label>{t("Funil")}</Label>
-                    <Select
-                      value={configDoTempo.pipeline_id || TODOS_OS_FUNIS}
-                      onValueChange={(v) =>
-                        setConfigDoTempo((prev) => ({
-                          ...prev,
-                          pipeline_id: v === TODOS_OS_FUNIS ? "" : v,
-                          // Trocar de funil (ou limpar) zera a etapa: uma etapa
-                          // não existe no outro funil.
-                          stage_id: "",
-                        }))
-                      }
-                    >
-                      <SelectTrigger aria-label={t("Funil")}>
-                        <SelectValue placeholder={t("Todos os funis")} />
-                      </SelectTrigger>
-                      <SelectContent>
-                        <SelectItem value={TODOS_OS_FUNIS}>{t("Todos os funis")}</SelectItem>
-                        {(pipelinesRes?.data ?? []).map((pipeline) => (
-                          <SelectItem key={pipeline.id} value={pipeline.id}>
-                            {pipeline.name}
-                          </SelectItem>
-                        ))}
-                      </SelectContent>
-                    </Select>
-                  </div>
-
-                  {triggerEvent === GATILHO_ETAPA_PARADA ? (
-                    <div className="flex-1 basis-52 space-y-1">
-                      <Label>{t("Etapa")}</Label>
-                      <Select
-                        value={configDoTempo.stage_id || QUALQUER_ETAPA}
-                        onValueChange={(v) =>
-                          setConfigDoTempo((prev) => ({
-                            ...prev,
-                            stage_id: v === QUALQUER_ETAPA ? "" : v,
-                          }))
-                        }
-                        disabled={!configDoTempo.pipeline_id}
-                      >
-                        <SelectTrigger aria-label={t("Etapa")}>
-                          <SelectValue placeholder={t("Qualquer etapa")} />
-                        </SelectTrigger>
-                        <SelectContent>
-                          <SelectItem value={QUALQUER_ETAPA}>{t("Qualquer etapa")}</SelectItem>
-                          {etapasDoTempo.map((etapa) => (
-                            <SelectItem key={etapa.id} value={etapa.id}>
-                              {etapa.name}
-                            </SelectItem>
-                          ))}
-                        </SelectContent>
-                      </Select>
-                    </div>
-                  ) : null}
-                </div>
-
-                <label className="flex items-center gap-2 text-sm">
-                  <input
-                    type="checkbox"
-                    checked={configDoTempo.proteger_pela_agenda}
-                    onChange={(e) =>
-                      setConfigDoTempo((prev) => ({
-                        ...prev,
-                        proteger_pela_agenda: e.target.checked,
-                      }))
-                    }
-                  />
-                  {t("Não gerar lembrete quando o cliente tiver compromisso marcado")}
-                </label>
-              </div>
-            ) : null}
-          </section>
-
-          <section className="space-y-3">
-            <h3 className="text-lg font-semibold text-text">{t("SE (opcional)")}</h3>
-            {conditions.map((cond, idx) => {
-              // Linha nova (campo vazio) começa no modo curado — o avançado é
-              // escape p/ quem sabe o path; só cai nele sozinho ao EDITAR uma
-              // regra cujo campo salvo não está na lista curada.
-              const isAdvanced =
-                advancedRows[idx] ??
-                (cond.field !== "" && !curatedFields.some((f) => f.value === cond.field));
-              const curated = curatedFields.find((f) => f.value === cond.field);
-              return (
-                <div key={idx} className="space-y-1 rounded-sm border border-border p-3">
-                  <div className="flex flex-wrap items-center gap-2">
-                    {isAdvanced ? (
-                      <Input
-                        className="flex-1 basis-40"
-                        value={cond.field}
-                        onChange={(e) => updateCondition(idx, { field: e.target.value })}
-                        placeholder={t("ex: lead.custom_fields.minha_chave")}
-                      />
-                    ) : (
-                      <Select
-                        value={cond.field}
-                        onValueChange={(v) => {
-                          const f = curatedFields.find((cf) => cf.value === v);
-                          updateCondition(idx, { field: v, op: f?.op ?? "eq" });
-                        }}
-                      >
-                        <SelectTrigger className="flex-1 basis-40">
-                          <SelectValue placeholder={t("Campo")} />
-                        </SelectTrigger>
-                        <SelectContent>
-                          {curatedFields.map((f) => (
-                            <SelectItem key={f.value} value={f.value}>
-                              {t(f.label)}
-                            </SelectItem>
-                          ))}
-                        </SelectContent>
-                      </Select>
-                    )}
-                    <Select
-                      value={cond.op}
-                      onValueChange={(v) => updateCondition(idx, { op: v as Op })}
-                    >
-                      <SelectTrigger className="w-28">
-                        <SelectValue />
-                      </SelectTrigger>
-                      <SelectContent>
-                        {(Object.keys(OP_LABELS) as Op[]).map((op) => (
-                          <SelectItem key={op} value={op}>
-                            {/* Em campo de lista, `contains` é pertinência: o
-                                rótulo diz o que o motor faz. No modo avançado
-                                (path digitado à mão) não há campo curado, então
-                                o rótulo genérico continua. */}
-                            {t(curated?.lista && op === "contains" ? "tem a tag" : OP_LABELS[op])}
-                          </SelectItem>
-                        ))}
-                      </SelectContent>
-                    </Select>
-                    {curated?.kind === "stage" ? (
-                      <Select
-                        value={cond.value}
-                        onValueChange={(v) => updateCondition(idx, { value: v })}
-                      >
-                        <SelectTrigger className="flex-1 basis-40">
-                          <SelectValue placeholder={t("Etapa")} />
-                        </SelectTrigger>
-                        <SelectContent>
-                          {stages.map((s) => (
-                            <SelectItem key={s.id} value={s.id}>
-                              {s.name}
-                            </SelectItem>
-                          ))}
-                        </SelectContent>
-                      </Select>
-                    ) : (
-                      <Input
-                        className="flex-1 basis-40"
-                        value={cond.value}
-                        onChange={(e) => updateCondition(idx, { value: e.target.value })}
-                        placeholder={t("Valor")}
-                      />
-                    )}
-                    <Button
-                      type="button"
-                      variant="ghost"
-                      size="icon"
-                      onClick={() => removeCondition(idx)}
-                      aria-label={t("Remover condição")}
-                    >
-                      <Trash />
-                    </Button>
-                  </div>
-                  <button
-                    type="button"
-                    className="text-xs text-muted-foreground underline underline-offset-4"
-                    onClick={() =>
-                      setAdvancedRows((prev) => ({ ...prev, [idx]: !isAdvanced }))
-                    }
-                  >
-                    {isAdvanced ? t("usar campo da lista") : t("usar campo avançado")}
-                  </button>
-                </div>
-              );
-            })}
-            <Button
-              type="button"
-              variant="secondary"
-              onClick={addCondition}
-              disabled={!triggerEvent || conditions.length >= 10}
-            >
-              <Plus /> {t("Adicionar condição")}
-            </Button>
-          </section>
-
-          <section className="space-y-3">
-            <h3 className="text-lg font-semibold text-text">{t("ENTÃO")}</h3>
-            {actions.map((action, idx) => (
-              <div key={idx} className="space-y-3 rounded-sm border border-border p-3">
-                <div className="flex items-center justify-between">
-                  <p className="font-medium text-text">{t(ACTION_LABELS[action.type])}</p>
-                  <div className="flex items-center gap-1">
-                    <Button
-                      type="button"
-                      variant="ghost"
-                      size="icon"
-                      disabled={idx === 0}
-                      onClick={() => moveAction(idx, -1)}
-                      aria-label={t("Mover ação para cima")}
-                    >
-                      <CaretUp />
-                    </Button>
-                    <Button
-                      type="button"
-                      variant="ghost"
-                      size="icon"
-                      disabled={idx === actions.length - 1}
-                      onClick={() => moveAction(idx, 1)}
-                      aria-label={t("Mover ação para baixo")}
-                    >
-                      <CaretDown />
-                    </Button>
-                    <Button
-                      type="button"
-                      variant="ghost"
-                      size="icon"
-                      onClick={() => removeAction(idx)}
-                      aria-label={t("Remover ação")}
-                    >
-                      <Trash />
-                    </Button>
-                  </div>
-                </div>
-                <ActionConfigForm
-                  action={action}
-                  onChange={(next) =>
-                    setActions((prev) => prev.map((a, i) => (i === idx ? next : a)))
-                  }
-                />
-              </div>
-            ))}
-            <Select
-              value=""
-              onValueChange={(v) => addAction(v as ActionType)}
-              disabled={actions.length >= 10}
-            >
-              <SelectTrigger>
-                <SelectValue placeholder={t("Adicionar ação")} />
-              </SelectTrigger>
-              <SelectContent>
-                {/* Os gatilhos de ganho/perda/reabertura/responsável não oferecem
-                    as ações que regravam o lead: fechariam laço (#1528). */}
-                {(Object.keys(ACTION_LABELS) as ActionType[])
-                  .filter((actionType) => !acoesQueFechamLaco(triggerEvent, [{ type: actionType }]).length)
-                  .map((actionType) => (
-                    <SelectItem key={actionType} value={actionType}>
-                      {t(ACTION_LABELS[actionType])}
-                    </SelectItem>
-                  ))}
-              </SelectContent>
-            </Select>
-          </section>
-
-          {!isEdit ? (
-            <p className="rounded-sm border border-border bg-muted p-3 text-sm text-muted-foreground">
-              {t("A automação nasce pausada. Revise e ligue quando estiver pronta.")}
-            </p>
-          ) : null}
-
-          <div className="flex justify-end gap-2">
-            <Button type="button" variant="ghost" onClick={() => onOpenChange(false)}>
-              {t("Cancelar")}
-            </Button>
-            <Button type="button" onClick={onSubmit} disabled={saving}>
-              {saving ? t("Salvando…") : isEdit ? t("Salvar alterações") : t("Criar automação")}
-            </Button>
-          </div>
-        </div>
+        <div className="mt-6">{formulario}</div>
       </SheetContent>
     </Sheet>
   );

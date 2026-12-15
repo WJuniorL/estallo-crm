@@ -12,7 +12,10 @@ export interface AutomationRuleRow {
   organization_id: string;
   name: string;
   trigger_event: string;
-  conditions: Array<{ field: string; op: "eq" | "neq" | "contains"; value: string }>;
+  conditions: Array<{ field: string; op: "eq" | "neq" | "contains" | "gte" | "lte" | "exists" | "not_exists"; value: string }>;
+  /** E (todas) ou OU (qualquer uma) — 0743. */
+  condition_logic?: "and" | "or";
+  settings?: Record<string, unknown>;
   actions: Array<{ type: string; config: Record<string, unknown> }>;
   /**
    * O que o gatilho precisa saber além do nome (#989, migration 0268). Só o
@@ -102,6 +105,11 @@ export interface AutomationRuleRunRow {
   actions_result: AutomationRuleRunActionResult[];
   error: string | null;
   created_at: string;
+  /** Quando a execução que espera volta a andar (0743). */
+  next_eval_at?: string | null;
+  cancel_reason?: string | null;
+  outcome?: string | null;
+  contact_id?: string | null;
   automation_rules: { name: string } | null;
 }
 
@@ -113,6 +121,20 @@ export function useAutomationRuns() {
     queryFn: async () =>
       apiClient.get<{ data: AutomationRuleRunRow[] }>("/api/v1/automation-rules/runs?limit=50"),
     staleTime: 15_000,
+  });
+}
+
+export type ComandoDeExecucao =
+  | { action: "pause" | "resume" | "cancel" | "skip_wait" }
+  | { action: "postpone"; minutes: number };
+
+export function useControlAutomationRun() {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: async ({ runId, ...cmd }: ComandoDeExecucao & { runId: string }) =>
+      apiClient.post(`/api/v1/automation-rules/runs/${runId}/control`, cmd),
+    onError: showApiError,
+    onSuccess: () => qc.invalidateQueries({ queryKey: RUNS_KEY }),
   });
 }
 

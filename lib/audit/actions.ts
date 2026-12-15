@@ -340,6 +340,7 @@ export const AUDIT_ACTIONS = [
   "automation.rule_updated",
   "automation.rule_deleted",
   "automation.rule_executed",
+  "automation.worker_run",
   "automation.run_resent",
   "ai.skill_imported",
   "ai.skill_installed",

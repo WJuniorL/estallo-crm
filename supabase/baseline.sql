@@ -15206,7 +15206,13 @@ alter table public.automation_rule_runs
     'success',
     'partial',
     'failed',
-    'adiado'
+    'adiado',
+    -- migration 0743: a execução durável (as regras passam a poder esperar)
+    'running',
+    'waiting',
+    'waiting_reply',
+    'paused',
+    'cancelled'
   ));
 
 comment on column public.automation_rule_runs.status is
@@ -53672,14 +53678,8 @@ alter table public.automation_rule_runs
   add column if not exists updated_at timestamptz not null default now(),
   add column if not exists completed_at timestamptz;
 
--- Um bloco só (lição do #159): N blocos quebram o update.sh de um clone com vocabulário posterior.
-alter table public.automation_rule_runs
-  drop constraint if exists automation_rule_runs_status_check;
-alter table public.automation_rule_runs
-  add constraint automation_rule_runs_status_check check (status in (
-    'success', 'partial', 'failed', 'adiado',
-    'running', 'waiting', 'waiting_reply', 'paused', 'cancelled'
-  ));
+-- O vocabulário final de automation_rule_runs_status_check mora num bloco só, mais acima
+-- (lição do #159): N blocos quebram o update.sh de um clone com vocabulário posterior.
 
 alter table public.automation_rule_runs
   drop constraint if exists automation_rule_runs_source_check;

@@ -5758,6 +5758,12 @@ export const DICIONARIO: Traducoes = {
   "Adicionar tag": { es: "Agregar etiqueta" },
   "Atribuir a um atendente": { es: "Asignar a un asesor" },
   "Avisar outro sistema (webhook)": { es: "Avisar a otro sistema (webhook)" },
+  "Esta etapa foi dispensada: a condição \"Só se\" dela não foi atendida.": {
+    es: "Este paso se omitió: no se cumplió su condición «Solo si».",
+  },
+  "O envio ficou pela metade quando o sistema reiniciou. Por segurança ele não foi repetido: confira se o cliente recebeu a mensagem.": {
+    es: "El envío quedó a medias cuando el sistema se reinició. Por seguridad no se repitió: verifique si el cliente recibió el mensaje.",
+  },
   "Esse lead entrou sem contato vinculado, então não havia para quem escrever.": {
     es: "Ese lead entró sin contacto vinculado, así que no había a quién escribirle.",
   },

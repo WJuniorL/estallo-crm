@@ -197,8 +197,8 @@ export const condicaoLogicaSchema = z.enum(["and", "or"]);
  * O que toda ação pode carregar, além do próprio `config`:
  * - `only_if`: o "Só se" — a ação só roda quando as condições valem; senão é
  *   pulada (e registrada como pulada, nunca some do histórico);
- * - `on_error`: o que fazer se ela falhar — `stop` (padrão, o comportamento de
- *   sempre) ou `continue`.
+ * - `on_error`: o que fazer se ela falhar — `continue` (padrão, o comportamento de
+ *   sempre: uma falha não derruba as demais) ou `stop`.
  * Opcionais de propósito: as regras gravadas não têm as chaves e seguem iguais.
  */
 const envelopeDaAcao = {

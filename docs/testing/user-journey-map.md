@@ -3507,4 +3507,7 @@ do `baseline.sql` aplicado por cima de um banco antigo (a passada de atualizaç�
 - **Celular (390 px)** — o editor não rola na horizontal e o resumo desce para baixo dos blocos (`07-editor-390px.png`).
 - **Specs antigos migrados** — `webhooks`, `automacao-diz-a-verdade`, `vps-webhook-outbound-ssrf` e `agente-organiza-operacao`
   passaram a criar e conferir a regra na página nova; `navegacao` (dobra em 900 px) e `qa-titulos-das-telas` seguem verdes.
-- **Ainda sem prova:** tema escuro, e a espera real de uma regra durável (esperar, receber a resposta, retomar) pela tela.
+- **Salvar e ativar / sair sem salvar** — "Salvar rascunho" e "Salvar e ativar" no editor; com alteração pendente, Cancelar pede confirmação, e abrir uma regra sem mexer sai direto (`08-sair-sem-salvar.png`).
+- **A espera, de ponta a ponta** — regra "contato novo → esperar 1 hora → adicionar tag" montada pela tela e ligada; o negócio entra, o Histórico mostra **Esperando** com "volta a andar em 60 minutos" (`09-execucao-esperando.png`); a equipe clica "Pular a espera", o relógio (`automation-worker`) roda e a execução termina em **Sucesso** (`10-execucao-terminou.png`).
+- **Tema escuro e prazo do histórico** — lista, templates, busca aberta e o diálogo "Retenção do histórico" no escuro (`11` a `14`).
+- **Ainda sem prova pela tela:** a espera por RESPOSTA do cliente (depende do WhatsApp conectado) e importar/exportar por arquivo (só testado em unidade).

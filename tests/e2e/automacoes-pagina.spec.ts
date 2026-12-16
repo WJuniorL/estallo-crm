@@ -259,6 +259,126 @@ test.describe("página Automações", () => {
     await page.getByRole("button", { name: /Excluir/ }).last().click();
   });
 
+test("conversa parada com anexo, parar ao responder, e uma automação que inicia outra", async ({ page }) => {
+    test.setTimeout(180_000);
+    const carimbo = Date.now();
+    const nome = `E2E Conversa parada ${carimbo}`;
+    const manual = `E2E Manual ${carimbo}`;
+    const encadeia = `E2E Encadeia ${carimbo}`;
+    const org = (creds as unknown as { org_id: string }).org_id;
+    const db = new pg.Pool({ connectionString: process.env.SUPABASE_DB_URL });
+    // O número só aparece escolhível quando está conectado.
+    const { rows: canais } = await db.query<{ id: string; status: string }>(
+      "select id, status from channel_sessions where organization_id = $1 and archived_at is null limit 1",
+      [org],
+    );
+    expect(canais[0], "o seed e2e precisa de um número de WhatsApp").toBeTruthy();
+    await db.query("update channel_sessions set status = 'WORKING' where id = $1", [canais[0]!.id]);
+
+    const escolher = async (rotulo: string, busca: string, opcao: string) => {
+      await page.getByRole("combobox", { name: rotulo }).click();
+      await page.getByPlaceholder(/^Buscar /).fill(busca);
+      await page.getByRole("option", { name: opcao }).click();
+    };
+    try {
+      await login(page, creds.users.manager!.email);
+      await page.goto(`${APP_URL}/app/automations/new`);
+      await page.locator("#rule-name").fill(nome);
+      await escolher("Gatilho", "sem responder", "Quando o cliente ficar um tempo sem responder");
+      await page.getByLabel("Sem resposta há").fill("30");
+
+      await escolher("Adicionar ação", "whatsapp", "Enviar mensagem no WhatsApp");
+      await page.getByRole("combobox").filter({ hasText: "Escolha o número" }).click();
+      await page.getByRole("option").first().click();
+      await page.getByLabel("Várias mensagens ou com anexo (áudio, imagem, documento)").check();
+      await page.getByPlaceholder("Escreva a mensagem").fill("Oi {{nome}}, segue o material.");
+      await page.getByRole("button", { name: "Adicionar mensagem" }).click();
+      await page.getByRole("combobox", { name: "Tipo do envio 2" }).click();
+      await page.getByRole("option", { name: "Documento" }).click();
+      await page.getByLabel("Arquivo do envio 2").setInputFiles({
+        name: "material.txt",
+        mimeType: "text/plain",
+        buffer: Buffer.from("material de teste"),
+      });
+      await expect(page.getByTestId("envio-arquivo-1")).toContainText("material.txt", { timeout: 20_000 });
+
+      await escolher("Adicionar ação", "aguardar um tempo", "Aguardar um tempo");
+      await page.getByLabel("Parar se o cliente responder").check();
+      await foto(page, "15-conversa-parada-com-anexo");
+      await page.getByRole("button", { name: "Salvar rascunho" }).click();
+      await page.waitForURL(/\/app\/automations$/);
+
+      const gravada = await db.query(
+        "select id, trigger_config, settings, actions from automation_rules where organization_id = $1 and name = $2",
+        [org, nome],
+      );
+      expect(gravada.rows[0].trigger_config.minutos).toBe(30);
+      expect(gravada.rows[0].settings.cancelar_ao_responder).toBe(true);
+      expect(gravada.rows[0].actions[0].config.items.map((i: { kind: string }) => i.kind)).toEqual(["text", "document"]);
+
+      // Reabrir mostra o que foi salvo.
+      await page.goto(`${APP_URL}/app/automations/${gravada.rows[0].id}`);
+      await expect(page.getByLabel("Sem resposta há")).toHaveValue("30");
+      await expect(page.getByLabel("Parar se o cliente responder")).toBeChecked();
+      await expect(page.getByTestId("envio-arquivo-1")).toContainText("material.txt");
+
+      // ── início manual + quem a inicia ───────────────────────────────────
+      await page.goto(`${APP_URL}/app/automations/new`);
+      await page.locator("#rule-name").fill(manual);
+      await escolher("Gatilho", "manual", "Quando o agente de IA ou outra automação iniciar");
+      await escolher("Adicionar ação", "tag", "Adicionar tag");
+      await page.getByLabel("Tags", { exact: true }).fill("e2e-encadeada");
+      await page.getByLabel("Tags", { exact: true }).press("Enter");
+      await page.getByRole("button", { name: "Salvar e ativar" }).click();
+      await page.waitForURL(/\/app\/automations$/);
+
+      await page.goto(`${APP_URL}/app/automations/new`);
+      await page.locator("#rule-name").fill(encadeia);
+      await escolher("Gatilho", "contato novo", "Quando entrar um contato novo (webhook)");
+      await escolher("Adicionar ação", "iniciar outra", "Iniciar outra automação");
+      await page.getByRole("combobox").filter({ hasText: "Escolha uma automação" }).click();
+      await page.getByRole("option", { name: manual }).click();
+      await foto(page, "16-iniciar-outra-automacao");
+      await page.getByRole("button", { name: "Salvar e ativar" }).click();
+      await page.waitForURL(/\/app\/automations$/);
+
+      const funil = await db.query(
+        `select p.id pid, s.id sid from crm_pipelines p join crm_stages s on s.pipeline_id = p.id
+          where p.organization_id = $1 and s.is_archived = false order by p.created_at, s.position limit 1`,
+        [org],
+      );
+      const contato = await page.request.post(`${APP_URL}/api/v1/contacts`, {
+        data: { name: `Contato ${carimbo}`, phone_number: `+55119${String(carimbo).slice(-8)}` },
+      });
+      expect(contato.status(), await contato.text()).toBe(201);
+      const contactId = ((await contato.json()) as { data: { id: string } }).data.id;
+      const negocio = await page.request.post(`${APP_URL}/api/v1/leads`, {
+        data: { pipeline_id: funil.rows[0].pid, stage_id: funil.rows[0].sid, title: `Lead ${encadeia}`, contact_id: contactId },
+      });
+      expect(negocio.status(), await negocio.text()).toBe(201);
+      for (let i = 0; i < 8; i++) {
+        const r = await page.request.post(`${APP_URL}/api/v1/cron/event-log-drain`, {
+          headers: { Authorization: `Bearer ${process.env.INTERNAL_SECRET!}` },
+          timeout: 60_000,
+        });
+        const j = (await r.json()) as { data?: { scanned?: number } };
+        if ((j.data?.scanned ?? 0) === 0) break;
+      }
+      await expect
+        .poll(async () => (await db.query("select tags from contacts where id = $1", [contactId])).rows[0]?.tags ?? [], {
+          timeout: 20_000,
+        })
+        .toContain("e2e-encadeada");
+    } finally {
+      await db.query("delete from automation_rules where organization_id = $1 and name = any($2)", [
+        org,
+        [nome, manual, encadeia],
+      ]);
+      await db.query("update channel_sessions set status = $2 where id = $1", [canais[0]!.id, canais[0]!.status]);
+      await db.end();
+    }
+  });
+
   test("tema escuro e o prazo do histórico", async ({ page }) => {
     await page.addInitScript(() => window.localStorage.setItem("deskcomm-theme", "dark"));
     await login(page, creds.users.manager!.email);

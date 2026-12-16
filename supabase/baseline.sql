@@ -1,13 +1,5 @@
 
 
--- ---- a ferramenta do agente passa a iniciar automação (migration 0748) ----
-alter table public.ai_agent_versions disable trigger trg_ai_agent_versions_content_immutable;
-update public.ai_agent_versions
-   set tool_ids = array_replace(tool_ids, 'crm_enroll_followup_flow', 'crm_start_automation'),
-       operator_tool_ids = array_replace(operator_tool_ids, 'crm_enroll_followup_flow', 'crm_start_automation')
- where 'crm_enroll_followup_flow' = any(tool_ids) or 'crm_enroll_followup_flow' = any(operator_tool_ids);
-alter table public.ai_agent_versions enable trigger trg_ai_agent_versions_content_immutable;
-
 
 SET statement_timeout = 0;
 SET lock_timeout = 0;
@@ -52267,13 +52259,6 @@ begin
   update public.ai_agent_versions set credential_id = null where credential_id is not null;
   alter table public.ai_agent_versions enable trigger trg_ai_agent_versions_content_immutable;
 
--- Tabelas novas de organização (0743 e 0745) ganham as travas de suporte somente leitura.
-do $$
-begin
-  perform public.fn_aplicar_travas_de_suporte();
-end;
-$$;
-
   delete from public.ai_purpose_bindings;
   delete from public.ai_provider_credentials;
 
@@ -55160,6 +55145,21 @@ drop trigger if exists trg_trava_automacoes_do_plano on public.automation_rules;
 create trigger trg_trava_automacoes_do_plano
   before insert or update of organization_id on public.automation_rules
   for each row execute function public.fn_trava_automacoes_do_plano();
+
+-- ---- a ferramenta do agente passa a iniciar automação (migration 0748) ----
+alter table public.ai_agent_versions disable trigger trg_ai_agent_versions_content_immutable;
+update public.ai_agent_versions
+   set tool_ids = array_replace(tool_ids, 'crm_enroll_followup_flow', 'crm_start_automation'),
+       operator_tool_ids = array_replace(operator_tool_ids, 'crm_enroll_followup_flow', 'crm_start_automation')
+ where 'crm_enroll_followup_flow' = any(tool_ids) or 'crm_enroll_followup_flow' = any(operator_tool_ids);
+alter table public.ai_agent_versions enable trigger trg_ai_agent_versions_content_immutable;
+
+-- Tabelas novas de organização (0743 e 0745) ganham as travas de suporte somente leitura.
+do $$
+begin
+  perform public.fn_aplicar_travas_de_suporte();
+end;
+$$;
 
 -- ---- VARREDURA anon: função nova nasce exposta em quem ATUALIZA (migration 0116) ----
 --

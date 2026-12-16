@@ -200,7 +200,7 @@ returns trigger
 language plpgsql
 security definer
 set search_path = public, pg_temp
-as $
+as $$
 begin
   update public.automation_rule_runs r
      set event_snapshot = case when r.event_snapshot is null then null
@@ -221,7 +221,7 @@ begin
      and r.contact_id = new.id;
   return new;
 end;
-$;
+$$;
 
 revoke execute on function public.fn_redigir_automacoes_do_contato_anonimizado() from public, anon, authenticated;
 grant  execute on function public.fn_redigir_automacoes_do_contato_anonimizado() to service_role;

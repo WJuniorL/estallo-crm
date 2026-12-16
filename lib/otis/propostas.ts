@@ -12,6 +12,10 @@ export const propostaDoOtisSchema = z.discriminatedUnion("acao", [
   z.object({ acao: z.literal("criar_funil"), dados: funil }),
   z.object({ acao: z.literal("criar_agente"), dados: agentCreateSchema }),
   z.object({ acao: z.literal("criar_automacao"), dados: createAutomationRuleSchema }),
+  z.object({
+    acao: z.literal("editar_automacao"),
+    dados: z.object({ id: z.string().uuid(), name: z.string(), regra: createAutomationRuleSchema }),
+  }),
 ]);
 
 export type PropostaDoOtis = z.infer<typeof propostaDoOtisSchema>;

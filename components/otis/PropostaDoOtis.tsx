@@ -19,7 +19,8 @@ export type Proposta = PropostaGravada & {
 const textoDaProposta = {
   criar_funil: { titulo: "Criar funil de vendas", confirmacao: "Funil criado.", href: "/app/kanban", link: "Abrir funis" },
   criar_agente: { titulo: "Criar rascunho de agente de IA", confirmacao: "Rascunho de agente criado.", href: "/app/ai/agents", link: "Abrir agentes" },
-  criar_automacao: { titulo: "Criar automação desativada", confirmacao: "Automação criada e desativada.", href: "/app/settings/automacoes", link: "Abrir automações" },
+  criar_automacao: { titulo: "Criar automação desativada", confirmacao: "Automação criada e desativada.", href: "/app/automations", link: "Abrir automações" },
+  editar_automacao: { titulo: "Alterar automação", confirmacao: "Automação alterada e desligada. Confira e ligue de novo.", href: "/app/automations", link: "Abrir automações" },
 } satisfies Record<PropostaGravada["acao"], { titulo: string; confirmacao: string; href: string; link: string }>;
 
 /** Só a resposta do Otis carrega proposta (`external_id` dele, gravado pelo servidor). */

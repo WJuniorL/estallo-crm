@@ -59,7 +59,9 @@ describe("o que cada papel alcança", () => {
     expect(Object.keys(ferramentasDe("viewer"))).toEqual([]);
     expect(Object.keys(ferramentasDe("agent"))).toEqual(["resumo_de_vendas", "resumo_de_atendimento"]);
     expect(Object.keys(ferramentasDe("manager"))).toContain("propor_criar_funil");
-    expect(Object.keys(ferramentasDe("manager"))).toContain("propor_criar_automacao");
+    expect(Object.keys(ferramentasDe("manager"))).toEqual(
+      expect.arrayContaining(["opcoes_de_automacao", "ler_automacao", "propor_criar_automacao", "propor_editar_automacao"]),
+    );
     expect(Object.keys(ferramentasDe("manager"))).not.toContain("propor_criar_agente");
     expect(Object.keys(ferramentasDe("manager"))).not.toContain("plano_da_empresa");
     expect(Object.keys(ferramentasDe("admin"))).toContain("plano_da_empresa");

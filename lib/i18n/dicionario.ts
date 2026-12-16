@@ -15353,6 +15353,8 @@ export const DICIONARIO: Traducoes = {
   "Rascunho de agente criado.": { es: "Borrador de agente creado." },
   "Criar automação desativada": { es: "Crear automatización desactivada" },
   "Automação criada e desativada.": { es: "Automatización creada y desactivada." },
+  "Alterar automação": { es: "Modificar automatización" },
+  "Automação alterada e desligada. Confira e ligue de novo.": { es: "Automatización modificada y desactivada. Revísela y actívela de nuevo." },
   "Funil criado.": { es: "Embudo creado." },
   "Abrir funis": { es: "Abrir embudos" },
   "Proposta expirada. Peça de novo ao Otis.": { es: "Propuesta vencida. Pídesela de nuevo a Otis." },

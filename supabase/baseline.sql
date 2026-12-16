@@ -53487,7 +53487,7 @@ grant execute on function public.fn_admin_otis_uso(timestamptz, boolean) to serv
 alter table public.otis_propostas
   drop constraint if exists otis_propostas_acao_check;
 alter table public.otis_propostas
-  add constraint otis_propostas_acao_check check (acao in ('criar_funil', 'criar_agente', 'criar_automacao'));
+  add constraint otis_propostas_acao_check check (acao in ('criar_funil', 'criar_agente', 'criar_automacao', 'editar_automacao'));
 
 -- manifest: reserva e retira o saldo do pacote por ordem de compra e registra estornos idempotentes da Stripe.
 

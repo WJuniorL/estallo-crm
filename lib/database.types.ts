@@ -2276,6 +2276,85 @@ export type Database = {
           },
         ]
       }
+      atendimento_episodios: {
+        Row: {
+          ai_agent_id: string | null
+          cliente_escreveu_em: string | null
+          conversation_id: string
+          encerrada_em: string | null
+          entrou_na_fila_em: string | null
+          id: string
+          iniciado_em: string
+          na_fila_desde: string | null
+          organization_id: string
+          parcial: boolean
+          primeira_ia_em: string | null
+          primeira_resposta_humana_em: string | null
+          registrado_em: string
+          respondida_em: string | null
+          responsavel_user_id: string | null
+          transferida_em: string | null
+        }
+        Insert: {
+          ai_agent_id?: string | null
+          cliente_escreveu_em?: string | null
+          conversation_id: string
+          encerrada_em?: string | null
+          entrou_na_fila_em?: string | null
+          id?: string
+          iniciado_em: string
+          na_fila_desde?: string | null
+          organization_id: string
+          parcial?: boolean
+          primeira_ia_em?: string | null
+          primeira_resposta_humana_em?: string | null
+          registrado_em?: string
+          respondida_em?: string | null
+          responsavel_user_id?: string | null
+          transferida_em?: string | null
+        }
+        Update: {
+          ai_agent_id?: string | null
+          cliente_escreveu_em?: string | null
+          conversation_id?: string
+          encerrada_em?: string | null
+          entrou_na_fila_em?: string | null
+          id?: string
+          iniciado_em?: string
+          na_fila_desde?: string | null
+          organization_id?: string
+          parcial?: boolean
+          primeira_ia_em?: string | null
+          primeira_resposta_humana_em?: string | null
+          registrado_em?: string
+          respondida_em?: string | null
+          responsavel_user_id?: string | null
+          transferida_em?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "atendimento_episodios_ai_agent_id_fkey"
+            columns: ["ai_agent_id"]
+            isOneToOne: false
+            referencedRelation: "ai_agents"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "atendimento_episodios_conversation_id_fkey"
+            columns: ["conversation_id"]
+            isOneToOne: false
+            referencedRelation: "conversations"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "atendimento_episodios_organization_id_fkey"
+            columns: ["organization_id"]
+            isOneToOne: false
+            referencedRelation: "organizations"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       attendant_availability: {
         Row: {
           capacity: number
@@ -13346,12 +13425,172 @@ export type Database = {
         }
         Returns: Json
       }
+      fn_dashboard_atendimento: {
+        Args: {
+          p_canal?: string
+          p_from: string
+          p_org: string
+          p_owner?: string
+          p_prev_from: string
+          p_prev_to: string
+          p_sem_automatico?: boolean
+          p_sem_dono?: boolean
+          p_to: string
+        }
+        Returns: Json
+      }
+      fn_dashboard_conversas: {
+        Args: {
+          p_agente?: string
+          p_busca?: string
+          p_canal?: string
+          p_chave?: string
+          p_from: string
+          p_limite?: number
+          p_org: string
+          p_owner?: string
+          p_sem_automatico?: boolean
+          p_sem_dono?: boolean
+          p_tipo: string
+          p_to: string
+        }
+        Returns: Json
+      }
+      fn_dashboard_creditos: {
+        Args: {
+          p_agente?: string
+          p_canal?: string
+          p_from: string
+          p_org: string
+          p_to: string
+        }
+        Returns: {
+          ai_agent_id: string
+          conversation_id: string
+          creditos: number
+          em: string
+        }[]
+      }
+      fn_dashboard_episodios: {
+        Args: {
+          p_agente?: string
+          p_canal?: string
+          p_desde: string
+          p_org: string
+          p_owner?: string
+          p_sem_automatico?: boolean
+          p_sem_dono?: boolean
+        }
+        Returns: {
+          ai_agent_id: string
+          canal: string
+          contact_id: string
+          conversation_id: string
+          encerrada_em: string
+          espera_desde: string
+          fila_em: string
+          iniciado_em: string
+          parcial: boolean
+          primeira_ia_em: string
+          primeira_resposta_em: string
+          responsavel_user_id: string
+          situacao: string
+          transferida_em: string
+        }[]
+      }
+      fn_dashboard_fuso: { Args: { p_org: string }; Returns: string }
+      fn_dashboard_ia: {
+        Args: {
+          p_agente?: string
+          p_canal?: string
+          p_from: string
+          p_org: string
+          p_prev_from: string
+          p_prev_to: string
+          p_to: string
+        }
+        Returns: Json
+      }
+      fn_dashboard_negocios: {
+        Args: {
+          p_moeda?: string
+          p_org: string
+          p_owner?: string
+          p_pipeline?: string
+          p_sem_dono?: boolean
+          p_source?: string
+        }
+        Returns: {
+          agente_nome: string
+          criado_em: string
+          etapa: string
+          fechado_em: string
+          funil: string
+          id: string
+          moeda: string
+          motivo: string
+          na_etapa_desde: string
+          nome: string
+          origem: string
+          owner_agent_id: string
+          owner_user_id: string
+          status: string
+          valor: number
+        }[]
+      }
+      fn_dashboard_oportunidades: {
+        Args: {
+          p_chave?: string
+          p_from: string
+          p_limite?: number
+          p_org: string
+          p_owner?: string
+          p_pipeline?: string
+          p_sem_dono?: boolean
+          p_source?: string
+          p_tipo: string
+          p_to: string
+        }
+        Returns: Json
+      }
+      fn_dashboard_transferencias: {
+        Args: {
+          p_agente?: string
+          p_canal?: string
+          p_from: string
+          p_org: string
+          p_to: string
+        }
+        Returns: {
+          ai_agent_id: string
+          canal: string
+          contact_id: string
+          conversation_id: string
+          em: string
+          responsavel_user_id: string
+        }[]
+      }
       fn_dashboard_vendas: {
         Args: {
           p_from: string
           p_org: string
           p_owner?: string
           p_pipeline: string
+          p_source?: string
+          p_to: string
+        }
+        Returns: Json
+      }
+      fn_dashboard_visao_geral: {
+        Args: {
+          p_from: string
+          p_moeda?: string
+          p_org: string
+          p_owner?: string
+          p_pipeline?: string
+          p_prev_from: string
+          p_prev_to: string
+          p_sem_dono?: boolean
           p_source?: string
           p_to: string
         }

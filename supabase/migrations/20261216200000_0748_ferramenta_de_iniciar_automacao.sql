@@ -5,3 +5,10 @@ update public.ai_agent_versions
        operator_tool_ids = array_replace(operator_tool_ids, 'crm_enroll_followup_flow', 'crm_start_automation')
  where 'crm_enroll_followup_flow' = any(tool_ids) or 'crm_enroll_followup_flow' = any(operator_tool_ids);
 alter table public.ai_agent_versions enable trigger trg_ai_agent_versions_content_immutable;
+
+-- Tabelas novas de organização (0743 e 0745) ganham as travas de suporte somente leitura.
+do $$
+begin
+  perform public.fn_aplicar_travas_de_suporte();
+end;
+$$;

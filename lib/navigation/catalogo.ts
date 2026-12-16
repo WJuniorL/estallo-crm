@@ -739,13 +739,12 @@ export const NAV_CATALOG = [
   // lista as cinco (`hubSections`), então as duas continuam a um clique, com a
   // frase que explica para que servem. O ⌘K também as acha por nome.
   {
-    // A visão de vendas de um funil num lugar só: carteira, conversão, gargalo,
-    // ranking (pessoas e IA), produtos, perdas e negócios esfriando. A conta é
-    // de `fn_dashboard_vendas` (migration 0719).
+    // Três abas: Visão geral (vendas e carteira), Inteligência artificial (manager+)
+    // e Atendimento. As contas são das funções `fn_dashboard_*` (migration 0746).
     href: "/app/dashboard",
     minRole: "agent",
     label: "Dashboard",
-    description: "Funil, conversão, ranking da equipe e leads esfriando, com comparação ao período anterior.",
+    description: "Vendas, inteligência artificial e atendimento numa só visão, com comparação ao período anterior.",
     icon: "Gauge",
     group: "analise",
     section: "Os números do período",

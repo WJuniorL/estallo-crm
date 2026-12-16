@@ -3511,3 +3511,14 @@ do `baseline.sql` aplicado por cima de um banco antigo (a passada de atualizaç�
 - **A espera, de ponta a ponta** — regra "contato novo → esperar 1 hora → adicionar tag" montada pela tela e ligada; o negócio entra, o Histórico mostra **Esperando** com "volta a andar em 60 minutos" (`09-execucao-esperando.png`); a equipe clica "Pular a espera", o relógio (`automation-worker`) roda e a execução termina em **Sucesso** (`10-execucao-terminou.png`).
 - **Tema escuro e prazo do histórico** — lista, templates, busca aberta e o diálogo "Retenção do histórico" no escuro (`11` a `14`).
 - **Ainda sem prova pela tela:** a espera por RESPOSTA do cliente (depende do WhatsApp conectado) e importar/exportar por arquivo (só testado em unidade).
+
+## J-dashboard-tres-abas — Dashboard com vendas, IA e atendimento `[P1]` (2026-12-15)
+
+Spec: `tests/e2e/dashboard-tres-abas.spec.ts`. Evidência: `evidence/dashboard-tres-abas/01-vazio.png`, `evidence/dashboard-tres-abas/02-visao-geral.png`, `evidence/dashboard-tres-abas/03-inteligencia-artificial.png`, `evidence/dashboard-tres-abas/04-atendimento-na-fila.png`, `evidence/dashboard-tres-abas/05-criterios.png`, `evidence/dashboard-tres-abas/06-celular-atendimento.png`, `evidence/dashboard-tres-abas/06-celular-geral.png`, `evidence/dashboard-tres-abas/06-celular-ia.png`.
+
+- Organização nova: sem número inventado; taxa "Sem base" e aviso de histórico insuficiente.
+- Visão geral: ganho, perda com motivo e carteira conferem com os negócios criados. O motivo abre a lista, a lista exporta CSV sem fórmula executável e a linha leva ao negócio.
+- Filtro de funil com busca pelo teclado; período no endereço da página; data futura recusada.
+- Uma conversa percorre IA, transferência, fila, resposta da equipe e encerramento. Cada passo muda o número certo, gravado pelos gatilhos da migration 0746.
+- Celular a 360 px nas três abas, em tema escuro, sem rolagem lateral.
+- Atendente: sem a aba de IA, e as três rotas de IA respondem 403.

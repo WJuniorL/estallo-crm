@@ -49,7 +49,9 @@ async function execute(ctx: ActionCtx, config: Record<string, unknown>): Promise
       let midia: string | null = null;
       if (item.kind !== "text") {
         const copia = await copiarAnexoParaConversa(logger, { orgId: ctx.organizationId, conversationId, path: item.path });
-        if (!copia.ok) return { type: "send_whatsapp_message", status: "failed", error: copia.motivo };
+        if (!copia.ok) {
+          return { type: "send_whatsapp_message", status: "failed", error: "anexo_indisponivel", detail: { explicacao: copia.motivo } };
+        }
         midia = copia.storagePath;
       }
       const texto = item.kind === "text" ? item.body : item.kind === "audio" ? "" : (item.caption ?? "");

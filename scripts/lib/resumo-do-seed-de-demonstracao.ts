@@ -28,8 +28,8 @@ export interface EstadoDaDemonstracao {
 
 /** Onde a pessoa vê o que o seed criou: o nome no menu, a rota e as abas, como a tela os escreve. */
 export const TELAS_DA_DEMONSTRACAO = [
-  { tela: "Webhooks", rota: "/app/webhooks", abas: ["Automações", "Atividade"] },
-  { tela: "Automação", rota: "/app/ai/followups", abas: ["Fluxos", "Fila e histórico"] },
+  { tela: "Automações", rota: "/app/automations", abas: ["Minhas automações", "Histórico de execuções"] },
+  { tela: "Follow-up", rota: "/app/ai/followups", abas: ["Fluxos", "Fila e histórico"] },
 ] as const;
 
 function quantos(n: number, singular: string, plural: string): string {
@@ -49,9 +49,9 @@ export function textoDoResumo(estado: EstadoDaDemonstracao): string {
     `\n✅ Seed de automações e follow-ups completo. O que existe agora na organização de teste:` +
     `\n   Automações: ${quantos(regras.existem, "regra", "regras")} de demonstração, ` +
     `${quantos(regras.ligadas, "ligada", "ligadas")} (${nestaRodada(regras, "criada", "criadas")})` +
-    `\n   Atividade:  ${quantos(execucoes.existem, "execução", "execuções")} no histórico ` +
+    `\n   Histórico:  ${quantos(execucoes.existem, "execução", "execuções")} no histórico ` +
     `(${nestaRodada(execucoes, "criada", "criadas")})` +
-    `\n   Automação:  fluxo "${fluxo.nome}" ${fluxo.ativo ? "ativo" : "NÃO ativo"}, ` +
+    `\n   Follow-up:  fluxo "${fluxo.nome}" ${fluxo.ativo ? "ativo" : "NÃO ativo"}, ` +
     `${quantos(inscricoes.existem, "inscrição", "inscrições")} (${nestaRodada(inscricoes, "criada", "criadas")})` +
     `\n   Onde ver: ${telas}`
   );

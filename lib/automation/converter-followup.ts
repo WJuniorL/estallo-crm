@@ -226,6 +226,7 @@ function converterNo(
       if (c.mode === "messages") return [{ type: "send_whatsapp_message", config: { channel_session_id: canal(), items: c.items } }];
       if (c.mode === "ai_message") {
         if (!ambiente.agentId) perder("Escolha o agente que escreve as mensagens de IA.");
+        if (c.fallback_template_id) perder(`O passo «${no.label}» tinha um modelo pronto de reserva: a automação não envia modelo.`);
         return [{ type: "send_ai_message", config: { agent_id: ambiente.agentId ?? "", channel_session_id: canal(), instruction: c.prompt_hint } }];
       }
       perder(`O passo «${no.label}» envia um modelo pronto: escreva o texto na automação.`);

@@ -83,6 +83,11 @@ function statusBadgeLabel(status: AutomationRuleRunRow["status"], t: (texto: str
  * que nascem no próprio executor.
  */
 const MOTIVO_DA_PARADA: Record<string, string> = {
+  automacao_nao_encontrada: "A automação que seria iniciada não existe mais ou deixou de ter início manual.",
+  automacao_desligada: "A automação que seria iniciada está desligada. Ligue-a para o encadeamento funcionar.",
+  contato_nao_encontrado: "O contato não foi encontrado.",
+  ja_em_andamento: "O contato já está numa automação com espera; a outra não foi iniciada.",
+  encadeamento_demais: "Automações demais iniciando umas às outras: a corrente foi interrompida para não entrar em laço.",
   no_contact: "Esse lead entrou sem contato vinculado, então não havia para quem escrever.",
   contact_blocked: "O contato pediu para não receber mensagens (opt-out).",
   no_phone: "O contato não tem telefone cadastrado.",

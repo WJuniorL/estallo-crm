@@ -1,0 +1,137 @@
+{
+  "schema_version": 1,
+  "diagram_type": "architecture",
+  "meta": {
+    "title": "Dashboard em três abas",
+    "subtitle": "Cada atendimento vira um episódio gravado por gatilho; a tela lê somas prontas com a RLS de quem pergunta",
+    "output": "dashboard-tres-abas.html",
+    "quality_profile": "standard"
+  },
+  "lanes": [
+    {
+      "id": "origem",
+      "label": "Operação"
+    },
+    {
+      "id": "dados",
+      "label": "Registro e contas"
+    },
+    {
+      "id": "api",
+      "label": "API com RLS"
+    },
+    {
+      "id": "ui",
+      "label": "Análise"
+    }
+  ],
+  "mainPath": ["conversa", "episodios", "fn_atendimento", "rotas", "tela"],
+  "nodes": [
+    {
+      "id": "conversa",
+      "lane": "origem",
+      "col": 1,
+      "type": "database",
+      "label": "conversations, messages, passagens_de_atendimento",
+      "sublabel": "o que o motor e a equipe já gravam"
+    },
+    {
+      "id": "leads",
+      "lane": "origem",
+      "col": 1,
+      "type": "database",
+      "label": "crm_leads, crm_lead_activities",
+      "sublabel": "negócios, etapas e motivos de perda"
+    },
+    {
+      "id": "creditos",
+      "lane": "origem",
+      "col": 1,
+      "type": "database",
+      "label": "llm_calls",
+      "sublabel": "coins por agente"
+    },
+    {
+      "id": "episodios",
+      "lane": "dados",
+      "col": 2,
+      "type": "database",
+      "label": "atendimento_episodios",
+      "sublabel": "migration 0746; só gatilho grava, falha não derruba a mensagem"
+    },
+    {
+      "id": "fn_atendimento",
+      "lane": "dados",
+      "col": 3,
+      "type": "backend",
+      "label": "funções fn_dashboard_*",
+      "sublabel": "security invoker, jsonb, sem varrer messages"
+    },
+    {
+      "id": "rotas",
+      "lane": "api",
+      "col": 4,
+      "type": "backend",
+      "label": "/api/v1/dashboard/*",
+      "sublabel": "organização da sessão; IA exige manager"
+    },
+    {
+      "id": "tela",
+      "lane": "ui",
+      "col": 5,
+      "type": "frontend",
+      "label": "/app/dashboard",
+      "sublabel": "abas, filtros, listas, CSV e critérios de cálculo"
+    },
+    {
+      "id": "destinos",
+      "lane": "ui",
+      "col": 6,
+      "type": "frontend",
+      "label": "/app/leads/[id] e /app/inbox/[id]",
+      "sublabel": "onde se age sobre o que apareceu"
+    }
+  ],
+  "edges": [
+    {
+      "from": "conversa",
+      "to": "episodios",
+      "label": "entrada, fila, resposta, encerramento"
+    },
+    {
+      "from": "episodios",
+      "to": "fn_atendimento",
+      "label": "uma linha por atendimento"
+    },
+    {
+      "from": "leads",
+      "to": "fn_atendimento",
+      "label": "ganhos, perdas e carteira"
+    },
+    {
+      "from": "creditos",
+      "to": "fn_atendimento",
+      "label": "consumo dos agentes"
+    },
+    {
+      "from": "fn_atendimento",
+      "to": "rotas",
+      "label": "período atual e anterior"
+    },
+    {
+      "from": "rotas",
+      "to": "tela",
+      "label": "números e listas"
+    },
+    {
+      "from": "tela",
+      "to": "destinos",
+      "label": "abrir o negócio ou a conversa"
+    },
+    {
+      "from": "destinos",
+      "to": "conversa",
+      "label": "responder ou encerrar muda a próxima leitura"
+    }
+  ]
+}

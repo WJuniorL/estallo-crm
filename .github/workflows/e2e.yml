@@ -1156,6 +1156,7 @@ jobs:
         agenda-presenca-recuperacao.spec.ts
         automacoes-blocos-de-integracao.spec.ts
         contatos-em-massa.spec.ts
+        dashboard-tres-abas.spec.ts
         followup-builder.spec.ts
         followup-dossie.spec.ts
         followup-journey.spec.ts

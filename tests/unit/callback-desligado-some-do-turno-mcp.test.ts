@@ -3,7 +3,7 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 /**
  * `followup.callback_enabled: false` tem de tirar `crm_schedule_followup` do
  * que o turno ENTREGA ao modelo — não só da regra pura em
- * `lib/followup/callback-policy.ts`. Os testes da regra ficam verdes mesmo que
+ * `lib/retornos/callback-policy.ts`. Os testes da regra ficam verdes mesmo que
  * `buildMcpTurnTools` pare de chamá-la, e aí o controle da tela não faz nada.
  *
  * Este arquivo amarra a ponta MCP (Conversador e Operador passam por ela). A

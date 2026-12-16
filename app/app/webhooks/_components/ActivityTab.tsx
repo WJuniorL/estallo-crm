@@ -22,8 +22,11 @@ import {
   ClockCountdown,
 } from "@/lib/ui/icons";
 import { cn } from "@/lib/utils";
+import { Combobox } from "@/components/ui/combobox";
 import {
   useAutomationRuns,
+  useControlAutomationRun,
+  type ComandoDeExecucao,
   useResendAutomationRun,
   type AutomationRuleRunRow,
   type AutomationRuleRunActionResult,
@@ -39,12 +42,16 @@ function relativeCreatedAt(iso: string, locale: Locale): string {
   return formatDistanceToNowStrict(new Date(iso), { addSuffix: true, locale: locale });
 }
 
+/** As execuções vivas (0743): ainda vão andar, e a equipe pode mexer nelas. */
+const EM_ANDAMENTO = new Set(["running", "waiting", "waiting_reply", "paused"]);
+
 function statusBadgeVariant(
   status: AutomationRuleRunRow["status"],
 ): "success" | "error" | "warning" | "info" {
   if (status === "success") return "success";
   if (status === "failed") return "error";
   if (status === "adiado") return "info";
+  if (EM_ANDAMENTO.has(status)) return "info";
   return "warning";
 }
 
@@ -57,6 +64,11 @@ function statusBadgeLabel(status: AutomationRuleRunRow["status"], t: (texto: str
   // causa — o relógio — que muitas vezes não é a certa. A causa exata aparece
   // na linha da ação, logo abaixo, onde ela pode ser específica.
   if (status === "adiado") return t("Aguardando envio");
+  if (status === "running") return t("Em andamento");
+  if (status === "waiting") return t("Esperando");
+  if (status === "waiting_reply") return t("Esperando resposta");
+  if (status === "paused") return t("Pausada");
+  if (status === "cancelled") return t("Cancelada");
   return t("Parcial");
 }
 
@@ -71,6 +83,11 @@ function statusBadgeLabel(status: AutomationRuleRunRow["status"], t: (texto: str
  * que nascem no próprio executor.
  */
 const MOTIVO_DA_PARADA: Record<string, string> = {
+  automacao_nao_encontrada: "A automação que seria iniciada não existe mais ou deixou de ter início manual.",
+  automacao_desligada: "A automação que seria iniciada está desligada. Ligue-a para o encadeamento funcionar.",
+  contato_nao_encontrado: "O contato não foi encontrado.",
+  ja_em_andamento: "O contato já está numa automação com espera; a outra não foi iniciada.",
+  encadeamento_demais: "Automações demais iniciando umas às outras: a corrente foi interrompida para não entrar em laço.",
   no_contact: "Esse lead entrou sem contato vinculado, então não havia para quem escrever.",
   contact_blocked: "O contato pediu para não receber mensagens (opt-out).",
   no_phone: "O contato não tem telefone cadastrado.",
@@ -118,6 +135,10 @@ const MOTIVO_DA_PARADA: Record<string, string> = {
   missing_url: "Esta ação de webhook não tem endereço configurado. Abra a automação e preencha.",
   unknown_action:
     "A regra usa um tipo de ação que esta instalação não tem (pode ter saído em uma atualização). Abra a automação e escolha outra ação.",
+  so_se_falso:
+    "Esta etapa foi dispensada: a condição \"Só se\" dela não foi atendida.",
+  interrompido_no_meio_do_passo:
+    "O envio ficou pela metade quando o sistema reiniciou. Por segurança ele não foi repetido: confira se o cliente recebeu a mensagem.",
   // #1528 — o motor pula atribuir/mover nos gatilhos do trigger (laço).
   acao_fecharia_laco:
     "Neste gatilho esta ação não roda: atribuir responsável ou mover o lead dispararia a automação de novo, sem fim. Abra a automação e tire a ação.",
@@ -317,15 +338,92 @@ function ActionLine({ action, run }: { action: AutomationRuleRunActionResult; ru
   );
 }
 
+const MOTIVO_DO_CANCELAMENTO: Record<string, string> = {
+  cancelado_pela_equipe: "Cancelada pela equipe.",
+  ja_em_andamento: "Este contato já estava nesta automação — não entrou de novo, para não receber a mesma sequência duas vezes.",
+  lgpd_anonimizado: "O contato foi anonimizado (LGPD) e a execução foi encerrada.",
+};
+
+/** Pausar, retomar, pular a espera, adiar 1 hora ou cancelar — só para quem ainda está andando. */
+function ControlesDaExecucao({ run }: { run: AutomationRuleRunRow }) {
+  const t = useT();
+  const controlar = useControlAutomationRun();
+  if (!EM_ANDAMENTO.has(run.status)) return null;
+  const esperando = run.status === "waiting" || run.status === "waiting_reply";
+  const ir = (cmd: ComandoDeExecucao) => controlar.mutate({ runId: run.id, ...cmd });
+  return (
+    <div className="flex flex-wrap gap-2">
+      {esperando ? (
+        <>
+          <Button type="button" size="sm" variant="secondary" disabled={controlar.isPending} onClick={() => ir({ action: "pause" })}>
+            {t("Pausar")}
+          </Button>
+          <Button type="button" size="sm" variant="secondary" disabled={controlar.isPending} onClick={() => ir({ action: "skip_wait" })}>
+            {t("Pular a espera")}
+          </Button>
+          <Button type="button" size="sm" variant="secondary" disabled={controlar.isPending} onClick={() => ir({ action: "postpone", minutes: 60 })}>
+            {t("Adiar 1 hora")}
+          </Button>
+        </>
+      ) : run.status === "paused" ? (
+        <Button type="button" size="sm" variant="secondary" disabled={controlar.isPending} onClick={() => ir({ action: "resume" })}>
+          {t("Retomar")}
+        </Button>
+      ) : null}
+      <Button type="button" size="sm" variant="ghost" disabled={controlar.isPending} onClick={() => ir({ action: "cancel" })}>
+        {t("Cancelar execução")}
+      </Button>
+    </div>
+  );
+}
+
 export function ActivityTab() {
   const localeDaData = useLocaleDeData();
   const t = useT();
   const { data, isLoading, refetch, isRefetching } = useAutomationRuns();
-  const runs = data?.data ?? [];
+  const [filtroDeStatus, setFiltroDeStatus] = React.useState("todas");
+  const [filtroDeRegra, setFiltroDeRegra] = React.useState("todas");
+  const todas = data?.data ?? [];
+  const regras = React.useMemo(
+    () => [...new Map(todas.map((r) => [r.rule_id, r.automation_rules?.name ?? "—"])).entries()],
+    [todas],
+  );
+  const runs = todas.filter(
+    (r) =>
+      (filtroDeStatus === "todas" ||
+        (filtroDeStatus === "vivas" ? EM_ANDAMENTO.has(r.status) : r.status === filtroDeStatus)) &&
+      (filtroDeRegra === "todas" || r.rule_id === filtroDeRegra),
+  );
 
   return (
     <div className="space-y-4 pt-4">
-      <div className="flex sm:justify-end">
+      <div className="flex flex-wrap items-center gap-2 sm:justify-end">
+        <div className="w-full sm:w-52">
+          <Combobox
+            aria-label={t("Filtrar por situação")}
+            value={filtroDeStatus}
+            onValueChange={setFiltroDeStatus}
+            placeholder={t("Situação")}
+            options={[
+              { value: "todas", label: t("Todas as situações") },
+              { value: "vivas", label: t("Em andamento"), sinonimos: "esperando pausada rodando" },
+              { value: "success", label: t("Sucesso") },
+              { value: "failed", label: t("Falhou") },
+              { value: "partial", label: t("Parcial") },
+              { value: "cancelled", label: t("Cancelada") },
+            ]}
+          />
+        </div>
+        <div className="w-full sm:w-52">
+          <Combobox
+            aria-label={t("Filtrar por automação")}
+            value={filtroDeRegra}
+            onValueChange={setFiltroDeRegra}
+            placeholder={t("Automação")}
+            searchPlaceholder={t("Buscar automação…")}
+            options={[{ value: "todas", label: t("Todas as automações") }, ...regras.map(([id, nome]) => ({ value: id, label: nome }))]}
+          />
+        </div>
         <Button
           type="button"
           variant="secondary"
@@ -363,9 +461,20 @@ export function ActivityTab() {
                   </CardTitle>
                   <Badge variant={statusBadgeVariant(run.status)}>{statusBadgeLabel(run.status, t)}</Badge>
                 </div>
-                <p className="text-xs text-muted-foreground">{relativeCreatedAt(run.created_at, localeDaData)}</p>
+                <p className="text-xs text-muted-foreground">
+                  {relativeCreatedAt(run.created_at, localeDaData)}
+                  {run.next_eval_at && (run.status === "waiting" || run.status === "waiting_reply")
+                    ? ` · ${t("volta a andar")} ${relativeCreatedAt(run.next_eval_at, localeDaData)}`
+                    : ""}
+                </p>
+                {run.cancel_reason ? (
+                  <p className="text-xs text-muted-foreground">
+                    {t(MOTIVO_DO_CANCELAMENTO[run.cancel_reason] ?? run.cancel_reason)}
+                  </p>
+                ) : null}
               </CardHeader>
               <CardContent className="space-y-2">
+                <ControlesDaExecucao run={run} />
                 {run.actions_result.map((action, idx) => (
                   <ActionLine key={idx} action={action} run={run} />
                 ))}

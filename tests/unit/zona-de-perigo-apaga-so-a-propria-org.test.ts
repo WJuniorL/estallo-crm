@@ -191,9 +191,10 @@ describe("zona de perigo: o apagamento não sai da própria organização", () =
     }
   });
 
-  it("apaga exatamente as sete raízes declaradas — nem tabela a mais, nem a menos", async () => {
+  it("apaga exatamente as oito raízes declaradas — nem tabela a mais, nem a menos", async () => {
     await apagarDadosOperacionaisDaOrganizacao({ confirmNome: NOME_DA_ORG });
     expect(delecoes.map((d) => d.tabela)).toEqual([
+      "automation_rule_runs",
       "messages",
       "conversations",
       "calendar_appointments",

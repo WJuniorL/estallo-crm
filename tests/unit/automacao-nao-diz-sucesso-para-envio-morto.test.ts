@@ -228,12 +228,15 @@ describe("o agregador do run também diz a verdade", () => {
   it("a regra do motor e a deste teste são a MESMA — senão a rede vigia outra coisa", async () => {
     const { readFileSync } = await import("node:fs");
     const { join } = await import("node:path");
-    const fonte = readFileSync(join(process.cwd(), "lib", "automation", "engine.ts"), "utf8");
+    const lib = (arquivo: string) => readFileSync(join(process.cwd(), "lib", "automation", arquivo), "utf8");
+    // A conta mora em `agregarStatus` (run-executor.ts) e o motor SÓ a chama.
+    expect(lib("engine.ts")).toContain("agregarStatus(results)");
+    const fonte = lib("run-executor.ts");
 
     // Não compara texto formatado (o prettier reescreveria e daria falso
     // vermelho): compara os PEDAÇOS que carregam a decisão.
-    expect(fonte).toContain('results.filter((r) => r.status === "postponed")');
-    expect(fonte).toContain('adiados > 0');
+    expect(fonte).toContain('contadas.some((r) => r.status === "postponed")');
+    expect(fonte).toContain('"adiado"');
     // E o que NÃO pode voltar: o ternário antigo, que ignorava o adiamento.
     expect(fonte).not.toContain('const status = failed === 0 ? "success"');
   });

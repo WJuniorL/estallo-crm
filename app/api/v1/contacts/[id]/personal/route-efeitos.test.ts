@@ -140,6 +140,7 @@ beforeEach(() => {
   tabelas["crm_leads"] = [];
   tabelas["crm_pipelines"] = [];
   tabelas["followup_enrollments"] = [];
+  tabelas["service_script_runs"] = [];
   tabelas["cron_jobs"] = [];
   tabelas["campaign_recipients"] = [];
   tabelas["prospecting_candidates"] = [];
@@ -164,9 +165,9 @@ beforeEach(() => {
 
 const acoesDeAuditoria = () => vi.mocked(audit).mock.calls.map((c) => c[0]?.action);
 
-describe("marcar: cancela fluxo, dormente e coletando (parada total)", () => {
-  it("vivo + dormente + coletando viram cancelled com motivo próprio", async () => {
-    tabelas["followup_enrollments"] = ["active", "waiting_reply", "paused_handoff", "dormente", "coletando"].map(
+describe("marcar: cancela fluxo, dormente e roteiro (parada total)", () => {
+  it("vivo + dormente viram cancelled com motivo próprio; o roteiro vivo também", async () => {
+    tabelas["followup_enrollments"] = ["active", "waiting_reply", "paused_handoff", "dormente"].map(
       (status, i) => ({
         id: `e${i}`,
         organization_id: ORG,
@@ -175,14 +176,17 @@ describe("marcar: cancela fluxo, dormente e coletando (parada total)", () => {
         current_node_id: `n${i}`,
       }) as Linha,
     );
+    tabelas["service_script_runs"] = [
+      { id: "r1", organization_id: ORG, contact_id: CONTATO, status: "collecting" } as Linha,
+    ];
     const resposta = await POST(req(), contexto());
     expect(resposta.status).toBe(200);
-    for (const e of tabelas["followup_enrollments"]!) {
+    for (const e of [...tabelas["followup_enrollments"]!, ...tabelas["service_script_runs"]!]) {
       expect(e["status"]).toBe("cancelled");
       expect(e["cancel_reason"]).toBe("pessoal");
     }
-    expect(eventosDeEnrollment.filter((v) => v["event_type"] === "cancelled_personal")).toHaveLength(5);
-    expect(acoesDeAuditoria().filter((a) => a === "followup_enrollment.cancelled")).toHaveLength(5);
+    expect(eventosDeEnrollment.filter((v) => v["event_type"] === "cancelled_personal")).toHaveLength(4);
+    expect(acoesDeAuditoria().filter((a) => a === "followup_enrollment.cancelled")).toHaveLength(4);
   });
 
   it("pausado à mão segue o bloqueio: não é alcançado (fatia 2 veta no envio)", async () => {

@@ -257,6 +257,11 @@ const DECISOES: Record<string, Decisao> = {
     caminho: "gatilho",
     razao: "0494 (#1964): a LINHA e o estágio ficam (é o estado do lead), mas next_action (texto) e qualification (jsonb) — texto livre que cita a pessoa — são zerados na virada de is_anonymized pelo gatilho fn_redigir_conversas_ao_anonimizar (a porta da 0391 que a app já usava em lib/lgpd/cascata.ts passo 7).",
   },
+  automation_rule_runs: {
+    decidida: "redigir",
+    caminho: "gatilho",
+    razao: "0743: a execução guarda o evento que a disparou (com o corpo da mensagem), o estado (respostas do cliente) e o detalhe dos passos. A virada de is_anonymized, pelo gatilho fn_redigir_automacoes_do_contato_anonimizado, zera tudo isso e cancela a execução ainda viva; a linha e o desfecho ficam como prova de que a regra rodou.",
+  },
   // ── manter: a linha e o conteúdo ficam, por decisão ───────────────────────
   before_send_traces: {
     decidida: "manter",
@@ -269,6 +274,10 @@ const DECISOES: Record<string, Decisao> = {
   followup_enrollments: {
     decidida: "manter",
     razao: "Trilha de estados do roteiro (ponte, nó atual, status, motivo de cancelamento — vocabulário fechado), sem texto livre. A virada de is_anonymizado ENCERRA o roteiro em curso pelo gatilho da 0394; encerrar não é redigir, e não sobra nada legível da pessoa.",
+  },
+  service_script_runs: {
+    decidida: "manter",
+    razao: "Trilha de estados do roteiro de atendimento (passo, status, desfecho, motivo de cancelamento — vocabulário fechado), sem texto livre; a resposta do cliente mora em contacts.custom_fields, que a cascata zera. A virada de is_anonymized ENCERRA o roteiro em curso pelo gatilho da 0745; encerrar não é redigir, e não sobra nada legível da pessoa.",
   },
   google_ads_click_refs: {
     decidida: "manter",

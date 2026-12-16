@@ -51,7 +51,7 @@ export async function writeRouterMembers(
   const roteiros = roteirosApontados(members);
   if (roteiros.length > 0) {
     const achados = await db.query(
-      "select id from followup_flow_pointers where organization_id=$1 and id=any($2::uuid[]) and surface='atendimento'",
+      "select id from service_scripts where organization_id=$1 and id=any($2::uuid[])",
       [orgId, roteiros],
     );
     if (achados.rows.length !== roteiros.length) throw new Error("member_flow_not_found");

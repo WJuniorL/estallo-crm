@@ -44,6 +44,23 @@ async function postponeUntil(ctx: ActionCtx, config: Record<string, unknown>): P
   return null;
 }
 
+/** As últimas 20 falas de texto da conversa, em ordem. Sem leitura, a mensagem sai como primeiro contato. */
+async function historicoDaConversa(ctx: ActionCtx, conversationId: string) {
+  const { data, error } = await ctx.admin
+    .from("messages")
+    .select("direction, body")
+    .eq("organization_id", ctx.organizationId)
+    .eq("conversation_id", conversationId)
+    .order("sent_at", { ascending: false })
+    .limit(20);
+  // Falhar aqui mandaria uma "primeira mensagem" a quem já conversa: melhor não mandar.
+  if (error) throw new Error(`historico_indisponivel: ${error.message}`);
+  return ((data ?? []) as Array<{ direction: string; body: string | null }>)
+    .filter((m): m is { direction: string; body: string } => !!m.body)
+    .reverse()
+    .map((m) => ({ de: m.direction === "inbound" ? ("cliente" as const) : ("empresa" as const), texto: m.body }));
+}
+
 async function execute(ctx: ActionCtx, config: Record<string, unknown>): Promise<ActionResultDetail> {
   const sessionId = typeof config.channel_session_id === "string" ? config.channel_session_id : null;
   const agentId = typeof config.agent_id === "string" ? config.agent_id : null;
@@ -99,6 +116,9 @@ async function execute(ctx: ActionCtx, config: Record<string, unknown>): Promise
   let boundary: ServiceBoundary;
   try { boundary = await serviceForAutomation(ctx, contact.id, sessionId); }
   catch (error) { return { type: TIPO, status: "failed", error: error instanceof Error ? error.message : String(error) }; }
+  // Quem já conversou recebe uma continuação, e não uma "primeira mensagem".
+  const historico = await historicoDaConversa(ctx, boundary.conversation_id);
+  const retomada = historico.some((m) => m.de === "cliente");
   let texto: string;
   try {
     await assertAgendaEffectSupabase(ctx.admin, { organizationId: ctx.organizationId, contactId: contact.id });
@@ -109,7 +129,8 @@ async function execute(ctx: ActionCtx, config: Record<string, unknown>): Promise
       instrucao,
       origem,
       dados,
-      origemDaAbordagem,
+      origemDaAbordagem: retomada ? "retomada" : origemDaAbordagem,
+      ...(retomada ? { historico } : {}),
     });
     if (!gerado.ok) {
       return { type: TIPO, status: "failed", error: gerado.reason, detail: { reason: gerado.reason } };

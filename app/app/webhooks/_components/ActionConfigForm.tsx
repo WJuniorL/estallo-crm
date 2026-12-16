@@ -3,6 +3,8 @@
 import { SeletorDeTags } from "@/components/tags/SeletorDeTags";
 import { normalizarTag } from "@/lib/contacts/tag-normalizada";
 import { useT } from "@/hooks/i18n/useT";
+import { MensagensForm } from "@/app/app/ai/followups/[id]/_components/forms/MensagensForm";
+import type { ItemDeEnvio } from "@/lib/followup/graph-schema";
 import * as React from "react";
 import { useQuery } from "@tanstack/react-query";
 
@@ -25,12 +27,12 @@ import { useAssignableMembers } from "@/hooks/inbox/useAssignableMembers";
 import { useDefaultPipeline } from "@/hooks/pipelines/useDefaultPipeline";
 import { camposDoFunil } from "@/lib/leads/campos-do-funil";
 import { apiClient } from "@/lib/api/client";
-import type { FollowupFlowPointerRow } from "@/hooks/followup/useFollowupFlows";
+import { useAutomationRules } from "@/hooks/webhooks/useAutomationRules";
 import type { PlanoDeTarefas } from "@/lib/tarefas/plano";
 
 export type ActionItem =
   | { type: "create_or_move_lead"; config: { pipeline_id: string; stage_id: string } }
-  | { type: "send_whatsapp_message"; config: { channel_session_id: string; template: string } }
+  | { type: "send_whatsapp_message"; config: { channel_session_id: string; template?: string; items?: ItemDeEnvio[] } }
   | {
       type: "send_ai_message";
       config: { agent_id: string; channel_session_id: string; instruction: string };
@@ -41,7 +43,7 @@ export type ActionItem =
     }
   | { type: "assign_owner"; config: { user_id: string } }
   | { type: "call_webhook"; config: { url: string; secret?: string; secret_enc?: string; include_owner?: boolean } }
-  | { type: "start_message_flow"; config: { flow_pointer_id: string } }
+  | { type: "start_automation"; config: { automation_id: string } }
   // #1540 — o lembrete interno: mesmos campos do schema da API e do nó de fluxo.
   | {
       type: "create_task";
@@ -56,7 +58,11 @@ export type ActionItem =
   // #1752 — a SEQUÊNCIA: o plano mora em `organizations.settings.task_plans`,
   // e o editor só escolhe QUAL deles aplicar. `plano_id` é o id do JSON (não
   // uuid) — mesmos campos do schema da API e da ação `apply_task_plan`.
-  | { type: "apply_task_plan"; config: { plano_id: string } };
+  | { type: "apply_task_plan"; config: { plano_id: string } }
+  // 0743 — esperar (prazo em minutos OU hora do dia), esperar a resposta e encerrar.
+  | { type: "wait"; config: { minutes?: number; until_time?: string } }
+  | { type: "wait_for_reply"; config: { timeout_minutes: number; save_to?: string } }
+  | { type: "finish"; config: { outcome: "converted" | "exhausted" | "custom" } };
 
 export function defaultActionConfig(type: ActionItem["type"]): ActionItem {
   switch (type) {
@@ -72,8 +78,8 @@ export function defaultActionConfig(type: ActionItem["type"]): ActionItem {
       return { type, config: { user_id: "" } };
     case "call_webhook":
       return { type, config: { url: "" } };
-    case "start_message_flow":
-      return { type, config: { flow_pointer_id: "" } };
+    case "start_automation":
+      return { type, config: { automation_id: "" } };
     // #1540 — o lembrete interno: mesma forma que o schema da API exige.
     case "create_task":
       return {
@@ -82,6 +88,12 @@ export function defaultActionConfig(type: ActionItem["type"]): ActionItem {
       };
     case "apply_task_plan":
       return { type, config: { plano_id: "" } };
+    case "wait":
+      return { type, config: { minutes: 60 } };
+    case "wait_for_reply":
+      return { type, config: { timeout_minutes: 1440 } };
+    case "finish":
+      return { type, config: { outcome: "custom" } };
   }
 }
 
@@ -157,7 +169,7 @@ const TEMPLATE_VARS = [
 function SendWhatsappForm({
   config,
   onChange,
-}: FormProps<{ channel_session_id: string; template: string }>) {
+}: FormProps<{ channel_session_id: string; template?: string; items?: ItemDeEnvio[] }>) {
   const t = useT();
   const { data: sessions } = useChannelSessions();
   const textareaRef = React.useRef<HTMLTextAreaElement>(null);
@@ -171,7 +183,7 @@ function SendWhatsappForm({
 
   const insertVar = (token: string) => {
     const el = textareaRef.current;
-    const current = config.template;
+    const current = config.template ?? "";
     const start = el?.selectionStart ?? current.length;
     const end = el?.selectionEnd ?? current.length;
     const next = current.slice(0, start) + token + current.slice(end);
@@ -207,6 +219,34 @@ function SendWhatsappForm({
           </p>
         ) : null}
       </div>
+      <label className="flex items-center gap-2 text-sm">
+        <input
+          type="checkbox"
+          checked={config.items !== undefined}
+          onChange={(e) =>
+            onChange(
+              e.target.checked
+                ? {
+                    channel_session_id: config.channel_session_id,
+                    items: [{ kind: "text", body: config.template ?? "" }],
+                  }
+                : {
+                    channel_session_id: config.channel_session_id,
+                    template: config.items?.find((i) => i.kind === "text")?.body ?? "",
+                  },
+            )
+          }
+        />
+        {t("Várias mensagens ou com anexo (áudio, imagem, documento)")}
+      </label>
+      {config.items !== undefined ? (
+        <MensagensForm
+          items={config.items}
+          onChange={(c) => {
+            if (c.mode === "messages") onChange({ channel_session_id: config.channel_session_id, items: c.items });
+          }}
+        />
+      ) : (
       <div className="space-y-1">
         <Label>{t("Mensagem")}</Label>
         <div className="flex flex-wrap gap-1">
@@ -225,7 +265,7 @@ function SendWhatsappForm({
         <Textarea
           ref={textareaRef}
           rows={4}
-          value={config.template}
+          value={config.template ?? ""}
           onChange={(e) => onChange({ ...config, template: e.target.value })}
           placeholder="Oi {{nome}}, tudo bem?"
         />
@@ -236,6 +276,7 @@ function SendWhatsappForm({
           {t("Respeitamos a janela de envio e o limite diário configurados para esse número em Conexões — fora da janela, a mensagem espera a próxima.")}
         </p>
       </div>
+      )}
     </div>
   );
 }
@@ -563,47 +604,29 @@ function CallWebhookForm({
   );
 }
 
-function StartMessageFlowForm({ config, onChange }: FormProps<{ flow_pointer_id: string }>) {
+function StartAutomationForm({ config, onChange }: FormProps<{ automation_id: string }>) {
   const t = useT();
-  const { data, isLoading } = useQuery({
-    queryKey: ["followup", "flows", "list"],
-    queryFn: async () => {
-      const res = await apiClient.get<{ data: FollowupFlowPointerRow[] }>(
-        "/api/v1/ai/followup-flows",
-      );
-      return res.data;
-    },
-  });
-  const active = (data ?? []).filter((f) => f.status === "active");
+  const { data, isLoading } = useAutomationRules();
+  const manuais = (data?.data ?? []).filter((r) => r.trigger_event === "automation.manual");
 
   return (
     <div className="space-y-1">
-      <Label>{t("Fluxo de follow-up")}</Label>
-      <Select
-        value={config.flow_pointer_id}
-        onValueChange={(v) => onChange({ flow_pointer_id: v })}
-        disabled={isLoading}
-      >
+      <Label>{t("Automação")}</Label>
+      <Select value={config.automation_id} onValueChange={(v) => onChange({ automation_id: v })} disabled={isLoading}>
         <SelectTrigger>
-          <SelectValue placeholder={t("Escolha um fluxo publicado")} />
+          <SelectValue placeholder={t("Escolha uma automação")} />
         </SelectTrigger>
         <SelectContent>
-          {active.map((f) => (
-            <SelectItem key={f.id} value={f.id}>
-              {f.name}
+          {manuais.map((r) => (
+            <SelectItem key={r.id} value={r.id}>
+              {r.name}
             </SelectItem>
           ))}
         </SelectContent>
       </Select>
-      {!isLoading && active.length === 0 ? (
-        <p className="text-xs text-muted-foreground">
-          {t("Nenhum fluxo ativo. Publique um fluxo em Automação para usá-lo aqui.")}
-        </p>
-      ) : (
-        <p className="text-xs text-muted-foreground">
-          {t("Só entram fluxos publicados e ativos.")}
-        </p>
-      )}
+      <p className="text-xs text-muted-foreground">
+        {t("Só entram automações de início manual. Ela precisa estar ligada para começar.")}
+      </p>
     </div>
   );
 }
@@ -668,6 +691,133 @@ function ApplyTaskPlanForm({ config, onChange }: FormProps<{ plano_id: string }>
   );
 }
 
+/** Aguardar: um prazo OU uma hora do dia — um dos dois. */
+function WaitForm({ config, onChange }: FormProps<{ minutes?: number; until_time?: string }>) {
+  const t = useT();
+  const porHora = config.until_time !== undefined;
+  const unidade = config.minutes !== undefined && config.minutes % 1440 === 0 ? 1440 : config.minutes !== undefined && config.minutes % 60 === 0 ? 60 : 1;
+  const valor = config.minutes !== undefined ? config.minutes / unidade : "";
+  return (
+    <div className="space-y-3">
+      <Select
+        value={porHora ? "hora" : "prazo"}
+        onValueChange={(v) => onChange(v === "hora" ? { until_time: "09:00" } : { minutes: 60 })}
+      >
+        <SelectTrigger aria-label={t("Tipo de espera")}>
+          <SelectValue />
+        </SelectTrigger>
+        <SelectContent>
+          <SelectItem value="prazo">{t("Esperar um prazo")}</SelectItem>
+          <SelectItem value="hora">{t("Esperar até uma hora do dia")}</SelectItem>
+        </SelectContent>
+      </Select>
+      {porHora ? (
+        <div className="w-40 space-y-1">
+          <Label htmlFor="espera-hora">{t("Até as")}</Label>
+          <Input
+            id="espera-hora"
+            type="time"
+            value={config.until_time}
+            onChange={(e) => onChange({ until_time: e.target.value })}
+          />
+          <p className="text-xs text-muted-foreground">{t("No fuso da organização; se a hora já passou hoje, vale a de amanhã.")}</p>
+        </div>
+      ) : (
+        <div className="flex flex-wrap items-end gap-3">
+          <div className="w-32 space-y-1">
+            <Label htmlFor="espera-valor">{t("Esperar")}</Label>
+            <Input
+              id="espera-valor"
+              type="number"
+              min={1}
+              value={valor}
+              onChange={(e) => onChange({ minutes: Math.max(1, Math.round(Number(e.target.value) || 1)) * unidade })}
+            />
+          </div>
+          <div className="w-36 space-y-1">
+            <Label>{t("Unidade")}</Label>
+            <Select
+              value={String(unidade)}
+              onValueChange={(u) => onChange({ minutes: Math.max(1, Number(valor) || 1) * Number(u) })}
+            >
+              <SelectTrigger aria-label={t("Unidade")}>
+                <SelectValue />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value="1">{t("minutos")}</SelectItem>
+                <SelectItem value="60">{t("horas")}</SelectItem>
+                <SelectItem value="1440">{t("dias")}</SelectItem>
+              </SelectContent>
+            </Select>
+          </div>
+        </div>
+      )}
+    </div>
+  );
+}
+
+function WaitForReplyForm({ config, onChange }: FormProps<{ timeout_minutes: number; save_to?: string }>) {
+  const t = useT();
+  const unidade = config.timeout_minutes % 1440 === 0 ? 1440 : config.timeout_minutes % 60 === 0 ? 60 : 1;
+  return (
+    <div className="space-y-3">
+      <p className="text-sm text-muted-foreground">
+        {t("A automação para aqui até o cliente responder. Se ele não responder no prazo, ela segue sem a resposta. Nas ações seguintes, use «Só se» para tratar cada caso.")}
+      </p>
+      <div className="flex flex-wrap items-end gap-3">
+        <div className="w-32 space-y-1">
+          <Label htmlFor="resposta-prazo">{t("Esperar até")}</Label>
+          <Input
+            id="resposta-prazo"
+            type="number"
+            min={1}
+            value={config.timeout_minutes / unidade}
+            onChange={(e) =>
+              onChange({ ...config, timeout_minutes: Math.max(1, Math.round(Number(e.target.value) || 1)) * unidade })
+            }
+          />
+        </div>
+        <div className="w-36 space-y-1">
+          <Label>{t("Unidade")}</Label>
+          <Select
+            value={String(unidade)}
+            onValueChange={(u) => onChange({ ...config, timeout_minutes: (config.timeout_minutes / unidade) * Number(u) })}
+          >
+            <SelectTrigger aria-label={t("Unidade")}>
+              <SelectValue />
+            </SelectTrigger>
+            <SelectContent>
+              <SelectItem value="1">{t("minutos")}</SelectItem>
+              <SelectItem value="60">{t("horas")}</SelectItem>
+              <SelectItem value="1440">{t("dias")}</SelectItem>
+            </SelectContent>
+          </Select>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+function FinishForm({ config, onChange }: FormProps<{ outcome: "converted" | "exhausted" | "custom" }>) {
+  const t = useT();
+  return (
+    <div className="space-y-1">
+      <Label>{t("Como terminou")}</Label>
+      <Select value={config.outcome} onValueChange={(v) => onChange({ outcome: v as typeof config.outcome })}>
+        <SelectTrigger aria-label={t("Como terminou")}>
+          <SelectValue />
+        </SelectTrigger>
+        <SelectContent>
+          <SelectItem value="converted">{t("Deu certo (converteu)")}</SelectItem>
+          <SelectItem value="exhausted">{t("Sem resultado (esgotou as tentativas)")}</SelectItem>
+          <SelectItem value="custom">{t("Encerrada")}</SelectItem>
+        </SelectContent>
+      </Select>
+      <p className="text-xs text-muted-foreground">{t("O que vem depois desta ação não roda. O desfecho aparece no Histórico.")}</p>
+    </div>
+  );
+}
+
 export function ActionConfigForm({
   action,
   onChange,
@@ -718,9 +868,9 @@ export function ActionConfigForm({
           onChange={(config) => onChange({ type: action.type, config })}
         />
       );
-    case "start_message_flow":
+    case "start_automation":
       return (
-        <StartMessageFlowForm
+        <StartAutomationForm
           config={action.config}
           onChange={(config) => onChange({ type: action.type, config })}
         />
@@ -739,5 +889,11 @@ export function ActionConfigForm({
           onChange={(config) => onChange({ type: action.type, config })}
         />
       );
+    case "wait":
+      return <WaitForm config={action.config} onChange={(config) => onChange({ type: action.type, config })} />;
+    case "wait_for_reply":
+      return <WaitForReplyForm config={action.config} onChange={(config) => onChange({ type: action.type, config })} />;
+    case "finish":
+      return <FinishForm config={action.config} onChange={(config) => onChange({ type: action.type, config })} />;
   }
 }

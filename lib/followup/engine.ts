@@ -90,7 +90,7 @@ import { getAction } from "@/lib/automation/actions";
 import "@/lib/automation/actions/add-tag";
 import { renderizarTextoDeFollowup } from "@/lib/automation/texto-do-followup";
 import type { EventRow } from "@/lib/event-log/dispatcher";
-import { quandoDoRetornoVivo, reavaliarDepoisDoRetorno } from "./retorno-segura-o-fluxo";
+import { quandoDoRetornoVivo, reavaliarDepoisDoRetorno } from "@/lib/retornos/retorno-segura-o-fluxo";
 import { triggerConfigSchema } from "./api-schemas";
 import { executionContractProblem } from "./execution-contract";
 import { fusoDaOrganizacao } from "@/lib/tempo/fuso-da-organizacao";

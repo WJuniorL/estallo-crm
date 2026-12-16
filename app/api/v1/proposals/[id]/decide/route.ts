@@ -7,7 +7,7 @@ import { audit } from "@/lib/audit";
 import { requireRole } from "@/lib/auth/require-role";
 import { requireSupportWrite } from "@/lib/impersonate/support";
 import { emitLeadActivity } from "@/lib/leads/activity-emitter";
-import { cancelaRetornoNoCrm } from "@/lib/followup/retorno-crm";
+import { cancelaRetornoNoCrm } from "@/lib/retornos/retorno-crm";
 import { logger } from "@/lib/logger";
 import { createClient } from "@/lib/supabase/server";
 import { traduzir } from "@/lib/i18n/dicionario";

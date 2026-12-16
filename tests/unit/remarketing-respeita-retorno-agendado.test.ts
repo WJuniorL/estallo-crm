@@ -27,7 +27,7 @@ import { describe, expect, it, vi } from "vitest";
 import { runFollowupTick, type AdminClient, type FollowupJobRequest } from "@/lib/followup/engine";
 import type { FlowGraph } from "@/lib/followup/graph-schema";
 import type { EnrollmentRow } from "@/lib/followup/node-handlers";
-import { FOLGA_DEPOIS_DO_RETORNO_MS, reavaliarDepoisDoRetorno } from "@/lib/followup/retorno-segura-o-fluxo";
+import { FOLGA_DEPOIS_DO_RETORNO_MS, reavaliarDepoisDoRetorno } from "@/lib/retornos/retorno-segura-o-fluxo";
 import { runSilenceSweep, type SilenceSweepDb } from "@/lib/followup/silence-sweep";
 
 const AGORA = new Date("2026-09-25T15:00:00.000Z");

@@ -150,6 +150,12 @@ const PROVA_PROPRIA: readonly Excecao[] = [
       "automation_rule_runs na org A; manager B não vê, manager A vê\").",
   },
   {
+    tabela: "automation_run_steps",
+    razao:
+      "tests/invariants/automacoes-duraveis-0743.test.ts (\"um membro de uma organização não " +
+      "enxerga as execuções nem os passos de outra\") prova isolamento com `countAs` real.",
+  },
+  {
     tabela: "calendar_event_types",
     razao:
       "tests/invariants/agenda-rls.test.ts — `TABELAS_DA_AGENDA`, com " +
@@ -200,6 +206,30 @@ const PROVA_PROPRIA: readonly Excecao[] = [
   {
     tabela: "followup_enrollment_events",
     razao: "tests/invariants/followup-schema.test.ts — mesmo laço de FOLLOWUP_TABLES.",
+  },
+  {
+    tabela: "service_scripts",
+    razao:
+      "tests/invariants/roteiro-de-atendimento-rls-lgpd.test.ts (\"isolamento entre empresas\") — " +
+      "o admin da B lê 0 linhas da A, com controle positivo para o admin da A.",
+  },
+  {
+    tabela: "service_script_versions",
+    razao:
+      "tests/invariants/roteiro-de-atendimento-rls-lgpd.test.ts (\"isolamento entre empresas\") — " +
+      "o admin da B lê 0 linhas da A, com controle positivo para o admin da A.",
+  },
+  {
+    tabela: "service_script_runs",
+    razao:
+      "tests/invariants/roteiro-de-atendimento-rls-lgpd.test.ts (\"isolamento entre empresas\") — " +
+      "o admin da B lê 0 linhas da A, com controle positivo para o admin da A.",
+  },
+  {
+    tabela: "service_script_events",
+    razao:
+      "tests/invariants/roteiro-de-atendimento-rls-lgpd.test.ts (\"isolamento entre empresas\") — " +
+      "o admin da B lê 0 linhas da A, com controle positivo para o admin da A.",
   },
   {
     tabela: "user_organizations",

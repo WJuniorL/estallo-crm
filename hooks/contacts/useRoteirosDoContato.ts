@@ -2,7 +2,7 @@
 import { useQuery } from "@tanstack/react-query";
 
 import { apiClient } from "@/lib/api/client";
-import type { RoteiroDoContato } from "@/lib/followup/roteiros-do-contato";
+import type { RoteiroDoContato } from "@/lib/roteiros/do-contato";
 
 /**
  * O que os roteiros de atendimento coletaram do contato. `habilitado = false`

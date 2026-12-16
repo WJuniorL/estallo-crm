@@ -4,7 +4,7 @@
  * `lerUsoDaOrganizacao` conta como os gatilhos `trg_trava_*_do_plano` contam:
  * membro ativo (`revoked_at` nulo) e não provisório; canal não arquivado que
  * não é `wacalls` (voz não é número de mensagem); pipeline e etapa não
- * arquivados; todo lead; fluxo com surface `crm_automation`; todo webhook de
+ * arquivados; todo lead; toda regra de automação; todo webhook de
  * entrada. Etapas é o MAIOR pipeline, porque o teto é por pipeline. Se a régua
  * de um mudar, a do outro muda junto — `uso.test.ts` confere os dois lados.
  */
@@ -74,7 +74,7 @@ export async function lerUsoDaOrganizacao(db: SupabaseClient, orgId: string): Pr
     contar("crm_pipelines").eq("is_archived", false),
     db.from("crm_stages").select("pipeline_id").eq("organization_id", orgId).eq("is_archived", false),
     contar("crm_leads"),
-    contar("followup_flow_pointers").eq("surface", "crm_automation"),
+    contar("automation_rules"),
     contar("webhook_sources"),
   ]);
   if (membros.error || canais.error || pipelines.error || etapas.error || leads.error || automacoes.error || webhooks.error) return null;

@@ -35,7 +35,7 @@ describe("maiorPipeline", () => {
 
 describe("lerUsoDaOrganizacao — a mesma contagem dos gatilhos de limite (spec §5)", () => {
   const CONTAGENS: Record<string, number> = {
-    user_organizations: 4, channel_sessions: 2, crm_pipelines: 3, crm_leads: 120, followup_flow_pointers: 5, webhook_sources: 1,
+    user_organizations: 4, channel_sessions: 2, crm_pipelines: 3, crm_leads: 120, automation_rules: 5, webhook_sources: 1,
   };
 
   it("conta cada recurso só desta org, com os predicados dos gatilhos", async () => {
@@ -61,7 +61,7 @@ describe("lerUsoDaOrganizacao — a mesma contagem dos gatilhos de limite (spec 
     expect(de("crm_pipelines")).toEqual([["eq", "organization_id", "org-1"], ["eq", "is_archived", false]]);
     expect(de("crm_stages")).toEqual([["eq", "organization_id", "org-1"], ["eq", "is_archived", false]]);
     expect(de("crm_leads")).toEqual([["eq", "organization_id", "org-1"]]);
-    expect(de("followup_flow_pointers")).toEqual([["eq", "organization_id", "org-1"], ["eq", "surface", "crm_automation"]]);
+    expect(de("automation_rules")).toEqual([["eq", "organization_id", "org-1"]]);
     expect(de("webhook_sources")).toEqual([["eq", "organization_id", "org-1"]]);
   });
 
@@ -102,9 +102,9 @@ describe("a contagem do app é a dos gatilhos", () => {
     expect(corpo("fn_trava_etapas_do_plano")).toContain("s.pipeline_id = new.pipeline_id and not s.is_archived");
   });
 
-  it("leads, automações e webhooks: todos da org; automação é surface crm_automation", () => {
+  it("leads, automações e webhooks: todos da org; automação é regra", () => {
     expect(corpo("fn_trava_leads_do_plano")).toContain("l.organization_id = new.organization_id and l.id <> new.id");
-    expect(corpo("fn_trava_automacoes_do_plano")).toContain("f.surface = 'crm_automation'");
+    expect(corpo("fn_trava_automacoes_do_plano")).toContain("from public.automation_rules r");
     expect(corpo("fn_trava_webhooks_do_plano")).toContain("w.organization_id = new.organization_id and w.id <> new.id");
   });
 });

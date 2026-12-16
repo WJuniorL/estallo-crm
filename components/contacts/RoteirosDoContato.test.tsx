@@ -17,9 +17,9 @@ beforeEach(() => {
     isLoading: false,
     data: [
       {
-        enrollment_id: "e1",
+        execucao_id: "e1",
         nome: "Cadastro",
-        status: "coletando",
+        status: "collecting",
         iniciado_em: "2026-09-24T10:00:00Z",
         concluido_em: null,
         campos: [

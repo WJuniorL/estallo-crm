@@ -3,9 +3,8 @@
  *
  * A jornada de quem opera uma instalação e liga o módulo:
  *   1. o DONO DO SERVIDOR liga "Fluxos de atendimento" em /admin/sistema;
- *   2. um GERENTE abre IA › Fluxos de atendimento, cria um roteiro pela tela
- *      (palavra-gatilho no Início, uma Pergunta de CPF e uma de lista, o Fim)
- *      e publica — e a paleta oferece SÓ as quatro caixas do roteiro;
+ *   2. um GERENTE abre IA › Fluxos de atendimento, cria um roteiro pelo editor
+ *      em lista (palavra-gatilho, uma Pergunta de CPF e uma de lista) e publica;
  *   3. o cliente escreve pelo WEBHOOK do WhatsApp (o caminho de produção);
  *   4. as respostas aparecem na FICHA do contato.
  *
@@ -33,7 +32,6 @@ import { credenciaisSupabaseDeTeste } from "../../scripts/lib/env-de-teste";
 import { garantirPerguntaDoRoteiro, prepararRoteiroDoTurno } from "../../lib/agent-engine/agent/roteiro-no-turno";
 import { moduloLigado } from "../../lib/instalacao/modulos";
 import { lerCreds, loginComoDono } from "./helpers/login-admin";
-import { zoomAte } from "./utils/canvas-do-fluxo";
 
 const credenciais = credenciaisSupabaseDeTeste();
 const db = createClient(credenciais.url, credenciais.serviceRole, { auth: { persistSession: false } });
@@ -82,40 +80,6 @@ async function loginGerente(page: Page, creds: CredsDoNascimento): Promise<void>
   await page.locator("#password").fill(creds.password);
   await page.getByRole("button", { name: "Entrar", exact: true }).click();
   await page.waitForURL(/\/app/, { timeout: 30_000 });
-}
-
-async function conectar(page: Page, origem: string, destino: string): Promise<void> {
-  const fonte = page.locator(`.react-flow__node[data-id="${origem}"] .react-flow__handle.source:not([data-handleid="on_error"])`).first();
-  const alvo = page.locator(`.react-flow__node[data-id="${destino}"] .react-flow__handle.target`);
-  const a = await fonte.boundingBox();
-  const b = await alvo.boundingBox();
-  if (!a || !b) throw new Error(`bolinha não encontrada: ${origem} -> ${destino}`);
-  await page.mouse.move(a.x + a.width / 2, a.y + a.height / 2);
-  await page.mouse.down();
-  await page.mouse.move(a.x + a.width / 2 + 5, a.y + a.height / 2 + 5, { steps: 3 });
-  await page.mouse.move(b.x + b.width / 2, b.y + b.height / 2, { steps: 12 });
-  await page.mouse.up();
-  await page.waitForTimeout(200);
-}
-
-async function idDoNo(page: Page, tipo: string, indice = 0): Promise<string> {
-  const id = await page.locator(`.react-flow__node[data-id^="${tipo}-"]`).nth(indice).getAttribute("data-id");
-  if (!id) throw new Error(`nó ${tipo} #${indice} não encontrado`);
-  return id;
-}
-
-async function configurarPergunta(
-  page: Page,
-  id: string,
-  campo: { pergunta: string; chave: string; tipo: string; opcoes?: string },
-): Promise<void> {
-  await page.locator(`.react-flow__node[data-id="${id}"]`).click();
-  const painel = page.getByTestId("node-config-panel");
-  await painel.locator("#collect-label").fill(campo.pergunta);
-  await painel.locator("#collect-key").fill(campo.chave);
-  await painel.locator("#collect-type").click();
-  await page.getByRole("option", { name: campo.tipo }).click();
-  if (campo.opcoes !== undefined) await painel.locator("#collect-options").fill(campo.opcoes);
 }
 
 /** Uma mensagem de texto, como o WAHA a entrega — a mesma rota de produção. */
@@ -207,73 +171,51 @@ test("liga o módulo, cria um roteiro pela tela, o cliente responde pelo WhatsAp
       await page.goto("/app/ai/atendimento");
       await expect(page.getByRole("heading", { name: "Fluxos de atendimento", exact: true })).toBeVisible();
 
-      await page.getByRole("button", { name: "Novo fluxo de atendimento" }).first().click();
+      await page.getByTestId("roteiro-novo").first().click();
       const dialogo = page.getByRole("dialog");
       await dialogo.getByLabel("Nome").fill(NOME_DO_ROTEIRO);
-      await dialogo.getByRole("button", { name: "Criar fluxo" }).click();
-      await expect(dialogo).not.toBeVisible();
-      await page.locator("li", { hasText: NOME_DO_ROTEIRO }).getByRole("link").first().click();
-      await page.waitForURL(/\/app\/ai\/atendimento\/[0-9a-f-]+$/);
-      await expect(page.locator(".react-flow")).toBeVisible();
+      await dialogo.getByRole("button", { name: "Criar roteiro" }).click();
+      await page.waitForURL(/\/app\/ai\/atendimento\/[0-9a-f-]+$/, { timeout: 20_000 });
+      await expect(page.getByTestId("editor-de-roteiro")).toBeVisible();
 
-      // A paleta do roteiro: quatro caixas, medidas no DOM — nenhuma do relógio.
-      const paleta = page.getByTestId("node-palette").locator('[data-testid^="palette-add-"]');
-      await expect(paleta).toHaveCount(4);
-      // O CONJUNTO oferecido no roteiro; a ordem segue as categorias da paleta (Fase 5).
-      expect(
-        (await paleta.evaluateAll((els) => els.map((e) => e.getAttribute("data-testid")))).sort(),
-      ).toEqual(["palette-add-collect", "palette-add-end", "palette-add-skill", "palette-add-trigger"]);
+      await page.getByLabel("Palavra que começa o roteiro").fill(GATILHO);
+      await page.getByLabel("Palavra que começa o roteiro").press("Enter");
 
-      await page.getByTestId("palette-add-trigger").click();
-      await page.getByTestId("palette-add-collect").click();
-      await page.getByTestId("palette-add-collect").click();
-      await page.getByTestId("palette-add-end").click();
-      await zoomAte(page, 0.85);
+      await page.getByTestId("passo-adicionar-pergunta").click();
+      const p1 = page.getByTestId("passo-1");
+      await p1.getByLabel("O que perguntar").fill("Qual é o seu CPF?");
+      await p1.getByLabel("Campo onde guardar").fill("cpf");
+      await p1.getByRole("combobox", { name: "Tipo da resposta" }).click();
+      await page.getByRole("option", { name: "CPF", exact: true }).click();
 
-      const inicio = await idDoNo(page, "trigger");
-      const cpf = await idDoNo(page, "collect", 0);
-      const modelo = await idDoNo(page, "collect", 1);
-      const fim = await idDoNo(page, "end");
+      await page.getByTestId("passo-adicionar-pergunta").click();
+      const p2 = page.getByTestId("passo-2");
+      await p2.getByLabel("O que perguntar").fill("Qual modelo te interessa?");
+      await p2.getByLabel("Campo onde guardar").fill("modelo_interesse");
+      await p2.getByRole("combobox", { name: "Tipo da resposta" }).click();
+      await page.getByRole("option", { name: "Escolha de uma lista" }).click();
+      await p2.getByLabel("Opções (uma por linha)").fill("CG 160\nXRE 300");
+      await page.screenshot({ path: evidencia("02a-editor-em-lista.png"), fullPage: true });
 
-      await page.locator(`.react-flow__node[data-id="${inicio}"]`).click();
-      await page.getByTestId("configuracoes-do-roteiro").locator("#roteiro-gatilhos").fill(GATILHO);
-
-      await configurarPergunta(page, cpf, { pergunta: "Qual é o seu CPF?", chave: "cpf", tipo: "CPF (confere o dígito)" });
-      await configurarPergunta(page, modelo, {
-        pergunta: "Qual modelo te interessa?",
-        chave: "modelo_interesse",
-        tipo: "Escolha numa lista",
-        opcoes: "CG 160, XRE 300",
-      });
-
-      // Fecha o painel antes de ligar as caixas, como faz a jornada do follow-up.
-      await page.locator(".react-flow__pane").click({ position: { x: 20, y: 20 } });
-      await expect(page.getByTestId("node-config-sheet")).toHaveCount(0);
-      await conectar(page, inicio, cpf);
-      await conectar(page, cpf, modelo);
-      await conectar(page, modelo, fim);
-      await expect(page.locator(".react-flow__edge")).toHaveCount(3);
-
-      // Publicar salva o rascunho antes (PublishBar.onPublish).
-      await page.getByTestId("publish-button").click();
-      await expect(page.getByText("Fluxo publicado.")).toBeVisible({ timeout: 15_000 });
-      await expect(page.locator('[aria-label="status: Ativo"]')).toBeVisible();
+      // Publicar salva o rascunho antes.
+      await page.getByTestId("roteiro-publicar").click();
+      await expect(page.getByText("Roteiro publicado.")).toBeVisible({ timeout: 15_000 });
       await page.screenshot({ path: evidencia("02-roteiro-publicado.png"), fullPage: true });
 
       // O que foi salvo pela tela é o que o motor vai ler: gatilho e perguntas.
-      const { data: ponteiro } = await db
-        .from("followup_flow_pointers")
-        .select("surface, status, active_version_id")
+      const { data: roteiro } = await db
+        .from("service_scripts")
+        .select("status, active_version_id")
         .eq("name", NOME_DO_ROTEIRO)
         .single();
-      expect(ponteiro?.surface).toBe("atendimento");
-      expect(ponteiro?.status).toBe("active");
+      expect(roteiro?.status).toBe("active");
       const { data: versao } = await db
-        .from("followup_flow_versions")
-        .select("graph")
-        .eq("id", ponteiro!.active_version_id as string)
+        .from("service_script_versions")
+        .select("definition")
+        .eq("id", roteiro!.active_version_id as string)
         .single();
-      expect(JSON.stringify(versao?.graph)).toContain(GATILHO);
+      expect(JSON.stringify(versao?.definition)).toContain(GATILHO);
+      expect(JSON.stringify(versao?.definition)).toContain("modelo_interesse");
     });
 
     let contatoId = "";

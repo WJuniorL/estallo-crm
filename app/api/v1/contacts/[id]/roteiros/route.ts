@@ -11,7 +11,7 @@ import type { NextRequest } from "next/server";
 
 import { ok, fail } from "@/lib/api/wrappers";
 import { requireRole } from "@/lib/auth/require-role";
-import { montarRoteirosDoContato, type LinhaDoRoteiro } from "@/lib/followup/roteiros-do-contato";
+import { montarRoteirosDoContato, type LinhaDoRoteiro } from "@/lib/roteiros/do-contato";
 import { traduzir } from "@/lib/i18n/dicionario";
 import { moduloLigado } from "@/lib/instalacao/modulos";
 import { createAdminClient } from "@/lib/supabase/admin";
@@ -26,8 +26,8 @@ type LinhaDoBanco = {
   status: string;
   started_at: string;
   completed_at: string | null;
-  followup_flow_pointers: { name: string; surface: string } | { name: string; surface: string }[] | null;
-  followup_flow_versions: { graph: unknown } | { graph: unknown }[] | null;
+  service_scripts: { name: string } | { name: string }[] | null;
+  service_script_versions: { definition: unknown } | { definition: unknown }[] | null;
 };
 
 function um<T>(v: T | T[] | null): T | null {
@@ -61,29 +61,26 @@ export async function GET(_req: NextRequest, ctx: { params: Promise<{ id: string
   if (contato.is_anonymized) return ok([], { requestId });
 
   const { data, error } = await supabase
-    .from("followup_enrollments")
-    .select(
-      "id, status, started_at, completed_at, followup_flow_pointers!inner(name, surface), followup_flow_versions(graph)",
-    )
+    .from("service_script_runs")
+    .select("id, status, started_at, completed_at, service_scripts!inner(name), service_script_versions(definition)")
     .eq("organization_id", authz.org.orgId)
     .eq("contact_id", id)
-    .eq("followup_flow_pointers.surface", "atendimento")
     .order("started_at", { ascending: false })
     .limit(20);
   if (error) return fail("internal_error", error.message, 500, { requestId });
 
   const linhas: LinhaDoRoteiro[] = ((data ?? []) as unknown as LinhaDoBanco[]).flatMap((r) => {
-    const pointer = um(r.followup_flow_pointers);
-    const versao = um(r.followup_flow_versions);
-    if (!pointer || pointer.surface !== "atendimento" || !versao) return [];
+    const roteiro = um(r.service_scripts);
+    const versao = um(r.service_script_versions);
+    if (!roteiro || !versao) return [];
     return [
       {
         id: r.id,
         status: r.status,
         started_at: r.started_at,
         completed_at: r.completed_at,
-        nome: pointer.name,
-        graph: versao.graph,
+        nome: roteiro.name,
+        definition: versao.definition,
       },
     ];
   });

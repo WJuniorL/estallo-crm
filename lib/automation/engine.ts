@@ -23,7 +23,10 @@ import type { ServiceBoundary } from "@/lib/atendimento/fronteira";
  */
 import type { SupabaseClient } from "@supabase/supabase-js";
 import type { EventRow, HandlerResult } from "@/lib/event-log/dispatcher";
-import { evaluateConditions, type RuleCondition } from "@/lib/automation/conditions";
+import { evaluateConditions, type ConditionLogic, type RuleCondition } from "@/lib/automation/conditions";
+import { conduzirRun } from "@/lib/automation/run-driver";
+import { agregarStatus, temEspera, type ActionDef } from "@/lib/automation/run-executor";
+import { acordarEsperasPorResposta, iniciarRun } from "@/lib/automation/run-store";
 import { getAction } from "@/lib/automation/actions";
 import type { ActionResultDetail } from "@/lib/automation/types";
 import { audit } from "@/lib/audit";
@@ -60,11 +63,19 @@ interface RuleRow {
   id: string;
   name: string;
   conditions: RuleCondition[];
-  actions: Array<{ type: string; config?: Record<string, unknown> }>;
+  condition_logic?: ConditionLogic | null;
+  actions: ActionDef[];
+  settings?: unknown;
   trigger_config?: Record<string, unknown> | null;
 }
 
 /** Hidrata o contexto avaliado pelas condições/ações a partir do entity do evento. */
+/** `lead.products`: os nomes dos produtos do negócio, para o "Só se" por produto. */
+async function comProdutos<T extends { id: string }>(admin: SupabaseClient, org: string, lead: T) {
+  const { data } = await admin.from("crm_lead_products").select("nome").eq("organization_id", org).eq("lead_id", lead.id);
+  return { ...lead, products: ((data ?? []) as Array<{ nome: string }>).map((p) => p.nome) };
+}
+
 export async function buildContext(admin: SupabaseClient, row: EventRow): Promise<Record<string, unknown>> {
   const context: Record<string, unknown> = { event: row.payload };
   // Admin client bypassa RLS — todo lookup filtra organization_id do evento
@@ -89,7 +100,7 @@ export async function buildContext(admin: SupabaseClient, row: EventRow): Promis
           .maybeSingle()
       : { data: null };
     if (lead) {
-      context.lead = lead;
+      context.lead = await comProdutos(admin, org, lead);
       if (lead.contact_id) {
         const { data: contact } = await admin
           .from("contacts")
@@ -108,6 +119,19 @@ export async function buildContext(admin: SupabaseClient, row: EventRow): Promis
       .eq("organization_id", org)
       .maybeSingle();
     if (contact) context.contact = contact;
+    // A conversa parada aponta o negócio aberto do contato, para o "Só se" por
+    // etapa e as ações de funil.
+    const leadId = typeof row.payload?.lead_id === "string" ? row.payload.lead_id : null;
+    if (leadId) {
+      const { data: lead } = await admin
+        .from("crm_leads")
+        .select("*")
+        .eq("id", leadId)
+        .eq("organization_id", org)
+        .eq("contact_id", row.entity_id)
+        .maybeSingle();
+      if (lead) context.lead = await comProdutos(admin, org, lead);
+    }
   } else if (row.entity_kind === "calendar_appointment" && row.entity_id) {
     const { data: appointment } = await admin
       .from("calendar_appointments")
@@ -260,9 +284,15 @@ export async function runAutomationForEvent(
     return { consumer_key: AUTOMATION_CONSUMER_KEY, status: "skipped", detail: "contato_pessoal" };
   }
 
+  // Quem esperava a resposta DESTE contato acorda ANTES de as regras do mesmo
+  // evento começarem: a mensagem que dispara uma regra não destrava a espera dela.
+  if (row.event_type === "message.received" && row.payload?.direction !== "outbound") {
+    await acordarEsperasPorResposta(admin, row);
+  }
+
   const { data: rules, error } = await admin
     .from("automation_rules")
-    .select("id, name, conditions, actions, trigger_config")
+    .select("id, name, conditions, condition_logic, actions, trigger_config, settings")
     .eq("organization_id", row.organization_id)
     .eq("trigger_event", row.event_type)
     .eq("is_active", true)
@@ -314,7 +344,7 @@ export async function runAutomationForEvent(
     ) {
       return false;
     }
-    return evaluateConditions(rule.conditions ?? [], context);
+    return evaluateConditions(rule.conditions ?? [], context, rule.condition_logic ?? "and");
   });
   if (!applicable.length) {
     return { consumer_key: AUTOMATION_CONSUMER_KEY, status: "ok", detail: "no_match" };
@@ -323,9 +353,12 @@ export async function runAutomationForEvent(
   // Pré-checagem de postpone (throttle etc.): all-or-nothing ANTES de executar
   // qualquer ação — reexecução parcial no retry seria pior que atraso.
   for (const rule of applicable) {
+    // Regra que espera adia PASSO A PASSO, dentro do run durável.
+    if (temEspera(rule.actions ?? [])) continue;
     for (const action of rule.actions ?? []) {
       const executor = getAction(action.type);
       if (!executor?.postponeUntil) continue;
+      if (action.only_if && !evaluateConditions(action.only_if.conditions, context, action.only_if.logic ?? "and")) continue;
       const until = await executor.postponeUntil(
         { admin, serviceBoundaries, organizationId: row.organization_id, ruleId: rule.id, ruleName: rule.name, event: row, context, requestId: row.id },
         action.config ?? {},
@@ -342,10 +375,30 @@ export async function runAutomationForEvent(
   }
 
   for (const rule of applicable) {
+    // Regra que ESPERA: o run nasce antes de qualquer efeito e o executor durável anda por ele.
+    if (temEspera(rule.actions ?? [])) {
+      const contato = context.contact as { id?: string } | undefined;
+      const negocio = context.lead as { id?: string } | undefined;
+      const contactId = contato?.id ?? (await contatoDoEvento(admin, row));
+      const run = await iniciarRun(admin, {
+        event: row,
+        rule: { id: rule.id, actions: rule.actions ?? [], settings: rule.settings },
+        contactId,
+        leadId: negocio?.id ?? null,
+        conversationId: typeof row.payload?.conversation_id === "string" ? row.payload.conversation_id : null,
+      });
+      if (run) await conduzirRun(admin, run, buildContext, serviceBoundaries);
+      continue;
+    }
     const results: ActionResultDetail[] = [];
     // O índice é o da lista INTEIRA — a posição do resultado em
     // `actions_result` e parte do id da entrega do webhook (#1529).
     for (const [indiceDaAcao, action] of (rule.actions ?? []).entries()) {
+      // O "Só se" da ação: falso = dispensada (e registrada), não falha.
+      if (action.only_if && !evaluateConditions(action.only_if.conditions, context, action.only_if.logic ?? "and")) {
+        results.push({ type: action.type, status: "skipped", detail: { reason: "so_se_falso", position: indiceDaAcao } });
+        continue;
+      }
       const executor = getAction(action.type);
       if (!executor) {
         results.push({ type: action.type, status: "failed", error: "unknown_action" });
@@ -383,6 +436,7 @@ export async function runAutomationForEvent(
           error: err instanceof Error ? err.message : String(err),
         });
       }
+      if (action.on_error === "stop" && results[results.length - 1]?.status === "failed") break;
     }
 
     // ═══ O AGREGADOR TAMBÉM PRECISA DIZER A VERDADE ═══
@@ -418,16 +472,8 @@ export async function runAutomationForEvent(
     // A ordem importa: falha (+ skip) vence adiamento. Uma regra em que uma
     // ação falhou/pulou e outra ficou esperando é `partial` — quem lê precisa
     // saber que algo quebrou, não que está tudo a caminho.
-    const naoEnviadas = results.filter((r) => r.status === "failed" || r.status === "skipped").length;
-    const adiados = results.filter((r) => r.status === "postponed").length;
-    const status =
-      naoEnviadas > 0
-        ? naoEnviadas === results.length
-          ? "failed"
-          : "partial"
-        : adiados > 0
-          ? "adiado"
-          : "success";
+    // A conta mora em `agregarStatus` — a MESMA do executor durável.
+    const status = agregarStatus(results);
     const { data: runRow, error: runErr } = await admin
       .from("automation_rule_runs")
       .insert({

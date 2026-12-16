@@ -79,3 +79,49 @@ describe("evaluateConditions", () => {
   it("campo ausente com neq → true (ausente ≠ valor)", () =>
     expect(evaluateConditions([{ field: "lead.ghost", op: "neq", value: "x" }], ctx)).toBe(true));
 });
+
+describe("evaluateConditions — operadores numéricos e de existência", () => {
+  const c = (field: string, op: "gte" | "lte" | "exists" | "not_exists", value = "") => [{ field, op, value }];
+
+  it("gte e lte comparam como número", () => {
+    expect(evaluateConditions(c("lead.value_cents", "gte", "5000"), ctx)).toBe(true);
+    expect(evaluateConditions(c("lead.value_cents", "gte", "5001"), ctx)).toBe(false);
+    expect(evaluateConditions(c("lead.value_cents", "lte", "5000"), ctx)).toBe(true);
+    expect(evaluateConditions(c("lead.value_cents", "lte", "4999"), ctx)).toBe(false);
+  });
+  it("aceita vírgula decimal, que é como o operador digita", () =>
+    expect(evaluateConditions([{ field: "lead.preco", op: "gte", value: "1,5" }], { lead: { preco: "2,0" } })).toBe(
+      true,
+    ));
+  it("texto que não é número nunca satisfaz gte/lte", () => {
+    expect(evaluateConditions(c("lead.title", "gte", "1"), ctx)).toBe(false);
+    expect(evaluateConditions(c("lead.value_cents", "lte", "abc"), ctx)).toBe(false);
+  });
+  it("campo vazio não vira zero", () =>
+    expect(evaluateConditions(c("lead.vazio", "lte", "10"), { lead: { vazio: "" } })).toBe(false));
+  it("exists: valor, número zero e lista com item existem", () => {
+    expect(evaluateConditions(c("lead.title", "exists"), ctx)).toBe(true);
+    expect(evaluateConditions(c("lead.zero", "exists"), { lead: { zero: 0 } })).toBe(true);
+    expect(evaluateConditions(c("event.added_tags", "exists"), ctx)).toBe(true);
+  });
+  it("exists: ausente, nulo, vazio e lista vazia não existem", () => {
+    for (const lead of [{}, { x: null }, { x: "" }, { x: "   " }, { x: [] }]) {
+      expect(evaluateConditions(c("lead.x", "exists"), { lead })).toBe(false);
+      expect(evaluateConditions(c("lead.x", "not_exists"), { lead })).toBe(true);
+    }
+  });
+  it("not_exists é o inverso de exists", () =>
+    expect(evaluateConditions(c("lead.title", "not_exists"), ctx)).toBe(false));
+});
+
+describe("evaluateConditions — E e OU", () => {
+  const duas = [
+    { field: "event.to_stage_id", op: "eq" as const, value: "s2" },
+    { field: "lead.title", op: "eq" as const, value: "Bia" },
+  ];
+  it("E é o padrão: uma falsa derruba", () => expect(evaluateConditions(duas, ctx)).toBe(false));
+  it("OU: uma verdadeira basta", () => expect(evaluateConditions(duas, ctx, "or")).toBe(true));
+  it("OU: todas falsas → false", () =>
+    expect(evaluateConditions(duas.map((d) => ({ ...d, value: "zzz" })), ctx, "or")).toBe(false));
+  it("lista vazia é verdadeira também no OU", () => expect(evaluateConditions([], ctx, "or")).toBe(true));
+});

@@ -293,6 +293,15 @@ describe("podarHistorico — o laço de lotes", () => {
     expect(result.payloads_automacao_tem_resto).toBe(false);
   });
 
+  it("poda também as execuções das Regras, com os mesmos prazos, e a falha de uma não derruba a outra", async () => {
+    const { db, chamadas } = bancoQueDevolve({ fila: [0], auditoria: [0], erroEm: ["fn_expurgar_payloads_de_regras"] });
+    const r = await podarHistorico(db, {});
+    expect(chamadas).toContainEqual({ nome: "fn_expurgar_payloads_de_regras", dias: 30, limite: TAMANHO_DO_LOTE });
+    expect(chamadas).toContainEqual({ nome: "fn_expurgar_execucoes_de_regras", dias: 180, limite: TAMANHO_DO_LOTE });
+    expect(r.falhas).toContainEqual(expect.stringContaining("fn_expurgar_payloads_de_regras"));
+    expect(r.execucoes_de_regras_apagadas).toBe(0);
+  });
+
   it("nomeia a falha na limpeza de payload sem impedir metadados e outras podas", async () => {
     const { db, chamadas } = bancoQueDevolve({ fila: [1], auditoria: [0], erroEm: ["fn_expurgar_payloads_de_automacao"] });
     const result = await podarHistorico(db, {});
@@ -392,8 +401,8 @@ describe("podarHistorico — o laço de lotes", () => {
     };
     const r = await podarHistorico(db, {});
 
-    // Inclui as duas podas de automação, além das anteriores, mídia e rascunhos.
-    expect(r.falhas).toHaveLength(16);
+    // Inclui as quatro podas de automação (Follow-up e Regras), além das anteriores, mídia e rascunhos.
+    expect(r.falhas).toHaveLength(18);
     expect(r.falhas.some((f) => f.includes("fn_expurgar_payloads_de_automacao"))).toBe(true);
     expect(r.falhas.some((f) => f.includes("fn_expurgar_execucoes_de_automacao"))).toBe(true);
     expect(r.falhas.some((f) => f.includes("conversation_drafts"))).toBe(true);
@@ -450,7 +459,7 @@ describe("podarHistorico — o laço de lotes", () => {
     const r = await podarHistorico(db, {});
 
     // Só os drenos do rpc falham nesta rodada (mídia e rascunhos vão bem).
-    expect(r.falhas).toHaveLength(14);
+    expect(r.falhas).toHaveLength(16);
     for (const f of r.falhas) expect(f.length).toBeLessThanOrEqual(300);
   });
 });

@@ -20,6 +20,19 @@ interface Pergunta {
 export function perguntasDosGrafos(grafos: readonly unknown[]): Map<string, Pergunta> {
   const mapa = new Map<string, Pergunta>();
   for (const g of grafos) {
+    // Roteiro atual: `passos` (perguntas planas, 0745). Grafo legado: `nodes`.
+    const passos = (g as { passos?: unknown } | null)?.passos;
+    if (Array.isArray(passos)) {
+      for (const p of passos) {
+        const q = p as { tipo?: unknown; key?: unknown; label?: unknown; type?: unknown };
+        if (q.tipo !== "pergunta" || typeof q.key !== "string" || mapa.has(q.key)) continue;
+        mapa.set(q.key, {
+          label: typeof q.label === "string" && q.label.trim() ? q.label : legivel(q.key),
+          type: typeof q.type === "string" ? q.type : "text",
+        });
+      }
+      continue;
+    }
     const nodes = (g as { nodes?: unknown } | null)?.nodes;
     if (!Array.isArray(nodes)) continue;
     for (const n of nodes) {

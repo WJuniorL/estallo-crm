@@ -12,7 +12,7 @@ import { requireSupportWrite } from "@/lib/impersonate/support";
  * e não tinha o que fazer. Sem esta porta, o invariante 2 da doutrina
  * (continuidade nas duas direções) valia só no sentido IA→humano.
  *
- * A regra é a MESMA que a capacidade da IA usa (`lib/followup/retorno.ts`), e o
+ * A regra é a MESMA que a capacidade da IA usa (`lib/retornos/retorno.ts`), e o
  * cancelamento emite atividade na timeline — é por ela que o agente descobre, ao
  * retomar, que uma pessoa desmarcou e não deve reagendar o mesmo retorno.
  */
@@ -22,7 +22,7 @@ import type { NextRequest } from "next/server";
 import { ok, fail } from "@/lib/api/wrappers";
 import { audit } from "@/lib/audit";
 import { requireRole } from "@/lib/auth/require-role";
-import { cancelaRetornoNoCrm } from "@/lib/followup/retorno-crm";
+import { cancelaRetornoNoCrm } from "@/lib/retornos/retorno-crm";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { traduzir } from "@/lib/i18n/dicionario";
 

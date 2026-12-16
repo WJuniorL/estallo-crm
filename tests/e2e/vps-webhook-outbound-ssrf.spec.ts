@@ -122,10 +122,9 @@ test.describe("J6.8 — anti-SSRF do outbound call_webhook (real, ponta a ponta)
       await page.keyboard.press("Escape");
 
       // --- automação: gatilho lead novo → ação "Avisar outro sistema (webhook)" ---
-      await page.getByRole("tab", { name: "Automações" }).click();
-      await page.getByRole("button", { name: /Nova automação|Criar primeira automação/ }).click();
-      const ruleSheet = page.getByRole("dialog");
-      await ruleSheet.locator("#rule-name").fill(RULE_NAME);
+      await page.goto(`${APP_URL}/app/automations/new`);
+      await page.locator("#rule-name").fill(RULE_NAME);
+      const ruleSheet = page.locator("main");
       await ruleSheet.getByRole("combobox").first().click();
       await page.getByRole("option", { name: "Quando entrar um contato novo (webhook)" }).click();
       await ruleSheet.getByRole("combobox").filter({ hasText: "Adicionar ação" }).click();
@@ -135,7 +134,7 @@ test.describe("J6.8 — anti-SSRF do outbound call_webhook (real, ponta a ponta)
         page.waitForResponse(
           (r) => r.url().includes("/api/v1/automation-rules") && r.request().method() === "POST",
         ),
-        page.getByRole("button", { name: "Criar automação" }).click(),
+        page.getByRole("button", { name: "Salvar rascunho" }).click(),
       ]);
       ruleCreated = true;
 
@@ -180,7 +179,8 @@ test.describe("J6.8 — anti-SSRF do outbound call_webhook (real, ponta a ponta)
       await drenar();
 
       // --- aba Atividade: a run aparece e NÃO é Sucesso (ação outbound barrada) ---
-      await page.getByRole("tab", { name: "Atividade" }).click();
+      await page.goto(`${APP_URL}/app/automations`);
+      await page.getByRole("tab", { name: "Histórico de execuções" }).click();
       const runTitle = page.getByText(RULE_NAME, { exact: true }).first();
       const runCard = cardOf(runTitle);
       let appeared = false;

@@ -209,3 +209,44 @@ export function naoDisparadosTemporais(
 ): Array<{ leadId: string; ancora: string }> {
   return candidatos.filter((c) => !jaEmitidos.has(chaveDeDisparoTemporal(regraId, c.leadId, c.ancora)));
 }
+
+/**
+ * Conversa parada: o cliente não escreve há N MINUTOS. É o gatilho de silêncio
+ * que veio do Follow-up — por contato (e não por negócio, como o de dias), e
+ * dispara UMA vez por episódio: a trava é a última mensagem dele.
+ */
+export const GATILHO_CONVERSA_PARADA = "conversation.silent_for";
+
+export const MINUTOS_MIN_DE_CONVERSA_PARADA = 5;
+/** 90 dias. */
+export const MINUTOS_MAX_DE_CONVERSA_PARADA = 90 * 24 * 60;
+
+export interface ConfigDaConversaParada {
+  /** Minutos sem mensagem do cliente. */
+  minutos: number;
+  /** Teto: só vale para quem está calado há MENOS que isto. `null` = sem teto. */
+  maximo_minutos: number | null;
+  /** Espera antes de disparar de novo para quem já passou pela regra. */
+  pausa_minutos: number;
+  /** De onde a pausa conta: da última mensagem (padrão) ou do último disparo. */
+  pausa_base: "ultima_mensagem" | "ultimo_envio";
+  /** Só contatos com uma destas tags. Vazio = todos. */
+  segmentos: string[];
+}
+
+export function configDaConversaParada(bruto: unknown): ConfigDaConversaParada | null {
+  if (!bruto || typeof bruto !== "object" || Array.isArray(bruto)) return null;
+  const { minutos, maximo_minutos: maximo, pausa_minutos: pausa, pausa_base: base, segmentos } = bruto as Record<string, unknown>;
+  const dentro = (v: unknown, min: number): v is number =>
+    Number.isInteger(v) && (v as number) >= min && (v as number) <= MINUTOS_MAX_DE_CONVERSA_PARADA;
+  if (!dentro(minutos, MINUTOS_MIN_DE_CONVERSA_PARADA)) return null;
+  if (maximo !== undefined && maximo !== null && (!dentro(maximo, 1) || maximo <= minutos)) return null;
+  if (pausa !== undefined && pausa !== null && !dentro(pausa, 0)) return null;
+  return {
+    minutos,
+    maximo_minutos: typeof maximo === "number" ? maximo : null,
+    pausa_minutos: typeof pausa === "number" ? pausa : 0,
+    pausa_base: base === "ultimo_envio" ? "ultimo_envio" : "ultima_mensagem",
+    segmentos: Array.isArray(segmentos) ? segmentos.filter((s): s is string => typeof s === "string" && !!s.trim()) : [],
+  };
+}

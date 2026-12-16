@@ -106,7 +106,7 @@ import { applySaveLeadNote, buildNotesIndexBlock, getLeadNoteBody } from './lead
 import { buildCompromissosBlock } from './compromissos-do-contato';
 import { agendaNoFechamento } from './abertura/agenda-no-fechamento';
 import { applyScheduleFollowup, type FollowupWindowKnobs } from './schedule-followup';
-import { podeExporScheduleFollowup } from '@/lib/followup/callback-policy';
+import { podeExporScheduleFollowup } from '@/lib/retornos/callback-policy';
 import {
   avisarLeadDaEscalacao,
   avisarLeadLendoOContato,

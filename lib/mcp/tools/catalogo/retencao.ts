@@ -44,15 +44,15 @@ export const TOOLS_RETENCAO = declararTools([
     pacotes: ["reter"],
   },
   {
-    name: "crm_enroll_followup_flow",
+    name: "crm_start_automation",
     category: "write",
-    rotulo: "Iniciar um acompanhamento configurado",
+    rotulo: "Iniciar uma automação",
     explicacao:
-      "Coloca o cliente num acompanhamento já montado na tela, que decide quando falar, o que dizer e quando parar.",
+      "Começa para o cliente uma automação de início manual já montada na tela, que decide quando falar, o que dizer e quando parar.",
     oQueToca: "Retornos e acompanhamento",
-    // Mesmo nível de `crm_schedule_followup`, e pelo mesmo motivo: inscrever não
-    // fala com ninguém agora. Cada envio do fluxo passa pelos portões de sempre,
-    // e o acompanhamento aparece na fila com botão de cancelar.
+    // Mesmo nível de `crm_schedule_followup`, e pelo mesmo motivo: iniciar não
+    // fala com ninguém agora. Cada envio passa pelos portões de sempre, e a
+    // execução aparece no Histórico com botão de cancelar.
     risco: "atencao",
     pacotes: ["reter"],
   },

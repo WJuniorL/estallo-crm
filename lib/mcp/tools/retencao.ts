@@ -7,7 +7,7 @@
  * (`docs/doctrine/sistema-vivo.md`) executável pelo agente que o dono configura.
  *
  * ⚠️ FACHADA FINA (Decisão 4 do briefing). Nenhuma regra de negócio nasce aqui:
- *   - o retorno é de `lib/followup/retorno.ts` + `retorno-crm.ts`, a MESMA regra
+ *   - o retorno é de `lib/retornos/retorno.ts` + `retorno-crm.ts`, a MESMA regra
  *     que o motor do agente executa sobre `pg.Pool`;
  *   - o radar é de `lib/leads/radar-de-risco.ts`, extraído da rota que a tela usa;
  *   - o encerramento é de `lib/leads/encerramento.ts`, extraído das rotas de
@@ -45,8 +45,8 @@ import {
   agendaRetornoNoCrm,
   cancelaRetornoNoCrm,
   listaRetornosNoCrm,
-} from "@/lib/followup/retorno-crm";
-import { duracaoLegivel } from "@/lib/followup/retorno";
+} from "@/lib/retornos/retorno-crm";
+import { duracaoLegivel } from "@/lib/retornos/retorno";
 import { ApiError } from "@/lib/api/types";
 import { encerraDemanda } from "@/lib/leads/encerramento";
 import { carregaRadarDeRisco } from "@/lib/leads/radar-de-risco";
@@ -601,85 +601,80 @@ export const crmProposeReactivation: McpToolDefinition<typeof reativacaoShape> =
 };
 
 // ---------------------------------------------------------------------------
-// crm_enroll_followup_flow
+// crm_start_automation
 // ---------------------------------------------------------------------------
 
-const inscreverShape = {
+const iniciarShape = {
   contact_id: z.string().uuid(),
-  /** O fluxo em que inscrever. `crm_list_followups` não lista fluxos; o operador escolhe na tela e o prompt traz o id. */
-  flow_id: z.string().uuid(),
+  /** Sem ele, a resposta é a lista das automações que dá para iniciar. */
+  automation_id: z.string().uuid().optional(),
 };
 
 /**
- * Inscreve o contato num fluxo de acompanhamento já publicado.
+ * Inicia uma automação de início manual para o contato.
  *
  * ⚠️ POR QUE ELA EXISTE, e por que não é `crm_schedule_followup` com outro nome:
  * aquela agenda UM toque e guarda a promessa em texto — quem decide o que dizer,
  * quantas vezes insistir e quando desistir continua sendo o PROMPT. Esta entrega
- * a cadência inteira ao fluxo, que é editável na tela, visível na fila e medido
- * por desfecho. O agente contribui com o que só ele sabe (que o atendimento
- * terminou sem o próximo horário marcado); o resto é configuração.
+ * a cadência inteira à automação, que é editável na tela e tem histórico.
  *
- * ⚠️ RECUSA DE NEGÓCIO NÃO É EXCEÇÃO — mesma doutrina do cabeçalho deste arquivo.
- * "Já existe um acompanhamento vivo para este contato" é a resposta mais comum
- * (o índice único permite um por contato na organização inteira) e o modelo
- * precisa aprender e seguir, não receber um erro que o faça tentar de novo igual.
+ * A permissão é a própria automação: só entra na lista a que o gestor criou com
+ * início manual e deixou ligada.
  */
-export const crmEnrollFollowupFlow: McpToolDefinition<typeof inscreverShape> = {
-  name: "crm_enroll_followup_flow",
+export const crmStartAutomation: McpToolDefinition<typeof iniciarShape> = {
+  name: "crm_start_automation",
   description:
-    "Inscreve o cliente num acompanhamento já configurado (um fluxo), que cuida do resto: " +
-    "quando falar, o que dizer e quando parar. Use quando o atendimento terminou e ainda há " +
-    "um motivo para voltar a falar mais adiante — por exemplo, um retorno de manutenção. " +
-    "ISTO NÃO FALA COM O CLIENTE AGORA e não reserva nada na agenda dele: é o acompanhamento " +
-    "começando a correr. Um acompanhamento vivo por cliente: se já houver, a resposta vem com " +
-    "inscrito=false e o motivo, e NÃO é erro — siga sem tentar de novo.",
-  inputSchema: inscreverShape,
+    "Inicia para o cliente uma automação já montada na tela, que cuida do resto: quando falar, " +
+    "o que dizer e quando parar. Use quando o atendimento terminou e ainda há um motivo para " +
+    "voltar a falar mais adiante — por exemplo, um retorno de manutenção. Chame sem " +
+    "automation_id para ver quais existem. ISTO NÃO FALA COM O CLIENTE AGORA e não reserva nada " +
+    "na agenda dele. Uma automação com espera por cliente: se já houver, a resposta vem com " +
+    "iniciada=false e o motivo, e NÃO é erro — siga sem tentar de novo.",
+  inputSchema: iniciarShape,
   category: "write",
   requiresRole: "ai_operator",
   requiresScope: "mcp:write",
   handler: async (input, ctx) => {
     const { createAdminClient } = await import("@/lib/supabase/admin");
-    const { enrollFollowupFlow } = await import("@/lib/followup/enroll");
+    const { iniciarAutomacao } = await import("@/lib/automation/iniciar-automacao");
+    const admin = createAdminClient();
+
+    const { data, error } = await admin
+      .from("automation_rules")
+      .select("id, name")
+      .eq("organization_id", ctx.organizationId)
+      .eq("trigger_event", "automation.manual")
+      .eq("is_active", true)
+      .order("name")
+      .limit(20);
+    if (error) throw new ApiError(500, "internal_error", undefined, ctx.requestId, error.message);
+    const automacoes = data ?? [];
+    if (!input.automation_id) return { iniciada: false, motivo: "escolha_a_automacao", automacoes };
+
+    const r = await iniciarAutomacao(admin, {
+      organizationId: ctx.organizationId,
+      ruleId: input.automation_id,
+      contactId: input.contact_id,
+      origem: "mcp",
+    });
+    if (!r.ok) return { iniciada: false, motivo: r.motivo, automacoes };
 
     const a = actorAudit(ctx);
-    const r = await enrollFollowupFlow(createAdminClient(), {
-      organizationId: ctx.organizationId,
-      pointerId: input.flow_id,
-      contactId: input.contact_id,
-      actorUserId: a.actorUserId,
-      requestId: ctx.requestId,
-    });
-
-    if (!r.ok) {
-      // Recusa de negócio vira RESPOSTA. Só falha de infraestrutura sobe como
-      // exceção — o wrapper do runtime a devolve como `{ error }` e o audit
-      // marca a chamada como malsucedida.
-      if (r.status >= 500) throw new ApiError(r.status, r.code, undefined, ctx.requestId, r.message);
-      return {
-        inscrito: false,
-        motivo: r.code,
-        mensagem: r.message,
-      };
-    }
-
-    const enrollmentId = String((r.enrollment as { id?: unknown }).id ?? "");
     await audit({
-      action: "followup_enrollment.created",
+      action: "automation.started",
       actorUserId: a.actorUserId,
       actorApiTokenId: ctx.apiTokenId,
       organizationId: ctx.organizationId,
-      resourceType: "followup_enrollment",
-      resourceId: enrollmentId,
+      resourceType: "automation_rule",
+      resourceId: input.automation_id,
       requestId: ctx.requestId,
-      metadata: { ...a.metadataActor, via: "mcp", flow_id: input.flow_id, contact_id: input.contact_id },
+      metadata: { ...a.metadataActor, via: "mcp", contact_id: input.contact_id },
     });
 
     return {
-      inscrito: true,
-      enrollment_id: enrollmentId,
+      iniciada: true,
       mensagem:
-        "acompanhamento iniciado. Não anuncie isso ao cliente: quem fala com ele é o próprio acompanhamento, no tempo dele.",
+        "automação iniciada. Não anuncie isso ao cliente: quem fala com ele é a própria automação, no tempo dela.",
     };
   },
 };

@@ -98,7 +98,7 @@ correspondentes localizados no repo):
   budget por org, MCP server interno.
 - **LGPD** — export e redact via workers, anonimização em cascata, consentimento auditado.
 - **Self-host** — `vps-setup-kit`, `baseline.sql` auto-curativo, runbook de produção.
-- **Webhooks & automação** — captação + regras QUANDO/SE/ENTÃO + gatilhos externos.
+- **Webhooks & automação** — captação (Webhooks) e, em página própria (`/app/automations`), regras QUANDO/SE/ENTÃO que podem esperar, esperar a resposta e agir "só se" (migrations 0743 e 0744, cron `automation-worker`). A unificação com o Follow-up está em curso: o motor antigo (`/app/ai/followups`) segue no ar até a Etapa 5.
 - **Operação visível** — transparência do motivo de retenção anti-ban, central de avisos,
   knobs de proteção de envio, propostas do flywheel com gate humano.
 

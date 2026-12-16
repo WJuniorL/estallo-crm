@@ -41,8 +41,8 @@ import type pg from 'pg';
 import type { Logger } from '../obs/logger';
 import type { ProviderRegistry } from '../edge/llm/providers';
 import { runModelCall, type LlmEdgeConfig } from '../edge/llm/run-model-call';
-import { respostaTemLastro, valorBateComTipo } from '@/lib/followup/captura-do-fluxo';
-import type { ContactFlowFieldType } from '@/lib/followup/graph-schema';
+import { respostaTemLastro, valorBateComTipo } from '@/lib/roteiros/captura';
+import type { TipoDeCampo as ContactFlowFieldType } from '@/lib/roteiros/schema';
 import { extrairObjetoJsonDoTexto } from '@/lib/agent-engine/texto/extrair-json-do-texto';
 
 /** O que o validador enxerga de uma pergunta do fluxo. */

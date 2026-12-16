@@ -92,7 +92,7 @@ export const ALVO_DE_FUNIL: Record<string, AlvoDeFunil> = {
   // segundo procuraria um argumento que nunca vem, cairia no ramo "sem lead" e
   // liberaria sempre, com aparência de escopado. É o teatro que o comentário
   // das ferramentas de agenda, logo abaixo, descreve.
-  crm_enroll_followup_flow: "funil_vem_do_contato",
+  crm_start_automation: "funil_vem_do_contato",
 
   // ---- agenda: DECLARADAS `sem_funil`, e a declaração é o ponto ----
   //

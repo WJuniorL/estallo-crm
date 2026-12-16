@@ -75,6 +75,12 @@ const COMO_CONSERTAR =
  * devolver entram na cobrança como se estivessem aqui.
  */
 const ORIGENS: DeclaracaoDeOrigem[] = [
+  ...["r.motivo"].map((expressao) => ({
+    arquivo: "lib/automation/actions/start-automation.ts",
+    expressao,
+    porque: "a recusa de iniciar a outra automação volta como `reason` e `error`; os códigos são os do tipo RecusaDoInicio",
+    produtor: { arquivo: "lib/automation/iniciar-automacao.ts" },
+  })),
   {
     arquivo: "lib/automation/actions/send-ai-message.ts",
     expressao: "guarda.reason",

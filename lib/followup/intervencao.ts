@@ -37,7 +37,7 @@ import { registraFalhaDeAtividade } from "@/lib/leads/activity-write-failure";
 import type { ActivityType } from "@/lib/leads/activity-vocabulary";
 import { logger } from "@/lib/logger";
 
-import { resolveAlvoDoRetorno } from "./retorno-crm";
+import { resolveAlvoDoRetorno } from "@/lib/retornos/retorno-crm";
 import { flowGraphSchema, type FlowEdge, type FlowNode } from "./graph-schema";
 import { carregaEtapasCitadas, nomesDasEtapas } from "./etapas-citadas";
 import { rotuloDaAresta } from "./eventos-legiveis";

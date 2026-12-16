@@ -32,10 +32,9 @@ export async function replaceRouterMembersHttp(
   const roteiros = roteirosApontados(members);
   if (roteiros.length > 0) {
     const achados = await admin
-      .from("followup_flow_pointers")
+      .from("service_scripts")
       .select("id")
       .eq("organization_id", orgId)
-      .eq("surface", "atendimento")
       .in("id", roteiros);
     if (achados.error) throw achados.error;
     if (achados.data?.length !== roteiros.length) throw new Error("member_flow_not_found");

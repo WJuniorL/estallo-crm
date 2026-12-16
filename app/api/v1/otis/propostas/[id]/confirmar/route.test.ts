@@ -113,7 +113,12 @@ describe("confirmar a proposta do Otis", () => {
     };
     gravada = { acao: "criar_automacao", dados };
     expect((await confirmar({ is_active: true })).status).toBe(200);
-    await expect((criarAutomacao.mock.calls[0]![0] as NextRequest).json()).resolves.toEqual({ ...dados, conditions: [] });
+    await expect((criarAutomacao.mock.calls[0]![0] as NextRequest).json()).resolves.toEqual({
+      ...dados,
+      conditions: [],
+      condition_logic: "and",
+      settings: {},
+    });
   });
 
   it("papel insuficiente não consome a proposta", async () => {

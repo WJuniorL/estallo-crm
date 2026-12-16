@@ -29,7 +29,7 @@
  */
 import type { Logger } from '../obs/logger';
 import type { LeituraDaResposta, MensagemDoContexto, PerguntaDoFluxo } from './flow-validate';
-import type { EndFinish } from '@/lib/followup/graph-schema';
+import type { AoFinalizar as EndFinish } from '@/lib/roteiros/schema';
 import {
   carregarEstadoDeAtendimento,
   escolherFluxoPeloGatilho,
@@ -42,8 +42,8 @@ import {
   type BancoDoRoteiro,
   type EstadoDeAtendimento,
   type MensagemDoLote,
-} from '@/lib/followup/atendimento';
-import { perguntaSaiuNosTextos, textoDaPergunta } from '@/lib/followup/captura-do-fluxo';
+} from '@/lib/roteiros/roteiro';
+import { perguntaSaiuNosTextos, textoDaPergunta } from '@/lib/roteiros/captura';
 
 export interface RoteiroDoTurno {
   estado: EstadoDeAtendimento;
@@ -156,7 +156,7 @@ export async function prepararRoteiroDoTurno(
         await iniciarFluxoDeAtendimento(deps.pool, {
           organizationId: t.organizationId,
           contactId: t.contactId,
-          flowPointerId: alvo,
+          roteiroId: alvo,
           conversationId: t.conversationId,
           origem: t.flowPointerDoRoteador !== null ? 'roteador' : 'gatilho',
         });
@@ -186,7 +186,7 @@ export async function prepararRoteiroDoTurno(
     for (const m of mensagensDoLote) {
       const primeiraVez = await reivindicarMensagemDoRoteiro(deps.pool, {
         organizationId: t.organizationId,
-        enrollmentId: atual.enrollment.id,
+        execucaoId: atual.execucao.id,
         messageId: m.id,
       });
       if (primeiraVez) novas.push(m);
@@ -197,35 +197,35 @@ export async function prepararRoteiroDoTurno(
     // nem gasta o validador — a pergunta segue de pé para a próxima mensagem.
     if (texto === null) {
       deps.log.info('roteiro: mensagem sem texto legível (mídia) — não conta como resposta nem como tentativa', {
-        enrollment_id: atual.enrollment.id,
+        execucao_id: atual.execucao.id,
       });
       return montar(atual, iniciado);
     }
     // Só é "a pergunta atual" a primeira pendente que JÁ FOI FEITA — e nunca no
     // turno que começa o roteiro, quando nada foi perguntado ainda.
-    const primeiraPendente = atual.situacao.pendentes[0]?.config.key;
+    const primeiraPendente = atual.situacao.pendentes[0]?.key;
     const perguntaAtual =
       !iniciado && primeiraPendente !== undefined && atual.perguntasFeitas.has(primeiraPendente)
         ? primeiraPendente
         : null;
 
     const perguntas: PerguntaDoFluxo[] = atual.situacao.pendentes.map((n) => ({
-      key: n.config.key,
-      label: n.config.label,
-      type: n.config.type,
-      ...(n.config.options !== undefined ? { options: n.config.options } : {}),
-      ...(n.config.question !== undefined ? { question: n.config.question } : {}),
+      key: n.key,
+      label: n.label,
+      type: n.type,
+      ...(n.options !== undefined ? { options: n.options } : {}),
+      ...(n.question !== undefined ? { question: n.question } : {}),
     }));
     // Campos já respondidos que ACEITAM correção ("na verdade o ano é 2020").
     const preenchidos = atual.checklist.passos.flatMap((p) =>
-      p.kind === 'collect' && p.node.config.permite_correcao && atual.valores[p.node.config.key] !== undefined
+      p.tipo === 'pergunta' && p.permite_correcao && atual.valores[p.key] !== undefined
         ? [
             {
-              key: p.node.config.key,
-              label: p.node.config.label,
-              valor: atual.valores[p.node.config.key]!,
-              type: p.node.config.type,
-              ...(p.node.config.options !== undefined ? { options: p.node.config.options } : {}),
+              key: p.key,
+              label: p.label,
+              valor: atual.valores[p.key]!,
+              type: p.type,
+              ...(p.options !== undefined ? { options: p.options } : {}),
             },
           ]
         : [],
@@ -236,11 +236,11 @@ export async function prepararRoteiroDoTurno(
     // — antes, a resposta tardia era descartada e o dado se perdia (medido pelo
     // autor: CPF informado depois de a pergunta esgotar caiu no vazio).
     const esgotados: PerguntaDoFluxo[] = atual.situacao.esgotadas.map((n) => ({
-      key: n.config.key,
-      label: n.config.label,
-      type: n.config.type,
-      ...(n.config.options !== undefined ? { options: n.config.options } : {}),
-      ...(n.config.question !== undefined ? { question: n.config.question } : {}),
+      key: n.key,
+      label: n.label,
+      type: n.type,
+      ...(n.options !== undefined ? { options: n.options } : {}),
+      ...(n.question !== undefined ? { question: n.question } : {}),
     }));
 
     let validacoes: Array<{ campo: string; valor: string }> | undefined;
@@ -256,7 +256,7 @@ export async function prepararRoteiroDoTurno(
       if (leitura.resultado === 'respondeu') validacoes = leitura.respostas;
       // Só chaves e o desfecho — nunca o texto do cliente nem o valor lido.
       deps.log.info('roteiro: leitura do validador', {
-        enrollment_id: atual.enrollment.id,
+        execucao_id: atual.execucao.id,
         pendentes: perguntas.map((p) => p.key),
         resultado: leitura.resultado,
         campos: validacoes?.map((v) => v.campo) ?? [],
@@ -286,13 +286,13 @@ export async function prepararRoteiroDoTurno(
       organizationId: t.organizationId,
       contactId: t.contactId,
     });
-    if (seguinte !== null && seguinte.enrollment.id !== r.estado.enrollment.id) {
+    if (seguinte !== null && seguinte.execucao.id !== r.estado.execucao.id) {
       return montar(seguinte, true);
     }
-    return montar(r.estado, iniciado, r.finalizacao ?? r.estado.checklist.fim.config.ao_finalizar);
+    return montar(r.estado, iniciado, r.finalizacao ?? r.estado.checklist.aoFinalizar);
   } catch (err) {
     deps.log.warn('roteiro: não consegui processar a mensagem no roteiro — o turno segue', {
-      enrollment_id: atual.enrollment.id,
+      execucao_id: atual.execucao.id,
       error: erroCurto(err),
     });
     return montar(atual, iniciado);
@@ -337,7 +337,7 @@ export async function garantirPerguntaDoRoteiro(
   const { estado } = t.roteiro;
   const pendente = estado.situacao.pendentes[0];
   if (pendente === undefined) return;
-  const cfg = pendente.config;
+  const cfg = pendente;
   const pergunta = textoDaPergunta({
     key: cfg.key,
     label: cfg.label,
@@ -352,14 +352,14 @@ export async function garantirPerguntaDoRoteiro(
     if (origem === null) return;
     await registrarEventoDoRoteiro(deps.pool, {
       organizationId: t.organizationId,
-      enrollmentId: estado.enrollment.id,
+      execucaoId: estado.execucao.id,
       tipo: 'roteiro_pergunta_feita',
-      nodeId: pendente.id,
+      passoId: pendente.id,
       payload: { campo: cfg.key, origem },
     });
   } catch (err) {
     deps.log.warn('roteiro: a trava da pergunta falhou — o turno segue', {
-      enrollment_id: estado.enrollment.id,
+      execucao_id: estado.execucao.id,
       error: erroCurto(err),
     });
   }

@@ -11,10 +11,11 @@ import {
   type FollowupJobRequest,
   type TickDeps,
 } from "@/lib/followup/engine";
-import { encerrarRoteirosVencidos } from "@/lib/followup/atendimento";
+import { encerrarRoteirosVencidos } from "@/lib/roteiros/roteiro";
 import { enviarTextoFixoPendente } from "@/lib/followup/enviar-texto-fixo";
 import type { EnrollmentRow } from "@/lib/followup/node-handlers";
 import { createSupabaseSilenceSweepDb, runSilenceSweep } from "@/lib/followup/silence-sweep";
+import { rodarWorkerDeAutomacoes } from "@/lib/automation/run-worker";
 import { logger } from "@/lib/logger";
 import { STATUS_OPERANTE, ehOperante, statusDaOrgEmbutida } from "@/lib/organizacao/operante";
 import { runRoutingWorker } from "@/lib/routing/worker";
@@ -134,6 +135,12 @@ export async function executarTickDoRelogio(): Promise<{
     const summary = await drainEventLog(admin);
     if (summary.done > 0 || summary.failed > 0 || summary.dead > 0) mexeu = true;
     return summary;
+  });
+
+  await uma("automation-worker", async () => {
+    const r = await rodarWorkerDeAutomacoes(admin);
+    if (r.reclamados > 0) mexeu = true;
+    return r;
   });
 
   await uma("followup-flow-worker", async () => {

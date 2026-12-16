@@ -13,7 +13,7 @@ import * as React from "react";
 import { Badge } from "@/components/ui/badge";
 import { useT } from "@/hooks/i18n/useT";
 import type { AgentVersionRow } from "@/hooks/ai/useAgentVersions";
-import { callbacksHabilitados } from "@/lib/followup/callback-policy";
+import { callbacksHabilitados } from "@/lib/retornos/callback-policy";
 
 interface Props {
   versionA: AgentVersionRow; // mais antiga / base

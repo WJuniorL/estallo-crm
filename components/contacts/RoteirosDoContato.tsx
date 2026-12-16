@@ -6,7 +6,7 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { useAuth } from "@/hooks/auth/AuthProvider";
 import { useRoteirosDoContato } from "@/hooks/contacts/useRoteirosDoContato";
 import { useT } from "@/hooks/i18n/useT";
-import { rotuloDoStatus, tomDoStatus } from "@/lib/followup/eventos-legiveis";
+import { rotuloDaExecucao, tomDaExecucao } from "@/lib/roteiros/rotulos";
 import { ListChecks } from "@/lib/ui/icons";
 
 interface Props {
@@ -42,10 +42,10 @@ export function RoteirosDoContato({ contactId, variante = "ficha" }: Props) {
         {t("Respostas dos roteiros de atendimento")}
       </h3>
       {data.map((roteiro) => (
-        <section key={roteiro.enrollment_id} className="space-y-2" data-testid={`roteiro-${roteiro.enrollment_id}`}>
+        <section key={roteiro.execucao_id} className="space-y-2" data-testid={`roteiro-${roteiro.execucao_id}`}>
           <div className="flex flex-wrap items-center justify-between gap-2">
             <p className="text-sm font-medium">{roteiro.nome}</p>
-            <Badge variant={tomDoStatus(roteiro.status)}>{rotuloDoStatus(roteiro.status, t)}</Badge>
+            <Badge variant={tomDaExecucao(roteiro.status)}>{rotuloDaExecucao(roteiro.status, t)}</Badge>
           </div>
           <dl className={compacto ? "space-y-1 text-sm" : "grid grid-cols-1 gap-2 text-sm md:grid-cols-2"}>
             {roteiro.campos.map((campo) => (

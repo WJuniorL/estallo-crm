@@ -745,7 +745,9 @@ test.describe("followup flow builder — editor de condição de aresta / ai_cla
     await moveNodeTo(page, classifyId, ...at(150, 220));
     await moveNodeTo(page, action1Id, ...at(50, 420));
     await moveNodeTo(page, action2Id, ...at(400, 420));
-    await moveNodeTo(page, end1Id, ...at(225, 620));
+    // Dentro do canvas (~600px de altura): soltar fora dele faz o React Flow rolar a tela
+    // sozinho, numa distância que depende da máquina, e a conexão seguinte erra o alvo.
+    await moveNodeTo(page, end1Id, ...at(225, 560));
     await moveNodeTo(page, end2Id, ...at(650, 220));
 
     // 2. Configure ai_classify classes = positivo, objecao (no lugar do padrão Interessado/Sem interesse).

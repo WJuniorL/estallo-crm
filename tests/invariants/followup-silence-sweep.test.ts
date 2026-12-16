@@ -163,7 +163,7 @@ function silenceSweepDb(): SilenceSweepDb {
         .filter((r) => segments.length === 0 || segments.some((s) => r.tags.includes(s)))
         .map((r) => r.contact_id);
     },
-    // Mesma régua de `lib/followup/retorno-segura-o-fluxo.ts`: retorno agendado,
+    // Mesma régua de `lib/retornos/retorno-segura-o-fluxo.ts`: retorno agendado,
     // que não é o turno de um passo de fluxo.
     async loadContatosComRetornoVivo(orgId) {
       const { rows } = await pool.query<{ contact_id: string }>(

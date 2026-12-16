@@ -3171,9 +3171,11 @@ Port do #1130 (@vgamkt), PR 3 de 4. Spec: `tests/e2e/fluxo-de-atendimento.spec.t
 | Caso  | Esperado                                                                                                                                       |
 | ----- | ---------------------------------------------------------------------------------------------------------------------------------------------- |
 | J33.1 | O dono do servidor liga «Fluxos de atendimento» em /admin/sistema e a chave fica gravada na instalação                                         |
-| J33.2 | O gerente cria o roteiro em IA › Fluxos de atendimento; a paleta tem SÓ Início, Pergunta, Skill e Fim (medido no DOM)                          |
+| J33.2 | O gerente cria o roteiro em IA › Fluxos de atendimento; o editor em lista só oferece Pergunta e Skill                          |
 | J33.3 | Palavra-gatilho no Início, uma Pergunta de CPF e uma de lista; publicar grava o gatilho na versão ativa                                        |
 | J33.4 | Três mensagens pelo webhook do WAHA; a ficha mostra o roteiro «Concluído» com CPF e modelo (caixa medida por `boundingBox` e estilo computado) |
+
+Capturas: `evidence/fluxo-de-atendimento/02a-editor-em-lista.png` (o roteiro no editor em lista), `evidence/fluxo-de-atendimento/02-roteiro-publicado.png` (publicado) e `evidence/fluxo-de-atendimento/03-ficha-do-contato.png` (os dados coletados na ficha).
 
 **NÃO coberto por esta spec:** o turno do agente roda com o worker e o modelo de verdade — no CI não há nenhum dos dois, e a spec chama as mesmas funções do motor (`prepararRoteiroDoTurno`, `garantirPerguntaDoRoteiro`) com o validador devolvendo `indefinido`. A pergunta enviada ao cliente pelo WhatsApp e a leitura pelo validador de modelo ficam para a prova do PR 4.
 
@@ -3494,6 +3496,24 @@ celular com tema escuro em `evidence/otis/e2e-recarga-artes-celular.png`.
 - **Faixas no topo e hidratação** — `evidence/otis/08-faixas-coins-1024.png`, `evidence/otis/08-faixas-coins-1440.png`, `evidence/otis/08-faixas-coins-360.png`, `evidence/otis/08-faixas-coins-cobranca-conexao-1024.png`, `evidence/otis/08-faixas-coins-cobranca-conexao-1440.png`, `evidence/otis/08-faixas-coins-cobranca-conexao-360.png`, `evidence/otis/08-faixas-rolado.png`, `evidence/otis/08-faixas-sem-faixa-1024.png`, `evidence/otis/08-faixas-sem-faixa-1440.png`, `evidence/otis/08-faixas-sem-faixa-360.png`, `evidence/otis/08-notificacoes-sem-erro.png`.
 - **Visibilidade do custo** — `evidence/otis/09-custo-billing-admin.png`, `evidence/otis/09-custo-billing-plataforma.png`, `evidence/otis/09-custo-usage-admin.png`, `evidence/otis/09-custo-usage-plataforma.png`.
 - **Telas em espanhol** — `evidence/otis/es-agente-teto.png`, `evidence/otis/es-chat-otis.png`, `evidence/otis/es-notificacoes.png`, `evidence/otis/es-otis-no-inbox.png`, `evidence/otis/es-otis-sem-coins-agente.png`, `evidence/otis/es-sem-coins-admin.png`, `evidence/otis/es-uso-de-ia.png`.
+
+## J44 — Automações: página própria, busca tolerante, templates e histórico `[P0]` (2026-12-15)
+
+As Regras saíram da aba de Webhooks e ganharam a página `/app/automations`. A prova foi feita pela tela, com banco
+do `baseline.sql` aplicado por cima de um banco antigo (a passada de atualização), build de produção e sem os envs opcionais.
+
+- **Criar do zero** — `tests/e2e/automacoes-pagina.spec.ts`: busca o gatilho digitando "contato novu" e acha "contato novo";
+  adiciona "Aguardar um tempo" e "Adicionar tag"; o resumo ao lado mostra "Aguardar 1 hora" e "Adicionar tag: e2e-boas-vindas";
+  a regra nasce pausada e liga pelo interruptor. Capturas: `evidence/automacoes-unificadas/01-lista-vazia.png`, `evidence/automacoes-unificadas/02-editor-preenchido.png`, `evidence/automacoes-unificadas/03-lista-com-automacao-ligada.png`, `evidence/automacoes-unificadas/04-templates.png`, `evidence/automacoes-unificadas/05-template-aberto.png`, `evidence/automacoes-unificadas/06-historico.png`.
+- **Template** — "Usar template" abre o editor preenchido e não salva nada: a contagem de automações não muda ao sair.
+- **Celular (390 px)** — o editor não rola na horizontal e o resumo desce para baixo dos blocos (`evidence/automacoes-unificadas/07-editor-390px.png`).
+- **Specs antigos migrados** — `webhooks`, `automacao-diz-a-verdade`, `vps-webhook-outbound-ssrf` e `agente-organiza-operacao`
+  passaram a criar e conferir a regra na página nova; `navegacao` (dobra em 900 px) e `qa-titulos-das-telas` seguem verdes.
+- **Salvar e ativar / sair sem salvar** — "Salvar rascunho" e "Salvar e ativar" no editor; com alteração pendente, Cancelar pede confirmação, e abrir uma regra sem mexer sai direto (`evidence/automacoes-unificadas/08-sair-sem-salvar.png`).
+- **A espera, de ponta a ponta** — regra "contato novo → esperar 1 hora → adicionar tag" montada pela tela e ligada; o negócio entra, o Histórico mostra **Esperando** com "volta a andar em 60 minutos" (`evidence/automacoes-unificadas/09-execucao-esperando.png`); a equipe clica "Pular a espera", o relógio (`automation-worker`) roda e a execução termina em **Sucesso** (`evidence/automacoes-unificadas/10-execucao-terminou.png`).
+- **Tema escuro e prazo do histórico** — lista, templates, busca aberta e o diálogo "Retenção do histórico" no escuro (`evidence/automacoes-unificadas/11-lista-escuro.png`, `evidence/automacoes-unificadas/12-templates-escuro.png`, `evidence/automacoes-unificadas/13-busca-aberta-escuro.png`, `evidence/automacoes-unificadas/14-retencao-escuro.png`).
+- **Conversa parada, anexo e início manual** (2026-12-16) — gatilho de 30 minutos sem resposta, mensagem em sequência com documento anexado, "parar se o cliente responder", salvar e reabrir (`evidence/automacoes-unificadas/15-conversa-parada-com-anexo.png`); uma automação de início manual iniciada por outra, do contato novo até a tag no negócio (`evidence/automacoes-unificadas/16-iniciar-outra-automacao.png`). O ENVIO da mensagem com anexo não foi provado: depende do WhatsApp conectado.
+- **Ainda sem prova pela tela:** a espera por RESPOSTA do cliente (depende do WhatsApp conectado) e importar/exportar por arquivo (só testado em unidade).
 
 ## J-dashboard-tres-abas — Dashboard com vendas, IA e atendimento `[P1]` (2026-12-15)
 

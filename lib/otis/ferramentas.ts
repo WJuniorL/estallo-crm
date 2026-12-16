@@ -69,16 +69,29 @@ const periodo = z.object({
 const inicioDe = (dias = 30) => new Date(Date.now() - dias * 86_400_000).toISOString();
 const RECADINHO_DA_PROPOSTA = "Proposta preparada; NADA foi criado ainda. Peça para a pessoa conferir e tocar em Confirmar.";
 
+const AVISO_DO_SEGREDO = "Essa automação usa segredo de webhook: a pessoa precisa fazer isso na tela de Automações.";
+const temSegredo = (acoes: Array<{ type: string; config?: object }>) =>
+  acoes.some((a) => a.type === "call_webhook" && a.config !== undefined && ("secret" in a.config || "secret_enc" in a.config));
+
+/** O que o JSON Schema não conta: as chaves de `trigger_config` e `settings`. */
+const GUIA_DA_AUTOMACAO =
+  "Não invente IDs: use os de opcoes_de_automacao. Nunca solicite nem inclua segredos de webhook. " +
+  "Etapa de destino em lead.stage_changed é a condição event.to_stage_id. " +
+  "trigger_config por gatilho: conversation.silent_for {minutos>=5, maximo_minutos?, pausa_minutos?}; " +
+  "lead.silent_for {dias, direcao: da_equipe|do_cliente|qualquer, pipeline_id?}; lead.stage_stale {dias, pipeline_id?, stage_id?}; " +
+  "lead.date_field_due {pipeline_id, campo, dias}; webhook {webhook_source_id?}. " +
+  "settings: {cancelar_ao_responder, cancelar_com_humano}, para regras com espera.";
+
 export function ferramentasDoOtis(ctx: ContextoDasFerramentas): ToolSet {
   const { db, organizationId: org, userId, papel } = ctx;
   let consultas = 0;
 
-  const consulta = async (nome: string, ler: () => Promise<unknown>): Promise<string> => {
+  const consulta = async (nome: string, ler: () => Promise<unknown>, max = MAX_CARACTERES_DO_RESULTADO): Promise<string> => {
     if (++consultas > MAX_CONSULTAS_POR_PERGUNTA) {
       return "Limite de consultas desta pergunta atingido. Responda agora com o que já tem.";
     }
     try {
-      return JSON.stringify(await ler()).slice(0, MAX_CARACTERES_DO_RESULTADO);
+      return JSON.stringify(await ler()).slice(0, max);
     } catch (erro) {
       logger.warn("otis.ferramenta_falhou", {
         organization_id: org,
@@ -90,6 +103,26 @@ export function ferramentasDoOtis(ctx: ContextoDasFerramentas): ToolSet {
   };
 
   const ferramentas: ToolSet = {};
+
+  /** A regra como a pessoa a vê; segredo de webhook nunca chega ao modelo. */
+  const lerAutomacao = (id: string) =>
+    lerComoUsuario(db, userId, async (c) => {
+      const { rows } = await c.query<{ actions: Array<{ type: string; config?: Record<string, unknown> }> }>(
+        `select id, name, trigger_event, trigger_config, conditions, condition_logic, settings, actions, is_active
+           from automation_rules where organization_id = $1 and id = $2`,
+        [org, id],
+      );
+      const regra = rows[0];
+      if (!regra) return null;
+      return {
+        ...regra,
+        tem_segredo: temSegredo(regra.actions),
+        actions: regra.actions.map((a) => {
+          const { secret: _s, secret_enc: _e, ...config } = a.config ?? {};
+          return { ...a, config };
+        }),
+      };
+    });
 
   if (roleAtLeast(papel, "agent")) {
     ferramentas.resumo_de_vendas = tool({
@@ -192,15 +225,70 @@ export function ferramentasDoOtis(ctx: ContextoDasFerramentas): ToolSet {
         return RECADINHO_DA_PROPOSTA;
       },
     });
-    ferramentas.propor_criar_automacao = tool({
+    ferramentas.opcoes_de_automacao = tool({
       description:
-        "Prepara uma automação desativada para a pessoa confirmar. Use apenas se a pessoa pedir para criar uma automação e informar o evento e o que deve acontecer. Não invente IDs. Nunca solicite nem inclua segredos de webhook.",
+        "Os IDs reais para montar uma automação (funis e etapas, canais de WhatsApp, agentes, equipe, formulários) e as automações que já existem. Consulte antes de propor qualquer automação que use um ID.",
+      inputSchema: z.object({}),
+      execute: () =>
+        consulta("opcoes_de_automacao", async () => {
+          const opcoes = await lerComoUsuario(db, userId, async (c) => {
+            const ler = async (sql: string) => (await c.query(sql, [org])).rows;
+            return {
+              etapas: await ler(
+                `select p.id as funil_id, p.name as funil, s.id as etapa_id, s.name as etapa
+                   from crm_stages s join crm_pipelines p on p.id = s.pipeline_id
+                  where s.organization_id = $1 and not s.is_archived and not p.is_archived
+                  order by p.position, s.position limit 60`,
+              ),
+              canais: await ler(
+                `select id, coalesce(display_name, phone_number) as nome from channel_sessions
+                  where organization_id = $1 and archived_at is null limit 10`,
+              ),
+              agentes: await ler(
+                "select id, name as nome from ai_agents where organization_id = $1 and archived_at is null limit 20",
+              ),
+              formularios: await ler("select id, name as nome from webhook_sources where organization_id = $1 limit 20"),
+              automacoes: await ler(
+                `select id, name as nome, trigger_event as gatilho, is_active as ligada
+                   from automation_rules where organization_id = $1 order by created_at desc limit 30`,
+              ),
+            };
+          });
+          // Nome de membro mora em `auth.users`, fora do alcance da sessão: leitura
+          // do servidor, presa à organização. Só o nome, nunca o e-mail.
+          const equipe = await db.query(
+            `select m.user_id as id, u.raw_user_meta_data->>'full_name' as nome
+               from user_organizations m join auth.users u on u.id = m.user_id
+              where m.organization_id = $1 and m.revoked_at is null limit 30`,
+            [org],
+          );
+          const { automacoes, ...ids } = opcoes;
+          return { ...ids, equipe: equipe.rows, automacoes };
+          // Sessenta etapas passam do teto padrão, e ID cortado é ID inventado depois.
+        }, 16_000),
+    });
+    ferramentas.ler_automacao = tool({
+      description: "A automação inteira (gatilho, condições, política e ações), para explicar ou editar.",
+      inputSchema: z.object({ id: z.string().uuid() }),
+      execute: ({ id }) => consulta("ler_automacao", async () => (await lerAutomacao(id)) ?? "automação não encontrada"),
+    });
+    ferramentas.propor_criar_automacao = tool({
+      description: `Prepara uma automação desativada para a pessoa confirmar. Use apenas se a pessoa pedir para criar uma automação e informar o evento e o que deve acontecer. ${GUIA_DA_AUTOMACAO}`,
       inputSchema: createAutomationRuleSchema,
       execute: async (dados) => {
-        if (dados.actions.some((acao) => acao.type === "call_webhook" && (acao.config.secret || acao.config.secret_enc))) {
-          return "Use a tela de Automações para configurar o segredo de webhook.";
-        }
+        if (temSegredo(dados.actions)) return AVISO_DO_SEGREDO;
         ctx.aoPropor({ acao: "criar_automacao", dados });
+        return RECADINHO_DA_PROPOSTA;
+      },
+    });
+    ferramentas.propor_editar_automacao = tool({
+      description: `Prepara a alteração de uma automação existente para a pessoa confirmar. Leia-a com ler_automacao e mande a regra COMPLETA, mantendo o que não foi pedido para mudar: o que faltar é apagado. Ao confirmar, ela fica desligada para revisão. ${GUIA_DA_AUTOMACAO}`,
+      inputSchema: z.object({ id: z.string().uuid(), regra: createAutomationRuleSchema }),
+      execute: async ({ id, regra }) => {
+        const atual = await lerAutomacao(id);
+        if (!atual) return "Automação não encontrada. Consulte opcoes_de_automacao.";
+        if (atual.tem_segredo || temSegredo(regra.actions)) return AVISO_DO_SEGREDO;
+        ctx.aoPropor({ acao: "editar_automacao", dados: { id, name: regra.name, regra } });
         return RECADINHO_DA_PROPOSTA;
       },
     });

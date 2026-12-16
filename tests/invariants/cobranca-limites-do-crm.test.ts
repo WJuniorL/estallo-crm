@@ -35,8 +35,8 @@ const etapa = (id: string, pipeline = FUNIL, org = ORG) =>
 const lead = (n: number, org = ORG) =>
   `insert into public.crm_leads (organization_id, pipeline_id, stage_id, title, owner_user_id)
      values ('${org}', '${FUNIL}', '${ETAPA}', 'lead ${n}', '${DONO}')`;
-const automacao = (id: string, surface = "crm_automation") =>
-  `insert into public.followup_flow_pointers (id, organization_id, name, status, surface) values ('${id}', '${ORG}', 'a-${id.slice(-6)}', 'draft', '${surface}')`;
+const automacao = (id: string) =>
+  `insert into public.automation_rules (id, organization_id, name, trigger_event, actions) values ('${id}', '${ORG}', 'a-${id.slice(-6)}', 'lead.created', '[]')`;
 const webhook = (id: string) =>
   `insert into public.webhook_sources (id, organization_id, name, path_token, default_pipeline_id, default_stage_id)
      values ('${id}', '${ORG}', 'w-${id.slice(-6)}', 'tok-${id}', '${FUNIL}', '${ETAPA}')`;
@@ -87,12 +87,12 @@ describe("0718 — limites do CRM", () => {
     teto("max_leads", null);
   });
 
-  it("⭐ automações: só conta o fluxo do CRM (surface crm_automation); follow-up não ocupa vaga", () => {
-    const agora = contar(`select count(*) from public.followup_flow_pointers where organization_id = '${ORG}' and surface = 'crm_automation'`);
+  it("⭐ automações: a próxima regra acima do teto é recusada; a conversão do follow-up passa", () => {
+    const agora = contar(`select count(*) from public.automation_rules where organization_id = '${ORG}'`);
     teto("max_automacoes", agora + 1);
     expect(erroDe(`${automacao(uuid(P, 401))};`)).toBe("");
     expect(erroDe(`${automacao(uuid(P, 402))};`)).toContain(`limite_do_plano:automacoes:${agora + 1}`);
-    expect(erroDe(`${automacao(uuid(P, 403), "followup")};`)).toBe("");
+    expect(erroDe(`set app.conversao_de_followup = 'on'; ${automacao(uuid(P, 403))}; reset app.conversao_de_followup;`)).toBe("");
     teto("max_automacoes", null);
   });
 

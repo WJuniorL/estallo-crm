@@ -4,8 +4,8 @@ import pg from "pg";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 
 import { applyScheduleFollowup } from "@/lib/agent-engine/agent/schedule-followup";
-import { cancelaRetorno, listaRetornos, situacaoDoRetorno } from "@/lib/followup/retorno";
-import { criaRetornoDbPg } from "@/lib/followup/retorno-pg";
+import { cancelaRetorno, listaRetornos, situacaoDoRetorno } from "@/lib/retornos/retorno";
+import { criaRetornoDbPg } from "@/lib/retornos/retorno-pg";
 
 /**
  * O ANTI-MORTE, contra Postgres real e pelo CÓDIGO DE PRODUÇÃO.

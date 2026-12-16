@@ -15206,7 +15206,13 @@ alter table public.automation_rule_runs
     'success',
     'partial',
     'failed',
-    'adiado'
+    'adiado',
+    -- migration 0743: a execução durável (as regras passam a poder esperar)
+    'running',
+    'waiting',
+    'waiting_reply',
+    'paused',
+    'cancelled'
   ));
 
 comment on column public.automation_rule_runs.status is
@@ -49959,44 +49965,7 @@ create trigger trg_trava_leads_do_plano
   for each row execute function public.fn_trava_leads_do_plano();
 
 -- ── I. automações do CRM ─────────────────────────────────────────────────────
-create or replace function public.fn_trava_automacoes_do_plano()
-returns trigger
-language plpgsql
-security definer
-set search_path = ''
-as $$
-declare
-  v_limite integer;
-  v_em_uso integer;
-begin
-  if new.surface is distinct from 'crm_automation' then
-    return new;
-  end if;
-  -- A superfície não muda depois de criado (fn_superficie_do_fluxo_imutavel): só a inserção e a troca de org contam.
-  if tg_op = 'UPDATE' and new.organization_id is not distinct from old.organization_id then
-    return new;
-  end if;
-  v_limite := public.fn_limite_do_plano(new.organization_id, 'automacoes');
-  if v_limite is null then
-    return new;
-  end if;
-  perform pg_advisory_xact_lock(hashtextextended(new.organization_id::text, 2286));
-  select count(*) into v_em_uso
-    from public.followup_flow_pointers f
-   where f.organization_id = new.organization_id and f.surface = 'crm_automation' and f.id <> new.id;
-  if v_em_uso >= v_limite then
-    perform public.fn_recusa_limite_do_plano('automacoes', v_limite, v_em_uso);
-  end if;
-  return new;
-end;
-$$;
-
-revoke execute on function public.fn_trava_automacoes_do_plano() from public, anon, authenticated;
-
-drop trigger if exists trg_trava_automacoes_do_plano on public.followup_flow_pointers;
-create trigger trg_trava_automacoes_do_plano
-  before insert or update of organization_id on public.followup_flow_pointers
-  for each row execute function public.fn_trava_automacoes_do_plano();
+-- A trava mudou de tabela: conta `automation_rules`, no bloco da migration 0749, adiante.
 
 -- ── J. webhooks de entrada ───────────────────────────────────────────────────
 create or replace function public.fn_trava_webhooks_do_plano()
@@ -53481,7 +53450,7 @@ grant execute on function public.fn_admin_otis_uso(timestamptz, boolean) to serv
 alter table public.otis_propostas
   drop constraint if exists otis_propostas_acao_check;
 alter table public.otis_propostas
-  add constraint otis_propostas_acao_check check (acao in ('criar_funil', 'criar_agente', 'criar_automacao'));
+  add constraint otis_propostas_acao_check check (acao in ('criar_funil', 'criar_agente', 'criar_automacao', 'editar_automacao'));
 
 -- manifest: reserva e retira o saldo do pacote por ordem de compra e registra estornos idempotentes da Stripe.
 
@@ -54336,6 +54305,824 @@ grant execute on function public.fn_dashboard_conversas(uuid, text, timestamptz,
 do $f$ begin perform public.fn_aplicar_travas_de_suporte(); end $f$;
 
 notify pgrst, 'reload schema';
+
+-- ---- as automações passam a poder esperar (migration 0743) ----
+--
+-- Execução durável das Regras: cursor, estado, relógio, um registro por passo e a fila
+-- reivindicável. Cria FUNÇÃO, então entra ANTES da varredura anon.
+
+-- ── A. a regra ────────────────────────────────────────────────────────────────
+-- `condition_logic`: como as condições do SE se combinam (todas / qualquer uma).
+-- `settings`: política da regra inteira (handoff, cancelar ao responder, somente interno).
+-- `converted_from_flow_id`: de qual fluxo do motor antigo esta regra nasceu. Sem FK de
+-- propósito — o motor antigo sai de cena e a coluna só serve para a conversão ser repetível.
+alter table public.automation_rules
+  add column if not exists condition_logic text not null default 'and',
+  add column if not exists settings jsonb not null default '{}'::jsonb,
+  add column if not exists converted_from_flow_id uuid;
+
+alter table public.automation_rules
+  drop constraint if exists automation_rules_condition_logic_check;
+alter table public.automation_rules
+  add constraint automation_rules_condition_logic_check check (condition_logic in ('and', 'or'));
+
+create unique index if not exists uniq_automation_rules_converted_from_flow
+  on public.automation_rules (organization_id, converted_from_flow_id)
+  where converted_from_flow_id is not null;
+
+comment on column public.automation_rules.condition_logic is
+  'Como as condições do SE se combinam: and = todas, or = qualquer uma.';
+comment on column public.automation_rules.settings is
+  'Política da regra inteira: {handoff: pause|cancel|allow, cancel_on_reply: bool, internal_only: bool}. Vazio = padrão.';
+
+-- ── B. a execução ─────────────────────────────────────────────────────────────
+alter table public.automation_rule_runs
+  add column if not exists contact_id uuid references public.contacts(id) on delete set null,
+  add column if not exists lead_id uuid references public.crm_leads(id) on delete set null,
+  add column if not exists conversation_id uuid references public.conversations(id) on delete set null,
+  add column if not exists event_snapshot jsonb,
+  add column if not exists actions_snapshot jsonb,
+  add column if not exists cursor integer not null default 0,
+  add column if not exists state jsonb not null default '{}'::jsonb,
+  add column if not exists next_eval_at timestamptz,
+  add column if not exists claimed_until timestamptz,
+  add column if not exists attempts smallint not null default 0,
+  add column if not exists holds_contact boolean not null default false,
+  add column if not exists source text not null default 'event',
+  add column if not exists mode text not null default 'production',
+  add column if not exists parent_run_id uuid references public.automation_rule_runs(id) on delete set null,
+  add column if not exists outcome text,
+  add column if not exists cancel_reason text,
+  add column if not exists service_boundary jsonb,
+  add column if not exists updated_at timestamptz not null default now(),
+  add column if not exists completed_at timestamptz;
+
+-- O vocabulário final de automation_rule_runs_status_check mora num bloco só, mais acima
+-- (lição do #159): N blocos quebram o update.sh de um clone com vocabulário posterior.
+
+alter table public.automation_rule_runs
+  drop constraint if exists automation_rule_runs_source_check;
+alter table public.automation_rule_runs
+  add constraint automation_rule_runs_source_check check (source in ('event', 'manual', 'automation', 'agent'));
+
+alter table public.automation_rule_runs
+  drop constraint if exists automation_rule_runs_mode_check;
+alter table public.automation_rule_runs
+  add constraint automation_rule_runs_mode_check check (mode in ('production', 'test'));
+
+alter table public.automation_rule_runs
+  drop constraint if exists automation_rule_runs_outcome_check;
+alter table public.automation_rule_runs
+  add constraint automation_rule_runs_outcome_check
+  check (outcome is null or outcome in ('converted', 'replied', 'exhausted', 'opted_out', 'handoff', 'custom'));
+
+-- Estado com relógio TEM next_eval_at; pausado e terminal NÃO — coerência no schema.
+-- NOT VALID: linhas antigas (success/partial/failed/adiado) não têm relógio e não são reavaliadas.
+alter table public.automation_rule_runs
+  drop constraint if exists automation_rule_runs_relogio_check;
+alter table public.automation_rule_runs
+  add constraint automation_rule_runs_relogio_check check (
+    (status in ('running', 'waiting', 'waiting_reply') and next_eval_at is not null)
+    or status not in ('running', 'waiting', 'waiting_reply')
+  );
+
+comment on column public.automation_rule_runs.status is
+  'success/partial/failed = terminais; adiado = esperando a janela de envio (motor antigo de uma passada); '
+  'running = tem passo pronto para andar; waiting = espera de prazo; waiting_reply = espera a resposta do contato; '
+  'paused = parada por uma pessoa (sem relógio); cancelled = encerrada sem concluir.';
+comment on column public.automation_rule_runs.actions_snapshot is
+  'As ações da regra no instante do disparo. Editar a regra não altera uma execução em andamento.';
+comment on column public.automation_rule_runs.holds_contact is
+  'A regra tem passo que espera: enquanto viva, esta execução é a única da regra para o contato.';
+
+-- Uma execução viva por regra e contato, só para regra que espera: é a proteção contra
+-- mandar a mesma cadência duas vezes à mesma pessoa. Regra de uma passada não entra.
+create unique index if not exists uniq_automation_run_viva_por_contato
+  on public.automation_rule_runs (organization_id, rule_id, contact_id)
+  where holds_contact
+    and contact_id is not null
+    and mode = 'production'
+    and status in ('running', 'waiting', 'waiting_reply', 'paused');
+
+create index if not exists idx_automation_rule_runs_due
+  on public.automation_rule_runs (next_eval_at)
+  where status in ('running', 'waiting', 'waiting_reply');
+
+create index if not exists idx_automation_rule_runs_contact
+  on public.automation_rule_runs (organization_id, contact_id)
+  where contact_id is not null;
+
+-- ── C. um registro por passo ──────────────────────────────────────────────────
+create table if not exists public.automation_run_steps (
+  id uuid primary key default gen_random_uuid(),
+  organization_id uuid not null references public.organizations(id) on delete cascade,
+  run_id uuid not null references public.automation_rule_runs(id) on delete cascade,
+  position integer not null check (position >= 0),
+  lap integer not null default 0 check (lap >= 0),
+  action_type text not null,
+  status text not null check (status in ('started', 'success', 'failed', 'skipped', 'postponed', 'waiting')),
+  result jsonb not null default '{}'::jsonb,
+  error text,
+  started_at timestamptz not null default now(),
+  finished_at timestamptz,
+  unique (run_id, position, lap)
+);
+
+create index if not exists idx_automation_run_steps_org_run
+  on public.automation_run_steps (organization_id, run_id);
+
+alter table public.automation_run_steps enable row level security;
+
+drop policy if exists "automation_run_steps_select" on public.automation_run_steps;
+create policy "automation_run_steps_select" on public.automation_run_steps
+  for select using (
+    (organization_id in (select public.fn_user_org_ids()))
+    or public.fn_is_platform_admin()
+  );
+
+-- Quem escreve execução e passo é o servidor (service_role). A pessoa só lê pela tela.
+revoke insert, update, delete, truncate on public.automation_run_steps from anon, authenticated;
+revoke insert, update, delete, truncate on public.automation_rule_runs from anon, authenticated;
+
+-- ── D. a fila ─────────────────────────────────────────────────────────────────
+-- Reivindica execuções vencidas com SKIP LOCKED, em rodízio entre organizações (uma empresa com
+-- muita fila não segura as outras). Organização parada (suspensa, redigida, arquivada) não anda.
+create or replace function public.fn_claim_due_automation_runs(p_limit int, p_lease_seconds int)
+returns setof public.automation_rule_runs
+language sql
+security definer
+set search_path = public
+as $$
+  with orgs as (
+    select distinct r.organization_id
+      from public.automation_rule_runs r
+     where r.status in ('running', 'waiting', 'waiting_reply')
+       and r.next_eval_at <= now()
+       and exists (select 1 from public.organizations o
+                    where o.id = r.organization_id and o.status = 'active')
+  ),
+  fila as (
+    select f.id, f.next_eval_at, f.posicao_na_org
+      from orgs
+      cross join lateral (
+        select d.id, d.next_eval_at,
+               row_number() over (order by d.next_eval_at) as posicao_na_org
+          from public.automation_rule_runs d
+         where d.organization_id = orgs.organization_id
+           and d.status in ('running', 'waiting', 'waiting_reply')
+           and d.next_eval_at <= now()
+           and (d.claimed_until is null or d.claimed_until < now())
+         order by d.next_eval_at
+         limit p_limit
+      ) f
+  ),
+  escolhidos as (
+    select id from fila order by posicao_na_org, next_eval_at limit p_limit
+  ),
+  travados as (
+    select r.id
+      from public.automation_rule_runs r
+     where r.id in (select id from escolhidos)
+       and (r.claimed_until is null or r.claimed_until < now())
+     for update skip locked
+  )
+  update public.automation_rule_runs r
+     set claimed_until = now() + make_interval(secs => p_lease_seconds),
+         attempts = r.attempts + 1,
+         updated_at = now()
+   where r.id in (select id from travados)
+  returning r.*;
+$$;
+
+revoke execute on function public.fn_claim_due_automation_runs(int, int) from public, anon, authenticated;
+grant execute on function public.fn_claim_due_automation_runs(int, int) to service_role;
+
+-- LGPD: anonimizar o contato apaga o que a execução guardou DELE — o evento que a disparou
+-- (corpo da mensagem incluso), o estado (respostas) e o detalhe dos passos. A linha e o
+-- desfecho ficam (é a prova de que a regra rodou); a execução ainda viva é cancelada.
+create or replace function public.fn_redigir_automacoes_do_contato_anonimizado()
+returns trigger
+language plpgsql
+security definer
+set search_path = public, pg_temp
+as $$
+begin
+  update public.automation_rule_runs r
+     set event_snapshot = case when r.event_snapshot is null then null
+                               else jsonb_set(jsonb_set(r.event_snapshot, '{payload}', '{}'::jsonb), '{metadata}', '{}'::jsonb) end,
+         state = '{}'::jsonb,
+         actions_result = coalesce((select jsonb_agg(e - 'detail' - 'error')
+                                      from jsonb_array_elements(
+                                             case when jsonb_typeof(r.actions_result) = 'array' then r.actions_result else '[]'::jsonb end) e), '[]'::jsonb),
+         error = null,
+         status = case when r.status in ('running', 'waiting', 'waiting_reply', 'paused') then 'cancelled' else r.status end,
+         cancel_reason = case when r.status in ('running', 'waiting', 'waiting_reply', 'paused') then 'lgpd_anonimizado' else r.cancel_reason end,
+         next_eval_at = case when r.status in ('running', 'waiting', 'waiting_reply', 'paused') then null else r.next_eval_at end,
+         claimed_until = null,
+         holds_contact = false,
+         completed_at = coalesce(r.completed_at, now()),
+         updated_at = now()
+   where r.organization_id = new.organization_id
+     and r.contact_id = new.id;
+  return new;
+end;
+$$;
+
+revoke execute on function public.fn_redigir_automacoes_do_contato_anonimizado() from public, anon, authenticated;
+grant  execute on function public.fn_redigir_automacoes_do_contato_anonimizado() to service_role;
+
+drop trigger if exists trg_redigir_automacoes_ao_anonimizar on public.contacts;
+create trigger trg_redigir_automacoes_ao_anonimizar
+  after update of is_anonymized on public.contacts
+  for each row
+  when (new.is_anonymized is true and old.is_anonymized is distinct from true)
+  execute function public.fn_redigir_automacoes_do_contato_anonimizado();
+
+notify pgrst, 'reload schema';
+
+-- ---- a retenção do histórico alcança as Regras (migration 0744) ----
+
+alter table public.automation_rule_runs
+  add column if not exists payload_expired_at timestamptz;
+
+-- Dados detalhados (o que o cliente escreveu, o que cada passo devolveu) somem no
+-- prazo curto da organização; a execução em si (quando, qual regra, como terminou)
+-- fica até o prazo longo. O prazo é o MESMO `settings.automations.retention` que o
+-- Follow-up já usa — uma política só para o histórico de automações.
+create or replace function public.fn_expurgar_payloads_de_regras(
+  p_retencao_dias integer default 30,
+  p_limite integer default 1000
+)
+returns integer
+language plpgsql
+security definer
+set search_path = public, pg_temp
+as $fn$
+declare
+  v_run record;
+  v_changed integer := 0;
+begin
+  for v_run in
+    select x.id, x.organization_id
+      from public.automation_rule_runs x
+      cross join lateral public.fn_followup_retention_policy(x.organization_id, p_retencao_dias, 180) policy
+     where x.status in ('success', 'partial', 'failed', 'cancelled')
+       and x.payload_expired_at is null
+       and coalesce(x.completed_at, x.created_at) < now() - make_interval(days => policy.payload_days)
+     order by coalesce(x.completed_at, x.created_at), x.id
+     limit least(1000, greatest(1, coalesce(p_limite, 1000)))
+     for update of x skip locked
+  loop
+    update public.automation_rule_runs r
+       set event_snapshot = case when r.event_snapshot is null then null
+                                 else jsonb_set(jsonb_set(r.event_snapshot, '{payload}', '{}'::jsonb), '{metadata}', '{}'::jsonb) end,
+           state = '{}'::jsonb,
+           actions_result = coalesce((select jsonb_agg(e - 'detail' - 'error')
+                                        from jsonb_array_elements(
+                                               case when jsonb_typeof(r.actions_result) = 'array' then r.actions_result else '[]'::jsonb end) e), '[]'::jsonb),
+           error = null,
+           payload_expired_at = now()
+     where r.id = v_run.id and r.organization_id = v_run.organization_id;
+    update public.automation_run_steps s
+       set result = '{}'::jsonb, error = null
+     where s.run_id = v_run.id and s.organization_id = v_run.organization_id;
+    v_changed := v_changed + 1;
+  end loop;
+  return v_changed;
+end;
+$fn$;
+
+revoke execute on function public.fn_expurgar_payloads_de_regras(integer, integer) from public, anon, authenticated;
+grant  execute on function public.fn_expurgar_payloads_de_regras(integer, integer) to service_role;
+
+-- A execução inteira (e seus passos, em cascata) sai no prazo longo. Só as que
+-- terminaram: quem espera, pausou ou está rodando nunca é apagado por aqui.
+create or replace function public.fn_expurgar_execucoes_de_regras(
+  p_retencao_dias integer default 180,
+  p_limite integer default 1000
+)
+returns integer
+language plpgsql
+security definer
+set search_path = public, pg_temp
+as $fn$
+declare
+  v_removed integer;
+begin
+  with vencidas as (
+    select x.id, x.organization_id
+      from public.automation_rule_runs x
+      cross join lateral public.fn_followup_retention_policy(x.organization_id, 30, p_retencao_dias) policy
+     where x.status in ('success', 'partial', 'failed', 'cancelled')
+       and coalesce(x.completed_at, x.created_at) < now() - make_interval(days => policy.metadata_days)
+     order by coalesce(x.completed_at, x.created_at), x.id
+     limit least(1000, greatest(1, coalesce(p_limite, 1000)))
+     for update of x skip locked
+  )
+  delete from public.automation_rule_runs r using vencidas v
+   where r.id = v.id and r.organization_id = v.organization_id;
+  get diagnostics v_removed = row_count;
+  return v_removed;
+end;
+$fn$;
+
+revoke execute on function public.fn_expurgar_execucoes_de_regras(integer, integer) from public, anon, authenticated;
+grant  execute on function public.fn_expurgar_execucoes_de_regras(integer, integer) to service_role;
+
+-- ---- roteiros de atendimento: tabelas próprias, fora do motor de Follow-up (migration 0745) ----
+-- ── A. as tabelas ─────────────────────────────────────────────────────────────
+create table if not exists public.service_scripts (
+  id uuid primary key default gen_random_uuid(),
+  organization_id uuid not null references public.organizations(id) on delete cascade,
+  name text not null check (char_length(btrim(name)) between 1 and 120),
+  status text not null default 'draft' check (status in ('draft', 'active', 'disabled')),
+  active_version_id uuid,
+  draft jsonb not null default '{"passos": [], "max_tentativas_pergunta": 3}'::jsonb,
+  created_at timestamptz not null default now(),
+  updated_at timestamptz not null default now(),
+  unique (organization_id, name),
+  unique (organization_id, id),
+  -- ativo sem versão publicada seria um roteiro que não responde a nada
+  check (status <> 'active' or active_version_id is not null)
+);
+
+create table if not exists public.service_script_versions (
+  id uuid primary key default gen_random_uuid(),
+  organization_id uuid not null references public.organizations(id) on delete cascade,
+  script_id uuid not null references public.service_scripts(id) on delete cascade,
+  definition jsonb not null,
+  created_by uuid references auth.users(id) on delete set null,
+  created_at timestamptz not null default now()
+);
+
+create index if not exists idx_service_script_versions_script
+  on public.service_script_versions (organization_id, script_id, created_at desc);
+
+do $$ begin
+  alter table public.service_scripts
+    add constraint service_scripts_versao_ativa_fk
+    foreign key (active_version_id) references public.service_script_versions(id) on delete set null (active_version_id);
+exception when duplicate_object then null; end $$;
+
+create table if not exists public.service_script_runs (
+  id uuid primary key default gen_random_uuid(),
+  organization_id uuid not null references public.organizations(id) on delete cascade,
+  script_id uuid not null references public.service_scripts(id) on delete cascade,
+  version_id uuid not null references public.service_script_versions(id),
+  contact_id uuid not null references public.contacts(id) on delete cascade,
+  conversation_id uuid references public.conversations(id) on delete set null,
+  status text not null default 'collecting' check (status in ('collecting', 'completed', 'cancelled')),
+  outcome text check (outcome in ('converted', 'replied', 'exhausted', 'opted_out', 'handoff')),
+  cancel_reason text,
+  started_at timestamptz not null default now(),
+  completed_at timestamptz,
+  updated_at timestamptz not null default now()
+);
+
+-- Um roteiro vivo por contato: o agente conduz UMA coleta por vez.
+create unique index if not exists idx_service_script_runs_um_vivo
+  on public.service_script_runs (organization_id, contact_id)
+  where status = 'collecting';
+
+create index if not exists idx_service_script_runs_contato
+  on public.service_script_runs (organization_id, contact_id, started_at desc);
+
+create index if not exists idx_service_script_runs_roteiro
+  on public.service_script_runs (organization_id, script_id, status);
+
+create table if not exists public.service_script_events (
+  id uuid primary key default gen_random_uuid(),
+  organization_id uuid not null references public.organizations(id) on delete cascade,
+  run_id uuid not null references public.service_script_runs(id) on delete cascade,
+  step_id text,
+  event_type text not null check (event_type in (
+    'roteiro_iniciado', 'roteiro_mensagem', 'roteiro_resposta', 'roteiro_fora_do_fluxo',
+    'roteiro_tentativa', 'roteiro_pergunta_feita', 'roteiro_concluido', 'roteiro_encadeou',
+    'roteiro_cancelado', 'roteiro_expirado'
+  )),
+  payload jsonb not null default '{}'::jsonb,
+  idempotency_key text,
+  created_at timestamptz not null default now()
+);
+
+create unique index if not exists idx_service_script_events_idem
+  on public.service_script_events (run_id, idempotency_key)
+  where idempotency_key is not null;
+
+create index if not exists idx_service_script_events_run
+  on public.service_script_events (organization_id, run_id, created_at);
+
+-- ── B. RLS: ler é de qualquer membro; escrever o roteiro é de `manager`. A execução
+-- e a trilha são escritas pelo motor (sem policy de escrita para quem entra pela REST).
+alter table public.service_scripts enable row level security;
+alter table public.service_script_versions enable row level security;
+alter table public.service_script_runs enable row level security;
+alter table public.service_script_events enable row level security;
+
+drop policy if exists service_scripts_select on public.service_scripts;
+create policy service_scripts_select on public.service_scripts
+  for select using (organization_id in (select public.fn_user_org_ids()));
+drop policy if exists service_scripts_insert on public.service_scripts;
+create policy service_scripts_insert on public.service_scripts
+  for insert with check (organization_id in (select public.fn_user_org_ids())
+                         and public.fn_role_at_least(organization_id, 'manager'));
+drop policy if exists service_scripts_update on public.service_scripts;
+create policy service_scripts_update on public.service_scripts
+  for update using (organization_id in (select public.fn_user_org_ids())
+                    and public.fn_role_at_least(organization_id, 'manager'))
+  with check (organization_id in (select public.fn_user_org_ids())
+              and public.fn_role_at_least(organization_id, 'manager'));
+drop policy if exists service_scripts_delete on public.service_scripts;
+create policy service_scripts_delete on public.service_scripts
+  for delete using (organization_id in (select public.fn_user_org_ids())
+                    and public.fn_role_at_least(organization_id, 'manager'));
+
+drop policy if exists service_script_versions_select on public.service_script_versions;
+create policy service_script_versions_select on public.service_script_versions
+  for select using (organization_id in (select public.fn_user_org_ids()));
+drop policy if exists service_script_versions_delete on public.service_script_versions;
+create policy service_script_versions_delete on public.service_script_versions
+  for delete using (organization_id in (select public.fn_user_org_ids())
+                    and public.fn_role_at_least(organization_id, 'manager'));
+
+drop policy if exists service_script_runs_select on public.service_script_runs;
+create policy service_script_runs_select on public.service_script_runs
+  for select using (organization_id in (select public.fn_user_org_ids()));
+
+drop policy if exists service_script_events_select on public.service_script_events;
+create policy service_script_events_select on public.service_script_events
+  for select using (organization_id in (select public.fn_user_org_ids()));
+
+revoke all on public.service_scripts, public.service_script_versions,
+              public.service_script_runs, public.service_script_events from anon;
+revoke insert, update, truncate on public.service_script_versions from authenticated;
+revoke insert, update, delete, truncate on public.service_script_runs from authenticated;
+revoke insert, update, delete, truncate on public.service_script_events from authenticated;
+revoke truncate on public.service_scripts from authenticated;
+
+comment on table public.service_scripts is
+  'Roteiro de atendimento: perguntas em ordem que a IA faz durante a conversa. `draft` é o que a tela edita; a versão publicada fica em service_script_versions.';
+comment on column public.service_scripts.draft is
+  'Documento do roteiro (lib/roteiros/schema.ts): passos, ao_finalizar, max_tentativas_pergunta, gatilhos, expira_em_horas, pode_recomecar.';
+
+-- ── C. o que vinha do motor de Follow-up ──────────────────────────────────────
+-- Conversão do grafo (trigger → perguntas/skills → fim) para a lista. Temporária: só
+-- existe nesta sessão. Segue as arestas a partir do gatilho, como `mapearChecklist`.
+create or replace function pg_temp.roteiro_do_grafo(g jsonb) returns jsonb
+language plpgsql as $f$
+declare
+  atual jsonb;
+  passos jsonb := '[]'::jsonb;
+  fim jsonb;
+  prox text;
+  visitados text[] := '{}';
+  contador int := 0;
+  s jsonb := coalesce(g->'settings', '{}'::jsonb);
+  nos jsonb := coalesce(g->'nodes', '[]'::jsonb);
+  arestas jsonb := coalesce(g->'edges', '[]'::jsonb);
+  res jsonb;
+begin
+  select n into atual from jsonb_array_elements(nos) n where n->>'type' = 'trigger' limit 1;
+  while atual is not null and contador < 200 loop
+    contador := contador + 1;
+    if (atual->>'id') = any (visitados) then exit; end if;
+    visitados := visitados || (atual->>'id');
+    if atual->>'type' = 'collect' then
+      passos := passos || jsonb_build_array(
+        jsonb_build_object('id', atual->>'id', 'tipo', 'pergunta') || coalesce(atual->'config', '{}'::jsonb));
+    elsif atual->>'type' = 'skill' then
+      passos := passos || jsonb_build_array(jsonb_build_object(
+        'id', atual->>'id', 'tipo', 'skill', 'skill_name', atual->'config'->>'skill_name'));
+    elsif atual->>'type' = 'end' then
+      fim := atual->'config'->'ao_finalizar';
+      exit;
+    end if;
+    prox := null;
+    select e->>'target' into prox from jsonb_array_elements(arestas) e where e->>'source' = atual->>'id' limit 1;
+    if prox is null then exit; end if;
+    select n into atual from jsonb_array_elements(nos) n where n->>'id' = prox limit 1;
+  end loop;
+  res := jsonb_build_object(
+    'passos', passos,
+    'max_tentativas_pergunta', coalesce((s->>'max_tentativas_pergunta')::int, 3));
+  if fim is not null and jsonb_typeof(fim) = 'object' then res := res || jsonb_build_object('ao_finalizar', fim); end if;
+  if jsonb_typeof(s->'gatilhos') = 'array' then res := res || jsonb_build_object('gatilhos', s->'gatilhos'); end if;
+  if (s->>'expira_em_horas') ~ '^[0-9]{1,3}$' then res := res || jsonb_build_object('expira_em_horas', (s->>'expira_em_horas')::int); end if;
+  if s->>'pode_recomecar' = 'true' then res := res || jsonb_build_object('pode_recomecar', true); end if;
+  return res;
+end
+$f$;
+
+do $copiar$
+begin
+  if to_regclass('public.followup_flow_pointers') is null
+     or not exists (select 1 from information_schema.columns
+                     where table_schema = 'public' and table_name = 'followup_flow_pointers' and column_name = 'surface') then
+    return;
+  end if;
+
+  -- os roteiros, com o mesmo id (os roteadores continuam apontando para eles)
+  insert into public.service_scripts (id, organization_id, name, status, draft, created_at, updated_at)
+  select p.id, p.organization_id, p.name, 'draft',
+         pg_temp.roteiro_do_grafo(coalesce(p.draft_graph, v.graph, '{}'::jsonb)),
+         p.created_at, p.updated_at
+    from public.followup_flow_pointers p
+    left join public.followup_flow_versions v on v.id = p.active_version_id
+   where p.surface = 'atendimento'
+  on conflict (id) do nothing;
+
+  -- as versões que alguém ainda usa (a ativa e as das execuções)
+  insert into public.service_script_versions (id, organization_id, script_id, definition, created_by, created_at)
+  select v.id, v.organization_id, p.id, pg_temp.roteiro_do_grafo(v.graph), v.created_by, v.created_at
+    from public.followup_flow_versions v
+    join public.followup_flow_pointers p on p.id = v.pointer_id and p.organization_id = v.organization_id
+   where p.surface = 'atendimento'
+  on conflict (id) do nothing;
+
+  -- o estado de cada roteiro (agora que as versões existem)
+  update public.service_scripts s
+     set status = p.status,
+         active_version_id = case
+           when exists (select 1 from public.service_script_versions sv where sv.id = p.active_version_id)
+             then p.active_version_id end
+    from public.followup_flow_pointers p
+   where p.id = s.id and p.surface = 'atendimento'
+     and s.status = 'draft' and p.status <> 'draft'
+     and (p.status <> 'active'
+          or exists (select 1 from public.service_script_versions sv where sv.id = p.active_version_id));
+
+  -- as execuções (todas: "já concluiu" e o resumo do roteiro anterior leem as concluídas)
+  insert into public.service_script_runs
+    (id, organization_id, script_id, version_id, contact_id, conversation_id, status, outcome, cancel_reason,
+     started_at, completed_at, updated_at)
+  select e.id, e.organization_id, e.pointer_id, e.version_id, e.contact_id, e.conversation_id,
+         case e.status when 'coletando' then 'collecting' when 'completed' then 'completed' else 'cancelled' end,
+         e.outcome, e.cancel_reason, e.started_at, e.completed_at, e.updated_at
+    from public.followup_enrollments e
+    join public.followup_flow_pointers p on p.id = e.pointer_id
+   where p.surface = 'atendimento'
+     and exists (select 1 from public.service_script_versions sv where sv.id = e.version_id)
+  on conflict (id) do nothing;
+
+  insert into public.service_script_events
+    (id, organization_id, run_id, step_id, event_type, payload, idempotency_key, created_at)
+  select ev.id, ev.organization_id, ev.enrollment_id, ev.node_id, ev.event_type, ev.payload, ev.idempotency_key, ev.created_at
+    from public.followup_enrollment_events ev
+   where ev.event_type in (
+           'roteiro_iniciado', 'roteiro_mensagem', 'roteiro_resposta', 'roteiro_fora_do_fluxo',
+           'roteiro_tentativa', 'roteiro_pergunta_feita', 'roteiro_concluido', 'roteiro_encadeou',
+           'roteiro_cancelado', 'roteiro_expirado')
+     and exists (select 1 from public.service_script_runs r where r.id = ev.enrollment_id)
+  on conflict do nothing;
+
+  -- o que estava vivo no motor antigo passa a viver só na tabela nova
+  update public.followup_enrollments e
+     set status = 'cancelled', cancel_reason = 'Movido para os roteiros de atendimento',
+         completed_at = now(), updated_at = now()
+   where e.status = 'coletando';
+end
+$copiar$;
+
+-- ── D. o ponteiro do roteador passa a apontar para o roteiro novo ─────────────
+-- A coluna mantém o nome `flow_pointer_id` (renomear arrastaria o roteador inteiro por
+-- nada); só a tabela de destino muda.
+do $fk$
+declare
+  v_def text;
+begin
+  select pg_get_constraintdef(c.oid) into v_def
+    from pg_constraint c
+   where c.conrelid = 'public.ai_router_members'::regclass
+     and c.conname = 'ai_router_members_roteiro_mesma_org';
+  if v_def is not null and v_def like '%service_scripts%' then
+    return;
+  end if;
+
+  update public.ai_router_members m
+     set flow_pointer_id = null
+   where m.flow_pointer_id is not null
+     and not exists (select 1 from public.service_scripts s
+                      where s.id = m.flow_pointer_id and s.organization_id = m.organization_id);
+
+  alter table public.ai_router_members drop constraint if exists ai_router_members_flow_pointer_mesma_org,
+    drop constraint if exists ai_router_members_roteiro_mesma_org;
+  alter table public.ai_router_members
+    add constraint ai_router_members_roteiro_mesma_org
+    foreign key (organization_id, flow_pointer_id)
+    references public.service_scripts (organization_id, id)
+    on delete set null (flow_pointer_id);
+end
+$fk$;
+
+comment on column public.ai_router_members.flow_pointer_id is
+  'Roteiro de atendimento (service_scripts) que começa quando esta intenção casa. NULL = só roteia o agente. FK composta: só roteiro da mesma organização. O nome é herdado do motor de Follow-up.';
+
+-- ── E. LGPD, humano, opt-out e prazo: as funções que já existiam, agora sobre a tabela nova ──
+create or replace function public.fn_contato_anonimizado_encerra_roteiro()
+returns trigger
+language plpgsql
+security definer
+set search_path = public, pg_temp
+as $$
+begin
+  update public.service_script_runs
+     set status = 'cancelled',
+         cancel_reason = 'Contato anonimizado (LGPD)',
+         completed_at = now(),
+         updated_at = now()
+   where organization_id = new.organization_id
+     and contact_id = new.id
+     and status = 'collecting';
+  return new;
+end
+$$;
+
+revoke all on function public.fn_contato_anonimizado_encerra_roteiro() from public;
+revoke execute on function public.fn_contato_anonimizado_encerra_roteiro() from anon;
+revoke execute on function public.fn_contato_anonimizado_encerra_roteiro() from authenticated;
+
+create or replace function public.fn_contato_encerra_roteiro_com_humano_ou_opt_out()
+returns trigger
+language plpgsql
+security definer
+set search_path = public, pg_temp
+as $$
+declare
+  v_motivo text;
+begin
+  if new.is_blocked = true and coalesce(old.is_blocked, false) = false then
+    v_motivo := 'opt_out';
+  elsif new.force_human = true and coalesce(old.force_human, false) = false then
+    v_motivo := 'humano_assumiu';
+  else
+    return new;
+  end if;
+
+  with encerrados as (
+    update public.service_script_runs
+       set status = 'cancelled',
+           cancel_reason = case v_motivo when 'opt_out' then 'Contato pediu para parar (opt-out)'
+                                         else 'Humano assumiu o atendimento' end,
+           completed_at = now(),
+           updated_at = now()
+     where organization_id = new.organization_id
+       and contact_id = new.id
+       and status = 'collecting'
+    returning id, organization_id
+  )
+  insert into public.service_script_events
+    (organization_id, run_id, event_type, payload, idempotency_key)
+  select organization_id, id, 'roteiro_cancelado',
+         jsonb_build_object('motivo', v_motivo), 'roteiro_cancelado:' || v_motivo
+    from encerrados
+  on conflict do nothing;
+  return new;
+end
+$$;
+
+revoke all on function public.fn_contato_encerra_roteiro_com_humano_ou_opt_out() from public;
+revoke execute on function public.fn_contato_encerra_roteiro_com_humano_ou_opt_out() from anon;
+revoke execute on function public.fn_contato_encerra_roteiro_com_humano_ou_opt_out() from authenticated;
+
+create or replace function public.fn_encerrar_roteiros_vencidos(p_limite int default 200)
+returns int
+language plpgsql
+security definer
+set search_path = public, pg_temp
+as $$
+declare
+  v_encerrados int;
+begin
+  with vencidos as (
+    select r.id
+      from public.service_script_runs r
+      join public.service_script_versions v on v.id = r.version_id and v.organization_id = r.organization_id
+     where r.status = 'collecting'
+       and greatest(
+             r.started_at,
+             coalesce((select max(ev.created_at) from public.service_script_events ev
+                        where ev.run_id = r.id and ev.organization_id = r.organization_id
+                          and ev.event_type = 'roteiro_mensagem'), r.started_at)
+           ) < now() - make_interval(hours => case
+             when (v.definition->>'expira_em_horas') ~ '^[0-9]{1,4}$'
+               then greatest(1, (v.definition->>'expira_em_horas')::int)
+             else 72 end)
+     order by r.started_at
+     limit greatest(1, least(coalesce(p_limite, 200), 1000))
+     for update of r skip locked
+  ),
+  encerrados as (
+    update public.service_script_runs r
+       set status = 'cancelled',
+           cancel_reason = 'Roteiro expirou sem resposta',
+           completed_at = now(),
+           updated_at = now()
+      from vencidos
+     where r.id = vencidos.id and r.status = 'collecting'
+    returning r.id, r.organization_id
+  ),
+  eventos as (
+    insert into public.service_script_events
+      (organization_id, run_id, event_type, payload, idempotency_key)
+    select organization_id, id, 'roteiro_expirado', '{}'::jsonb, 'roteiro_expirado'
+      from encerrados
+    on conflict do nothing
+    returning 1
+  )
+  select count(*)::int into v_encerrados from encerrados;
+  return v_encerrados;
+end
+$$;
+
+revoke all on function public.fn_encerrar_roteiros_vencidos(int) from public;
+revoke execute on function public.fn_encerrar_roteiros_vencidos(int) from anon;
+revoke execute on function public.fn_encerrar_roteiros_vencidos(int) from authenticated;
+grant execute on function public.fn_encerrar_roteiros_vencidos(int) to service_role;
+
+-- Contatos fundidos (nono dígito): fica a execução viva mais nova; o excedente é encerrado
+-- com o evento na trilha. Idempotente — o encerrado deixa de ser 'collecting'.
+with vivos as (
+  select r.id, r.organization_id,
+         row_number() over (
+           partition by r.organization_id, coalesce(c.is_merged_into, c.id)
+           order by r.started_at desc, r.id desc
+         ) as posicao
+    from public.service_script_runs r
+    join public.contacts c on c.id = r.contact_id and c.organization_id = r.organization_id
+   where r.status = 'collecting'
+),
+encerrados as (
+  update public.service_script_runs r
+     set status = 'cancelled', cancel_reason = 'nono_digito_merge', completed_at = now(), updated_at = now()
+    from vivos v
+   where r.id = v.id and v.posicao > 1
+  returning r.id, r.organization_id
+)
+insert into public.service_script_events (organization_id, run_id, event_type, payload, idempotency_key)
+select organization_id, id, 'roteiro_cancelado', '{"motivo":"nono_digito_merge"}'::jsonb,
+       'roteiro_cancelado:nono_digito_merge'
+  from encerrados
+on conflict do nothing;
+update public.service_script_runs t set contact_id = c.is_merged_into
+  from public.contacts c where t.contact_id = c.id and c.is_merged_into is not null;
+
+notify pgrst, 'reload schema';
+
+-- ---- limite de automações do plano conta as regras (migration 0749) ----
+create or replace function public.fn_trava_automacoes_do_plano()
+returns trigger
+language plpgsql
+security definer
+set search_path = ''
+as $$
+declare
+  v_limite integer;
+  v_em_uso integer;
+begin
+  if tg_op = 'UPDATE' and new.organization_id is not distinct from old.organization_id then
+    return new;
+  end if;
+  -- A virada (scripts/converter-followups.ts) troca um fluxo que já existia por uma regra.
+  if coalesce(current_setting('app.conversao_de_followup', true), '') = 'on' then
+    return new;
+  end if;
+  v_limite := public.fn_limite_do_plano(new.organization_id, 'automacoes');
+  if v_limite is null then
+    return new;
+  end if;
+  perform pg_advisory_xact_lock(hashtextextended(new.organization_id::text, 2286));
+  select count(*) into v_em_uso
+    from public.automation_rules r
+   where r.organization_id = new.organization_id and r.id <> new.id;
+  if v_em_uso >= v_limite then
+    perform public.fn_recusa_limite_do_plano('automacoes', v_limite, v_em_uso);
+  end if;
+  return new;
+end;
+$$;
+
+revoke execute on function public.fn_trava_automacoes_do_plano() from public, anon, authenticated;
+
+drop trigger if exists trg_trava_automacoes_do_plano on public.followup_flow_pointers;
+drop trigger if exists trg_trava_automacoes_do_plano on public.automation_rules;
+create trigger trg_trava_automacoes_do_plano
+  before insert or update of organization_id on public.automation_rules
+  for each row execute function public.fn_trava_automacoes_do_plano();
+
+-- ---- a ferramenta do agente passa a iniciar automação (migration 0748) ----
+alter table public.ai_agent_versions disable trigger trg_ai_agent_versions_content_immutable;
+update public.ai_agent_versions
+   set tool_ids = array_replace(tool_ids, 'crm_enroll_followup_flow', 'crm_start_automation'),
+       operator_tool_ids = array_replace(operator_tool_ids, 'crm_enroll_followup_flow', 'crm_start_automation')
+ where 'crm_enroll_followup_flow' = any(tool_ids) or 'crm_enroll_followup_flow' = any(operator_tool_ids);
+alter table public.ai_agent_versions enable trigger trg_ai_agent_versions_content_immutable;
+
+-- Tabelas novas de organização (0743 e 0745) ganham as travas de suporte somente leitura.
+do $$
+begin
+  perform public.fn_aplicar_travas_de_suporte();
+end;
+$$;
 
 -- ---- VARREDURA anon: função nova nasce exposta em quem ATUALIZA (migration 0116) ----
 --

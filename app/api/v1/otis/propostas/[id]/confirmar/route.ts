@@ -14,6 +14,7 @@ import { z } from "zod";
 
 import { POST as criarFunil } from "@/app/api/v1/pipelines/route";
 import { POST as criarAgente } from "@/app/api/v1/ai/agents/route";
+import { PATCH as editarAutomacao } from "@/app/api/v1/automation-rules/[id]/route";
 import { POST as criarAutomacao } from "@/app/api/v1/automation-rules/route";
 import { fail, ok } from "@/lib/api/wrappers";
 import { audit } from "@/lib/audit";
@@ -25,11 +26,27 @@ import { createAdminClient } from "@/lib/supabase/admin";
 
 export const dynamic = "force-dynamic";
 
-const destinoDaProposta = {
-  criar_funil: { caminho: "/api/v1/pipelines", executar: criarFunil },
-  criar_agente: { caminho: "/api/v1/ai/agents", executar: criarAgente },
-  criar_automacao: { caminho: "/api/v1/automation-rules", executar: criarAutomacao },
-} satisfies Record<PropostaDoOtis["acao"], { caminho: string; executar: (req: NextRequest) => Promise<Response> }>;
+/** A chamada à rota do recurso que cumpre cada proposta. */
+function chamada(p: PropostaDoOtis) {
+  switch (p.acao) {
+    case "criar_funil":
+      return { caminho: "/api/v1/pipelines", method: "POST", corpo: p.dados, executar: criarFunil };
+    case "criar_agente":
+      return { caminho: "/api/v1/ai/agents", method: "POST", corpo: p.dados, executar: criarAgente };
+    case "criar_automacao":
+      return { caminho: "/api/v1/automation-rules", method: "POST", corpo: p.dados, executar: criarAutomacao };
+    case "editar_automacao": {
+      const { id, regra } = p.dados;
+      return {
+        caminho: `/api/v1/automation-rules/${id}`,
+        method: "PATCH",
+        // Alterada pelo Otis, volta desligada: a pessoa revisa antes de ligar.
+        corpo: { ...regra, trigger_config: regra.trigger_config ?? {}, is_active: false },
+        executar: (req: NextRequest) => editarAutomacao(req, { params: Promise.resolve({ id }) }),
+      };
+    }
+  }
+}
 
 export async function POST(req: NextRequest, ctx: { params: Promise<{ id: string }> }): Promise<Response> {
   const supportDenied = await requireSupportWrite();
@@ -66,14 +83,14 @@ export async function POST(req: NextRequest, ctx: { params: Promise<{ id: string
     await devolver(admin, orgId, propostaId);
     return fail("state_conflict", t("Proposta inválida."), 409, { requestId });
   }
-  const destino = destinoDaProposta[dados.data.acao];
+  const destino = chamada(dados.data);
   let resposta: Response;
   try {
     resposta = await destino.executar(
       new NextRequest(new URL(destino.caminho, req.url), {
-        method: "POST",
+        method: destino.method,
         headers: { "content-type": "application/json" },
-        body: JSON.stringify(dados.data.dados),
+        body: JSON.stringify(destino.corpo),
       }),
     );
   } catch (erro) {

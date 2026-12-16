@@ -75,7 +75,22 @@ function esperarARevelacaoNasCargas(page: Page): void {
   embrulharANavegacao(page, () => esperarARevelacao(page));
 }
 
-export const test = base.extend({
+export const test = base.extend<object, object>({
+  // `browser.newPage()` (página compartilhada montada no `beforeAll`) não passa pelo
+  // `context` abaixo: sem isto ela navega sem esperar a revelação.
+  browser: [
+    async ({ browser }, usar) => {
+      const original = browser.newPage.bind(browser);
+      browser.newPage = async (opcoes) => {
+        const pagina = await original(opcoes);
+        if (opcoes?.javaScriptEnabled !== false) esperarARevelacaoNasCargas(pagina);
+        return pagina;
+      };
+      await usar(browser);
+      browser.newPage = original;
+    },
+    { scope: "worker" },
+  ],
   // Sem JavaScript os reveladores não rodam e a caixa fica por definição.
   context: async ({ context, javaScriptEnabled }, usar) => {
     if (javaScriptEnabled !== false) context.on("page", esperarARevelacaoNasCargas);

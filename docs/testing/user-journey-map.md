@@ -3495,7 +3495,7 @@ celular com tema escuro em `evidence/otis/e2e-recarga-artes-celular.png`.
 - **Visibilidade do custo** — `evidence/otis/09-custo-billing-admin.png`, `evidence/otis/09-custo-billing-plataforma.png`, `evidence/otis/09-custo-usage-admin.png`, `evidence/otis/09-custo-usage-plataforma.png`.
 - **Telas em espanhol** — `evidence/otis/es-agente-teto.png`, `evidence/otis/es-chat-otis.png`, `evidence/otis/es-notificacoes.png`, `evidence/otis/es-otis-no-inbox.png`, `evidence/otis/es-otis-sem-coins-agente.png`, `evidence/otis/es-sem-coins-admin.png`, `evidence/otis/es-uso-de-ia.png`.
 
-## J33 — Automações: página própria, busca tolerante, templates e histórico `[P0]` (2026-12-15)
+## J44 — Automações: página própria, busca tolerante, templates e histórico `[P0]` (2026-12-15)
 
 As Regras saíram da aba de Webhooks e ganharam a página `/app/automations`. A prova foi feita pela tela, com banco
 do `baseline.sql` aplicado por cima de um banco antigo (a passada de atualização), build de produção e sem os envs opcionais.

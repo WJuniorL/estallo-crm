@@ -1,13 +1,12 @@
 import { describe, expect, it, vi } from "vitest";
 import type pg from "pg";
 
-import type { FlowEdge, FlowGraph, FlowNode } from "./graph-schema";
+import type { Passo, Roteiro } from "./schema";
 import {
   escolherFluxoPeloGatilho,
   finalizarFluxoDeAtendimento,
   iniciarFluxoDeAtendimento,
   podeComecarParaOContato,
-  mapearChecklist,
   melhorFluxoPorGatilho,
   montarResumoDoRoteiro,
   processarInboundDoFluxo,
@@ -17,75 +16,53 @@ import {
   valoresDoChecklist,
   type ChecklistDeAtendimento,
   type EstadoDeAtendimento,
-} from "./atendimento";
+} from "./roteiro";
 
-function no(node: Partial<FlowNode> & Pick<FlowNode, "id" | "type" | "config">): FlowNode {
-  return { label: node.id, position: { x: 0, y: 0 }, ...node } as FlowNode;
+// Construtores de teste: descrevem o roteiro na ordem em que as caixas aparecem
+// (o formato antigo, de grafo, ficou só no jeito de escrever o caso).
+type Caixa =
+  | { id: string; type: "collect"; config: Omit<Extract<Passo, { tipo: "pergunta" }>, "id" | "tipo"> }
+  | { id: string; type: "skill"; config: { skill_name: string } }
+  | { id: string; type: "trigger"; config: Record<string, never> }
+  | { id: string; type: "wait"; config: Record<string, unknown> }
+  | { id: string; type: "end"; config: { outcome: string; ao_finalizar?: Roteiro["ao_finalizar"] } };
+
+function no(node: Caixa): Caixa {
+  return node;
 }
 
-function aresta(source: string, target: string): FlowEdge {
-  return { id: `${source}-${target}`, source, target, priority: 0, condition: { type: "always" } };
+/** As arestas não existem mais: a ordem do array é a ordem do roteiro. */
+function aresta(_source: string, _target: string): null {
+  return null;
 }
 
-function grafo(nodes: FlowNode[], edges: FlowEdge[]): FlowGraph {
-  return { nodes, edges } as FlowGraph;
+function roteiroDe(nodes: Caixa[], extra: Partial<Roteiro> = {}): Roteiro {
+  const passos: Passo[] = nodes.flatMap((n): Passo[] =>
+    n.type === "collect"
+      ? [{ id: n.id, tipo: "pergunta", ...n.config }]
+      : n.type === "skill"
+        ? [{ id: n.id, tipo: "skill", skill_name: n.config.skill_name }]
+        : [],
+  );
+  const fim = nodes.find((n) => n.type === "end");
+  const aoFinalizar = fim?.type === "end" ? fim.config.ao_finalizar : undefined;
+  return {
+    passos,
+    max_tentativas_pergunta: 3,
+    ...(aoFinalizar !== undefined ? { ao_finalizar: aoFinalizar } : {}),
+    ...extra,
+  };
 }
 
-const collect = (id: string, key: string, required = true) =>
+function grafo(nodes: Caixa[], _edges?: unknown): Roteiro {
+  return roteiroDe(nodes);
+}
+
+const collect = (id: string, key: string, required = true): Caixa =>
   no({ id, type: "collect", config: { key, label: key, type: "text", required, permite_correcao: true } });
-const skill = (id: string, nome: string) => no({ id, type: "skill", config: { skill_name: nome } });
-const trigger = (id: string) => no({ id, type: "trigger", config: {} });
-const end = (id: string) => no({ id, type: "end", config: { outcome: "converted" } });
-
-describe("mapearChecklist", () => {
-  it("lê a sequência trigger → pergunta → skill → fim", () => {
-    const r = mapearChecklist(
-      grafo(
-        [trigger("t"), collect("c1", "cidade"), skill("s1", "catalogo-apresentacao"), end("e")],
-        [aresta("t", "c1"), aresta("c1", "s1"), aresta("s1", "e")],
-      ),
-    );
-    expect(r.ok).toBe(true);
-    if (r.ok) {
-      expect(r.checklist.passos.map((p) => p.kind)).toEqual(["collect", "skill"]);
-      expect(r.checklist.fim.id).toBe("e");
-    }
-  });
-
-  it("recusa ramificação (mais de uma saída)", () => {
-    const r = mapearChecklist(
-      grafo(
-        [trigger("t"), collect("c1", "cidade"), collect("c2", "cnh"), end("e")],
-        [aresta("t", "c1"), aresta("t", "c2"), aresta("c1", "e"), aresta("c2", "e")],
-      ),
-    );
-    expect(r.ok).toBe(false);
-  });
-
-  it("recusa nó que não é do atendimento", () => {
-    const wait = no({ id: "w", type: "wait", config: { mode: "fixed", duration_ms: 300_000 } });
-    const r = mapearChecklist(grafo([trigger("t"), wait, end("e")], [aresta("t", "w"), aresta("w", "e")]));
-    expect(r.ok).toBe(false);
-    if (!r.ok) expect(r.erro).toContain("wait");
-  });
-
-  it("recusa ciclo", () => {
-    const r = mapearChecklist(
-      grafo([trigger("t"), collect("c1", "cidade"), end("e")], [aresta("t", "c1"), aresta("c1", "t")]),
-    );
-    expect(r.ok).toBe(false);
-  });
-
-  it("recusa sem gatilho único", () => {
-    const r = mapearChecklist(grafo([collect("c1", "cidade"), end("e")], [aresta("c1", "e")]));
-    expect(r.ok).toBe(false);
-  });
-
-  it("recusa quando não chega ao Fim", () => {
-    const r = mapearChecklist(grafo([trigger("t"), collect("c1", "cidade")], [aresta("t", "c1")]));
-    expect(r.ok).toBe(false);
-  });
-});
+const skill = (id: string, nome: string): Caixa => no({ id, type: "skill", config: { skill_name: nome } });
+const trigger = (id: string): Caixa => no({ id, type: "trigger", config: {} });
+const end = (id: string): Caixa => no({ id, type: "end", config: { outcome: "converted" } });
 
 describe("melhorFluxoPorGatilho (entrada pelo motor)", () => {
   const fluxos = [
@@ -113,26 +90,25 @@ describe("melhorFluxoPorGatilho (entrada pelo motor)", () => {
 
 describe("situacaoDoChecklist", () => {
   const checklist: ChecklistDeAtendimento = {
-    passos: [
-      { kind: "collect", node: collect("c1", "cidade") as Extract<FlowNode, { type: "collect" }> },
-      { kind: "skill", node: skill("s1", "catalogo-apresentacao") as Extract<FlowNode, { type: "skill" }> },
-      { kind: "collect", node: collect("c2", "cnh") as Extract<FlowNode, { type: "collect" }> },
-      { kind: "collect", node: collect("c3", "obs", false) as Extract<FlowNode, { type: "collect" }> },
-    ],
-    fim: end("e") as Extract<FlowNode, { type: "end" }>,
+    passos: roteiroDe([
+      collect("c1", "cidade"),
+      skill("s1", "catalogo-apresentacao"),
+      collect("c2", "cnh"),
+      collect("c3", "obs", false),
+    ]).passos,
   };
 
   it("sem valores: tudo pendente e incompleto", () => {
     const s = situacaoDoChecklist(checklist, new Set());
-    expect(s.pendentes.map((n) => n.config.key)).toEqual(["cidade", "cnh", "obs"]);
-    expect(s.obrigatoriosPendentes.map((n) => n.config.key)).toEqual(["cidade", "cnh"]);
+    expect(s.pendentes.map((n) => n.key)).toEqual(["cidade", "cnh", "obs"]);
+    expect(s.obrigatoriosPendentes.map((n) => n.key)).toEqual(["cidade", "cnh"]);
     expect(s.skills).toEqual(["catalogo-apresentacao"]);
     expect(s.completo).toBe(false);
   });
 
   it("com os obrigatórios preenchidos: a OPCIONAL continua pendente (percorre o fluxo até o Fim)", () => {
     const s = situacaoDoChecklist(checklist, new Set(["cidade", "cnh"]));
-    expect(s.pendentes.map((n) => n.config.key)).toEqual(["obs"]);
+    expect(s.pendentes.map((n) => n.key)).toEqual(["obs"]);
     // "Opcional" = pode ser esgotada sem travar, NÃO pode ser pulada. Antes
     // este caso esperava `completo: true` e o efeito medido (2026-09-18) foi que
     // estado/documentação nunca eram perguntados no fluxo Troca.
@@ -152,8 +128,8 @@ describe("situacaoDoChecklist", () => {
     });
     // As esgotadas saem de `pendentes`; a opcional `obs` segue pendente (será
     // perguntada) — por isso `completo` ainda é false.
-    expect(s.pendentes.map((n) => n.config.key)).toEqual(["obs"]);
-    expect(s.esgotadas.map((n) => n.config.key)).toEqual(["cidade", "cnh"]);
+    expect(s.pendentes.map((n) => n.key)).toEqual(["obs"]);
+    expect(s.esgotadas.map((n) => n.key)).toEqual(["cidade", "cnh"]);
     expect(s.completo).toBe(false);
   });
 
@@ -171,7 +147,7 @@ describe("situacaoDoChecklist", () => {
       tentativas: { cidade: 2 },
       maxTentativas: 3,
     });
-    expect(s.pendentes.map((n) => n.config.key)).toEqual(["cidade", "cnh", "obs"]);
+    expect(s.pendentes.map((n) => n.key)).toEqual(["cidade", "cnh", "obs"]);
     expect(s.esgotadas).toHaveLength(0);
     expect(s.completo).toBe(false);
   });
@@ -179,16 +155,15 @@ describe("situacaoDoChecklist", () => {
 
 // ─────────────────────────────────────────────────────────────────────────────
 // Armazenamento do port (plano 2026-09-23, D1–D4): resposta em
-// contacts.custom_fields, trilha em followup_enrollment_events SEM o valor,
-// tentativas contadas da trilha, execução em 'coletando'.
+// contacts.custom_fields, trilha em service_script_events SEM o valor,
+// tentativas contadas da trilha, execução em 'collecting'.
 // ─────────────────────────────────────────────────────────────────────────────
 
 const ORG = "org-A";
 
-function lista(nodes: FlowNode[], edges: FlowEdge[]): ChecklistDeAtendimento {
-  const r = mapearChecklist(grafo(nodes, edges));
-  if (!r.ok) throw new Error(r.erro);
-  return r.checklist;
+function lista(nodes: Caixa[], _edges?: unknown): ChecklistDeAtendimento {
+  const r = roteiroDe(nodes);
+  return { passos: r.passos, ...(r.ao_finalizar !== undefined ? { aoFinalizar: r.ao_finalizar } : {}) };
 }
 
 function estadoCom(
@@ -197,17 +172,16 @@ function estadoCom(
   tentativas: Record<string, number> = {},
   // Padrão: toda pergunta já foi feita (o turno comum). `new Set()` = nenhuma.
   perguntasFeitas: ReadonlySet<string> = new Set(
-    checklist.passos.flatMap((p) => (p.kind === "collect" ? [p.node.config.key] : [])),
+    checklist.passos.flatMap((p) => (p.tipo === "pergunta" ? [p.key] : [])),
   ),
 ): EstadoDeAtendimento {
   return {
-    enrollment: {
+    execucao: {
       id: "enr-A",
-      pointer_id: "ptr-A",
+      script_id: "ptr-A",
       version_id: "ver-A",
       contact_id: "ct",
-      current_node_id: "t",
-      status: "coletando",
+      status: "collecting",
     },
     nomeDoFluxo: "Cadastro",
     checklist,
@@ -221,16 +195,16 @@ function estadoCom(
 
 /**
  * Dublê de `pg.Pool`: registra SQL/parâmetros; eventos com `idempotency_key`
- * repetida não entram (como o índice `idx_followup_events_idem`).
+ * repetida não entram (como o índice `idx_service_script_events_idem`).
  */
-function poolFake(opts: { proximoGrafo?: FlowGraph; contatoAnonimizado?: boolean } = {}) {
+function poolFake(opts: { proximoGrafo?: Roteiro; contatoAnonimizado?: boolean } = {}) {
   const sqls: string[] = [];
   const params: unknown[][] = [];
   const chaves = new Set<string>();
   const query = async (sql: string, values: unknown[] = []) => {
     sqls.push(sql);
     params.push(values);
-    if (/insert into followup_enrollment_events/.test(sql)) {
+    if (/insert into service_script_events/.test(sql)) {
       const chave = values[5] as string | null;
       if (chave !== null) {
         if (chaves.has(chave)) return { rows: [], rowCount: 0 };
@@ -239,17 +213,17 @@ function poolFake(opts: { proximoGrafo?: FlowGraph; contatoAnonimizado?: boolean
       return { rows: [], rowCount: 1 };
     }
     if (/update contacts/.test(sql)) return { rows: [], rowCount: opts.contatoAnonimizado ? 0 : 1 };
-    if (/update followup_enrollments/.test(sql)) return { rows: [], rowCount: 1 };
-    if (/select p\.active_version_id, v\.graph/.test(sql) && opts.proximoGrafo) {
-      return { rows: [{ active_version_id: "ver-B", graph: opts.proximoGrafo }], rowCount: 1 };
+    if (/update service_script_runs/.test(sql)) return { rows: [], rowCount: 1 };
+    if (/select p\.active_version_id, v\.definition/.test(sql) && opts.proximoGrafo) {
+      return { rows: [{ active_version_id: "ver-B", definition: opts.proximoGrafo }], rowCount: 1 };
     }
-    if (/insert into followup_enrollments/.test(sql)) return { rows: [{ id: "enr-B" }], rowCount: 1 };
+    if (/insert into service_script_runs/.test(sql)) return { rows: [{ id: "enr-B" }], rowCount: 1 };
     return { rows: [], rowCount: 0 };
   };
   const eventos = () =>
     sqls
       .map((s, i) => ({ s, p: params[i]! }))
-      .filter(({ s }) => /insert into followup_enrollment_events/.test(s))
+      .filter(({ s }) => /insert into service_script_events/.test(s))
       .map(({ p }) => ({ tipo: p[3] as string, payload: JSON.parse(p[4] as string) as Record<string, unknown> }));
   return { pool: { query } as unknown as pg.Pool, sqls, params, eventos };
 }
@@ -271,7 +245,7 @@ describe("valoresDoChecklist (a resposta mora em custom_fields)", () => {
     const c = cidadeECnh();
     const valores = valoresDoChecklist(c, { cidade: "Campinas" });
     const s = situacaoDoChecklist(c, new Set(Object.keys(valores)));
-    expect(s.pendentes.map((n) => n.config.key)).toEqual(["cnh"]);
+    expect(s.pendentes.map((n) => n.key)).toEqual(["cnh"]);
   });
 
   it("lixo em custom_fields não quebra (null, array)", () => {
@@ -380,9 +354,9 @@ describe("processarInboundDoFluxo — gravação e trilha", () => {
       messageId: "m1",
     });
     expect(r.concluiu).toBe(true);
-    const i = sqls.findIndex((s) => /update followup_enrollments/.test(s));
+    const i = sqls.findIndex((s) => /update service_script_runs/.test(s));
     expect(sqls[i]).toMatch(/status = 'completed'/);
-    expect(sqls[i]).toMatch(/and status = 'coletando'/);
+    expect(sqls[i]).toMatch(/and status = 'collecting'/);
     expect(params[i]![2]).toBe("exhausted");
   });
 
@@ -390,7 +364,7 @@ describe("processarInboundDoFluxo — gravação e trilha", () => {
     // `cidade` no teto (3 de 3) = esgotada; `cnh` segue pendente.
     const { pool, sqls, params, eventos } = poolFake();
     const estado = estadoCom(cidadeECnh(), {}, { cidade: 3 });
-    expect(estado.situacao.esgotadas.map((n) => n.config.key)).toEqual(["cidade"]);
+    expect(estado.situacao.esgotadas.map((n) => n.key)).toEqual(["cidade"]);
 
     await processarInboundDoFluxo(pool, {
       organizationId: ORG,
@@ -428,7 +402,7 @@ describe("processarInboundDoFluxo — gravação e trilha", () => {
       messageId: "m1",
       validacoes: [{ campo: "cidade", valor: "Campinas" }],
     });
-    const i = sqls.findIndex((s) => /update followup_enrollments/.test(s));
+    const i = sqls.findIndex((s) => /update service_script_runs/.test(s));
     expect(params[i]![2]).toBe("converted");
   });
 });
@@ -438,7 +412,7 @@ describe("finalizarFluxoDeAtendimento — encadeamento", () => {
     no({
       id: "e",
       type: "end",
-      config: { outcome: "converted", ao_finalizar: ao } as Extract<FlowNode, { type: "end" }>["config"],
+      config: { outcome: "converted", ao_finalizar: ao } as Extract<Caixa, { type: "end" }>["config"],
     });
   const estadoFim = (ao: unknown) =>
     estadoCom(
@@ -447,15 +421,16 @@ describe("finalizarFluxoDeAtendimento — encadeamento", () => {
     );
   const grafoB = grafo([trigger("tB"), collect("cB", "outro"), end("eB")], [aresta("tB", "cB"), aresta("cB", "eB")]);
 
-  it("encadeia o próximo roteiro em 'coletando', sem relógio, e registra encadeou", async () => {
+  it("encadeia o próximo roteiro em 'collecting', sem relógio, e registra encadeou", async () => {
     const { pool, sqls, eventos } = poolFake({ proximoGrafo: grafoB });
     const r = await finalizarFluxoDeAtendimento(pool, {
       organizationId: ORG,
       estado: estadoFim({ tipo: "proximo_fluxo", fluxo: "ptr-B" }),
     });
-    expect(r.proximoEnrollmentId).toBe("enr-B");
-    const ins = sqls.find((s) => /insert into followup_enrollments/.test(s))!;
-    expect(ins).toMatch(/'coletando', null/);
+    expect(r.proximaExecucaoId).toBe("enr-B");
+    const ins = sqls.find((s) => /insert into service_script_runs/.test(s))!;
+    expect(ins).toMatch(/'collecting'/);
+    expect(ins).not.toMatch(/next_eval_at/);
     expect(eventos().map((e) => e.tipo)).toEqual(["roteiro_concluido", "roteiro_iniciado", "roteiro_encadeou"]);
   });
 
@@ -465,8 +440,8 @@ describe("finalizarFluxoDeAtendimento — encadeamento", () => {
       organizationId: ORG,
       estado: estadoFim({ tipo: "proximo_fluxo", fluxo: "ptr-A" }),
     });
-    expect(r.proximoEnrollmentId).toBeNull();
-    expect(sqls.some((s) => /insert into followup_enrollments/.test(s))).toBe(false);
+    expect(r.proximaExecucaoId).toBeNull();
+    expect(sqls.some((s) => /insert into service_script_runs/.test(s))).toBe(false);
   });
 });
 
@@ -530,23 +505,17 @@ describe("pergunta que não foi feita (revisão adversarial do PR 2)", () => {
 // quem já o concluiu; o padrão é NÃO. Antes, repetir a palavra-gatilho reabria
 // um cadastro já respondido.
 describe("roteiro já concluído: recomeça só se o roteiro permitir", () => {
-  const grafoCom = (settings?: Record<string, unknown>) =>
-    ({
-      ...grafo(
-        [trigger("t"), collect("c1", "cidade"), end("e")],
-        [aresta("t", "c1"), aresta("c1", "e")],
-      ),
-      ...(settings ? { settings: { max_tentativas_pergunta: 3, ...settings } } : {}),
-    }) as FlowGraph;
+  const grafoCom = (extra: Partial<Roteiro> = {}): Roteiro =>
+    roteiroDe([collect("c1", "cidade"), end("e")], extra);
 
   it("regra pura: padrão não recomeça; `pode_recomecar` libera; quem nunca concluiu sempre começa", () => {
-    expect(podeComecarParaOContato(undefined, false)).toBe(true);
-    expect(podeComecarParaOContato(undefined, true)).toBe(false);
-    expect(podeComecarParaOContato({ max_tentativas_pergunta: 3 }, true)).toBe(false);
-    expect(podeComecarParaOContato({ max_tentativas_pergunta: 3, pode_recomecar: true }, true)).toBe(true);
+    expect(podeComecarParaOContato({}, false)).toBe(true);
+    expect(podeComecarParaOContato({}, true)).toBe(false);
+    expect(podeComecarParaOContato({ ...grafoCom() }, true)).toBe(false);
+    expect(podeComecarParaOContato({ ...grafoCom({ pode_recomecar: true }) }, true)).toBe(true);
   });
 
-  function bancoDoGatilho(linhas: Array<{ id: string; nome: string; graph: FlowGraph; ja_concluiu: boolean }>) {
+  function bancoDoGatilho(linhas: Array<{ id: string; nome: string; definition: Roteiro; ja_concluiu: boolean }>) {
     const chamadas: Array<{ sql: string; params: unknown[] }> = [];
     const pool = {
       query: async (sql: string, params: unknown[] = []) => {
@@ -559,8 +528,8 @@ describe("roteiro já concluído: recomeça só se o roteiro permitir", () => {
 
   it("gatilho: o roteiro concluído sai da disputa e a palavra vai para o outro", async () => {
     const { pool, chamadas } = bancoDoGatilho([
-      { id: "cadastro", nome: "Cadastro", graph: { ...grafoCom(), settings: { max_tentativas_pergunta: 3, gatilhos: ["quero"] } } as FlowGraph, ja_concluiu: true },
-      { id: "agenda", nome: "Agenda", graph: { ...grafoCom(), settings: { max_tentativas_pergunta: 3, gatilhos: ["quero"] } } as FlowGraph, ja_concluiu: false },
+      { id: "cadastro", nome: "Cadastro", definition: grafoCom({ gatilhos: ["quero"] }), ja_concluiu: true },
+      { id: "agenda", nome: "Agenda", definition: grafoCom({ gatilhos: ["quero"] }), ja_concluiu: false },
     ]);
     const r = await escolherFluxoPeloGatilho(pool, { organizationId: ORG, contactId: "ct-1", texto: "quero" });
     expect(r?.id).toBe("agenda");
@@ -569,28 +538,28 @@ describe("roteiro já concluído: recomeça só se o roteiro permitir", () => {
     expect(chamadas[0]!.sql).toMatch(/e\.contact_id = \$2/);
     expect(chamadas[0]!.sql).toMatch(/e\.status = 'completed'/);
     // ...e do MESMO roteiro: sem isto, concluir QUALQUER roteiro tiraria todos da disputa.
-    expect(chamadas[0]!.sql).toMatch(/e\.pointer_id = p\.id/);
+    expect(chamadas[0]!.sql).toMatch(/e\.script_id = p\.id/);
   });
 
   it("gatilho: com `pode_recomecar`, o roteiro concluído volta a ganhar a palavra", async () => {
     const { pool } = bancoDoGatilho([
-      { id: "agenda", nome: "Agenda", graph: { ...grafoCom(), settings: { max_tentativas_pergunta: 3, gatilhos: ["agendar"], pode_recomecar: true } } as FlowGraph, ja_concluiu: true },
+      { id: "agenda", nome: "Agenda", definition: grafoCom({ gatilhos: ["agendar"], pode_recomecar: true }), ja_concluiu: true },
     ]);
     const r = await escolherFluxoPeloGatilho(pool, { organizationId: ORG, contactId: "ct-1", texto: "quero agendar" });
     expect(r?.id).toBe("agenda");
   });
 
-  function bancoDoInicio(linha: { graph: FlowGraph; ja_concluiu: boolean }) {
+  function bancoDoInicio(linha: { definition: Roteiro; ja_concluiu: boolean }) {
     const sqls: string[] = [];
     const params: unknown[][] = [];
     const pool = {
       query: async (sql: string, p: unknown[] = []) => {
         sqls.push(sql);
         params.push(p);
-        if (/select p\.active_version_id, v\.graph/.test(sql)) {
+        if (/select p\.active_version_id, v\.definition/.test(sql)) {
           return { rows: [{ active_version_id: "ver-1", ...linha }], rowCount: 1 };
         }
-        if (/insert into followup_enrollments/.test(sql)) return { rows: [{ id: "enr-1" }], rowCount: 1 };
+        if (/insert into service_script_runs/.test(sql)) return { rows: [{ id: "enr-1" }], rowCount: 1 };
         return { rows: [], rowCount: 1 };
       },
     } as unknown as pg.Pool;
@@ -599,67 +568,67 @@ describe("roteiro já concluído: recomeça só se o roteiro permitir", () => {
 
   for (const origem of ["gatilho", "roteador", "encadeamento"] as const) {
     it(`início por ${origem}: contato que já concluiu NÃO recomeça no padrão`, async () => {
-      const { pool, sqls, params } = bancoDoInicio({ graph: grafoCom(), ja_concluiu: true });
+      const { pool, sqls, params } = bancoDoInicio({ definition: grafoCom(), ja_concluiu: true });
       const r = await iniciarFluxoDeAtendimento(pool, {
         organizationId: ORG,
         contactId: "ct-1",
-        flowPointerId: "ptr-1",
+        roteiroId: "ptr-1",
         origem,
       });
       expect(r).toBeNull();
-      expect(sqls.some((s) => /insert into followup_enrollments/.test(s))).toBe(false);
+      expect(sqls.some((s) => /insert into service_script_runs/.test(s))).toBe(false);
       expect(params[0]).toEqual([ORG, "ptr-1", "ct-1"]);
-      expect(sqls[0]).toMatch(/e\.pointer_id = p\.id/);
+      expect(sqls[0]).toMatch(/e\.script_id = p\.id/);
     });
   }
 
   it("início: com `pode_recomecar`, recomeça", async () => {
-    const { pool } = bancoDoInicio({ graph: grafoCom({ pode_recomecar: true }), ja_concluiu: true });
+    const { pool } = bancoDoInicio({ definition: grafoCom({ pode_recomecar: true }), ja_concluiu: true });
     const r = await iniciarFluxoDeAtendimento(pool, {
       organizationId: ORG,
       contactId: "ct-1",
-      flowPointerId: "ptr-1",
+      roteiroId: "ptr-1",
       origem: "gatilho",
     });
     expect(r).toBe("enr-1");
   });
 
   it("início: quem nunca concluiu começa, no padrão", async () => {
-    const { pool } = bancoDoInicio({ graph: grafoCom(), ja_concluiu: false });
+    const { pool } = bancoDoInicio({ definition: grafoCom(), ja_concluiu: false });
     const r = await iniciarFluxoDeAtendimento(pool, {
       organizationId: ORG,
       contactId: "ct-1",
-      flowPointerId: "ptr-1",
+      roteiroId: "ptr-1",
       origem: "gatilho",
     });
     expect(r).toBe("enr-1");
   });
 
-  // Revisão da 2ª rodada: apagar `e.pointer_id = p.id` do `jaConcluiuSql` deixava
+  // Revisão da 2ª rodada: apagar `e.script_id = p.id` do `jaConcluiuSql` deixava
   // a suíte verde. O dublê abaixo guarda a tabela de enrollments e calcula o
   // `ja_concluiu` aplicando SÓ os predicados que o SQL escreve — sem o do
   // roteiro, o A recém-concluído conta como "B já concluído" e B é recusado.
   it("encadeamento A→B: B começa com A concluído (B sem `pode_recomecar`)", async () => {
-    const enrollments = [{ id: "enr-A", pointer_id: "ptr-A", contact_id: "ct", status: "coletando" }];
+    const enrollments = [{ id: "enr-A", script_id: "ptr-A", contact_id: "ct", status: "collecting" }];
     const grafoB = grafo([trigger("tB"), collect("cB", "outro"), end("eB")], [aresta("tB", "cB"), aresta("cB", "eB")]);
     const sqls: string[] = [];
     const query = async (sql: string, v: unknown[] = []) => {
       sqls.push(sql);
-      if (/update followup_enrollments/.test(sql)) {
-        for (const e of enrollments) if (e.id === v[1] && e.status === "coletando") e.status = "completed";
+      if (/update service_script_runs/.test(sql)) {
+        for (const e of enrollments) if (e.id === v[1] && e.status === "collecting") e.status = "completed";
         return { rows: [], rowCount: 1 };
       }
-      if (/select p\.active_version_id, v\.graph/.test(sql)) {
+      if (/select p\.active_version_id, v\.definition/.test(sql)) {
         const [, pointer, contato] = v;
         const ja_concluiu = enrollments.some(
           (e) =>
-            (!/e\.pointer_id = p\.id/.test(sql) || e.pointer_id === pointer) &&
+            (!/e\.script_id = p\.id/.test(sql) || e.script_id === pointer) &&
             (!/e\.contact_id = \$3/.test(sql) || e.contact_id === contato) &&
             (!/e\.status = 'completed'/.test(sql) || e.status === "completed"),
         );
-        return { rows: [{ active_version_id: "ver-B", graph: grafoB, ja_concluiu }], rowCount: 1 };
+        return { rows: [{ active_version_id: "ver-B", definition: grafoB, ja_concluiu }], rowCount: 1 };
       }
-      if (/insert into followup_enrollments/.test(sql)) return { rows: [{ id: "enr-B" }], rowCount: 1 };
+      if (/insert into service_script_runs/.test(sql)) return { rows: [{ id: "enr-B" }], rowCount: 1 };
       return { rows: [], rowCount: 1 };
     };
     const fimParaB = no({
@@ -668,7 +637,7 @@ describe("roteiro já concluído: recomeça só se o roteiro permitir", () => {
       config: {
         outcome: "converted",
         ao_finalizar: { tipo: "proximo_fluxo", fluxo: "ptr-B" },
-      } as Extract<FlowNode, { type: "end" }>["config"],
+      } as Extract<Caixa, { type: "end" }>["config"],
     });
     const r = await finalizarFluxoDeAtendimento({ query } as unknown as pg.Pool, {
       organizationId: ORG,
@@ -677,7 +646,7 @@ describe("roteiro já concluído: recomeça só se o roteiro permitir", () => {
       }),
     });
     expect(enrollments[0]!.status).toBe("completed");
-    expect(r.proximoEnrollmentId).toBe("enr-B");
-    expect(sqls.some((s) => /insert into followup_enrollments/.test(s))).toBe(true);
+    expect(r.proximaExecucaoId).toBe("enr-B");
+    expect(sqls.some((s) => /insert into service_script_runs/.test(s))).toBe(true);
   });
 });

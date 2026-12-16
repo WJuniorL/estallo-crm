@@ -38,7 +38,7 @@ beforeEach(() => {
 
 describe("POST /automation-rules/test", () => {
   it("hidrata o contexto na organização do papel e devolve o que cada passo faria", async () => {
-    const res = await POST(req({ ...regra, lead_id: LEAD }), undefined as never);
+    const res = await POST(req({ ...regra, lead_id: LEAD }));
     expect(res.status).toBe(200);
     // O evento leva a organização do PAPEL; o lead do corpo só escolhe a linha dentro dela.
     expect(deps.build.mock.calls[0]?.[1]).toMatchObject({ organization_id: ORG, entity_id: LEAD });
@@ -48,21 +48,21 @@ describe("POST /automation-rules/test", () => {
 
   it("dá 404 quando o negócio não é desta empresa", async () => {
     deps.build.mockResolvedValue({ lead: null, contact: null });
-    expect((await POST(req({ ...regra, lead_id: LEAD }), undefined as never)).status).toBe(404);
+    expect((await POST(req({ ...regra, lead_id: LEAD }))).status).toBe(404);
   });
 
   it("exige negócio OU contato, nunca os dois nem nenhum", async () => {
-    expect((await POST(req(regra), undefined as never)).status).toBe(400);
+    expect((await POST(req(regra))).status).toBe(400);
     const dois = { ...regra, lead_id: LEAD, contact_id: LEAD };
-    expect((await POST(req(dois), undefined as never)).status).toBe(400);
+    expect((await POST(req(dois))).status).toBe(400);
     expect(deps.build).not.toHaveBeenCalled();
   });
 
   it("o suporte temporário não passa, e o papel mínimo é gerente", async () => {
     deps.support.mockResolvedValue(new Response(null, { status: 403 }));
-    expect((await POST(req({ ...regra, lead_id: LEAD }), undefined as never)).status).toBe(403);
+    expect((await POST(req({ ...regra, lead_id: LEAD }))).status).toBe(403);
     deps.support.mockResolvedValue(null);
-    await POST(req({ ...regra, lead_id: LEAD }), undefined as never);
+    await POST(req({ ...regra, lead_id: LEAD }));
     expect(deps.role).toHaveBeenCalledWith("manager", expect.any(Object));
   });
 });

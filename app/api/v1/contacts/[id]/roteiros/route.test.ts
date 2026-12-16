@@ -32,21 +32,9 @@ describe("GET /api/v1/contacts/:id/roteiros", () => {
 
   it("ligado: devolve rótulo e valor dos campos, só de roteiros", async () => {
     deps.modulo.mockResolvedValue(true);
-    const grafo = {
-      nodes: [
-        { id: "t", type: "trigger", label: "Início", position: { x: 0, y: 0 }, config: {} },
-        {
-          id: "c1",
-          type: "collect",
-          label: "Nome",
-          position: { x: 0, y: 0 },
-          config: { key: "nome_completo", label: "Nome completo", type: "text", required: true, permite_correcao: true },
-        },
-        { id: "e", type: "end", label: "Fim", position: { x: 0, y: 0 }, config: { outcome: "converted" } },
-      ],
-      edges: [
-        { id: "a", source: "t", target: "c1", priority: 0, condition: { type: "always" } },
-        { id: "b", source: "c1", target: "e", priority: 0, condition: { type: "always" } },
+    const definicao = {
+      passos: [
+        { id: "c1", tipo: "pergunta", key: "nome_completo", label: "Nome completo", type: "text", required: true, permite_correcao: true },
       ],
     };
     const filtros: Array<[string, unknown]> = [];
@@ -71,8 +59,8 @@ describe("GET /api/v1/contacts/:id/roteiros", () => {
                   status: "completed",
                   started_at: "2026-09-24T10:00:00Z",
                   completed_at: "2026-09-24T10:05:00Z",
-                  followup_flow_pointers: { name: "Cadastro", surface: "atendimento" },
-                  followup_flow_versions: { graph: grafo },
+                  service_scripts: { name: "Cadastro" },
+                  service_script_versions: { definition: definicao },
                 },
               ],
               error: null,
@@ -83,7 +71,6 @@ describe("GET /api/v1/contacts/:id/roteiros", () => {
     const corpo = (await res.json()) as { data: Array<{ nome: string; campos: unknown[] }> };
     expect(corpo.data).toHaveLength(1);
     expect(corpo.data[0]!.campos).toEqual([{ key: "nome_completo", label: "Nome completo", valor: "Lia Mendes" }]);
-    expect(filtros).toContainEqual(["followup_flow_pointers.surface", "atendimento"]);
     expect(filtros).toContainEqual(["organization_id", "org"]);
   });
 

@@ -11,7 +11,7 @@ import {
   datasDoTexto,
   respostaTemLastro,
   textoCitaAOpcao,
-} from "./captura-do-fluxo";
+} from "./captura";
 
 const campo = (
   type: CampoPendenteParaCaptura["type"],

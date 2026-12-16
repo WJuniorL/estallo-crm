@@ -43,7 +43,7 @@ import {
   type RouterTestResult,
 } from "@/hooks/ai/useRouters";
 import type { ChannelSessionLite } from "../../agents/[id]/_components/AgentForm";
-import { useFollowupFlows } from "@/hooks/followup/useFollowupFlows";
+import { useRoteiros } from "@/hooks/roteiros/useRoteiros";
 // #2155 — funil/etapa de DESTINO da intenção: o card vai para o funil do produto.
 import { usePipelines, usePipelineStages } from "@/hooks/webhooks/useWebhookSources";
 import { useT } from "@/hooks/i18n/useT";
@@ -155,7 +155,7 @@ export function RouterEditorClient({
   // seria prometer um comportamento que a instalação não tem.
   const { activeOrg } = useAuth();
   const roteirosLigados = activeOrg?.modulos_ligados?.includes("fluxos_atendimento") === true;
-  const { data: atendimentoFlows } = useFollowupFlows({ surface: "atendimento", enabled: roteirosLigados });
+  const { data: atendimentoFlows } = useRoteiros({ enabled: roteirosLigados });
 
   const baseline = React.useMemo(
     () => ({

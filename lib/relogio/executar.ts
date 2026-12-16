@@ -11,7 +11,7 @@ import {
   type FollowupJobRequest,
   type TickDeps,
 } from "@/lib/followup/engine";
-import { encerrarRoteirosVencidos } from "@/lib/followup/atendimento";
+import { encerrarRoteirosVencidos } from "@/lib/roteiros/roteiro";
 import { enviarTextoFixoPendente } from "@/lib/followup/enviar-texto-fixo";
 import type { EnrollmentRow } from "@/lib/followup/node-handlers";
 import { createSupabaseSilenceSweepDb, runSilenceSweep } from "@/lib/followup/silence-sweep";

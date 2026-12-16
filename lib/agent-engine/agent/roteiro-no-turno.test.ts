@@ -9,39 +9,28 @@ import { join } from 'node:path';
 import type pg from 'pg';
 import { describe, expect, it, vi } from 'vitest';
 
-import type { FlowGraph } from '@/lib/followup/graph-schema';
+import type { Roteiro } from '@/lib/roteiros/schema';
 import { garantirPerguntaDoRoteiro, perguntaDoRoteiroPodeSair, prepararRoteiroDoTurno, type RoteiroDoTurno, type ValidarResposta } from './roteiro-no-turno';
 
+type FlowGraph = Roteiro;
+
 const GRAFO: FlowGraph = {
-  nodes: [
-    { id: 't', type: 'trigger', label: 'Início', position: { x: 0, y: 0 }, config: {} },
-    {
-      id: 'c1',
-      type: 'collect',
-      label: 'Nome',
-      position: { x: 0, y: 0 },
-      config: { key: 'nome_completo', label: 'Nome completo', type: 'text', required: true, permite_correcao: true },
-    },
-    { id: 'e', type: 'end', label: 'Fim', position: { x: 0, y: 0 }, config: { outcome: 'converted' } },
+  passos: [
+    { id: 'c1', tipo: 'pergunta', key: 'nome_completo', label: 'Nome completo', type: 'text', required: true, permite_correcao: true },
   ],
-  edges: [
-    { id: 'a', source: 't', target: 'c1', priority: 0, condition: { type: 'always' } },
-    { id: 'b', source: 'c1', target: 'e', priority: 0, condition: { type: 'always' } },
-  ],
-  settings: { max_tentativas_pergunta: 3, gatilhos: ['financiar'] },
+  max_tentativas_pergunta: 3,
+  gatilhos: ['financiar'],
 };
 
 /** Primeira pergunta sim/não: a captura determinística leria "sim" como resposta. */
 const GRAFO_SIM_NAO: FlowGraph = {
   ...GRAFO,
-  nodes: GRAFO.nodes.map((n) =>
-    n.type === 'collect'
-      ? { ...n, config: { key: 'tem_cnh', label: 'Tem CNH', type: 'boolean', required: true, permite_correcao: true } }
-      : n,
-  ),
+  passos: [
+    { id: 'c1', tipo: 'pergunta', key: 'tem_cnh', label: 'Tem CNH', type: 'boolean', required: true, permite_correcao: true },
+  ],
 };
 
-/** Banco fake: um roteiro 'coletando' passa a existir quando alguém o insere. */
+/** Banco fake: um roteiro 'collecting' passa a existir quando alguém o insere. */
 function banco(
   opts: {
     roteiroJaExiste?: boolean;
@@ -64,36 +53,35 @@ function banco(
   const chaves = new Set<string>();
   const query = vi.fn(async (sql: string, params: unknown[] = []) => {
     sqls.push(sql);
-    if (/insert into followup_enrollment_events/.test(sql) && typeof params[5] === 'string') {
+    if (/insert into service_script_events/.test(sql) && typeof params[5] === 'string') {
       if (chaves.has(params[5])) return { rows: [], rowCount: 0 };
       chaves.add(params[5]);
     }
-    if (/from followup_enrollments e[\s\S]*e\.status = 'coletando'/.test(sql)) {
+    if (/from service_script_runs r[\s\S]*r\.status = 'collecting'/.test(sql)) {
       return existe
         ? {
             rows: [
               {
                 id: 'enr-1',
-                pointer_id: 'ptr-1',
+                script_id: 'ptr-1',
                 version_id: 'ver-1',
                 contact_id: 'ct',
-                current_node_id: 't',
-                status: 'coletando',
+                status: 'collecting',
                 nome: 'Cadastro',
-                graph: GRAFO_DO_BANCO,
+                definition: GRAFO_DO_BANCO,
               },
             ],
             rowCount: 1,
           }
         : { rows: [], rowCount: 0 };
     }
-    if (/select p\.id, p\.name as nome, v\.graph/.test(sql)) {
-      return { rows: [{ id: 'ptr-1', nome: 'Cadastro', graph: GRAFO_DO_BANCO }], rowCount: 1 };
+    if (/select p\.id, p\.name as nome, v\.definition/.test(sql)) {
+      return { rows: [{ id: 'ptr-1', nome: 'Cadastro', definition: GRAFO_DO_BANCO }], rowCount: 1 };
     }
-    if (/select p\.active_version_id, v\.graph/.test(sql)) {
-      return { rows: [{ active_version_id: 'ver-1', graph: GRAFO_DO_BANCO }], rowCount: 1 };
+    if (/select p\.active_version_id, v\.definition/.test(sql)) {
+      return { rows: [{ active_version_id: 'ver-1', definition: GRAFO_DO_BANCO }], rowCount: 1 };
     }
-    if (/insert into followup_enrollments/.test(sql)) {
+    if (/insert into service_script_runs/.test(sql)) {
       existe = true;
       return { rows: [{ id: 'enr-1' }], rowCount: 1 };
     }
@@ -109,7 +97,7 @@ function banco(
       return { rows: linhas, rowCount: linhas.length };
     }
     if (/select custom_fields from contacts/.test(sql)) return { rows: [{ custom_fields: {} }], rowCount: 1 };
-    if (/insert into followup_enrollment_events|update /.test(sql)) return { rows: [], rowCount: 1 };
+    if (/insert into service_script_events|update /.test(sql)) return { rows: [], rowCount: 1 };
     return { rows: [], rowCount: 0 };
   });
   return { pool: { query } as unknown as pg.Pool, query, sqls };
@@ -149,7 +137,7 @@ describe('prepararRoteiroDoTurno', () => {
       { ...turno, texto: 'oi, tudo bem?' },
     );
     expect(r).toBeNull();
-    expect(b.sqls.some((s) => /insert into followup_enrollments/.test(s))).toBe(false);
+    expect(b.sqls.some((s) => /insert into service_script_runs/.test(s))).toBe(false);
   });
 
   it('palavra-gatilho começa o roteiro; sem leitura do validador, a frase de gatilho NÃO vira resposta', async () => {
@@ -159,7 +147,7 @@ describe('prepararRoteiroDoTurno', () => {
       turno,
     );
     expect(r?.iniciadoNesteTurno).toBe(true);
-    expect(r?.estado.situacao.pendentes.map((n) => n.config.key)).toEqual(['nome_completo']);
+    expect(r?.estado.situacao.pendentes.map((n) => n.key)).toEqual(['nome_completo']);
     expect(r?.bloco).toContain('Roteiro de atendimento ativo — Cadastro');
     expect(b.sqls.some((s) => /update contacts/.test(s))).toBe(false);
   });
@@ -172,7 +160,7 @@ describe('prepararRoteiroDoTurno', () => {
     );
     expect(r?.iniciadoNesteTurno).toBe(true);
     expect(b.sqls.some((s) => /update contacts/.test(s))).toBe(false);
-    expect(r?.estado.situacao.pendentes.map((n) => n.config.key)).toEqual(['tem_cnh']);
+    expect(r?.estado.situacao.pendentes.map((n) => n.key)).toEqual(['tem_cnh']);
   });
 
   it('no turno de início, o que o validador leu na mensagem já é gravado', async () => {
@@ -197,7 +185,7 @@ describe('prepararRoteiroDoTurno', () => {
       { ...turno, texto: 'oi', flowPointerDoRoteador: 'ptr-1' },
     );
     expect(r?.iniciadoNesteTurno).toBe(true);
-    expect(b.sqls.some((s) => /select p\.id, p\.name as nome, v\.graph/.test(s))).toBe(false);
+    expect(b.sqls.some((s) => /select p\.id, p\.name as nome, v\.definition/.test(s))).toBe(false);
   });
 
   it('o log do turno nunca leva o texto do cliente nem o valor lido', async () => {
@@ -246,7 +234,7 @@ describe('mídia e retry (achado 8 da prova; revisão do PR 1)', () => {
     expect(validar).not.toHaveBeenCalled();
     // A mensagem é reivindicada (o retry não a relê), mas nada conta tentativa.
     const tipos = b.query.mock.calls
-      .filter(([sql]) => /insert into followup_enrollment_events/.test(String(sql)))
+      .filter(([sql]) => /insert into service_script_events/.test(String(sql)))
       .map(([, params]) => (params as unknown[])[3]);
     expect(tipos).toEqual(['roteiro_mensagem']);
   });
@@ -282,7 +270,7 @@ describe('revisão adversarial do PR 2 — dado inventado', () => {
     // Nenhuma pergunta foi feita: não há "pergunta atual" para o validador.
     expect(validar).toHaveBeenCalledWith(expect.objectContaining({ perguntaAtual: null }));
     expect(b.sqls.some((s) => /update contacts/.test(s))).toBe(false);
-    expect(r?.estado.situacao.pendentes.map((n) => n.config.key)).toEqual(['tem_cnh']);
+    expect(r?.estado.situacao.pendentes.map((n) => n.key)).toEqual(['tem_cnh']);
   });
 
   it('pergunta já FEITA é a pergunta atual no turno seguinte', async () => {
@@ -305,28 +293,9 @@ describe('revisão adversarial do PR 2 — dado inventado', () => {
     // CNH segue pendente, então o roteiro continua vivo.
     const grafo: FlowGraph = {
       ...GRAFO,
-      nodes: [
-        GRAFO.nodes[0]!,
-        {
-          id: 'c1',
-          type: 'collect',
-          label: 'Cidade',
-          position: { x: 0, y: 0 },
-          config: { key: 'cidade', label: 'Cidade', type: 'text', required: true, permite_correcao: false },
-        },
-        {
-          id: 'c2',
-          type: 'collect',
-          label: 'CNH',
-          position: { x: 0, y: 0 },
-          config: { key: 'tem_cnh', label: 'Tem CNH', type: 'boolean', required: true, permite_correcao: false },
-        },
-        GRAFO.nodes[2]!,
-      ],
-      edges: [
-        { id: 'a', source: 't', target: 'c1', priority: 0, condition: { type: 'always' } },
-        { id: 'b', source: 'c1', target: 'c2', priority: 0, condition: { type: 'always' } },
-        { id: 'c', source: 'c2', target: 'e', priority: 0, condition: { type: 'always' } },
+      passos: [
+        { id: 'c1', tipo: 'pergunta', key: 'cidade', label: 'Cidade', type: 'text', required: true, permite_correcao: false },
+        { id: 'c2', tipo: 'pergunta', key: 'tem_cnh', label: 'Tem CNH', type: 'boolean', required: true, permite_correcao: false },
       ],
     };
     const b = banco({
@@ -437,11 +406,11 @@ describe('#1943 — turno descartado como resposta obsoleta não emite a pergunt
     expect(enviar).toHaveBeenCalledTimes(1);
     expect(await enviar.mock.results[0]!.value).toBe(false);
     const eventos = b.query.mock.calls
-      .filter(([sql]) => /insert into followup_enrollment_events/.test(String(sql)))
+      .filter(([sql]) => /insert into service_script_events/.test(String(sql)))
       .map(([, params]) => (params as unknown[])[3]);
     expect(eventos).not.toContain('roteiro_pergunta_feita');
     // A pergunta continua pendente: roteiro_pergunta_feita NÃO foi registrado.
-    expect(roteiro.estado.situacao.pendentes.map((n) => n.config.key)).toEqual(['nome_completo']);
+    expect(roteiro.estado.situacao.pendentes.map((n) => n.key)).toEqual(['nome_completo']);
   });
 
   it('fiado no turno: a guarda liga o descarte e o enviar do roteiro veta por ele', () => {

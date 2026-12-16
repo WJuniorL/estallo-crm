@@ -1,11 +1,10 @@
 /**
- * Fluxo de ATENDIMENTO (surface `atendimento`) — checklist linear em tempo real.
+ * ROTEIRO de atendimento — checklist linear em tempo real.
  *
- * Diferente do follow-up (retomada, conduzido pelo RELÓGIO), este fluxo é
- * conduzido pelo TURNO: a cada mensagem o executor olha o grafo pinado, calcula
- * quais perguntas (`collect`) ainda faltam e injeta isso no contexto do agente.
- * Quando os obrigatórios estão preenchidos — ou esgotaram as tentativas — o fluxo
- * conclui e as perguntas param.
+ * Conduzido pelo TURNO: a cada mensagem o executor olha o roteiro pinado,
+ * calcula quais perguntas ainda faltam e injeta isso no contexto do agente.
+ * Quando os obrigatórios estão preenchidos — ou esgotaram as tentativas — o
+ * roteiro conclui e as perguntas param.
  *
  * Regras que o dono pediu e que moram aqui:
  *  - o dado guardado é o NORMALIZADO (o agente interpreta e grava o sentido);
@@ -15,102 +14,49 @@
  *  - uma pergunta não respondida é repetida até `max_tentativas_pergunta`; depois
  *    disso é encerrada como não respondida e não bloqueia a conclusão.
  *
- * ## Por que "checklist linear" nesta versão
- *
- * O grafo completo tem condições, classificação por IA, esperas e laços — isso é
- * do motor de follow-up. Para o atendimento, a peça que resolve o problema é a
- * SEQUÊNCIA de perguntas. Esta versão suporta `trigger → collect/skill → end` por
- * arestas `always`, e REPORTA erro claro quando o grafo ramifica.
+ * Tabelas: `service_scripts` (o roteiro), `service_script_versions` (o que foi
+ * publicado), `service_script_runs` (a execução, uma viva por contato) e
+ * `service_script_events` (a trilha, sem o valor respondido).
  */
 import type pg from "pg";
 
+import { classificarInbound, type CampoPendenteParaCaptura } from "./captura";
 import {
-  flowGraphSchema,
-  type EndFinish,
-  type FlowGraph,
-  type FlowNode,
-} from "./graph-schema";
-import { classificarInbound, type CampoPendenteParaCaptura } from "./captura-do-fluxo";
+  MAX_TENTATIVAS_PADRAO,
+  roteiroSchema,
+  type AoFinalizar,
+  type Passo,
+  type Pergunta,
+  type Roteiro,
+} from "./schema";
 
-export type PassoDeAtendimento =
-  | { kind: "collect"; node: Extract<FlowNode, { type: "collect" }> }
-  | { kind: "skill"; node: Extract<FlowNode, { type: "skill" }> };
+export type PassoDeAtendimento = Passo;
 
 export interface ChecklistDeAtendimento {
-  passos: PassoDeAtendimento[];
-  fim: Extract<FlowNode, { type: "end" }>;
+  passos: Passo[];
+  aoFinalizar?: AoFinalizar;
 }
 
-export type ResultadoDoChecklist =
-  | { ok: true; checklist: ChecklistDeAtendimento }
-  | { ok: false; erro: string };
+/** Lê o documento do roteiro (versão publicada ou rascunho); `null` se não for válido. */
+export function lerRoteiro(definition: unknown): Roteiro | null {
+  const r = roteiroSchema.safeParse(definition);
+  return r.success ? r.data : null;
+}
 
-const MAX_PASSOS = 100;
-const MAX_TENTATIVAS_PADRAO = 3;
-
-/**
- * Lê a sequência de perguntas/skills do grafo, do gatilho até o Fim, seguindo
- * arestas `always`. Recusa ramificação e nós fora do vocabulário do atendimento
- * com motivo escrito.
- */
-export function mapearChecklist(graph: FlowGraph): ResultadoDoChecklist {
-  const gatilhos = graph.nodes.filter((n) => n.type === "trigger");
-  if (gatilhos.length !== 1) {
-    return { ok: false, erro: "o fluxo precisa de exatamente um nó de início" };
-  }
-
-  const porId = new Map(graph.nodes.map((n) => [n.id, n]));
-  const saidas = new Map<string, typeof graph.edges>();
-  for (const e of graph.edges) {
-    const lista = saidas.get(e.source) ?? [];
-    lista.push(e);
-    saidas.set(e.source, lista);
-  }
-
-  const passos: PassoDeAtendimento[] = [];
-  const visitados = new Set<string>();
-  let atual: FlowNode | undefined = gatilhos[0];
-
-  while (atual !== undefined) {
-    if (visitados.has(atual.id)) return { ok: false, erro: "o fluxo tem um ciclo" };
-    visitados.add(atual.id);
-    if (visitados.size > MAX_PASSOS) return { ok: false, erro: "o fluxo é longo demais" };
-
-    if (atual.type === "collect") {
-      passos.push({ kind: "collect", node: atual });
-    } else if (atual.type === "skill") {
-      passos.push({ kind: "skill", node: atual });
-    } else if (atual.type === "end") {
-      return { ok: true, checklist: { passos, fim: atual } };
-    } else if (atual.type !== "trigger") {
-      return {
-        ok: false,
-        erro: `o nó "${atual.label}" (${atual.type}) não é do atendimento — use perguntas, skills e o fim`,
-      };
-    }
-
-    const arestas = saidas.get(atual.id) ?? [];
-    if (arestas.length === 0) return { ok: false, erro: `o nó "${atual.label}" não tem saída` };
-    if (arestas.length > 1) {
-      return { ok: false, erro: "ramificação não é suportada no fluxo de atendimento nesta versão" };
-    }
-    const aresta = arestas[0]!;
-    if (aresta.condition.type !== "always") {
-      return { ok: false, erro: "no atendimento, as etapas são ligadas direto (sem condição)" };
-    }
-    atual = porId.get(aresta.target);
-  }
-
-  return { ok: false, erro: "o fluxo não termina em um nó Fim" };
+export function checklistDoRoteiro(roteiro: Roteiro): ChecklistDeAtendimento {
+  return {
+    passos: roteiro.passos,
+    ...(roteiro.ao_finalizar !== undefined ? { aoFinalizar: roteiro.ao_finalizar } : {}),
+  };
 }
 
 export interface SituacaoDoChecklist {
   /** Perguntas sem valor e ainda com tentativas disponíveis — o que perguntar. */
-  pendentes: Array<Extract<FlowNode, { type: "collect" }>>;
+  pendentes: Array<Pergunta>;
   /** Só as obrigatórias nessa condição — o que impede a conclusão. */
-  obrigatoriosPendentes: Array<Extract<FlowNode, { type: "collect" }>>;
+  obrigatoriosPendentes: Array<Pergunta>;
   /** Perguntas encerradas por não resposta (atingiram o teto de tentativas). */
-  esgotadas: Array<Extract<FlowNode, { type: "collect" }>>;
+  esgotadas: Array<Pergunta>;
   /** Nomes das skills que o fluxo puxa em paralelo. */
   skills: string[];
   /** true = não falta nenhum obrigatório (preenchido ou esgotado). */
@@ -130,18 +76,18 @@ export function situacaoDoChecklist(
   const skills: string[] = [];
 
   for (const passo of checklist.passos) {
-    if (passo.kind === "skill") {
-      skills.push(passo.node.config.skill_name);
+    if (passo.tipo === "skill") {
+      skills.push(passo.skill_name);
       continue;
     }
-    const key = passo.node.config.key;
+    const key = passo.key;
     if (valores.has(key)) continue;
     if ((tentativas[key] ?? 0) >= maxTentativas) {
-      esgotadas.push(passo.node);
+      esgotadas.push(passo);
       continue;
     }
-    pendentes.push(passo.node);
-    if (passo.node.config.required) obrigatoriosPendentes.push(passo.node);
+    pendentes.push(passo);
+    if (passo.required) obrigatoriosPendentes.push(passo);
   }
 
   return {
@@ -163,9 +109,9 @@ export function situacaoDoChecklist(
 export function campoPorChave(
   checklist: ChecklistDeAtendimento,
   key: string,
-): Extract<FlowNode, { type: "collect" }> | null {
+): Pergunta | null {
   for (const passo of checklist.passos) {
-    if (passo.kind === "collect" && passo.node.config.key === key) return passo.node;
+    if (passo.tipo === "pergunta" && passo.key === key) return passo;
   }
   return null;
 }
@@ -220,14 +166,14 @@ export function melhorFluxoPorGatilho(
 //   * a RESPOSTA vai para `contacts.custom_fields[chave]` — um só lugar para o
 //     dado do contato, já exportado ao titular e já zerado pela anonimização nos
 //     dois caminhos. Um campo que o contato JÁ tem não é perguntado;
-//   * a EXECUÇÃO é uma linha de `followup_enrollments` com status 'coletando'
-//     (0394) — fora, por construção, de tudo que o relógio do follow-up lê;
-//   * a TRILHA vai para `followup_enrollment_events` (`roteiro_*`), e o payload
+//   * a EXECUÇÃO é uma linha de `service_script_runs` com status 'collecting' —
+//     fora, por construção, de tudo que o relógio das automações lê;
+//   * a TRILHA vai para `service_script_events` (`roteiro_*`), e o payload
 //     NUNCA leva o valor respondido — só a chave do campo. A trilha não é dado
 //     pessoal, e a LGPD não precisa redigi-la;
 //   * as TENTATIVAS por pergunta são contadas da trilha (`roteiro_tentativa`).
 
-/** Os tipos de evento do roteiro em `followup_enrollment_events.event_type`. */
+/** Os tipos de evento do roteiro em `service_script_events.event_type`. */
 export const EVENTOS_DO_ROTEIRO = [
   "roteiro_iniciado",
   "roteiro_mensagem",
@@ -256,7 +202,7 @@ export interface PayloadDoEvento {
   correcao?: boolean;
   esgotadas?: string[];
   proximo_fluxo?: string;
-  proximo_enrollment_id?: string;
+  proximo_execucao_id?: string;
   motivo?: string;
 }
 
@@ -266,7 +212,7 @@ export interface PayloadDoEvento {
  */
 export function renderBlocoDeAtendimento(
   estado: EstadoDeAtendimento,
-  finalizacao?: EndFinish,
+  finalizacao?: AoFinalizar,
 ): string {
   // O "passa-bastão" do roteiro ANTERIOR (quando este foi encadeado): o que já
   // foi respondido não se repergunta, e o próximo passo da venda começa daqui.
@@ -284,7 +230,7 @@ export function renderBlocoDeAtendimento(
   }
 
   const linhas = estado.situacao.pendentes.map((n) => {
-    const cfg = n.config;
+    const cfg = n;
     const obrig = cfg.required ? "obrigatória" : "opcional";
     const opcoes =
       cfg.type === "select" && (cfg.options?.length ?? 0) > 0
@@ -311,17 +257,16 @@ export function renderBlocoDeAtendimento(
 /** O mínimo do `pg.Pool` que o roteiro usa — o teste injeta um dublê. */
 export type BancoDoRoteiro = Pick<pg.Pool, "query">;
 
-export interface EnrollmentDeAtendimento {
+export interface ExecucaoDoRoteiro {
   id: string;
-  pointer_id: string;
+  script_id: string;
   version_id: string;
   contact_id: string;
-  current_node_id: string;
   status: string;
 }
 
 export interface EstadoDeAtendimento {
-  enrollment: EnrollmentDeAtendimento;
+  execucao: ExecucaoDoRoteiro;
   nomeDoFluxo: string;
   checklist: ChecklistDeAtendimento;
   /** Valor atual de cada chave do checklist em `contacts.custom_fields`. */
@@ -362,9 +307,9 @@ export function valoresDoChecklist(
       : {};
   const valores: Record<string, string> = {};
   for (const passo of checklist.passos) {
-    if (passo.kind !== "collect") continue;
-    const texto = comoTexto(cf[passo.node.config.key]);
-    if (texto !== null) valores[passo.node.config.key] = texto;
+    if (passo.tipo !== "pergunta") continue;
+    const texto = comoTexto(cf[passo.key]);
+    if (texto !== null) valores[passo.key] = texto;
   }
   return valores;
 }
@@ -382,8 +327,8 @@ async function lerCamposDoContato(
 }
 
 /**
- * Roteiro EM ANDAMENTO de um contato (enrollment 'coletando' de um pointer
- * `atendimento` ativo). `null` quando não há roteiro ou o grafo é irrecuperável.
+ * Roteiro EM ANDAMENTO de um contato (execução 'collecting' de um roteiro
+ * ativo). `null` quando não há roteiro ou a definição é irrecuperável.
  */
 export async function carregarEstadoDeAtendimento(
   db: BancoDoRoteiro,
@@ -391,46 +336,43 @@ export async function carregarEstadoDeAtendimento(
 ): Promise<EstadoDeAtendimento | null> {
   const { rows } = await db.query<{
     id: string;
-    pointer_id: string;
+    script_id: string;
     version_id: string;
     contact_id: string;
-    current_node_id: string;
     status: string;
     nome: string;
-    graph: unknown;
+    definition: unknown;
   }>(
-    `select e.id, e.pointer_id, e.version_id, e.contact_id, e.current_node_id, e.status,
-            p.name as nome, v.graph
-       from followup_enrollments e
-       join followup_flow_pointers p on p.id = e.pointer_id and p.organization_id = e.organization_id
-       join followup_flow_versions v on v.id = e.version_id and v.organization_id = e.organization_id
-      where e.organization_id = $1
-        and e.contact_id = $2
-        and e.status = 'coletando'
-        and p.surface = 'atendimento'
-        -- Roteiro DESATIVADO para de guiar na hora (achado da auditoria do
-        -- autor): o enrollment fica parado e volta se o roteiro voltar a 'active'.
-        and p.status = 'active'
+    `select r.id, r.script_id, r.version_id, r.contact_id, r.status,
+            s.name as nome, v.definition
+       from service_script_runs r
+       join service_scripts s on s.id = r.script_id and s.organization_id = r.organization_id
+       join service_script_versions v on v.id = r.version_id and v.organization_id = r.organization_id
+      where r.organization_id = $1
+        and r.contact_id = $2
+        and r.status = 'collecting'
+        -- Roteiro DESATIVADO para de guiar na hora: a execução fica parada e
+        -- volta se o roteiro voltar a 'active'.
+        and s.status = 'active'
       limit 1`,
     [args.organizationId, args.contactId],
   );
   const row = rows[0];
   if (!row) return null;
 
-  const parsed = flowGraphSchema.safeParse(row.graph);
-  if (!parsed.success) return null;
-  const checklist = mapearChecklist(parsed.data);
-  if (!checklist.ok) return null;
+  const roteiro = lerRoteiro(row.definition);
+  if (roteiro === null) return null;
+  const checklist = checklistDoRoteiro(roteiro);
 
   const valores = valoresDoChecklist(
-    checklist.checklist,
+    checklist,
     await lerCamposDoContato(db, args.organizationId, args.contactId),
   );
 
   const { rows: contagem } = await db.query<{ tipo: string; campo: string | null; n: number }>(
     `select event_type as tipo, payload->>'campo' as campo, count(*)::int as n
-       from followup_enrollment_events
-      where organization_id = $1 and enrollment_id = $2
+       from service_script_events
+      where organization_id = $1 and run_id = $2
         and event_type in ('roteiro_tentativa', 'roteiro_pergunta_feita')
       group by 1, 2`,
     [args.organizationId, row.id],
@@ -443,29 +385,28 @@ export async function carregarEstadoDeAtendimento(
     else tentativas[c.campo] = c.n;
   }
 
-  const maxTentativas = parsed.data.settings?.max_tentativas_pergunta ?? MAX_TENTATIVAS_PADRAO;
+  const maxTentativas = roteiro.max_tentativas_pergunta;
   const notaAnterior = await resumoDoRoteiroAnterior(db, {
     organizationId: args.organizationId,
     contactId: args.contactId,
-    enrollmentAtual: row.id,
+    execucaoAtual: row.id,
   });
 
   return {
-    enrollment: {
+    execucao: {
       id: row.id,
-      pointer_id: row.pointer_id,
+      script_id: row.script_id,
       version_id: row.version_id,
       contact_id: row.contact_id,
-      current_node_id: row.current_node_id,
       status: row.status,
     },
     nomeDoFluxo: row.nome,
-    checklist: checklist.checklist,
+    checklist,
     valores,
     tentativas,
     perguntasFeitas,
     maxTentativas,
-    situacao: situacaoDoChecklist(checklist.checklist, new Set(Object.keys(valores)), {
+    situacao: situacaoDoChecklist(checklist, new Set(Object.keys(valores)), {
       tentativas,
       maxTentativas,
     }),
@@ -476,33 +417,31 @@ export async function carregarEstadoDeAtendimento(
 /** Resumo, montado dos campos, do último roteiro CONCLUÍDO do contato. */
 async function resumoDoRoteiroAnterior(
   db: BancoDoRoteiro,
-  args: { organizationId: string; contactId: string; enrollmentAtual: string },
+  args: { organizationId: string; contactId: string; execucaoAtual: string },
 ): Promise<string | null> {
-  const { rows } = await db.query<{ nome: string; graph: unknown }>(
-    `select p.name as nome, v.graph
-       from followup_enrollments e
-       join followup_flow_pointers p on p.id = e.pointer_id and p.organization_id = e.organization_id
-       join followup_flow_versions v on v.id = e.version_id and v.organization_id = e.organization_id
-      where e.organization_id = $1
-        and e.contact_id = $2
-        and e.id <> $3
-        and e.status = 'completed'
-        and p.surface = 'atendimento'
-      order by e.completed_at desc nulls last
+  const { rows } = await db.query<{ nome: string; definition: unknown }>(
+    `select s.name as nome, v.definition
+       from service_script_runs r
+       join service_scripts s on s.id = r.script_id and s.organization_id = r.organization_id
+       join service_script_versions v on v.id = r.version_id and v.organization_id = r.organization_id
+      where r.organization_id = $1
+        and r.contact_id = $2
+        and r.id <> $3
+        and r.status = 'completed'
+      order by r.completed_at desc nulls last
       limit 1`,
-    [args.organizationId, args.contactId, args.enrollmentAtual],
+    [args.organizationId, args.contactId, args.execucaoAtual],
   );
   const row = rows[0];
   if (!row) return null;
-  const parsed = flowGraphSchema.safeParse(row.graph);
-  if (!parsed.success) return null;
-  const checklist = mapearChecklist(parsed.data);
-  if (!checklist.ok) return null;
+  const roteiro = lerRoteiro(row.definition);
+  if (roteiro === null) return null;
+  const checklist = checklistDoRoteiro(roteiro);
   const valores = valoresDoChecklist(
-    checklist.checklist,
+    checklist,
     await lerCamposDoContato(db, args.organizationId, args.contactId),
   );
-  return montarResumoDoRoteiro({ nomeDoFluxo: row.nome, checklist: checklist.checklist, valores });
+  return montarResumoDoRoteiro({ nomeDoFluxo: row.nome, checklist, valores });
 }
 
 /**
@@ -527,28 +466,28 @@ export async function gravarRespostaNoContato(
 /**
  * Registra um evento na trilha. Devolve se a linha entrou — com
  * `idempotencyKey`, uma chave repetida não entra (índice único
- * `idx_followup_events_idem`), e é isso que torna o roteiro idempotente.
+ * `idx_service_script_events_idem`), e é isso que torna o roteiro idempotente.
  */
 export async function registrarEventoDoRoteiro(
   db: BancoDoRoteiro,
   args: {
     organizationId: string;
-    enrollmentId: string;
+    execucaoId: string;
     tipo: EventoDoRoteiro;
-    nodeId?: string | null;
+    passoId?: string | null;
     payload?: PayloadDoEvento;
     idempotencyKey?: string;
   },
 ): Promise<boolean> {
   const r = await db.query(
-    `insert into followup_enrollment_events
-        (organization_id, enrollment_id, node_id, event_type, payload, idempotency_key)
+    `insert into service_script_events
+        (organization_id, run_id, step_id, event_type, payload, idempotency_key)
      values ($1, $2, $3, $4, $5::jsonb, $6)
      on conflict do nothing`,
     [
       args.organizationId,
-      args.enrollmentId,
-      args.nodeId ?? null,
+      args.execucaoId,
+      args.passoId ?? null,
       args.tipo,
       JSON.stringify(args.payload ?? {}),
       args.idempotencyKey ?? null,
@@ -565,11 +504,11 @@ export async function registrarEventoDoRoteiro(
  */
 export async function reivindicarMensagemDoRoteiro(
   db: BancoDoRoteiro,
-  args: { organizationId: string; enrollmentId: string; messageId: string },
+  args: { organizationId: string; execucaoId: string; messageId: string },
 ): Promise<boolean> {
   return registrarEventoDoRoteiro(db, {
     organizationId: args.organizationId,
-    enrollmentId: args.enrollmentId,
+    execucaoId: args.execucaoId,
     tipo: "roteiro_mensagem",
     idempotencyKey: `roteiro_msg:${args.messageId}`,
   });
@@ -634,15 +573,15 @@ export async function registrarTentativaDoTurno(
 
   await registrarEventoDoRoteiro(db, {
     organizationId: args.organizationId,
-    enrollmentId: estado.enrollment.id,
+    execucaoId: estado.execucao.id,
     tipo: "roteiro_tentativa",
-    nodeId: primeira.id,
-    payload: { campo: primeira.config.key },
+    passoId: primeira.id,
+    payload: { campo: primeira.key },
   });
 
   const tentativas = {
     ...estado.tentativas,
-    [primeira.config.key]: (estado.tentativas[primeira.config.key] ?? 0) + 1,
+    [primeira.key]: (estado.tentativas[primeira.key] ?? 0) + 1,
   };
   const atualizado = recomputarSituacao(estado, new Set(Object.keys(estado.valores)), tentativas);
   if (!atualizado.situacao.completo) return { estado: atualizado, concluiu: false };
@@ -672,14 +611,14 @@ function recomputarSituacao(
 
 /** O campo pendente como a captura determinística o enxerga. */
 function comoCampoParaCaptura(
-  no: Extract<FlowNode, { type: "collect" }>,
+  no: Pergunta,
 ): CampoPendenteParaCaptura {
   return {
-    key: no.config.key,
-    label: no.config.label,
-    type: no.config.type,
-    ...(no.config.options !== undefined ? { options: no.config.options } : {}),
-    ...(no.config.question !== undefined ? { question: no.config.question } : {}),
+    key: no.key,
+    label: no.label,
+    type: no.type,
+    ...(no.options !== undefined ? { options: no.options } : {}),
+    ...(no.question !== undefined ? { question: no.question } : {}),
   };
 }
 
@@ -688,7 +627,7 @@ export interface ResultadoDoInbound {
   /** true = o roteiro concluiu neste processamento. */
   concluiu: boolean;
   /** Ação de finalização, quando concluiu. */
-  finalizacao?: EndFinish;
+  finalizacao?: AoFinalizar;
 }
 
 /**
@@ -715,12 +654,12 @@ export async function processarInboundDoFluxo(
   },
 ): Promise<ResultadoDoInbound> {
   const { estado } = args;
-  const contactId = estado.enrollment.contact_id;
+  const contactId = estado.execucao.contact_id;
 
   if (args.messageId !== undefined && args.messageId !== null) {
     const primeiraVez = await reivindicarMensagemDoRoteiro(db, {
       organizationId: args.organizationId,
-      enrollmentId: estado.enrollment.id,
+      execucaoId: estado.execucao.id,
       messageId: args.messageId,
     });
     if (!primeiraVez) return { estado, concluiu: false };
@@ -734,14 +673,14 @@ export async function processarInboundDoFluxo(
     for (const v of args.validacoes) {
       const node = campoPorChave(estado.checklist, v.campo);
       if (node === null) continue;
-      const ehPendente = estado.situacao.pendentes.some((n) => n.config.key === v.campo);
+      const ehPendente = estado.situacao.pendentes.some((n) => n.key === v.campo);
       const ehCorrecao =
-        !ehPendente && node.config.permite_correcao && estado.valores[v.campo] !== undefined;
+        !ehPendente && node.permite_correcao && estado.valores[v.campo] !== undefined;
       // RESPOSTA TARDIA: a pergunta foi encerrada por não resposta (teto), mas o
       // cliente finalmente a informou. Gravar é melhor que perder o dado — era o
       // que acontecia (medido pelo autor: CPF informado após esgotar caiu no vazio).
       const ehEsgotada =
-        !ehPendente && estado.situacao.esgotadas.some((n) => n.config.key === v.campo);
+        !ehPendente && estado.situacao.esgotadas.some((n) => n.key === v.campo);
       if (!ehPendente && !ehCorrecao && !ehEsgotada) continue;
       // NO-OP: o valor não mudou — não é resposta nova.
       if (v.valor === "" || v.valor === (valoresNovos[v.campo] ?? "")) continue;
@@ -754,9 +693,9 @@ export async function processarInboundDoFluxo(
       if (!gravou) continue;
       await registrarEventoDoRoteiro(db, {
         organizationId: args.organizationId,
-        enrollmentId: estado.enrollment.id,
+        execucaoId: estado.execucao.id,
         tipo: "roteiro_resposta",
-        nodeId: node.id,
+        passoId: node.id,
         payload: { campo: v.campo, origem: "validador", ...(ehCorrecao ? { correcao: true } : {}) },
       });
       valoresNovos[v.campo] = v.valor;
@@ -780,8 +719,8 @@ export async function processarInboundDoFluxo(
   // resposta a ela (nem desvio dela), e não conta tentativa. A captura só vale
   // para o que tem lastro próprio no texto (data, número, CPF, opção escrita);
   // um "sim" solto, sem a pergunta, não é resposta de nada.
-  if (!estado.perguntasFeitas.has(primeiro.config.key)) {
-    if (leitura.resultado !== "respondeu" || primeiro.config.type === "boolean") {
+  if (!estado.perguntasFeitas.has(primeiro.key)) {
+    if (leitura.resultado !== "respondeu" || primeiro.type === "boolean") {
       return { estado, concluiu: false };
     }
   }
@@ -789,10 +728,10 @@ export async function processarInboundDoFluxo(
   if (leitura.resultado === "desviou") {
     await registrarEventoDoRoteiro(db, {
       organizationId: args.organizationId,
-      enrollmentId: estado.enrollment.id,
+      execucaoId: estado.execucao.id,
       tipo: "roteiro_fora_do_fluxo",
-      nodeId: primeiro.id,
-      payload: { campo: primeiro.config.key },
+      passoId: primeiro.id,
+      payload: { campo: primeiro.key },
     });
     return { estado, concluiu: false };
   }
@@ -801,18 +740,18 @@ export async function processarInboundDoFluxo(
     const gravou = await gravarRespostaNoContato(db, {
       organizationId: args.organizationId,
       contactId,
-      campo: primeiro.config.key,
+      campo: primeiro.key,
       valor: leitura.captura.valor,
     });
     if (!gravou) return { estado, concluiu: false };
     await registrarEventoDoRoteiro(db, {
       organizationId: args.organizationId,
-      enrollmentId: estado.enrollment.id,
+      execucaoId: estado.execucao.id,
       tipo: "roteiro_resposta",
-      nodeId: primeiro.id,
-      payload: { campo: primeiro.config.key, origem: "captura" },
+      passoId: primeiro.id,
+      payload: { campo: primeiro.key, origem: "captura" },
     });
-    const valores = { ...estado.valores, [primeiro.config.key]: leitura.captura.valor };
+    const valores = { ...estado.valores, [primeiro.key]: leitura.captura.valor };
     return concluirSeCompleto(db, args, recomputarSituacao({ ...estado, valores }, new Set(Object.keys(valores))));
   }
 
@@ -828,8 +767,8 @@ export async function processarInboundDoFluxo(
     : { estado: r.estado, concluiu: false };
 }
 
-function finalizacaoDe(estado: EstadoDeAtendimento): { finalizacao?: EndFinish } {
-  const fim = estado.checklist.fim.config.ao_finalizar;
+function finalizacaoDe(estado: EstadoDeAtendimento): { finalizacao?: AoFinalizar } {
+  const fim = estado.checklist.aoFinalizar;
   return fim !== undefined ? { finalizacao: fim } : {};
 }
 
@@ -859,8 +798,8 @@ export function montarResumoDoRoteiro(estado: {
   valores: Record<string, string>;
 }): string {
   const linhas = estado.checklist.passos
-    .filter((p): p is Extract<PassoDeAtendimento, { kind: "collect" }> => p.kind === "collect")
-    .map((p) => `${p.node.config.label}: ${estado.valores[p.node.config.key] ?? "(não respondido)"}`);
+    .filter((p): p is Pergunta => p.tipo === "pergunta")
+    .map((p) => `${p.label}: ${estado.valores[p.key] ?? "(não respondido)"}`);
   return `Roteiro "${estado.nomeDoFluxo}" — ${linhas.join("; ")}`.slice(0, 2000);
 }
 
@@ -874,73 +813,71 @@ export function montarResumoDoRoteiro(estado: {
 export async function finalizarFluxoDeAtendimento(
   db: BancoDoRoteiro,
   args: { organizationId: string; estado: EstadoDeAtendimento; messageId?: string | null },
-): Promise<{ finalizacao?: EndFinish; proximoEnrollmentId: string | null }> {
+): Promise<{ finalizacao?: AoFinalizar; proximaExecucaoId: string | null }> {
   const { estado } = args;
-  const fim = estado.checklist.fim.config.ao_finalizar;
-  const esgotadas = estado.situacao.esgotadas.map((n) => n.config.key);
+  const fim = estado.checklist.aoFinalizar;
+  const esgotadas = estado.situacao.esgotadas.map((n) => n.key);
 
   const r = await db.query(
-    `update followup_enrollments
+    `update service_script_runs
         set status = 'completed',
             outcome = $3,
             completed_at = now(),
             updated_at = now()
-      where organization_id = $1 and id = $2 and status = 'coletando'`,
-    [args.organizationId, estado.enrollment.id, esgotadas.length > 0 ? "exhausted" : "converted"],
+      where organization_id = $1 and id = $2 and status = 'collecting'`,
+    [args.organizationId, estado.execucao.id, esgotadas.length > 0 ? "exhausted" : "converted"],
   );
   // Outro processamento já fechou (turno concorrente): não emite nem encadeia de novo.
   if ((r.rowCount ?? 0) === 0) {
-    return { ...(fim !== undefined ? { finalizacao: fim } : {}), proximoEnrollmentId: null };
+    return { ...(fim !== undefined ? { finalizacao: fim } : {}), proximaExecucaoId: null };
   }
   await registrarEventoDoRoteiro(db, {
     organizationId: args.organizationId,
-    enrollmentId: estado.enrollment.id,
+    execucaoId: estado.execucao.id,
     tipo: "roteiro_concluido",
-    nodeId: estado.checklist.fim.id,
     payload: esgotadas.length > 0 ? { esgotadas } : {},
   });
 
-  let proximoEnrollmentId: string | null = null;
+  let proximaExecucaoId: string | null = null;
   // Autoencadeamento (roteiro → ele mesmo) é ignorado: seria laço sem fim. Um
   // vínculo A→B→A é configuração do dono e só avança um passo por turno.
-  if (fim?.tipo === "proximo_fluxo" && fim.fluxo !== estado.enrollment.pointer_id) {
-    proximoEnrollmentId = await iniciarFluxoDeAtendimento(db, {
+  if (fim?.tipo === "proximo_fluxo" && fim.fluxo !== estado.execucao.script_id) {
+    proximaExecucaoId = await iniciarFluxoDeAtendimento(db, {
       organizationId: args.organizationId,
-      contactId: estado.enrollment.contact_id,
-      flowPointerId: fim.fluxo,
+      contactId: estado.execucao.contact_id,
+      roteiroId: fim.fluxo,
       origem: "encadeamento",
     });
-    if (proximoEnrollmentId !== null) {
+    if (proximaExecucaoId !== null) {
       await registrarEventoDoRoteiro(db, {
         organizationId: args.organizationId,
-        enrollmentId: estado.enrollment.id,
+        execucaoId: estado.execucao.id,
         tipo: "roteiro_encadeou",
-        nodeId: estado.checklist.fim.id,
-        payload: { proximo_fluxo: fim.fluxo, proximo_enrollment_id: proximoEnrollmentId },
+        payload: { proximo_fluxo: fim.fluxo, proximo_execucao_id: proximaExecucaoId },
       });
     }
   }
 
-  return { ...(fim !== undefined ? { finalizacao: fim } : {}), proximoEnrollmentId };
+  return { ...(fim !== undefined ? { finalizacao: fim } : {}), proximaExecucaoId };
 }
 
 /**
  * Um roteiro que este contato JÁ concluiu só começa de novo se o próprio
- * roteiro permitir (`settings.pode_recomecar`, padrão não). Contribuição de
+ * roteiro permitir (`pode_recomecar`, padrão não). Contribuição de
  * @vgamkt (#1130); a escolha por roteiro é a decisão do doc 69.
  */
 export function podeComecarParaOContato(
-  settings: FlowGraph["settings"],
+  roteiro: Pick<Roteiro, "pode_recomecar">,
   jaConcluiu: boolean,
 ): boolean {
-  return !jaConcluiu || settings?.pode_recomecar === true;
+  return !jaConcluiu || roteiro.pode_recomecar === true;
 }
 
-/** `exists` do enrollment CONCLUÍDO do roteiro `p` para o contato no parâmetro dado. */
+/** `exists` da execução CONCLUÍDA do roteiro `p` para o contato no parâmetro dado. */
 const jaConcluiuSql = (parametroDoContato: string) => `exists (
-         select 1 from followup_enrollments e
+         select 1 from service_script_runs e
           where e.organization_id = p.organization_id
-            and e.pointer_id = p.id
+            and e.script_id = p.id
             and e.contact_id = ${parametroDoContato}
             and e.status = 'completed'
        ) as ja_concluiu`;
@@ -958,22 +895,21 @@ export async function escolherFluxoPeloGatilho(
   args: { organizationId: string; contactId: string; texto: string | null },
 ): Promise<{ id: string; nome: string } | null> {
   if (!args.texto) return null;
-  const { rows } = await db.query<{ id: string; nome: string; graph: unknown; ja_concluiu: boolean }>(
-    `select p.id, p.name as nome, v.graph,
+  const { rows } = await db.query<{ id: string; nome: string; definition: unknown; ja_concluiu: boolean }>(
+    `select p.id, p.name as nome, v.definition,
        ${jaConcluiuSql("$2")}
-       from followup_flow_pointers p
-       join followup_flow_versions v on v.id = p.active_version_id and v.organization_id = p.organization_id
+       from service_scripts p
+       join service_script_versions v on v.id = p.active_version_id and v.organization_id = p.organization_id
       where p.organization_id = $1
-        and p.surface = 'atendimento'
         and p.status = 'active'`,
     [args.organizationId, args.contactId],
   );
   const fluxos: FluxoComGatilhos[] = [];
   for (const row of rows) {
-    const parsed = flowGraphSchema.safeParse(row.graph);
-    if (!parsed.success) continue;
-    if (!podeComecarParaOContato(parsed.data.settings, row.ja_concluiu === true)) continue;
-    const gatilhos = parsed.data.settings?.gatilhos ?? [];
+    const roteiro = lerRoteiro(row.definition);
+    if (roteiro === null) continue;
+    if (!podeComecarParaOContato(roteiro, row.ja_concluiu === true)) continue;
+    const gatilhos = roteiro.gatilhos ?? [];
     if (gatilhos.length > 0) fluxos.push({ id: row.id, nome: row.nome, gatilhos });
   }
   const melhor = melhorFluxoPorGatilho(fluxos, args.texto);
@@ -981,10 +917,10 @@ export async function escolherFluxoPeloGatilho(
 }
 
 /**
- * Começa um roteiro para o contato. Devolve o id do enrollment, ou `null`
+ * Começa um roteiro para o contato. Devolve o id da execução, ou `null`
  * quando não é para começar: roteiro de outra organização, inativo, sem versão,
- * grafo que o motor não percorre, o contato já tem um roteiro 'coletando'
- * (índice `idx_followup_enrollments_um_roteiro_coletando` — 23505 não é erro),
+ * definição inválida, o contato já tem um roteiro 'collecting'
+ * (índice `idx_service_script_runs_um_vivo` — 23505 não é erro),
  * ou o contato já concluiu este roteiro e ele não pode recomeçar. Esta é a
  * guarda de TODAS as entradas (gatilho, roteador, encadeamento).
  */
@@ -993,77 +929,69 @@ export async function iniciarFluxoDeAtendimento(
   args: {
     organizationId: string;
     contactId: string;
-    flowPointerId: string;
+    roteiroId: string;
     conversationId?: string | null;
     origem: "gatilho" | "roteador" | "encadeamento";
   },
 ): Promise<string | null> {
   const { rows } = await db.query<{
     active_version_id: string | null;
-    graph: unknown;
+    definition: unknown;
     ja_concluiu: boolean;
   }>(
-    `select p.active_version_id, v.graph,
+    `select p.active_version_id, v.definition,
        ${jaConcluiuSql("$3")}
-       from followup_flow_pointers p
-       join followup_flow_versions v on v.id = p.active_version_id and v.organization_id = p.organization_id
+       from service_scripts p
+       join service_script_versions v on v.id = p.active_version_id and v.organization_id = p.organization_id
       where p.organization_id = $1
         and p.id = $2
-        and p.status = 'active'
-        and p.surface = 'atendimento'`,
-    [args.organizationId, args.flowPointerId, args.contactId],
+        and p.status = 'active'`,
+    [args.organizationId, args.roteiroId, args.contactId],
   );
   const row = rows[0];
   if (!row || row.active_version_id === null) return null;
 
-  const parsed = flowGraphSchema.safeParse(row.graph);
-  if (!parsed.success) return null;
-  if (!podeComecarParaOContato(parsed.data.settings, row.ja_concluiu === true)) return null;
-  const checklist = mapearChecklist(parsed.data);
-  if (!checklist.ok) return null;
-  const inicio = parsed.data.nodes.find((n) => n.type === "trigger")?.id;
-  if (inicio === undefined) return null;
+  const roteiro = lerRoteiro(row.definition);
+  if (roteiro === null) return null;
+  if (!podeComecarParaOContato(roteiro, row.ja_concluiu === true)) return null;
 
-  let enrollmentId: string | null;
+  let execucaoId: string | null;
   try {
-    // `next_eval_at` NULO de propósito: 'coletando' é conduzido pelo turno e
-    // não tem relógio (0394). Omitir a coluna daria o default `now()`.
+    // 'collecting' é conduzido pelo turno e não tem relógio.
     const { rows: criado } = await db.query<{ id: string }>(
-      `insert into followup_enrollments
-          (organization_id, pointer_id, version_id, contact_id, conversation_id, current_node_id, status, next_eval_at)
-       values ($1, $2, $3, $4, $5, $6, 'coletando', null)
+      `insert into service_script_runs
+          (organization_id, script_id, version_id, contact_id, conversation_id, status)
+       values ($1, $2, $3, $4, $5, 'collecting')
        returning id`,
       [
         args.organizationId,
-        args.flowPointerId,
+        args.roteiroId,
         row.active_version_id,
         args.contactId,
         args.conversationId ?? null,
-        inicio,
       ],
     );
-    enrollmentId = criado[0]?.id ?? null;
+    execucaoId = criado[0]?.id ?? null;
   } catch (err) {
     if ((err as { code?: string }).code === "23505") return null;
     throw err;
   }
-  if (enrollmentId !== null) {
+  if (execucaoId !== null) {
     await registrarEventoDoRoteiro(db, {
       organizationId: args.organizationId,
-      enrollmentId,
+      execucaoId,
       tipo: "roteiro_iniciado",
-      nodeId: inicio,
       payload: { origem: args.origem },
     });
   }
-  return enrollmentId;
+  return execucaoId;
 }
 
 /**
- * Encerra, em lote, o roteiro 'coletando' cujo prazo venceu (0397,
- * `fn_encerrar_roteiros_vencidos`: sem mensagem lida há mais de
- * `settings.expira_em_horas`, padrão 72 h, com o evento `roteiro_expirado`).
- * Chamado pelo relógio do follow-up. Devolve quantos encerrou.
+ * Encerra, em lote, o roteiro 'collecting' cujo prazo venceu
+ * (`fn_encerrar_roteiros_vencidos`: sem mensagem lida há mais de
+ * `expira_em_horas`, padrão 72 h, com o evento `roteiro_expirado`).
+ * Chamado pelo relógio. Devolve quantos encerrou.
  */
 export async function encerrarRoteirosVencidos(
   db: { rpc(fn: string, args: Record<string, unknown>): PromiseLike<{ data: unknown; error: { message: string } | null }> },

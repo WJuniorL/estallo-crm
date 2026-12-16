@@ -1,41 +1,32 @@
 import { notFound, redirect } from "next/navigation";
 
-import { carregarFluxoParaEdicao } from "@/lib/followup/editar";
 import { requireAuth, resolveActiveOrg } from "@/lib/auth/server";
 import { ROLE_RANK } from "@/lib/auth/types";
 import { createClient } from "@/lib/supabase/server";
-import { FlowBuilder } from "../../followups/[id]/_components/FlowBuilder";
+import type { RoteiroCompleto } from "@/hooks/roteiros/useRoteiros";
+import { EditorDeRoteiro } from "../_components/EditorDeRoteiro";
 
 export const dynamic = "force-dynamic";
 
-/**
- * Editor de um fluxo de ATENDIMENTO. Reusa o MESMO construtor dos Follow-ups,
- * mas vive numa rota própria: abrir um fluxo daqui não joga o usuário na lista
- * de Follow-ups (era o que acontecia quando a lista linkava para
- * `/app/ai/followups/<id>`).
- */
-export default async function AtendimentoFlowBuilderPage({
-  params,
-}: {
-  params: Promise<{ id: string }>;
-}) {
+const UUID_RX = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+
+export default async function EditorDeRoteiroPage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
+  if (!UUID_RX.test(id)) notFound();
 
   const user = await requireAuth();
   const activeOrg = await resolveActiveOrg(user);
   if (!activeOrg) redirect("/app");
-  if (ROLE_RANK[activeOrg.role] < ROLE_RANK.manager) {
-    redirect("/403");
-  }
+  if (ROLE_RANK[activeOrg.role] < ROLE_RANK.manager) redirect("/403");
 
   const supabase = await createClient();
-  const flow = await carregarFluxoParaEdicao(supabase, { orgId: activeOrg.orgId, id });
-  // Um fluxo de follow-up não abre aqui (nem um roteiro no editor de follow-up).
-  if (!flow || flow.surface !== "atendimento") notFound();
+  const { data } = await supabase
+    .from("service_scripts")
+    .select("id, name, status, active_version_id, draft, created_at, updated_at")
+    .eq("organization_id", activeOrg.orgId)
+    .eq("id", id)
+    .maybeSingle();
+  if (!data) notFound();
 
-  return (
-    <div className="flex h-full flex-col">
-      <FlowBuilder flowId={id} initialData={flow} />
-    </div>
-  );
+  return <EditorDeRoteiro inicial={data as unknown as RoteiroCompleto} canWrite />;
 }

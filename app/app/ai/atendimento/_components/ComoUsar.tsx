@@ -31,18 +31,18 @@ export function ComoUsar({ t }: { t: Traduzir }) {
             <li>{t("Crie o roteiro e dê um nome.")}</li>
             <li>
               {t(
-                "No Início, escreva as palavras-gatilho: quando a mensagem do cliente tiver uma delas, o roteiro começa sozinho. Ele também pode começar por uma intenção em IA › Roteadores.",
+                "Em “Quando começa”, escreva as palavras-gatilho: quando a mensagem do cliente tiver uma delas, o roteiro começa sozinho. Ele também pode começar por uma intenção em IA › Roteadores.",
               )}
             </li>
             <li>
               {t(
-                "Adicione uma Pergunta para cada dado, com uma chave curta (ex.: cidade), o tipo e se é obrigatória. O tipo CPF confere o dígito verificador.",
+                "Adicione uma Pergunta para cada dado: o que perguntar, o tipo da resposta e se é obrigatória. O tipo CPF confere o dígito verificador.",
               )}
             </li>
             <li>{t("Se quiser, adicione uma Skill — um procedimento da loja que a IA usa naquele passo.")}</li>
             <li>
               {t(
-                "Ligue as caixas em linha, do Início ao Fim. No Fim, escolha o que acontece ao concluir: nada, orientar a IA, chamar uma skill ou começar outro roteiro.",
+                "Ponha os passos na ordem em que a IA deve seguir. Em \"Ao concluir\", escolha o que acontece no fim: nada, orientar a IA, chamar uma skill ou começar outro roteiro.",
               )}
             </li>
             <li>{t("Publique.")}</li>

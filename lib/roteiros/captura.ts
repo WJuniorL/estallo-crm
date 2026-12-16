@@ -21,7 +21,7 @@
  */
 import { isValidCpf } from "@/lib/legal/perfil-do-pais";
 
-import type { ContactFlowFieldType } from "./graph-schema";
+import type { TipoDeCampo as ContactFlowFieldType } from "./schema";
 
 /** O mínimo que a captura precisa saber de um campo pendente. */
 export interface CampoPendenteParaCaptura {

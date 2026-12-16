@@ -3,12 +3,11 @@
  * ficha do contato e o painel da conversa (achado 1 da prova prática do #1130:
  * o dado ia para o banco e não aparecia em tela nenhuma).
  *
- * O valor vem de `contacts.custom_fields` (onde o roteiro grava, PR 1) e o
- * rótulo e a ordem, do grafo publicado do roteiro. Sem modelo: o resumo é
+ * O valor vem de `contacts.custom_fields` (onde o roteiro grava) e o
+ * rótulo e a ordem, da versão publicada do roteiro. Sem modelo: o resumo é
  * montado dos campos (decisão do titular, 23/09).
  */
-import { flowGraphSchema } from "./graph-schema";
-import { mapearChecklist, valoresDoChecklist } from "./atendimento";
+import { checklistDoRoteiro, lerRoteiro, valoresDoChecklist } from "./roteiro";
 
 export interface CampoDoRoteiro {
   key: string;
@@ -18,7 +17,7 @@ export interface CampoDoRoteiro {
 }
 
 export interface RoteiroDoContato {
-  enrollment_id: string;
+  execucao_id: string;
   nome: string;
   status: string;
   iniciado_em: string;
@@ -32,7 +31,7 @@ export interface LinhaDoRoteiro {
   started_at: string;
   completed_at: string | null;
   nome: string;
-  graph: unknown;
+  definition: unknown;
 }
 
 /** Puro: as linhas do banco viram o que a tela mostra, na ordem das perguntas. */
@@ -42,21 +41,18 @@ export function montarRoteirosDoContato(
 ): RoteiroDoContato[] {
   const saida: RoteiroDoContato[] = [];
   for (const linha of linhas) {
-    const grafo = flowGraphSchema.safeParse(linha.graph);
-    if (!grafo.success) continue;
-    const checklist = mapearChecklist(grafo.data);
-    if (!checklist.ok) continue;
-    const valores = valoresDoChecklist(checklist.checklist, customFields);
+    const roteiro = lerRoteiro(linha.definition);
+    if (roteiro === null) continue;
+    const checklist = checklistDoRoteiro(roteiro);
+    const valores = valoresDoChecklist(checklist, customFields);
     saida.push({
-      enrollment_id: linha.id,
+      execucao_id: linha.id,
       nome: linha.nome,
       status: linha.status,
       iniciado_em: linha.started_at,
       concluido_em: linha.completed_at,
-      campos: checklist.checklist.passos.flatMap((p) =>
-        p.kind === "collect"
-          ? [{ key: p.node.config.key, label: p.node.config.label, valor: valores[p.node.config.key] ?? null }]
-          : [],
+      campos: checklist.passos.flatMap((p) =>
+        p.tipo === "pergunta" ? [{ key: p.key, label: p.label, valor: valores[p.key] ?? null }] : [],
       ),
     });
   }

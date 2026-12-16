@@ -1971,10 +1971,10 @@ export type Database = {
             referencedColumns: ["id"]
           },
           {
-            foreignKeyName: "ai_router_members_flow_pointer_mesma_org"
+            foreignKeyName: "ai_router_members_roteiro_mesma_org"
             columns: ["organization_id", "flow_pointer_id"]
             isOneToOne: false
-            referencedRelation: "followup_flow_pointers"
+            referencedRelation: "service_scripts"
             referencedColumns: ["organization_id", "id"]
           },
           {
@@ -11248,6 +11248,171 @@ export type Database = {
             columns: ["organization_id"]
             isOneToOne: false
             referencedRelation: "organizations"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      service_script_events: {
+        Row: {
+          created_at: string
+          event_type: string
+          id: string
+          idempotency_key: string | null
+          organization_id: string
+          payload: NonNullable<Json>
+          run_id: string
+          step_id: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          event_type: string
+          id?: string
+          idempotency_key?: string | null
+          organization_id: string
+          payload?: NonNullable<Json>
+          run_id: string
+          step_id?: string | null
+        }
+        Update: {
+          created_at?: string
+          event_type?: string
+          id?: string
+          idempotency_key?: string | null
+          organization_id?: string
+          payload?: NonNullable<Json>
+          run_id?: string
+          step_id?: string | null
+        }
+        Relationships: []
+      }
+      service_script_runs: {
+        Row: {
+          cancel_reason: string | null
+          completed_at: string | null
+          contact_id: string
+          conversation_id: string | null
+          id: string
+          organization_id: string
+          outcome: string | null
+          script_id: string
+          started_at: string
+          status: string
+          updated_at: string
+          version_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          cancel_reason?: string | null
+          completed_at?: string | null
+          contact_id: string
+          conversation_id?: string | null
+          id?: string
+          organization_id: string
+          outcome?: string | null
+          script_id: string
+          started_at?: string
+          status?: string
+          updated_at?: string
+          version_id: string
+        }
+        Update: {
+          cancel_reason?: string | null
+          completed_at?: string | null
+          contact_id?: string
+          conversation_id?: string | null
+          id?: string
+          organization_id?: string
+          outcome?: string | null
+          script_id?: string
+          started_at?: string
+          status?: string
+          updated_at?: string
+          version_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "service_script_runs_script_id_fkey"
+            columns: ["script_id"]
+            isOneToOne: false
+            referencedRelation: "service_scripts"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "service_script_runs_version_id_fkey"
+            columns: ["version_id"]
+            isOneToOne: false
+            referencedRelation: "service_script_versions"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      service_script_versions: {
+        Row: {
+          created_at: string
+          created_by: string | null
+          definition: NonNullable<Json>
+          id: string
+          organization_id: string
+          script_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          created_by?: string | null
+          definition: NonNullable<Json>
+          id?: string
+          organization_id: string
+          script_id: string
+        }
+        Update: {
+          created_at?: string
+          created_by?: string | null
+          definition?: NonNullable<Json>
+          id?: string
+          organization_id?: string
+          script_id?: string
+        }
+        Relationships: []
+      }
+      service_scripts: {
+        Row: {
+          active_version_id: string | null
+          created_at: string
+          draft: NonNullable<Json>
+          id: string
+          name: string
+          organization_id: string
+          status: string
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          active_version_id?: string | null
+          created_at?: string
+          draft?: NonNullable<Json>
+          id?: string
+          name: string
+          organization_id: string
+          status?: string
+          updated_at?: string
+        }
+        Update: {
+          active_version_id?: string | null
+          created_at?: string
+          draft?: NonNullable<Json>
+          id?: string
+          name?: string
+          organization_id?: string
+          status?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "service_scripts_versao_ativa_fk"
+            columns: ["active_version_id"]
+            isOneToOne: false
+            referencedRelation: "service_script_versions"
             referencedColumns: ["id"]
           },
         ]

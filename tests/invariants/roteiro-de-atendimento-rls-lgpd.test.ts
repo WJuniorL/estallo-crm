@@ -3,21 +3,21 @@ import { execFileSync } from "node:child_process";
 import { beforeAll, describe, expect, it } from "vitest";
 
 /**
- * O ROTEIRO DE ATENDIMENTO NO BANCO (migration 0394, port do #1130 de @vgamkt).
+ * O ROTEIRO DE ATENDIMENTO NO BANCO (migrations 0394 e 0745).
  *
- * O roteiro não tem tabela própria: a execução é `followup_enrollments` com
- * status 'coletando', a trilha é `followup_enrollment_events` (sem o valor) e a
- * resposta mora em `contacts.custom_fields`. Este invariante prova, num
- * Postgres com o `baseline.sql` aplicado, o que a escolha promete:
+ * O roteiro tem tabelas próprias: `service_scripts`, a execução é
+ * `service_script_runs` com status 'collecting', a trilha é
+ * `service_script_events` (sem o valor) e a resposta mora em
+ * `contacts.custom_fields`. Este invariante prova, num Postgres com o
+ * `baseline.sql` aplicado, o que a escolha promete:
  *
  *   1. ISOLAMENTO — o admin da empresa B não lê o roteiro, a trilha nem as
  *      respostas da A (e o da A lê: controle positivo); o roteador da B não
  *      aponta roteiro da A (FK composta).
- *   2. VAGA PRÓPRIA — um roteiro 'coletando' por contato, e ele NÃO ocupa a
+ *   2. VAGA PRÓPRIA — um roteiro 'collecting' por contato, e ele NÃO ocupa a
  *      vaga do follow-up (bloqueio 3 da prova prática: quem parava no meio do
  *      roteiro nunca recebia a retomada).
- *   3. SUPERFÍCIE E STATUS COERENTES — roteiro só como 'coletando'/terminal;
- *      'coletando' só em roteiro (`trg_enrollment_superficie_coerente`).
+ *   3. STATUS COERENTES — só 'collecting' e os terminais; ativo exige versão.
  *   4. LGPD NOS DOIS CAMINHOS — pela tela (o UPDATE que `fn_lgpd_anonymize_contact`
  *      faz; a RPC exige sessão com MFA, como no invariante da 0391) e pelo
  *      pedido formal (`fn_lgpd_cascade_redact_contact`): as respostas somem, o
@@ -82,29 +82,25 @@ const VIA_PEDIDO = "03940000-5555-4000-8000-000000000002";
 const VAGA = "03940000-5555-4000-8000-000000000003";
 
 const NOME = "Bruno Almeida Feliz";
-const GRAFO = JSON.stringify({
+const DEFINICAO = JSON.stringify({
+  passos: [
+    { id: "c1", tipo: "pergunta", key: "nome_completo", label: "Nome completo", type: "text", required: true, permite_correcao: true },
+  ],
+  max_tentativas_pergunta: 3,
+});
+const GRAFO_FOLLOWUP = JSON.stringify({
   nodes: [
     { id: "t", type: "trigger", label: "Início", position: { x: 0, y: 0 }, config: {} },
-    {
-      id: "c1",
-      type: "collect",
-      label: "Nome",
-      position: { x: 0, y: 0 },
-      config: { key: "nome_completo", label: "Nome completo", type: "text", required: true, permite_correcao: true },
-    },
     { id: "e", type: "end", label: "Fim", position: { x: 0, y: 0 }, config: { outcome: "converted" } },
   ],
-  edges: [
-    { id: "a", source: "t", target: "c1", priority: 0, condition: { type: "always" } },
-    { id: "b", source: "c1", target: "e", priority: 0, condition: { type: "always" } },
-  ],
+  edges: [{ id: "a", source: "t", target: "e", priority: 0, condition: { type: "always" } }],
 });
 
 function roteiroColetando(contato: string): string {
   return `
-    insert into public.followup_enrollments
-      (organization_id, pointer_id, version_id, contact_id, current_node_id, status, next_eval_at)
-    values ('${ORG_A}', '${ROTEIRO_A}', '${VERSAO_A}', '${contato}', 't', 'coletando', null)`;
+    insert into public.service_script_runs
+      (organization_id, script_id, version_id, contact_id, status)
+    values ('${ORG_A}', '${ROTEIRO_A}', '${VERSAO_A}', '${contato}', 'collecting')`;
 }
 
 beforeAll(() => {
@@ -127,35 +123,36 @@ beforeAll(() => {
     insert into public.channel_sessions (id, organization_id, waha_session_name, webhook_secret_encrypted)
       values ('${SESSAO_B}', '${ORG_B}', 'roteiro-0394-b', '\\x00'::bytea);
 
+    insert into public.service_scripts (id, organization_id, name) values ('${ROTEIRO_A}', '${ORG_A}', 'Cadastro');
+    insert into public.service_script_versions (id, organization_id, script_id, definition)
+      values ('${VERSAO_A}', '${ORG_A}', '${ROTEIRO_A}', '${DEFINICAO}'::jsonb);
+    update public.service_scripts set status = 'active', active_version_id = '${VERSAO_A}' where id = '${ROTEIRO_A}';
     insert into public.followup_flow_pointers (id, organization_id, name, status, surface)
-      values ('${ROTEIRO_A}', '${ORG_A}', 'Cadastro', 'active', 'atendimento'),
-             ('${FOLLOWUP_A}', '${ORG_A}', 'Retomada', 'active', 'followup');
+      values ('${FOLLOWUP_A}', '${ORG_A}', 'Retomada', 'active', 'followup');
     insert into public.followup_flow_versions (id, organization_id, pointer_id, graph)
-      values ('${VERSAO_A}', '${ORG_A}', '${ROTEIRO_A}', '${GRAFO}'::jsonb),
-             ('${VERSAO_FOLLOWUP_A}', '${ORG_A}', '${FOLLOWUP_A}', '${GRAFO}'::jsonb);
-    update public.followup_flow_pointers set active_version_id = '${VERSAO_A}' where id = '${ROTEIRO_A}';
+      values ('${VERSAO_FOLLOWUP_A}', '${ORG_A}', '${FOLLOWUP_A}', '${GRAFO_FOLLOWUP}'::jsonb);
     update public.followup_flow_pointers set active_version_id = '${VERSAO_FOLLOWUP_A}' where id = '${FOLLOWUP_A}';
 
     ${contatos}
     ${roteiroColetando(VIA_TELA)};
     ${roteiroColetando(VIA_PEDIDO)};
-    insert into public.followup_enrollment_events (organization_id, enrollment_id, node_id, event_type, payload)
+    insert into public.service_script_events (organization_id, run_id, step_id, event_type, payload)
       select '${ORG_A}', e.id, 'c1', 'roteiro_resposta', '{"campo":"nome_completo","origem":"validador"}'::jsonb
-        from public.followup_enrollments e
-       where e.organization_id = '${ORG_A}' and e.status = 'coletando';
+        from public.service_script_runs e
+       where e.organization_id = '${ORG_A}' and e.status = 'collecting';
   `);
 });
 
 describe("isolamento entre empresas", () => {
   it("o admin da A vê o roteiro, a trilha e as respostas (controle positivo)", () => {
-    expect(contaComo(ADMIN_A, `select count(*) from public.followup_enrollments where organization_id = '${ORG_A}' and status = 'coletando';`)).toBe(2);
-    expect(contaComo(ADMIN_A, `select count(*) from public.followup_enrollment_events where organization_id = '${ORG_A}' and event_type like 'roteiro_%';`)).toBe(2);
+    expect(contaComo(ADMIN_A, `select count(*) from public.service_script_runs where organization_id = '${ORG_A}' and status = 'collecting';`)).toBe(2);
+    expect(contaComo(ADMIN_A, `select count(*) from public.service_script_events where organization_id = '${ORG_A}' and event_type like 'roteiro_%';`)).toBe(2);
     expect(contaComo(ADMIN_A, `select count(*) from public.contacts where id = '${VIA_TELA}' and custom_fields ? 'nome_completo';`)).toBe(1);
   });
 
   it("o admin da B não vê nada disso", () => {
-    expect(contaComo(ADMIN_B, `select count(*) from public.followup_enrollments where organization_id = '${ORG_A}';`)).toBe(0);
-    expect(contaComo(ADMIN_B, `select count(*) from public.followup_enrollment_events where organization_id = '${ORG_A}';`)).toBe(0);
+    expect(contaComo(ADMIN_B, `select count(*) from public.service_script_runs where organization_id = '${ORG_A}';`)).toBe(0);
+    expect(contaComo(ADMIN_B, `select count(*) from public.service_script_events where organization_id = '${ORG_A}';`)).toBe(0);
     expect(contaComo(ADMIN_B, `select count(*) from public.contacts where organization_id = '${ORG_A}';`)).toBe(0);
   });
 
@@ -177,7 +174,7 @@ describe("isolamento entre empresas", () => {
 });
 
 describe("a vaga do roteiro é dele, não do follow-up", () => {
-  it("um segundo roteiro 'coletando' no mesmo contato é recusado (23505)", () => {
+  it("um segundo roteiro 'collecting' no mesmo contato é recusado (23505)", () => {
     expect(tenta(roteiroColetando(VIA_TELA))).toBe("23505");
   });
 
@@ -191,20 +188,18 @@ describe("a vaga do roteiro é dele, não do follow-up", () => {
   });
 });
 
-describe("superfície e status andam juntos", () => {
-  it("roteiro de atendimento como 'active' é recusado (23514)", () => {
+describe("status coerente", () => {
+  it("status fora do vocabulário é recusado (23514)", () => {
     expect(
-      tenta(`insert into public.followup_enrollments
-               (organization_id, pointer_id, version_id, contact_id, current_node_id, status, next_eval_at)
-             values ('${ORG_A}', '${ROTEIRO_A}', '${VERSAO_A}', '${VIA_PEDIDO}', 't', 'active', now())`),
+      tenta(`insert into public.service_script_runs
+               (organization_id, script_id, version_id, contact_id, status)
+             values ('${ORG_A}', '${ROTEIRO_A}', '${VERSAO_A}', '${VIA_PEDIDO}', 'active')`),
     ).toBe("23514");
   });
 
-  it("'coletando' num fluxo de follow-up é recusado (23514)", () => {
+  it("roteiro ativo sem versão publicada é recusado (23514)", () => {
     expect(
-      tenta(`insert into public.followup_enrollments
-               (organization_id, pointer_id, version_id, contact_id, current_node_id, status, next_eval_at)
-             values ('${ORG_A}', '${FOLLOWUP_A}', '${VERSAO_FOLLOWUP_A}', '${VIA_PEDIDO}', 't', 'coletando', null)`),
+      tenta(`insert into public.service_scripts (organization_id, name, status) values ('${ORG_A}', 'Sem versão', 'active')`),
     ).toBe("23514");
   });
 });
@@ -216,11 +211,11 @@ describe("LGPD: anonimizar apaga as respostas e encerra o roteiro, pelos dois ca
         select 'custom_fields' as onde from public.contacts
          where id = '${contato}' and custom_fields <> '{}'::jsonb
         union
-        select 'roteiro_vivo' from public.followup_enrollments
-         where contact_id = '${contato}' and status = 'coletando'
+        select 'roteiro_vivo' from public.service_script_runs
+         where contact_id = '${contato}' and status = 'collecting'
         union
-        select 'trilha_com_valor' from public.followup_enrollment_events ev
-          join public.followup_enrollments e on e.id = ev.enrollment_id
+        select 'trilha_com_valor' from public.service_script_events ev
+          join public.service_script_runs e on e.id = ev.run_id
          where e.contact_id = '${contato}' and ev.payload::text ilike '%Bruno%'
       ) r;
     `);
@@ -241,7 +236,7 @@ describe("LGPD: anonimizar apaga as respostas e encerra o roteiro, pelos dois ca
     `);
     expect(residuo(VIA_TELA)).toBe("");
     expect(
-      sql(`select status || '|' || cancel_reason from public.followup_enrollments where contact_id = '${VIA_TELA}' and pointer_id = '${ROTEIRO_A}';`),
+      sql(`select status || '|' || cancel_reason from public.service_script_runs where contact_id = '${VIA_TELA}' and script_id = '${ROTEIRO_A}';`),
     ).toBe("cancelled|Contato anonimizado (LGPD)");
   });
 

@@ -1025,6 +1025,34 @@ export async function collectExportData(args: CollectArgs): Promise<ExportPayloa
       // leituras planas (sem embed): o coletor também roda sobre clientes que
       // só entendem coluna simples (tests/invariants/agenda-meet-export).
       const grafos: unknown[] = [];
+      // Roteiros atuais (`service_script_*`, 0745) e, enquanto o motor antigo
+      // existe, as inscrições dele: as duas fontes dão rótulo às mesmas chaves.
+      const avisa = (mensagem: string) =>
+        logger.warn("[lgpd-export-worker] roteiros load failed", { request_id: requestId, error: mensagem });
+      const idsDeVersao = (rows: Array<{ version_id: unknown }> | null) => [
+        ...new Set((rows ?? []).flatMap((r) => (r.version_id ? [r.version_id as string] : []))),
+      ];
+
+      const { data: execucoes, error: execucoesErr } = await admin
+        .from("service_script_runs")
+        .select("version_id")
+        .eq("organization_id", organizationId)
+        .eq("contact_id", contactId)
+        .order("started_at", { ascending: false })
+        .limit(50);
+      if (execucoesErr) avisa(execucoesErr.message);
+      const novas = idsDeVersao(execucoes);
+      if (novas.length > 0 && !execucoesErr) {
+        const { data: versoes, error } = await admin
+          .from("service_script_versions")
+          .select("id, definition")
+          .eq("organization_id", organizationId)
+          .in("id", novas);
+        if (error) avisa(error.message);
+        const porId = new Map((versoes ?? []).map((v) => [v.id as string, v.definition]));
+        for (const id of novas) grafos.push(porId.get(id)); // o mais recente primeiro
+      }
+
       const { data: inscricoes, error: inscricoesErr } = await admin
         .from("followup_enrollments")
         .select("version_id")
@@ -1032,26 +1060,17 @@ export async function collectExportData(args: CollectArgs): Promise<ExportPayloa
         .eq("contact_id", contactId)
         .order("started_at", { ascending: false })
         .limit(50);
-      const versaoIds = [
-        ...new Set((inscricoes ?? []).flatMap((r) => (r.version_id ? [r.version_id as string] : []))),
-      ];
-      if (versaoIds.length > 0 && !inscricoesErr) {
-        const { data: versoes, error: versoesErr } = await admin
+      if (inscricoesErr) avisa(inscricoesErr.message);
+      const antigas = idsDeVersao(inscricoes);
+      if (antigas.length > 0 && !inscricoesErr) {
+        const { data: versoes, error } = await admin
           .from("followup_flow_versions")
           .select("id, graph")
           .eq("organization_id", organizationId)
-          .in("id", versaoIds);
-        if (versoesErr) {
-          logger.warn("[lgpd-export-worker] roteiros load failed", { request_id: requestId, error: versoesErr.message });
-        }
+          .in("id", antigas);
+        if (error) avisa(error.message);
         const porId = new Map((versoes ?? []).map((v) => [v.id as string, v.graph]));
-        for (const id of versaoIds) grafos.push(porId.get(id)); // o mais recente primeiro
-      }
-      if (inscricoesErr) {
-        logger.warn("[lgpd-export-worker] roteiros load failed", {
-          request_id: requestId,
-          error: inscricoesErr.message,
-        });
+        for (const id of antigas) grafos.push(porId.get(id));
       }
       const legiveis = camposLegiveis(customFields, perguntasDosGrafos(grafos));
       contactLid = data.wa_lid ?? null;

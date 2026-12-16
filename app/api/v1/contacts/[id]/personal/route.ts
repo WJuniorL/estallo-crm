@@ -223,7 +223,7 @@ export async function POST(_req: NextRequest, ctx: Context): Promise<Response> {
   // e a timeline o usa como âncora. Resolver não escreve nada.
   const leadId = await negocioAbertoDoContato(admin, orgId, id);
 
-  // 2) Follow-ups: parada total, como o bloqueio — vivos + dormente + coletando
+  // 2) Follow-ups: parada total, como o bloqueio — vivos + dormente
   // (os mesmos de `STATUS_ALCANCADOS_PELO_OPT_OUT`, `lib/followup/reactivity.ts`).
   // `outcome` reaproveita `opted_out` porque o CHECK da coluna é fechado
   // (`converted|replied|exhausted|opted_out|handoff`); o que distingue pessoal
@@ -233,7 +233,7 @@ export async function POST(_req: NextRequest, ctx: Context): Promise<Response> {
     .select("id, status, current_node_id")
     .eq("organization_id", orgId)
     .eq("contact_id", id)
-    .in("status", ["active", "waiting_reply", "paused_handoff", "dormente", "coletando"]);
+    .in("status", ["active", "waiting_reply", "paused_handoff", "dormente"]);
   for (const e of (inscricoes ?? []) as Array<{ id: string; status: string; current_node_id: string }>) {
     const { error: cancelaErro } = await admin
       .from("followup_enrollments")
@@ -268,6 +268,32 @@ export async function POST(_req: NextRequest, ctx: Context): Promise<Response> {
       resourceId: e.id,
       requestId,
       metadata: { previous_status: e.status, cancel_reason: "pessoal", via: "contato_pessoal" },
+    });
+    efeitos.followups_cancelados += 1;
+  }
+
+  // 2b) Roteiro de atendimento em andamento (`service_script_runs`, 0745): o
+  // contato pessoal não é atendido por script nenhum.
+  const { data: roteiros } = await admin
+    .from("service_script_runs")
+    .select("id")
+    .eq("organization_id", orgId)
+    .eq("contact_id", id)
+    .eq("status", "collecting");
+  for (const r of (roteiros ?? []) as Array<{ id: string }>) {
+    const { error: roteiroErro } = await admin
+      .from("service_script_runs")
+      .update({ status: "cancelled", outcome: "opted_out", cancel_reason: "pessoal", completed_at: agora, updated_at: agora })
+      .eq("organization_id", orgId)
+      .eq("id", r.id);
+    if (roteiroErro) {
+      return fail("internal_error", t("Não foi possível marcar o contato como pessoal."), 500, { requestId });
+    }
+    await admin.from("service_script_events").insert({
+      organization_id: orgId,
+      run_id: r.id,
+      event_type: "roteiro_cancelado",
+      payload: { reason: "pessoal", via: "contato_pessoal" },
     });
     efeitos.followups_cancelados += 1;
   }

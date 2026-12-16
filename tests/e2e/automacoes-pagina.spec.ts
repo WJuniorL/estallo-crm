@@ -291,7 +291,8 @@ test("conversa parada com anexo, parar ao responder, e uma automação que inici
 
       await escolher("Adicionar ação", "whatsapp", "Enviar mensagem no WhatsApp");
       await page.getByRole("combobox").filter({ hasText: "Escolha o número" }).click();
-      await page.getByRole("option").first().click();
+      // O banco do CI tem mais de um número: o primeiro da lista pode estar desconectado.
+      await page.locator('[role="option"]:not([data-disabled])').first().click();
       await page.getByLabel("Várias mensagens ou com anexo (áudio, imagem, documento)").check();
       await page.getByPlaceholder("Escreva a mensagem").fill("Oi {{nome}}, segue o material.");
       await page.getByRole("button", { name: "Adicionar mensagem" }).click();

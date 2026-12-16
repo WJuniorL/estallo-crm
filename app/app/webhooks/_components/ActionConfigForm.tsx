@@ -607,7 +607,7 @@ function CallWebhookForm({
 function StartAutomationForm({ config, onChange }: FormProps<{ automation_id: string }>) {
   const t = useT();
   const { data, isLoading } = useAutomationRules();
-  const manuais = (data ?? []).filter((r) => r.trigger_event === "automation.manual");
+  const manuais = (data?.data ?? []).filter((r) => r.trigger_event === "automation.manual");
 
   return (
     <div className="space-y-1">

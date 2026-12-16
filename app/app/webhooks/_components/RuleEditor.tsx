@@ -229,6 +229,8 @@ const CURATED_FIELDS: Record<TriggerEvent, CuratedField[]> = {
   "lead.silent_for": LEAD_FIELDS,
   "lead.stage_stale": [...LEAD_FIELDS, STAGE_FIELD],
   "conversation.silent_for": CONVERSA_PARADA_FIELDS,
+  // Início manual: o contato e o negócio aberto dele, como na conversa parada.
+  "automation.manual": CONVERSA_PARADA_FIELDS,
 };
 
 /**

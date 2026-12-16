@@ -27,7 +27,7 @@ import { useAssignableMembers } from "@/hooks/inbox/useAssignableMembers";
 import { useDefaultPipeline } from "@/hooks/pipelines/useDefaultPipeline";
 import { camposDoFunil } from "@/lib/leads/campos-do-funil";
 import { apiClient } from "@/lib/api/client";
-import type { FollowupFlowPointerRow } from "@/hooks/followup/useFollowupFlows";
+import { useAutomationRules } from "@/hooks/webhooks/useAutomationRules";
 import type { PlanoDeTarefas } from "@/lib/tarefas/plano";
 
 export type ActionItem =
@@ -43,7 +43,7 @@ export type ActionItem =
     }
   | { type: "assign_owner"; config: { user_id: string } }
   | { type: "call_webhook"; config: { url: string; secret?: string; secret_enc?: string; include_owner?: boolean } }
-  | { type: "start_message_flow"; config: { flow_pointer_id: string } }
+  | { type: "start_automation"; config: { automation_id: string } }
   // #1540 — o lembrete interno: mesmos campos do schema da API e do nó de fluxo.
   | {
       type: "create_task";
@@ -78,8 +78,8 @@ export function defaultActionConfig(type: ActionItem["type"]): ActionItem {
       return { type, config: { user_id: "" } };
     case "call_webhook":
       return { type, config: { url: "" } };
-    case "start_message_flow":
-      return { type, config: { flow_pointer_id: "" } };
+    case "start_automation":
+      return { type, config: { automation_id: "" } };
     // #1540 — o lembrete interno: mesma forma que o schema da API exige.
     case "create_task":
       return {
@@ -604,47 +604,29 @@ function CallWebhookForm({
   );
 }
 
-function StartMessageFlowForm({ config, onChange }: FormProps<{ flow_pointer_id: string }>) {
+function StartAutomationForm({ config, onChange }: FormProps<{ automation_id: string }>) {
   const t = useT();
-  const { data, isLoading } = useQuery({
-    queryKey: ["followup", "flows", "list"],
-    queryFn: async () => {
-      const res = await apiClient.get<{ data: FollowupFlowPointerRow[] }>(
-        "/api/v1/ai/followup-flows",
-      );
-      return res.data;
-    },
-  });
-  const active = (data ?? []).filter((f) => f.status === "active");
+  const { data, isLoading } = useAutomationRules();
+  const manuais = (data ?? []).filter((r) => r.trigger_event === "automation.manual");
 
   return (
     <div className="space-y-1">
-      <Label>{t("Fluxo de follow-up")}</Label>
-      <Select
-        value={config.flow_pointer_id}
-        onValueChange={(v) => onChange({ flow_pointer_id: v })}
-        disabled={isLoading}
-      >
+      <Label>{t("Automação")}</Label>
+      <Select value={config.automation_id} onValueChange={(v) => onChange({ automation_id: v })} disabled={isLoading}>
         <SelectTrigger>
-          <SelectValue placeholder={t("Escolha um fluxo publicado")} />
+          <SelectValue placeholder={t("Escolha uma automação")} />
         </SelectTrigger>
         <SelectContent>
-          {active.map((f) => (
-            <SelectItem key={f.id} value={f.id}>
-              {f.name}
+          {manuais.map((r) => (
+            <SelectItem key={r.id} value={r.id}>
+              {r.name}
             </SelectItem>
           ))}
         </SelectContent>
       </Select>
-      {!isLoading && active.length === 0 ? (
-        <p className="text-xs text-muted-foreground">
-          {t("Nenhum fluxo ativo. Publique um fluxo em Automação para usá-lo aqui.")}
-        </p>
-      ) : (
-        <p className="text-xs text-muted-foreground">
-          {t("Só entram fluxos publicados e ativos.")}
-        </p>
-      )}
+      <p className="text-xs text-muted-foreground">
+        {t("Só entram automações de início manual. Ela precisa estar ligada para começar.")}
+      </p>
     </div>
   );
 }
@@ -886,9 +868,9 @@ export function ActionConfigForm({
           onChange={(config) => onChange({ type: action.type, config })}
         />
       );
-    case "start_message_flow":
+    case "start_automation":
       return (
-        <StartMessageFlowForm
+        <StartAutomationForm
           config={action.config}
           onChange={(config) => onChange({ type: action.type, config })}
         />

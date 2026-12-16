@@ -83,7 +83,7 @@ import {
 } from "./agendamento";
 import {
   crmScheduleFollowup,
-  crmEnrollFollowupFlow,
+  crmStartAutomation,
   crmCancelFollowup,
   crmListFollowups,
   crmListAtRiskLeads,
@@ -166,7 +166,7 @@ export const allTools: ReadonlyArray<McpToolDefinition> = [
   crmSetWebhookSourceActive,
   crmSetAutomationRuleActive,
   crmScheduleFollowup,
-  crmEnrollFollowupFlow,
+  crmStartAutomation,
   crmCancelFollowup,
   crmCloseDemand,
   crmProposeReactivation,

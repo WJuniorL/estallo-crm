@@ -95,7 +95,7 @@ export const ESCOPO_DAS_ESCRITAS: Readonly<Record<string, Readonly<Record<string
   // ---- retorno ----
   crm_schedule_followup: { lead_id: "negocio", contact_id: "contato" },
   crm_cancel_followup: { followup_id: "retorno" },
-  crm_enroll_followup_flow: { contact_id: "contato", flow_id: "configuracao" },
+  crm_start_automation: { contact_id: "contato", automation_id: "configuracao" },
 
   // ---- sem registro de cliente ----
   crm_save_org_memory: {},

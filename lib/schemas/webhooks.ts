@@ -100,7 +100,12 @@ export const ENTIDADE_ESPERADA_POR_GATILHO = {
   // Conversa parada há N minutos (o silêncio do Follow-up): quem emite é a
   // varredura dentro de `cron/automation-worker`, e a entidade é o CONTATO.
   "conversation.silent_for": "contact",
+  // Início manual: só roda quando o agente de IA ou outra automação a inicia
+  // (`lib/automation/iniciar-automacao.ts`).
+  "automation.manual": "contact",
 } as const;
+
+export const GATILHO_MANUAL = "automation.manual";
 
 export type GatilhoDeAutomacao = keyof typeof ENTIDADE_ESPERADA_POR_GATILHO;
 
@@ -327,8 +332,8 @@ const acoesFixas = [
     }),
   }),
   z.object({
-    type: z.literal("start_message_flow"),
-    config: z.object({ flow_pointer_id: z.string().uuid() }),
+    type: z.literal("start_automation"),
+    config: z.object({ automation_id: z.string().uuid() }),
   }),
   // #1540 — a ação que NUNCA fala com o cliente: grava `crm_tasks` e avisa o
   // responsável. Advocacia, saúde e serviços regulados precisam do lembrete e

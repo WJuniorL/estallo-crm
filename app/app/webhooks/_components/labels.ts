@@ -12,7 +12,7 @@ export type ActionType =
   | "add_tag"
   | "assign_owner"
   | "call_webhook"
-  | "start_message_flow"
+  | "start_automation"
   | "create_task"
   | "apply_task_plan"
   | "wait"
@@ -61,6 +61,7 @@ export const TRIGGER_LABELS: Record<TriggerEvent, string> = {
   "lead.silent_for": "Quando ficar N dias sem mensagem",
   "lead.stage_stale": "Quando um lead ficar N dias na mesma etapa",
   "conversation.silent_for": "Quando o cliente ficar um tempo sem responder",
+  "automation.manual": "Quando o agente de IA ou outra automação iniciar",
 };
 
 export const ACTION_LABELS: Record<ActionType, string> = {
@@ -70,7 +71,7 @@ export const ACTION_LABELS: Record<ActionType, string> = {
   add_tag: "Adicionar tag",
   assign_owner: "Atribuir a um atendente",
   call_webhook: "Avisar outro sistema (webhook)",
-  start_message_flow: "Iniciar fluxo de mensagem",
+  start_automation: "Iniciar outra automação",
   // #1540 — a ação que não fala com o cliente: o lembrete é da equipe.
   create_task: "Criar tarefa interna (sem mensagem ao cliente)",
   // #1752 — a SEQUÊNCIA em vez do lembrete único: aplica um plano salvo em
@@ -93,7 +94,7 @@ export const SINONIMOS_DE_ACAO: Partial<Record<ActionType, string>> = {
   add_tag: "etiqueta marcador label classificar categorizar",
   assign_owner: "distribuir responsável vendedor atendente equipe designar dono operador",
   call_webhook: "http integração api requisição outro sistema avisar",
-  start_message_flow: "roteiro sequência fluxo cadência",
+  start_automation: "encadear cadência sequência follow-up fluxo",
   create_task: "task atividade to-do lembrete interno pendência checklist",
   apply_task_plan: "plano tarefas sequência checklist",
   wait: "esperar espera delay pausa intervalo tempo temporizador minutos horas dias",
@@ -110,6 +111,7 @@ export const SINONIMOS_DE_GATILHO: Partial<Record<TriggerEvent, string>> = {
   "lead.silent_for": "follow-up inatividade ausência retorno silêncio lembrete sem resposta",
   "lead.stage_stale": "parado travado estagnado sem movimento",
   "conversation.silent_for": "follow-up silêncio conversa parada sumiu vácuo minutos horas inatividade remarketing",
+  "automation.manual": "manual agente ia iniciar encadear sob demanda",
   "appointment.created": "agenda agendamento reunião consulta marcado",
   "appointment.no_show": "faltou falta ausência não compareceu",
   "contact.birthday": "aniversário nascimento parabéns",

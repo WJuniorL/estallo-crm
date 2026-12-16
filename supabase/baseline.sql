@@ -1,5 +1,13 @@
 
 
+-- ---- a ferramenta do agente passa a iniciar automação (migration 0748) ----
+alter table public.ai_agent_versions disable trigger trg_ai_agent_versions_content_immutable;
+update public.ai_agent_versions
+   set tool_ids = array_replace(tool_ids, 'crm_enroll_followup_flow', 'crm_start_automation'),
+       operator_tool_ids = array_replace(operator_tool_ids, 'crm_enroll_followup_flow', 'crm_start_automation')
+ where 'crm_enroll_followup_flow' = any(tool_ids) or 'crm_enroll_followup_flow' = any(operator_tool_ids);
+alter table public.ai_agent_versions enable trigger trg_ai_agent_versions_content_immutable;
+
 
 SET statement_timeout = 0;
 SET lock_timeout = 0;

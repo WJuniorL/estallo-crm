@@ -3,6 +3,7 @@ import type { NextRequest } from "next/server";
 import { z } from "zod";
 
 import { audit } from "@/lib/audit";
+import { cancelarRun } from "@/lib/automation/run-store";
 import { fail, ok } from "@/lib/api/wrappers";
 import { requireRole } from "@/lib/auth/require-role";
 import { traduzir } from "@/lib/i18n/dicionario";
@@ -269,6 +270,18 @@ export async function POST(_req: NextRequest, ctx: Context): Promise<Response> {
       requestId,
       metadata: { previous_status: e.status, cancel_reason: "pessoal", via: "contato_pessoal" },
     });
+    efeitos.followups_cancelados += 1;
+  }
+
+  // 2a) Execuções de automação vivas do contato.
+  const { data: execucoes } = await admin
+    .from("automation_rule_runs")
+    .select("id, status")
+    .eq("organization_id", orgId)
+    .eq("contact_id", id)
+    .in("status", ["running", "waiting", "waiting_reply", "paused"]);
+  for (const e of (execucoes ?? []) as Array<{ id: string; status: string }>) {
+    await cancelarRun(admin, orgId, e.id, "pessoal", e.status);
     efeitos.followups_cancelados += 1;
   }
 

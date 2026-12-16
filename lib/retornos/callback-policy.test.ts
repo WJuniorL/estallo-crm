@@ -31,7 +31,7 @@ describe("política de criação de retornos pelo agente", () => {
       "crm_schedule_followup",
       "crm_list_followups",
       "crm_cancel_followup",
-      "crm_enroll_followup_flow",
+      "crm_start_automation",
       "crm_propose_reactivation",
       "crm_book_appointment",
       "crm_find_and_book_appointment",
@@ -40,7 +40,7 @@ describe("política de criação de retornos pelo agente", () => {
     expect(filtrarToolsComCallbackDesabilitado(ids, { callback_enabled: false })).toEqual([
       "crm_list_followups",
       "crm_cancel_followup",
-      "crm_enroll_followup_flow",
+      "crm_start_automation",
       "crm_propose_reactivation",
       "crm_book_appointment",
       "crm_find_and_book_appointment",

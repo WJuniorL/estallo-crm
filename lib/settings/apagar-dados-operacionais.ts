@@ -42,6 +42,7 @@ interface Raiz {
 }
 
 export type TabelaOperacional =
+  | "automation_rule_runs"
   | "messages"
   | "conversations"
   | "calendar_appointments"
@@ -59,6 +60,9 @@ export type TabelaOperacional =
  * `contacts` precisa sair antes dele.
  */
 export const RAIZES_DO_APAGAMENTO: readonly Raiz[] = [
+  // Primeiro: a FK para contato é SET NULL, e o histórico guarda o que o cliente
+  // respondeu. Os passos vão junto por cascata.
+  { tabela: "automation_rule_runs", porque: "FK SET NULL para contacts; guarda respostas do cliente" },
   { tabela: "messages", porque: "FK RESTRICT para contacts" },
   { tabela: "conversations", porque: "FK RESTRICT para contacts" },
   { tabela: "calendar_appointments", porque: "FK RESTRICT para contacts" },
@@ -81,6 +85,7 @@ export type ResultadoDoApagamento =
 
 function contagensZeradas(): ContagensApagadas {
   return {
+    automation_rule_runs: 0,
     messages: 0,
     conversations: 0,
     calendar_appointments: 0,

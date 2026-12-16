@@ -195,13 +195,15 @@ function converterGatilho(
       };
     case "lead_created":
       return simples("lead.created");
+    case "manual":
+      return simples("automation.manual");
     case "appointment_no_show":
       if ((p.event_type_ids as unknown[] | undefined)?.length) {
         perder("O gatilho filtrava por tipo de atendimento: refaça o filtro pelo nome.");
       }
       return simples("appointment.no_show");
     default:
-      // `manual`, `webhook` e afins não têm gatilho igual. Nasce desligada.
+      // `webhook` e afins não têm gatilho igual. Nasce desligada.
       perder("O gatilho do fluxo não existe nas automações: escolha outro antes de ligar.");
       return simples("lead.created");
   }

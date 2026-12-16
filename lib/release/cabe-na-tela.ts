@@ -8,28 +8,8 @@
  * para baixo e a versão mais nova fica no topo, isso funciona — até a seção
  * mais nova sozinha passar de N.
  *
- * ─── POR QUE ISTO MORA EM `lib/` E NÃO DENTRO DO TESTE ──────────────────────
- *
- * A medição tem DOIS consumidores, com atores e remédios diferentes:
- *
- *   - `tests/unit/changelog-cabe-na-tela-da-vps.test.ts`, que cobra o que o
- *     AUTOR DO PR pode consertar (a seção já publicada e o `[Não lançado]`);
- *   - `scripts/acervo-cabe-na-tela.ts`, que cobra o ACERVO de `.changes/` —
- *     dívida da casa, cujo remédio é cortar release. Ele roda fora de
- *     `pull_request`, onde quem vê o vermelho é quem pode pagá-lo.
- *
- * A separação existe porque o gate único reprovava o PR de quem não podia
- * consertá-lo: medido em 20/09/2026, com 43 fragmentos acumulados, os PRs
- * #1377 e #1363 ficaram vermelhos por `A seção termina no byte 32686` sem que
- * nenhum dos dois tocasse `.changes/`. Uma cópia da medição em cada lugar
- * resolveria o vermelho e criaria o defeito seguinte: duas réguas, e a que
- * envelhece é sempre a cópia. Então a régua é uma só, e o que difere é quem a
- * lê e com que palavras.
- *
  * Módulo PURO: recebe texto, devolve dado. Quem toca disco é o teste e o CLI.
  */
-import type { Fragmento } from "./fragmento";
-import { montarSecao } from "./montar-secao";
 import { extractChangelogRange, extractChangelogSection } from "../system/changelog";
 
 /** Número que nenhuma release vai usar — marca a seção simulada. */
@@ -115,19 +95,6 @@ function comoFicaNaTag(raw: string, versaoFutura: string): string {
     "## [Não lançado]\n\n" +
     `## [${versaoFutura}] — 2099-01-01\n\n` +
     corpo +
-    numeradas.map((s) => s.texto).join("")
-  );
-}
-
-/** O arquivo como ele ficará na TAG, com a seção que os fragmentos produzem. */
-function comSecaoMontada(raw: string, fragmentos: readonly Fragmento[]): string {
-  const { cabecalho, secoes } = fatiar(raw);
-  const numeradas = secoes.filter((s) => s.versao !== null);
-  return (
-    cabecalho +
-    "## [Não lançado]\n\n" +
-    montarSecao(fragmentos, VERSAO_SIMULADA, "2099-01-01").texto +
-    "\n\n" +
     numeradas.map((s) => s.texto).join("")
   );
 }
@@ -240,28 +207,6 @@ export function candidatasDoPr(raw: string): Candidata[] {
   return candidatas;
 }
 
-/**
- * A candidata da CASA: a seção que os fragmentos acumulados em `.changes/` vão
- * produzir na próxima release.
- *
- * Ela não é do PR e por isso não é cobrada nele. O acervo é dívida coletiva —
- * o 43º fragmento não é mais culpado que o 1º —, e o único remédio é cortar
- * release, ato do mantenedor. Devolve `null` quando não há fragmento: aí não há
- * seção a medir, e o silêncio é honesto porque o acervo vazio é o estado logo
- * depois de uma release.
- */
-export function candidataDoAcervo(raw: string, fragmentos: readonly Fragmento[]): Candidata | null {
-  if (fragmentos.length === 0) return null;
-  return {
-    nome: `a seção que os ${fragmentos.length} fragmento(s) de .changes/ vão produzir`,
-    versao: VERSAO_SIMULADA,
-    texto: comSecaoMontada(raw, fragmentos),
-    conserto:
-      "O acervo é dívida da casa, não do PR: o conserto é CORTAR RELEASE (`pnpm release:cortar`), " +
-      "que consome os fragmentos. Enxugar fragmento de terceiro é trabalho de quem não o escreveu.",
-  };
-}
-
 export interface Medida {
   nome: string;
   conserto: string;
@@ -271,8 +216,6 @@ export interface Medida {
   fim: number;
   /** `teto - fim`: o que ainda cabe antes do corte. Pode ser negativo. */
   folga: number;
-  /** Bytes da seção em si — a régua do aviso, derivada do próprio texto. */
-  tamanhoDaSecao: number;
   cabe: boolean;
   /**
    * `extractChangelogRange().completa` sobre o payload exato do agente.
@@ -292,10 +235,6 @@ export function medir(candidata: Candidata, agentSh: string): Medida {
   const { nome, conserto, versao, texto } = candidata;
   const teto = tetoDoAgente(agentSh);
   const fim = fimDaSecao(texto, versao);
-
-  const { secoes } = fatiar(texto);
-  const secao = secoes.find((s) => s.versao === versao);
-  const tamanhoDaSecao = Buffer.byteLength(secao?.texto ?? "", "utf8");
 
   const instalada = versaoSeguinte(texto, versao);
   const completa =
@@ -317,30 +256,8 @@ export function medir(candidata: Candidata, agentSh: string): Medida {
     teto,
     fim,
     folga: teto - fim,
-    tamanhoDaSecao,
     cabe: fim <= teto,
     completa,
     avisoSobrevive,
   };
-}
-
-export interface VereditoDoAcervo {
-  /** Alguma das três réguas já degradou a tela do operador. */
-  reprova: boolean;
-  /**
-   * Ainda cabe, mas outro ciclo igual a este não caberia.
-   *
-   * A régua é DERIVADA, nunca digitada: ela é o tamanho da própria seção que o
-   * acervo produz hoje. "Dobrar o acervo estoura" dispara por volta da metade
-   * do que cabe — folga que ainda dá para cortar release com calma —, cresce
-   * junto com o texto e some sozinha quando `.changes/` esvazia. Um número
-   * copiado para cá seria uma segunda fonte da verdade, com a mesma doença do
-   * teto: a cópia envelhece.
-   */
-  avisa: boolean;
-}
-
-export function vereditoDoAcervo(m: Medida): VereditoDoAcervo {
-  const reprova = !m.cabe || m.completa === false || m.avisoSobrevive === false;
-  return { reprova, avisa: !reprova && m.folga < m.tamanhoDaSecao };
 }

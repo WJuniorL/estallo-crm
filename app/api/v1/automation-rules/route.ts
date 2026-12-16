@@ -10,6 +10,7 @@ import type { NextRequest } from "next/server";
 import { ok, fail } from "@/lib/api/wrappers";
 import { audit } from "@/lib/audit";
 import { requireRole } from "@/lib/auth/require-role";
+import { falhaDoLimite } from "@/lib/cobranca/limites";
 import { createAutomationRuleSchema } from "@/lib/schemas";
 import { createClient } from "@/lib/supabase/server";
 import { createAdminClient } from "@/lib/supabase/admin";
@@ -102,6 +103,8 @@ export async function POST(req: NextRequest): Promise<Response> {
     .select("*")
     .single();
   if (insErr || !created) {
+    const limite = falhaDoLimite(insErr, user.idioma, requestId);
+    if (limite) return limite;
     return fail("internal_error", insErr?.message ?? "automation_rule_insert_failed", 500, { requestId });
   }
 

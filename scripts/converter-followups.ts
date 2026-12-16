@@ -120,6 +120,8 @@ async function main(): Promise<void> {
     for (const org of [...new Set(rows.map((f) => f.organization_id))]) {
       await db.query("begin");
       try {
+        // A virada troca fluxos por regras: o teto do plano não pode barrar (migration 0746).
+        await db.query("set local app.conversao_de_followup = 'on'");
         const ambiente = await ambienteDaOrg(db, org);
         for (const fluxo of rows.filter((f) => f.organization_id === org)) {
           const grafo = flowGraphSchema.safeParse(fluxo.graph);

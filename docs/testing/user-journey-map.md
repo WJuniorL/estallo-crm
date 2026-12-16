@@ -3510,6 +3510,7 @@ do `baseline.sql` aplicado por cima de um banco antigo (a passada de atualizaç�
 - **Salvar e ativar / sair sem salvar** — "Salvar rascunho" e "Salvar e ativar" no editor; com alteração pendente, Cancelar pede confirmação, e abrir uma regra sem mexer sai direto (`08-sair-sem-salvar.png`).
 - **A espera, de ponta a ponta** — regra "contato novo → esperar 1 hora → adicionar tag" montada pela tela e ligada; o negócio entra, o Histórico mostra **Esperando** com "volta a andar em 60 minutos" (`09-execucao-esperando.png`); a equipe clica "Pular a espera", o relógio (`automation-worker`) roda e a execução termina em **Sucesso** (`10-execucao-terminou.png`).
 - **Tema escuro e prazo do histórico** — lista, templates, busca aberta e o diálogo "Retenção do histórico" no escuro (`11` a `14`).
+- **Conversa parada, anexo e início manual** (2026-12-16) — gatilho de 30 minutos sem resposta, mensagem em sequência com documento anexado, "parar se o cliente responder", salvar e reabrir (`15-conversa-parada-com-anexo.png`); uma automação de início manual iniciada por outra, do contato novo até a tag no negócio (`16-iniciar-outra-automacao.png`). O ENVIO da mensagem com anexo não foi provado: depende do WhatsApp conectado.
 - **Ainda sem prova pela tela:** a espera por RESPOSTA do cliente (depende do WhatsApp conectado) e importar/exportar por arquivo (só testado em unidade).
 
 ## J-dashboard-tres-abas — Dashboard com vendas, IA e atendimento `[P1]` (2026-12-15)

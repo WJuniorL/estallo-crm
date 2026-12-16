@@ -277,7 +277,7 @@ test("conversa parada com anexo, parar ao responder, e uma automação que inici
 
     const escolher = async (rotulo: string, busca: string, opcao: string) => {
       await page.getByRole("combobox", { name: rotulo }).click();
-      await page.getByPlaceholder(/^Buscar /).fill(busca);
+      await page.getByPlaceholder(rotulo === "Gatilho" ? "Buscar gatilho…" : "Buscar ação…").fill(busca);
       await page.getByRole("option", { name: opcao }).click();
     };
     try {
@@ -286,6 +286,8 @@ test("conversa parada com anexo, parar ao responder, e uma automação que inici
       await page.locator("#rule-name").fill(nome);
       await escolher("Gatilho", "sem responder", "Quando o cliente ficar um tempo sem responder");
       await page.getByLabel("Sem resposta há").fill("30");
+      await page.getByRole("combobox", { name: "Unidade de tempo" }).click();
+      await page.getByRole("option", { name: "Minutos" }).click();
 
       await escolher("Adicionar ação", "whatsapp", "Enviar mensagem no WhatsApp");
       await page.getByRole("combobox").filter({ hasText: "Escolha o número" }).click();
@@ -351,7 +353,9 @@ test("conversa parada com anexo, parar ao responder, e uma automação que inici
         data: { name: `Contato ${carimbo}`, phone_number: `+55119${String(carimbo).slice(-8)}` },
       });
       expect(contato.status(), await contato.text()).toBe(201);
-      const contactId = ((await contato.json()) as { data: { id: string } }).data.id;
+      const contactId = (
+        await db.query<{ id: string }>("select id from contacts where organization_id = $1 and name = $2", [org, `Contato ${carimbo}`])
+      ).rows[0]!.id;
       const negocio = await page.request.post(`${APP_URL}/api/v1/leads`, {
         data: { pipeline_id: funil.rows[0].pid, stage_id: funil.rows[0].sid, title: `Lead ${encadeia}`, contact_id: contactId },
       });
@@ -365,7 +369,7 @@ test("conversa parada com anexo, parar ao responder, e uma automação que inici
         if ((j.data?.scanned ?? 0) === 0) break;
       }
       await expect
-        .poll(async () => (await db.query("select tags from contacts where id = $1", [contactId])).rows[0]?.tags ?? [], {
+        .poll(async () => (await db.query("select tags from crm_leads where contact_id = $1", [contactId])).rows[0]?.tags ?? [], {
           timeout: 20_000,
         })
         .toContain("e2e-encadeada");

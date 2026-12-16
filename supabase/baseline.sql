@@ -49965,44 +49965,7 @@ create trigger trg_trava_leads_do_plano
   for each row execute function public.fn_trava_leads_do_plano();
 
 -- ── I. automações do CRM ─────────────────────────────────────────────────────
-create or replace function public.fn_trava_automacoes_do_plano()
-returns trigger
-language plpgsql
-security definer
-set search_path = ''
-as $$
-declare
-  v_limite integer;
-  v_em_uso integer;
-begin
-  if new.surface is distinct from 'crm_automation' then
-    return new;
-  end if;
-  -- A superfície não muda depois de criado (fn_superficie_do_fluxo_imutavel): só a inserção e a troca de org contam.
-  if tg_op = 'UPDATE' and new.organization_id is not distinct from old.organization_id then
-    return new;
-  end if;
-  v_limite := public.fn_limite_do_plano(new.organization_id, 'automacoes');
-  if v_limite is null then
-    return new;
-  end if;
-  perform pg_advisory_xact_lock(hashtextextended(new.organization_id::text, 2286));
-  select count(*) into v_em_uso
-    from public.followup_flow_pointers f
-   where f.organization_id = new.organization_id and f.surface = 'crm_automation' and f.id <> new.id;
-  if v_em_uso >= v_limite then
-    perform public.fn_recusa_limite_do_plano('automacoes', v_limite, v_em_uso);
-  end if;
-  return new;
-end;
-$$;
-
-revoke execute on function public.fn_trava_automacoes_do_plano() from public, anon, authenticated;
-
-drop trigger if exists trg_trava_automacoes_do_plano on public.followup_flow_pointers;
-create trigger trg_trava_automacoes_do_plano
-  before insert or update of organization_id on public.followup_flow_pointers
-  for each row execute function public.fn_trava_automacoes_do_plano();
+-- A trava mudou de tabela: conta `automation_rules`, no bloco da migration 0749, adiante.
 
 -- ── J. webhooks de entrada ───────────────────────────────────────────────────
 create or replace function public.fn_trava_webhooks_do_plano()

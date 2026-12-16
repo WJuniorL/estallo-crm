@@ -11,6 +11,7 @@ import type { EventRow } from "@/lib/event-log/dispatcher";
 import type { ActionResultDetail } from "@/lib/automation/types";
 import type { ActionDef, RunRow, RunStore } from "@/lib/automation/run-executor";
 import { logger } from "@/lib/logger";
+import { lerPolitica } from "@/lib/automation/politica";
 
 /** Quanto tempo uma passada segura a execução antes de outro worker poder pegá-la. */
 export const LEASE_SEGUNDOS = 300;
@@ -66,7 +67,7 @@ export function createRunStore(admin: SupabaseClient, organizationId: string): R
 
 export interface NovoRun {
   event: EventRow;
-  rule: { id: string; actions: ActionDef[] };
+  rule: { id: string; actions: ActionDef[]; settings?: unknown };
   contactId: string | null;
   leadId: string | null;
   conversationId: string | null;
@@ -92,7 +93,7 @@ export async function iniciarRun(admin: SupabaseClient, n: NovoRun): Promise<Run
     event_snapshot: n.event,
     actions_snapshot: n.rule.actions,
     cursor: 0,
-    state: {},
+    state: { politica: lerPolitica(n.rule.settings) },
     actions_result: [],
     source: "event",
     mode: "production",
@@ -132,6 +133,32 @@ export async function reclamarRunsVencidos(admin: SupabaseClient, limite = 25): 
   return (data ?? []) as unknown as RunRow[];
 }
 
+/** Encerra uma execução parada — só se ela ainda está no estado em que foi lida. */
+export async function cancelarRun(
+  admin: SupabaseClient,
+  organizationId: string,
+  runId: string,
+  motivo: string,
+  statusLido: string,
+): Promise<void> {
+  const agora = new Date().toISOString();
+  const { error } = await admin
+    .from("automation_rule_runs")
+    .update({
+      status: "cancelled",
+      cancel_reason: motivo,
+      completed_at: agora,
+      next_eval_at: null,
+      claimed_until: null,
+      holds_contact: false,
+      updated_at: agora,
+    })
+    .eq("id", runId)
+    .eq("organization_id", organizationId)
+    .eq("status", statusLido);
+  if (error) logger.error("[automation.run] não cancelou a execução", { run_id: runId, error: error.message });
+}
+
 /**
  * O cliente respondeu: acorda as execuções que esperavam resposta DELE.
  *
@@ -145,13 +172,19 @@ export async function acordarEsperasPorResposta(admin: SupabaseClient, row: Even
   if (!contactId) return 0;
   const { data } = await admin
     .from("automation_rule_runs")
-    .select("id, state")
+    .select("id, state, status")
     .eq("organization_id", row.organization_id)
     .eq("contact_id", contactId)
-    .eq("status", "waiting_reply");
+    .in("status", ["waiting", "waiting_reply"]);
   const texto = typeof row.payload?.body_preview === "string" ? row.payload.body_preview : "";
   let n = 0;
-  for (const run of (data ?? []) as Array<{ id: string; state: Record<string, unknown> }>) {
+  for (const run of (data ?? []) as Array<{ id: string; state: Record<string, unknown>; status: string }>) {
+    // "Parar se o cliente responder" vale em qualquer espera, não só na de resposta.
+    if (lerPolitica(run.state?.politica).cancelar_ao_responder) {
+      await cancelarRun(admin, row.organization_id, run.id, "cliente_respondeu", run.status);
+      continue;
+    }
+    if (run.status !== "waiting_reply") continue;
     const saveTo = (run.state?.aguardando_resposta as { save_to?: string | null } | undefined)?.save_to;
     const state: Record<string, unknown> = { ...run.state, resposta_recebida: "true", ultima_resposta: texto };
     if (saveTo) state[saveTo] = texto;

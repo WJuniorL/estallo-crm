@@ -1,6 +1,9 @@
 /**
  * GET/POST /api/v1/cron/automation-worker — o relógio das regras que esperam.
  *
+ * Antes de retomar, dispara o gatilho de conversa parada
+ * (`conversation.silent_for`), que é em minutos e precisa deste relógio.
+ *
  * Retoma as execuções (`automation_rule_runs`) vencidas: fim de uma espera
  * (`wait`), prazo de uma resposta que não veio (`wait_for_reply`) ou janela de
  * envio que reabriu. O claim é `fn_claim_due_automation_runs`: `SKIP LOCKED`,
@@ -17,6 +20,7 @@ import { ok, fail } from "@/lib/api/wrappers";
 import { audit } from "@/lib/audit";
 import { autorizaCron } from "@/lib/auth/cron-auth";
 import { rodarWorkerDeAutomacoes } from "@/lib/automation/run-worker";
+import { varrerConversasParadas } from "@/lib/automation/silencio-de-conversa";
 import { logger } from "@/lib/logger";
 import { createAdminClient } from "@/lib/supabase/admin";
 
@@ -28,8 +32,10 @@ async function handle(req: NextRequest): Promise<Response> {
     return fail("forbidden", "Cron secret missing or invalid.", 403, { requestId });
   }
   try {
-    const resumo = await rodarWorkerDeAutomacoes(createAdminClient());
-    if (resumo.reclamados > 0) {
+    const admin = createAdminClient();
+    const paradas = await varrerConversasParadas(admin);
+    const resumo = { ...(await rodarWorkerDeAutomacoes(admin)), conversas_paradas: paradas.emitidos };
+    if (resumo.reclamados > 0 || paradas.emitidos > 0) {
       void audit({
         action: "automation.worker_run",
         organizationId: null,

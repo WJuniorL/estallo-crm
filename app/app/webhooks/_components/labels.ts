@@ -60,6 +60,7 @@ export const TRIGGER_LABELS: Record<TriggerEvent, string> = {
   // funil) ficam embaixo, na configuração da regra.
   "lead.silent_for": "Quando ficar N dias sem mensagem",
   "lead.stage_stale": "Quando um lead ficar N dias na mesma etapa",
+  "conversation.silent_for": "Quando o cliente ficar um tempo sem responder",
 };
 
 export const ACTION_LABELS: Record<ActionType, string> = {
@@ -108,6 +109,7 @@ export const SINONIMOS_DE_GATILHO: Partial<Record<TriggerEvent, string>> = {
   "message.received": "whatsapp resposta mensagem recebida cliente falou",
   "lead.silent_for": "follow-up inatividade ausência retorno silêncio lembrete sem resposta",
   "lead.stage_stale": "parado travado estagnado sem movimento",
+  "conversation.silent_for": "follow-up silêncio conversa parada sumiu vácuo minutos horas inatividade remarketing",
   "appointment.created": "agenda agendamento reunião consulta marcado",
   "appointment.no_show": "faltou falta ausência não compareceu",
   "contact.birthday": "aniversário nascimento parabéns",

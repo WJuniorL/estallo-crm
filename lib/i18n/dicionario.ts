@@ -15543,6 +15543,23 @@ export const DICIONARIO: Traducoes = {
   "Roteiro criado.": { es: "Guion creado." },
   "Roteiro publicado.": { es: "Guion publicado." },
   "Roteiro apagado.": { es: "Guion borrado." },
+  "Dispara quando o cliente fica esse tempo sem escrever, uma vez por silêncio: se ele responder e voltar a sumir, vale de novo. Conversas com uma pessoa da equipe no comando ficam de fora.": { es: "Se activa cuando el cliente pasa ese tiempo sin escribir, una vez por silencio: si responde y vuelve a desaparecer, vale de nuevo. Las conversaciones con una persona del equipo al mando quedan fuera." },
+  "Ignorar quem está calado há mais de": { es: "Ignorar a quien lleva callado más de" },
+  "Sem limite": { es: "Sin límite" },
+  "Pausa para repetir com a mesma pessoa": { es: "Pausa para repetir con la misma persona" },
+  "Sem pausa": { es: "Sin pausa" },
+  "A pausa conta a partir": { es: "La pausa cuenta a partir" },
+  "Do último disparo da automação": { es: "Del último disparo de la automatización" },
+  "Só contatos com estas tags (opcional)": { es: "Solo contactos con estas etiquetas (opcional)" },
+  "Separe por vírgula": { es: "Separa con comas" },
+  "Enquanto a automação espera": { es: "Mientras la automatización espera" },
+  "Parar se o cliente responder": { es: "Detener si el cliente responde" },
+  "Parar se alguém da equipe assumir a conversa": { es: "Detener si alguien del equipo toma la conversación" },
+  "Quando o cliente ficar um tempo sem responder": { es: "Cuando el cliente pase un tiempo sin responder" },
+  "Etapa do negócio": { es: "Etapa del negocio" },
+  "Escolha há quantos minutos o cliente está sem escrever (no mínimo 5).": { es: "Elige cuántos minutos lleva el cliente sin escribir (mínimo 5)." },
+  "Várias mensagens ou com anexo (áudio, imagem, documento)": { es: "Varios mensajes o con adjunto (audio, imagen, documento)" },
+  "Produtos do negócio": { es: "Productos del negocio" },
 };
 
 /**

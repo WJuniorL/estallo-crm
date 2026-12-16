@@ -40,6 +40,7 @@ import {
 } from "@/lib/automation/gatilho-de-data-do-funil";
 import {
   DIRECOES_DO_SILENCIO,
+  GATILHO_CONVERSA_PARADA,
   GATILHO_ETAPA_PARADA,
   GATILHO_SILENCIO,
   configDaEtapaParada,
@@ -64,6 +65,12 @@ import {
 } from "./labels";
 import { ActionConfigForm, defaultActionConfig, type ActionItem } from "./ActionConfigForm";
 import { ResumoDaAutomacao } from "./ResumoDaAutomacao";
+import {
+  CONVERSA_PARADA_PADRAO,
+  ConfigDaConversaParada,
+  conversaParadaDaTela,
+  conversaParadaParaTela,
+} from "./ConfigDaConversaParada";
 import { TestarAutomacao } from "@/app/app/automations/_components/TestarAutomacao";
 import {
   CondicoesEditor,
@@ -115,6 +122,7 @@ type CuratedField = CampoCurado;
 
 const LEAD_FIELDS: CuratedField[] = [
   { value: "lead.title", label: "Nome do lead", op: "eq" },
+  { value: "lead.products", label: "Produtos do negócio", op: "contains", lista: true },
   { value: "lead.tags", label: "Tags do lead", op: "contains", lista: true },
   // utm_* entram pelo webhook em source_metadata (decisão da rota inbound),
   // não em custom_fields — o path aqui tem que apontar pra onde o dado mora.
@@ -161,6 +169,13 @@ const TAG_ADDED_FIELD: CuratedField = {
 const AGENDAMENTO_FIELDS: CuratedField[] = [
   { value: "event.event_type_name", label: "Tipo de atendimento", op: "contains" },
   { value: "contact.tags", label: "Tags do contato", op: "contains", lista: true },
+];
+
+/** Conversa parada: o contato, e o negócio aberto dele quando houver. */
+const CONVERSA_PARADA_FIELDS: CuratedField[] = [
+  ...CONTACT_FIELDS,
+  ...LEAD_FIELDS,
+  { value: "lead.stage_id", label: "Etapa do negócio", op: "eq", kind: "stage" },
 ];
 
 // ponytail: etapa de destino usa o funil default (cobre o caso comum de 1
@@ -213,6 +228,7 @@ const CURATED_FIELDS: Record<TriggerEvent, CuratedField[]> = {
   // funil (via etapa/tags) e tags do contato.
   "lead.silent_for": LEAD_FIELDS,
   "lead.stage_stale": [...LEAD_FIELDS, STAGE_FIELD],
+  "conversation.silent_for": CONVERSA_PARADA_FIELDS,
 };
 
 /**
@@ -285,7 +301,7 @@ export function RuleEditor({ open, onOpenChange, rule, modo = "painel", modelo =
   const [triggerEvent, setTriggerEvent] = React.useState<TriggerEvent | "">("");
   const [conditions, setConditions] = React.useState<ConditionRow[]>([]);
   const [conditionLogic, setConditionLogic] = React.useState<"and" | "or">("and");
-  // A política da regra (`settings`) ainda não tem tela: o que veio é devolvido como veio.
+  // `settings` guarda a política (parar se responder / se a equipe assumir).
   const [settings, setSettings] = React.useState<Record<string, unknown>>({});
   const [actions, setActions] = React.useState<AcaoDoEditor[]>([]);
   const [configDaData, setConfigDaData] = React.useState<ConfigDaData>({
@@ -300,6 +316,7 @@ export function RuleEditor({ open, onOpenChange, rule, modo = "painel", modelo =
     pipeline_id: "",
     stage_id: "",
   });
+  const [conversaParada, setConversaParada] = React.useState(CONVERSA_PARADA_PADRAO);
   const [webhookSourceId, setWebhookSourceId] = React.useState(QUALQUER_FONTE);
 
   // Alterações não salvas (só na página): o `passo` sobe quando o formulário é
@@ -312,6 +329,7 @@ export function RuleEditor({ open, onOpenChange, rule, modo = "painel", modelo =
   const [confirmandoSaida, setConfirmandoSaida] = React.useState(false);
   const chave = JSON.stringify([
     name, triggerEvent, conditions, conditionLogic, actions, configDaData, configDoTempo, webhookSourceId,
+    conversaParada, settings,
   ]);
   React.useEffect(() => {
     if (passoVisto.current === passo) return;
@@ -374,6 +392,7 @@ export function RuleEditor({ open, onOpenChange, rule, modo = "painel", modelo =
           }
         : { pipeline_id: "", campo: "", dias: DIAS_PADRAO },
     );
+    setConversaParada(conversaParadaParaTela(configGravada));
     const silencioGuardado = configDoSilencio(configGravada);
     const etapaGuardada = configDaEtapaParada(configGravada);
     const tempoGuardado = silencioGuardado ?? etapaGuardada;
@@ -449,7 +468,9 @@ export function RuleEditor({ open, onOpenChange, rule, modo = "painel", modelo =
               dias: configDaData.dias.trim() === "" ? Number.NaN : Number(configDaData.dias),
             },
           })
-        : ehGatilhoDeTempo
+        : triggerEvent === GATILHO_CONVERSA_PARADA
+          ? conversaParadaDaTela(conversaParada)
+          : ehGatilhoDeTempo
           ? configAoSalvarDaTela({
               gatilhoDaRegra: rule?.trigger_event,
               configDaRegra: rule?.trigger_config,
@@ -659,6 +680,10 @@ export function RuleEditor({ open, onOpenChange, rule, modo = "painel", modelo =
             </p>
           ) : null}
         </div>
+      ) : null}
+
+      {triggerEvent === GATILHO_CONVERSA_PARADA ? (
+        <ConfigDaConversaParada valor={conversaParada} onChange={setConversaParada} />
       ) : null}
 
       {/* #1540 — os gatilhos por TEMPO: N dias, de quem é o silêncio, e a
@@ -893,6 +918,27 @@ export function RuleEditor({ open, onOpenChange, rule, modo = "painel", modelo =
           emptyText={t("Nenhuma ação encontrada.")}
           options={opcoesDeAcao}
         />
+        {actions.some((a) => a.type === "wait" || a.type === "wait_for_reply") ? (
+          <div className="space-y-2 rounded-sm border border-border p-3">
+            <p className="text-sm font-medium text-text">{t("Enquanto a automação espera")}</p>
+            <label className="flex items-center gap-2 text-sm">
+              <input
+                type="checkbox"
+                checked={settings.cancelar_ao_responder === true}
+                onChange={(e) => setSettings((prev) => ({ ...prev, cancelar_ao_responder: e.target.checked }))}
+              />
+              {t("Parar se o cliente responder")}
+            </label>
+            <label className="flex items-center gap-2 text-sm">
+              <input
+                type="checkbox"
+                checked={settings.cancelar_com_humano === true}
+                onChange={(e) => setSettings((prev) => ({ ...prev, cancelar_com_humano: e.target.checked }))}
+              />
+              {t("Parar se alguém da equipe assumir a conversa")}
+            </label>
+          </div>
+        ) : null}
       </section>
 
       {!isEdit ? (

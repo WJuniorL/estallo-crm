@@ -7,7 +7,8 @@ import type { SupabaseClient } from "@supabase/supabase-js";
 import type { ServiceBoundary } from "@/lib/atendimento/fronteira";
 import { getAction } from "@/lib/automation/actions";
 import { advanceRun, type RunRow, type RunStatus } from "@/lib/automation/run-executor";
-import { createRunStore } from "@/lib/automation/run-store";
+import { cancelarRun, createRunStore } from "@/lib/automation/run-store";
+import { lerPolitica } from "@/lib/automation/politica";
 import { audit } from "@/lib/audit";
 import type { EventRow } from "@/lib/event-log/dispatcher";
 import { acoesQueFechamLaco } from "@/lib/schemas/webhooks";
@@ -15,6 +16,28 @@ import { acoesQueFechamLaco } from "@/lib/schemas/webhooks";
 export type Hidratar = (admin: SupabaseClient, row: EventRow) => Promise<Record<string, unknown>>;
 
 const PARADO: ReadonlySet<RunStatus> = new Set(["waiting", "waiting_reply", "paused", "running"]);
+
+/** A mesma régua que barra o envio: `force_human` ou IA silenciada agora. */
+async function pessoaNoComando(admin: SupabaseClient, org: string, contactId: string): Promise<boolean> {
+  const [contato, conversas] = await Promise.all([
+    admin.from("contacts").select("force_human").eq("id", contactId).eq("organization_id", org).maybeSingle(),
+    admin
+      .from("conversations")
+      .select("bot_silenced_until")
+      .eq("organization_id", org)
+      .eq("contact_id", contactId)
+      .not("bot_silenced_until", "is", null),
+  ]);
+  const erro = contato.error ?? conversas.error;
+  if (erro) throw new Error(erro.message);
+  return (
+    contato.data?.force_human === true ||
+    ((conversas.data ?? []) as Array<{ bot_silenced_until: string }>).some(
+      // 'infinity' não é data para o JavaScript (NaN): é o silêncio sem fim.
+      (c) => c.bot_silenced_until === "infinity" || Date.parse(c.bot_silenced_until) > Date.now(),
+    )
+  );
+}
 
 export async function conduzirRun(
   admin: SupabaseClient,
@@ -29,6 +52,13 @@ export async function conduzirRun(
     hidratar(admin, run.event_snapshot),
   ]);
   const event = run.event_snapshot;
+  // "Parar se alguém da equipe assumir": conferido antes de cada passada, porque
+  // assumir pela tela não emite evento nenhum.
+  const contactId = (run as unknown as { contact_id?: string | null }).contact_id;
+  if (contactId && lerPolitica(run.state?.politica).cancelar_com_humano && (await pessoaNoComando(admin, org, contactId))) {
+    await cancelarRun(admin, org, run.id, "pessoa_no_comando", run.status);
+    return "cancelled";
+  }
   const status = await advanceRun(run, {
     store: createRunStore(admin, org),
     getAction,

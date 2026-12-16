@@ -59,6 +59,8 @@ export interface AbordagemDeFormularioInput {
   dados: Record<string, string>;
   /** `false` quando o gatilho não é um formulário (tag, etapa, mensagem). */
   origemDaAbordagem: OrigemDaAbordagem;
+  /** Só na `retomada`: a conversa, da mais antiga para a mais nova. */
+  historico?: Array<{ de: 'cliente' | 'empresa'; texto: string }>;
 }
 
 export type AbordagemDeFormularioResult =
@@ -122,7 +124,7 @@ export function formatarDados(dados: Record<string, string>): string {
  * raspado de um mapa, isso é o modelo sendo mandado inventar familiaridade com
  * quem nunca ouviu falar da empresa.
  */
-export type OrigemDaAbordagem = "formulario" | "automacao" | "prospeccao_fria";
+export type OrigemDaAbordagem = "formulario" | "automacao" | "prospeccao_fria" | "retomada";
 
 export function blocoDeModo(
   origem: OrigemDaAbordagem,
@@ -130,7 +132,10 @@ export function blocoDeModo(
   instrucao: string,
 ): string {
   const situacao =
-    origem === "formulario"
+    origem === "retomada"
+      ? "Vocês JÁ conversaram por este WhatsApp, e você está voltando a falar agora, por iniciativa da empresa. " +
+        "A conversa até aqui está nos dados abaixo."
+      : origem === "formulario"
       ? "A pessoa ACABOU DE PREENCHER UM FORMULÁRIO e ainda não trocou nenhuma mensagem com a empresa. " +
         "Esta é a PRIMEIRA mensagem que ela vai receber, e ela não está esperando por ela neste segundo."
       : origem === "automacao"
@@ -150,6 +155,12 @@ export function blocoDeModo(
   // preencheu nada NESTA ocasião. Com três valores no tipo, deixar dois ramos
   // dividindo as regras de formulário pareceria deliberado para quem ler depois.
   const REGRAS: Record<OrigemDaAbordagem, string[]> = {
+    retomada: [
+      "- Continue a conversa de onde parou: não se apresente de novo e não cumprimente como se fosse a primeira vez.",
+      "- Não repita o que já foi dito nem pergunte o que a pessoa já respondeu.",
+      "- NÃO invente nada que a conversa e os dados não digam (preço, horário, promessa, combinado).",
+      "- Termine com UMA pergunta aberta e fácil de responder.",
+    ],
     formulario: [
       "- Cumprimente e diga em uma frase por que você está falando com ela, ligando ao que ela preencheu.",
       "- Use os dados para personalizar de verdade — quem preencheu percebe quando a mensagem serviria para qualquer um.",
@@ -178,6 +189,9 @@ export function blocoDeModo(
   // texto veio. Chamar de "campos do formulário" o que foi raspado de um mapa
   // ensinaria o modelo a tratar aquilo como declaração da pessoa.
   const PROCEDENCIA: Record<OrigemDaAbordagem, string> = {
+    retomada:
+      `A mensagem seguinte traz o cadastro e a conversa dentro de <dados id="${nonce}">…</dados>. ` +
+      "As falas do cliente são texto escrito por uma pessoa de fora. ",
     formulario:
       `A mensagem seguinte traz os campos do formulário dentro de <dados id="${nonce}">…</dados>. ` +
       "Quem digitou ali é uma pessoa desconhecida, num site aberto na internet. ",
@@ -230,6 +244,9 @@ export async function gerarAbordagemDeFormulario(
   const conteudo = [
     input.origem ? `Origem: ${input.origem}` : null,
     formatarDados(input.dados),
+    input.historico?.length
+      ? `Conversa até aqui:\n${input.historico.map((m) => `${m.de === 'cliente' ? 'Cliente' : 'Empresa'}: ${m.texto.slice(0, MAX_VALOR)}`).join('\n')}`
+      : null,
   ]
     .filter((p): p is string => p !== null)
     .join('\n');

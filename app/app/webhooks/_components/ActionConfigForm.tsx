@@ -3,6 +3,8 @@
 import { SeletorDeTags } from "@/components/tags/SeletorDeTags";
 import { normalizarTag } from "@/lib/contacts/tag-normalizada";
 import { useT } from "@/hooks/i18n/useT";
+import { MensagensForm } from "@/app/app/ai/followups/[id]/_components/forms/MensagensForm";
+import type { ItemDeEnvio } from "@/lib/followup/graph-schema";
 import * as React from "react";
 import { useQuery } from "@tanstack/react-query";
 
@@ -30,7 +32,7 @@ import type { PlanoDeTarefas } from "@/lib/tarefas/plano";
 
 export type ActionItem =
   | { type: "create_or_move_lead"; config: { pipeline_id: string; stage_id: string } }
-  | { type: "send_whatsapp_message"; config: { channel_session_id: string; template: string } }
+  | { type: "send_whatsapp_message"; config: { channel_session_id: string; template?: string; items?: ItemDeEnvio[] } }
   | {
       type: "send_ai_message";
       config: { agent_id: string; channel_session_id: string; instruction: string };
@@ -167,7 +169,7 @@ const TEMPLATE_VARS = [
 function SendWhatsappForm({
   config,
   onChange,
-}: FormProps<{ channel_session_id: string; template: string }>) {
+}: FormProps<{ channel_session_id: string; template?: string; items?: ItemDeEnvio[] }>) {
   const t = useT();
   const { data: sessions } = useChannelSessions();
   const textareaRef = React.useRef<HTMLTextAreaElement>(null);
@@ -181,7 +183,7 @@ function SendWhatsappForm({
 
   const insertVar = (token: string) => {
     const el = textareaRef.current;
-    const current = config.template;
+    const current = config.template ?? "";
     const start = el?.selectionStart ?? current.length;
     const end = el?.selectionEnd ?? current.length;
     const next = current.slice(0, start) + token + current.slice(end);
@@ -217,6 +219,34 @@ function SendWhatsappForm({
           </p>
         ) : null}
       </div>
+      <label className="flex items-center gap-2 text-sm">
+        <input
+          type="checkbox"
+          checked={config.items !== undefined}
+          onChange={(e) =>
+            onChange(
+              e.target.checked
+                ? {
+                    channel_session_id: config.channel_session_id,
+                    items: [{ kind: "text", body: config.template ?? "" }],
+                  }
+                : {
+                    channel_session_id: config.channel_session_id,
+                    template: config.items?.find((i) => i.kind === "text")?.body ?? "",
+                  },
+            )
+          }
+        />
+        {t("Várias mensagens ou com anexo (áudio, imagem, documento)")}
+      </label>
+      {config.items !== undefined ? (
+        <MensagensForm
+          items={config.items}
+          onChange={(c) => {
+            if (c.mode === "messages") onChange({ channel_session_id: config.channel_session_id, items: c.items });
+          }}
+        />
+      ) : (
       <div className="space-y-1">
         <Label>{t("Mensagem")}</Label>
         <div className="flex flex-wrap gap-1">
@@ -235,7 +265,7 @@ function SendWhatsappForm({
         <Textarea
           ref={textareaRef}
           rows={4}
-          value={config.template}
+          value={config.template ?? ""}
           onChange={(e) => onChange({ ...config, template: e.target.value })}
           placeholder="Oi {{nome}}, tudo bem?"
         />
@@ -246,6 +276,7 @@ function SendWhatsappForm({
           {t("Respeitamos a janela de envio e o limite diário configurados para esse número em Conexões — fora da janela, a mensagem espera a próxima.")}
         </p>
       </div>
+      )}
     </div>
   );
 }

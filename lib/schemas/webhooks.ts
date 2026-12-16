@@ -7,6 +7,8 @@
  * na primeira vez que alguém acrescentou um. Agora não há número a envelhecer.)
  */
 import { z } from "zod";
+
+import { MAX_ITENS_DO_ENVIO, itemDeEnvioSchema } from "@/lib/followup/graph-schema";
 import { webhookFormFieldsSchema } from "@/lib/webhooks/formulario";
 
 import {
@@ -16,6 +18,8 @@ import {
 import {
   GATILHO_ETAPA_PARADA,
   GATILHO_SILENCIO,
+  GATILHO_CONVERSA_PARADA,
+  configDaConversaParada,
   configDaEtapaParada,
   configDoSilencio,
 } from "@/lib/automation/gatilhos-de-tempo";
@@ -93,6 +97,9 @@ export const ENTIDADE_ESPERADA_POR_GATILHO = {
   // regras do mesmo gatilho com N diferentes disparariam juntas.
   "lead.silent_for": "crm_lead",
   "lead.stage_stale": "crm_lead",
+  // Conversa parada há N minutos (o silêncio do Follow-up): quem emite é a
+  // varredura dentro de `cron/automation-worker`, e a entidade é o CONTATO.
+  "conversation.silent_for": "contact",
 } as const;
 
 export type GatilhoDeAutomacao = keyof typeof ENTIDADE_ESPERADA_POR_GATILHO;
@@ -257,7 +264,20 @@ const acoesDeEspera = [
  */
 const acoesFixas = [
   z.object({ type: z.literal("create_or_move_lead"), config: z.object({ pipeline_id: z.string().uuid(), stage_id: z.string().uuid() }) }),
-  z.object({ type: z.literal("send_whatsapp_message"), config: z.object({ channel_session_id: z.string().uuid(), template: z.string().min(1).max(2000) }) }),
+  z.object({
+    type: z.literal("send_whatsapp_message"),
+    config: z
+      .object({
+        channel_session_id: z.string().uuid(),
+        /** Um texto só (com `{{nome}}` e afins)… */
+        template: z.string().min(1).max(4000).optional(),
+        /** …ou vários envios em sequência, com anexo (o upload devolve o caminho). */
+        items: z.array(itemDeEnvioSchema).min(1).max(MAX_ITENS_DO_ENVIO).optional(),
+      })
+      .refine((c) => (c.template === undefined) !== (c.items === undefined), {
+        message: "Escreva a mensagem OU monte a sequência de envios — um dos dois.",
+      }),
+  }),
   z.object({
     type: z.literal("add_tag"),
     config: z.object({
@@ -443,7 +463,7 @@ export const createAutomationRuleSchema = z
     trigger_event: z.enum(TRIGGER_EVENTS),
     conditions: z.array(conditionSchema).max(10).default([]),
     condition_logic: condicaoLogicaSchema.default("and"),
-    /** Política da regra: ver `lib/automation/settings.ts`. */
+    /** Política da regra: ver `lib/automation/politica.ts`. */
     settings: z.record(z.string(), z.unknown()).default({}),
     actions: z.array(actionSchema).min(1).max(20),
     /**
@@ -500,6 +520,15 @@ function exigirConfigDosGatilhosDeTempo(
       code: "custom",
       path: ["trigger_config"],
       message: "Escolha há quantos dias de silêncio e de quem é o silêncio (equipe, cliente ou qualquer).",
+    });
+    return;
+  }
+  if (regra.trigger_event === GATILHO_CONVERSA_PARADA) {
+    if (configDaConversaParada(regra.trigger_config)) return;
+    ctx.addIssue({
+      code: "custom",
+      path: ["trigger_config"],
+      message: "Escolha há quantos minutos o cliente está sem escrever (no mínimo 5).",
     });
     return;
   }

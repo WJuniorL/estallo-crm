@@ -379,13 +379,23 @@ const STATUS_ENCERRADOS = ["completed", "cancelled", "dead"] as const;
 const LOTE_DE_CONTATOS = 100;
 
 /** Production adapter: `SilenceSweepDb` sobre o client service-role real. */
-export function createSupabaseSilenceSweepDb(admin: SupabaseClient): SilenceSweepDb {
+export function createSupabaseSilenceSweepDb(admin: SupabaseClient): SilenceSweepDb & {
+  /** Conversa e última mensagem de quem `loadSilentContactIds` devolveu (a âncora do gatilho das regras). */
+  origemDe(orgId: string, contactId: string): { conversationId: string; ultimaMensagemEm: number } | null;
+} {
   const origins = new Map<string, ServiceBoundary>();
   // Fatos da conversa MAIS RECENTE de cada silencioso, lidos na mesma consulta
   // de `loadSilentContactIds` — as duas leituras abaixo não voltam ao banco por eles.
   const ultimaMensagem = new Map<string, number>();
   const pessoaNoComando = new Set<string>();
   return {
+    origemDe(orgId, contactId) {
+      const chave = `${orgId}:${contactId}`;
+      const boundary = origins.get(chave);
+      const at = ultimaMensagem.get(chave);
+      return boundary && at !== undefined ? { conversationId: boundary.conversation_id, ultimaMensagemEm: at } : null;
+    },
+
     async loadActiveSilencePointers() {
       const { data, error } = await admin
         .from("followup_flow_pointers")

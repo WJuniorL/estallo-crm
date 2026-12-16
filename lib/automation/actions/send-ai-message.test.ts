@@ -126,7 +126,7 @@ function bancoFalso(canal: { metadata?: unknown; existe?: boolean; erro?: string
     };
     encadeavel.single = encadeavel.maybeSingle;
     encadeavel.then = (resolve: (value: unknown) => unknown) => {
-      if (tabela !== "calendar_appointments") throw new Error(`Leitura em lista não prevista: ${tabela}`);
+      if (tabela !== "calendar_appointments" && tabela !== "messages") throw new Error(`Leitura em lista não prevista: ${tabela}`);
       idas.push({ tabela, operacao });
       return Promise.resolve({ data: [], error: null }).then(resolve);
     };

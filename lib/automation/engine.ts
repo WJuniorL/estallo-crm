@@ -65,10 +65,17 @@ interface RuleRow {
   conditions: RuleCondition[];
   condition_logic?: ConditionLogic | null;
   actions: ActionDef[];
+  settings?: unknown;
   trigger_config?: Record<string, unknown> | null;
 }
 
 /** Hidrata o contexto avaliado pelas condições/ações a partir do entity do evento. */
+/** `lead.products`: os nomes dos produtos do negócio, para o "Só se" por produto. */
+async function comProdutos<T extends { id: string }>(admin: SupabaseClient, org: string, lead: T) {
+  const { data } = await admin.from("crm_lead_products").select("nome").eq("organization_id", org).eq("lead_id", lead.id);
+  return { ...lead, products: ((data ?? []) as Array<{ nome: string }>).map((p) => p.nome) };
+}
+
 export async function buildContext(admin: SupabaseClient, row: EventRow): Promise<Record<string, unknown>> {
   const context: Record<string, unknown> = { event: row.payload };
   // Admin client bypassa RLS — todo lookup filtra organization_id do evento
@@ -93,7 +100,7 @@ export async function buildContext(admin: SupabaseClient, row: EventRow): Promis
           .maybeSingle()
       : { data: null };
     if (lead) {
-      context.lead = lead;
+      context.lead = await comProdutos(admin, org, lead);
       if (lead.contact_id) {
         const { data: contact } = await admin
           .from("contacts")
@@ -112,6 +119,19 @@ export async function buildContext(admin: SupabaseClient, row: EventRow): Promis
       .eq("organization_id", org)
       .maybeSingle();
     if (contact) context.contact = contact;
+    // A conversa parada aponta o negócio aberto do contato, para o "Só se" por
+    // etapa e as ações de funil.
+    const leadId = typeof row.payload?.lead_id === "string" ? row.payload.lead_id : null;
+    if (leadId) {
+      const { data: lead } = await admin
+        .from("crm_leads")
+        .select("*")
+        .eq("id", leadId)
+        .eq("organization_id", org)
+        .eq("contact_id", row.entity_id)
+        .maybeSingle();
+      if (lead) context.lead = await comProdutos(admin, org, lead);
+    }
   } else if (row.entity_kind === "calendar_appointment" && row.entity_id) {
     const { data: appointment } = await admin
       .from("calendar_appointments")
@@ -272,7 +292,7 @@ export async function runAutomationForEvent(
 
   const { data: rules, error } = await admin
     .from("automation_rules")
-    .select("id, name, conditions, condition_logic, actions, trigger_config")
+    .select("id, name, conditions, condition_logic, actions, trigger_config, settings")
     .eq("organization_id", row.organization_id)
     .eq("trigger_event", row.event_type)
     .eq("is_active", true)
@@ -362,7 +382,7 @@ export async function runAutomationForEvent(
       const contactId = contato?.id ?? (await contatoDoEvento(admin, row));
       const run = await iniciarRun(admin, {
         event: row,
-        rule: { id: rule.id, actions: rule.actions ?? [] },
+        rule: { id: rule.id, actions: rule.actions ?? [], settings: rule.settings },
         contactId,
         leadId: negocio?.id ?? null,
         conversationId: typeof row.payload?.conversation_id === "string" ? row.payload.conversation_id : null,

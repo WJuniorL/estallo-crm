@@ -147,12 +147,16 @@ describe("isolamento entre empresas", () => {
   it("o admin da A vê o roteiro, a trilha e as respostas (controle positivo)", () => {
     expect(contaComo(ADMIN_A, `select count(*) from public.service_script_runs where organization_id = '${ORG_A}' and status = 'collecting';`)).toBe(2);
     expect(contaComo(ADMIN_A, `select count(*) from public.service_script_events where organization_id = '${ORG_A}' and event_type like 'roteiro_%';`)).toBe(2);
+    expect(contaComo(ADMIN_A, `select count(*) from public.service_scripts where organization_id = '${ORG_A}';`)).toBe(1);
+    expect(contaComo(ADMIN_A, `select count(*) from public.service_script_versions where organization_id = '${ORG_A}';`)).toBe(1);
     expect(contaComo(ADMIN_A, `select count(*) from public.contacts where id = '${VIA_TELA}' and custom_fields ? 'nome_completo';`)).toBe(1);
   });
 
   it("o admin da B não vê nada disso", () => {
     expect(contaComo(ADMIN_B, `select count(*) from public.service_script_runs where organization_id = '${ORG_A}';`)).toBe(0);
     expect(contaComo(ADMIN_B, `select count(*) from public.service_script_events where organization_id = '${ORG_A}';`)).toBe(0);
+    expect(contaComo(ADMIN_B, `select count(*) from public.service_scripts where organization_id = '${ORG_A}';`)).toBe(0);
+    expect(contaComo(ADMIN_B, `select count(*) from public.service_script_versions where organization_id = '${ORG_A}';`)).toBe(0);
     expect(contaComo(ADMIN_B, `select count(*) from public.contacts where organization_id = '${ORG_A}';`)).toBe(0);
   });
 

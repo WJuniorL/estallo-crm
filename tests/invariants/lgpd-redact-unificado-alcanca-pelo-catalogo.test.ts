@@ -275,6 +275,10 @@ const DECISOES: Record<string, Decisao> = {
     decidida: "manter",
     razao: "Trilha de estados do roteiro (ponte, nó atual, status, motivo de cancelamento — vocabulário fechado), sem texto livre. A virada de is_anonymizado ENCERRA o roteiro em curso pelo gatilho da 0394; encerrar não é redigir, e não sobra nada legível da pessoa.",
   },
+  service_script_runs: {
+    decidida: "manter",
+    razao: "Trilha de estados do roteiro de atendimento (passo, status, desfecho, motivo de cancelamento — vocabulário fechado), sem texto livre; a resposta do cliente mora em contacts.custom_fields, que a cascata zera. A virada de is_anonymized ENCERRA o roteiro em curso pelo gatilho da 0745; encerrar não é redigir, e não sobra nada legível da pessoa.",
+  },
   google_ads_click_refs: {
     decidida: "manter",
     razao: "gclid/token de clique da plataforma e a query de aterrissagem — identificador de campanha que existe para casar o clique ao contato. Sem nome, telefone ou e-mail; apagar desfaria a atribuição da conversão.",

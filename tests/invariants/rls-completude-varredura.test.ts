@@ -207,6 +207,30 @@ const PROVA_PROPRIA: readonly Excecao[] = [
     razao: "tests/invariants/followup-schema.test.ts — mesmo laço de FOLLOWUP_TABLES.",
   },
   {
+    tabela: "service_scripts",
+    razao:
+      "tests/invariants/roteiro-de-atendimento-rls-lgpd.test.ts (\"isolamento entre empresas\") — " +
+      "o admin da B lê 0 linhas da A, com controle positivo para o admin da A.",
+  },
+  {
+    tabela: "service_script_versions",
+    razao:
+      "tests/invariants/roteiro-de-atendimento-rls-lgpd.test.ts (\"isolamento entre empresas\") — " +
+      "o admin da B lê 0 linhas da A, com controle positivo para o admin da A.",
+  },
+  {
+    tabela: "service_script_runs",
+    razao:
+      "tests/invariants/roteiro-de-atendimento-rls-lgpd.test.ts (\"isolamento entre empresas\") — " +
+      "o admin da B lê 0 linhas da A, com controle positivo para o admin da A.",
+  },
+  {
+    tabela: "service_script_events",
+    razao:
+      "tests/invariants/roteiro-de-atendimento-rls-lgpd.test.ts (\"isolamento entre empresas\") — " +
+      "o admin da B lê 0 linhas da A, com controle positivo para o admin da A.",
+  },
+  {
     tabela: "user_organizations",
     razao:
       "tests/invariants/gov-1b-team-manager-read.test.ts (\"cross-org: " +

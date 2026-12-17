@@ -1,5 +1,3 @@
-import { followupGatilhoPresencaHandler } from "@/lib/followup/gatilho-presenca.handler";
-import { followupGatilhoRetornoHandler } from "@/lib/followup/gatilho-retorno.handler";
 /**
  * Centralised handler registration for the event_log dispatcher.
  *
@@ -14,11 +12,7 @@ import { ragIndexerHandler } from "@/workers/rag-indexer.handler";
 import { lgpdExportHandler } from "@/workers/lgpd-export-worker.handler";
 import { lgpdRedactHandler } from "@/workers/lgpd-redact-worker.handler";
 import { automationRulesHandler } from "@/lib/automation/engine.handler";
-import { followupReactivityHandler } from "@/lib/followup/reactivity.handler";
 import { campanhaRespostaHandler } from "@/lib/campanhas/resposta.handler";
-import { followupGatilhoEtapaHandler } from "@/lib/followup/gatilho-etapa.handler";
-import { followupGatilhoLeadHandler } from "@/lib/followup/gatilho-lead.handler";
-import { followupGatilhoCasoHandler } from "@/lib/followup/gatilho-caso.handler";
 import { casoNaCentralHandler } from "@/lib/escalacao/caso-na-central.handler";
 import { mediaPersistHandler } from "@/workers/media-persist-worker.handler";
 import { mediaDeriveHandler } from "@/workers/media-derive-worker.handler";
@@ -41,17 +35,10 @@ let _registered = false;
 
 export function ensureHandlersRegistered(): void {
   if (_registered) return;
-  // Follow-up de inbound ANTES do LLM: no Hobby o drain da mensagem
-  // estourava no worker de IA e o match_reply nunca lia a resposta.
-  registerHandler(followupReactivityHandler);
-  // Atribuição de resposta da campanha: logo depois da reatividade e ANTES do
-  // LLM, pelo mesmo motivo dela — é escrita curta no banco, sem rede de
-  // terceiro, e não pode ficar atrás de um consumidor que pode estourar.
+  // Atribuição de resposta da campanha: ANTES do LLM — é escrita curta no
+  // banco, sem rede de terceiro, e não pode ficar atrás de um consumidor que
+  // pode estourar.
   registerHandler(campanhaRespostaHandler);
-  // Mesmo critério: o gatilho do cliente que volta é escrita curta no banco e
-  // precisa rodar antes do LLM. Depois da reatividade, para o match_reply dos
-  // fluxos já vivos ler a mensagem primeiro.
-  registerHandler(followupGatilhoRetornoHandler);
   registerHandler(aiResponseHandler);
   registerHandler(aiSentimentHandler);
   registerHandler(aiHandoffFromSentimentHandler);
@@ -59,21 +46,16 @@ export function ensureHandlersRegistered(): void {
   registerHandler(lgpdExportHandler);
   registerHandler(lgpdRedactHandler);
   registerHandler(automationRulesHandler);
-  registerHandler(followupGatilhoEtapaHandler);
-  // Escrita curta no banco (um item na Central), vizinha do gatilho de etapa
-  // que consome o mesmo evento.
+  // Escrita curta no banco (um item na Central), ao lado do motor de automações.
   registerHandler(avisoDeEtapaHandler);
   // Aviso ao vendedor dono (#2591): escrita curta no banco (uma tarefa com
   // push ao responsável), ao lado do outro consumidor que só escreve, e antes
   // de tudo que sai por rede de terceiro.
   registerHandler(avisoAoDonoDaCarteira);
-  registerHandler(followupGatilhoLeadHandler);
-  registerHandler(followupGatilhoCasoHandler);
   // O caso aberto na Central, na hora — escrita curta no banco (um item), ao
   // lado do outro consumidor de `ai.case_opened` que só escreve no banco, e
   // longe do aviso ao suporte, que sai por rede de terceiro.
   registerHandler(casoNaCentralHandler);
-  registerHandler(followupGatilhoPresencaHandler);
   registerHandler(assistenteOtisHandler);
   registerHandler(mediaPersistHandler);
   registerHandler(mediaDeriveHandler);
@@ -89,9 +71,8 @@ export function ensureHandlersRegistered(): void {
   registerHandler(recargaSinalHandler);
   // Penúltimo, pelo MESMO critério do último: o aviso ao suporte sai por rede de
   // terceiro (o transporte de WhatsApp) e nunca pode atrasar quem escreve no
-  // banco — inclusive o `followupGatilhoCasoHandler`, que consome o MESMO evento
-  // e cuja falha custa um follow-up perdido. Ele também é o único handler que
-  // adia a si mesmo quando o dreno está rodando dentro de uma requisição.
+  // banco. Ele também é o único handler que adia a si mesmo quando o dreno
+  // está rodando dentro de uma requisição.
   registerHandler(avisoDeCasoAoSuporteHandler);
   // Mesmo critério do de cima: sai por rede de terceiro, depois de quem só
   // escreve no banco. Consome o MESMO evento que a notificação do navegador.

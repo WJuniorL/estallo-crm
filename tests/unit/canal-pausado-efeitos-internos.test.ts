@@ -3,18 +3,16 @@
  * continuação do #2318.
  *
  * O #2318 cortou a superfície: canal desativado não entra na inbox, não acorda
- * a IA e não envia. Esta issue fecha o resto — os cinco consumidores do
+ * a IA e não envia. Esta issue fecha o resto — os três consumidores do
  * `message.received` que continuavam REAGINDO a uma mensagem de canal
  * desligado. Nenhum deles entrega mensagem ao cliente (o envio seria recusado
  * em `messages/_handler`), mas todos custam e poluem:
  *
  *  1. push no celular — `lib/notifications/push.handler.ts`;
- *  2. fluxo de follow-up — `lib/followup/reactivity.handler.ts`;
- *  3. gatilho de retorno — `lib/followup/gatilho-retorno.handler.ts`;
- *  4. regra de automação / webhook HTTP de SAÍDA — `lib/automation/engine.handler.ts`
+ *  2. regra de automação / webhook HTTP de SAÍDA — `lib/automation/engine.handler.ts`
  *     (o único que de fato vaza para fora);
- *  5. `followup_turn` agendado — `lib/agent-engine/agent/followup-turn.ts`, que
- *     queimava 5 tentativas e virava `dead` com aviso crítico (o 5º mora em
+ *  3. `followup_turn` agendado — `lib/agent-engine/agent/followup-turn.ts`, que
+ *     queimava 5 tentativas e virava `dead` com aviso crítico (o 3º mora em
  *     `tests/unit/canal-desativado-quarentena.test.ts`, que é onde a guarda
  *     já existia).
  *
@@ -89,40 +87,6 @@ vi.mock("@/lib/notifications/web_push", () => ({
 vi.mock("@/lib/notifications/vapid", () => ({ vapidPronto: () => true }));
 vi.mock("@/lib/branding/saida", () => ({ marcaDaSaida: async () => ({ nome: "Marca" }) }));
 
-// ─── 2. reatividade do fluxo ────────────────────────────────────────────────
-const applyReactivityEvent = vi.fn(async (_db: unknown, _clock: unknown, _row: unknown) => ({
-  matched: true,
-  reacted: 1,
-}));
-const aplicarTextoNosFollowups = vi.fn(async (_admin: unknown, _opts: unknown) => undefined);
-vi.mock("@/lib/followup/reactivity", () => ({
-  applyReactivityEvent: (db: unknown, clock: unknown, row: unknown) =>
-    applyReactivityEvent(db, clock, row),
-  createSupabaseReactivityClient: () => ({}),
-}));
-vi.mock("@/lib/followup/aplicar-inbound", () => ({
-  aplicarTextoNosFollowups: (admin: unknown, opts: unknown) =>
-    aplicarTextoNosFollowups(admin, opts),
-  avancarFollowupsAtivosDoContato: async () => undefined,
-  textoDoPayloadInbound: () => "oi",
-}));
-
-// ─── 3. gatilho de retorno ──────────────────────────────────────────────────
-const aplicaGatilhoDeRetorno = vi.fn(async (_deps: unknown, _row: unknown) => ({
-  matched: true, enrolled: 1, contact_id: "contato-1",
-  pointers_armados: 1, skipped_stale_origin: 0, skipped_existing: 0,
-  pointers_barrados_pelo_gate: 0, skipped_gap: 0, skipped_humano: 0,
-  skipped_grupo: 0, skipped_bloqueado: 0,
-}));
-vi.mock("@/lib/followup/gatilho-retorno", () => ({
-  EVENTO_DE_RETORNO: "message.received",
-  aplicaGatilhoDeRetorno: (deps: unknown, row: unknown) => aplicaGatilhoDeRetorno(deps, row),
-  createSupabaseGatilhoRetornoDb: () => ({}),
-}));
-vi.mock("@/lib/followup/agent-followup-gate", () => ({
-  createSupabaseFollowupGateDb: () => ({}),
-}));
-
 // ─── 4. automação (o webhook de saída) ──────────────────────────────────────
 const runAutomationForEvent = vi.fn(async (_admin: unknown, _row: unknown) => ({
   consumer_key: "automation-rules", status: "ok" as const, detail: "no_rules",
@@ -136,8 +100,6 @@ vi.mock("@/lib/automation/engine", () => ({
 vi.mock("@/lib/automation/actions/register-all", () => ({}));
 
 import { webPushInboundHandler } from "@/lib/notifications/push.handler";
-import { followupReactivityHandler } from "@/lib/followup/reactivity.handler";
-import { followupGatilhoRetornoHandler } from "@/lib/followup/gatilho-retorno.handler";
 import { automationRulesHandler } from "@/lib/automation/engine.handler";
 
 function evento(over: Partial<EventRow> = {}): EventRow {
@@ -170,9 +132,6 @@ beforeEach(() => {
   canal.leituraFalha = false;
   enviarPushDaOrg.mockClear();
   enviarPushAQuemVeAConversa.mockClear();
-  applyReactivityEvent.mockClear();
-  aplicarTextoNosFollowups.mockClear();
-  aplicaGatilhoDeRetorno.mockClear();
   runAutomationForEvent.mockClear();
 });
 
@@ -231,38 +190,7 @@ describe("consumidor 1 — push no celular", () => {
   });
 });
 
-describe("consumidor 2 — fluxo de follow-up", () => {
-  it("canal pausado → skipped, o fluxo não avança nem grava texto", async () => {
-    const r = await followupReactivityHandler.handle(evento());
-    expect(r).toMatchObject({ status: "skipped", detail: "canal_desativado" });
-    expect(applyReactivityEvent).not.toHaveBeenCalled();
-    expect(aplicarTextoNosFollowups).not.toHaveBeenCalled();
-  });
-
-  it("canal ligado → a reatividade roda", async () => {
-    canal.desativado = false;
-    const r = await followupReactivityHandler.handle(evento());
-    expect(applyReactivityEvent).toHaveBeenCalledTimes(1);
-    expect(r.status).toBe("ok");
-  });
-});
-
-describe("consumidor 3 — gatilho de retorno", () => {
-  it("canal pausado → skipped, o contato não é inscrito no retorno", async () => {
-    const r = await followupGatilhoRetornoHandler.handle(evento());
-    expect(r).toMatchObject({ status: "skipped", detail: "canal_desativado" });
-    expect(aplicaGatilhoDeRetorno).not.toHaveBeenCalled();
-  });
-
-  it("canal ligado → o gatilho arma", async () => {
-    canal.desativado = false;
-    const r = await followupGatilhoRetornoHandler.handle(evento());
-    expect(aplicaGatilhoDeRetorno).toHaveBeenCalledTimes(1);
-    expect(r.status).toBe("ok");
-  });
-});
-
-describe("consumidor 4 — regra de automação e webhook de SAÍDA", () => {
+describe("consumidor 2 — regra de automação e webhook de SAÍDA", () => {
   it("canal pausado → skipped, o motor não roda e nenhum webhook HTTP sai", async () => {
     const r = await automationRulesHandler.handle(evento());
     expect(r).toMatchObject({ status: "skipped", detail: "canal_desativado" });

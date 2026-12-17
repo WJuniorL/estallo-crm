@@ -184,8 +184,6 @@ describe("os caminhos de envio passam pelo proxy", () => {
   });
 
   it("libera as rotas de configuração de IA/follow-up/agenda (issue #1875)", () => {
-    expect(isPublicPath("/api/v1/ai/followup-flows")).toBe(true);
-    expect(isPublicPath("/api/v1/ai/followup-flows/from-model")).toBe(true);
     expect(isPublicPath("/api/v1/ai/agents")).toBe(true);
     expect(
       isPublicPath("/api/v1/ai/agents/11111111-1111-4111-8111-111111111111/versions"),
@@ -211,11 +209,6 @@ describe("os caminhos de envio passam pelo proxy", () => {
   });
 
   it("não dá carona aos irmãos que seguem só-sessão (issue #1875)", () => {
-    // followup-flows: publicar, duplicar e [id] continuam exigindo a tela.
-    expect(isPublicPath("/api/v1/ai/followup-flows/123/publish")).toBe(false);
-    expect(isPublicPath("/api/v1/ai/followup-flows/123/duplicate")).toBe(false);
-    expect(isPublicPath("/api/v1/ai/followup-flows/123")).toBe(false);
-    expect(isPublicPath("/api/v1/ai/followup-flows/xpto")).toBe(false);
     // agents: assignable segue só-sessão; o segmento da versão é UUID.
     expect(isPublicPath("/api/v1/ai/agents/assignable")).toBe(false);
     expect(isPublicPath("/api/v1/ai/agents/abc/versions")).toBe(false);

@@ -189,7 +189,6 @@ const KNOWN_DEBT: { reason: string; files: string[] }[] = [
       "lib/ai/runtime/finalize.ts",
       "lib/automation/start-conversation.ts",
       "lib/env.ts",
-      "lib/followup/reactivity.ts",
       "lib/messaging/media/types.ts",
       "lib/messaging/media/waha-source.ts",
       "lib/schemas/channels.ts",

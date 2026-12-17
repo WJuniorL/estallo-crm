@@ -120,26 +120,19 @@ test("a linha do tempo do lead mostra o retorno em português de gente", async (
   await captura(page, "w2-retorno-na-linha-do-tempo.png");
 });
 
-test("uma pessoa desmarca o retorno pela fila, e o agente descobre", async ({ page }) => {
+test("uma pessoa desmarca o retorno em Automações, e o agente descobre", async ({ page }) => {
   await login(page, creds.users.manager!.email);
 
-  await page.goto("/app/ai/followups");
-  await page.getByRole("tab", { name: /fila/i }).click();
+  await page.goto("/app/automations");
+  const secao = page.getByRole("region", { name: "Retornos agendados pela IA" });
+  const item = secao.getByRole("listitem").filter({ hasText: creds.retorno.contact_name });
+  await expect(item).toBeVisible();
+  await captura(page, "w2-retorno-em-automacoes.png");
 
-  const linha = page.locator('[data-testid="queue-row"]', { hasText: creds.retorno.contact_name });
-  await expect(linha).toBeVisible();
-  await expect(linha).toContainText("Agendada");
-  await captura(page, "w2-retorno-na-fila-agendada.png");
-
-  await linha.getByTestId("cancelar-item-da-fila").click();
-  await expect(page.getByText("Cancelar este retorno?")).toBeVisible();
-  await captura(page, "w2-retorno-dialogo-de-cancelamento.png");
-  await page.getByRole("button", { name: "Cancelar retorno" }).click();
-
-  // ⚠️ "Cancelada", não "Concluída". Antes desta wave `enabled=false` era as duas
-  // coisas, e a fila dizia ao operador que a mensagem tinha saído.
-  await expect(linha).toContainText("Cancelada", { timeout: 15_000 });
-  await captura(page, "w2-retorno-na-fila-cancelada.png");
+  await item.getByRole("button", { name: "Cancelar retorno" }).click();
+  await expect(page.getByText("Retorno cancelado.")).toBeVisible({ timeout: 15_000 });
+  await expect(item).toHaveCount(0);
+  await captura(page, "w2-retorno-cancelado.png");
 
   // A OUTRA PONTA: o agente, consultando pela capacidade real, vê o
   // cancelamento e o motivo — é o que o impede de reagendar o que uma pessoa

@@ -3,7 +3,7 @@ import type { SupabaseClient } from "@supabase/supabase-js";
 
 const origem = vi.hoisted(() => ({ at: 0 }));
 
-vi.mock("@/lib/followup/silence-sweep", () => ({
+vi.mock("@/lib/automation/silencio-db", () => ({
   createSupabaseSilenceSweepDb: () => ({
     loadSilentContactIds: async () => ["calado", "com-pessoa", "com-retorno", "ja-disparado", "ocupado"],
     loadContatosComPessoaNoComando: async () => new Set(["com-pessoa"]),

@@ -58,7 +58,7 @@ describe("configuração de callbacks do editor de agentes", () => {
     expect(state.followup.flow_pointer_ids).toEqual(["flow-1"]);
   });
 
-  it("expõe controles separados na tela de configuração", () => {
+  it("expõe só o controle de retornos agendados na tela de configuração", () => {
     renderizarEditorNovo();
 
     expect(
@@ -66,8 +66,6 @@ describe("configuração de callbacks do editor de agentes", () => {
         name: "Permitir que o agente marque novos retornos por conta própria",
       }),
     ).toBeChecked();
-    expect(
-      screen.getByRole("switch", { name: "Habilitar gatilhos automáticos de follow-up" }),
-    ).not.toBeChecked();
+    expect(screen.queryByRole("switch", { name: "Habilitar gatilhos automáticos de follow-up" })).toBeNull();
   });
 });

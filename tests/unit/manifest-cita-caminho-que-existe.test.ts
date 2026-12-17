@@ -80,6 +80,16 @@ const EXTENSOES = [".ts", ".tsx", ".sql", ".md", ".sh", ".yml", ".yaml", ".json"
  * reprovando.
  */
 const REMOVIDOS_DE_PROPOSITO = new Set([
+  // Motor de Follow-up removido (unificação das automações, 17/12/2026): as migrations aplicadas e o MANIFEST ainda os citam.
+  "lib/followup/agent-followup-gate.ts",
+  "lib/followup/reactivity.ts",
+  "lib/followup/silence-sweep.ts",
+  "lib/followup/timing-plan.ts",
+  "tests/invariants/followup-claim-justo.test.ts",
+  "tests/invariants/followup-org-suspensa.test.ts",
+  "tests/invariants/followup-rls-por-operacao.test.ts",
+  "tests/invariants/followup-trilha-e-versoes-rls-por-operacao.test.ts",
+  "tests/unit/followup-stale-nao-e-retry.test.ts",
   // As chaves próprias de IA saíram do produto (migration 0733).
   "lib/ai/pontos/resolver.ts",
   "tests/invariants/publicar-com-provedor-personalizado.test.ts",

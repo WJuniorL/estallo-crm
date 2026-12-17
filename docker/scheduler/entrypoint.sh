@@ -49,7 +49,6 @@ APP_ORIGIN="http://app:3000"
 CRONS="
 * * * * *|240|api/v1/cron/prospecting
 * * * * *|25|api/v1/cron/agent-dispatcher
-* * * * *|25|api/v1/cron/followup-flow-worker
 * * * * *|25|api/v1/cron/automation-worker
 * * * * *|45|api/v1/cron/event-log-drain
 * * * * *|25|api/v1/cron/routing-worker
@@ -93,7 +92,6 @@ CRONS="
 7 * * * *|60|api/v1/cron/case-stale-watcher
 */30 * * * *|60|api/v1/cron/contact-phones
 17 * * * *|60|api/v1/cron/contact-proposals-watcher
-23 * * * *|60|api/v1/cron/followup-sem-agente
 # O ANIVERSÁRIO. De hora em hora, e não uma vez ao dia, porque quem decide o
 # momento é o relógio de parede de CADA organização: a rodada só age naquela
 # cujo fuso marca a hora de parabenizar. Uma varredura diária em UTC felicitaria

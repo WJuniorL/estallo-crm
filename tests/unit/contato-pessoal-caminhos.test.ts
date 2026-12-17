@@ -3,13 +3,7 @@ import path from "node:path";
 
 import { describe, expect, it } from "vitest";
 
-import {
-  applyReactivityEvent,
-  type LiveEnrollmentRef,
-  type ReactivityAdminClient,
-} from "@/lib/followup/reactivity";
 import { aplicarRespostaNaCampanha } from "@/lib/campanhas/resposta";
-import type { EventRow } from "@/lib/event-log/dispatcher";
 
 /**
  * OS 12 CAMINHOS CALAM PARA PESSOAL (spec 21, etapa 10 — critério 6).
@@ -32,21 +26,6 @@ const semComentarios = (src: string) =>
 
 const ORG = "11111111-1111-4111-8111-111111111111";
 const CONTATO = "22222222-2222-4222-8222-222222222222";
-
-function evento(over: Partial<EventRow> = {}): EventRow {
-  return {
-    id: "33333333-3333-4333-8333-333333333333",
-    organization_id: ORG,
-    event_type: "message.received",
-    entity_kind: "message",
-    entity_id: null,
-    payload: { contact_id: CONTATO, direction: "inbound" },
-    metadata: {},
-    consumed_by: [],
-    attempts: 0,
-    ...over,
-  };
-}
 
 describe("caminho 1 — alerta no navegador não entrega aviso", () => {
   it("o hook pula o entregarAviso quando o contato é pessoal", () => {
@@ -71,75 +50,8 @@ describe("caminho 3 — push no celular pula pessoal", () => {
   });
 });
 
-describe("caminho 4 — follow-up quente cancela tudo e texto não alimenta", () => {
-  function banco(pessoal: boolean) {
-    const eventos: string[] = [];
-    const patches: string[] = [];
-    const inscricao: LiveEnrollmentRef = {
-      id: "enr-1",
-      status: "active",
-      current_node_id: "w1",
-      steps_taken: 1,
-      pointer_id: "ptr-1",
-      handoff_policy: "pause",
-      trigger_config: null,
-    };
-    const db: ReactivityAdminClient = {
-      async loadConversationContactId() {
-        return CONTATO;
-      },
-      async loadContactBlocked() {
-        return false;
-      },
-      async loadContactPersonal() {
-        return pessoal;
-      },
-      async loadLiveEnrollmentsForContact() {
-        return [inscricao];
-      },
-      async insertEnrollmentEvent(e) {
-        eventos.push(e.event_type);
-        return { inserted: true };
-      },
-      async updateEnrollment(id) {
-        patches.push(id);
-      },
-      async agoraNoBanco() {
-        return new Date().toISOString();
-      },
-    };
-    return { db, eventos, patches };
-  }
-
-  it("pessoal cancela tudo com motivo próprio (nunca stop_keyword)", async () => {
-    const { db, eventos, patches } = banco(true);
-    const s = await applyReactivityEvent(db, () => new Date(), evento());
-    expect(s.matched).toBe(true);
-    expect(s.reacted).toBe(1);
-    expect(eventos).toEqual(["reactivity_personal"]);
-    expect(patches).toEqual(["enr-1"]);
-  });
-
-  it("normal segue reagindo como antes", async () => {
-    const { db, eventos } = banco(false);
-    const s = await applyReactivityEvent(db, () => new Date(), evento());
-    expect(s.matched).toBe(true);
-    expect(eventos).not.toContain("reactivity_personal");
-  });
-
-  it("aplicarTextoNosFollowups retorna cedo para pessoal", () => {
-    const src = semComentarios(fonte("lib", "followup", "aplicar-inbound.ts"));
-    expect(src).toMatch(/is_personal/);
-  });
-});
-
-describe("caminho 5 — follow-up morno pula o enrollment de pessoal", () => {
-  it("aplicarRespostasQueChegaram continua antes de aplicarRespostaInbound", () => {
-    const src = semComentarios(fonte("lib", "relogio", "executar.ts"));
-    expect(src).toMatch(/is_personal/);
-    expect(src).toMatch(/continue;/);
-  });
-});
+// Caminhos 4 e 5 (follow-up quente e morno) eram do motor Follow-up, removido: o motor de Regras
+// calar para pessoal está em `lib/automation/contato-pessoal-no-motor.test.ts`.
 
 describe("caminho 6 — campanha não carimba resposta de pessoal", () => {
   interface EloLeitura {

@@ -767,14 +767,9 @@ export async function POST(req: NextRequest, ctx: RouteCtx): Promise<NextRespons
     });
   }
 
-  // Captação: drena lead.created e inscreve no fluxo neste mesmo request.
+  // Captação: drena lead.created (e as automações dele) neste mesmo request.
   // Sem isto, numa instalação sem cron de 1 min (relógio HTTP), o gatilho fica pending.
-  await kickLocalPipeline(
-    admin,
-    contactId
-      ? { organizationId: source.organization_id, contactId }
-      : undefined,
-  );
+  await kickLocalPipeline(admin);
 
   return respondWithLead(String(lead.id));
 }

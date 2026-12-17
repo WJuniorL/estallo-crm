@@ -630,11 +630,10 @@ jobs:
         invite-lifecycle.spec.ts
         agente-novo-e-uso.spec.ts
         agente-papeis-operador.spec.ts
-        followup-ramos.spec.ts
         mfa-opcional.spec.ts inbox-responder-citando.spec.ts
         agenda-tela-do-produto.spec.ts
         notificacoes-diz-o-que-falta.spec.ts
-        j20-elegibilidade-respondi.spec.ts j20-elegibilidade-followup.spec.ts
+        j20-elegibilidade-respondi.spec.ts
         j20-elegibilidade-atendimento-manual.spec.ts
         juntar-contatos-duplicados.spec.ts
         motivos-de-perda-do-funil.spec.ts
@@ -736,15 +735,11 @@ jobs:
         distribuicao-atendimento.spec.ts
         capacidades-do-agente.spec.ts
         escopo-de-funil-do-agente.spec.ts
-        followup-tempo-adaptativo.spec.ts
-        gatilho-de-etapa.spec.ts
         etapa-avisa-na-central.spec.ts
-        gatilho-de-caso.spec.ts
         conversa-do-caso.spec.ts
         aviso-de-caso-no-whatsapp.spec.ts
         agenda-ocupacao-do-google-na-grade.spec.ts
         agenda-ocupacao-do-google-no-historico.spec.ts
-        followup-publicado-abre-no-construtor.spec.ts
         automacao-diz-a-verdade.spec.ts
         acervo-de-conhecimento.spec.ts
         agenda-kit-visual.spec.ts
@@ -973,8 +968,6 @@ jobs:
         qa-sugestao-rejeitada-e-motivo.spec.ts
         qa-l12-agenda-contatos.spec.ts
         motivo-do-publicar-na-tela.spec.ts
-        followup-cartoes.spec.ts
-        followup-modelos-de-clinica.spec.ts
         presenca-do-atendente.spec.ts
         trunk-sip-config.spec.ts
         fotos-no-catalogo.spec.ts
@@ -1068,10 +1061,8 @@ jobs:
         admin-gestao-de-tenants.spec.ts
         agenda-primeira-pintura-no-fuso.spec.ts
         agenda-portao-de-hidratacao.spec.ts
-        pausa-de-reentrada.spec.ts
         funil-arquivado-volta-pela-tela.spec.ts
         automacoes-retencao.spec.ts
-        followup-queue.spec.ts
         fluxo-de-atendimento.spec.ts
         qa-l12-funil.spec.ts
         i18n-espanhol-na-tela.spec.ts
@@ -1154,14 +1145,8 @@ jobs:
       # timeout, e a parte era cortada ANTES do relatório final — sem o motivo de nenhuma falha). Aqui o
       # relatório sai inteiro. Quando uma delas passar a verde de forma estável, volte-a para a parte de origem.
       SPECS_PARTE_7: >-
-        agenda-presenca-recuperacao.spec.ts
-        automacoes-blocos-de-integracao.spec.ts
         contatos-em-massa.spec.ts
         dashboard-tres-abas.spec.ts
-        followup-builder.spec.ts
-        followup-dossie.spec.ts
-        followup-journey.spec.ts
-        followup-linguagem.spec.ts
 
       # PARTE_8 (2026-11-08): as onze specs que a PARTE_1 NÃO CHEGOU A RODAR — o job era cortado aos 28 minutos
       # com elas ainda na fila (medido na rodada do PR #1: 32 de 43 rodaram). Vêm para cá, em paralelo, para entrar

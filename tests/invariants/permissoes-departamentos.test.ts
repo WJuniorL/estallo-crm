@@ -231,9 +231,10 @@ describe("o que a revisão de segurança fechou", () => {
     expect(countAs(ANA, doCaio)).toBe(1);
     sql(`update public.user_organizations set revoked_at = now() where user_id = '${CAIO}' and organization_id = '${ORG}';`);
     expect(countAs(ANA, doCaio)).toBe(0);
+    // A saída também tira a pessoa do departamento: a volta não traz o acesso antigo.
+    expect(sql(`select coalesce(department_id::text, 'nenhum') from public.user_organizations where user_id = '${CAIO}' and organization_id = '${ORG}';`)).toBe("nenhum");
     sql(`update public.user_organizations set revoked_at = null where user_id = '${CAIO}' and organization_id = '${ORG}';`);
     noDepartamento(ANA, null);
-    noDepartamento(CAIO, null);
   });
 
   it("decrypt_cpf não diz a quem não pode ler se o contato tem CPF", () => {

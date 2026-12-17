@@ -3,7 +3,7 @@
  * como teto. Função pura. Spec: docs/specs/23-spec-departamentos-e-permissoes.md.
  *
  * `fn_permissao_calcular` (migration 0751) é o espelho EXATO em SQL, e é ela que as policies usam. Mudou aqui, muda
- * lá: `tests/invariants/permissoes-paridade-ts-sql.test.ts` roda os mesmos casos nas duas.
+ * lá: `tests/invariants/permissoes-departamentos.test.ts` (paridade) roda os mesmos casos nas duas.
  */
 import { ROLE_RANK, type Role } from "@/lib/auth/types";
 

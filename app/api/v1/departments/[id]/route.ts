@@ -52,6 +52,7 @@ export async function PATCH(req: NextRequest, ctx: Ctx): Promise<Response> {
     .object({ name: z.string().trim().min(1).max(80), permissions: permissoesSchema })
     .partial()
     .strict()
+    .refine((d) => Object.keys(d).length > 0)
     .safeParse(await req.json().catch(() => null));
   if (!parsed.success) return fail("validation_error", t("Confira o nome e as permissões."), 422, { requestId, details: parsed.error.flatten() });
   if (parsed.data.permissions) {

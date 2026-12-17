@@ -51,7 +51,7 @@ Canais limitam conversas. Funis limitam negócios, só por funil, sem etapa.
 1. **Contato.** Aparece pelo próprio nível, ou porque a pessoa vê uma conversa ou um negócio dele. Com canais limitados, some o contato que só conversou por outros canais. Contato sem conversa nenhuma segue o nível. `nenhum` fecha o módulo, mas o nome continua visível na conversa permitida.
 2. **Uma conversa de WhatsApp por contato.** Abrir o contato por outro número troca o canal da conversa existente. Quem é limitado ao canal X não pode puxar assim a conversa do canal Y: a rota recusa.
 3. **Configurações = `nenhum`** mantém Perfil, Segurança e Notificações, que são da própria pessoa.
-4. **Itens que saem do alcance** mantêm a atribuição, ficam ocultos para a pessoa e geram aviso na Central.
+4. **Itens que saem do alcance** mantêm a atribuição, ficam ocultos para a pessoa e geram aviso na Central (um aberto por pessoa; visível a quem vê a Central, como os demais avisos da organização). Quem é revogado sai do departamento e perde os ajustes.
 5. **Departamento com pessoas não é excluído** (409). Excluir devolveria todos ao padrão, que pode ser mais acesso.
 6. **Tokens `dsk_` e MCP** são integração da organização, criados só por administrador. Ficam fora do recorte por pessoa.
 7. **Agenda** fica fora da v1: compromisso tem regra própria de colegas.

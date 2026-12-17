@@ -55236,7 +55236,7 @@ create policy tenant_isolation_departments_all on public.departments
 -- ── O cálculo ────────────────────────────────────────────────────────────────
 
 -- Espelho EXATO de calcularPermissao (lib/permissoes/efetiva.ts). Quem reprova divergência:
--- tests/invariants/permissoes-paridade-ts-sql.test.ts.
+-- tests/invariants/permissoes-departamentos.test.ts (paridade).
 create or replace function public.fn_permissao_calcular(p_papel text, p_departamento jsonb, p_ajuste jsonb, p_modo text)
 returns jsonb language sql immutable set search_path = public as $$
   select case when p_papel is null then null else jsonb_build_object(
@@ -55373,6 +55373,24 @@ returns table (
 $$;
 revoke execute on function public.fn_meus_recortes() from public, anon;
 grant execute on function public.fn_meus_recortes() to authenticated, service_role;
+
+-- Quem sai da organização sai do departamento e perde os ajustes: senão o departamento nunca poderia ser excluído
+-- (a FK conta a linha revogada, e a tela não a mostra para mover) e a volta da pessoa traria um acesso esquecido.
+create or replace function public.fn_membro_revogado_sai_do_departamento()
+returns trigger language plpgsql set search_path = public as $$
+begin
+  if new.revoked_at is not null and old.revoked_at is null then
+    new.department_id := null;
+    new.permission_overrides := null;
+  end if;
+  return new;
+end $$;
+revoke execute on function public.fn_membro_revogado_sai_do_departamento() from public, anon;
+drop trigger if exists trg_membro_revogado_sai_do_departamento on public.user_organizations;
+create trigger trg_membro_revogado_sai_do_departamento before update of revoked_at on public.user_organizations
+  for each row execute function public.fn_membro_revogado_sai_do_departamento();
+update public.user_organizations set department_id = null, permission_overrides = null
+ where revoked_at is not null and (department_id is not null or permission_overrides is not null);
 
 -- ── Perguntas sobre OUTRA pessoa (servidor) ──────────────────────────────────
 

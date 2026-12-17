@@ -37,24 +37,29 @@ export async function avisarItensForaDoAlcance(
   const admin = createAdminClient();
   const fora: Array<{ user_id: string; conversas: number; negocios: number }> = [];
   for (const user_id of userIds) {
+    // A permissão já foi salva: falha aqui só perde o aviso, nunca a resposta.
     const { data, error } = await admin.rpc("fn_itens_fora_do_alcance", { p_org: orgId, p_user: user_id });
-    if (error) throw error;
+    if (error) {
+      logger.warn("permissoes_itens_fora_ilegiveis", { detail: error.message });
+      continue;
+    }
     const linha = (data as Array<{ conversas: number; negocios: number }> | null)?.[0];
     if (!linha || linha.conversas + linha.negocios === 0) continue;
     fora.push({ user_id, ...linha });
     const { data: u } = await admin.auth.admin.getUserById(user_id);
     const nome = (u?.user?.user_metadata?.full_name as string | undefined) ?? u?.user?.email ?? "Uma pessoa da equipe";
-    const { error: avisoErr } = await admin.from("agent_inbox_items").insert({
-      organization_id: orgId,
-      kind: "other",
-      severity: "warn",
-      title: `${nome} tem itens que não enxerga mais`,
-      body:
-        `${linha.conversas} conversa(s) e ${linha.negocios} negócio(s) continuam com ${nome}, ` +
-        "mas a permissão nova não os mostra. Reatribua-os ou ajuste a permissão em Equipe.",
-    });
-    // 23505: já há um aviso aberto igual — não duplica.
-    if (avisoErr && avisoErr.code !== "23505") logger.warn("permissoes_aviso_falhou", { detail: avisoErr.message });
+    const title = `${nome} tem itens que não enxerga mais`;
+    const body =
+      `${linha.conversas} conversa(s) e ${linha.negocios} negócio(s) continuam com ${nome}, ` +
+      "mas a permissão nova não os mostra. Reatribua-os ou ajuste a permissão em Equipe.";
+    // Um aviso aberto por pessoa: salvar de novo atualiza a contagem em vez de repetir o aviso.
+    const { data: aberto } = await admin.from("agent_inbox_items").select("id")
+      .eq("organization_id", orgId).eq("kind", "other").eq("title", title).neq("status", "resolved")
+      .limit(1).maybeSingle();
+    const { error: avisoErr } = aberto
+      ? await admin.from("agent_inbox_items").update({ body }).eq("organization_id", orgId).eq("id", aberto.id)
+      : await admin.from("agent_inbox_items").insert({ organization_id: orgId, kind: "other", severity: "warn", title, body });
+    if (avisoErr) logger.warn("permissoes_aviso_falhou", { detail: avisoErr.message });
   }
   return fora;
 }

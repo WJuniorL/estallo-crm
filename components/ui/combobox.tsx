@@ -29,6 +29,15 @@ interface Props {
   semValorSelecionado?: boolean;
 }
 
+/** Rola só a lista. `scrollIntoView` rolaria também o modal ou a página. */
+function manterNaLista(opcao: HTMLLIElement | null) {
+  const lista = opcao?.parentElement;
+  if (!opcao || !lista) return;
+  const fim = opcao.offsetTop + opcao.offsetHeight;
+  if (opcao.offsetTop < lista.scrollTop) lista.scrollTop = opcao.offsetTop;
+  else if (fim > lista.scrollTop + lista.clientHeight) lista.scrollTop = fim - lista.clientHeight;
+}
+
 /**
  * Seletor com busca inteligente (acento, sinônimos, erro de digitação — ver
  * `lib/busca/busca-tolerante.ts`). Teclado: setas, Enter escolhe, Esc fecha.
@@ -36,6 +45,10 @@ interface Props {
  *
  * Aparência: Design System Estallo v2 (`.es-select*` e `.es-option*`). Posição,
  * portal, foco e empilhamento continuam sendo do Popover.
+ *
+ * Contrato: abrir, pesquisar e percorrer NUNCA chamam `onValueChange`. Só o clique
+ * ou o Enter sobre a opção ativa confirma, e uma vez por abertura — o consumidor
+ * pode executar algo ao confirmar ("Adicionar ação" acrescenta um bloco).
  */
 export function Combobox({
   value,
@@ -51,16 +64,48 @@ export function Combobox({
 }: Props) {
   const [open, setOpen] = React.useState(false);
   const [busca, setBusca] = React.useState("");
-  const [ativo, setAtivo] = React.useState(0);
+  // Guardada por VALOR, não por posição: se o catálogo recarregar com a lista
+  // aberta, o Enter não cai na opção que passou a ocupar o mesmo lugar.
+  const [ativo, setAtivo] = React.useState<string | null>(null);
   const listaId = React.useId();
+  const jaConfirmou = React.useRef(false);
 
   const visiveis = React.useMemo(() => filtrarOrdenado(options, busca), [options, busca]);
   const selecionada = semValorSelecionado ? undefined : options.find((o) => o.value === value);
 
-  React.useEffect(() => setAtivo(0), [busca, open]);
+  const indiceAtivo = visiveis.findIndex((o) => o.value === ativo && !o.disabled);
+
+  const aoMudarAbertura = (abrir: boolean) => {
+    setOpen(abrir);
+    setBusca("");
+    if (!abrir) return;
+    jaConfirmou.current = false;
+    // Abre sobre a opção já escolhida; sem escolha, sem opção ativa — um Enter
+    // logo após abrir não troca o valor nem executa nada.
+    setAtivo(selecionada?.value ?? null);
+  };
+
+  const pesquisar = (texto: string) => {
+    setBusca(texto);
+    setAtivo(
+      texto.trim()
+        ? (filtrarOrdenado(options, texto).find((o) => !o.disabled)?.value ?? null)
+        : (selecionada?.value ?? null),
+    );
+  };
+
+  const percorrer = (passo: 1 | -1) => {
+    let i = indiceAtivo + passo;
+    while (visiveis[i]?.disabled) i += passo;
+    const proxima = visiveis[i];
+    if (proxima) setAtivo(proxima.value);
+  };
 
   const escolher = (o: OpcaoDoCombobox | undefined) => {
-    if (!o || o.disabled) return;
+    // `jaConfirmou`: a lista segue no DOM durante a animação de saída, e o segundo
+    // clique de um duplo clique confirmaria de novo.
+    if (!o || o.disabled || jaConfirmou.current) return;
+    jaConfirmou.current = true;
     onValueChange(o.value);
     setOpen(false);
     setBusca("");
@@ -69,24 +114,19 @@ export function Combobox({
   const aoTeclar = (e: React.KeyboardEvent) => {
     if (e.key === "ArrowDown") {
       e.preventDefault();
-      setAtivo((i) => Math.min(i + 1, visiveis.length - 1));
+      percorrer(1);
     } else if (e.key === "ArrowUp") {
       e.preventDefault();
-      setAtivo((i) => Math.max(i - 1, 0));
-    } else if (e.key === "Enter") {
+      percorrer(-1);
+    } else if (e.key === "Enter" && !e.nativeEvent.isComposing) {
       e.preventDefault();
-      escolher(visiveis[ativo]);
+      // Enter segurado desde a abertura chega aqui como repetição.
+      if (!e.repeat) escolher(visiveis[indiceAtivo]);
     }
   };
 
   return (
-    <Popover
-      open={open}
-      onOpenChange={(o) => {
-        setOpen(o);
-        if (!o) setBusca("");
-      }}
-    >
+    <Popover open={open} onOpenChange={aoMudarAbertura}>
       <PopoverTrigger asChild>
         <button
           type="button"
@@ -111,11 +151,12 @@ export function Combobox({
         <input
           autoFocus
           value={busca}
-          onChange={(e) => setBusca(e.target.value)}
+          onChange={(e) => pesquisar(e.target.value)}
           onKeyDown={aoTeclar}
           placeholder={searchPlaceholder}
           aria-label={searchPlaceholder}
           aria-controls={listaId}
+          aria-activedescendant={indiceAtivo >= 0 ? `${listaId}-${indiceAtivo}` : undefined}
           className="es-select-search"
         />
         <ul id={listaId} role="listbox" className="es-select-list">
@@ -133,12 +174,15 @@ export function Combobox({
                     </li>
                   ) : null}
                   <li
+                    id={`${listaId}-${i}`}
+                    ref={i === indiceAtivo ? manterNaLista : undefined}
                     role="option"
                     aria-selected={o.value === value}
                     aria-disabled={o.disabled || undefined}
-                    onMouseEnter={() => setAtivo(i)}
+                    // `move`, não `enter`: a lista que rola sob o ponteiro parado não troca a opção ativa.
+                    onMouseMove={() => !o.disabled && setAtivo(o.value)}
                     onClick={() => escolher(o)}
-                    data-active={i === ativo || undefined}
+                    data-active={i === indiceAtivo || undefined}
                     className="es-option"
                   >
                     <span className="es-option-content">

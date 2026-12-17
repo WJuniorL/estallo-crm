@@ -3525,3 +3525,13 @@ Spec: `tests/e2e/dashboard-tres-abas.spec.ts`. Evidência: `evidence/dashboard-t
 - Uma conversa percorre IA, transferência, fila, resposta da equipe e encerramento. Cada passo muda o número certo, gravado pelos gatilhos da migration 0746.
 - Celular a 360 px nas três abas, em tema escuro, sem rolagem lateral.
 - Atendente: sem a aba de IA, e as três rotas de IA respondem 403.
+
+## J-departamentos — Departamentos e permissões individuais `[P1]` (2026-12-17)
+
+Spec: `tests/e2e/departamentos-permissoes.spec.ts`. Evidência em `evidence/departamentos-permissoes/`. Regra: `docs/specs/23-spec-departamentos-e-permissoes.md`.
+
+- Administrador cria o departamento "Vendas Norte" (Contatos sem acesso, só o Canal Norte) e põe a Ana nele.
+- A Ana deixa de ver o Canal Sul e o menu Contatos; `/app/contacts` mostra a recusa e a API responde 403.
+- Um ajuste individual vence o departamento; "Restaurar do departamento" o desfaz.
+- Tema claro, escuro e celular a 390 px.
+- No banco: `tests/invariants/permissoes-departamentos.test.ts` e `permissoes-varredura.test.ts` (organização sem departamento igual a antes, canal, funil, papel como teto, isolamento entre organizações, paridade TypeScript × SQL).

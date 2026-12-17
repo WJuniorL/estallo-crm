@@ -6,6 +6,7 @@ import { showApiError } from "@/components/feedback/ApiErrorToast";
 import { useT } from "@/hooks/i18n/useT";
 import { apiClient } from "@/lib/api/client";
 import type { Role } from "@/lib/auth/types";
+import { randomId } from "@/lib/random-id";
 import type { Origem, PermissaoEfetiva, Permissoes, Recurso } from "@/lib/permissoes/efetiva";
 
 export interface Departamento {
@@ -61,7 +62,7 @@ export function useSalvarDepartamento() {
         : apiClient.post<{ data: Departamento }>(
             "/api/v1/departments",
             { name: d.name, permissions: d.permissions },
-            { idempotencyKey: crypto.randomUUID() },
+            { idempotencyKey: randomId() },
           ),
     onSuccess: (r) => {
       toast.success(t("Departamento salvo."));

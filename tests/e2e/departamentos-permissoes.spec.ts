@@ -55,7 +55,7 @@ test("departamento limita canal e módulo; ajuste vence e restaura", async ({ br
     insert("channel_sessions", { organization_id: org, waha_session_name: `dep-${randomUUID()}`, display_name: nome, status: "STOPPED", webhook_secret_encrypted: "\\x00" });
   const norte = await canal("Canal Norte");
   const sul = await canal("Canal Sul");
-  for (const [nome, ch, fone] of [["Cliente do Norte", norte, "5511900000001"], ["Cliente do Sul", sul, "5511900000002"]] as const) {
+  for (const [nome, ch, fone] of [["Cliente do Norte", norte, "+5511900000001"], ["Cliente do Sul", sul, "+5511900000002"]] as const) {
     const contato = await insert("contacts", { organization_id: org, name: nome, display_name: nome, phone_number: fone });
     const conversa = await insert("conversations", { organization_id: org, contact_id: contato, channel_session_id: ch, status: "open" });
     await insert("messages", {
@@ -126,7 +126,8 @@ test("departamento limita canal e módulo; ajuste vence e restaura", async ({ br
     await expect.poll(async () => (await db.from("user_organizations").select("permission_overrides").eq("user_id", ids.ana).single()).data?.permission_overrides).toBeNull();
 
     // Tema escuro e 390px, nas duas telas novas.
-    await admin.getByTestId("alternar-tema").click();
+    await admin.evaluate(() => localStorage.setItem("deskcomm-theme", "dark"));
+    await admin.reload();
     await expect.poll(() => admin.evaluate(() => document.documentElement.getAttribute("data-theme"))).toBe("dark");
     await admin.screenshot({ path: `${evidence}/04-pessoa-escuro.png`, fullPage: true });
     await admin.goto("/app/team/departments");

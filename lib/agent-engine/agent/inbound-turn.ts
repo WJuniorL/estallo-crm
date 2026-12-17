@@ -1276,11 +1276,6 @@ export interface InboundTurnKnobs {
    */
   promiseSemantic?: { enabled: boolean };
   /**
-   * Onda 5 (Task 5.1) — modelo auxiliar dos turnos `classify`/`decide_timing` do
-   * sistema de fluxos de follow-up (lib/agent-engine/agent/followup-flow-classify.ts).
-   * Ausente = usa o defaultModel da org (mesma convenção de stageClassifier/jailbreak).
-   */
-  /**
    * Janela de validade da autorização de IA de um contato (gate opt-in
    * `channel_sessions.metadata.ai_gate = 'allowlist'`). Só consultada quando o
    * canal tem o gate ligado. Ausente nos testes que não o exercitam — o default

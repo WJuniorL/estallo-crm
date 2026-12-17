@@ -93,6 +93,10 @@ const nextConfig: NextConfig = {
       { protocol: "https", hostname: "*.supabase.in" },
     ],
   },
+  // O Follow-up foi absorvido por Automações: favoritos e avisos antigos caem na página nova.
+  async redirects() {
+    return [{ source: "/app/ai/followups/:path*", destination: "/app/automations", permanent: true }];
+  },
   async headers() {
     return [
       {

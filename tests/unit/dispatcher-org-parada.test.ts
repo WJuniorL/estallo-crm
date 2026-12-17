@@ -35,12 +35,6 @@ import { conversaoDeQualificacaoHandler } from "@/lib/conversoes/qualificacao.ha
 import { conversaoDeEtapaMetaHandler } from "@/lib/conversoes/etapa-meta.handler";
 import { avisoDeCasoAoSuporteHandler } from "@/lib/escalacao/aviso-ao-suporte.handler";
 import { casoNaCentralHandler } from "@/lib/escalacao/caso-na-central.handler";
-import { followupGatilhoCasoHandler } from "@/lib/followup/gatilho-caso.handler";
-import { followupGatilhoEtapaHandler } from "@/lib/followup/gatilho-etapa.handler";
-import { followupGatilhoLeadHandler } from "@/lib/followup/gatilho-lead.handler";
-import { followupGatilhoPresencaHandler } from "@/lib/followup/gatilho-presenca.handler";
-import { followupGatilhoRetornoHandler } from "@/lib/followup/gatilho-retorno.handler";
-import { followupReactivityHandler } from "@/lib/followup/reactivity.handler";
 import { avisoDeEtapaHandler } from "@/lib/leads/aviso-de-etapa.handler";
 import { avisoAoDonoDaCarteira } from "@/lib/carteira/aviso-ao-dono";
 import { webPushInboundHandler } from "@/lib/notifications/push.handler";
@@ -56,7 +50,6 @@ import { mediaPersistHandler } from "@/workers/media-persist-worker.handler";
 import { ragIndexerHandler } from "@/workers/rag-indexer.handler";
 
 const RODA: EventHandler[] = [
-  followupReactivityHandler,
   campanhaRespostaHandler,
   avisoDeEtapaHandler,
   casoNaCentralHandler,
@@ -77,11 +70,6 @@ const PULA: EventHandler[] = [
   ragIndexerHandler,
   mediaDeriveHandler,
   automationRulesHandler,
-  followupGatilhoRetornoHandler,
-  followupGatilhoEtapaHandler,
-  followupGatilhoLeadHandler,
-  followupGatilhoCasoHandler,
-  followupGatilhoPresencaHandler,
   webPushInboundHandler,
   emailDosAvisosHandler,
   avisoDeCasoAoSuporteHandler,

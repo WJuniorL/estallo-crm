@@ -80,7 +80,6 @@ import {
 } from "@/lib/agent-engine/agent/followup-turn";
 import { createCaseReplyTurnHandler } from "@/lib/agent-engine/agent/case-reply-turn";
 import { createOperatorTurnHandler } from "@/lib/agent-engine/agent/operator-turn";
-import { completeTurnForEnrollment, createPgAdminClient } from "@/lib/followup/turn-bridge";
 import { seedPlatformPlaybook } from "@/lib/agent-engine/agent/playbook-seed";
 import { runCronLoop } from "@/lib/agent-engine/cron/scheduler";
 import { createPool } from "@/lib/agent-engine/db/pool";
@@ -654,24 +653,6 @@ export async function main(): Promise<void> {
     llmCfg: llmEdgeConfigFromEnv(env),
     knobs: turnKnobsFromEnv(env),
     log,
-    // Onda 5 (Task 5.1): fecha o turno dirigido por fluxo de volta no enrollment —
-    // o worker fala pg puro (nunca Supabase client), então usa o adapter pg de
-    // lib/followup/turn-bridge.ts (equivalente ao createSupabaseAdminClient das
-    // rotas Next.js, mas pra este processo).
-    completeFollowupTurn: (
-      pool,
-      { organizationId, enrollmentId, nodeId, jobId, jobClaim, result },
-    ) =>
-      completeTurnForEnrollment(
-        createPgAdminClient(pool),
-        organizationId,
-        enrollmentId,
-        nodeId,
-        result,
-        undefined,
-        jobId,
-        jobClaim,
-      ),
   };
   handlers.set("approved_reply", createApprovedReplyHandler(turnDeps));
   handlers.set("transactional_delivery", createMeetDeliveryHandler(turnDeps));

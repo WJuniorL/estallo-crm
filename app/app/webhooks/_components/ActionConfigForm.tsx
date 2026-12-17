@@ -3,8 +3,8 @@
 import { SeletorDeTags } from "@/components/tags/SeletorDeTags";
 import { normalizarTag } from "@/lib/contacts/tag-normalizada";
 import { useT } from "@/hooks/i18n/useT";
-import { MensagensForm } from "@/app/app/ai/followups/[id]/_components/forms/MensagensForm";
-import type { ItemDeEnvio } from "@/lib/followup/graph-schema";
+import { MensagensForm } from "@/app/app/automations/_components/MensagensForm";
+import type { ItemDeEnvio } from "@/lib/automation/item-de-envio";
 import * as React from "react";
 import { useQuery } from "@tanstack/react-query";
 
@@ -242,9 +242,7 @@ function SendWhatsappForm({
       {config.items !== undefined ? (
         <MensagensForm
           items={config.items}
-          onChange={(c) => {
-            if (c.mode === "messages") onChange({ channel_session_id: config.channel_session_id, items: c.items });
-          }}
+          onChange={(items) => onChange({ channel_session_id: config.channel_session_id, items })}
         />
       ) : (
       <div className="space-y-1">

@@ -27,12 +27,17 @@ export async function recusaDoRecorte(
   o: { min: Role; resource?: string; acao?: Acao; user: AuthUser; requestId?: string },
 ): Promise<NextResponse<ApiError> | null> {
   const recurso = o.resource ? MODULO_DO_RESOURCE[o.resource] : null;
-  if (!recurso) return null;
+  // `resource` fora do mapa: quem tem recorte é recusado (falha fechada); o teste de classificação o aponta antes.
+  const desconhecido = o.resource !== undefined && !(o.resource in MODULO_DO_RESOURCE);
+  if (!recurso && !desconhecido) return null;
   const p = await minhaPermissao(orgId);
   if (!p) return null; // papel já conferido acima; sem membership (suporte) não há recorte
-  const regra = p.recursos[recurso];
-  const fechado = moduloFechado(recurso, regra.visibilidade, ROLE_RANK[o.min], ROLE_RANK.manager);
-  if (!fechado && (!o.acao || regra[o.acao])) return null;
+  let fechado = desconhecido && p.recorte;
+  if (recurso) {
+    const regra = p.recursos[recurso];
+    fechado = moduloFechado(recurso, regra.visibilidade, ROLE_RANK[o.min], ROLE_RANK.manager);
+    if (!fechado && (!o.acao || regra[o.acao])) return null;
+  } else if (!fechado) return null;
   void audit({
     action: "authz.denied",
     actorUserId: o.user.id,
@@ -53,9 +58,29 @@ export async function recusaDoRecorte(
 export async function exigirVisaoTotal(orgId: string, user: AuthUser, requestId?: string) {
   const p = await minhaPermissao(orgId);
   if (!p?.recorte) return null;
-  const r = p.recursos;
-  if (r.relatorios.visibilidade === "todos" && r.conversas.visibilidade === "todos" && r.negocios.visibilidade === "todos" && p.canais.length === 0 && p.funis.length === 0) return null;
+  if (p.recursos.relatorios.visibilidade === "todos" && alcancaTudo(p)) return null;
   return fail("forbidden_permission", traduzir("Este painel mostra a empresa inteira e não está no seu acesso.", user.idioma), 403, { requestId });
+}
+
+/**
+ * Automação roda com a chave de serviço sobre a organização inteira (e pode mandar dado a um webhook): criar ou
+ * alterar uma é alcançar tudo. Quem tem acesso limitado a conversas, negócios, contatos, canais ou funis não o faz.
+ */
+export async function exigirAlcanceParaAutomacao(orgId: string, user: AuthUser, requestId?: string) {
+  const p = await minhaPermissao(orgId);
+  if (!p?.recorte || alcancaTudo(p)) return null;
+  return fail(
+    "forbidden_permission",
+    traduzir("Automações valem para a empresa inteira. Com o seu acesso limitado, peça a um administrador.", user.idioma),
+    403,
+    { requestId },
+  );
+}
+
+function alcancaTudo(p: PermissaoEfetiva): boolean {
+  const r = p.recursos;
+  return r.conversas.visibilidade === "todos" && r.negocios.visibilidade === "todos" &&
+    r.contatos.visibilidade === "todos" && p.canais.length === 0 && p.funis.length === 0;
 }
 
 /** Canal fora da lista da sessão. */

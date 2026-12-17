@@ -1,7 +1,7 @@
 /**
  * O `resource` de `requireRole` → o módulo das permissões. `null` = a rota não pertence a módulo recortável (é da
  * pessoa, da organização ou de integração). Toda string usada como `resource` precisa estar aqui:
- * `tests/unit/permissoes-modulos-classificados.test.ts` reprova a que faltar.
+ * `tests/unit/permissoes-efetiva.test.ts` reprova a que faltar, e `recusaDoRecorte` recusa quem tem recorte.
  */
 import type { Recurso } from "@/lib/permissoes/efetiva";
 
@@ -19,7 +19,7 @@ export const MODULO_DO_RESOURCE: Record<string, Recurso | null> = {
 
   ai_agents: "agentes", ai_skills: "agentes", ai_routers: "agentes", ai_knowledge: "agentes", ai_maps: "agentes",
   service_scripts: "agentes", org_memory: "agentes", ai_style_adjustments: "agentes", ai_guardrail_layers: "agentes",
-  flywheel_proposals: "agentes", ai_evolution: "agentes", ai_runs: "agentes",
+  flywheel_proposals: "agentes", ai_evolution: "agentes", ai_runs: "agentes", jev_router_decisions: "agentes",
   pipeline_agent_mapping: "agentes", ai_budget: "agentes",
 
   automation_rules: "automacoes", automation_retornos: "automacoes", automation_returns: "automacoes", automation_http_connections: "automacoes",

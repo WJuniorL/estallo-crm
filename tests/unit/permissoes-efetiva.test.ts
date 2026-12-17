@@ -81,7 +81,7 @@ describe("MODULO_DO_RESOURCE", () => {
         const caminho = join(dir, nome);
         if (statSync(caminho).isDirectory()) varrer(caminho);
         else if (/\.tsx?$/.test(nome) && !/\.test\.tsx?$/.test(nome)) {
-          for (const m of readFileSync(caminho, "utf8").matchAll(/requireRole\([^)]*?resource:\s*"([a-z_]+)"/gs)) achados.add(m[1]!);
+          for (const m of readFileSync(caminho, "utf8").matchAll(/requireRole\([^)]*?resource:\s*["']([a-z_]+)["']/gs)) achados.add(m[1]!);
         }
       }
     };

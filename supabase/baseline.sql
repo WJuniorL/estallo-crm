@@ -55365,7 +55365,7 @@ returns table (
     array(select jsonb_array_elements_text(v->'canais')::uuid),
     array(select jsonb_array_elements_text(v->'funis')::uuid),
     array(select c.user_id from public.user_organizations c
-           where c.organization_id = p.org and c.department_id = p.dep),
+           where c.organization_id = p.org and c.department_id = p.dep and c.revoked_at is null),
     (v #>> '{recursos,conversas,excluir}')::boolean, (v #>> '{recursos,negocios,excluir}')::boolean,
     (v #>> '{recursos,contatos,excluir}')::boolean, (v #>> '{recursos,agentes,excluir}')::boolean,
     (v #>> '{recursos,automacoes,excluir}')::boolean
@@ -55418,6 +55418,7 @@ returns boolean language sql stable security definer set search_path = public as
             and public.fn_alcanca_dono(v #>> '{recursos,conversas,visibilidade}', c.assigned_to_user_id, p_user,
               array(select k.user_id from public.user_organizations m
                       join public.user_organizations k on k.organization_id = m.organization_id and k.department_id = m.department_id
+                                                     and k.revoked_at is null
                      where m.organization_id = c.organization_id and m.user_id = p_user)))
       from public.conversations c, lateral (select public.fn_permissao_efetiva(c.organization_id, p_user) as v) x
      where c.id = p_conversa and v is not null), false);
@@ -55674,6 +55675,16 @@ create policy recorte_permissoes on public.agent_inbox_items as restrictive for 
   );
 
 -- O PDF da proposta é lido pela organização inteira no Storage: segue a proposta.
+-- Em plpgsql (e security invoker, a RLS de crm_proposals vale como a da sessão) para o planejador não expandir as
+-- policies da proposta dentro de TODA leitura de storage.objects: o `exists` direto custava 33 s de JIT por consulta.
+create or replace function public.fn_pdf_de_proposta_visivel(p_name text)
+returns boolean language plpgsql stable set search_path = public as $$
+begin
+  return exists (select 1 from public.crm_proposals p where p.pdf_path = p_name);
+end $$;
+revoke execute on function public.fn_pdf_de_proposta_visivel(text) from public, anon;
+grant execute on function public.fn_pdf_de_proposta_visivel(text) to authenticated, service_role;
+
 do $$
 begin
   if to_regclass('storage.objects') is not null then
@@ -55682,9 +55693,30 @@ begin
       using (bucket_id <> 'propostas'
         or split_part(name, '/', 1) in (select o::text from public.fn_orgs_sem_recorte() o)
         or (select public.fn_is_platform_admin())
-        or exists (select 1 from public.crm_proposals p where p.pdf_path = objects.name));
+        or public.fn_pdf_de_proposta_visivel(objects.name));
   end if;
 end $$;
+
+-- O exporte LGPD é a ficha inteira do titular: só quem administra lê (a rota já serve por URL assinada a admin).
+do $$
+begin
+  if to_regclass('storage.objects') is not null then
+    drop policy if exists "lgpd-exports: so administrador" on storage.objects;
+    create policy "lgpd-exports: so administrador" on storage.objects as restrictive for select to authenticated
+      using (case when bucket_id = 'lgpd-exports'
+                  then (select public.fn_is_platform_admin())
+                    or exists (select 1 from public.user_organizations uo
+                                where uo.user_id = auth.uid() and uo.revoked_at is null and uo.role = 'admin'
+                                  and uo.organization_id::text = split_part(objects.name, '/', 1))
+                  else true end);
+  end if;
+end $$;
+
+-- `event_log` carrega trecho de mensagem no payload e não aponta para a conversa por coluna: fecha inteiro para quem
+-- tem recorte. Os leitores do produto usam a chave de serviço com a organização da sessão.
+drop policy if exists recorte_permissoes on public.event_log;
+create policy recorte_permissoes on public.event_log as restrictive for select to authenticated
+  using (organization_id in (select public.fn_orgs_sem_recorte()) or (select public.fn_is_platform_admin()));
 
 -- ── As derivadas, pelo catálogo ──────────────────────────────────────────────
 
@@ -56430,13 +56462,8 @@ begin
   -- cara de pacote PGP, e só então decifra — `get_byte` em bytea vazio estoura.
   -- `contacts.cpf_encrypted` é nullable (não há linha de enfeite), mas cifra nova
   -- carrega guarda nova: é o que a catraca `credencial-de-enfeite` cobra.
-  if v_cipher is null then return null; end if;
-  if octet_length(v_cipher) < 66 then
-    raise exception 'cpf_ciphertext_invalido';
-  end if;
-  if get_byte(v_cipher, 0) < 128 then
-    raise exception 'cpf_ciphertext_invalido';
-  end if;
+  -- (As guardas do ciphertext foram para depois da autorização: antes, quem não podia ler distinguia contato
+  -- com CPF de contato sem CPF pela mensagem de erro.)
 
   -- Tenancy: só quem pertence à organização do contato (ou platform admin).
   -- `fn_user_org_ids()` devolve SETOF uuid — a spec 02 escrevia
@@ -56455,6 +56482,14 @@ begin
 
   if not public.fn_sessao_alcanca_contato(p_contact_id) then
     raise exception 'forbidden_contact';
+  end if;
+
+  if v_cipher is null then return null; end if;
+  if octet_length(v_cipher) < 66 then
+    raise exception 'cpf_ciphertext_invalido';
+  end if;
+  if get_byte(v_cipher, 0) < 128 then
+    raise exception 'cpf_ciphertext_invalido';
   end if;
 
   -- Audit antes do plaintext: decrypt sem rastro é decrypt que a LGPD não vê.

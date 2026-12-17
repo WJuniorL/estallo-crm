@@ -200,6 +200,51 @@ describe("isolamento entre organizações", () => {
   });
 });
 
+describe("o que a revisão de segurança fechou", () => {
+  it("event_log (payload com trecho de mensagem) fecha para quem tem recorte", () => {
+    sql(`insert into public.event_log (organization_id, event_type, entity_kind, payload)
+         values ('${ORG}', 'message.received', 'message', '{"body_preview":"segredo"}');`);
+    const eventos = `select count(*) from public.event_log where organization_id = '${ORG}';`;
+    departamento({ canais: [CX] });
+    noDepartamento(ANA, VENDAS);
+    expect(countAs(CAIO, eventos)).toBeGreaterThan(0); // controle: sem recorte, como antes
+    expect(countAs(ANA, eventos)).toBe(0);
+    noDepartamento(ANA, null);
+  });
+
+  it("exporte LGPD só para administrador", () => {
+    // No Supabase, `authenticated` lê storage.objects com RLS ligada; o Postgres dos testes não traz nenhum dos dois.
+    sql(`grant select on storage.objects to authenticated; alter table storage.objects enable row level security;
+         insert into storage.objects (bucket_id, name) values ('lgpd-exports', '${ORG}/titular.json');`);
+    const exporte = `select count(*) from storage.objects where bucket_id = 'lgpd-exports' and name = '${ORG}/titular.json';`;
+    expect(countAs(ADMIN, exporte)).toBe(1);
+    expect(countAs(GERENTE, exporte)).toBe(0);
+    expect(countAs(ESTRANHO, exporte)).toBe(0);
+  });
+
+  it("colega que saiu da organização não abre os negócios dele para o departamento", () => {
+    // (Conversa não serve de prova: a saída já as desatribui, trg_routing_member_revoked. Negócio fica com o dono.)
+    departamento({ recursos: { negocios: { visibilidade: "departamento" } } });
+    noDepartamento(ANA, VENDAS);
+    noDepartamento(CAIO, VENDAS);
+    const doCaio = `select count(*) from public.crm_leads where id = '${l(3)}';`;
+    expect(countAs(ANA, doCaio)).toBe(1);
+    sql(`update public.user_organizations set revoked_at = now() where user_id = '${CAIO}' and organization_id = '${ORG}';`);
+    expect(countAs(ANA, doCaio)).toBe(0);
+    sql(`update public.user_organizations set revoked_at = null where user_id = '${CAIO}' and organization_id = '${ORG}';`);
+    noDepartamento(ANA, null);
+    noDepartamento(CAIO, null);
+  });
+
+  it("decrypt_cpf não diz a quem não pode ler se o contato tem CPF", () => {
+    // Antes, contato sem CPF devolvia null para qualquer um; agora a autorização vem primeiro.
+    expect(() =>
+      sql(`set role authenticated; select set_config('request.jwt.claims', '{"sub":"${ESTRANHO}"}', false);
+           select public.decrypt_cpf('${k(5)}');`),
+    ).toThrow(/forbidden_org/);
+  });
+});
+
 describe("paridade: a regra em TypeScript e em SQL", () => {
   const D = { recursos: { conversas: { visibilidade: "departamento" as const, exportar: false }, contatos: { excluir: false } }, canais: [CX] };
   const A = { recursos: { conversas: { visibilidade: "todos" as const } }, funis: [P1] };

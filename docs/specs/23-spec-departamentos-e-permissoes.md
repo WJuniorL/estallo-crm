@@ -68,16 +68,26 @@ Canais limitam conversas. Funis limitam negócios, só por funil, sem etapa.
 
 | Ponto | O que faz |
 |---|---|
-| `requireRole({ resource })` | Barra módulo com `nenhum`. O mapa é `lib/permissoes/modulos.ts`; resource sem classificação reprova em teste |
+| `requireRole({ resource })` | Barra módulo com `nenhum`. O mapa é `lib/permissoes/modulos.ts`; resource sem classificação reprova em teste e, em produção, recusa quem tem recorte |
 | Excluir e exportar | `exigirPermissao()` antes do efeito |
 | Rotas com chave de serviço | Conferem antes, com o client da sessão, que a pessoa vê a conversa, o negócio ou o contato |
 | Abrir conversa e enviar | Recusam canal fora da lista |
 | Roteador, transferência e escalação | Não entregam a quem não vê o canal |
-| Avisos e push | Não avisam quem não vê a conversa |
+| Avisos e push | Não avisam quem não vê a conversa. Aviso da Central sobre negócio, contato ou proposta vai ao celular só de quem não tem recorte; quem tem o vê na Central |
+| Automações | Criar e alterar regra exige alcançar a empresa inteira (conversas, negócios e contatos em `todos`, sem lista de canal ou funil): a regra roda com a chave de serviço sobre tudo. A confirmação do Otis passa pelas mesmas rotas |
 | Relatórios | O client da sessão vai com `x-estallo-recorte: relatorios`. Painel calculado com a chave de serviço é recusado a quem não vê o todo |
 | Otis | Já lê como a pessoa. As ferramentas respeitam os módulos |
 
+Também fecham para quem tem recorte: `event_log` (o payload traz trecho de mensagem; os leitores do produto usam a chave de serviço com a organização da sessão). O exporte LGPD no Storage passou a ser só de administrador.
+
 **Limite:** `exportar` barra o arquivo, não a cópia. Quem lê um dado na tela pode copiá-lo.
+
+**Riscos residuais aceitos:**
+
+- Tokens `dsk_` e MCP são da organização, criados por administrador, e não carregam recorte por pessoa.
+- Dentro da organização ainda há oráculos de existência: `fn_mesclar_contatos` responde `contato_secundario_indisponivel` antes de conferir o papel, e `fn_contatos_fora_dos_meus_canais()` (usada pela policy de contatos, por isso alcançável como RPC) lista ids de contatos que a pessoa não vê. Só ids, sem nome nem conversa.
+- O broadcast `org:<org>:queue` (`lib/ai/handoff/orchestrator.ts`) é anterior a esta entrega e usa canal público: quem está autenticado pode assinar o tópico e ver id de conversa e motivo da passagem. Sem consumidor no front; conserto é canal privado ou remoção.
+- Membros leem `departments.permissions`, e gerentes leem `permission_overrides` dos colegas (inclusive pelo Realtime de `user_organizations`). É configuração, sem dado de cliente.
 
 ## API
 
@@ -102,6 +112,7 @@ Só administrador. Toda escrita chama `requireSupportWrite`, valida com Zod e au
 - Apagar o único canal da lista não libera os outros.
 - O roteador não entrega a quem não vê o canal.
 - A regra em TypeScript e em SQL dá o mesmo resultado para a mesma tabela de casos.
+- `event_log` e o exporte LGPD fecham; colega que saiu da organização deixa de abrir os itens dele ao departamento; `decrypt_cpf` autoriza antes de olhar o CPF.
 
 ## Sistema Vivo
 

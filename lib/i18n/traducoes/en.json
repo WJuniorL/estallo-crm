@@ -8802,6 +8802,8 @@
   "Departamento excluído.": "Department deleted.",
   "Permissões salvas.": "Permissions saved.",
   "Este painel mostra a empresa inteira e não está no seu acesso.": "This dashboard shows the whole company and is not within your access.",
+  "Grupos da equipe e o que cada um vê: módulos, canais, funis, excluir e exportar.": "Team groups and what each one sees: modules, channels, pipelines, delete and export.",
+  "Automações valem para a empresa inteira. Com o seu acesso limitado, peça a um administrador.": "Automations apply to the whole company. With your limited access, ask an administrator.",
   "Definir responsável pelo negócio": "Set deal owner",
   "Definir responsável pelo novo negócio": "Set the new deal's owner",
   "Defina quem é dono de cada negócio novo. A distribuição das conversas fica em Distribuição de atendimento.": "Set who owns each new deal. How conversations are distributed is set in Conversation distribution."

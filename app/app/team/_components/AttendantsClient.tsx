@@ -450,7 +450,7 @@ export function AttendantsClient({ canManage, organizationTimezone }: Props) {
       {/* A forma de distribuir mora num lugar só: Configurações › Distribuição de atendimento. */}
       <p className="text-sm text-muted-foreground" data-testid="distribuicao-mora-em-configuracoes">
         {t("A forma de distribuir as conversas fica em")}{" "}
-        <Link href="/app/settings/atendimento" className="font-medium text-primary underline-offset-4 hover:underline">
+        <Link href="/app/settings/atendimento" className="font-medium text-accent-text underline-offset-4 hover:underline">
           {t("Configurações › Distribuição de atendimento")}
         </Link>
         .

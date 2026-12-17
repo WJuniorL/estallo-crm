@@ -19,12 +19,11 @@ export const MODULO_DO_RESOURCE: Record<string, Recurso | null> = {
 
   ai_agents: "agentes", ai_skills: "agentes", ai_routers: "agentes", ai_knowledge: "agentes", ai_maps: "agentes",
   service_scripts: "agentes", org_memory: "agentes", ai_style_adjustments: "agentes", ai_guardrail_layers: "agentes",
-  jev_router_decisions: "agentes", flywheel_proposals: "agentes", ai_evolution: "agentes", ai_runs: "agentes",
+  flywheel_proposals: "agentes", ai_evolution: "agentes", ai_runs: "agentes",
   pipeline_agent_mapping: "agentes", ai_budget: "agentes",
 
-  automation_rules: "automacoes", automation_retornos: "automacoes", automation_http_connections: "automacoes",
-  followup_flows: "automacoes", followup_enrollments: "automacoes", followup_queue: "automacoes",
-  followup_promises: "automacoes", webhook_sources: "automacoes",
+  automation_rules: "automacoes", automation_retornos: "automacoes", automation_returns: "automacoes", automation_http_connections: "automacoes",
+  webhook_sources: "automacoes",
 
   metrics: "relatorios", reports: "relatorios", ai_usage: "relatorios", ai_operator_metrics: "relatorios",
   ads_insights: "relatorios",
@@ -65,7 +64,7 @@ const TELAS_DO_MODULO: Record<Recurso, readonly string[]> = {
   negocios: ["/app/kanban", "/app/crm", "/app/leads", "/app/pipelines", "/app/proposals", "/app/tasks", "/app/ai/proposals", "/app/settings/tenant/pipelines", "/app/settings/tenant/proposals"],
   contatos: ["/app/contacts", "/app/companies", "/app/people", "/app/imports", "/app/prospecting"],
   agentes: ["/app/ai/agents", "/app/ai/atendimento", "/app/ai/routers", "/app/ai/knowledge", "/app/ai/memory", "/app/ai/skills", "/app/ai/runs", "/app/ai/evolution"],
-  automacoes: ["/app/automations", "/app/ai/followups", "/app/webhooks", "/app/settings/automacoes"],
+  automacoes: ["/app/automations", "/app/webhooks", "/app/settings/automacoes"],
   relatorios: ["/app/dashboard", "/app/metrics", "/app/activities", "/app/analise", "/app/ai/usage"],
   configuracoes: ["/app/settings"],
 };

@@ -436,7 +436,7 @@ function AssignOwnerForm({ config, onChange }: FormProps<{ user_id: string }>) {
       <Label>{t("Responsável pelo negócio")}</Label>
       <p className="text-xs text-muted-foreground">
         {t("Define quem é dono do negócio. Quem recebe as conversas é decidido em")}{" "}
-        <Link href="/app/settings/atendimento" className="font-medium text-primary underline-offset-4 hover:underline">
+        <Link href="/app/settings/atendimento" className="font-medium text-accent-text underline-offset-4 hover:underline">
           {t("Distribuição de atendimento")}
         </Link>
         .

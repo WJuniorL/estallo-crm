@@ -33,6 +33,7 @@ Este conjunto aplica o Brand System ao CRM, sob a doutrina de `CLAUDE.md`. Specs
 | [07 — Movimento](07-motion-language.md)        | Transições e redução de movimento   |
 | [08 — Voz e tom](08-voice-and-tone.md)         | Linguagem e microcopy               |
 | [09 — Anti-patterns](09-anti-patterns.md)      | Escolhas que violam o padrão        |
+| [16 — Select com busca](16-selects.md)         | Combobox: estilo e contrato         |
 | [Fluxos de tela](screen-flow/README.md)        | Jornadas, estados e acessibilidade  |
 
 ## Implementação e escopo atual

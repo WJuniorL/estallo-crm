@@ -57,6 +57,6 @@ as $$
 $$;
 
 update public.event_log
-   set status = done
- where status = pending
-   and event_type in (ai.handoff_resolved, ai.handoff_triggered, appointment.outcome_confirmed);
+   set status = 'done'
+ where status = 'pending'
+   and event_type in ('ai.handoff_resolved', 'ai.handoff_triggered', 'appointment.outcome_confirmed');

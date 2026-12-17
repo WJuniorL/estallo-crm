@@ -31,8 +31,11 @@ interface Props {
 
 /**
  * Seletor com busca inteligente (acento, sinônimos, erro de digitação — ver
- * `lib/busca/busca-tolerante.ts`). Mesma aparência do `Select`; teclado: setas,
- * Enter escolhe, Esc fecha. Sem dependência nova: Popover + input.
+ * `lib/busca/busca-tolerante.ts`). Teclado: setas, Enter escolhe, Esc fecha.
+ * Sem dependência nova: Popover + input.
+ *
+ * Aparência: Design System Estallo v2 (`.es-select*` e `.es-option*`). Posição,
+ * portal, foco e empilhamento continuam sendo do Popover.
  */
 export function Combobox({
   value,
@@ -92,17 +95,19 @@ export function Combobox({
           aria-controls={open ? listaId : undefined}
           aria-label={rest["aria-label"]}
           disabled={disabled}
-          className={cn(
-            "flex h-9 min-h-11 w-full items-center justify-between gap-2 rounded-md border border-input bg-transparent px-3 py-2 text-left text-sm whitespace-nowrap shadow-sm ring-offset-background focus:ring-1 focus:ring-ring focus:outline-hidden disabled:cursor-not-allowed disabled:opacity-50 lg:min-h-0",
-            !selecionada && "text-muted-foreground",
-            className,
-          )}
+          data-placeholder={selecionada ? undefined : ""}
+          className={cn("es-select", className)}
         >
-          <span className="line-clamp-1">{selecionada?.label ?? placeholder}</span>
-          <ChevronDown className="h-4 w-4 shrink-0 opacity-50" />
+          <span>{selecionada?.label ?? placeholder}</span>
+          <ChevronDown aria-hidden />
         </button>
       </PopoverTrigger>
-      <PopoverContent align="start" className="w-(--radix-popover-trigger-width) min-w-64 p-0">
+      {/* Altura e largura limitadas ao que o Radix mediu de espaço livre: perto da
+          borda, ou com o teclado do celular aberto, quem encolhe é a lista. */}
+      <PopoverContent
+        align="start"
+        className="flex max-h-(--radix-popover-content-available-height) w-(--radix-popover-trigger-width) max-w-(--radix-popover-content-available-width) min-w-64 flex-col overflow-hidden border-(--ui-control-border) bg-surface-elevated p-0 shadow-lg"
+      >
         <input
           autoFocus
           value={busca}
@@ -111,11 +116,11 @@ export function Combobox({
           placeholder={searchPlaceholder}
           aria-label={searchPlaceholder}
           aria-controls={listaId}
-          className="w-full border-b border-border bg-transparent px-3 py-2 text-sm outline-hidden placeholder:text-muted-foreground"
+          className="es-select-search"
         />
-        <ul id={listaId} role="listbox" className="max-h-64 overflow-y-auto p-1">
+        <ul id={listaId} role="listbox" className="es-select-list">
           {visiveis.length === 0 ? (
-            <li className="px-2 py-3 text-center text-sm text-muted-foreground">{emptyText}</li>
+            <li className="es-select-empty">{emptyText}</li>
           ) : (
             visiveis.map((o, i) => {
               const tituloDoGrupo =
@@ -123,7 +128,7 @@ export function Combobox({
               return (
                 <React.Fragment key={o.value}>
                   {tituloDoGrupo ? (
-                    <li role="presentation" className="px-2 pt-2 pb-1 text-xs font-semibold text-muted-foreground">
+                    <li role="presentation" className="es-select-group">
                       {tituloDoGrupo}
                     </li>
                   ) : null}
@@ -133,18 +138,18 @@ export function Combobox({
                     aria-disabled={o.disabled || undefined}
                     onMouseEnter={() => setAtivo(i)}
                     onClick={() => escolher(o)}
-                    className={cn(
-                      "flex cursor-pointer items-start gap-2 rounded-sm px-2 py-1.5 text-sm select-none",
-                      i === ativo && "bg-accent text-accent-foreground dark:bg-accent-700",
-                      o.disabled && "pointer-events-none opacity-50",
-                    )}
+                    data-active={i === ativo || undefined}
+                    className="es-option"
                   >
-                    <Check className={cn("mt-0.5 h-4 w-4 shrink-0", o.value === value ? "opacity-100" : "opacity-0")} />
-                    <span className="min-w-0">
-                      <span className="block">{o.label}</span>
+                    <span className="es-option-content">
+                      <span className="es-option-label">{o.label}</span>
                       {o.descricao ? (
-                        <span className="block text-xs text-muted-foreground">{o.descricao}</span>
+                        <span className="es-option-description">{o.descricao}</span>
                       ) : null}
+                    </span>
+                    {/* Coluna reservada mesmo vazia: a marca não desloca o texto. */}
+                    <span className="es-option-indicator">
+                      {o.value === value ? <Check aria-hidden /> : null}
                     </span>
                   </li>
                 </React.Fragment>

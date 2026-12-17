@@ -3138,6 +3138,21 @@ async function executarTurnoDoAgente(
             },
           };
         }
+        // MESMO TEXTO DUAS VEZES NO TURNO NÃO SAI. Medido em produção (2026-12-16,
+        // Elvis iPhone): depois de um "Tá bom" o modelo chamou `send_message` três
+        // vezes com a mesma frase ("Combinado! Assim que eu tiver a confirmação…") e
+        // o cliente recebeu as três. Nenhum outro gate olha repetição dentro do turno.
+        // Devolver ao modelo a ordem de encerrar evita a bolha duplicada sem gastar `seq`.
+        if (corposEnviados.some((enviado) => enviado.trim() === body.trim())) {
+          return {
+            ok: false,
+            error: {
+              code: 'mensagem_repetida',
+              message:
+                'Esta mensagem já foi enviada neste turno. NÃO envie de novo — encerre o turno e espere a resposta do lead.',
+            },
+          };
+        }
         // RESPOSTA OBSOLETA: o cliente escreveu de novo enquanto este turno pensava.
         // Só antes do PRIMEIRO envio — cortar a meio uma resposta já começada é pior
         // que a duplicata. A mensagem nova tem job próprio, que lê a conversa inteira

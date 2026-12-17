@@ -14,7 +14,12 @@
  */
 import pg from "pg";
 
-import { converterFluxo, type AmbienteDaConversao, type Conversao } from "../lib/automation/converter-followup";
+import { SQL_MARCAR_JA_ATENDIDOS } from "../lib/automation/converter-followup-atendidos";
+import {
+  converterFluxo,
+  type AmbienteDaConversao,
+  type Conversao,
+} from "../lib/automation/converter-followup";
 import { flowGraphSchema } from "../lib/followup/graph-schema";
 
 const APLICAR = process.argv.includes("--aplicar");
@@ -29,7 +34,10 @@ interface Fluxo {
   graph: unknown;
 }
 
-async function ambienteDaOrg(db: pg.PoolClient, org: string): Promise<(fluxoId: string) => AmbienteDaConversao> {
+async function ambienteDaOrg(
+  db: pg.PoolClient,
+  org: string,
+): Promise<(fluxoId: string) => AmbienteDaConversao> {
   const etapas = await db.query<{ id: string; pipeline_id: string }>(
     "select id, pipeline_id from crm_stages where organization_id = $1",
     [org],
@@ -38,7 +46,10 @@ async function ambienteDaOrg(db: pg.PoolClient, org: string): Promise<(fluxoId: 
     "select id from channel_sessions where organization_id = $1 and provider = 'waha' and status = 'WORKING' and archived_at is null",
     [org],
   );
-  const agentes = await db.query<{ agent_id: string; followup: { enabled?: boolean; flow_pointer_ids?: string[] } | null }>(
+  const agentes = await db.query<{
+    agent_id: string;
+    followup: { enabled?: boolean; flow_pointer_ids?: string[] } | null;
+  }>(
     "select agent_id, followup from ai_agent_versions where organization_id = $1 and status = 'published' order by agent_id",
     [org],
   );
@@ -49,27 +60,50 @@ async function ambienteDaOrg(db: pg.PoolClient, org: string): Promise<(fluxoId: 
     channelSessionId: canais.rows.length === 1 ? canais.rows[0]!.id : null,
     // O agente que arma o fluxo; sem ele, o único publicado.
     agentId:
-      agentes.rows.find((a) => a.followup?.enabled && a.followup.flow_pointer_ids?.includes(fluxoId))?.agent_id ??
-      (unicos.length === 1 ? unicos[0]! : null),
+      agentes.rows.find(
+        (a) => a.followup?.enabled && a.followup.flow_pointer_ids?.includes(fluxoId),
+      )?.agent_id ?? (unicos.length === 1 ? unicos[0]! : null),
   });
 }
 
-async function virar(db: pg.PoolClient, fluxo: Fluxo, { regra, perdas }: Conversao): Promise<number> {
+async function virar(
+  db: pg.PoolClient,
+  fluxo: Fluxo,
+  { regra, perdas }: Conversao,
+): Promise<number> {
   const ligar = fluxo.status === "active" && perdas.length === 0;
   const { rows } = await db.query<{ id: string }>(
     `insert into automation_rules
        (organization_id, name, trigger_event, trigger_config, conditions, condition_logic, actions, settings, is_active, converted_from_flow_id)
      values ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10) returning id`,
     [
-      fluxo.organization_id, regra.name, regra.trigger_event, JSON.stringify(regra.trigger_config),
-      JSON.stringify(regra.conditions), regra.condition_logic, JSON.stringify(regra.actions),
-      JSON.stringify(regra.settings), ligar, fluxo.id,
+      fluxo.organization_id,
+      regra.name,
+      regra.trigger_event,
+      JSON.stringify(regra.trigger_config),
+      JSON.stringify(regra.conditions),
+      regra.condition_logic,
+      JSON.stringify(regra.actions),
+      JSON.stringify(regra.settings),
+      ligar,
+      fluxo.id,
     ],
   );
-  await db.query("update followup_flow_pointers set status = 'disabled', updated_at = now() where id = $1 and organization_id = $2", [
-    fluxo.id,
-    fluxo.organization_id,
-  ]);
+  if ((fluxo.trigger_config as { kind?: string } | null)?.kind === "silence") {
+    const { rowCount } = await db.query(SQL_MARCAR_JA_ATENDIDOS, [
+      fluxo.organization_id,
+      fluxo.id,
+      rows[0]!.id,
+    ]);
+    if (rowCount)
+      console.info(
+        `    ${rowCount} contato(s) já atendido(s) pelo fluxo antigo, sem repetir a mensagem.`,
+      );
+  }
+  await db.query(
+    "update followup_flow_pointers set status = 'disabled', updated_at = now() where id = $1 and organization_id = $2",
+    [fluxo.id, fluxo.organization_id],
+  );
   const canceladas = await db.query<{ id: string }>(
     `update followup_enrollments
         set status = 'cancelled', cancel_reason = 'migrado_para_regras', completed_at = now(),
@@ -115,7 +149,9 @@ async function main(): Promise<void> {
                            where r.organization_id = p.organization_id and r.converted_from_flow_id = p.id)
         order by p.organization_id, p.name`,
     );
-    console.info(`${APLICAR ? "APLICANDO" : "SIMULAÇÃO (nada é gravado)"} — ${rows.length} fluxo(s) a converter.`);
+    console.info(
+      `${APLICAR ? "APLICANDO" : "SIMULAÇÃO (nada é gravado)"} — ${rows.length} fluxo(s) a converter.`,
+    );
 
     for (const org of [...new Set(rows.map((f) => f.organization_id))]) {
       await db.query("begin");
@@ -138,7 +174,8 @@ async function main(): Promise<void> {
           );
           if (APLICAR) {
             const canceladas = await virar(db, fluxo, conversao);
-            if (canceladas) console.info(`    ${canceladas} execução(ões) em andamento cancelada(s).`);
+            if (canceladas)
+              console.info(`    ${canceladas} execução(ões) em andamento cancelada(s).`);
           }
         }
         await db.query("commit");

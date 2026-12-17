@@ -4,29 +4,30 @@ import { cva, type VariantProps } from "class-variance-authority";
 import { cn } from "@/lib/utils";
 
 /**
- * Badge — Sage design system.
- * Variants: default (accent soft), neutral, success, warning, error, info.
+ * Badge — Design System Estallo v2.
+ * Variants: default (selecionado/marca), neutral, success, warning, error, info.
  * Compat aliases: secondary -> neutral, destructive -> error, outline -> neutral.
+ * Os tons vêm dos pares `--ui-*-bg/text/border`; só a aparência muda, nunca o conteúdo.
  */
 const badgeVariants = cva(
   [
-    "inline-flex items-center gap-1 rounded-full border px-3 py-0.5",
-    "text-xs font-medium leading-5",
+    "inline-flex min-h-6 items-center gap-1 whitespace-nowrap rounded-sm border px-2",
+    "text-[length:var(--ui-text-secondary)] font-medium leading-5 tabular-nums",
     "transition-colors duration-fast ease-out",
-    "focus:outline-hidden focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2",
+    "focus:outline-hidden focus-visible:ring-2 focus-visible:ring-(--ui-focus) focus-visible:ring-offset-2",
   ].join(" "),
   {
     variants: {
       variant: {
-        default: "border-transparent bg-accent-soft text-accent-text",
+        default: "border-transparent bg-(--ui-selected-bg) text-(--ui-selected-fg)",
         neutral: "border-border bg-surface-elevated text-text-muted",
-        success: "border-transparent bg-success-bg text-success-fg",
-        warning: "border-transparent bg-warning-bg text-warning-fg",
-        error: "border-transparent bg-error-bg text-error-fg",
-        info: "border-transparent bg-info-bg text-info-fg",
+        success: "border-(--ui-success-border) bg-(--ui-success-bg) text-(--ui-success-text)",
+        warning: "border-(--ui-warning-border) bg-(--ui-warning-bg) text-(--ui-warning-text)",
+        error: "border-(--ui-danger-border) bg-(--ui-danger-bg) text-(--ui-danger-text)",
+        info: "border-(--ui-info-border) bg-(--ui-info-bg) text-(--ui-info-text)",
         // shadcn aliases
         secondary: "border-border bg-surface-elevated text-text-muted",
-        destructive: "border-transparent bg-error-bg text-error-fg",
+        destructive: "border-(--ui-danger-border) bg-(--ui-danger-bg) text-(--ui-danger-text)",
         outline: "border-border bg-transparent text-text",
       },
     },

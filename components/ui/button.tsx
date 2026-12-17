@@ -5,64 +5,57 @@ import { cva, type VariantProps } from "class-variance-authority";
 import { cn } from "@/lib/utils";
 
 /**
- * Button — Sage design system.
+ * Button — Design System Estallo v2.
  * Variants:
- *   - primary (default): accent fill, branded CTA
- *   - secondary: surface-elevated com border, ação neutra
- *   - ghost: transparent, hover suave (toolbar/inline)
- *   - destructive: error fill (delete/cancel destrutivo)
- *   - outline: alias de secondary com background transparente (compat shadcn)
- *   - link: text-only com underline
+ *   - primary (default): ação principal, tokens `--ui-action-*` (azul profundo no claro,
+ *     azul claro com texto escuro no escuro)
+ *   - secondary: superfície de controle com borda, ação do mesmo grupo
+ *   - ghost: transparente, hover suave (toolbar/inline)
+ *   - destructive: ação destrutiva, tokens `--ui-action-danger-*`
+ *   - outline: alias de secondary com fundo transparente (compat shadcn)
+ *   - link: só texto, sublinhado
  *   - default: alias de primary (compat shadcn)
+ *
+ * Só a aparência vem do v2: props, `asChild`, `type`, `disabled` e `ref` não mudam.
  */
 const buttonVariants = cva(
   [
     "inline-flex items-center justify-center gap-2 whitespace-nowrap",
-    "rounded-sm font-medium",
-    // `transform` SAIU da lista, e `translate` não entrou no lugar.
-    //
-    // O recuo do toque é `active:translate-y-px`, lá embaixo. No Tailwind 4 essa
-    // classe compila para a propriedade INDIVIDUAL `translate`, não para
-    // `transform` — então `transform` nesta lista era uma propriedade que nunca
-    // muda, pedindo transição para nada.
-    //
-    // E `translate` fica fora de propósito: o recuo do `:active` é o único
-    // retorno INSTANTÂNEO da interface — é ele que faz o botão parecer apertado
-    // em vez de clicado. A lei pede 80ms, que nem existe na tabela de durações
-    // dela própria; transicionar em `duration-fast` (120ms) deixaria a descida
-    // E a subida arrastadas, que é o oposto do que o recuo comunica.
+    "rounded-md font-semibold",
+    // Sem `translate`: o v2 não desloca o controle ao pressionar (06-components.md).
+    // O feedback do toque é a troca de fundo em `active:`, instantânea como o recuo era.
     "transition-[background-color,border-color,color,box-shadow]",
     "duration-fast ease-out",
-    "focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-bg",
-    "disabled:pointer-events-none disabled:opacity-50",
+    "focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-(--ui-focus) focus-visible:ring-offset-2 focus-visible:ring-offset-bg",
+    "disabled:pointer-events-none",
     "[&_svg]:pointer-events-none [&_svg]:size-4.5 [&_svg]:shrink-0",
-    "active:translate-y-px",
   ].join(" "),
   {
     variants: {
       variant: {
-        primary: "bg-accent text-accent-foreground shadow-xs hover:bg-accent-hover dark:bg-accent-700 dark:hover:bg-accent-800",
-        default: "bg-accent text-accent-foreground shadow-xs hover:bg-accent-hover dark:bg-accent-700 dark:hover:bg-accent-800",
+        primary:
+          "border border-transparent bg-(--ui-action-bg) text-(--ui-action-fg) shadow-xs hover:bg-(--ui-action-hover) active:bg-(--ui-action-active) disabled:border-(--ui-disabled-border) disabled:bg-(--ui-disabled-bg) disabled:text-(--ui-disabled-fg) disabled:shadow-none",
+        default:
+          "border border-transparent bg-(--ui-action-bg) text-(--ui-action-fg) shadow-xs hover:bg-(--ui-action-hover) active:bg-(--ui-action-active) disabled:border-(--ui-disabled-border) disabled:bg-(--ui-disabled-bg) disabled:text-(--ui-disabled-fg) disabled:shadow-none",
         secondary:
-          "bg-surface-elevated text-text border border-border hover:border-accent hover:text-accent-text",
+          "border border-(--ui-control-border) bg-(--ui-control-bg) text-text hover:bg-(--ui-hover-bg) active:bg-(--ui-active-bg) disabled:border-(--ui-disabled-border) disabled:bg-(--ui-disabled-bg) disabled:text-(--ui-disabled-fg)",
         outline:
-          "bg-transparent text-text border border-border hover:border-accent hover:text-accent-text",
-        ghost: "bg-transparent text-text hover:bg-accent-soft hover:text-accent-text",
-        destructive: "bg-error text-white hover:brightness-95 shadow-xs",
-        link: "bg-transparent text-accent-text underline underline-offset-4 decoration-1 hover:decoration-2 h-auto p-0",
+          "border border-(--ui-control-border) bg-transparent text-text hover:bg-(--ui-hover-bg) active:bg-(--ui-active-bg) disabled:border-(--ui-disabled-border) disabled:text-(--ui-disabled-fg)",
+        ghost:
+          "border border-transparent bg-transparent text-(--ui-link) hover:bg-(--ui-hover-bg) active:bg-(--ui-active-bg) disabled:text-(--ui-disabled-fg)",
+        destructive:
+          "border border-transparent bg-(--ui-action-danger-bg) text-(--ui-action-danger-fg) shadow-xs hover:bg-(--ui-action-danger-hover) active:bg-(--ui-action-danger-active) disabled:border-(--ui-disabled-border) disabled:bg-(--ui-disabled-bg) disabled:text-(--ui-disabled-fg) disabled:shadow-none",
+        link: "h-auto border-0 bg-transparent p-0 text-(--ui-link) underline underline-offset-4 decoration-1 hover:decoration-2 disabled:text-(--ui-disabled-fg)",
       },
-      // Alturas de toque: abaixo de `lg` (mesmo corte que o resto da casca
-      // usa pra decidir "é celular/tablet, é mouse") toda variante bate os
-      // 44px recomendados pra alvo de toque; de `lg:` pra cima, onde quem
-      // aciona é cursor, volta pro tamanho compacto original — mudar isso
-      // globalmente pro app inteiro em telas grandes infla a densidade sem
-      // necessidade nenhuma. `lg` já nascia com 44px e não precisou mudar.
+      // Alturas de toque: abaixo de `lg` toda variante bate os 44px (--ui-touch-target);
+      // de `lg:` pra cima, onde quem aciona é cursor, valem as alturas do v2:
+      // 36 (sm), 40 (padrão), 48 (lg).
       size: {
-        sm: "h-11 px-3 text-xs lg:h-8",
-        default: "h-11 px-4 text-sm lg:h-9",
-        md: "h-11 px-4 text-sm lg:h-9",
-        lg: "h-11 px-6 text-sm",
-        icon: "h-11 w-11 lg:h-9 lg:w-9",
+        sm: "h-11 px-3 text-xs lg:h-9",
+        default: "h-11 px-4 text-sm lg:h-10",
+        md: "h-11 px-4 text-sm lg:h-10",
+        lg: "h-11 px-6 text-sm lg:h-12",
+        icon: "h-11 w-11 lg:h-10 lg:w-10",
       },
     },
     defaultVariants: {

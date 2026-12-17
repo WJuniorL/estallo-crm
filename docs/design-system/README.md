@@ -21,20 +21,21 @@ Este conjunto aplica o Brand System ao CRM, sob a doutrina de `CLAUDE.md`. Specs
 
 ## Documentos
 
-| Documento                                      | Uso                                 |
-| ---------------------------------------------- | ----------------------------------- |
-| [00 — Overview](00-overview.md)                | Princípios e escopo                 |
-| [01 — Fundamentos](01-foundation-tokens.md)    | Espaçamento, raio, sombra e camadas |
-| [02 — Paleta Estallo](02-palette-estallo.md)   | Cores oficiais, papéis e contraste  |
-| [03 — Tipografia](03-typography.md)            | Fontes e hierarquia                 |
-| [04 — Densidade](04-density-aerada.md)         | Leitura e responsividade            |
-| [05 — Iconografia](05-iconography-phosphor.md) | Convenção de ícones do CRM          |
-| [06 — Componentes](06-components.md)           | Estados e composição                |
-| [07 — Movimento](07-motion-language.md)        | Transições e redução de movimento   |
-| [08 — Voz e tom](08-voice-and-tone.md)         | Linguagem e microcopy               |
-| [09 — Anti-patterns](09-anti-patterns.md)      | Escolhas que violam o padrão        |
-| [16 — Select com busca](16-selects.md)         | Combobox: estilo e contrato         |
-| [Fluxos de tela](screen-flow/README.md)        | Jornadas, estados e acessibilidade  |
+| Documento                                                  | Uso                                 |
+| ---------------------------------------------------------- | ----------------------------------- |
+| [00 — Overview](00-overview.md)                            | Princípios e escopo                 |
+| [01 — Fundamentos](01-foundation-tokens.md)                | Espaçamento, raio, sombra e camadas |
+| [02 — Paleta Estallo](02-palette-estallo.md)               | Cores oficiais, papéis e contraste  |
+| [03 — Tipografia](03-typography.md)                        | Fontes e hierarquia                 |
+| [04 — Densidade](04-density-aerada.md)                     | Leitura e responsividade            |
+| [05 — Iconografia](05-iconography-phosphor.md)             | Convenção de ícones do CRM          |
+| [06 — Componentes](06-components.md)                       | Estados e composição                |
+| [07 — Movimento](07-motion-language.md)                    | Transições e redução de movimento   |
+| [08 — Voz e tom](08-voice-and-tone.md)                     | Linguagem e microcopy               |
+| [09 — Anti-patterns](09-anti-patterns.md)                  | Escolhas que violam o padrão        |
+| [16 — Select com busca](16-selects.md)                     | Combobox: estilo e contrato         |
+| [17 — Botão, Badge e Switch](17-botoes-badges-switches.md) | Variantes, tokens e tamanhos        |
+| [Fluxos de tela](screen-flow/README.md)                    | Jornadas, estados e acessibilidade  |
 
 ## Implementação e escopo atual
 

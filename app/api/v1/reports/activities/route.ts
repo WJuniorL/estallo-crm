@@ -39,7 +39,7 @@ import {
   type RelatorioBruto,
 } from "@/lib/reports/atividades";
 import { createAdminClient } from "@/lib/supabase/admin";
-import { createClient } from "@/lib/supabase/server";
+import { createClientDeRelatorio } from "@/lib/supabase/server";
 
 export const dynamic = "force-dynamic";
 
@@ -93,7 +93,7 @@ export async function GET(req: NextRequest): Promise<Response> {
 
   const { de, ate } = janelaDoPeriodo(parsed.data.days, new Date());
 
-  const supabase = await createClient();
+  const supabase = await createClientDeRelatorio();
   const { data, error } = await supabase.rpc("fn_activity_report", {
     p_org: activeOrg.orgId,
     p_from: de.toISOString(),
@@ -142,7 +142,7 @@ export async function GET(req: NextRequest): Promise<Response> {
  * `actorName` cai no rótulo genérico e a linha continua honesta.
  */
 async function resolveNomes(
-  supabase: Awaited<ReturnType<typeof createClient>>,
+  supabase: Awaited<ReturnType<typeof createClientDeRelatorio>>,
   orgId: string,
   bruto: RelatorioBruto,
 ): Promise<NomesConhecidos> {

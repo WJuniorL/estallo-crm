@@ -48,6 +48,10 @@ export async function POST(req: NextRequest): Promise<Response> {
     const detalhe = err instanceof z.ZodError ? err.issues[0]?.message : undefined;
     return fail("validation_error", detalhe ?? "Pedido inválido.", 422, { requestId });
   }
+  if (corpo.acao === "apagar") {
+    const recusa = await requireRole("agent", { requestId, resource: "contacts", acao: "excluir" });
+    if (!recusa.ok) return recusa.response;
+  }
   if (corpo.acao !== "contar") {
     const supportDenied = await requireSupportWrite();
     if (supportDenied) return supportDenied;

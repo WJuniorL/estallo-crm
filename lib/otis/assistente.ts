@@ -26,9 +26,11 @@ import { modulosLigados } from "@/lib/instalacao/modulos";
 import { logger } from "@/lib/logger";
 import { permitidos } from "@/lib/navigation/interface";
 import { capacidadesDaOrganizacao } from "@/lib/organizacao/capacidades";
+import type { PermissaoEfetiva } from "@/lib/permissoes/efetiva";
+import { telaFechada } from "@/lib/permissoes/modulos";
 import { createAdminClient } from "@/lib/supabase/admin";
 
-import { ferramentasDoOtis, MAX_CONSULTAS_POR_PERGUNTA } from "./ferramentas";
+import { ferramentasDoOtis, MAX_CONSULTAS_POR_PERGUNTA, modulosFechados } from "./ferramentas";
 import type { PropostaDoOtis } from "./propostas";
 
 const MAX_MENSAGENS_DE_HISTORICO = 10;
@@ -101,10 +103,15 @@ export async function responderAoOtis(
   if (!mensagens.length) return fixo(t("Por enquanto eu só entendo mensagens de texto."));
 
   const admin = createAdminClient();
-  const [modulos, capacidades] = await Promise.all([
+  const [modulos, capacidades, permissao] = await Promise.all([
     modulosLigados(admin),
     capacidadesDaOrganizacao(admin, org),
+    admin.rpc("fn_permissao_efetiva", { p_org: org, p_user: userId }),
   ]);
+  if (permissao.error) throw new Error(`permissoes_indisponiveis: ${permissao.error.message}`);
+  // O Otis respeita a permissão de quem pergunta: módulo fechado não vira ferramenta nem tela sugerida.
+  const fechados = modulosFechados(permissao.data as PermissaoEfetiva | null);
+  const telas = permitidos(false, membro.role, modulos, capacidades).filter((d) => !telaFechada(d.href, fechados));
 
   let proposta: PropostaDoOtis | undefined;
   try {
@@ -115,13 +122,14 @@ export async function responderAoOtis(
         tenantId: org,
         perguntaId: messageId,
         purpose: "assistente_otis",
-        system: systemDoOtis(membro.role, idioma, permitidos(false, membro.role, modulos, capacidades)),
+        system: systemDoOtis(membro.role, idioma, telas),
         messages: mensagens,
         tools: ferramentasDoOtis({
           db,
           organizationId: org,
           userId,
           papel: membro.role,
+          fechados,
           aoPropor: (p) => {
             proposta = p;
           },

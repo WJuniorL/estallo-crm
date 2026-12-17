@@ -37,7 +37,7 @@ import { z } from "zod";
 import { fail, ok } from "@/lib/api/wrappers";
 import { requireRole } from "@/lib/auth/require-role";
 import { montarLinhas, type LinhaCanalBruta } from "@/lib/metrics/canais";
-import { createClient } from "@/lib/supabase/server";
+import { createClientDeRelatorio } from "@/lib/supabase/server";
 import { traduzir } from "@/lib/i18n/dicionario";
 
 export const dynamic = "force-dynamic";
@@ -114,7 +114,7 @@ export async function GET(req: NextRequest): Promise<Response> {
     );
   }
 
-  const supabase = await createClient();
+  const supabase = await createClientDeRelatorio();
   const { data, error } = await supabase.rpc("fn_channel_metrics", {
     p_org: activeOrg.orgId,
     p_from: from.toISOString(),

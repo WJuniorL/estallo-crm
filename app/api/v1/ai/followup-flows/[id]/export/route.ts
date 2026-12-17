@@ -29,7 +29,7 @@ export async function GET(req: NextRequest, ctx: RouteCtx): Promise<Response> {
   const { id } = await ctx.params;
   if (!UUID_RX.test(id)) return fail("invalid_request", "id inválido.", 400, { requestId });
 
-  const authz = await requireRole("manager", { requestId, resource: "followup_flows" });
+  const authz = await requireRole("manager", { requestId, resource: "followup_flows", acao: "exportar" });
   if (!authz.ok) return authz.response;
   const t = (texto: string) => traduzir(texto, authz.user.idioma);
   const orgId = authz.org.orgId;

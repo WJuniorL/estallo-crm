@@ -161,7 +161,7 @@ export async function DELETE(_req: NextRequest, ctx: RouteCtx): Promise<Response
 
   const requestId = randomUUID();
   const { id } = await ctx.params;
-  const authz = await requireRole("manager", { requestId, resource: "conversations" });
+  const authz = await requireRole("manager", { requestId, resource: "conversations", acao: "excluir" });
   if (!authz.ok) return authz.response;
   const supabase = await createClient();
 

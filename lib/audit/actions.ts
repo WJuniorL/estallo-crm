@@ -1129,6 +1129,11 @@ export const AUDIT_ACTIONS = [
   "message.schedule_updated",
   "message.schedule_canceled",
   "message.scheduled_run",
+  // Departamentos e permissões individuais (0751).
+  "department.created",
+  "department.updated",
+  "department.deleted",
+  "team.permissions_updated",
 ] as const;
 
 /** Um código de auditoria. Derivado de `AUDIT_ACTIONS` — não redigite a lista. */

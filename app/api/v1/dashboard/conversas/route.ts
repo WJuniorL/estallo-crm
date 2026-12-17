@@ -5,6 +5,7 @@
  * organização da sessão. A política de `passagens_de_atendimento` avalia a visibilidade
  * conversa por conversa, e a lista de transferências levava 40 s com 2.400 conversas.
  */
+import { exigirVisaoTotal } from "@/lib/permissoes/servidor";
 import { type NextRequest } from "next/server";
 import { z } from "zod";
 
@@ -36,6 +37,10 @@ export async function GET(req: NextRequest): Promise<Response> {
     z.object({ tipo: z.enum(TIPOS_DE_CONVERSA) }),
   );
   if (!d.ok) return d.response;
+  if (daIa) {
+    const semVisao = await exigirVisaoTotal(d.orgId, d.user, d.requestId);
+    if (semVisao) return semVisao;
+  }
   const { data, error } = await (daIa ? createAdminClient() : d.supabase).rpc(
     "fn_dashboard_conversas",
     {

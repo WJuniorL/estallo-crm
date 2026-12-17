@@ -120,7 +120,7 @@ test.describe("[P0] retenção de automações pela tela", () => {
 
   test("viewer não encontra a configuração e a API também recusa", async ({ page }) => {
     await login(page, "viewer");
-    await abrirHistorico(page);
+    await page.goto("/app/automations");
     await expect(
       page.getByRole("button", { name: "Retenção do histórico", exact: true }),
     ).toHaveCount(0);

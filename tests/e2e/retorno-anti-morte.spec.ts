@@ -124,6 +124,7 @@ test("uma pessoa desmarca o retorno em Automações, e o agente descobre", async
   await login(page, creds.users.manager!.email);
 
   await page.goto("/app/automations");
+  await page.getByRole("tab", { name: "Histórico de execuções" }).click();
   const secao = page.getByRole("region", { name: "Retornos agendados pela IA" });
   const item = secao.getByRole("listitem").filter({ hasText: creds.retorno.contact_name });
   await expect(item).toBeVisible();

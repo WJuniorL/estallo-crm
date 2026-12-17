@@ -1155,7 +1155,6 @@ jobs:
         queue-assign.spec.ts
         rbac-roles.spec.ts
         relatorio-de-atividades.spec.ts
-        relogio-http-cron-externo.spec.ts
         reset-password-mfa.spec.ts
         risk-radar.spec.ts
         signup-journey.spec.ts

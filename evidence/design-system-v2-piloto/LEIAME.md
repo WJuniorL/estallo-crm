@@ -25,3 +25,41 @@ Provas sobre o código final (`feat/ds-v2-piloto-combobox`, base `ee008d83b0`). 
 - Dialog/Sheet foram provados em página temporária local (fora do commit); nenhuma tela real usa o select assim hoje.
 - Suíte unitária inteira: não rodada local (lenta no Windows); vale o CI. Recorte local: 41 arquivos / 445 testes verdes.
 - Os e2e rodam no Windows com um preload local para `npx` (as specs chamam `execFileSync("npx")`); sem alteração no repositório.
+
+## Capturas
+
+Editor de Automações (select de gatilho):
+
+- ![desktop light fechado](depois-desktop-light-fechado.png)
+- ![desktop light aberto](depois-desktop-light-aberto.png)
+- ![desktop light busca](depois-desktop-light-busca.png)
+- ![desktop light sem-resultado](depois-desktop-light-sem-resultado.png)
+- ![desktop dark fechado](depois-desktop-dark-fechado.png)
+- ![desktop dark aberto](depois-desktop-dark-aberto.png)
+- ![desktop dark busca](depois-desktop-dark-busca.png)
+- ![desktop dark sem-resultado](depois-desktop-dark-sem-resultado.png)
+- ![390 light fechado](depois-390-light-fechado.png)
+- ![390 light aberto](depois-390-light-aberto.png)
+- ![390 light busca](depois-390-light-busca.png)
+- ![390 light sem-resultado](depois-390-light-sem-resultado.png)
+- ![390 dark fechado](depois-390-dark-fechado.png)
+- ![390 dark aberto](depois-390-dark-aberto.png)
+- ![390 dark busca](depois-390-dark-busca.png)
+- ![390 dark sem-resultado](depois-390-dark-sem-resultado.png)
+- ![editor após adicionar ações](depois-editor-claro.png)
+
+Bordas, Dialog, Sheet e teclado simulado:
+
+- ![camadas-1280-borda-base-dir](camadas-1280-borda-base-dir.png)
+- ![camadas-1280-borda-base](camadas-1280-borda-base.png)
+- ![camadas-1280-borda-topo-dir](camadas-1280-borda-topo-dir.png)
+- ![camadas-1280-borda-topo](camadas-1280-borda-topo.png)
+- ![camadas-1280-dialog-aberto](camadas-1280-dialog-aberto.png)
+- ![camadas-1280-sheet-aberto](camadas-1280-sheet-aberto.png)
+- ![camadas-390-borda-base-dir](camadas-390-borda-base-dir.png)
+- ![camadas-390-borda-base](camadas-390-borda-base.png)
+- ![camadas-390-borda-topo-dir](camadas-390-borda-topo-dir.png)
+- ![camadas-390-borda-topo](camadas-390-borda-topo.png)
+- ![camadas-390-dialog-aberto](camadas-390-dialog-aberto.png)
+- ![camadas-390-sheet-aberto](camadas-390-sheet-aberto.png)
+- ![camadas-390-teclado-simulado](camadas-390-teclado-simulado.png)

@@ -102,7 +102,7 @@ async function handle(req: NextRequest): Promise<Response> {
     }
   }
 
-  // Ver comentário em followup-flow-worker: varredura que não reabriu nada não
+  // Ver comentário em automation-worker: varredura que não reabriu nada não
   // é mutação, e não tem por que ocupar linha na auditoria.
   if (reopened > 0) {
     void audit({

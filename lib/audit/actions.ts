@@ -344,6 +344,7 @@ export const AUDIT_ACTIONS = [
   "automation.worker_run",
   "automation.run_controlled",
   "automation.retention_updated",
+  "automation.media_uploaded",
   "automation.run_resent",
   "ai.skill_imported",
   "ai.skill_installed",

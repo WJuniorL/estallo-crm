@@ -22,8 +22,8 @@ import {
   type ConfigDaConversaParada,
 } from "@/lib/automation/gatilhos-de-tempo";
 import { temEspera, type ActionDef } from "@/lib/automation/run-executor";
-import { emPausaDeReentrada } from "@/lib/followup/pausa-de-reentrada";
-import { createSupabaseSilenceSweepDb } from "@/lib/followup/silence-sweep";
+import { emPausaDeReentrada } from "@/lib/automation/pausa-de-reentrada";
+import { createSupabaseSilenceSweepDb } from "./silencio-db";
 import { logger } from "@/lib/logger";
 
 const LOTE = 100;

@@ -20,7 +20,7 @@
 import { evaluateConditions, type ConditionLogic, type RuleCondition } from "@/lib/automation/conditions";
 import type { ActionCtx, ActionExecutor, ActionResultDetail } from "@/lib/automation/types";
 import type { EventRow } from "@/lib/event-log/dispatcher";
-import { alvoDaEsperaAte } from "@/lib/followup/espera-ate";
+import { alvoDaEsperaAte } from "@/lib/automation/espera-ate";
 
 export interface ActionDef {
   type: string;

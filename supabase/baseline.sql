@@ -24666,6 +24666,9 @@ set search_path to 'public', 'pg_temp'
 as $$
   select p_event_type = any (array[
     -- IA e agente
+    'ai.handoff_resolved',
+    'ai.handoff_triggered',
+    'appointment.outcome_confirmed',
     'ai.responded',
     'ai_agent.created',
     'ai_agent.published',
@@ -55123,6 +55126,14 @@ begin
   perform public.fn_aplicar_travas_de_suporte();
 end;
 $$;
+
+-- ---- Eventos do motor de Follow-up viram registro (migration 0750) ----
+-- A lista mora na definição de `fn_event_log_e_registro` acima (o teste lê a primeira do baseline);
+-- aqui só a baixa das linhas que já estavam pendentes.
+update public.event_log
+   set status = 'done'
+ where status = 'pending'
+   and event_type in ('ai.handoff_resolved', 'ai.handoff_triggered', 'appointment.outcome_confirmed');
 
 -- ---- departamentos e permissões (migration 0751) ----
 -- Spec: docs/specs/23-spec-departamentos-e-permissoes.md.

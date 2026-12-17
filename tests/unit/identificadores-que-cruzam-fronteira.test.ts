@@ -181,7 +181,7 @@ const SITES: { arquivo: string; fronteira: string; papel?: "gerador" | "validado
   // O anexo da nota interna (#1863, F3): MESMO molde de chave da rota irmã
   // (`{org}/{conversa}/note-{uuid}.{ext}`), bucket próprio `internal-media`.
   { arquivo: "app/api/v1/conversations/[id]/notes/media/route.ts", fronteira: "storage.chave-de-objeto" },
-  { arquivo: "app/api/v1/ai/followup-flows/media/route.ts", fronteira: "storage.chave-de-objeto" },
+  { arquivo: "app/api/v1/automation-rules/media/route.ts", fronteira: "storage.chave-de-objeto" },
   { arquivo: "app/api/v1/ai/knowledge/sources/upload/route.ts", fronteira: "storage.chave-de-objeto" },
   { arquivo: "app/api/v1/ai/knowledge/sources/route.ts", fronteira: "storage.chave-de-objeto" },
   // O PDF da proposta comercial (#1832): `<org>/<proposta>.pdf`, dois uuids.
@@ -194,7 +194,6 @@ const SITES: { arquivo: string; fronteira: string; papel?: "gerador" | "validado
   { arquivo: "lib/api/idempotency.ts", fronteira: "api.idempotency-key", papel: "validador" },
   // Requisição HTTP das automações: a chave vai a um TERCEIRO; sai como UUID derivado da identidade do efeito
   // (`chaveExterna`), estável entre tentativas — nem aleatória (deduplicaria nada) nem a chave interna em JSON.
-  { arquivo: "lib/followup/requisicao-http.ts", fronteira: "api.idempotency-key" },
   { arquivo: "app/api/v1/admin/tenants/route.ts", fronteira: "api.idempotency-key", papel: "validador" },
   { arquivo: "app/api/v1/channel-sessions/route.ts", fronteira: "api.idempotency-key", papel: "validador" },
   { arquivo: "app/api/v1/lgpd/requests/[id]/approve/route.ts", fronteira: "api.idempotency-key", papel: "validador" },

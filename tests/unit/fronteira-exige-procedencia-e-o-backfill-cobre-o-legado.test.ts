@@ -1,7 +1,6 @@
-import { describe, expect, it, vi } from "vitest";
+import { describe, expect, it } from "vitest";
 
-import { createSupabaseSilenceSweepDb } from "@/lib/followup/silence-sweep";
-import { createSupabaseAdminClient } from "@/lib/followup/engine";
+import { createSupabaseSilenceSweepDb } from "@/lib/automation/silencio-db";
 
 /**
  * AUSÊNCIA DE CARIMBO É RECUSA, E QUEM CUIDA DO LEGADO É O BACKFILL.
@@ -101,43 +100,4 @@ describe("fronteira exige procedência; o legado é do backfill", () => {
     expect(ids).toEqual(["c-novo"]);
   });
 
-  it("acompanhamento SEM fronteira é recusado — todo caminho de criação carimba", async () => {
-    // Nenhum caminho cria acompanhamento sem fronteira: `lib/followup/enroll.ts`
-    // grava `service_boundary: boundary`, e os dois INSERTs em SQL
-    // (`fn_appointment_recover`) passam `boundary` no `values`. Nulo aqui só
-    // pode ser linha pré-0222 — que o backfill carimba. Seguir em frente seria
-    // rodar acompanhamento sem conferir contra qual atendimento ele é.
-    const rpc = vi.fn().mockResolvedValue({ data: null, error: null });
-    const db = createSupabaseAdminClient({ rpc } as never);
-    await expect(
-      db.assertServiceBoundary!({
-        id: "enr-sem-fronteira",
-        organization_id: "org",
-        contact_id: "c-sem-fronteira",
-        service_boundary: null,
-      } as never),
-    ).rejects.toThrow("service_boundary_stale");
-  });
-
-  it("acompanhamento COM fronteira continua sendo conferido contra o banco", async () => {
-    // `fn_service_boundary` devolvendo nada = conversa que não existe mais.
-    const rpc = vi.fn().mockResolvedValue({ data: null, error: null });
-    const db = createSupabaseAdminClient({ rpc } as never);
-    await expect(
-      db.assertServiceBoundary!({
-        id: "enr-novo",
-        organization_id: "org",
-        contact_id: "c-novo",
-        service_boundary: {
-          organization_id: "org",
-          contact_id: "c-novo",
-          conversation_id: "conv-1",
-          service_revision: 1,
-          demanda_id: null,
-          demanda_revision: null,
-        },
-      } as never),
-    ).rejects.toThrow("service_boundary_stale");
-    expect(rpc).toHaveBeenCalledTimes(1);
-  });
 });

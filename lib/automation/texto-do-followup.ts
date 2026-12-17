@@ -21,8 +21,8 @@
  */
 import type pg from "pg";
 
-import type { ExecutionLeadTarget } from "@/lib/followup/execution-lead";
-import { loadExecutionLeadPg } from "@/lib/followup/execution-lead-pg";
+import type { ExecutionLeadTarget } from "@/lib/automation/execution-lead";
+import { loadExecutionLeadPg } from "@/lib/automation/execution-lead-pg";
 
 import { renderTemplate } from "./template";
 

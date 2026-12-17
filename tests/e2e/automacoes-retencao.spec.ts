@@ -26,6 +26,12 @@ async function login(page: Page, role: "manager" | "viewer") {
   await page.waitForURL(/\/app(?:\/|$)/);
 }
 
+/** Retenção e retornos moram na aba Histórico; a página abre em "Minhas automações". */
+async function abrirHistorico(page: Page) {
+  await page.goto("/app/automations");
+  await page.getByRole("tab", { name: "Histórico de execuções" }).click();
+}
+
 async function openPolicy(page: Page) {
   await page.getByRole("button", { name: "Retenção do histórico", exact: true }).click();
   const dialog = page.getByRole("dialog");
@@ -53,7 +59,7 @@ test.describe("[P0] retenção de automações pela tela", () => {
     page,
   }, testInfo) => {
     await login(page, "manager");
-    const priorResponse = await page.request.get("/api/v1/ai/followup-flows/retention");
+    const priorResponse = await page.request.get("/api/v1/automation-rules/retention");
     expect(priorResponse.status()).toBe(200);
     const prior = (await priorResponse.json()).data.policy as {
       payload_days: number;
@@ -61,7 +67,7 @@ test.describe("[P0] retenção de automações pela tela", () => {
     };
     try {
       await page.setViewportSize({ width: 1440, height: 1000 });
-      await page.goto("/app/ai/followups");
+      await abrirHistorico(page);
       await chooseTheme(page, "light");
       const dialog = await openPolicy(page);
       await dialog.getByLabel("Dados das etapas (dias)").fill("15");
@@ -69,6 +75,7 @@ test.describe("[P0] retenção de automações pela tela", () => {
       await dialog.getByRole("button", { name: "Salvar", exact: true }).click();
       await expect(dialog.getByRole("status")).toHaveText("Configuração salva.");
       await page.reload();
+      await page.getByRole("tab", { name: "Histórico de execuções" }).click();
       const reopened = await openPolicy(page);
       await expect(reopened.getByLabel("Dados das etapas (dias)")).toHaveValue("15");
       await expect(reopened.getByLabel("Histórico de execuções (dias)")).toHaveValue("365");
@@ -102,7 +109,7 @@ test.describe("[P0] retenção de automações pela tela", () => {
       });
     } finally {
       // Restaura pela mesma superfície, sem sobrescrever settings por SQL.
-      await page.goto("/app/ai/followups");
+      await abrirHistorico(page);
       const dialog = await openPolicy(page);
       await dialog.getByLabel("Dados das etapas (dias)").fill(String(prior.payload_days));
       await dialog.getByLabel("Histórico de execuções (dias)").fill(String(prior.metadata_days));
@@ -113,14 +120,14 @@ test.describe("[P0] retenção de automações pela tela", () => {
 
   test("viewer não encontra a configuração e a API também recusa", async ({ page }) => {
     await login(page, "viewer");
-    await page.goto("/app/ai/followups");
+    await page.goto("/app/automations");
     await expect(
       page.getByRole("button", { name: "Retenção do histórico", exact: true }),
     ).toHaveCount(0);
-    expect((await page.request.get("/api/v1/ai/followup-flows/retention")).status()).toBe(403);
+    expect((await page.request.get("/api/v1/automation-rules/retention")).status()).toBe(403);
     expect(
       (
-        await page.request.patch("/api/v1/ai/followup-flows/retention", {
+        await page.request.patch("/api/v1/automation-rules/retention", {
           data: { payload_days: 30, metadata_days: 180 },
         })
       ).status(),

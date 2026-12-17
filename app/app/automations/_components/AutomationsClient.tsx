@@ -5,7 +5,7 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Skeleton } from "@/components/ui/skeleton";
 import { ActivityTab } from "@/app/app/webhooks/_components/ActivityTab";
 import { useT } from "@/hooks/i18n/useT";
-import { ExecutionRetentionButton } from "@/app/app/ai/followups/_components/ExecutionRetentionButton";
+import { ExecutionRetentionButton } from "./ExecutionRetentionButton";
 import { MinhasAutomacoes } from "./MinhasAutomacoes";
 import { RetornosAgendados } from "./RetornosAgendados";
 import { TemplatesTab } from "./TemplatesTab";
@@ -44,7 +44,7 @@ export function AutomationsClient() {
       </TabsContent>
       <TabsContent value="historico">
         <div className="flex justify-end pt-4">
-          <ExecutionRetentionButton endpoint="/api/v1/automation-rules/retention" />
+          <ExecutionRetentionButton />
         </div>
         <RetornosAgendados />
         <ActivityTab />

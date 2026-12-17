@@ -1,14 +1,9 @@
 /**
- * FRASE MONTADA EM PEDAÇOS: A CONJUNÇÃO E A ORDEM VÊM DO DICIONÁRIO.
+ * FRASE MONTADA EM PEDAÇOS: A ORDEM VEM DO DICIONÁRIO.
  *
- * ─── Os dois defeitos que estes casos prendem ──────────────────────────────
+ * ─── O defeito que estes casos prendem ──────────────────────────────
  *
- * 1. O editor da ação do follow-up dizia `{t("{{volta}}")} e {t("{{voltas}}")}`:
- *    o "e" era texto cru de JSX entre duas chamadas `t()`, e quem usa em
- *    espanhol lia "{{volta}} e {{voltas}}" no meio de uma frase em espanhol.
- *    O guarda do espanhol não vê uma letra solta, então o verde dele não prova
- *    nada aqui — quem prova é a tela montada com `idioma="es"`.
- * 2. "há N dias" era `t("há")` + número + unidade. Em português e em espanhol
+ * "há N dias" era `t("há")` + número + unidade. Em português e em espanhol
  *    o marcador vem antes ("hace 3 días"); em inglês vem depois ("3 days ago"),
  *    e nenhuma tradução de `t("há")` sozinho conserta a ordem. Virou uma chave
  *    com lacuna, `há {tempo}`, e cada língua põe a lacuna onde precisa.
@@ -21,24 +16,12 @@
 import { cleanup, render } from "@testing-library/react";
 import { afterEach, describe, expect, it } from "vitest";
 
-import { ActionForm } from "@/app/app/ai/followups/[id]/_components/forms/ActionForm";
 import { SuspendedBanner } from "@/components/admin/tenants/SuspendedBanner";
 import { DICIONARIO } from "@/lib/i18n/dicionario";
 import { IdiomaProvider } from "@/lib/i18n/IdiomaProvider";
 import type { Idioma } from "@/lib/i18n/idiomas";
 
 afterEach(cleanup);
-
-function dicaDaAcaoDeTexto(idioma: Idioma): string {
-  const { container } = render(
-    <IdiomaProvider locale={idioma}>
-      <ActionForm config={{ mode: "text", body: "Oi" }} onChange={() => {}} />
-    </IdiomaProvider>,
-  );
-  const dica = [...container.querySelectorAll("p")].find((p) => p.textContent?.includes("{{voltas}}"));
-  expect(dica, "a dica do laço não foi achada no modo texto").toBeTruthy();
-  return dica?.textContent ?? "";
-}
 
 function faixaDeSuspensao(idioma: Idioma, diasAtras: number): string {
   // Meio-dia a mais, para o `Math.floor` dos dias não depender do relógio do teste.
@@ -50,18 +33,6 @@ function faixaDeSuspensao(idioma: Idioma, diasAtras: number): string {
   );
   return container.textContent ?? "";
 }
-
-describe("a conjunção entre as duas variáveis do laço passa por t()", () => {
-  it("em espanhol, a dica diz 'y' entre as variáveis", () => {
-    expect(dicaDaAcaoDeTexto("es")).toContain("{{volta}} y {{voltas}}");
-  });
-
-  it("em português, a dica segue igual", () => {
-    expect(dicaDaAcaoDeTexto("pt-BR")).toContain(
-      "Sai exatamente assim, sem IA. No laço, {{volta}} e {{voltas}} viram o número da volta.",
-    );
-  });
-});
 
 describe("'há' + duração é uma chave com lacuna", () => {
   it("o dicionário tem a chave com lacuna, e não o 'há' solto", () => {

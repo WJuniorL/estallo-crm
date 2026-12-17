@@ -3,18 +3,18 @@
  *
  * No self-host o contêiner `scheduler` já chama cada rota. Esta lista é o
  * que o relógio HTTP (GitHub Actions, cron-job.org, botão na tela) precisa
- * cobrir para follow-up, fila e dreno de eventos não pararem.
+ * cobrir para automações, fila e dreno de eventos não pararem.
  */
 export const TAREFAS_DO_RELOGIO = [
   {
     id: "event-log-drain",
     rotulo: "Ler a fila de eventos",
-    porque: "Acorda automações e o follow-up quando chega mensagem.",
+    porque: "Acorda as automações quando chega mensagem.",
   },
   {
-    id: "followup-flow-worker",
-    rotulo: "Andar os follow-ups",
-    porque: "É o passo que manda a próxima pergunta depois do SIM.",
+    id: "automation-worker",
+    rotulo: "Andar as automações",
+    porque: "É o passo que manda a próxima mensagem depois da espera ou do SIM.",
   },
   {
     id: "routing-worker",

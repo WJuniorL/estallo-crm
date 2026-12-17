@@ -581,7 +581,6 @@
   "Follow-up": "跟进",
   "Retomar sozinho quem parou de responder, para o interessado não sumir sem ninguém perceber.": "自动重新联系停止回复的人，以免意向客户在无人察觉的情况下流失。",
   "Habilitar gatilhos automáticos de follow-up": "启用自动跟进触发器",
-  "Os fluxos abaixo só entram em ação para um cliente se este agente estiver publicado com follow-up habilitado.": "只有当此 AI 智能体已发布并启用跟进时，以下流程才会对客户生效。",
   "Modelo": "模型",
   "Nenhum modelo disponível": "没有可用模型",
   "Nenhuma capacidade disponível ainda para esta jornada.": "此工作流尚无可用能力。",

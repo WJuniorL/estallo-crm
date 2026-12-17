@@ -27,7 +27,7 @@ export function useCancelarRetorno() {
   const t = useT();
   const qc = useQueryClient();
   return useMutation({
-    mutationFn: async (id: string) => apiClient.post(`/api/v1/ai/followups/promises/${id}/cancel`, {}),
+    mutationFn: async (id: string) => apiClient.post(`/api/v1/automations/retornos/${id}/cancel`, {}),
     onSuccess: () => {
       toast.success(t("Retorno cancelado."));
       void qc.invalidateQueries({ queryKey: chave });

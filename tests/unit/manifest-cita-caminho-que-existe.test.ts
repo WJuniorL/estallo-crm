@@ -90,6 +90,8 @@ const REMOVIDOS_DE_PROPOSITO = new Set([
   "tests/invariants/followup-rls-por-operacao.test.ts",
   "tests/invariants/followup-trilha-e-versoes-rls-por-operacao.test.ts",
   "tests/unit/followup-stale-nao-e-retry.test.ts",
+  // 0751: invariantes do motor removido (as tabelas saíram do banco).
+  "tests/invariants/contato-com-turno-de-followup-sai-inteiro.test.ts",
   // As chaves próprias de IA saíram do produto (migration 0733).
   "lib/ai/pontos/resolver.ts",
   "tests/invariants/publicar-com-provedor-personalizado.test.ts",

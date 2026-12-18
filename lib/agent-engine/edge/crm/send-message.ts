@@ -146,14 +146,6 @@ export async function sendTurnMessage(
           contactId: input.leadId,
           jobId: input.jobId,
           jobClaim: input.jobClaim,
-          enrollmentId:
-            typeof sourceJobs[0].payload.followup_enrollment_id === 'string'
-              ? sourceJobs[0].payload.followup_enrollment_id
-              : undefined,
-          nodeId:
-            typeof sourceJobs[0].payload.node_id === 'string'
-              ? sourceJobs[0].payload.node_id
-              : undefined,
         }
       : undefined;
   if (proactiveContext) await assertAgendaEffectPg(db, proactiveContext);

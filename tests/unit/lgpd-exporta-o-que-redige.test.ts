@@ -66,6 +66,24 @@ function corposDeLimpeza(): string[] {
   return corpos;
 }
 
+/**
+ * Tabelas que o apêndice final do baseline derruba (`drop table if exists ...`, migration 0751). As definições
+ * antigas das funções de limpeza continuam no TEXTO do dump e ainda as citam; mas tabela que não existe mais no
+ * banco não tem o que exportar.
+ */
+function tabelasRemovidas(): Set<string> {
+  const marca = BASELINE.lastIndexOf("-- ---- O motor de Follow-up sai do banco, 2/2");
+  if (marca === -1) return new Set();
+  const trecho = BASELINE.slice(marca);
+  const m = trecho.match(/drop table if exists\s+([\s\S]*?);/i);
+  return new Set(
+    (m?.[1] ?? "")
+      .split(",")
+      .map((t) => t.trim().replace(/^public\./, ""))
+      .filter(Boolean),
+  );
+}
+
 /** Tabelas que a limpeza alcança: `update <t> set` (redige) ou `delete from <t>` (apaga). */
 function tabelasDeLimpeza(): string[] {
   const alvos = new Set<string>();
@@ -77,7 +95,8 @@ function tabelasDeLimpeza(): string[] {
       if (t !== undefined) alvos.add(t);
     }
   }
-  return [...alvos].sort();
+  const removidas = tabelasRemovidas();
+  return [...alvos].filter((t) => !removidas.has(t)).sort();
 }
 
 function tabelasExportadas(): string[] {
@@ -96,6 +115,9 @@ describe("LGPD: o export alcança tudo que a redação alcança", () => {
     expect(tabelasExportadas().length).toBeGreaterThan(3);
     expect(tabelasDeLimpeza()).toContain("conversation_drafts");
     expect(tabelasDeLimpeza()).toContain("contact_field_proposals");
+    // E a lista de removidas foi lida (senão o filtro acima não faria nada e o teste passaria sem medir).
+    expect(tabelasRemovidas().has("followup_enrollments")).toBe(true);
+    expect(tabelasDeLimpeza()).not.toContain("followup_enrollments");
   });
 
   it("CONTROLE: a varredura da redação enxerga a tabela que o trigger 0184 acrescentou", () => {

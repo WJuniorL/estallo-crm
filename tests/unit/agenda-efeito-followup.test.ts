@@ -33,26 +33,13 @@ describe("última borda de efeito do follow-up", () => {
     ).rejects.toBeInstanceOf(AgendaDeferredError);
     expect(transport).not.toHaveBeenCalled();
   });
-  it("recuperação obsoleta impede efeito antes de consultar proteção temporal", async () => {
-    const query = vi.fn(async () => ({ rows: [{ current: false }] }));
-    const transport = vi.fn();
-    await expect(
-      withAgendaEffect(
-        { query } as never,
-        { organizationId: "org", contactId: "c", enrollmentId: "e", nodeId: "n" },
-        transport,
-      ),
-    ).rejects.toBeInstanceOf(StaleServiceBoundaryError);
-    expect(transport).not.toHaveBeenCalled();
-    expect(query).toHaveBeenCalledOnce();
-  });
   it("jobId persistido chega à guarda final antes de qualquer transporte", async () => {
     const query = vi.fn(async () => ({ rows: [{ current: false }] }));
     const transport = vi.fn();
     await expect(
       withAgendaEffect(
         { query } as never,
-        { organizationId: "org", contactId: "c", enrollmentId: "e", nodeId: "n", jobId: "old-job", jobClaim:{worker_id:"worker",acquired_at:"2026-09-06T10:00:00.123456Z"} },
+        { organizationId: "org", contactId: "c", jobId: "old-job", jobClaim:{worker_id:"worker",acquired_at:"2026-09-06T10:00:00.123456Z"} },
         transport,
       ),
     ).rejects.toBeInstanceOf(StaleServiceBoundaryError);

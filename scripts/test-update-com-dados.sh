@@ -242,7 +242,6 @@ echo "    ✓ $linhas linhas semeadas (event_types vêm do trigger da 0185)"
 identidade() {
   docker exec "$CONTAINER" psql -U postgres -d postgres -tA -c "
     with alvo(item, rel) as (values
-      ('índice idx_followup_enrollments_one_live',           'public.idx_followup_enrollments_one_live'),
       ('índice calendar_appointments_google_evento_key',     'public.calendar_appointments_google_evento_key'),
       ('índice calendar_appointments_pendente_no_google_idx','public.calendar_appointments_pendente_no_google_idx'),
       ('view calendar_google_reconcilable_appointments',     'public.calendar_google_reconcilable_appointments'))

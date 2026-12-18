@@ -224,56 +224,7 @@ export async function POST(_req: NextRequest, ctx: Context): Promise<Response> {
   // e a timeline o usa como âncora. Resolver não escreve nada.
   const leadId = await negocioAbertoDoContato(admin, orgId, id);
 
-  // 2) Follow-ups: parada total, como o bloqueio — vivos + dormente
-  // (os mesmos de `STATUS_ALCANCADOS_PELO_OPT_OUT`, `lib/followup/reactivity.ts`).
-  // `outcome` reaproveita `opted_out` porque o CHECK da coluna é fechado
-  // (`converted|replied|exhausted|opted_out|handoff`); o que distingue pessoal
-  // de STOP é o `cancel_reason` próprio (`pessoal`), nunca o outcome.
-  const { data: inscricoes } = await admin
-    .from("followup_enrollments")
-    .select("id, status, current_node_id")
-    .eq("organization_id", orgId)
-    .eq("contact_id", id)
-    .in("status", ["active", "waiting_reply", "paused_handoff", "dormente"]);
-  for (const e of (inscricoes ?? []) as Array<{ id: string; status: string; current_node_id: string }>) {
-    const { error: cancelaErro } = await admin
-      .from("followup_enrollments")
-      .update({
-        status: "cancelled",
-        outcome: "opted_out",
-        cancel_reason: "pessoal",
-        next_eval_at: null,
-        claimed_until: null,
-        completed_at: agora,
-        updated_at: agora,
-      })
-      .eq("organization_id", orgId)
-      .eq("id", e.id);
-    if (cancelaErro) {
-      return fail("internal_error", t("Não foi possível marcar o contato como pessoal."), 500, {
-        requestId,
-      });
-    }
-    await admin.from("followup_enrollment_events").insert({
-      organization_id: orgId,
-      enrollment_id: e.id,
-      node_id: e.current_node_id,
-      event_type: "cancelled_personal",
-      payload: { reason: "pessoal", via: "contato_pessoal" },
-    });
-    await audit({
-      action: "followup_enrollment.cancelled",
-      actorUserId: authz.user.id,
-      organizationId: orgId,
-      resourceType: "followup_enrollment",
-      resourceId: e.id,
-      requestId,
-      metadata: { previous_status: e.status, cancel_reason: "pessoal", via: "contato_pessoal" },
-    });
-    efeitos.followups_cancelados += 1;
-  }
-
-  // 2a) Execuções de automação vivas do contato.
+  // 2) Automações: parada total, como o bloqueio — toda execução viva do contato.
   const { data: execucoes } = await admin
     .from("automation_rule_runs")
     .select("id, status")

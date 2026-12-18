@@ -29,3 +29,16 @@ O respiro horizontal das células é o do pacote, 16px (`px-4`). Decisão do don
 Não aplicado: o contêiner `.es-table-wrap` (borda e raio próprios), porque as tabelas do CRM vivem dentro de `Card`s e teriam borda dupla; a rolagem horizontal contida continua a do `Table`.
 
 Vigiado por `components/ui/card-table-v2.test.tsx`.
+
+## Tabela de Contatos: colunas fixas e filtros
+
+Pedido explícito do dono do produto, posterior ao Lote 6.
+
+- **Colunas de largura fixa** (`table-fixed` + `<colgroup>`, mínimo de 1092px, com rolagem horizontal contida abaixo disso). A largura não depende do conteúdo, do filtro nem da ordenação; o que não cabe vira reticências, inclusive o nome. Nome, e-mail, telefone e tags mostram o texto completo no `title`.
+- **Colunas:** Nome, E-mail, Telefone, Tags, Valor já gasto, Ticket médio, Último ganho, Ações. Status e Última atividade saíram; os selos de estado (Anonimizado, Bloqueado, Pessoal, Cliente) ficam ao lado do nome, e "Ativo" deixou de aparecer.
+- **Ordenação:** só Nome, Valor já gasto, Ticket médio e Último ganho. E-mail e telefone não ordenam. A ordem padrão continua sendo a da última atividade, sem coluna visível.
+- **Valor já gasto / Ticket médio / Último ganho** vêm de `contacts.won_total_cents`, `won_avg_cents` e `last_won_at`, mantidos por gatilho a partir dos negócios `won` (migration 0755). Ticket médio divide só pelos ganhos com valor. A moeda é a da organização; negócios em moedas diferentes não são convertidos.
+- **Filtros** (`components/contacts/FiltrosDeContatos.tsx`): um botão "Filtros" abre um painel lateral com tags (uma ou mais, com E/OU), origens, "última compra de X até Y dias", campos personalizados de texto, seleção, sim/não e múltipla escolha, e "Só pessoais". O botão mostra quantos filtros estão ativos.
+- **Menu da linha:** ganhou "Desmarcar pessoal", para gerente e dono.
+
+No funil, a visão Calendário deu lugar à **Lista** (`components/kanban/ListaDoFunil.tsx`): a mesma tabela fixa, com os negócios do funil, ordenação, seleção em lote e a ficha do negócio.

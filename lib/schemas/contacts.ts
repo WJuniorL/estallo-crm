@@ -123,6 +123,9 @@ export const CONTACT_ORDER_BY = [
   "display_name",
   "email",
   "phone_number",
+  "won_total_cents",
+  "won_avg_cents",
+  "last_won_at",
 ] as const;
 
 export const contactListQuerySchema = z.object({
@@ -159,7 +162,32 @@ export const contactListQuerySchema = z.object({
    * no `e` — uma tela não pode quebrar por um parâmetro inventado.
    */
   modo: z.enum(MODOS_DE_ETIQUETA).optional(),
-  source: z.string().optional(),
+  // Uma origem ou VÁRIAS (a tela de Filtros escolhe mais de uma): a mesma regra da
+  // etiqueta — string ou lista, e a repetição na URL é lida por `getAll`.
+  source: z
+    .union([z.string(), z.array(z.string().max(60)).max(20)])
+    .optional()
+    .transform((v) => {
+      if (v === undefined) return undefined;
+      const lista = (Array.isArray(v) ? v : [v]).filter((x) => x !== "");
+      return lista.length > 0 ? lista : undefined;
+    }),
+  /**
+   * Dias desde o ÚLTIMO GANHO ("de x dias até x dias"). `min` = ganhou há pelo menos
+   * x dias; `max` = ganhou há no máximo x dias. Contato que nunca ganhou fica de fora
+   * quando qualquer um dos dois é usado.
+   */
+  ganho_dias_min: z.coerce.number().int().min(0).max(36500).optional(),
+  ganho_dias_max: z.coerce.number().int().min(0).max(36500).optional(),
+  /**
+   * Campos personalizados do contato: cada item é `chave:modo:valor`, com modo `eq`
+   * (igual, para lista/sim-não) ou `contem` (contém, sem ligar para caixa).
+   */
+  campo: z
+    .array(z.string().regex(/^[A-Za-z0-9_]{1,80}:(eq|contem):.{1,200}$/s))
+    .max(10)
+    .optional()
+    .transform((v) => (v && v.length > 0 ? v : undefined)),
   /**
    * Só pessoais / esconder pessoais (spec 21, etapa 13).
    *

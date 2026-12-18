@@ -4862,6 +4862,10 @@ export type Database = {
           email: string | null
           email_normalized: string | null
           first_service_at: string | null
+          last_won_at: string | null
+          won_avg_cents: number | null
+          won_priced_count: number
+          won_total_cents: number
           force_human: boolean
           id: string
           is_anonymized: boolean
@@ -4911,6 +4915,9 @@ export type Database = {
           email?: string | null
           email_normalized?: never
           first_service_at?: string | null
+          last_won_at?: string | null
+          won_priced_count?: number
+          won_total_cents?: number
           force_human?: boolean
           id?: string
           is_anonymized?: boolean
@@ -4959,6 +4966,9 @@ export type Database = {
           email?: string | null
           email_normalized?: never
           first_service_at?: string | null
+          last_won_at?: string | null
+          won_priced_count?: number
+          won_total_cents?: number
           force_human?: boolean
           id?: string
           is_anonymized?: boolean

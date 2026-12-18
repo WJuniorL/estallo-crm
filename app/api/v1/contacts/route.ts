@@ -124,7 +124,10 @@ export async function GET(req: NextRequest): Promise<Response> {
     // so a primeira e a tela mostraria uma escolha que a lista ignora.
     tag: url.searchParams.getAll("tag"),
     modo: url.searchParams.get("modo") ?? undefined,
-    source: url.searchParams.get("source") ?? undefined,
+    source: url.searchParams.getAll("source"),
+    ganho_dias_min: url.searchParams.get("ganho_dias_min") ?? undefined,
+    ganho_dias_max: url.searchParams.get("ganho_dias_max") ?? undefined,
+    campo: url.searchParams.getAll("campo"),
     pessoais: url.searchParams.get("pessoais") ?? undefined,
     cursor: url.searchParams.get("cursor") ?? undefined,
     limit: url.searchParams.get("limit") ?? undefined,

@@ -47,6 +47,12 @@ export interface Contact {
    * recusa (42501) a escrita de sessão nesta coluna. Não entra no PATCH.
    */
   first_service_at: string | null;
+  /** Ganhos do contato: cache dos leads `won` (migration 0755; fonte: `crm_leads`). */
+  won_total_cents: number;
+  /** Média sobre os ganhos COM valor; nula sem nenhum. */
+  won_avg_cents: number | null;
+  /** Quando foi o último ganho; nulo se nunca ganhou. */
+  last_won_at: string | null;
   /**
    * Derivado (não é coluna): a conversa mais recente deste contato — atalho para o inbox.
    * Ausente é normal: contato criado à mão pode nunca ter conversado.

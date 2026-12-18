@@ -20,7 +20,10 @@ export const filtroDaListaSchema = z
     search: z.string().max(200).optional(),
     tag: z.array(z.string().max(60)).max(20).optional(),
     modo: z.enum(MODOS_DE_ETIQUETA).optional(),
-    source: z.string().max(60).optional(),
+    source: z.union([z.string().max(60), z.array(z.string().max(60)).max(20)]).optional(),
+    ganho_dias_min: z.number().int().min(0).max(36500).optional(),
+    ganho_dias_max: z.number().int().min(0).max(36500).optional(),
+    campo: z.array(z.string().max(300)).max(10).optional(),
     pessoais: z.boolean().optional(),
   })
   .strict();

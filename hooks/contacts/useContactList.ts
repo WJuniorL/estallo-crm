@@ -26,7 +26,13 @@ export interface ContactListFilters {
   tag?: string | readonly string[];
   /** E ou OU entre as etiquetas escolhidas (#1274). `e` e o padrao. */
   tagMode?: ModoDeEtiqueta;
-  source?: string;
+  /** Uma origem ou várias (repetição de `source` na URL). */
+  source?: string | readonly string[];
+  /** Dias desde o último ganho: de `ganhoDiasMin` até `ganhoDiasMax`. */
+  ganhoDiasMin?: number;
+  ganhoDiasMax?: number;
+  /** Campos personalizados, no formato `chave:modo:valor` (modo `eq` ou `contem`). */
+  campo?: readonly string[];
   /**
    * Só pessoais (spec 21, etapa 13): `true` lista SÓ pessoais, ausente/false
    * exclui. Viaja como `?pessoais=true` — só o ligado viaja, como o `modo=ou`.
@@ -51,7 +57,11 @@ export function useContactList(filters: ContactListFilters) {
       // So `ou` viaja: `e` e o padrao, e um `&modo=e` colado num link de hoje
       // mudaria a URL sem mudar o sentido do filtro.
       if (filters.tagMode === "ou") qs.set("modo", "ou");
-      if (filters.source) qs.set("source", filters.source);
+      for (const origem of typeof filters.source === "string" ? [filters.source] : (filters.source ?? []))
+        if (origem) qs.append("source", origem);
+      if (filters.ganhoDiasMin !== undefined) qs.set("ganho_dias_min", String(filters.ganhoDiasMin));
+      if (filters.ganhoDiasMax !== undefined) qs.set("ganho_dias_max", String(filters.ganhoDiasMax));
+      for (const c of filters.campo ?? []) qs.append("campo", c);
       // Só o ligado viaja: desligado é o padrão do servidor, e um
       // `&pessoais=false` colado num link de hoje mudaria a URL sem mudar nada.
       if (filters.pessoais) qs.set("pessoais", "true");

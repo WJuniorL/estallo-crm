@@ -135,7 +135,8 @@ it("escolher a ordem só a aplica ao confirmar o filtro", () => {
   const onChange = vi.fn();
   render(<InboxFilters value={VALUE} onChange={onChange} />);
   fireEvent.click(screen.getByRole("button", { name: "Filtrar conversas" }));
-  fireEvent.change(screen.getByLabelText("Ordem"), { target: { value: "antigo" } });
+  fireEvent.click(screen.getByLabelText("Ordem"));
+  fireEvent.click(screen.getByRole("option", { name: "Antigo > recente" }));
   expect(onChange).not.toHaveBeenCalled();
   fireEvent.click(screen.getByRole("button", { name: "Aplicar filtros" }));
   expect(onChange).toHaveBeenCalledWith(expect.objectContaining({ ordem: "antigo" }));

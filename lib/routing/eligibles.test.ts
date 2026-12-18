@@ -8,9 +8,9 @@ function fixture(over: Record<string, unknown> = {}) {
     channel_sessions: { id: "channel" }, channel_routing_policies: null,
     channel_routing_responsibles: [], user_organizations: [{ user_id: "ana" }],
     attendant_availability: [{ user_id: "ana", capacity: 2, schedule: {} }],
-    conversations: [], conversation_assignment_events: [], ...over,
+    conversations: [], conversation_assignment_events: [], fn_usuarios_que_atendem: ["ana"], ...over,
   };
-  const db = { from(table: string) {
+  const db = { rpc(name: string) { return Promise.resolve({ data: rows[name], error: null }); }, from(table: string) {
     const q = {
       select() { return q; }, order() { return q; },
       eq(key: string, value: unknown) { filters.push([table, key, value]); return q; },
@@ -43,6 +43,10 @@ describe("elegibilidade com origem explícita", () => {
     expect(filters).toContainEqual(["conversation_assignment_events", "conversations.channel_session_id", "channel"]);
     expect(filters).toContainEqual(["conversation_assignment_events", "conversations.organization_id", "org"]);
     expect(filters).not.toContainEqual(["conversations", "channel_session_id", "channel"]);
+  });
+  it("quem não atende o número (recorte de canais) não recebe", async () => {
+    const { db } = fixture({ fn_usuarios_que_atendem: [] });
+    expect(await loadEligibleAttendants(db, "org", now, scope)).toEqual([]);
   });
   it("resumo global não consulta política", async () => {
     const { db, filters } = fixture();

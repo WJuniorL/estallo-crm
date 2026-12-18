@@ -156,10 +156,15 @@ export function routingPgSupabase(pool: pg.Pool) {
     rpc: async (name: string, args: Record<string, unknown> = {}) => {
       try {
         const entries = Object.entries(args);
-        const result = await pool.query(
-          `select ${identifier(name)}(${entries.map(([k], i) => `${identifier(k)}=>$${i + 1}`).join(",")}) r`,
-          entries.map(([, v]) => (typeof v === "object" && v !== null ? JSON.stringify(v) : v)),
-        );
+        const chamada = `${identifier(name)}(${entries.map(([k], i) => `${identifier(k)}=>$${i + 1}`).join(",")})`;
+        const valores = entries.map(([, v]) => (typeof v === "object" && v !== null ? JSON.stringify(v) : v));
+        // Função que devolve conjunto: o PostgREST responde uma lista, não o primeiro valor.
+        const conjunto = await pool.query("select bool_or(proretset) as s from pg_proc where proname = $1", [name]);
+        if (conjunto.rows[0]?.s) {
+          const linhas = await pool.query(`select r from ${chamada} r`, valores);
+          return { data: linhas.rows.map((l) => l.r), error: null };
+        }
+        const result = await pool.query(`select ${chamada} r`, valores);
         return { data: result.rows[0]?.r, error: null };
       } catch (error) {
         errors.push(error);

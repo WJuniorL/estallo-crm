@@ -35,6 +35,7 @@ const deps = vi.hoisted(() => ({
   criarClientAdmin: vi.fn(),
 }));
 
+vi.mock("@/lib/permissoes/servidor", () => ({ exigirAlcanceParaAutomacao: async () => null }));
 vi.mock("@/lib/auth/require-role", () => ({ requireRole: deps.role }));
 vi.mock("@/lib/impersonate/support", () => ({ requireSupportWrite: deps.support }));
 vi.mock("@/lib/audit", () => ({ audit: deps.audit }));

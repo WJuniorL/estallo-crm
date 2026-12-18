@@ -158,7 +158,6 @@ Em três anos: ser a resposta padrão pra "melhor CRM open source com agentes de
 - Identity resolution probabilística (Fase 3)
 - Multi-canal além de WhatsApp — Instagram DM, email, web chat (Fase 4)
 - Multi-plataforma e-commerce — VTEX, Shopify (Fase 5)
-- Permissão por pipeline (`user_pipeline_access` table) — adicionar quando cliente real pedir
 - Dashboard analytics avançado e relatórios executivos
 - Programas de fidelidade, NPS automatizado, recovery de carrinho via campanha
 

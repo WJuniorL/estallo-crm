@@ -59,6 +59,10 @@ function chain(): Record<string, unknown> {
   return proxy;
 }
 
+vi.mock("@/lib/permissoes/servidor", () => ({
+  minhaPermissao: async () => null, foraDoMeuAlcance: async () => null, recusaDoRecorte: async () => null,
+  exigirVisaoTotal: async () => null, canalForaDoMeuAlcance: async () => false,
+}));
 vi.mock("@/lib/auth/server", () => ({
   mfaEmDivida: vi.fn(async () => false),
   loadAuthUser: async () => ({ id: "user-1" }),

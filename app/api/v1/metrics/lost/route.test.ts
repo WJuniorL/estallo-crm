@@ -16,6 +16,13 @@ import type { AuthUser } from "@/lib/auth/types";
 import { MOTIVO_DA_TRANSFERENCIA } from "@/lib/leads/motivo-da-perda";
 import { createAdminClient } from "@/lib/supabase/admin";
 
+// Sessão sem departamento nem ajuste (spec 23): o recorte é provado em tests/invariants/permissoes-*.
+vi.mock("@/lib/permissoes/servidor", async (original) => ({
+  ...(await original<object>()),
+  minhaPermissao: async () => null,
+  foraDoMeuAlcance: async () => null,
+  exigirVisaoTotal: async () => null,
+}));
 vi.mock("@/lib/auth/require-role", () => ({ requireRole: vi.fn() }));
 vi.mock("@/lib/supabase/admin", () => ({ createAdminClient: vi.fn() }));
 

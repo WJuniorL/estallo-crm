@@ -221,7 +221,8 @@ export function AtendimentoForm({ initial }: { initial: AtendimentoConfig }) {
           <h2 className="text-sm font-semibold">{t("O que cada atendente enxerga")}</h2>
           <p className="text-xs text-muted-foreground">
             {t("Restringe apenas quem tem o papel")} <strong>{t("Atendente")}</strong>.{" "}
-            {t("Gerente e administrador continuam vendo a operação inteira.")}
+            {t("Gerente e administrador continuam vendo a operação inteira.")}{" "}
+            {t("Vale só para quem não tem departamento nem ajuste individual: esses seguem o que o administrador definiu em Equipe › Departamentos.")}
           </p>
         </div>
         <div className="space-y-2">

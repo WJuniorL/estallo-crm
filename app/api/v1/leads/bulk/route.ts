@@ -81,6 +81,10 @@ export async function POST(req: NextRequest): Promise<Response> {
   // G3-04: assign é reatribuição de dono em lote → piso ≥manager (spec 04 §6.5,
   // INB-03). Gate por-action: move/tag/delete continuam agent+ (piso acima);
   // só o assign exige manager. Reusa o helper (nada de ROLE_RANK na mão).
+  if (input.action === "delete") {
+    const exc = await requireRole("agent", { requestId, resource: "crm_leads", acao: "excluir" });
+    if (!exc.ok) return exc.response;
+  }
   if (input.action === "assign") {
     const mgr = await requireRole("manager", { requestId, resource: "crm_leads" });
     if (!mgr.ok) return mgr.response;

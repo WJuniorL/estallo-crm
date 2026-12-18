@@ -100,6 +100,10 @@ function makeSupabaseStub(state: StubState) {
   return {
     from,
     rpc: (fn: string, args: Record<string, unknown>) => {
+      // Spec 23: sem recorte de canais, todo atendente atende o número (fora do registro de chamadas medido abaixo).
+      if (fn === "fn_usuarios_que_atendem") {
+        return Promise.resolve({ data: state.attendants.map((a) => a.user_id), error: null });
+      }
       state.rpcCalls.push({ fn, args });
       return Promise.resolve({ data: fn === "fn_channel_routing_claim" ? state.claimResult ?? "assigned" : null, error: null });
     },

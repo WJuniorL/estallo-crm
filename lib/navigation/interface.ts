@@ -3,6 +3,7 @@ import { z } from "zod";
 import { ROLE_RANK, type Role } from "@/lib/auth/types";
 import type { ModuloOpcional } from "@/lib/instalacao/modulos";
 import type { CapacidadeDaOrganizacao } from "@/lib/organizacao/capacidades";
+import { telaFechada } from "@/lib/permissoes/modulos";
 import { NAV_CATALOG, type NavMetadata, type NavDestinationId } from "./catalogo";
 
 const ids = NAV_CATALOG.map((d) => d.href);
@@ -141,12 +142,15 @@ export function destinosDaInterface(
    */
   const deModuloLigado = (d: NavMetadata): boolean =>
     settings.destinos === undefined && !!d.modulo && !!modulos && modulos.includes(d.modulo);
+  // Módulos com "Sem acesso" pela permissão da pessoa (montado no layout, nunca persistido).
+  const bloqueados = (raw as { bloqueados?: string[] } | null)?.bloqueados;
   return allowed.filter(
     (d) =>
-      essencial(d, role, platform) ||
+      !telaFechada(d.href, bloqueados) &&
+      (essencial(d, role, platform) ||
       deModuloLigado(d) ||
       !chosen ||
-      chosen.includes(d.href as NavDestinationId),
+      chosen.includes(d.href as NavDestinationId)),
   );
 }
 export function interfaceTemDestino(

@@ -47,6 +47,14 @@ export async function loadEligibleAttendants(
       // Policy existente vazia é restrição explícita, não ausência de configuração.
       if (allowed.size === 0) return [];
     }
+    // Spec 23: quem tem recorte de canais e não inclui este número não recebe a conversa. Sem recorte, todos.
+    const { data: atendem, error: atendemError } = await supabase.rpc("fn_usuarios_que_atendem", {
+      p_org: organizationId, p_canal: scope.channelSessionId,
+    });
+    if (atendemError) throw new Error(atendemError.message);
+    const porCanal = new Set((atendem as string[] | null) ?? []);
+    allowed = allowed === null ? porCanal : new Set([...allowed].filter((u) => porCanal.has(u)));
+    if (allowed.size === 0) return [];
   }
   const { data: members, error: memberError } = await supabase.from("user_organizations")
     .select("user_id").eq("organization_id", organizationId).is("revoked_at", null)

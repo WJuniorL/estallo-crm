@@ -31,6 +31,7 @@ vi.mock("@/lib/automation/actions", () => ({
   getAction: (type: string) => ({ type, execute: (ctx: unknown, config: unknown) => deps.executar(ctx, config) }),
 }));
 vi.mock("@/lib/impersonate/support", () => ({ requireSupportWrite: async () => null }));
+vi.mock("@/lib/permissoes/servidor", () => ({ exigirAlcanceParaAutomacao: async () => null }));
 vi.mock("@/lib/auth/require-role", () => ({
   requireRole: async () => ({
     ok: true,

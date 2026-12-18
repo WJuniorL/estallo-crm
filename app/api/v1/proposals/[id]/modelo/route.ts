@@ -1,4 +1,5 @@
 // app/api/v1/proposals/[id]/modelo/route.ts
+import { foraDoMeuAlcance } from "@/lib/permissoes/servidor";
 import { randomUUID } from "node:crypto";
 import { type NextRequest } from "next/server";
 import { z } from "zod";
@@ -34,6 +35,8 @@ export async function PATCH(req: NextRequest, ctx: Ctx): Promise<Response> {
   if (desligada) return desligada;
   const t = (texto: string) => traduzir(texto, authz.user.idioma);
   const { id } = await ctx.params;
+  const foraDoAlcance = await foraDoMeuAlcance("crm_proposals", id, authz.org.orgId, requestId);
+  if (foraDoAlcance) return foraDoAlcance;
 
   const parsed = patchSchema.safeParse(await req.json().catch(() => null));
   if (!parsed.success) return fail("validation_failed", t("Campos inválidos."), 422, { requestId });

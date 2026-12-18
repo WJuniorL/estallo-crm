@@ -220,6 +220,7 @@ describe("0150 — a dívida de RBAC não cresce", () => {
        where schemaname = 'public'
          and tablename in (${corrigidas.map((t) => `'${t}'`).join(",")})
          and cmd = 'ALL'
+         and permissive = 'PERMISSIVE'
          and (coalesce(qual, '') || coalesce(with_check, '')) not like '%role_at_least%';
     `);
     expect(semRole.trim()).toBe("");
@@ -230,6 +231,8 @@ describe("0150 — a dívida de RBAC não cresce", () => {
       select coalesce(string_agg(distinct tablename, ',' order by tablename), '') from pg_policies
        where schemaname = 'public'
          and cmd = 'ALL'
+         -- RESTRICTIVE só retira acesso (recorte de permissões, 0751): não é porta de escrita sem papel.
+         and permissive = 'PERMISSIVE'
          and (coalesce(qual, '') || coalesce(with_check, '')) not like '%role_at_least%';
     `)
       .trim()

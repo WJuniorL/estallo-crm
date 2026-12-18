@@ -37,7 +37,7 @@ import {
 } from "@/lib/metrics/atrito";
 import { audit } from "@/lib/audit";
 import { createAdminClient } from "@/lib/supabase/admin";
-import { createClient } from "@/lib/supabase/server";
+import { createClientDeRelatorio } from "@/lib/supabase/server";
 import { normalizarIdioma } from "@/lib/i18n/idiomas";
 import { traduzir } from "@/lib/i18n/dicionario";
 
@@ -124,7 +124,7 @@ export async function GET(req: NextRequest): Promise<Response> {
     });
   }
 
-  const supabase = await createClient();
+  const supabase = await createClientDeRelatorio();
 
   // A RÉGUA é lida pelo ADMIN client com filtro explícito de organization_id
   // (mesmo padrão de /api/v1/settings/routing): `organizations` só aceita

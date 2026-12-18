@@ -530,6 +530,7 @@ export function ConversationHeader({
     />
       <ReassignDialog
         conversationId={conversation.id}
+        canalId={conversation.channel_session_id}
         open={reassignOpen}
         onOpenChange={setReassignOpen}
         numero={

@@ -98,8 +98,9 @@ describe("ContactsTable — atalho de edição na linha (issue #2715)", () => {
     renderTabela();
     const gatilhos = within(linhaDoContato()).getAllByRole("button");
     expect(gatilhos).toHaveLength(1);
-    expect(gatilhos[0].getAttribute("aria-label")).toBe("Ações Web Speed");
-    await user.click(gatilhos[0]);
+    const gatilho = gatilhos[0]!;
+    expect(gatilho.getAttribute("aria-label")).toBe("Ações Web Speed");
+    await user.click(gatilho);
     const itens = (await screen.findAllByRole("menuitem")).map((i) => i.getAttribute("aria-label"));
     expect(itens).toHaveLength(3);
     expect(itens[0]).toMatch(/conversa/i);

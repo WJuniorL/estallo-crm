@@ -185,6 +185,9 @@
   scrollbar-width: none;
   background: transparent;
   border-radius: 0;
+  /* `TabsList` agora traz o filete das abas sublinhadas (Design System v2); a faixa
+     de categorias é de pílulas e não o quer. */
+  border-bottom: 0;
 }
 .ibx-categories::-webkit-scrollbar {
   display: none;

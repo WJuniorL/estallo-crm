@@ -65,7 +65,7 @@ const TabsTrigger = React.forwardRef<
       //
       // `lg:` é o mesmo corte que `components/ui/button.tsx` usa para separar
       // "quem aciona é dedo" de "quem aciona é cursor".
-      "inline-flex min-h-11 items-center justify-center border-b-2 border-transparent px-2 py-2 text-[length:var(--ui-text-body)] font-medium whitespace-nowrap transition-[color,border-color] duration-fast hover:text-(--ui-link) focus-visible:outline-2 focus-visible:-outline-offset-4 focus-visible:outline-(--ui-focus) disabled:pointer-events-none disabled:text-(--ui-disabled-fg) data-[state=active]:border-(--ui-action-bg) data-[state=active]:font-semibold data-[state=active]:text-(--ui-link) lg:min-h-10",
+      "inline-flex min-h-11 items-center justify-center border-b-2 border-transparent px-2 py-2 text-[length:var(--ui-text-body)] font-medium whitespace-nowrap transition-[color,border-color] duration-fast hover:text-(--ui-link) focus-visible:outline-2 focus-visible:-outline-offset-4 focus-visible:outline-(--ui-focus) disabled:pointer-events-none disabled:text-(--ui-disabled-fg) data-[state=active]:border-(--ui-action-bg) data-[state=active]:font-semibold data-[state=active]:text-(--ui-link) lg:min-h-0",
       className,
     )}
     {...props}

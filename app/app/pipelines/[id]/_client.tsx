@@ -20,7 +20,7 @@ function formatError(err: unknown, t: (texto: string) => string): string {
   return String(err);
 }
 import { KanbanBoard } from "@/components/kanban/KanbanBoard";
-import { CalendarioDoFunil } from "@/components/kanban/CalendarioDoFunil";
+import { ListaDoFunil } from "@/components/kanban/ListaDoFunil";
 import { FilterBar } from "@/components/kanban/FilterBar";
 import { BotaoFixarFunil } from "@/components/kanban/BotaoFixarFunil";
 import { useFunisFixados } from "@/hooks/kanban/useFunisFixados";
@@ -95,7 +95,7 @@ export function PipelinePageClient({
    * compartilhável e sobrevive a um refresh), a vista é um olhar momentâneo —
    * e o quadro de volta no mesmo lugar onde ficou é o que se espera ao voltar.
    */
-  const [visao, setVisao] = useState<"quadro" | "calendario">("quadro");
+  const [visao, setVisao] = useState<"quadro" | "lista">("quadro");
 
   /**
    * Motivo e categoria da perda (#1537): a categoria NÃO vem no lead — ela é
@@ -243,17 +243,17 @@ export function PipelinePageClient({
             </button>
             <button
               type="button"
-              data-testid="visao-calendario"
-              aria-pressed={visao === "calendario"}
-              onClick={() => setVisao("calendario")}
+              data-testid="visao-lista"
+              aria-pressed={visao === "lista"}
+              onClick={() => setVisao("lista")}
               className={cn(
                 "rounded-md px-2.5 py-1.5 text-xs font-medium transition-colors",
-                visao === "calendario"
+                visao === "lista"
                   ? "bg-background text-foreground shadow-sm"
                   : "text-muted-foreground hover:text-foreground",
               )}
             >
-              {t("Calendário")}
+              {t("Lista")}
             </button>
           </div>
           <Button
@@ -287,7 +287,7 @@ export function PipelinePageClient({
         leads={data?.leads ?? []}
         settings={data?.pipeline.settings}
         ordenacao={ordenacao}
-        // A ordem é do QUADRO; no calendário ela não muda nada.
+        // A ordem é do QUADRO; na lista a ordem é a do cabeçalho das colunas.
         onOrdenacao={visao === "quadro" ? setOrdenacao : undefined}
       />
       {error ? (
@@ -298,14 +298,16 @@ export function PipelinePageClient({
         <div className="flex flex-1 animate-pulse items-center justify-center text-muted-foreground">
           {t("Carregando…")}
         </div>
-      ) : visao === "calendario" ? (
-        // A MESMA lista filtrada do quadro: as duas abas olham o mesmo funil,
+      ) : visao === "lista" ? (
+        // A MESMA lista filtrada do quadro: as duas visões olham o mesmo funil,
         // e discordar sobre quem está nele seria pior do que não ter filtro.
-        <CalendarioDoFunil
+        <ListaDoFunil
           pipelineId={pipelineId}
           pipeline={data.pipeline}
           stages={data.stages}
           leads={filteredLeads}
+          selectedIds={selectedIds}
+          onSelectionChange={setSelectedIds}
         />
       ) : (
         <KanbanBoard

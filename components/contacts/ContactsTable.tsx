@@ -2,17 +2,15 @@
 
 import { useLocaleDeData } from "@/hooks/i18n/useLocaleDeData";
 
-import type { Locale } from "date-fns";
-
 import { useT } from "@/hooks/i18n/useT";
 import { useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
-import { format, formatRelative, isToday, isYesterday } from "date-fns";
+import { format } from "date-fns";
 import { toast } from "sonner";
 import { apiClient } from "@/lib/api/client";
-import { CaretDown, CaretUp, ChatCircle, DotsThree, PencilSimple, Trash } from "@/lib/ui/icons";
+import { CaretDown, CaretUp, ChatCircle, DotsThree, PencilSimple, Trash, UserMinus } from "@/lib/ui/icons";
 import {
   Table,
   TableBody,
@@ -40,6 +38,10 @@ import {
   AlertDialogTitle,
 } from "@/components/ui/alert-dialog";
 import { useActiveOrg } from "@/hooks/auth/AuthProvider";
+import { useUnmarkPersonalContactById } from "@/hooks/contacts/usePersonalContact";
+import { ROLE_RANK } from "@/lib/auth/types";
+import { formatValorDoNegocio, MOEDA_PADRAO } from "@/lib/money";
+import { rotuloDoUltimoGanho } from "@/lib/contacts/ultimo-ganho";
 import { useDeleteContact, mensagemDeBloqueioPorVinculo } from "@/hooks/contacts/useDeleteContact";
 import type { ContactOrderBy } from "@/lib/schemas/contacts";
 import type { Contact } from "@/lib/types/contacts";
@@ -63,18 +65,6 @@ interface Props {
 
 function displayName(c: Contact, t: (texto: string) => string = (texto) => texto): string {
   return rotuloDoContato(c, t);
-}
-
-/** Hoje/ontem: relativo ("há 2 horas", "ontem"). Mais antigo: data, não dia da semana. */
-// `locale` ANTES de `now`, e não depois: `now` tem default, e um parâmetro
-// obrigatório atrás de um opcional obriga todo chamador a passar os dois. O
-// codemod acrescentou no fim, que é o certo em 22 dos 23 casos e o errado aqui.
-function formatUltimaAtividade(iso: string, locale: Locale, now = new Date()): string {
-  const d = new Date(iso);
-  if (isToday(d) || isYesterday(d)) {
-    return formatRelative(d, now, { locale: locale });
-  }
-  return format(d, "dd/MM/yyyy", { locale: locale });
 }
 
 function SortableHead({
@@ -101,7 +91,7 @@ function SortableHead({
       <button
         type="button"
         onClick={() => onSort(column)}
-        className="inline-flex items-center gap-1 font-medium hover:text-foreground"
+        className="inline-flex max-w-full items-center gap-1 whitespace-nowrap font-medium hover:text-foreground"
         aria-sort={active ? (orderDir === "asc" ? "ascending" : "descending") : "none"}
       >
         {label}
@@ -127,6 +117,11 @@ export function ContactsTable({ contacts, orderBy, orderDir, onSort, selecao }: 
   const t = useT();
   const clientesLigado = useActiveOrg()?.cliente_pela_agenda === true;
   const del = useDeleteContact();
+  const desmarcarPessoal = useUnmarkPersonalContactById();
+  const orgAtiva = useActiveOrg();
+  // Gerente e dono desmarcam pessoal — a mesma regra da ficha do contato.
+  const podeDesmarcarPessoal = Boolean(orgAtiva?.role && ROLE_RANK[orgAtiva.role] >= ROLE_RANK.manager);
+  const moeda = orgAtiva?.currency ?? MOEDA_PADRAO;
   const [alvo, setAlvo] = useState<Contact | null>(null);
   // Issue #2715 — editar pela linha, sem abrir a ficha. Sem customFieldDefs:
   // o contrato do diálogo some a seção de campos do funil, e o caminho rápido
@@ -191,11 +186,23 @@ export function ContactsTable({ contacts, orderBy, orderDir, onSort, selecao }: 
 
   return (
     <>
-    <Table>
+    <Table className="table-fixed min-w-[1092px]">
+      {/* Larguras FIXAS: o conteúdo nunca mexe nas colunas (filtro, ordenação, nome longo). O que não cabe vira reticências. */}
+      <colgroup>
+        {selecao && <col className="w-10" />}
+        <col className="w-48" />
+        <col className="w-32" />
+        <col className="w-42" />
+        <col className="w-30" />
+        <col className="w-34" />
+        <col className="w-32" />
+        <col className="w-33" />
+        <col className="w-12" />
+      </colgroup>
       <TableHeader>
         <TableRow>
           {selecao && (
-            <TableHead className="w-10">
+            <TableHead className="w-12">
               <input
                 type="checkbox"
                 className="size-4 cursor-pointer accent-primary"
@@ -219,30 +226,31 @@ export function ContactsTable({ contacts, orderBy, orderDir, onSort, selecao }: 
             orderDir={orderDir}
             onSort={onSort}
           />
-          <SortableHead
-            label={t("Email")}
-            column="email"
-            orderBy={orderBy}
-            orderDir={orderDir}
-            onSort={onSort}
-          />
-          <SortableHead
-            label={t("Telefone")}
-            column="phone_number"
-            orderBy={orderBy}
-            orderDir={orderDir}
-            onSort={onSort}
-          />
+          <TableHead>{t("Email")}</TableHead>
+          <TableHead>{t("Telefone")}</TableHead>
           <TableHead>{t("Tags")}</TableHead>
           <SortableHead
-            label={t("Última atividade")}
-            column="last_activity_at"
+            label={t("Valor já gasto")}
+            column="won_total_cents"
             orderBy={orderBy}
             orderDir={orderDir}
             onSort={onSort}
           />
-          <TableHead>{t("Status")}</TableHead>
-          <TableHead className="w-14">
+          <SortableHead
+            label={t("Ticket médio")}
+            column="won_avg_cents"
+            orderBy={orderBy}
+            orderDir={orderDir}
+            onSort={onSort}
+          />
+          <SortableHead
+            label={t("Último ganho")}
+            column="last_won_at"
+            orderBy={orderBy}
+            orderDir={orderDir}
+            onSort={onSort}
+          />
+          <TableHead>
             <span className="sr-only">{t("Ações")}</span>
           </TableHead>
         </TableRow>
@@ -267,44 +275,22 @@ export function ContactsTable({ contacts, orderBy, orderDir, onSort, selecao }: 
               </TableCell>
             )}
             <TableCell className="font-medium">
-              <Link href={`/app/contacts/${c.id}`} className="hover:underline">
-                {displayName(c)}
-              </Link>
-            </TableCell>
-            <TableCell className="text-muted-foreground">
-              {/* E-mail longo corta com reticências (o texto inteiro fica no title) em vez de empurrar Status e Ações para fora da tela. */}
-              <span className="block max-w-[10rem] truncate" title={c.email ?? undefined}>
-                {c.email ?? "—"}
-              </span>
-            </TableCell>
-            <TableCell className="text-muted-foreground">
-              {c.phone_number ? phoneForDisplay(c.phone_number) : "—"}
-            </TableCell>
-            <TableCell>
-              <div className="flex flex-wrap gap-1">
-                {c.tags.length === 0
-                  ? <span className="text-muted-foreground text-xs">—</span>
-                  : c.tags.map((tag) => (
-                      <ChipDeEtiqueta key={tag} tag={tag} entidade="contact" />
-                    ))}
-              </div>
-            </TableCell>
-            <TableCell className="text-muted-foreground text-sm">
-              {c.last_activity_at
-                ? formatUltimaAtividade(c.last_activity_at, localeDaData)
-                : "—"}
-            </TableCell>
-            <TableCell>
-              <div className="flex flex-wrap gap-1">
-                {c.is_anonymized && <Badge variant="destructive">{t("Anonimizado")}</Badge>}
-                {c.is_blocked && <Badge variant="warning">{t("Bloqueado")}</Badge>}
+              <div className="flex min-w-0 items-center gap-2">
+                <Link
+                  href={`/app/contacts/${c.id}`}
+                  className="min-w-0 truncate hover:underline"
+                  title={displayName(c)}
+                >
+                  {displayName(c)}
+                </Link>
+                {/* O que a coluna Status mostrava continua à vista, ao lado do nome, só quando há o que dizer ("Ativo" era o estado comum e saiu). */}
+                {c.is_anonymized && <Badge variant="destructive" className="shrink-0">{t("Anonimizado")}</Badge>}
+                {c.is_blocked && <Badge variant="warning" className="shrink-0">{t("Bloqueado")}</Badge>}
                 {/*
                   Selo "Pessoal" lido da COLUNA, nunca da etiqueta (critério 5):
-                  mesma regra do aviso acima — etiqueta se edita, coluna não.
-                  "Ativo" some junto: pessoal está fora da operação, então
-                  chamar de ativo mentiria na mesma linha em que o selo conta.
+                  etiqueta se edita, coluna não.
                 */}
-                {c.is_personal && <Badge variant="secondary">{t("Pessoal")}</Badge>}
+                {c.is_personal && <Badge variant="secondary" className="shrink-0">{t("Pessoal")}</Badge>}
                 {/*
                   Lê a COLUNA, nunca a tag, e só com a regra ligada: a tag
                   `cliente` é removível à mão e pelo PATCH (que substitui `tags`
@@ -313,12 +299,46 @@ export function ContactsTable({ contacts, orderBy, orderDir, onSort, selecao }: 
                   congelada e o selo mentiria do outro lado.
                 */}
                 {clientesLigado && c.first_service_at && (
-                  <Badge variant="secondary">{t("Cliente")}</Badge>
-                )}
-                {!c.is_anonymized && !c.is_blocked && !c.is_personal && (
-                  <Badge variant="success">{t("Ativo")}</Badge>
+                  <Badge variant="secondary" className="shrink-0">{t("Cliente")}</Badge>
                 )}
               </div>
+            </TableCell>
+            <TableCell className="text-muted-foreground">
+              <span className="block truncate" title={c.email ?? undefined}>
+                {c.email ?? "—"}
+              </span>
+            </TableCell>
+            <TableCell className="text-muted-foreground">
+              <span className="block truncate">
+                {c.phone_number ? phoneForDisplay(c.phone_number) : "—"}
+              </span>
+            </TableCell>
+            <TableCell>
+              {c.tags.length === 0 ? (
+                <span className="text-muted-foreground text-xs">—</span>
+              ) : (
+                <div className="flex items-center gap-1 overflow-hidden" title={c.tags.join(", ")}>
+                  {c.tags.slice(0, 2).map((tag) => (
+                    <ChipDeEtiqueta key={tag} tag={tag} entidade="contact" className="min-w-0 max-w-[3.5rem] truncate" />
+                  ))}
+                  {c.tags.length > 2 && (
+                    <span className="shrink-0 text-xs text-muted-foreground">+{c.tags.length - 2}</span>
+                  )}
+                </div>
+              )}
+            </TableCell>
+            <TableCell className="text-muted-foreground">
+              <span className="block truncate">{formatValorDoNegocio(c.won_total_cents ?? 0, moeda)}</span>
+            </TableCell>
+            <TableCell className="text-muted-foreground">
+              <span className="block truncate">
+                {c.won_avg_cents === null || c.won_avg_cents === undefined ? "—" : formatValorDoNegocio(c.won_avg_cents, moeda)}
+              </span>
+            </TableCell>
+            <TableCell className="text-muted-foreground">
+              <span className="block truncate" title={c.last_won_at ? format(new Date(c.last_won_at), "dd/MM/yyyy", { locale: localeDaData }) : undefined}>
+                {rotuloDoUltimoGanho(c.last_won_at, t)}
+              </span>
             </TableCell>
             <TableCell>
               {/* Ações da linha num menu "⋯": as mesmas três, com as mesmas condições, e mais espaço para os dados. */}
@@ -369,6 +389,17 @@ export function ContactsTable({ contacts, orderBy, orderDir, onSort, selecao }: 
                       >
                         <PencilSimple size={16} weight="regular" aria-hidden />
                         {t("Editar contato")}
+                      </DropdownMenuItem>
+                    )}
+                    {/* Quem virou pessoal sai da operação e antes só voltava pela ficha: aqui é a mesma ação (DELETE .../personal), para gerente ou dono. */}
+                    {c.is_personal && podeDesmarcarPessoal && (
+                      <DropdownMenuItem
+                        disabled={desmarcarPessoal.isPending}
+                        aria-label={`${t("Desmarcar pessoal")} ${displayName(c)}`}
+                        onSelect={() => desmarcarPessoal.mutate(c.id)}
+                      >
+                        <UserMinus size={16} weight="regular" aria-hidden />
+                        {t("Desmarcar pessoal")}
                       </DropdownMenuItem>
                     )}
                     <DropdownMenuItem

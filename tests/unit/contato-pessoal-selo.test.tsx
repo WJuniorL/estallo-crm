@@ -69,6 +69,9 @@ function contato(pessoal: boolean, tags: string[]): Contact {
     updated_at: "2026-10-01T00:00:00.000Z",
     last_activity_at: null,
     first_service_at: null,
+    won_total_cents: 0,
+    won_avg_cents: null,
+    last_won_at: null,
   };
 }
 
@@ -110,9 +113,9 @@ describe("selo Pessoal é de coluna (critério 5)", () => {
     unmount();
   });
 
-  it("contato normal: Ativo visível, Pessoal ausente", () => {
+  it("contato normal: sem selo de Pessoal (o \"Ativo\" saiu junto com a coluna Status)", () => {
     const { unmount } = tabela([contato(false, [])]);
-    expect(screen.getByText("Ativo")).toBeTruthy();
+    expect(screen.queryByText("Ativo")).toBeNull();
     expect(screen.queryByText("Pessoal")).toBeNull();
     unmount();
   });

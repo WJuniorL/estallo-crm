@@ -67,6 +67,9 @@ const contato: Contact = {
   updated_at: "2026-10-01T12:00:00.000Z",
   last_activity_at: "2026-10-10T19:00:00.000Z",
   first_service_at: null,
+  won_total_cents: 0,
+  won_avg_cents: null,
+  last_won_at: null,
 };
 
 function renderTabela(contacts: Contact[] = [contato]) {
@@ -153,5 +156,52 @@ describe("ContactsTable — atalho de edição na linha (issue #2715)", () => {
     await user.keyboard("{Escape}");
     await abrirMenu(user);
     expect(await screen.findByRole("menuitem", { name: "Editar contato Web Speed" })).toBeInTheDocument();
+  });
+});
+
+describe("ContactsTable — ganhos do contato", () => {
+  afterEach(() => cleanup());
+
+  it("mostra valor já gasto, ticket médio e último ganho (e '—' para quem nunca ganhou)", () => {
+    const comGanho: Contact = {
+      ...contato,
+      id: "00000000-0000-4000-8000-000000000010",
+      name: "Cliente Fiel",
+      won_total_cents: 150000,
+      won_avg_cents: 75000,
+      last_won_at: new Date().toISOString(),
+    };
+    renderTabela([comGanho, contato]);
+    const fiel = screen.getByText("Cliente Fiel").closest("tr") as HTMLElement;
+    expect(within(fiel).getByText(/1\.500,00/)).toBeInTheDocument();
+    expect(within(fiel).getByText(/750,00/)).toBeInTheDocument();
+    expect(within(fiel).getByText("hoje")).toBeInTheDocument();
+    const quemNuncaGanhou = within(linhaDoContato()).getAllByText("—");
+    // ticket médio e último ganho (e o e-mail, ausente)
+    expect(quemNuncaGanhou.length).toBeGreaterThanOrEqual(2);
+  });
+
+  it("não há mais colunas de Status nem de Última atividade, e e-mail e telefone não ordenam", () => {
+    renderTabela();
+    expect(screen.queryByRole("columnheader", { name: /Status/ })).toBeNull();
+    expect(screen.queryByRole("columnheader", { name: /Última atividade/ })).toBeNull();
+    expect(screen.getByRole("columnheader", { name: "Email" }).querySelector("button")).toBeNull();
+    expect(screen.getByRole("columnheader", { name: "Telefone" }).querySelector("button")).toBeNull();
+    for (const nome of ["Nome", "Valor já gasto", "Ticket médio", "Último ganho"]) {
+      expect(screen.getByRole("columnheader", { name: new RegExp(nome) }).querySelector("button")).not.toBeNull();
+    }
+  });
+
+  it("colunas de largura fixa: nome e e-mail longos cortam com reticências em vez de esticar a coluna", () => {
+    const longo: Contact = {
+      ...contato,
+      id: "00000000-0000-4000-8000-000000000011",
+      name: "Maria Fernanda de Albuquerque Cavalcanti",
+      email: "maria.fernanda.albuquerque.cavalcanti@clinicapraticabiomed.com.br",
+    };
+    renderTabela([longo]);
+    expect(screen.getByRole("table").className).toContain("table-fixed");
+    expect(screen.getByRole("link", { name: longo.name! }).className).toContain("truncate");
+    expect(screen.getByText(longo.email!).className).toContain("truncate");
   });
 });

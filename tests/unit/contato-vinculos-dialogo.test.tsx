@@ -80,6 +80,9 @@ const CONTATO_LINHA = {
   updated_at: "2026-01-01T10:00:00.000Z",
   last_activity_at: null,
   first_service_at: null,
+  won_total_cents: 0,
+  won_avg_cents: null,
+  last_won_at: null,
 } satisfies Contact;
 
 /** Onde a contagem enxerga: ficha existente e agenda desta organização. */

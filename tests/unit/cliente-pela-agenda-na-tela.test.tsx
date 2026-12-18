@@ -10,6 +10,7 @@
  */
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { render, screen } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
 import type { ReactNode } from "react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
@@ -48,6 +49,10 @@ vi.mock("@/hooks/contacts/useContactList", () => ({
     hasNextPage: false,
   }),
 }));
+vi.mock("@/hooks/contacts/useContactTagVocabulary", () => ({ useContactTagVocabulary: () => ({ data: [] }) }));
+vi.mock("@/hooks/campos/useCamposPersonalizados", () => ({
+  useCamposPersonalizados: () => ({ data: { definicoes: [], funis: [] } }),
+}));
 vi.mock("@/components/contacts/NewContactDialog", () => ({ NewContactDialog: () => null }));
 vi.mock("@/components/contacts/ImportContactsDialog", () => ({ ImportContactsDialog: () => null }));
 vi.mock("@/components/contacts/MergeDialog", () => ({ MergeDialog: () => null }));
@@ -84,6 +89,9 @@ const CONTATO = {
   updated_at: "2026-01-01T10:00:00.000Z",
   last_activity_at: null,
   first_service_at: "2025-03-12T14:00:00.000Z",
+  won_total_cents: 0,
+  won_avg_cents: null,
+  last_won_at: null,
 } satisfies Contact;
 
 function comQuery(ui: ReactNode) {
@@ -149,19 +157,24 @@ describe("nome do perfil do WhatsApp na ficha do contato", () => {
   });
 });
 
-describe("opção fixa 'cliente' no filtro de etiquetas", () => {
-
-  const botaoDeTag = () => screen.getByRole("button", { name: /^Tag:/ });
-
-  it("desligada: sem etiquetas carregadas, o filtro fica sem opção (desabilitado)", () => {
+describe("opção fixa cliente no filtro de etiquetas", () => {
+  // As etiquetas moram no painel "Filtros".
+  async function abrirFiltros() {
+    const user = userEvent.setup();
     render(comQuery(<ContactsListClient />));
-    expect(botaoDeTag()).toBeDisabled();
+    await user.click(screen.getByRole("button", { name: /Filtros/ }));
+  }
+
+  it("desligada: sem etiquetas carregadas, o painel diz que não há tag em uso", async () => {
+    await abrirFiltros();
+    expect(screen.getByText("Nenhuma tag em uso ainda.")).toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "cliente" })).toBeNull();
   });
 
-  it("ligada: 'cliente' está sempre lá, então o filtro abre", () => {
+  it("ligada: cliente está sempre lá, então o painel a oferece", async () => {
     ligada = true;
-    render(comQuery(<ContactsListClient />));
-    expect(botaoDeTag()).toBeEnabled();
+    await abrirFiltros();
+    expect(screen.getByRole("button", { name: "cliente" })).toBeInTheDocument();
   });
 });
 

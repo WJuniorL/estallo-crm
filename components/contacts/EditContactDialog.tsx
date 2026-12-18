@@ -159,6 +159,7 @@ export function EditContactDialog({ contact, open, onOpenChange, customFieldDefs
               onChange={(novas) => form.setValue("tags", novas, { shouldDirty: true })}
               normalizar={normalizarTag}
               rotulo={t("Tags do contato")}
+              tamanho="normal"
             />
           </div>
           {customFieldDefs.length > 0 && (

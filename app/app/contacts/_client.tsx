@@ -1,52 +1,34 @@
 "use client";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { useT } from "@/hooks/i18n/useT";
-import { DownloadSimple, Plus, MagnifyingGlass, UploadSimple, UsersThree } from "@/lib/ui/icons";
+import { CaretDown, DownloadSimple, Plus, MagnifyingGlass, UploadSimple, UsersThree } from "@/lib/ui/icons";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { Skeleton } from "@/components/ui/skeleton";
 import {
   DropdownMenu,
-  DropdownMenuCheckboxItem,
   DropdownMenuContent,
   DropdownMenuItem,
   DropdownMenuLabel,
-  DropdownMenuRadioGroup,
-  DropdownMenuRadioItem,
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { useContactList } from "@/hooks/contacts/useContactList";
 import { ContactsTable } from "@/components/contacts/ContactsTable";
-import { PontoDaEtiqueta } from "@/components/tags/PontoDaEtiqueta";
+import { FiltrosDeContatosPainel } from "@/components/contacts/FiltrosDeContatos";
+import { useCamposPersonalizados } from "@/hooks/campos/useCamposPersonalizados";
+import { useContactTagVocabulary } from "@/hooks/contacts/useContactTagVocabulary";
+import { SEM_FILTROS, inteiroOuNada, paramDeCampos, quantosFiltros, type FiltrosDeContatos } from "@/lib/contacts/filtros";
 import { NewContactDialog } from "@/components/contacts/NewContactDialog";
 import { ImportContactsDialog } from "@/components/contacts/ImportContactsDialog";
 import { TAG_DE_CLIENTE } from "@/lib/contacts/cliente";
-import { type ModoDeEtiqueta } from "@/lib/inbox/marcador-da-conversa";
 import { useActiveOrg } from "@/hooks/auth/AuthProvider";
 import { MergeDialog } from "@/components/contacts/MergeDialog";
 import { AcoesEmMassa, exportarContatos } from "@/components/contacts/AcoesEmMassa";
 import type { FiltroDaLista } from "@/lib/contacts/em-massa";
 import { EmptyContacts } from "@/components/empty";
 import type { ContactOrderBy } from "@/lib/schemas/contacts";
-
-const SOURCE_OPTIONS = [
-  { value: undefined, label: "Todas as origens" },
-  { value: "manual", label: "Manual" },
-  { value: "whatsapp", label: "WhatsApp" },
-  { value: "site", label: "Site (landing page)" },
-  { value: "nuvemshop", label: "Nuvemshop" },
-  { value: "import_csv", label: "Importado (CSV)" },
-  // Os dois valores que a atribuição de anúncio grava em `contacts.source`
-  // (`PlataformaDeAnuncio` em lib/leads/atribuicao-de-anuncio.ts). Sem eles, o
-  // contato que veio de um clique em anúncio existe no banco e não é
-  // alcançável por nenhum filtro desta tela. O handler aceita qualquer valor
-  // (`_handler.ts:167` faz `eq("source", q.source)`), então a lista é a única
-  // porta — e ela estava incompleta desde que a atribuição passou a existir.
-  { value: "meta_ads", label: "Anúncio da Meta" },
-  { value: "google_ads", label: "Anúncio do Google" },
-];
 
 const PAGE_SIZE_OPTIONS = [25, 50, 100] as const;
 
@@ -57,15 +39,10 @@ export function ContactsListClient() {
   const clientesLigado = useActiveOrg()?.cliente_pela_agenda === true;
   const [searchInput, setSearchInput] = useState("");
   const [search, setSearch] = useState("");
-  // VÁRIAS etiquetas com E/OU (#1274). O estado é a LISTA, e uma etiqueta só é
-  // a lista de um — o que faz "nenhuma escolha" e "vip escolhida" passarem pelo
-  // mesmo caminho, e impede a segunda forma de nascer daqui.
-  const [tags, setTags] = useState<string[]>([]);
-  const [tagMode, setTagMode] = useState<ModoDeEtiqueta | undefined>(undefined);
-  const [source, setSource] = useState<string | undefined>(undefined);
-  // Só pessoais (spec 21, etapa 15 — filtro "Pessoais"): ligado lista SÓ
-  // pessoais (`?pessoais=true`, etapa 13); desligado é o padrão que exclui.
-  const [soPessoais, setSoPessoais] = useState(false);
+  // Todos os filtros do painel "Filtros" num objeto só: etiquetas (com E/OU, #1274), origens,
+  // dias desde o último ganho, campos personalizados e "só pessoais" (spec 21, etapa 15).
+  const [filtrosDoPainel, setFiltrosDoPainel] = useState<FiltrosDeContatos>(SEM_FILTROS);
+  const { tags, tagMode, origens, soPessoais } = filtrosDoPainel;
   const [orderBy, setOrderBy] = useState<ContactOrderBy>("last_activity_at");
   const [orderDir, setOrderDir] = useState<"asc" | "desc">("desc");
   const [limit, setLimit] = useState<number>(25);
@@ -78,18 +55,29 @@ export function ContactsListClient() {
     return () => clearTimeout(timer);
   }, [searchInput]);
 
+  const definicoesDeCampo = useCamposPersonalizados("contact");
+  const camposParam = useMemo(
+    () => paramDeCampos(filtrosDoPainel.campos, definicoesDeCampo.data?.definicoes ?? []),
+    [filtrosDoPainel.campos, definicoesDeCampo.data],
+  );
+  const ganhoDiasMin = inteiroOuNada(filtrosDoPainel.ganhoDe);
+  const ganhoDiasMax = inteiroOuNada(filtrosDoPainel.ganhoAte);
+
   const filters = useMemo(
     () => ({
       search,
       tag: tags.length > 0 ? tags : undefined,
       tagMode,
-      source,
+      source: origens.length > 0 ? origens : undefined,
+      ganhoDiasMin,
+      ganhoDiasMax,
+      campo: camposParam.length > 0 ? camposParam : undefined,
       pessoais: soPessoais || undefined,
       order_by: orderBy,
       order_dir: orderDir,
       limit,
     }),
-    [search, tags, tagMode, source, soPessoais, orderBy, orderDir, limit],
+    [search, tags, tagMode, origens, ganhoDiasMin, ganhoDiasMax, camposParam, soPessoais, orderBy, orderDir, limit],
   );
   const q = useContactList(filters);
 
@@ -99,10 +87,13 @@ export function ContactsListClient() {
       ...(search ? { search } : {}),
       ...(tags.length > 0 ? { tag: tags } : {}),
       ...(tagMode === "ou" ? { modo: "ou" as const } : {}),
-      ...(source ? { source } : {}),
+      ...(origens.length > 0 ? { source: origens } : {}),
+      ...(ganhoDiasMin !== undefined ? { ganho_dias_min: ganhoDiasMin } : {}),
+      ...(ganhoDiasMax !== undefined ? { ganho_dias_max: ganhoDiasMax } : {}),
+      ...(camposParam.length > 0 ? { campo: camposParam } : {}),
       ...(soPessoais ? { pessoais: true } : {}),
     }),
-    [search, tags, tagMode, source, soPessoais],
+    [search, tags, tagMode, origens, ganhoDiasMin, ganhoDiasMax, camposParam, soPessoais],
   );
   // A seleção vale para o filtro em que foi feita: trocar o filtro troca o
   // universo, e a seleção antiga deixa de valer sem precisar de efeito.
@@ -124,8 +115,12 @@ export function ContactsListClient() {
     [q.data],
   );
 
+  const orgId = useActiveOrg()?.orgId ?? null;
+  const vocabulario = useContactTagVocabulary(orgId);
   const tagOptions = useMemo(() => {
     const set = new Set<string>();
+    // As tags EM USO na organização inteira (não só as da página carregada) + as da página.
+    for (const tag of vocabulario.data ?? []) set.add(tag);
     for (const c of allContacts) for (const tag of c.tags) set.add(tag);
     // `cliente` na lista mesmo que nenhum contato da página carregada a tenha —
     // COM A REGRA LIGADA. As demais opções saem do que já foi paginado — o que
@@ -136,7 +131,7 @@ export function ContactsListClient() {
     // roda; quem já tem a etiqueta continua aparecendo pela linha de cima.
     if (clientesLigado) set.add(TAG_DE_CLIENTE);
     return Array.from(set).sort();
-  }, [allContacts, clientesLigado]);
+  }, [allContacts, clientesLigado, vocabulario.data]);
 
   const handleSort = useCallback(
     (column: ContactOrderBy) => {
@@ -156,7 +151,7 @@ export function ContactsListClient() {
         <div className="min-w-0">
           <h1 className="text-2xl font-semibold tracking-tight">{t("Contatos")}</h1>
           <p className="text-sm text-muted-foreground">
-            {t("Customer 360 — busque, filtre e gerencie contatos.")}
+            {t("Busque, filtre e gerencie seus contatos.")}
           </p>
         </div>
         {/*
@@ -215,106 +210,19 @@ export function ContactsListClient() {
           />
         </div>
 
+        <FiltrosDeContatosPainel
+          valor={filtrosDoPainel}
+          onChange={setFiltrosDoPainel}
+          tagsDisponiveis={tagOptions}
+        />
+
+        {/* Select de verdade: rótulo "Por página", valor atual e seta, para não parecer só um dado. */}
         <DropdownMenu>
           <DropdownMenuTrigger asChild>
-            <Button variant="outline" size="sm" disabled={tagOptions.length === 0}>
-              {tags[0] ? <PontoDaEtiqueta tag={tags[0]} className="mr-2" /> : null}
-              {/* Resumo, e não a lista inteira: o gatilho tem a largura do filtro de
-                  origem ao lado. Uma etiqueta mostra o nome; duas mostram a
-                  primeira e o resto em contagem. */}
-              {tags.length === 0
-                ? `${t("Tag")}: ${t("todas")}`
-                : tags.length === 1
-                  ? `${t("Tag")}: ${tags[0]}`
-                  : `${t("Tag")}: ${tags[0]} +${tags.length - 1}`}
-            </Button>
-          </DropdownMenuTrigger>
-          <DropdownMenuContent align="start">
-            <DropdownMenuLabel>{t("Tag")}</DropdownMenuLabel>
-            <DropdownMenuSeparator />
-            <DropdownMenuItem
-              onClick={() => {
-                setTags([]);
-                setTagMode(undefined);
-              }}
-            >
-              {t("Todas")}
-            </DropdownMenuItem>
-            {/* O E/OU so aparece com DUAS etiquetas: com uma so o parametro nao
-                muda o resultado, e um controle que nao muda nada e pior do que
-                nenhum. */}
-            {tags.length > 1 && (
-              <>
-                <DropdownMenuSeparator />
-                <DropdownMenuRadioGroup
-                  value={tagMode === "ou" ? "ou" : "e"}
-                  onValueChange={(modo) => setTagMode(modo === "ou" ? "ou" : undefined)}
-                >
-                  <DropdownMenuRadioItem value="e">{t("Todas (E)")}</DropdownMenuRadioItem>
-                  <DropdownMenuRadioItem value="ou">{t("Qualquer uma (OU)")}</DropdownMenuRadioItem>
-                </DropdownMenuRadioGroup>
-              </>
-            )}
-            <DropdownMenuSeparator />
-            {/* `DropdownMenuCheckboxItem` marca e NAO fecha o menu — e o
-                `onSelect` com `preventDefault` trava esse comportamento, porque
-                o item de checkbox fecha por padrao. Sem isso, escolher a segunda
-                etiqueta exigiria reabrir o menu. */}
-            {tagOptions.map((tagOption) => (
-              <DropdownMenuCheckboxItem
-                key={tagOption}
-                checked={tags.includes(tagOption)}
-                onCheckedChange={() => {
-                  const escolhida = tags.includes(tagOption);
-                  const proximas = escolhida
-                    ? tags.filter((et) => et !== tagOption)
-                    : [...tags, tagOption];
-                  setTags(proximas);
-                  // O modo so faz sentido com DUAS: com uma so ele nao muda o
-                  // resultado, e o `&modo=ou` na URL seria ruido.
-                  setTagMode(proximas.length > 1 ? tagMode : undefined);
-                }}
-                onSelect={(e) => e.preventDefault()}
-              >
-                <PontoDaEtiqueta tag={tagOption} className="mr-2" />
-                {tagOption}
-              </DropdownMenuCheckboxItem>
-            ))}
-          </DropdownMenuContent>
-        </DropdownMenu>
-
-        <DropdownMenu>
-          <DropdownMenuTrigger asChild>
-            <Button variant="outline" size="sm">
-              {t(SOURCE_OPTIONS.find((s) => s.value === source)?.label ?? "Origem")}
-            </Button>
-          </DropdownMenuTrigger>
-          <DropdownMenuContent align="start">
-            {SOURCE_OPTIONS.map((s) => (
-              <DropdownMenuItem key={s.label} onClick={() => setSource(s.value)}>
-                {t(s.label)}
-              </DropdownMenuItem>
-            ))}
-          </DropdownMenuContent>
-        </DropdownMenu>
-
-        {/* Só pessoais: o filtro que acha quem saiu da operação — e a porta do
-            desmarcar em lote mental (abre a ficha e desmarca um a um). O
-            `data-testid` é contrato do e2e da spec. */}
-        <Button
-          variant={soPessoais ? "default" : "outline"}
-          size="sm"
-          data-testid="filtro-pessoais"
-          aria-pressed={soPessoais}
-          onClick={() => setSoPessoais((v) => !v)}
-        >
-          {t("Pessoais")}
-        </Button>
-
-        <DropdownMenu>
-          <DropdownMenuTrigger asChild>
-            <Button variant="outline" size="sm">
-              {limit} {t("por página")}
+            <Button variant="outline" size="sm" aria-label={`${t("Itens por página")}: ${limit}`}>
+              <span className="text-muted-foreground">{t("Por página")}:</span>
+              <span>{limit}</span>
+              <CaretDown size={14} weight="bold" aria-hidden />
             </Button>
           </DropdownMenuTrigger>
           <DropdownMenuContent align="start">
@@ -328,17 +236,14 @@ export function ContactsListClient() {
           </DropdownMenuContent>
         </DropdownMenu>
 
-        {(search || tags.length > 0 || source || soPessoais) && (
+        {(search || quantosFiltros(filtrosDoPainel) > 0) && (
           <Button
             variant="ghost"
             size="sm"
             onClick={() => {
               setSearchInput("");
               setSearch("");
-              setTags([]);
-              setTagMode(undefined);
-              setSource(undefined);
-              setSoPessoais(false);
+              setFiltrosDoPainel(SEM_FILTROS);
             }}
           >
             {t("Limpar filtros")}

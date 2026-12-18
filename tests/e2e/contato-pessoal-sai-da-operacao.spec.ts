@@ -93,7 +93,9 @@ test("marcar some da lista, Pessoais acha com selo, desmarcar volta sem selo", a
   await expect(page.getByText(NOME)).toHaveCount(0, { timeout: 20_000 });
 
   // O filtro Pessoais acha, com o selo.
+  await page.getByTestId("contatos-filtros").click();
   await page.getByTestId("filtro-pessoais").click();
+  await page.keyboard.press("Escape");
   await expect(page.getByText(NOME).first()).toBeVisible({ timeout: 20_000 });
   await expect(page.getByText("Pessoal", { exact: true }).first()).toBeVisible();
   await page.screenshot({ path: "evidence/spec-21/contato-pessoal-filtro-com-selo.png", fullPage: true });

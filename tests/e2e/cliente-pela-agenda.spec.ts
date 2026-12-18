@@ -227,12 +227,13 @@ test("ligar 'Clientes pela agenda' transforma quem tem horário marcado em clien
   // ── 4 · ligada: selo, filtro, ficha e funil ─────────────────────────────
   await page.goto("/app/contacts");
   await expect(linhaDoContato(page).getByText("Cliente", { exact: true })).toBeVisible({ timeout: 30_000 });
-  await page.getByRole("button", { name: /^Tag:/ }).click();
-  // Checkbox (#1274): marca e NÃO fecha o menu; fecha-se para o gatilho sair
-  // do aria-hidden que o Radix põe no resto da página.
-  await page.getByRole("menuitemcheckbox", { name: "cliente", exact: true }).click();
+  // As etiquetas moram no painel "Filtros": a etiqueta é um botão que liga/desliga e o painel
+  // continua aberto (vários filtros de uma vez); fecha-se para ver o resultado.
+  await page.getByTestId("contatos-filtros").click();
+  await page.getByRole("button", { name: "cliente", exact: true }).click();
+  await expect(page.getByRole("button", { name: "cliente", exact: true })).toHaveAttribute("aria-pressed", "true");
   await page.keyboard.press("Escape");
-  await expect(page.getByRole("button", { name: "Tag: cliente" })).toBeVisible();
+  await expect(page.getByTestId("contatos-filtros")).toContainText("1");
   await expect(linhaDoContato(page)).toBeVisible({ timeout: 30_000 });
   await evidencia(page, info, "5-contatos-filtro-cliente");
 

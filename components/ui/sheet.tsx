@@ -26,7 +26,7 @@ const SheetOverlay = React.forwardRef<
       // do plugin `tailwindcss-animate`, que NUNCA foi instalado neste repo, e
       // classe inexistente no Tailwind não gera CSS nem erro — a cortina
       // aparecia e desaparecia seca. A régua está em `app/globals.css`.
-      "ds-cortina fixed inset-0 z-50 bg-black/80",
+      "ds-cortina fixed inset-0 z-50 bg-overlay",
       className,
     )}
     {...props}
@@ -56,7 +56,7 @@ SheetOverlay.displayName = SheetPrimitive.Overlay.displayName;
  * 120/200/320/420ms — e 500ms numa gaveta é o que a lei chama de "parece
  * travado".
  */
-const sheetVariants = cva("ds-gaveta fixed z-50 gap-4 bg-background p-6 shadow-lg", {
+const sheetVariants = cva("ds-gaveta fixed z-50 gap-4 bg-surface p-6 text-text shadow-xl", {
   variants: {
     side: {
       top: "inset-x-0 top-0 border-b",
@@ -115,7 +115,7 @@ const SheetContent = React.forwardRef<
 
           `lg:m-0 lg:p-0` devolve o desktop idêntico ao que era.
         */}
-        <SheetPrimitive.Close className="absolute top-4 right-4 -m-3.5 rounded-sm p-3.5 opacity-70 ring-offset-background transition-opacity hover:opacity-100 focus:ring-2 focus:ring-ring focus:ring-offset-2 focus:outline-hidden disabled:pointer-events-none data-[state=open]:bg-secondary lg:m-0 lg:p-0">
+        <SheetPrimitive.Close className="absolute top-4 right-4 -m-3.5 rounded-md p-3.5 text-text-muted transition-colors hover:bg-(--ui-hover-bg) hover:text-text focus-visible:ring-2 focus-visible:ring-(--ui-focus) focus-visible:outline-hidden disabled:pointer-events-none lg:-m-1.5 lg:p-1.5">
           <X className="h-4 w-4" />
           <span className="sr-only">{t("Fechar")}</span>
         </SheetPrimitive.Close>
@@ -145,7 +145,7 @@ const SheetTitle = React.forwardRef<
 >(({ className, ...props }, ref) => (
   <SheetPrimitive.Title
     ref={ref}
-    className={cn("text-lg font-semibold text-foreground", className)}
+    className={cn("text-[length:var(--ui-title-md)] font-semibold text-text", className)}
     {...props}
   />
 ));
@@ -157,7 +157,7 @@ const SheetDescription = React.forwardRef<
 >(({ className, ...props }, ref) => (
   <SheetPrimitive.Description
     ref={ref}
-    className={cn("text-sm text-muted-foreground", className)}
+    className={cn("text-[length:var(--ui-text-body)] text-text-muted", className)}
     {...props}
   />
 ));

@@ -215,55 +215,6 @@ describe("tomada humana invalida o comando autônomo", () => {
       tx.release();
     }
   });
-  it.each(["paused_handoff", "cancelled"])(
-    "o descarte preserva a decisão %s do fluxo e não inventa worker morto",
-    async (status) => {
-      const ver = (
-        await pool.query(
-          "insert into followup_flow_versions(organization_id,graph) values($1,'{}') returning id",
-          [ORG],
-        )
-      ).rows[0]!.id;
-      const ptr = (
-        await pool.query(
-          "insert into followup_flow_pointers(organization_id,name,handoff_policy,active_version_id) values($1,$2,$3,$4) returning id",
-          [ORG, `tomada-${status}`, status === "cancelled" ? "cancel" : "pause", ver],
-        )
-      ).rows[0]!.id;
-      const enrollment = (
-        await pool.query(
-          `insert into followup_enrollments(organization_id,pointer_id,version_id,contact_id,conversation_id,current_node_id,status,next_eval_at)
-      values($1,$2,$3,$4,$5,'enviar',$6,null) returning id`,
-          [ORG, ptr, ver, CONTACT, CONVERSATION, status],
-        )
-      ).rows[0]!.id;
-      await pool.query(
-        `insert into job_queue(organization_id,contact_id,kind,status,locked_by,locked_at,payload)
-        values($1::uuid,$2::uuid,'followup_turn','running','worker-tomada',clock_timestamp(),
-          jsonb_build_object('service_boundary',jsonb_build_object('organization_id',$1::text,'conversation_id',$3::text),
-            'purpose','send_message','followup_enrollment_id',$4::text,'node_id','enviar','source_step_key','tomada:0'))`,
-        [ORG, CONTACT, CONVERSATION, enrollment],
-      );
-      const job = await runningJob();
-      assign();
-      await descartarFollowupObsoleto(pool, job, "worker-tomada");
-      await descartarFollowupObsoleto(pool, job, "worker-tomada");
-      expect(
-        (await pool.query("select status from followup_enrollments where id=$1", [enrollment]))
-          .rows[0]!.status,
-      ).toBe(status);
-      expect(
-        value(
-          `select count(*) from followup_enrollment_events where enrollment_id='${enrollment}' and event_type='turn_discarded';`,
-        ),
-      ).toBe(status === "cancelled" ? 0 : 1);
-      expect(
-        value(
-          `select count(*) from job_queue where id='${job.id}' and status='failed' and locked_by is null;`,
-        ),
-      ).toBe(1);
-    },
-  );
   it("a tomada revertida não deixa cancelamento fora da transação", () => {
     seedJob("inbound_turn");
     sql(

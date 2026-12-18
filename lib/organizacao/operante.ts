@@ -113,7 +113,7 @@ export async function idsDeOrgsParadas(admin: SupabaseClient): Promise<string[]>
  * linha a linha, como cinto.
  *
  * O `:organization_id` fixa a relação pela coluna: uma tabela com FK para as
- * duas pontas na chave primária (ex.: `appointment_recovery_receipts`) pode
+ * duas pontas na chave primária (tabela de recibo, por exemplo) pode
  * fazer o PostgREST enxergar um muitos-para-muitos e recusar o embed por nome.
  */
 export function statusDaOrgEmbutida(

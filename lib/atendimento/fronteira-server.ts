@@ -152,11 +152,6 @@ export async function withServiceJob<T>(
             contactId: job.contact_id,
             jobId: job.id,
             jobClaim: claimOfJob(job),
-            enrollmentId:
-              typeof job.payload.followup_enrollment_id === "string"
-                ? job.payload.followup_enrollment_id
-                : undefined,
-            nodeId: typeof job.payload.node_id === "string" ? job.payload.node_id : undefined,
           },
           action,
         )

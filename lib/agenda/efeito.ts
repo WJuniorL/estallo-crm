@@ -9,8 +9,6 @@ import { StaleServiceBoundaryError } from "@/lib/atendimento/fronteira";
 export interface ProactiveContext {
   organizationId: string;
   contactId: string;
-  enrollmentId?: string;
-  nodeId?: string;
   jobId?: string;
   jobClaim?: JobClaim;
 }
@@ -21,20 +19,6 @@ export async function assertAgendaEffectPg(db: Queryable, c: ProactiveContext): 
     const { rows } = await db.query<{ current: boolean }>(
       "select fn_followup_claim_current($1,$2,$3,$4) as current",
       [c.organizationId, c.jobId, c.jobClaim.worker_id, c.jobClaim.acquired_at],
-    );
-    if (!rows[0]?.current) throw new StaleServiceBoundaryError();
-  }
-  if (c.enrollmentId && c.jobId) {
-    const { rows } = await db.query<{ current: boolean }>(
-      "select fn_followup_job_current($1,$2,$3,$4) as current",
-      [c.organizationId, c.jobId, c.enrollmentId, c.nodeId ?? null],
-    );
-    if (!rows[0]?.current) throw new StaleServiceBoundaryError();
-  }
-  if (c.enrollmentId) {
-    const { rows } = await db.query<{ current: boolean }>(
-      "select fn_appointment_enrollment_current($1,$2,$3) as current",
-      [c.organizationId, c.enrollmentId, c.nodeId ?? null],
     );
     if (!rows[0]?.current) throw new StaleServiceBoundaryError();
   }
@@ -52,25 +36,6 @@ export async function assertAgendaEffectSupabase(
       p_job: c.jobId,
       p_worker: c.jobClaim.worker_id,
       p_acquired_at: c.jobClaim.acquired_at,
-    });
-    if (error) throw error;
-    if (!data) throw new StaleServiceBoundaryError();
-  }
-  if (c.enrollmentId && c.jobId) {
-    const { data, error } = await db.rpc("fn_followup_job_current", {
-      p_org: c.organizationId,
-      p_job: c.jobId,
-      p_enrollment: c.enrollmentId,
-      p_node: c.nodeId ?? null,
-    });
-    if (error) throw error;
-    if (!data) throw new StaleServiceBoundaryError();
-  }
-  if (c.enrollmentId) {
-    const { data, error } = await db.rpc("fn_appointment_enrollment_current", {
-      p_org: c.organizationId,
-      p_id: c.enrollmentId,
-      p_node: c.nodeId ?? null,
     });
     if (error) throw error;
     if (!data) throw new StaleServiceBoundaryError();

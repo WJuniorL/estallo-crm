@@ -23,7 +23,11 @@ import { temNaN } from "@/lib/metrics/funil";
 import { createClient } from "@/lib/supabase/server";
 
 vi.mock("@/lib/auth/require-role", () => ({ requireRole: vi.fn() }));
-vi.mock("@/lib/supabase/server", () => ({ createClient: vi.fn() }));
+vi.mock("@/lib/supabase/server", () => {
+  const createClient = vi.fn();
+  // O relatório usa o mesmo cliente da sessão, com o cabeçalho do recorte (spec 23).
+  return { createClient, createClientDeRelatorio: (...a: unknown[]) => createClient(...a) };
+});
 
 const ORG_ID = "22222222-2222-4222-8222-222222222222";
 const USER_ID = "11111111-1111-4111-8111-111111111111";

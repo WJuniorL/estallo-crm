@@ -6,6 +6,7 @@ const adminClient = {
     select: () => ({ eq: () => ({ maybeSingle: async () => ({ data: estado.linha, error: estado.erro }) }) }),
   }),
 };
+vi.mock("@/lib/permissoes/servidor", () => ({ minhaPermissao: async () => null }));
 vi.mock("@/lib/channels/health", () => ({ listarConexoesCaidas: async () => [] }));
 vi.mock("@/lib/supabase/admin", () => ({ createAdminClient: () => adminClient }));
 vi.mock("@/lib/auth/server", () => ({

@@ -41,6 +41,10 @@ const PLATFORM_ADMIN = {
   idioma: "pt-BR",
 };
 
+vi.mock("@/lib/permissoes/servidor", () => ({
+  minhaPermissao: async () => null, foraDoMeuAlcance: async () => null, recusaDoRecorte: async () => null,
+  exigirVisaoTotal: async () => null, canalForaDoMeuAlcance: async () => false,
+}));
 vi.mock("@/lib/auth/server", () => ({
   loadAuthUser: async () => PLATFORM_ADMIN,
   requireAuth: async () => PLATFORM_ADMIN,

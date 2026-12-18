@@ -6,6 +6,9 @@
  * agent precisa escolher o destino pra transferir (decisão G1-06d). Exposto o
  * mínimo — user_id, nome e role. Sem e-mail, sem last_sign_in (LGPD/PII).
  */
+import { z } from "zod";
+
+import { usuariosQueAtendem } from "@/lib/permissoes/servidor";
 import { randomUUID } from "node:crypto";
 import type { NextRequest } from "next/server";
 
@@ -29,7 +32,7 @@ function fotoValida(url: unknown): string | null {
   return typeof url === "string" && /^https?:\/\//i.test(url) ? url : null;
 }
 
-export async function GET(_req: NextRequest): Promise<Response> {
+export async function GET(req: NextRequest): Promise<Response> {
   const requestId = randomUUID();
   const authz = await requireRole("agent", { requestId, resource: "team" });
   if (!authz.ok) return authz.response;
@@ -49,7 +52,14 @@ export async function GET(_req: NextRequest): Promise<Response> {
 
   if (error) return fail("internal_error", error.message, 500, { requestId });
 
-  const memberships = (rows ?? []) as Array<{ user_id: string; role: string }>;
+  let memberships = (rows ?? []) as Array<{ user_id: string; role: string }>;
+  // Com o número da conversa, só quem atende por ele (spec 23). A recusa de verdade é do banco
+  // (`fn_conversation_assign`); aqui a tela deixa de oferecer o que seria recusado.
+  const canal = z.string().uuid().safeParse(req.nextUrl.searchParams.get("canal_id"));
+  if (canal.success && isServiceRoleConfigured()) {
+    const atendem = await usuariosQueAtendem(orgId, canal.data);
+    memberships = memberships.filter((m) => atendem.has(m.user_id));
+  }
 
   if (!isServiceRoleConfigured() || memberships.length === 0) {
     const degraded: AssignableMember[] = memberships.map((m) => ({

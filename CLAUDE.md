@@ -88,7 +88,7 @@ Estallo CRM é o SaaS comercial da Estallo para atendimento e vendas por WhatsAp
   - **Por que mudou:** o gate era `isPlatformAdmin || role === "admin"`, sem opção, e o `install.sh` cria o dono como platform admin — então TODA instalação self-host recebia um bloqueador de tela cheia logo depois do onboarding, um passo que o wizard nunca anunciou. Decisão do dono do produto; segurança que expulsa o usuário na primeira tela não protege ninguém
   - **⚠️ CADASTRAR e PROVAR são perguntas diferentes.** A política decide o cadastro. Já `mfaEmDivida()` — o 403 `mfa_required` das rotas — NÃO consulta a política: quem TEM fator prova na sessão, sempre. Ligá-lo à política faria quem ativa a verificação por vontade própria ter o fator ignorado
   - Ligar/desligar vive em **Configurações › Segurança**; desligar o próprio fator exige sessão `aal2` (senão uma sessão roubada desliga a proteção com um clique)
-- Permissão por pipeline (`user_pipeline_access`) **NÃO** entra no MVP
+- Permissão por canal, funil e módulo existe desde a migration 0751: **departamentos** (`departments`) e **ajuste individual** (`user_organizations.permission_overrides`), aplicados por policies RESTRICTIVE no banco — o papel continua sendo o teto e o administrador vê tudo. Spec: `docs/specs/23-spec-departamentos-e-permissoes.md`. Não existe tabela `user_pipeline_access`
 - Suporte temporário: todo handler mutante de `app/api/v1` declara `requireSupportWrite(`
   de `lib/impersonate/support.ts` **antes do efeito**. É guarda de efeito, não de papel — não substitui
   `requireRole`/RBAC/MFA — e é cobrada pelo gate `tests/unit/suporte-cobertura-de-efeitos.test.ts`

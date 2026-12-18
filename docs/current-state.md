@@ -113,6 +113,15 @@ Entregou: RBAC server-side em toda a API, atribuição e transferência auditada
 atendente, roteamento automático com fila e painel de gestão, e `docs/specs/14` —
 o contrato de governança para agentes de IA externos.
 
+### Departamentos e permissões individuais — ENTREGUE em 2026-12-17 (spec 23, migration 0751)
+
+Departamentos (`departments`) e ajuste individual (`user_organizations.permission_overrides`)
+limitam visibilidade por módulo, excluir/exportar, canais e funis. Vale no banco (policies
+RESTRICTIVE `recorte_permissoes`), nas rotas (`recusaDoRecorte` em `requireRole`), no roteador,
+no push, no Otis e no menu. O papel continua sendo o teto e o administrador vê tudo. Fora do
+escopo: matriz criar/editar, permissão por etapa ou campo, distribuição por departamento.
+Risco residual: tokens `dsk_` e MCP são da organização e não recebem recorte por pessoa.
+
 ---
 
 ## 3. O que está incompleto — por épico

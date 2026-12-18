@@ -10,6 +10,7 @@ import type { NextRequest } from "next/server";
 import { ok, fail } from "@/lib/api/wrappers";
 import { audit } from "@/lib/audit";
 import { requireRole } from "@/lib/auth/require-role";
+import { exigirAlcanceParaAutomacao } from "@/lib/permissoes/servidor";
 import { falhaDoLimite } from "@/lib/cobranca/limites";
 import { createAutomationRuleSchema } from "@/lib/schemas";
 import { createClient } from "@/lib/supabase/server";
@@ -44,6 +45,8 @@ export async function POST(req: NextRequest): Promise<Response> {
   if (!authz.ok) return authz.response;
   const t = (texto: string) => traduzir(texto, authz.user.idioma);
   const { user, org: activeOrg } = authz;
+  const semAlcance = await exigirAlcanceParaAutomacao(activeOrg.orgId, user, requestId);
+  if (semAlcance) return semAlcance;
 
   let raw: unknown = {};
   try {

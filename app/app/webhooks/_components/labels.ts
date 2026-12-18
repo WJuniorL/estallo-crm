@@ -69,7 +69,7 @@ export const ACTION_LABELS: Record<ActionType, string> = {
   send_whatsapp_message: "Enviar mensagem no WhatsApp",
   send_ai_message: "Mensagem escrita pela IA",
   add_tag: "Adicionar tag",
-  assign_owner: "Atribuir a um atendente",
+  assign_owner: "Definir responsável pelo negócio",
   call_webhook: "Avisar outro sistema (webhook)",
   start_automation: "Iniciar outra automação",
   // #1540 — a ação que não fala com o cliente: o lembrete é da equipe.

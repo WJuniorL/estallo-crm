@@ -3,7 +3,7 @@ import { marcaDaSaida } from "@/lib/branding/saida";
 import { canalDoEventoDesativado } from "@/lib/channels/desativado";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { montarPayloadDeInbound, truncar } from "./push_payload";
-import { enviarPushAoUsuario, enviarPushAQuemVeAConversa, enviarPushDaOrg } from "./web_push";
+import { enviarPushAoUsuario, enviarPushAQuemVeAConversa } from "./web_push";
 import { carregarDestinatariosDaMensagem, type DestinatariosDaMensagem } from "./destinatarios-da-mensagem";
 import { logger } from "@/lib/logger";
 import { vapidPronto } from "./vapid";
@@ -175,7 +175,31 @@ async function handleAvisoQuePedeGente(row: EventRow): Promise<HandlerResult> {
     }
     return { consumer_key: WEB_PUSH_INBOUND_KEY, status: "ok", detail: `sent:${sent}` };
   }
-  const { sent } = await enviarPushDaOrg(row.organization_id, payload);
+  // O aviso repete nome e trecho do assunto: vai a quem enxerga o assunto. Conversa: a mesma régua do push de
+  // mensagem. O resto (negócio, contato, proposta): só a quem não tem recorte de permissões — quem tem ainda vê o aviso
+  // na Central, onde a RLS decide. ponytail: régua por funil/contato no push, se alguém sentir falta.
+  const admin = createAdminClient();
+  const { data: ref } = await admin
+    .from("agent_inbox_items")
+    .select("ref_kind, ref_id")
+    .eq("organization_id", row.organization_id)
+    .eq("id", id)
+    .maybeSingle();
+  if (ref?.ref_kind === "conversation" && ref.ref_id) {
+    const { sent } = await enviarPushAQuemVeAConversa(row.organization_id, ref.ref_id, payload);
+    return { consumer_key: WEB_PUSH_INBOUND_KEY, status: "ok", detail: `sent:${sent}` };
+  }
+  const { data: membros, error } = await admin
+    .from("user_organizations")
+    .select("user_id")
+    .eq("organization_id", row.organization_id)
+    .is("revoked_at", null)
+    .or("role.eq.admin,and(department_id.is.null,permission_overrides.is.null)");
+  if (error) return { consumer_key: WEB_PUSH_INBOUND_KEY, status: "error", detail: "membros_ilegiveis" };
+  let sent = 0;
+  for (const m of (membros ?? []) as Array<{ user_id: string }>) {
+    sent += (await enviarPushAoUsuario(row.organization_id, m.user_id, payload)).sent;
+  }
   return { consumer_key: WEB_PUSH_INBOUND_KEY, status: "ok", detail: `sent:${sent}` };
 }
 

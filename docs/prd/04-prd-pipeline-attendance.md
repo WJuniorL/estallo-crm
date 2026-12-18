@@ -49,7 +49,7 @@ Decisões herdadas: multi-pipeline desde o schema; ticket reusa `crm_leads` em p
 - IA, sentiment, handoff IA→humano → Sub-PRD 05
 - Webhooks Nuvemshop que populam pipeline "Pedidos" → Sub-PRD 06
 - Skill-based routing, SLA timers complexos, balanceamento por carga → pós-MVP
-- Permissão por pipeline (`user_pipeline_access`) → herdado do Sub-PRD 01
+- Permissão por funil → departamentos e ajuste individual (spec 23)
 
 ---
 
@@ -376,7 +376,6 @@ Pipeline + Atendimento é considerado **MVP-completo** quando:
 - Skill-based routing — pós-MVP
 - Balanceamento por carga no roteamento — pós-MVP
 - SLA timers complexos com escalation automática — pós-MVP
-- Permissão por pipeline (`user_pipeline_access`) — herdado do Sub-PRD 01
 - Mover lead entre pipelines — não suportado no MVP
 - Templates com categorias, analytics de uso, A/B — pós-MVP
 - Mensagem agendada / send later — pós-MVP

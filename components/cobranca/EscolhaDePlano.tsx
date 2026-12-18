@@ -20,6 +20,7 @@ import { INTERVALOS, type Intervalo } from "@/lib/cobranca/vocabulario";
 import { useIdioma } from "@/lib/i18n/IdiomaProvider";
 import { APRESENTACAO_DOS_NIVEIS, DESCONTO_DO_INTERVALO } from "@/lib/planos/apresentacao";
 import type { PlanoDaVitrine } from "@/lib/planos/catalogo";
+import { randomId } from "@/lib/random-id";
 import { itensDoPlano } from "@/lib/planos/recursos";
 import { cn } from "@/lib/utils";
 
@@ -84,7 +85,7 @@ export function EscolhaDePlano({
       const r = await apiClient.post<{ data?: { quando?: string; url?: string } }>(
         "/api/v1/cobranca/assinatura/plano",
         { plano_id: id },
-        { idempotencyKey: crypto.randomUUID() },
+        { idempotencyKey: randomId() },
       );
       // Subir de plano paga a diferença: o plano só muda depois que o pagamento é confirmado.
       if (r.data?.quando === "pagamento" && r.data.url) {

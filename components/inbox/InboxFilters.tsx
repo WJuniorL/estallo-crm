@@ -1,5 +1,6 @@
 "use client";
 import { useT } from "@/hooks/i18n/useT";
+import { Combobox } from "@/components/ui/combobox";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import {
   EnvelopeSimple,
@@ -470,7 +471,10 @@ export function InboxFilters({ value, onChange, onAbrirAtalhos }: Props) {
             // Roda do mouse comum (só vertical) também anda a faixa de lado.
             onWheel={(e) => {
               const faixa = e.currentTarget;
-              if (Math.abs(e.deltaY) > Math.abs(e.deltaX) && faixa.scrollWidth > faixa.clientWidth) {
+              if (
+                Math.abs(e.deltaY) > Math.abs(e.deltaX) &&
+                faixa.scrollWidth > faixa.clientWidth
+              ) {
                 faixa.scrollLeft += e.deltaY;
               }
             }}
@@ -569,133 +573,138 @@ export function InboxFilters({ value, onChange, onAbrirAtalhos }: Props) {
               {/* Só o miolo rola: o cabeçalho e o "Aplicar filtros" ficam sempre
                   à vista — antes, em tela baixa, o botão saía da janela. */}
               <div className="ibx-filter-scroll">
-              <div className="ibx-filter-options">
-                <label>
-                  <input
-                    type="checkbox"
-                    checked={rascunho.onlyMine}
-                    onChange={(e) => setRascunho((r) => ({ ...r, onlyMine: e.target.checked }))}
-                  />
-                  <span>
-                    <User className="ibx-icon" aria-hidden />
-                    {t("Minhas")}
-                  </span>
-                </label>
-                <label>
-                  <input
-                    type="checkbox"
-                    checked={rascunho.onlyUnread}
-                    onChange={(e) => setRascunho((r) => ({ ...r, onlyUnread: e.target.checked }))}
-                  />
-                  <span>
-                    <EnvelopeSimple className="ibx-icon" aria-hidden />
-                    {t("Não lidos")}
-                  </span>
-                </label>
-                <label>
-                  <input
-                    type="checkbox"
-                    checked={rascunho.onlyGroups}
-                    onChange={(e) => setRascunho((r) => ({ ...r, onlyGroups: e.target.checked }))}
-                  />
-                  <span>
-                    <UsersThree className="ibx-icon" aria-hidden />
-                    {t("Grupos")}
-                  </span>
-                </label>
-              </div>
-              {showChannelSwitch && (
-                <div className="ibx-filter-field">
-                  <label htmlFor="ibx-filtro-numero">{t("Canais")}</label>
-                  <select
-                    id="ibx-filtro-numero"
-                    aria-label={t("Filtrar por canal")}
-                    value={rascunho.channel_session_id ?? "all"}
-                    onChange={(e) =>
-                      setRascunho((r) => ({
-                        ...r,
-                        channel_session_id: e.target.value === "all" ? undefined : e.target.value,
-                      }))
-                    }
-                  >
-                    <option value="all">{t("Todos os canais")}</option>
-                    {filtroForaDaLista && value.channel_session_id != null && (
-                      <option value={value.channel_session_id}>{t("Número removido")}</option>
-                    )}
-                    {channels?.map((c) => (
-                      <option key={c.id} value={c.id}>
-                        {c.display_name || channelLabel(c)}
-                      </option>
-                    ))}
-                  </select>
-                </div>
-              )}
-              <div className="ibx-filter-field">
-                <label htmlFor="ibx-filtro-ordem">{t("Ordem")}</label>
-                <select
-                  id="ibx-filtro-ordem"
-                  value={rascunho.ordem ?? "recente"}
-                  onChange={(e) =>
-                    setRascunho((r) => ({
-                      ...r,
-                      ordem: e.target.value === "antigo" ? "antigo" : "recente",
-                    }))
-                  }
-                >
-                  <option value="antigo">{t("Antigo > recente")}</option>
-                  <option value="recente">{t("Recente > antigo")}</option>
-                </select>
-              </div>
-              {opcoesDoSeletor.length > 0 && (
-                <fieldset className="ibx-tag-filters" aria-label={t("Filtrar por tag")}>
-                  <legend>{t("Tags do contato")}</legend>
-                  {opcoesDoSeletor.length > 6 && (
+                <div className="ibx-filter-options">
+                  <label>
                     <input
-                      className="ibx-tag-search"
-                      value={buscaDeEtiqueta}
-                      onChange={(e) => setBuscaDeEtiqueta(e.target.value)}
-                      placeholder={t("Buscar etiqueta")}
-                      aria-label={t("Buscar etiqueta")}
+                      type="checkbox"
+                      checked={rascunho.onlyMine}
+                      onChange={(e) => setRascunho((r) => ({ ...r, onlyMine: e.target.checked }))}
                     />
-                  )}
-                  <div className="ibx-tag-list">
-                    {opcoesVisiveis.map((tag) => (
-                      <label key={tag}>
-                        <input
-                          type="checkbox"
-                          checked={rascunho.tags.includes(tag)}
-                          onChange={() => alternaNoRascunho(tag)}
-                        />
-                        <PontoDaEtiqueta tag={tag} />
-                        {tag}
-                      </label>
-                    ))}
-                    {termoDaEtiqueta !== "" && opcoesVisiveis.length === 0 && (
-                      <p className="mt-2 text-[10px] text-text-subtle">
-                        {t("Nenhuma etiqueta com esse texto")}
-                      </p>
-                    )}
+                    <span>
+                      <User className="ibx-icon" aria-hidden />
+                      {t("Minhas")}
+                    </span>
+                  </label>
+                  <label>
+                    <input
+                      type="checkbox"
+                      checked={rascunho.onlyUnread}
+                      onChange={(e) => setRascunho((r) => ({ ...r, onlyUnread: e.target.checked }))}
+                    />
+                    <span>
+                      <EnvelopeSimple className="ibx-icon" aria-hidden />
+                      {t("Não lidos")}
+                    </span>
+                  </label>
+                  <label>
+                    <input
+                      type="checkbox"
+                      checked={rascunho.onlyGroups}
+                      onChange={(e) => setRascunho((r) => ({ ...r, onlyGroups: e.target.checked }))}
+                    />
+                    <span>
+                      <UsersThree className="ibx-icon" aria-hidden />
+                      {t("Grupos")}
+                    </span>
+                  </label>
+                </div>
+                {showChannelSwitch && (
+                  <div className="ibx-filter-field">
+                    <label htmlFor="ibx-filtro-numero">{t("Canais")}</label>
+                    <Combobox
+                      id="ibx-filtro-numero"
+                      aria-label={t("Filtrar por canal")}
+                      value={rascunho.channel_session_id ?? "all"}
+                      onValueChange={(v) =>
+                        setRascunho((r) => ({
+                          ...r,
+                          channel_session_id: v === "all" ? undefined : v,
+                        }))
+                      }
+                      placeholder={t("Todos os canais")}
+                      options={[
+                        { value: "all", label: t("Todos os canais") },
+                        ...(filtroForaDaLista && value.channel_session_id != null
+                          ? [{ value: value.channel_session_id, label: t("Número removido") }]
+                          : []),
+                        ...(channels ?? []).map((c) => ({
+                          value: c.id,
+                          label: c.display_name || channelLabel(c),
+                        })),
+                      ]}
+                    />
                   </div>
-                </fieldset>
-              )}
-              {rascunho.tags.length > 1 && (
+                )}
                 <div className="ibx-filter-field">
-                  <label htmlFor="ibx-filtro-modo">{t("Combinar tags")}</label>
-                  <select
-                    id="ibx-filtro-modo"
-                    value={rascunho.tagMode === "ou" ? "ou" : "e"}
-                    onChange={(e) =>
+                  <label htmlFor="ibx-filtro-ordem">{t("Ordem")}</label>
+                  <Combobox
+                    id="ibx-filtro-ordem"
+                    value={rascunho.ordem ?? "recente"}
+                    onValueChange={(v) =>
                       setRascunho((r) => ({
                         ...r,
-                        tagMode: e.target.value === "ou" ? "ou" : undefined,
+                        ordem: v === "antigo" ? "antigo" : "recente",
                       }))
                     }
-                  >
-                    <option value="e">{t("Todas as selecionadas (E)")}</option>
-                    <option value="ou">{t("Qualquer selecionada (OU)")}</option>
-                  </select>
+                    placeholder={t("Ordem")}
+                    options={[
+                      { value: "antigo", label: t("Antigo > recente") },
+                      { value: "recente", label: t("Recente > antigo") },
+                    ]}
+                  />
                 </div>
-              )}
+                {opcoesDoSeletor.length > 0 && (
+                  <fieldset className="ibx-tag-filters" aria-label={t("Filtrar por tag")}>
+                    <legend>{t("Tags do contato")}</legend>
+                    {opcoesDoSeletor.length > 6 && (
+                      <input
+                        className="ibx-tag-search"
+                        value={buscaDeEtiqueta}
+                        onChange={(e) => setBuscaDeEtiqueta(e.target.value)}
+                        placeholder={t("Buscar etiqueta")}
+                        aria-label={t("Buscar etiqueta")}
+                      />
+                    )}
+                    <div className="ibx-tag-list">
+                      {opcoesVisiveis.map((tag) => (
+                        <label key={tag}>
+                          <input
+                            type="checkbox"
+                            checked={rascunho.tags.includes(tag)}
+                            onChange={() => alternaNoRascunho(tag)}
+                          />
+                          <PontoDaEtiqueta tag={tag} />
+                          {tag}
+                        </label>
+                      ))}
+                      {termoDaEtiqueta !== "" && opcoesVisiveis.length === 0 && (
+                        <p className="mt-2 text-[10px] text-text-subtle">
+                          {t("Nenhuma etiqueta com esse texto")}
+                        </p>
+                      )}
+                    </div>
+                  </fieldset>
+                )}
+                {rascunho.tags.length > 1 && (
+                  <div className="ibx-filter-field">
+                    <label htmlFor="ibx-filtro-modo">{t("Combinar tags")}</label>
+                    <Combobox
+                      id="ibx-filtro-modo"
+                      value={rascunho.tagMode === "ou" ? "ou" : "e"}
+                      onValueChange={(v) =>
+                        setRascunho((r) => ({
+                          ...r,
+                          tagMode: v === "ou" ? "ou" : undefined,
+                        }))
+                      }
+                      placeholder={t("Combinar tags")}
+                      options={[
+                        { value: "e", label: t("Todas as selecionadas (E)") },
+                        { value: "ou", label: t("Qualquer selecionada (OU)") },
+                      ]}
+                    />
+                  </div>
+                )}
               </div>
               <button
                 type="button"

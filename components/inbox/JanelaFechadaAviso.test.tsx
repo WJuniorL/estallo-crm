@@ -69,6 +69,14 @@ function montar() {
   );
 }
 
+/** O seletor com busca: abre e clica na opção que carrega o valor pedido. */
+async function escolherModelo(user: ReturnType<typeof userEvent.setup>, valor: string) {
+  await user.click(screen.getByRole("combobox"));
+  await user.click(
+    screen.getAllByRole("option").find((o) => o.getAttribute("data-value") === valor)!,
+  );
+}
+
 describe("JanelaFechadaAviso", () => {
   beforeEach(() => {
     mutate.mockClear();
@@ -79,10 +87,7 @@ describe("JanelaFechadaAviso", () => {
     const user = userEvent.setup();
     montar();
 
-    await user.selectOptions(
-      screen.getByRole("combobox"),
-      "aviso_debriefing_adv|pt_BR",
-    );
+    await escolherModelo(user, "aviso_debriefing_adv|pt_BR");
 
     expect(screen.getByRole("button", { name: /Enviar modelo/ })).toBeDisabled();
     expect(mutate).not.toHaveBeenCalled();
@@ -92,10 +97,7 @@ describe("JanelaFechadaAviso", () => {
     const user = userEvent.setup();
     montar();
 
-    await user.selectOptions(
-      screen.getByRole("combobox"),
-      "aviso_debriefing_adv|pt_BR",
-    );
+    await escolherModelo(user, "aviso_debriefing_adv|pt_BR");
     await user.type(screen.getByRole("textbox"), "https://exemplo.com/capa.jpg");
 
     const botao = screen.getByRole("button", { name: /Enviar modelo/ });
@@ -116,10 +118,7 @@ describe("JanelaFechadaAviso", () => {
     const user = userEvent.setup();
     montar();
 
-    await user.selectOptions(
-      screen.getByRole("combobox"),
-      "aviso_debriefing_adv|pt_BR",
-    );
+    await escolherModelo(user, "aviso_debriefing_adv|pt_BR");
 
     expect(screen.getByRole("textbox")).toHaveValue("https://exemplo.com/salva.jpg");
     expect(screen.getByRole("button", { name: /Enviar modelo/ })).toBeEnabled();

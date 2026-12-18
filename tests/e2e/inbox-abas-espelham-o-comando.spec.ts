@@ -1,5 +1,6 @@
 /** Categorias do Inbox por situação de resposta: lista e contadores concordam com o banco. */
 import { expect, test } from "./helpers/test";
+import { escolherPorValor } from "./helpers/seletor";
 import { createClient, type SupabaseClient } from "@supabase/supabase-js";
 
 import { carregarEnvLocal } from "../../scripts/lib/env-de-teste";
@@ -104,7 +105,7 @@ test.describe("Inbox: categorias por situação de resposta", () => {
     await loginComoAdmin(page, lerCreds());
     await page.goto("/app/inbox");
     await page.getByRole("button", { name: "Filtrar conversas" }).click();
-    await page.getByLabel("Filtrar por canal").selectOption(SESSAO);
+    await escolherPorValor(page.getByLabel("Filtrar por canal"), SESSAO);
     await page.getByRole("button", { name: "Aplicar filtros" }).click();
     const lista = page.locator(".ibx-list-panel");
     await expect(lista.locator("[data-conversation-id]")).toHaveCount(4);
@@ -134,11 +135,11 @@ test.describe("Inbox: categorias por situação de resposta", () => {
     await page.keyboard.press("Escape");
     await page.getByRole("tab", { name: /^Todas/ }).click();
     await page.getByRole("button", { name: "Filtrar conversas" }).click();
-    await page.getByLabel("Ordem", { exact: true }).selectOption("antigo");
+    await escolherPorValor(page.getByLabel("Ordem", { exact: true }), "antigo");
     await page.getByRole("button", { name: "Aplicar filtros" }).click();
     await expect(lista.locator("[data-conversation-id]").first()).toContainText(ESPERANDO);
     await page.getByRole("button", { name: "Filtrar conversas" }).click();
-    await page.getByLabel("Ordem", { exact: true }).selectOption("recente");
+    await escolherPorValor(page.getByLabel("Ordem", { exact: true }), "recente");
     await page.getByRole("button", { name: "Aplicar filtros" }).click();
     await expect(lista.locator("[data-conversation-id]").first()).toContainText("QA Encerrada");
   });

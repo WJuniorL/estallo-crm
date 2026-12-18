@@ -1,5 +1,6 @@
 "use client";
 import { useState } from "react";
+import { Combobox } from "@/components/ui/combobox";
 
 import type { CustomFieldDef } from "@/components/contacts/CustomFieldsEditor";
 import { Button } from "@/components/ui/button";
@@ -169,23 +170,17 @@ export function FiltroDeCamposPersonalizados({
         );
       })}
       {livres.length > 0 && (
-        <select
+        <Combobox
           aria-label={t("Adicionar campo ao filtro")}
           value={escolhido}
-          onChange={(e) => {
-            const key = e.target.value;
+          onValueChange={(key) => {
             setEscolhido("");
             if (key) definir(key, {});
           }}
-          className="h-8 w-full rounded-md border border-border bg-background px-2 text-xs"
-        >
-          <option value="">{t("+ Filtrar por um campo…")}</option>
-          {livres.map((c) => (
-            <option key={c.key} value={c.key}>
-              {c.label}
-            </option>
-          ))}
-        </select>
+          semValorSelecionado
+          placeholder={t("+ Filtrar por um campo…")}
+          options={livres.map((c) => ({ value: c.key, label: c.label }))}
+        />
       )}
     </div>
   );

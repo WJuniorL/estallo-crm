@@ -263,3 +263,46 @@ describe("paridade: a regra em TypeScript e em SQL", () => {
     casos.forEach((e, i) => expect(JSON.parse(linhas[i]!), JSON.stringify(e)).toEqual(calcularPermissao(e)));
   });
 });
+
+// As policies de conversations, crm_leads e contacts escrevem a regra de dono por extenso (migration 0753: com
+// `set search_path`, fn_alcanca_dono não é embutida e custava uma chamada por linha). Este caso prende as duas
+// formas uma à outra, nível a nível.
+describe("paridade: policies x fn_alcanca_dono", () => {
+  const NIVEIS = ["nenhum", "somente_meus", "meus", "departamento", "todos"] as const;
+  const COLEGAS = `array['${ANA}', '${BIA}']::uuid[]`;
+  const casos: Array<[string, string, string]> = [
+    ["conversas", "conversations", "assigned_to_user_id"],
+    ["negocios", "crm_leads", "owner_user_id"],
+    ["contatos", "contacts", "carteira_user_id"],
+  ];
+
+  beforeAll(() => {
+    sql(`update public.contacts set carteira_user_id = case id when '${k(1)}' then '${ANA}'::uuid when '${k(3)}' then '${BIA}'::uuid
+                                                          when '${k(4)}' then '${CAIO}'::uuid end
+            , carteira_origem = case when id in ('${k(1)}', '${k(3)}', '${k(4)}') then 'manual' end
+            , carteira_definida_em = case when id in ('${k(1)}', '${k(3)}', '${k(4)}') then now() end
+          where organization_id = '${ORG}';
+         insert into public.crm_leads (organization_id, pipeline_id, stage_id, title, owner_user_id)
+           values ('${ORG}', '${P1}', '${P1}', 'P1 da Ana', '${ANA}'), ('${ORG}', '${P1}', '${P1}', 'P1 da Bia', '${BIA}');
+         insert into public.conversations (organization_id, contact_id, channel_session_id, status, assigned_to_user_id)
+           values ('${ORG}', '${k(5)}', '${CX}', 'claimed', '${ANA}');`);
+    ajuste(ANA, null);
+    noDepartamento(ANA, VENDAS);
+    noDepartamento(BIA, VENDAS);
+  });
+
+  for (const [recurso, tabela, dono] of casos)
+    for (const nivel of NIVEIS.filter((n) => n !== "somente_meus" || recurso !== "contatos")) // contatos não chega a somente_meus
+      it(`${recurso} = ${nivel}`, () => {
+        // Contatos isolados da carteira: conversas e negócios fechados, para nenhum contato entrar por item.
+        const fecha = recurso === "contatos" ? { conversas: { visibilidade: "nenhum" }, negocios: { visibilidade: "nenhum" } } : {};
+        // `somente_meus` não se escolhe no departamento: vem de "O que cada atendente enxerga" = só os meus.
+        const settings = nivel === "somente_meus" ? `coalesce(settings, '{}') || '{"visibility_mode":"own"}'` : "settings - 'visibility_mode'";
+        sql(`update public.organizations set settings = ${settings} where id = '${ORG}';`);
+        departamento({ recursos: { ...fecha, ...(nivel === "somente_meus" ? {} : { [recurso]: { visibilidade: nivel } }) } });
+        const regra = `public.fn_alcanca_dono('${nivel}', ${dono}, '${ANA}', ${COLEGAS})`;
+        const esperado = Number(sql(`select count(*) from public.${tabela} where organization_id = '${ORG}' and ${regra};`).trim().split("\n").pop());
+        expect(countAs(ANA, `select count(*) from public.${tabela} where organization_id = '${ORG}';`)).toBe(esperado);
+        expect(countAs(ANA, `select count(*) from public.${tabela} where organization_id = '${ORG}' and not ${regra};`)).toBe(0);
+      });
+});

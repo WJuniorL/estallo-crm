@@ -120,7 +120,8 @@ test.describe("a verificação em duas etapas é escolha, não imposição", () 
     // A caixa única virou seletor de nível mínimo + carência (#1533): o valor
     // gravado são as três chaves novas, e `mfa_required` continua sendo escrito
     // junto para a leitura legada continuar verdadeira.
-    await page.locator("#mfa-papel-minimo").selectOption("admin");
+    await page.locator("#mfa-papel-minimo").click();
+    await page.getByRole("option", { name: "Administrador" }).click();
     await page.getByRole("button", { name: /^salvar$/i }).click();
     await page.waitForLoadState("networkidle");
 

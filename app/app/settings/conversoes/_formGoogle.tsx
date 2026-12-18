@@ -10,6 +10,7 @@
  */
 
 import { useState, useTransition } from "react";
+import { Combobox } from "@/components/ui/combobox";
 import { useRouter } from "next/navigation";
 import { toast } from "sonner";
 
@@ -259,33 +260,23 @@ export function FormularioDeConversoesGoogle({
           </div>
           <div className="flex flex-col gap-2">
             <Label htmlFor="google_purchase_category">{t("Categoria da conversão")}</Label>
-            <select
+            <Combobox
               id="google_purchase_category"
-              className="rounded-md border bg-background p-2 text-sm"
               value={categoriaDaVenda}
-              onChange={(e) => setCategoriaDaVenda(e.target.value as CategoriaDeConversao)}
-            >
-              {CATEGORIAS_DE_CONVERSAO.map((c) => (
-                <option key={c.valor} value={c.valor}>
-                  {t(c.rotulo)}
-                </option>
-              ))}
-            </select>
+              onValueChange={(v) => setCategoriaDaVenda(v as CategoriaDeConversao)}
+              placeholder={t("Categoria da conversão")}
+              options={CATEGORIAS_DE_CONVERSAO.map((c) => ({ value: c.valor, label: t(c.rotulo) }))}
+            />
           </div>
           <div className="flex flex-col gap-2">
             <Label htmlFor="google_purchase_value_mode">{t("Valor do lead")}</Label>
-            <select
+            <Combobox
               id="google_purchase_value_mode"
-              className="rounded-md border bg-background p-2 text-sm"
               value={modoDeValor}
-              onChange={(e) => setModoDeValor(e.target.value as ModoDeValorDaVenda)}
-            >
-              {MODOS_DE_VALOR.map((m) => (
-                <option key={m.valor} value={m.valor}>
-                  {t(m.rotulo)}
-                </option>
-              ))}
-            </select>
+              onValueChange={(v) => setModoDeValor(v as ModoDeValorDaVenda)}
+              placeholder={t("Valor do lead")}
+              options={MODOS_DE_VALOR.map((m) => ({ value: m.valor, label: t(m.rotulo) }))}
+            />
             <p className="text-xs text-muted-foreground">
               {t(
                 "Com o valor, o Google pode otimizar por receita e não só por volume. Venda sem valor vai sem valor — nunca como zero.",

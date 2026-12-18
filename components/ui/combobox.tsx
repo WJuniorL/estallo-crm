@@ -16,8 +16,10 @@ export interface OpcaoDoCombobox extends OpcaoBuscavel {
 }
 
 interface Props {
-  value: string;
-  onValueChange: (value: string) => void;
+  /** Controlado. Sem ele, o componente guarda o valor (use com `defaultValue` e `name`). */
+  value?: string;
+  defaultValue?: string;
+  onValueChange?: (value: string) => void;
   options: readonly OpcaoDoCombobox[];
   placeholder: string;
   searchPlaceholder?: string;
@@ -25,6 +27,16 @@ interface Props {
   disabled?: boolean;
   className?: string;
   "aria-label"?: string;
+  "aria-labelledby"?: string;
+  "aria-describedby"?: string;
+  "aria-invalid"?: boolean;
+  /** Para `<Label htmlFor>` e para os testes que já achavam o campo por esse id. */
+  id?: string;
+  "data-testid"?: string;
+  /** Entra no envio do formulário (GET ou POST) com o valor escolhido, como o select nativo. */
+  name?: string;
+  /** Impede o envio do formulário sem escolha, com a mesma mensagem do navegador. */
+  required?: boolean;
   /** Não mostra a opção escolhida no gatilho (usado em "Adicionar ação"). */
   semValorSelecionado?: boolean;
 }
@@ -51,7 +63,8 @@ function manterNaLista(opcao: HTMLLIElement | null) {
  * pode executar algo ao confirmar ("Adicionar ação" acrescenta um bloco).
  */
 export function Combobox({
-  value,
+  value: valorControlado,
+  defaultValue = "",
   onValueChange,
   options,
   placeholder,
@@ -60,8 +73,13 @@ export function Combobox({
   disabled,
   className,
   semValorSelecionado,
+  name,
+  required,
   ...rest
 }: Props) {
+  const [interno, setInterno] = React.useState(defaultValue);
+  const value = valorControlado ?? interno;
+  const gatilho = React.useRef<HTMLButtonElement>(null);
   const [open, setOpen] = React.useState(false);
   const [busca, setBusca] = React.useState("");
   // Guardada por VALOR, não por posição: se o catálogo recarregar com a lista
@@ -106,7 +124,8 @@ export function Combobox({
     // clique de um duplo clique confirmaria de novo.
     if (!o || o.disabled || jaConfirmou.current) return;
     jaConfirmou.current = true;
-    onValueChange(o.value);
+    if (valorControlado === undefined) setInterno(o.value);
+    onValueChange?.(o.value);
     setOpen(false);
     setBusca("");
   };
@@ -129,11 +148,18 @@ export function Combobox({
     <Popover open={open} onOpenChange={aoMudarAbertura}>
       <PopoverTrigger asChild>
         <button
+          ref={gatilho}
           type="button"
           role="combobox"
+          id={rest.id}
+          data-testid={rest["data-testid"]}
           aria-expanded={open}
           aria-controls={open ? listaId : undefined}
           aria-label={rest["aria-label"]}
+          aria-labelledby={rest["aria-labelledby"]}
+          aria-describedby={rest["aria-describedby"]}
+          aria-invalid={rest["aria-invalid"]}
+          aria-required={required || undefined}
           disabled={disabled}
           data-placeholder={selecionada ? undefined : ""}
           className={cn("es-select", className)}
@@ -142,6 +168,23 @@ export function Combobox({
           <ChevronDown aria-hidden />
         </button>
       </PopoverTrigger>
+      {/* Leva a escolha no envio do formulário e a obrigatoriedade à validação do
+          navegador, como o select nativo. Fica DEPOIS do gatilho para que `<label>`
+          continue apontando para o botão. */}
+      {name || required ? (
+        <input
+          tabIndex={-1}
+          aria-hidden
+          autoComplete="off"
+          name={name}
+          required={required}
+          disabled={disabled}
+          value={value}
+          onChange={() => {}}
+          onInvalid={() => gatilho.current?.focus()}
+          className="pointer-events-none absolute size-px opacity-0"
+        />
+      ) : null}
       {/* Altura e largura limitadas ao que o Radix mediu de espaço livre: perto da
           borda, ou com o teclado do celular aberto, quem encolhe é a lista. */}
       <PopoverContent

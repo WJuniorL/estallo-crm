@@ -76,9 +76,8 @@ describe("formulários de conversão", () => {
         falta={[]}
       />,
     );
-    fireEvent.change(screen.getByLabelText("Valor do lead"), {
-      target: { value: "quando_houver" },
-    });
+    fireEvent.click(screen.getByLabelText("Valor do lead"));
+    fireEvent.click(screen.getByRole("option", { name: /o valor vai quando estiver preenchido/ }));
     fireEvent.click(screen.getByLabelText("Enviar o telefone do contato criptografado"));
     fireEvent.click(screen.getByRole("button", { name: "Salvar" }));
     await waitFor(() =>

@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState, useSyncExternalStore, useTransition } from "react";
+import { Combobox } from "@/components/ui/combobox";
 import { useRouter } from "next/navigation";
 import { toast } from "sonner";
 import { salvarLinkRastreavel } from "@/app/actions/settings/linksRastreaveis";
@@ -234,18 +235,17 @@ export function LinksRastreaveis({
         </div>
         <div>
           <Label htmlFor="link-use">{t("Onde será usado")}</Label>
-          <select
+          <Combobox
             id="link-use"
-            className="w-full rounded-md border bg-background p-2"
             value={form.use_case}
-            onChange={(e) =>
-              setForm({ ...form, use_case: e.target.value as LinkInput["use_case"] })
-            }
-          >
-            <option value="site">{t("Site")}</option>
-            <option value="anuncio">{t("Anúncio")}</option>
-            <option value="organico">{t("Orgânico")}</option>
-          </select>
+            onValueChange={(v) => setForm({ ...form, use_case: v as LinkInput["use_case"] })}
+            placeholder={t("Onde será usado")}
+            options={[
+              { value: "site", label: t("Site") },
+              { value: "anuncio", label: t("Anúncio") },
+              { value: "organico", label: t("Orgânico") },
+            ]}
+          />
         </div>
         {(
           [

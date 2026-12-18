@@ -144,4 +144,68 @@ describe("Combobox — só a confirmação explícita muda o valor", () => {
     await user.keyboard("{Enter}");
     expect(onValueChange.mock.calls).toEqual([["add_tag"]]);
   });
+
+  describe("dentro de um formulário (substituto do select nativo)", () => {
+    const filtros = [
+      { value: "", label: "Todas", sinonimos: "" },
+      { value: "google_ads", label: "Google Ads", sinonimos: "" },
+    ];
+
+    it("envia o valor escolhido pelo nome, e o inicial sem mexer", async () => {
+      const user = userEvent.setup();
+      render(
+        <form aria-label="filtros">
+          <Combobox name="plataforma" defaultValue="" options={filtros} placeholder="Plataforma" />
+        </form>,
+      );
+      const form = screen.getByRole("form") as HTMLFormElement;
+      expect(new FormData(form).get("plataforma")).toBe("");
+      await user.click(screen.getByRole("combobox"));
+      await user.click(screen.getByRole("option", { name: /Google Ads/ }));
+      expect(new FormData(form).get("plataforma")).toBe("google_ads");
+      expect(screen.getByRole("combobox")).toHaveTextContent("Google Ads");
+    });
+
+    it("aceita a opção de valor vazio como escolha (Todas)", async () => {
+      const user = userEvent.setup();
+      render(<Combobox defaultValue="google_ads" options={filtros} placeholder="Plataforma" />);
+      await user.click(screen.getByRole("combobox"));
+      await user.click(screen.getByRole("option", { name: /Todas/ }));
+      expect(screen.getByRole("combobox")).toHaveTextContent("Todas");
+    });
+
+    it("obrigatório sem escolha reprova a validação do formulário; com escolha, passa", async () => {
+      const user = userEvent.setup();
+      render(
+        <form aria-label="f">
+          <Combobox name="funil" required options={opcoes} placeholder="Funil" />
+        </form>,
+      );
+      const form = screen.getByRole("form") as HTMLFormElement;
+      expect(form.checkValidity()).toBe(false);
+      expect(screen.getByRole("combobox")).toHaveAttribute("aria-required", "true");
+      await user.click(screen.getByRole("combobox"));
+      await user.click(screen.getByRole("option", { name: /Atribuir/ }));
+      expect(form.checkValidity()).toBe(true);
+    });
+
+    it("campo inválido leva o foco ao gatilho, e o rótulo (htmlFor) aponta para ele", () => {
+      render(
+        <form aria-label="f">
+          <label htmlFor="funil-id">Funil</label>
+          <Combobox id="funil-id" name="funil" required options={opcoes} placeholder="Escolha" />
+        </form>,
+      );
+      expect(screen.getByLabelText("Funil")).toBe(screen.getByRole("combobox"));
+      (screen.getByRole("form") as HTMLFormElement).reportValidity();
+      expect(screen.getByRole("combobox")).toHaveFocus();
+    });
+
+    it("desabilitado não abre", async () => {
+      const user = userEvent.setup();
+      render(<Combobox disabled options={opcoes} placeholder="Ação" />);
+      await user.click(screen.getByRole("combobox"));
+      expect(screen.queryByRole("listbox")).toBeNull();
+    });
+  });
 });

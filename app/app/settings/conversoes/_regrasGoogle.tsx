@@ -9,6 +9,7 @@
  * aparece aqui.
  */
 import { useMemo, useState, useTransition } from "react";
+import { Combobox } from "@/components/ui/combobox";
 import { useRouter } from "next/navigation";
 import { toast } from "sonner";
 
@@ -259,38 +260,32 @@ export function RegrasDeConversaoGoogle({
                   </div>
                   <div className="flex flex-col gap-2">
                     <Label htmlFor={`categoria-${e.id}`}>{t("Categoria da conversão")}</Label>
-                    <select
+                    <Combobox
                       id={`categoria-${e.id}`}
-                      className="rounded-md border bg-background p-2 text-sm"
                       value={r.category}
-                      onChange={(ev) =>
-                        mudar(e.id, { category: ev.target.value as CategoriaDeConversao })
-                      }
-                    >
-                      {CATEGORIAS_DE_CONVERSAO.map((c) => (
-                        <option key={c.valor} value={c.valor}>
-                          {t(c.rotulo)}
-                        </option>
-                      ))}
-                    </select>
+                      onValueChange={(v) => mudar(e.id, { category: v as CategoriaDeConversao })}
+                      placeholder={t("Categoria da conversão")}
+                      options={CATEGORIAS_DE_CONVERSAO.map((c) => ({
+                        value: c.valor,
+                        label: t(c.rotulo),
+                      }))}
+                    />
                     <p className="text-xs text-muted-foreground">
                       {t("É como o Google agrupa a conversão nos relatórios e nos lances.")}
                     </p>
                   </div>
                   <div className="flex flex-col gap-2">
                     <Label htmlFor={`canal-${e.id}`}>{t("Canal de entrada")}</Label>
-                    <select
+                    <Combobox
                       id={`canal-${e.id}`}
-                      className="rounded-md border bg-background p-2 text-sm"
                       value={r.channel}
-                      onChange={(ev) => mudar(e.id, { channel: ev.target.value as CanalDeEntrada })}
-                    >
-                      {CANAIS_DE_ENTRADA.map((c) => (
-                        <option key={c.valor} value={c.valor}>
-                          {t(c.rotulo)}
-                        </option>
-                      ))}
-                    </select>
+                      onValueChange={(v) => mudar(e.id, { channel: v as CanalDeEntrada })}
+                      placeholder={t("Canal de entrada")}
+                      options={CANAIS_DE_ENTRADA.map((c) => ({
+                        value: c.valor,
+                        label: t(c.rotulo),
+                      }))}
+                    />
                   </div>
                   <div className="flex items-center gap-3 md:col-span-2">
                     <Switch

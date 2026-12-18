@@ -8,6 +8,7 @@
  * logo acima) e perda não é conversão — por isso nenhuma das duas aparece aqui.
  */
 import { useMemo, useState, useTransition } from "react";
+import { Combobox } from "@/components/ui/combobox";
 import { useRouter } from "next/navigation";
 import { toast } from "sonner";
 
@@ -159,18 +160,16 @@ export function RegrasDeConversaoMeta({
               {r.enabled && (
                 <div className="mt-4 flex flex-col gap-2 md:max-w-sm">
                   <Label htmlFor={`evento-meta-${e.id}`}>{t("Evento enviado à Meta")}</Label>
-                  <select
+                  <Combobox
                     id={`evento-meta-${e.id}`}
-                    className="rounded-md border bg-background p-2 text-sm"
                     value={r.metaEvent}
-                    onChange={(ev) => mudar(e.id, { metaEvent: ev.target.value as EventoDaMeta })}
-                  >
-                    {EVENTOS_DA_META.map((ev) => (
-                      <option key={ev.valor} value={ev.valor}>
-                        {t(ev.rotulo)} ({ev.valor})
-                      </option>
-                    ))}
-                  </select>
+                    onValueChange={(v) => mudar(e.id, { metaEvent: v as EventoDaMeta })}
+                    placeholder={t("Evento enviado à Meta")}
+                    options={EVENTOS_DA_META.map((ev) => ({
+                      value: ev.valor,
+                      label: `${t(ev.rotulo)} (${ev.valor})`,
+                    }))}
+                  />
                 </div>
               )}
             </li>

@@ -92,7 +92,7 @@ export function DepartamentosClient() {
       </ul>
 
       <Dialog open={!!editando} onOpenChange={(o) => !o && setEditando(null)}>
-        <DialogContent className="max-h-[90vh] overflow-y-auto sm:max-w-3xl">
+        <DialogContent className="max-h-[90vh] overflow-y-auto sm:max-w-5xl">
           <DialogHeader>
             <DialogTitle>{editando?.id ? t("Editar departamento") : t("Novo departamento")}</DialogTitle>
             <DialogDescription>

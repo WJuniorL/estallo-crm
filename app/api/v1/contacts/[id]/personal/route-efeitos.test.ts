@@ -52,7 +52,6 @@ interface Linha {
 }
 
 const tabelas: Record<string, Linha[]> = {};
-let eventosDeEnrollment: Array<Record<string, unknown>> = [];
 let atividades: Array<Record<string, unknown>> = [];
 const chamadasRpc: Array<{ funcao: string; args: Record<string, unknown> }> = [];
 /** O que a RPC de remoção de trechos do RAG devolve no fake (#2394). */
@@ -83,7 +82,6 @@ function fakeQuery(tabela: string) {
   const linhas = () => tabelas[tabela] ?? [];
   const resultado = () => {
     if (estado.op === "insert") {
-      if (tabela === "followup_enrollment_events") eventosDeEnrollment.push(estado.inserido!);
       if (tabela === "crm_lead_activities") atividades.push(estado.inserido!);
       return { data: null, error: null };
     }
@@ -139,14 +137,13 @@ function fakeQuery(tabela: string) {
 beforeEach(() => {
   vi.clearAllMocks();
   for (const k of Object.keys(tabelas)) delete tabelas[k];
-  eventosDeEnrollment = [];
   atividades = [];
   chamadasRpc.length = 0;
   trechosDeRagRemovidos = 0;
   tabelas["contacts"] = [{ id: CONTATO, organization_id: ORG, status: "", display_name: "Mello", is_personal: false } as Linha];
   tabelas["crm_leads"] = [];
   tabelas["crm_pipelines"] = [];
-  tabelas["followup_enrollments"] = [];
+  tabelas["automation_rule_runs"] = [];
   tabelas["service_script_runs"] = [];
   tabelas["cron_jobs"] = [];
   tabelas["campaign_recipients"] = [];
@@ -172,15 +169,14 @@ beforeEach(() => {
 
 const acoesDeAuditoria = () => vi.mocked(audit).mock.calls.map((c) => c[0]?.action);
 
-describe("marcar: cancela fluxo, dormente e roteiro (parada total)", () => {
-  it("vivo + dormente viram cancelled com motivo próprio; o roteiro vivo também", async () => {
-    tabelas["followup_enrollments"] = ["active", "waiting_reply", "paused_handoff", "dormente"].map(
+describe("marcar: cancela as automações vivas e o roteiro (parada total)", () => {
+  it("toda execução viva vira cancelled com motivo próprio; o roteiro vivo também", async () => {
+    tabelas["automation_rule_runs"] = ["running", "waiting", "waiting_reply", "paused"].map(
       (status, i) => ({
         id: `e${i}`,
         organization_id: ORG,
         contact_id: CONTATO,
         status,
-        current_node_id: `n${i}`,
       }) as Linha,
     );
     tabelas["service_script_runs"] = [
@@ -188,28 +184,26 @@ describe("marcar: cancela fluxo, dormente e roteiro (parada total)", () => {
     ];
     const resposta = await POST(req(), contexto());
     expect(resposta.status).toBe(200);
-    for (const e of [...tabelas["followup_enrollments"]!, ...tabelas["service_script_runs"]!]) {
+    for (const e of [...tabelas["automation_rule_runs"]!, ...tabelas["service_script_runs"]!]) {
       expect(e["status"]).toBe("cancelled");
       expect(e["cancel_reason"]).toBe("pessoal");
     }
-    expect(eventosDeEnrollment.filter((v) => v["event_type"] === "cancelled_personal")).toHaveLength(4);
-    expect(acoesDeAuditoria().filter((a) => a === "followup_enrollment.cancelled")).toHaveLength(4);
   });
 
-  it("pausado à mão segue o bloqueio: não é alcançado (fatia 2 veta no envio)", async () => {
-    tabelas["followup_enrollments"] = [
-      { id: "m1", organization_id: ORG, contact_id: CONTATO, status: "paused_manual", current_node_id: "n" } as Linha,
+  it("pausada não some: a execução pausada também é cancelada (parada total, como o bloqueio)", async () => {
+    tabelas["automation_rule_runs"] = [
+      { id: "m1", organization_id: ORG, contact_id: CONTATO, status: "paused" } as Linha,
     ];
     await POST(req(), contexto());
-    expect(tabelas["followup_enrollments"]![0]!["status"]).toBe("paused_manual");
+    expect(tabelas["automation_rule_runs"]![0]!["status"]).toBe("cancelled");
   });
 
-  it("encerrado não é reescrito", async () => {
-    tabelas["followup_enrollments"] = [
-      { id: "t1", organization_id: ORG, contact_id: CONTATO, status: "cancelled", current_node_id: "n" } as Linha,
+  it("execução encerrada não é reescrita", async () => {
+    tabelas["automation_rule_runs"] = [
+      { id: "t1", organization_id: ORG, contact_id: CONTATO, status: "completed" } as Linha,
     ];
     await POST(req(), contexto());
-    expect(acoesDeAuditoria()).not.toContain("followup_enrollment.cancelled");
+    expect(tabelas["automation_rule_runs"]![0]!["status"]).toBe("completed");
   });
 });
 
@@ -313,8 +307,8 @@ describe("marcar: fecha conversas e tira do atendente", () => {
 
 describe("marcar: a prova fecha a conta", () => {
   it("auditoria carrega os contadores e a timeline usa o tipo novo", async () => {
-    tabelas["followup_enrollments"] = [
-      { id: "e1", organization_id: ORG, contact_id: CONTATO, status: "active", current_node_id: "n" } as Linha,
+    tabelas["automation_rule_runs"] = [
+      { id: "e1", organization_id: ORG, contact_id: CONTATO, status: "running" } as Linha,
     ];
     tabelas["crm_leads"] = [
       { id: "lead1", organization_id: ORG, contact_id: CONTATO, pipeline_id: "f1", status: "open", last_activity_at: null, created_at: "2026-01-01T00:00:00Z" },

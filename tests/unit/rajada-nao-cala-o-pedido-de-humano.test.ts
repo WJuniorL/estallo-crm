@@ -10,7 +10,7 @@ import type { LeadContext } from "@/lib/agent-engine/edge/crm/get-lead-context";
 /**
  * A RAJADA — o dano colateral do pin, e a separação que o desfaz.
  *
- * O drain coalesce rajada: com `INBOUND_DEBOUNCE_MS` (default 8000, em
+ * O drain coalesce rajada: com `INBOUND_DEBOUNCE_MS` (default 10000, deslizante, em
  * `lib/agent-engine/env.ts`), a segunda mensagem do cliente NÃO ganha job próprio
  * — ela entra de carona no job da primeira (`edge/crm/drain.ts`, bloco
  * "Coalescência"), e o único job que existe carrega o id da PRIMEIRA.
@@ -45,15 +45,53 @@ const contexto: LeadContext = {
 } as unknown as LeadContext;
 
 describe("rajada coalescida: o turno responde à 1ª e OUVE a 2ª", () => {
-  it("o bloco de mensagem atual nomeia a mensagem do job — a PRIMEIRA", () => {
-    // `currentInboundText` é o corpo da linha que o job aponta.
+  it("a rajada chega ao modelo como UM bloco: a PRIMEIRA e a SEGUNDA juntas, na ordem", () => {
+    // `currentInboundText` é o corpo da linha que o job aponta — a primeira.
     const abertura = buildOpeningMessage(null, null, contexto, "sem notas", false, [], "", PRIMEIRA);
 
     expect(abertura).toContain("## Mensagem atual do cliente — fonte prioritária");
+    expect(abertura).toContain(JSON.stringify({ texto: `${PRIMEIRA}\n\n${SEGUNDA}` }));
+    expect(abertura).toContain("Responda a TODAS de uma vez");
+    // Nada de duas fontes: não há bloco só com a primeira.
+    expect(abertura).not.toContain(JSON.stringify({ texto: PRIMEIRA }));
+  });
+
+  it("mensagem do job que NÃO está na rajada (registro concorrente) não é engolida pelo bloco", () => {
+    const abertura = buildOpeningMessage(null, null, contexto, "sem notas", false, [], "", "outra coisa");
+
+    expect(abertura).toContain(JSON.stringify({ texto: "outra coisa" }));
+    expect(abertura).toContain("Responda a ESTA mensagem agora");
+    expect(abertura).not.toContain("Responda a TODAS de uma vez");
+  });
+
+  it("uma mensagem só: o texto é o de sempre, sem o aviso de rajada", () => {
+    const sozinha = {
+      ...contexto,
+      messages: [
+        { direction: "outbound", body: "Oi! Como posso ajudar?", sent_at: "2026-09-06T09:00:00-04:00" },
+        { direction: "inbound", body: PRIMEIRA, sent_at: "2026-09-06T09:03:00-04:00" },
+      ],
+    } as unknown as LeadContext;
+    const abertura = buildOpeningMessage(null, null, sozinha, "sem notas", false, [], "", PRIMEIRA);
+
     expect(abertura).toContain(JSON.stringify({ texto: PRIMEIRA }));
-    // E não promove a segunda a "mensagem atual" — ela é do histórico, e é lá
-    // que o modelo a lê. Promovê-la desfaria o conserto do registro concorrente.
-    expect(abertura).not.toContain(JSON.stringify({ texto: SEGUNDA }));
+    expect(abertura).toContain("Responda a ESTA mensagem agora");
+  });
+
+  it("só o que veio depois da nossa última resposta entra no bloco", () => {
+    const comRespostaNoMeio = {
+      ...contexto,
+      messages: [
+        { direction: "inbound", body: "já respondida", sent_at: "2026-09-06T08:00:00-04:00" },
+        { direction: "outbound", body: "Oi! Como posso ajudar?", sent_at: "2026-09-06T09:00:00-04:00" },
+        { direction: "inbound", body: PRIMEIRA, sent_at: "2026-09-06T09:03:00-04:00" },
+        { direction: "inbound", body: SEGUNDA, sent_at: "2026-09-06T09:03:03-04:00" },
+      ],
+    } as unknown as LeadContext;
+    const abertura = buildOpeningMessage(null, null, comRespostaNoMeio, "sem notas", false, [], "", PRIMEIRA);
+
+    expect(abertura).toContain(JSON.stringify({ texto: `${PRIMEIRA}\n\n${SEGUNDA}` }));
+    expect(abertura).not.toContain(JSON.stringify({ texto: `já respondida\n\n${PRIMEIRA}\n\n${SEGUNDA}` }));
   });
 
   it("o pedido de humano da 2ª mensagem É ouvido — é a linha que o pin quase calou", () => {

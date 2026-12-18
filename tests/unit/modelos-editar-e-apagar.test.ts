@@ -76,22 +76,18 @@ describe("ida e volta do conteúdo", () => {
 });
 
 describe("onde o modelo está em uso", () => {
-  it("acha o follow-up que aponta o id e o agente que cita o nome no prompt", async () => {
+  it("acha a automação que aponta o id e o agente que cita o nome no prompt", async () => {
     const { cliente } = bancoFalso({
-      followup_flow_pointers: [
-        { name: "Remarketing", active_version_id: "v1", draft_graph: null },
-        { name: "Outro", active_version_id: "v2", draft_graph: null },
-      ],
-      followup_flow_versions: [
-        { id: "v1", graph: { nodes: [{ config: { mode: "template", template_id: "tpl-1" } }] } },
-        { id: "v2", graph: { nodes: [] } },
+      automation_rules: [
+        { name: "Remarketing", actions: [{ type: "send_whatsapp_message", config: { mode: "template", template_id: "tpl-1" } }] },
+        { name: "Outro", actions: [] },
       ],
       ai_agents: [{ name: "Vendedor", published_version_id: "a1" }],
       ai_agent_versions: [{ id: "a1", system_prompt: "usá recordatorio_oferta si la ventana cerró" }],
     });
     const usos = await usosDoModelo(cliente, "org", { name: "recordatorio_oferta", ids: ["tpl-1"] });
     expect(usos).toEqual([
-      { tipo: "fluxo", nome: "Remarketing" },
+      { tipo: "automacao", nome: "Remarketing" },
       { tipo: "agente", nome: "Vendedor" },
     ]);
   });
@@ -104,12 +100,12 @@ describe("executarGestao", () => {
   it("⭐ apagar modelo em uso NÃO apaga sem confirmação — devolve onde", async () => {
     const { cliente, deletes } = bancoFalso({
       meta_templates: [{ id: "tpl-1" }],
-      followup_flow_pointers: [{ name: "Remarketing", active_version_id: null, draft_graph: { x: "tpl-1" } }],
+      automation_rules: [{ name: "Remarketing", actions: [{ config: { template_id: "tpl-1" } }] }],
       ai_agents: [],
     });
     const o = ops();
     const r = await executarGestao(o as never, cliente, escopo, { acao: "apagar", name: "x", language: "es", confirmado: false });
-    expect(r).toEqual({ ok: false, codigo: "em_uso", usos: [{ tipo: "fluxo", nome: "Remarketing" }] });
+    expect(r).toEqual({ ok: false, codigo: "em_uso", usos: [{ tipo: "automacao", nome: "Remarketing" }] });
     expect(o.remove).not.toHaveBeenCalled();
     expect(deletes).toEqual([]);
   });
@@ -195,12 +191,12 @@ describe("rota de modelos — editar e apagar", () => {
   });
 
   it("⭐ apagar modelo em uso responde 409 com os usos e não apaga", async () => {
-    h.tabelas.followup_flow_pointers = [{ name: "Remarketing", active_version_id: null, draft_graph: { t: "tpl-1" } }];
+    h.tabelas.automation_rules = [{ name: "Remarketing", actions: [{ config: { template_id: "tpl-1" } }] }];
     const r = await post({ acao: "apagar", name: "x", language: "es" });
     expect(r.status).toBe(409);
     const j = (await r.json()) as { error: { code: string; details: { usos: string[] } } };
     expect(j.error.code).toBe("template_in_use");
-    expect(j.error.details.usos).toEqual(["Follow-up «Remarketing»"]);
+    expect(j.error.details.usos).toEqual(["Automação «Remarketing»"]);
     expect(h.remove).not.toHaveBeenCalled();
   });
 

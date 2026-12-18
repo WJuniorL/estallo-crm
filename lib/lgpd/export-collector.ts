@@ -1053,25 +1053,6 @@ export async function collectExportData(args: CollectArgs): Promise<ExportPayloa
         for (const id of novas) grafos.push(porId.get(id)); // o mais recente primeiro
       }
 
-      const { data: inscricoes, error: inscricoesErr } = await admin
-        .from("followup_enrollments")
-        .select("version_id")
-        .eq("organization_id", organizationId)
-        .eq("contact_id", contactId)
-        .order("started_at", { ascending: false })
-        .limit(50);
-      if (inscricoesErr) avisa(inscricoesErr.message);
-      const antigas = idsDeVersao(inscricoes);
-      if (antigas.length > 0 && !inscricoesErr) {
-        const { data: versoes, error } = await admin
-          .from("followup_flow_versions")
-          .select("id, graph")
-          .eq("organization_id", organizationId)
-          .in("id", antigas);
-        if (error) avisa(error.message);
-        const porId = new Map((versoes ?? []).map((v) => [v.id as string, v.graph]));
-        for (const id of antigas) grafos.push(porId.get(id));
-      }
       const legiveis = camposLegiveis(customFields, perguntasDosGrafos(grafos));
       contactLid = data.wa_lid ?? null;
       contact = {

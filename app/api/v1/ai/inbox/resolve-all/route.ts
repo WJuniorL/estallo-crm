@@ -28,6 +28,7 @@ import { requireSupportWrite } from "@/lib/impersonate/support";
  * Rodada sem efeito (nenhum aviso aberto) não audita: não houve mutação, e
  * auditar o vazio é a mesma poluição que a doutrina já barrou nos crons.
  */
+import { minhaPermissao } from "@/lib/permissoes/servidor";
 import { randomUUID } from "node:crypto";
 
 import { ok, fail } from "@/lib/api/wrappers";
@@ -35,6 +36,7 @@ import { audit } from "@/lib/audit";
 import { requireRole } from "@/lib/auth/require-role";
 import { traduzir } from "@/lib/i18n/dicionario";
 import { createAdminClient } from "@/lib/supabase/admin";
+import { createClient } from "@/lib/supabase/server";
 
 export const dynamic = "force-dynamic";
 
@@ -57,7 +59,8 @@ export async function POST(): Promise<Response> {
   // Service role bypassa RLS: o filtro por organização é EXPLÍCITO e vem da org
   // ativa resolvida do cookie, nunca do corpo. Sem ele o update alcançaria os
   // avisos de todos os tenants da instalação.
-  const admin = createAdminClient();
+  // Com recorte de permissões, a sessão: a policy da Central segue a conversa, o negócio e o contato do aviso.
+  const admin = (await minhaPermissao(org.orgId))?.recorte ? await createClient() : createAdminClient();
   const { data, error } = await admin
     .from("agent_inbox_items")
     .update({ status: "resolved" })

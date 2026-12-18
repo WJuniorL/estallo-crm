@@ -5,6 +5,7 @@
  * vira `substituida` quando a v2 for efetivamente enviada
  * (app/api/v1/proposals/[id]/send/route.ts).
  */
+import { foraDoMeuAlcance } from "@/lib/permissoes/servidor";
 import { randomUUID } from "node:crypto";
 import { type NextRequest } from "next/server";
 import { z } from "zod";
@@ -36,6 +37,8 @@ export async function POST(req: NextRequest, ctx: Ctx): Promise<Response> {
   if (desligada) return desligada;
   const t = (texto: string) => traduzir(texto, authz.user.idioma);
   const { id } = await ctx.params;
+  const foraDoAlcance = await foraDoMeuAlcance("crm_proposals", id, authz.org.orgId, requestId);
+  if (foraDoAlcance) return foraDoAlcance;
   const parsedBody = bodySchema.safeParse(await req.json().catch(() => ({})));
   const motivo = parsedBody.success ? (parsedBody.data.motivo ?? null) : null;
   const admin = createAdminClient();

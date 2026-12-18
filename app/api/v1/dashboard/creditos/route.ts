@@ -1,4 +1,5 @@
 /** GET /api/v1/dashboard/creditos — os débitos por trás de "Créditos utilizados". manager+, como a aba IA. */
+import { exigirVisaoTotal } from "@/lib/permissoes/servidor";
 import { type NextRequest } from "next/server";
 import { z } from "zod";
 
@@ -16,6 +17,8 @@ const PAGINA = 1000;
 export async function GET(req: NextRequest): Promise<Response> {
   const d = await abrirDashboard(req, "manager", z.object({}));
   if (!d.ok) return d.response;
+  const semVisao = await exigirVisaoTotal(d.orgId, d.user, d.requestId);
+  if (semVisao) return semVisao;
   const admin = createAdminClient();
   const ler = (de: number) =>
     admin

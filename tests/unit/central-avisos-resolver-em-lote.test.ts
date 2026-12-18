@@ -32,6 +32,10 @@ import { requireRole } from "@/lib/auth/require-role";
 import { requireSupportWrite } from "@/lib/impersonate/support";
 import { createAdminClient } from "@/lib/supabase/admin";
 
+vi.mock("@/lib/permissoes/servidor", () => ({
+  minhaPermissao: async () => null, foraDoMeuAlcance: async () => null, recusaDoRecorte: async () => null,
+  exigirVisaoTotal: async () => null, canalForaDoMeuAlcance: async () => false,
+}));
 vi.mock("@/lib/auth/require-role", () => ({ requireRole: vi.fn() }));
 vi.mock("@/lib/supabase/admin", () => ({ createAdminClient: vi.fn() }));
 vi.mock("@/lib/impersonate/support", () => ({ requireSupportWrite: vi.fn(async () => null) }));

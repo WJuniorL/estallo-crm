@@ -21,16 +21,17 @@
  * responsável. Medir "quitadas" seria publicar um número que nenhuma linha apura,
  * que é o mesmo defeito do aviso que dizia "ninguém cumpriu ainda".
  *
- * ═══ CLIENT DE SESSÃO ═══
+ * ═══ CLIENTES ═══
  *
- * `event_log` tem isolamento por organização, e a RLS faz a tenancy. O filtro
- * explícito por `organization_id` continua no SQL porque um usuário pode
- * pertencer a mais de uma organização — a RLS deixaria passar as duas.
+ * O agente é lido pela sessão (a RLS faz a tenancy). As contagens de `event_log`
+ * vão pela chave de serviço, filtradas pela organização da sessão: a tabela fecha
+ * para quem tem recorte de permissões (migration 0751), e aqui só se contam turnos.
  */
 import { z } from "zod";
 
 import { fail, ok } from "@/lib/api/wrappers";
 import { requireRole } from "@/lib/auth/require-role";
+import { createAdminClient } from "@/lib/supabase/admin";
 import { createClient } from "@/lib/supabase/server";
 import { traduzir } from "@/lib/i18n/dicionario";
 
@@ -91,8 +92,11 @@ export async function GET(req: Request): Promise<Response> {
     if (error) throw new Error(error.message);
     return count ?? 0;
   }
+  // Contagens pela chave de serviço, com a organização da sessão: o payload de `event_log` traz trecho de mensagem e
+  // por isso a tabela fecha para quem tem recorte de permissões; aqui só se contam turnos de agente.
+  const admin = createAdminClient();
   function base() {
-    const q = db
+    const q = admin
       .from("event_log")
       .select("id", { count: "exact", head: true })
       .eq("organization_id", org!.orgId)

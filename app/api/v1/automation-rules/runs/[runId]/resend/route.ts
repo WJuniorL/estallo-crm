@@ -19,6 +19,7 @@ import type { NextRequest } from "next/server";
 import { ok, fail } from "@/lib/api/wrappers";
 import { audit } from "@/lib/audit";
 import { requireRole } from "@/lib/auth/require-role";
+import { exigirAlcanceParaAutomacao } from "@/lib/permissoes/servidor";
 import { createClient } from "@/lib/supabase/server";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { buildContext } from "@/lib/automation/engine";
@@ -52,6 +53,9 @@ export async function POST(_req: NextRequest, ctx: RouteCtx): Promise<Response> 
   if (!authz.ok) return authz.response;
   const t = (texto: string) => traduzir(texto, authz.user.idioma);
   const { user, org: activeOrg } = authz;
+  // Reenviar repete, pela chave de serviço, ações sobre um item que pode estar fora do alcance de quem pede.
+  const semAlcance = await exigirAlcanceParaAutomacao(activeOrg.orgId, user, requestId);
+  if (semAlcance) return semAlcance;
 
   const supabase = await createClient();
 

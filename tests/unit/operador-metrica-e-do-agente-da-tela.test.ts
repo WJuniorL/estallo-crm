@@ -31,6 +31,7 @@
  */
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
+import { createAdminClient } from "@/lib/supabase/admin";
 import { createClient } from "@/lib/supabase/server";
 import { registrarDesfecho } from "@/lib/agent-engine/agent/operator-turn";
 
@@ -42,6 +43,7 @@ vi.mock("@/lib/auth/require-role", () => ({
   }),
 }));
 vi.mock("@/lib/supabase/server", () => ({ createClient: vi.fn() }));
+vi.mock("@/lib/supabase/admin", () => ({ createAdminClient: vi.fn() }));
 
 import { GET } from "@/app/api/v1/ai/operator-metrics/route";
 
@@ -134,6 +136,7 @@ function fazerDb(eventos: Linha[]) {
 
 async function pedir(eventos: Linha[], query: string) {
   vi.mocked(createClient).mockResolvedValue(fazerDb(eventos) as never);
+  vi.mocked(createAdminClient).mockReturnValue(fazerDb(eventos) as never);
   const resp = await GET(new Request(`http://localhost/api/v1/ai/operator-metrics${query}`));
   const corpo = (await resp.json()) as {
     data?: { turnos: number; agiu: number; quisAgirENaoPode: number };

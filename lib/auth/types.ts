@@ -198,7 +198,8 @@ export interface AuthUser {
 }
 
 export interface ActiveOrg {
-  interface_settings?: InterfaceSettings;
+  /** `bloqueados`: módulos com "Sem acesso" pela permissão da pessoa — só apresentação, montado no layout. */
+  interface_settings?: InterfaceSettings & { bloqueados?: string[] };
   /** Moeda da organização — o rótulo do valor do negócio sai dela. */
   currency?: string | null;
   /** País da organização (ISO-3166 alpha-2); nulo = Brasil. */

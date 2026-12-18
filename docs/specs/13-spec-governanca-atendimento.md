@@ -188,6 +188,11 @@ estado mutável de alta frequência com a tabela que a RLS consulta em todo requ
 
 ### 3.5 `organizations.settings.routing` + `visibility_mode` (G5-01 / G4-01)
 
+> **Desde a migration 0751 (spec 23),** `visibility_mode` é só o padrão de quem não tem
+> departamento nem ajuste individual. Quem tem um dos dois segue a visibilidade do departamento
+> ou do ajuste, que vence este campo. A edição do roteamento mora só em Configurações ›
+> Distribuição de atendimento (o cartão de Equipe › Atendimento saiu).
+
 Config de org, não tabela — shape declarativo (Zod em `lib/schemas/`, mesmo
 padrão de `crm_pipelines.settings.fields`):
 

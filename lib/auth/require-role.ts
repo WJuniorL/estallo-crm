@@ -37,6 +37,8 @@ import { CODIGO_PLANO_EXPIRADO, TITULO_PLANO_EXPIRADO } from "@/lib/cobranca/pla
 import { traduzir } from "@/lib/i18n/dicionario";
 import { STATUS_OPERANTE, ehOperante, podeConsultarOrganizacao } from "@/lib/organizacao/operante";
 import { createClient } from "@/lib/supabase/server";
+import type { Acao } from "@/lib/permissoes/efetiva";
+import { recusaDoRecorte } from "@/lib/permissoes/servidor";
 
 export type RoleCheck =
   | { ok: true; user: AuthUser; org: ActiveOrg }
@@ -70,6 +72,8 @@ interface RequireRoleOpts {
   permiteOrgSuspensa?: boolean;
   /** GET que inicia uma operação, como conectar um canal ou autorizar uma conta. */
   exigeOrgOperante?: boolean;
+  /** Ação com permissão própria no módulo do `resource` (spec 23). */
+  acao?: Acao;
 }
 
 /** O 403 da org não operante — o MESMO em `requireRole` e em `orgAtivaDaApi`. */
@@ -158,6 +162,7 @@ export async function requireRole(min: Role, opts: RequireRoleOpts = {}): Promis
     organizationId,
     permiteOrgSuspensa = false,
     exigeOrgOperante = false,
+    acao,
   } = opts;
 
   const user = await loadAuthUser();
@@ -336,6 +341,9 @@ export async function requireRole(min: Role, opts: RequireRoleOpts = {}): Promis
       }),
     };
   }
+
+  const recusa = await recusaDoRecorte(org.orgId, { min, resource, acao, user, requestId });
+  if (recusa) return { ok: false, response: recusa };
 
   return { ok: true, user, org: { ...org, role: effectiveRole as Role } };
 }

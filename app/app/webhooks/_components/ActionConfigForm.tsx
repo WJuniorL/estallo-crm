@@ -6,6 +6,7 @@ import { useT } from "@/hooks/i18n/useT";
 import { MensagensForm } from "@/app/app/automations/_components/MensagensForm";
 import type { ItemDeEnvio } from "@/lib/automation/item-de-envio";
 import * as React from "react";
+import Link from "next/link";
 import { useQuery } from "@tanstack/react-query";
 
 import { Input } from "@/components/ui/input";
@@ -423,9 +424,28 @@ function AddTagForm({
 function AssignOwnerForm({ config, onChange }: FormProps<{ user_id: string }>) {
   const t = useT();
   const { data: members } = useAssignableMembers(true);
+  // A conversa segue a Distribuição de atendimento; esta ação só define o dono do NEGÓCIO.
+  const { data: roteamento } = useQuery({
+    queryKey: ["settings", "routing"],
+    queryFn: () => apiClient.get<{ data: { mode: string } }>("/api/v1/settings/routing"),
+    staleTime: 30_000,
+  });
+  const rodizioLigado = !!roteamento?.data.mode && roteamento.data.mode !== "manual";
   return (
     <div className="space-y-1">
-      <Label>{t("Atendente")}</Label>
+      <Label>{t("Responsável pelo negócio")}</Label>
+      <p className="text-xs text-muted-foreground">
+        {t("Define quem é dono do negócio. Quem recebe as conversas é decidido em")}{" "}
+        <Link href="/app/settings/atendimento" className="font-medium text-accent-text underline-offset-4 hover:underline">
+          {t("Distribuição de atendimento")}
+        </Link>
+        .
+      </p>
+      {rodizioLigado ? (
+        <p className="text-xs text-amber-700 dark:text-amber-400" data-testid="aviso-rodizio-ligado">
+          {t("O rodízio está ligado: a conversa pode ir para outra pessoa, diferente do dono do negócio.")}
+        </p>
+      ) : null}
       <Select value={config.user_id} onValueChange={(v) => onChange({ user_id: v })}>
         <SelectTrigger>
           <SelectValue placeholder={t("Escolha o atendente")} />

@@ -56889,6 +56889,17 @@ create policy crm_leads_select_recorte on public.crm_leads for select to authent
                           when 'meus' then crm_leads.owner_user_id is null or crm_leads.owner_user_id = r.eu
                           when 'somente_meus' then coalesce(crm_leads.owner_user_id = r.eu, false) else false end));
 
+-- ---- o atendimento custa 2 Otis Coins (migration 0754) ----
+create or replace function public.fn_otis_preco_do_atendimento()
+returns integer
+  language sql
+  immutable
+  set search_path to 'public', 'pg_temp'
+as $$ select 2 $$;
+
+revoke execute on function public.fn_otis_preco_do_atendimento() from public, anon, authenticated;
+grant execute on function public.fn_otis_preco_do_atendimento() to service_role;
+
 -- ---- VARREDURA anon: função nova nasce exposta em quem ATUALIZA (migration 0116) ----
 --
 -- ⚠️ DE PROPÓSITO, NENHUMA FUNÇÃO É CRIADA DEPOIS DESTE BLOCO. Apêndice que cria

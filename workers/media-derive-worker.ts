@@ -30,14 +30,21 @@ import { createPool } from "@/lib/agent-engine/db/pool";
 import { env } from "@/lib/env";
 import type { EventRow, HandlerResult } from "@/lib/event-log/dispatcher";
 import { deriveMediaText, type DeriveDeps } from "@/lib/messaging/media/derive";
-import { MARCADOR_NAO_LIDA, MidiaNaoLegivelError, TIPOS_DERIVAVEIS } from "@/lib/messaging/media/derivable";
+import {
+  MARCADOR_NAO_LIDA,
+  MidiaNaoLegivelError,
+  TIPOS_DERIVAVEIS,
+} from "@/lib/messaging/media/derivable";
 import { deriveVideoText } from "@/lib/messaging/media/video-derive";
 import {
   decidirTranscricao,
   type DecisaoDeTranscricao,
   type OrigemDaTranscricao,
 } from "@/lib/messaging/media/escada-de-transcricao";
-import type { TranscriptionProvider } from "@/lib/messaging/media/transcription";
+import {
+  custoDoWhisperCents,
+  type TranscriptionProvider,
+} from "@/lib/messaging/media/transcription";
 import { logger } from "@/lib/logger";
 import { coinsBloqueiam } from "@/lib/otis/gate";
 import { coinsDaChamada } from "@/lib/otis/precos";
@@ -117,9 +124,11 @@ export async function deriveMessageMedia(row: EventRow): Promise<HandlerResult> 
   // que espera a mídia da CONVERSA, segurava a resposta do texto seguinte até o
   // teto de 120s por uma leitura que nunca ia acontecer.
   const markSkipped = async (detail: string): Promise<HandlerResult> => {
-    await admin.from("messages")
+    await admin
+      .from("messages")
       .update({ media_derived_status: "skipped" })
-      .eq("id", msg.id).eq("organization_id", msg.organization_id);
+      .eq("id", msg.id)
+      .eq("organization_id", msg.organization_id);
     return { consumer_key, status: "skipped", detail };
   };
 
@@ -130,8 +139,10 @@ export async function deriveMessageMedia(row: EventRow): Promise<HandlerResult> 
   if (msg.metadata?.media_status === "expired") return markSkipped("expired by retention");
 
   if (!msg.media_storage_path) return markSkipped("no media");
-  if (msg.media_derived_status === "ready") return { consumer_key, status: "skipped", detail: "already derived" };
-  if (!TIPOS_DERIVAVEIS.has(msg.type)) return { consumer_key, status: "skipped", detail: `type ${msg.type}` };
+  if (msg.media_derived_status === "ready")
+    return { consumer_key, status: "skipped", detail: "already derived" };
+  if (!TIPOS_DERIVAVEIS.has(msg.type))
+    return { consumer_key, status: "skipped", detail: `type ${msg.type}` };
   // Vídeo é opt-in (custo: ffmpeg + N chamadas de visão): só deriva se algum agente
   // publicado da org tem video_frames_enabled=true (flag da migration 0058).
   if (msg.type === "video") {
@@ -148,10 +159,12 @@ export async function deriveMessageMedia(row: EventRow): Promise<HandlerResult> 
 
   /** O que o operador chama de "isto" — o aviso não pode falar em `msg.type`. */
   const rotuloDoTipo =
-    ({ image: "imagem", audio: "áudio", document: "documento", video: "vídeo" } as Record<
-      string,
-      string
-    >)[msg.type] ?? "mídia";
+    (
+      { image: "imagem", audio: "áudio", document: "documento", video: "vídeo" } as Record<
+        string,
+        string
+      >
+    )[msg.type] ?? "mídia";
 
   // Grava o MARCADOR junto do `failed`, e é o que separa "o agente não sabe que
   // existe arquivo" de "o agente sabe que não conseguiu ler".
@@ -174,13 +187,15 @@ export async function deriveMessageMedia(row: EventRow): Promise<HandlerResult> 
   // derivação é `failed` + a razão, gravada em `metadata.media_derived_motivo`,
   // que é o que o operador lê antes de sair mexendo em Provedores de IA.
   const markFailed = async (motivo: string) => {
-    await admin.from("messages")
+    await admin
+      .from("messages")
       .update({
         media_derived_text: MARCADOR_NAO_LIDA,
         media_derived_status: "failed",
         metadata: { ...(msg.metadata ?? {}), media_derived_motivo: motivo },
       })
-      .eq("id", msg.id).eq("organization_id", msg.organization_id)
+      .eq("id", msg.id)
+      .eq("organization_id", msg.organization_id)
       // A mesma guarda LGPD do caminho `ready` (#1991): `metadata` aqui é a
       // foto lida no começo, e a anonimização que acontecer no meio a zera —
       // regravá-la devolveria à linha redigida o que a cascata apagou.
@@ -189,7 +204,8 @@ export async function deriveMessageMedia(row: EventRow): Promise<HandlerResult> 
 
   try {
     const dl = await admin.storage.from("whatsapp-media").download(msg.media_storage_path);
-    if (dl.error || !dl.data) throw new Error(`storage_download_failed: ${dl.error?.message ?? "no_data"}`);
+    if (dl.error || !dl.data)
+      throw new Error(`storage_download_failed: ${dl.error?.message ?? "no_data"}`);
     const buffer = Buffer.from(await dl.data.arrayBuffer());
 
     // Chave e modelo da PLATAFORMA, para a visão e para a transcrição.
@@ -244,7 +260,12 @@ export async function deriveMessageMedia(row: EventRow): Promise<HandlerResult> 
 
     const deps = buildDeriveDeps(llm, decisao, row.organization_id, admin);
 
-    const text = await deriveMediaText(msg.type, buffer, msg.media_mime ?? "application/octet-stream", deps);
+    const text = await deriveMediaText(
+      msg.type,
+      buffer,
+      msg.media_mime ?? "application/octet-stream",
+      deps,
+    );
 
     // ─── Transcrição que veio VAZIA também é `failed` + motivo (#2171) ──────
     //
@@ -318,9 +339,7 @@ export async function deriveMessageMedia(row: EventRow): Promise<HandlerResult> 
     }
     if (row.attempts >= DRAIN_MAX_ATTEMPTS - 1) {
       logger.error("[media-derive] failed permanently", { message_id: msg.id, detail });
-      await markFailed(
-        `a derivação da ${rotuloDoTipo} falhou em todas as tentativas`,
-      );
+      await markFailed(`a derivação da ${rotuloDoTipo} falhou em todas as tentativas`);
       // ─── E AVISA. Desistir calado era o desfecho mais comum ────────────────
       //
       // As recusas que este worker já sabia explicar — modelo sem visão,
@@ -363,7 +382,15 @@ export async function deriveMessageMedia(row: EventRow): Promise<HandlerResult> 
 }
 
 function buildDeriveDeps(
-  llm: Pick<OrgLlmConfig, "provider" | "apiKey" | "defaultModel" | "orcamento" | "orcamentoIndisponivelPorque" | "origemDaChave">,
+  llm: Pick<
+    OrgLlmConfig,
+    | "provider"
+    | "apiKey"
+    | "defaultModel"
+    | "orcamento"
+    | "orcamentoIndisponivelPorque"
+    | "origemDaChave"
+  >,
   decisao: DecisaoDeTranscricao,
   orgId: string,
   admin: ReturnType<typeof createAdminClient>,
@@ -471,12 +498,20 @@ function buildDeriveDeps(
         provider: llm.provider,
         model: llm.defaultModel,
       });
-      await avisarMidiaNaoLida(orgId, "imagem", "a leitura de imagem não está disponível nesta instalação");
+      await avisarMidiaNaoLida(
+        orgId,
+        "imagem",
+        "a leitura de imagem não está disponível nesta instalação",
+      );
       return MARCADOR_NAO_LIDA;
     }
     const factory = registry[llm.provider];
     if (!factory) {
-      await avisarMidiaNaoLida(orgId, "imagem", "a leitura de imagem não está disponível nesta instalação");
+      await avisarMidiaNaoLida(
+        orgId,
+        "imagem",
+        "a leitura de imagem não está disponível nesta instalação",
+      );
       return MARCADOR_NAO_LIDA;
     }
     const modelo = llm.defaultModel ?? "";
@@ -506,7 +541,10 @@ function buildDeriveDeps(
           {
             role: "user",
             content: [
-              { type: "text", text: "Descreva objetivamente esta imagem em 1-2 frases, em português, para um atendente de vendas entender o que o cliente enviou. Se houver texto visível na imagem, transcreva-o em seguida." },
+              {
+                type: "text",
+                text: "Descreva objetivamente esta imagem em 1-2 frases, em português, para um atendente de vendas entender o que o cliente enviou. Se houver texto visível na imagem, transcreva-o em seguida.",
+              },
               // AI SDK v7: file part com mediaType (o antigo image part é deprecated).
               { type: "file", data: buffer, mediaType: mime.split(";")[0]! },
             ],
@@ -515,7 +553,12 @@ function buildDeriveDeps(
       });
     } catch (err) {
       registrarChamadaDeMidia(admin, orgId, () =>
-        linhaDeFalha(err, { purpose: PONTO_VISAO_DE_IMAGEM, provider: llm.provider, model: modelo, inicio }),
+        linhaDeFalha(err, {
+          purpose: PONTO_VISAO_DE_IMAGEM,
+          provider: llm.provider,
+          model: modelo,
+          inicio,
+        }),
       );
       throw err;
     }
@@ -549,7 +592,11 @@ function buildDeriveDeps(
       // como se ele não existisse. O aviso é o que dá ao operador a chance
       // de cadastrar a chave — sem ele, o sintoma é indistinguível de "o
       // agente é ruim".
-      await avisarMidiaNaoLida(orgId, "áudio", "a transcrição de áudio não está configurada nesta instalação");
+      await avisarMidiaNaoLida(
+        orgId,
+        "áudio",
+        "a transcrição de áudio não está configurada nesta instalação",
+      );
       return MARCADOR_NAO_LIDA;
     },
   };
@@ -608,7 +655,10 @@ function buildDeriveDeps(
     });
   // O degrau 3 é o modelo de conversa da organização: chamada de LLM cobrada
   // por token, então passa pelo teto antes de o áudio sair, como a visão.
-  const transcriberDoModelo = (servico: TranscriptionProvider, soCoins = false): TranscriptionProvider => ({
+  const transcriberDoModelo = (
+    servico: TranscriptionProvider,
+    soCoins = false,
+  ): TranscriptionProvider => ({
     transcribe: async (audio, mime) => {
       if (
         await barradoPeloTeto({
@@ -780,8 +830,11 @@ function comCustoRegistrado(
       const inicio = Date.now();
       let texto: string;
       let uso: TokenUsage | null = null;
+      let segundos: number | null = null;
       try {
-        if (servico.transcribeMedindo) {
+        if (servico.transcribeMedindoDuracao) {
+          ({ texto, segundos } = await servico.transcribeMedindoDuracao(audio, mime));
+        } else if (servico.transcribeMedindo) {
           ({ texto, uso } = await servico.transcribeMedindo(audio, mime));
         } else {
           texto = await servico.transcribe(audio, mime);
@@ -807,7 +860,7 @@ function comCustoRegistrado(
         output_tokens: uso?.outputTokens ?? 0,
         cache_read_tokens: uso?.cacheReadTokens ?? 0,
         cache_write_tokens: uso?.cacheWriteTokens ?? 0,
-        cost_cents: uso ? costCents(ctx.model, uso) : null,
+        cost_cents: uso ? costCents(ctx.model, uso) : custoDoWhisperCents(ctx.model, segundos),
         latency_ms: Date.now() - inicio,
       }));
       return texto;
@@ -846,8 +899,7 @@ export function textoDoAvisoDeMidiaNaoLida(aviso: {
     title: `O agente não conseguiu ler ${aviso.tipo} que o cliente enviou`,
     body:
       `Motivo: ${aviso.motivo}. ${aviso.consequencia} ` +
-      (aviso.paraResolver ??
-        "Se continuar acontecendo, avise o administrador da plataforma.") +
+      (aviso.paraResolver ?? "Se continuar acontecendo, avise o administrador da plataforma.") +
       (aviso.detalheTecnico ? ` ${DETALHE_TECNICO} ${aviso.detalheTecnico}` : ""),
   };
 }

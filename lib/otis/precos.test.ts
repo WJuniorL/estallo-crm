@@ -8,7 +8,9 @@ describe("preço fixo em Otis Coins", () => {
   });
 
   it("cobra a resposta ao cliente, não os passos embutidos nem a falha", () => {
-    expect(coinsDaChamada("agent_turn")).toBe(5);
+    expect(coinsDaChamada("agent_turn")).toBe(2);
+    expect(coinsDaChamada("transcricao_de_audio")).toBe(1);
+    expect(coinsDaChamada("visao_de_imagem")).toBe(1);
     expect(coinsDaChamada("jailbreak_detect")).toBe(0);
     expect(coinsDaChamada("agent_turn", true)).toBe(0);
     expect(coinsDaChamada("ponto_que_nao_existe")).toBe(0);

@@ -14,13 +14,13 @@ import {
 
 afterEach(() => vi.unstubAllEnvs());
 
-/** Saldo 4 para uma operação de 5; `falha` faz a leitura do saldo estourar. */
+/** Saldo 1 para uma operação de 2; `falha` faz a leitura do saldo estourar. */
 function gate(chave: string, falha = false) {
   vi.stubEnv("OTIS_COINS_ENFORCEMENT", chave);
   const query = vi.fn(async (sql: string, _params?: unknown[]) => {
     if (sql.includes("from otis_saldos")) {
       if (falha) throw new Error("banco fora");
-      return { rows: [{ saldo: 4, ja_cobrada: false }] };
+      return { rows: [{ saldo: 1, ja_cobrada: false }] };
     }
     return { rows: [] };
   });

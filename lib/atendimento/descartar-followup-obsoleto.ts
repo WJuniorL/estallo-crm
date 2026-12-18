@@ -4,9 +4,8 @@ import type { Logger } from "@/lib/agent-engine/obs/logger";
 import { claimOfJob } from "@/lib/agent-engine/queue/claim";
 import { cancelJob, type JobRow } from "@/lib/agent-engine/queue/queue";
 
-/** Descartar o turno não cancela a inscrição: pause/cancel continuam sendo
- * decisões do fluxo. O rastro permite retomar sem falso worker morto.
- * Só o worker (sem auth.uid de uma sessão) chama esta função.
+/** Descarta o turno de retorno agendado cuja fronteira de atendimento mudou: cancela o job
+ * sob o lease do worker. Só o worker (sem auth.uid de uma sessão) chama esta função.
  */
 export async function descartarFollowupObsoleto(
   pool: Pool,
@@ -26,10 +25,6 @@ export async function descartarFollowupObsoleto(
       [job.organization_id, job.id, workerId, claim.acquired_at],
     );
     if (rows.length) {
-      await tx.query(
-        `select fn_followup_turno_descartado($1,$2) where public.fn_autonomous_turn_revoked($1,$2)`,
-        [job.organization_id, job.id],
-      );
       await cancelJob(tx, job.id, workerId, "service_boundary_stale", claim.acquired_at);
     } else {
       // Não registra descarte nem altera o lease que já pertence a outro ciclo.

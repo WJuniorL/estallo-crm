@@ -34,22 +34,7 @@ type Detalhe = {
   conversation_id: string | null;
   outcome_source_kind: string | null;
   outcome_recorded_at: string | null;
-  recovery: {
-    result: string;
-    enrollment_id: string | null;
-    invalidated_at: string | null;
-    enrollment_status: string | null;
-    cancel_reason: string | null;
-  } | null;
   evidence_messages: Array<{ id: string; body: string | null; sent_at: string }>;
-};
-const RESULTS: Record<string, string> = {
-  started: "Recuperação iniciada",
-  other_flow: "Não iniciada: outro acompanhamento já está ativo.",
-  ambiguous: "Não iniciada: mais de um fluxo foi configurado para esta falta.",
-  not_configured: "Não iniciada: configure um fluxo e habilite-o em um assistente publicado.",
-  stale: "Não iniciada: o atendimento ou a resposta do cliente mudou.",
-  no_contact: "Sem contato vinculado. Este compromisso não inicia uma recuperação.",
 };
 export function DetalheDoCompromisso({
   id,
@@ -210,35 +195,10 @@ export function DetalheDoCompromisso({
                 )}
               </p>
             )}
-            {a.recovery ? (
-              <div className="rounded-lg border p-3" role="status">
-                <p>
-                  {t(
-                    a.recovery.invalidated_at && a.recovery.result === "started"
-                      ? "Recuperação iniciada e interrompida porque o cliente respondeu."
-                      : a.recovery.enrollment_status &&
-                          ["cancelled", "completed", "dead"].includes(a.recovery.enrollment_status)
-                        ? "Recuperação encerrada. Revise o próximo passo."
-                        : (RESULTS[a.recovery.result] ?? "Revise o próximo passo."),
-                  )}
-                </p>
-                {a.recovery.cancel_reason ? (
-                  <p className="mt-2 text-sm">{a.recovery.cancel_reason}</p>
-                ) : null}
-                {a.recovery.enrollment_id ? (
-                  <Link className="underline" href="/app/automations">
-                    {t("Abrir acompanhamento")}
-                  </Link>
-                ) : (
-                  <Link className="underline" href="/app/automations">
-                    {t("Revisar acompanhamentos")}
-                  </Link>
-                )}
-              </div>
-            ) : a.status === "no_show" && a.contact_id && a.outcome_recorded_at ? (
+            {a.status === "no_show" && a.contact_id && a.outcome_recorded_at ? (
               <div role="status" className="rounded-lg border p-3">
                 <p>
-                  {t("Falta confirmada. O resultado da recuperação ainda não está disponível.")}
+                  {t("Falta confirmada. As automações para falta ficam em Automações.")}
                 </p>
                 <Link className="underline" href="/app/automations">
                   {t("Revisar acompanhamentos")}

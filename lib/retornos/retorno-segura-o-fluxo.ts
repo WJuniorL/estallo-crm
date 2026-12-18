@@ -28,9 +28,9 @@
  *
  * Uma linha de `cron_jobs` `kind='at'`, `job_kind='followup_turn'`, agendada
  * (`enabled`, sem `cancelled_at` — ver `situacaoDoRetorno` em `retorno.ts`) e que
- * NÃO é o turno de um passo de fluxo. O motor de fluxo enfileira os próprios
+ * NÃO é o turno de um passo de fluxo. O motor de Follow-up (removido) enfileirava os próprios
  * passos na mesma tabela e no mesmo `job_kind`, com `followup_enrollment_id` no
- * payload; contá-los faria cada fluxo segurar a si mesmo.
+ * payload; o filtro segue valendo para as linhas históricas.
  */
 import type { SupabaseClient } from "@supabase/supabase-js";
 

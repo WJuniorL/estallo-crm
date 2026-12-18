@@ -78,10 +78,6 @@ const PROVA_PROPRIA: readonly Excecao[] = [
   { tabela: "departments", razao: "tests/invariants/permissoes-departamentos.test.ts — JWT de duas organizações: membro lê os departamentos da própria (controle positivo) e 0 da outra nos dois sentidos; só o admin escreve; FK composta impede apontar para departamento de outra organização." },
   { tabela: "atendimento_episodios", razao: "tests/invariants/dashboard-tres-abas.test.ts — dois gestores por JWT: cada um lê só os episódios da própria organização, nos dois sentidos; atendente no modo só os seus não vê a conversa do colega; authenticated não escreve e anon não lê." },
   { tabela: "presence_sessions", razao: "tests/invariants/presenca-sessoes.test.ts — JWT de dois tenants: cada um lê só as próprias sessões (controle positivo 1, cross-org 0 nos dois sentidos); nenhum papel do PostgREST tem INSERT/UPDATE/DELETE/TRUNCATE — quem escreve é o gatilho." },
-  { tabela: "followup_execution_steps", razao: "tests/invariants/automacoes-execucoes-inspecionaveis.test.ts — dois managers por JWT, leitura positiva própria e zero do vizinho nos dois sentidos; member vê resumo e a sessão não escreve." },
-  { tabela: "followup_execution_attempts", razao: "tests/invariants/automacoes-execucoes-inspecionaveis.test.ts — dois managers por JWT com tentativas reais A/B, controle positivo e zero cross-org nos dois sentidos; viewer não lê e authenticated não escreve." },
-  { tabela: "followup_execution_attempt_jobs", razao: "tests/invariants/automacoes-execucoes-inspecionaveis.test.ts — dois managers por JWT com vínculos reais A/B, controle positivo e zero cross-org nos dois sentidos; viewer e agent não leem; a sessão não insere nem apaga; a FK recusa job ou tentativa de outra organização até com service role." },
-  { tabela: "followup_execution_effects", razao: "tests/invariants/automacoes-execucoes-inspecionaveis.test.ts — dois managers por JWT com recibos reais A/B, controle positivo e zero cross-org nos dois sentidos; viewer não lê e authenticated não escreve." },
   { tabela: "conversation_pins", razao: "tests/invariants/conversas-fixadas-rls.test.ts — JWT de dois tenants e dois usuários na mesma org: só os próprios pins, leitura cross-org zero e escrita de conversa/usuário alheios recusada." },
   { tabela: "crm_lead_products", razao: "tests/invariants/produtos-no-negocio.test.ts — dois tenants por JWT (agent): leitura local e ZERO do vizinho, insert em lead de outra org recusado (nas duas formas de organization_id), anon sem grant; e a trigger do valor do lead." },
   { tabela: "jev_router_decisions", razao: "tests/invariants/roteador-decisoes.test.ts — dois tenants por JWT: leitura local, zero do vizinho; anon sem leitura, authenticated sem escrita; poda com piso no banco." },
@@ -96,7 +92,6 @@ const PROVA_PROPRIA: readonly Excecao[] = [
   { tabela: "channel_routing_policies", razao: "tests/invariants/channel-routing.test.ts — dois tenants reais, leitura positiva local e negativa cruzada por JWT; FK composta rejeita canal de outra org" },
   { tabela: "channel_routing_responsibles", razao: "tests/invariants/channel-routing.test.ts — JWT do tenant B não lê responsáveis de A; revogação remove vínculo e claim revalida membro ativo" },
   { tabela: "channel_connection_requests", razao: "tests/invariants/channel-routing.test.ts — recibo privado sem SELECT authenticated; reserva admin com MFA e finalização service-only cercada por org e lease" },
-  { tabela: "appointment_recovery_receipts", razao: "tests/invariants/agenda-presenca-acl.test.ts — leitura/escrita direta anon/authenticated negadas, escrita service_role negada e RPC service-only valida a tupla org/evento nos dois sentidos A/B" },
   { tabela: "event_service_origins", razao: "tests/invariants/service-event-origin.test.ts — recibo server-only, authenticated sem leitura/escrita, RPC rejeita tenant B real" },
   { tabela: "platform_support_sessions", razao: "tests/invariants/suporte-temporario.test.ts — grant por sessão, readonly e nenhuma escrita direta authenticated" },
   {
@@ -188,25 +183,6 @@ const PROVA_PROPRIA: readonly Excecao[] = [
   {
     tabela: "calendar_locations",
     razao: "tests/invariants/agenda-rls.test.ts — mesmo `it.each` de TABELAS_DA_AGENDA.",
-  },
-  {
-    tabela: "followup_flow_versions",
-    razao:
-      "tests/invariants/followup-schema.test.ts — `FOLLOWUP_TABLES`, com " +
-      "\"user of org A reads 0 rows of org B\" por tabela (mesmo molde de " +
-      "rls-isolation.test.ts).",
-  },
-  {
-    tabela: "followup_flow_pointers",
-    razao: "tests/invariants/followup-schema.test.ts — mesmo laço de FOLLOWUP_TABLES.",
-  },
-  {
-    tabela: "followup_enrollments",
-    razao: "tests/invariants/followup-schema.test.ts — mesmo laço de FOLLOWUP_TABLES.",
-  },
-  {
-    tabela: "followup_enrollment_events",
-    razao: "tests/invariants/followup-schema.test.ts — mesmo laço de FOLLOWUP_TABLES.",
   },
   {
     tabela: "service_scripts",

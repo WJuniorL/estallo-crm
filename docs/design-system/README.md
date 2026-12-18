@@ -38,6 +38,7 @@ Este conjunto aplica o Brand System ao CRM, sob a doutrina de `CLAUDE.md`. Specs
 | [18 — Input, Textarea, Label e Select](18-campos.md)                         | Campos, estados e lista do select   |
 | [19 — Diálogo, gaveta, menu, balão, dica e abas](19-sobreposicoes-e-abas.md) | Sobreposições e abas                |
 | [20 — Selects nos formulários](20-selects-nos-formularios.md)                | Combobox como select de formulário  |
+| [21 — Card e Tabela](21-card-e-tabela.md)                                    | Card, KPI e tabela                  |
 | [Fluxos de tela](screen-flow/README.md)                                      | Jornadas, estados e acessibilidade  |
 
 ## Implementação e escopo atual

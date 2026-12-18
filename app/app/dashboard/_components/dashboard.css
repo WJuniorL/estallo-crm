@@ -947,8 +947,11 @@
     text-align: left;
     font-variant-numeric: tabular-nums;
   }
+  .data-table tbody tr {
+    height: var(--ui-table-row);
+  }
   .data-table th {
-    font-weight: 450;
+    font-weight: 600;
     font-size: 0.8125rem;
     color: var(--d-muted);
     padding: 12px 20px;

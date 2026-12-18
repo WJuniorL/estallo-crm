@@ -61,7 +61,7 @@ export async function GET(req: NextRequest, ctx: RouteCtx): Promise<Response> {
   const requestId = randomUUID();
 
   // Escopo primeiro: papel, org e idioma vêm do JWT, não do caminho.
-  const authz = await requireRole("agent", { requestId, resource: "conversations" });
+  const authz = await requireRole("agent", { requestId, resource: "conversations", acao: "exportar" });
   if (!authz.ok) return authz.response;
   const t = (texto: string) => traduzir(texto, authz.user.idioma);
 

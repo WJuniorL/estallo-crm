@@ -34,7 +34,7 @@ function opcoesDeCookie(sameSite: "strict" | "lax") {
   };
 }
 
-async function clienteDeServidor(sameSite: "strict" | "lax") {
+async function clienteDeServidor(sameSite: "strict" | "lax", cabecalhos?: Record<string, string>) {
   const cookieStore = await cookies();
 
   return createServerClient(
@@ -51,6 +51,7 @@ async function clienteDeServidor(sameSite: "strict" | "lax") {
           urlDoSupabaseNoServidor(env.SUPABASE_SERVER_URL, env.NEXT_PUBLIC_SUPABASE_URL),
           env.NEXT_PUBLIC_SUPABASE_URL,
         ),
+        ...(cabecalhos ? { headers: cabecalhos } : {}),
       },
       cookies: {
         getAll() {
@@ -74,6 +75,14 @@ async function clienteDeServidor(sameSite: "strict" | "lax") {
 
 export async function createClient() {
   return clienteDeServidor("strict");
+}
+
+/**
+ * O mesmo cliente de sessão, para RELATÓRIOS: o cabeçalho faz `fn_meus_recortes` apertar conversas e negócios até o
+ * nível de Relatórios da pessoa (spec 23). Só aperta — quem forja o cabeçalho vê menos, nunca mais.
+ */
+export async function createClientDeRelatorio() {
+  return clienteDeServidor("strict", { "x-estallo-recorte": "relatorios" });
 }
 
 /**

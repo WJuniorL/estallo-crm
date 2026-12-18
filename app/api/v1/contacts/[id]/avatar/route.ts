@@ -13,6 +13,7 @@
  * anonimização é irreversível por contrato, e uma rota de leitura não pode ser
  * a brecha que devolve o rosto de quem pediu remoção.
  */
+import { foraDoMeuAlcance } from "@/lib/permissoes/servidor";
 import { randomUUID } from "node:crypto";
 import type { NextRequest } from "next/server";
 
@@ -59,6 +60,8 @@ export async function GET(
   if (!activeOrg) {
     return fail("no_active_org", "No active organization.", 403, { requestId });
   }
+  const foraDoAlcance = await foraDoMeuAlcance("contacts", id, activeOrg.orgId, requestId);
+  if (foraDoAlcance) return foraDoAlcance;
 
   const admin = createAdminClient();
   // Service role bypassa RLS: o filtro por organization_id é obrigatório e vem

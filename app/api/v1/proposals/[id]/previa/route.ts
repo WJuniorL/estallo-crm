@@ -1,4 +1,5 @@
 // app/api/v1/proposals/[id]/previa/route.ts
+import { foraDoMeuAlcance } from "@/lib/permissoes/servidor";
 import { randomUUID } from "node:crypto";
 import { type NextRequest } from "next/server";
 
@@ -33,6 +34,8 @@ export async function GET(_req: NextRequest, ctx: Ctx): Promise<Response> {
   if (desligada) return desligada;
   const t = (texto: string) => traduzir(texto, authz.user.idioma);
   const { id } = await ctx.params;
+  const foraDoAlcance = await foraDoMeuAlcance("crm_proposals", id, authz.org.orgId, requestId);
+  if (foraDoAlcance) return foraDoAlcance;
   const admin = createAdminClient();
 
   // `organization_id` vem do cookie (fonte confiável), nunca do path: proposta

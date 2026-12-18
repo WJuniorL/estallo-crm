@@ -27,7 +27,7 @@ export async function POST(req: NextRequest): Promise<Response> {
   const supportDenied = await requireSupportWrite();
   if (supportDenied) return supportDenied;
   const requestId = randomUUID();
-  const authz = await requireRole("agent", { requestId, resource: "contacts" });
+  const authz = await requireRole("agent", { requestId, resource: "contacts", acao: "exportar" });
   if (!authz.ok) return authz.response;
 
   const corpo = z.object({ alvo: alvoSchema }).strict().safeParse(await req.json().catch(() => null));

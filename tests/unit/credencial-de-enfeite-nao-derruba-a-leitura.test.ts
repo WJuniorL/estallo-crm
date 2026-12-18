@@ -222,17 +222,18 @@ describe("credencial de enfeite não derruba a leitura (#754)", () => {
     expect(iTenancy, "quem não é da organização lê o CPF antes da checagem").toBeLessThan(iDecifra);
     expect(iAudit, "decrypt sairia sem deixar rastro").toBeLessThan(iDecifra);
 
-    // Quem instala (baseline) e quem atualiza (migration 0597) recebem igual.
-    const arquivo0597 = readdirSync(MIGRATIONS).find((n) => n.includes("_0597_"));
-    expect(arquivo0597, "migration 0597 não está em supabase/migrations/").toBeTruthy();
-    const naMigration = definicoesDeFuncao(
-      readFileSync(join(MIGRATIONS, arquivo0597!), "utf8"),
-      "decrypt_cpf",
-    );
-    expect(naMigration.length, "a migration não define decrypt_cpf").toBe(1);
+    // Quem instala (baseline) e quem atualiza recebem igual. Vale a ÚLTIMA migration que define a função: a 0597 a
+    // criou e a 0751 a redefiniu com a guarda do recorte de permissões.
+    const queDefinem = readdirSync(MIGRATIONS)
+      .filter((n) => n.endsWith(".sql"))
+      .sort()
+      .map((n) => ({ n, defs: definicoesDeFuncao(readFileSync(join(MIGRATIONS, n), "utf8"), "decrypt_cpf") }))
+      .filter((m) => m.defs.length > 0);
+    expect(queDefinem.length, "nenhuma migration define decrypt_cpf").toBeGreaterThan(0);
+    const ultima = queDefinem.at(-1)!;
     expect(
-      naMigration[0]!.corpo,
-      "corpo divergente entre baseline (install) e migration 0597 (update)",
+      ultima.defs.at(-1)!.corpo,
+      `corpo divergente entre baseline (install) e ${ultima.n} (update)`,
     ).toBe(corpo);
   });
 });

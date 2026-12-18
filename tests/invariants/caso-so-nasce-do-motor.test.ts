@@ -125,10 +125,12 @@ function privilegiosDe(papel: string, tabela: string): string[] {
 }
 
 /** Policies da tabela, como `nome:comando`, com o comando em letra por extenso. */
-function policiesDe(tabela: string): string[] {
+function policiesDe(tabela: string, soPermissivas = false): string[] {
+  // RESTRICTIVE só retira acesso (o recorte de permissões da 0751 é `for all`): nunca é porta de escrita.
   return sql(`
     select coalesce(string_agg(policyname || ':' || cmd, ',' order by policyname), '')
-      from pg_policies where schemaname = 'public' and tablename = '${tabela}';
+      from pg_policies where schemaname = 'public' and tablename = '${tabela}'
+       ${soPermissivas ? "and permissive = 'PERMISSIVE'" : ""};
   `)
     .trim()
     .split(",")
@@ -323,7 +325,7 @@ describe("0279 — a escrita das três tabelas do caso sai de `authenticated`", 
   });
 
   it.each(TABELAS)("`%s` fica sem policy permissiva de escrita — a origem (B) também fecha", (tabela) => {
-    const escrita = policiesDe(tabela).filter((p) => /:(INSERT|UPDATE|DELETE|ALL)$/.test(p));
+    const escrita = policiesDe(tabela, true).filter((p) => /:(INSERT|UPDATE|DELETE|ALL)$/.test(p));
     expect(escrita, `${tabela} ainda tem policy de escrita: ${escrita.join(", ")}`).toEqual([]);
   });
 

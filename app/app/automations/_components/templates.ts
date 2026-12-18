@@ -51,12 +51,12 @@ export const BIBLIOTECA_DE_MODELOS: ModeloDaBiblioteca[] = [
   },
   {
     id: "distribuicao-de-novos-leads",
-    titulo: "Distribuição de novos leads",
+    titulo: "Definir responsável pelo novo negócio",
     categoria: "Vendas",
-    descricao: "Direcione novos contatos para um responsável e organize o atendimento.",
+    descricao: "Defina quem é dono de cada negócio novo. A distribuição das conversas fica em Distribuição de atendimento.",
     destaque: true,
     modelo: {
-      name: "Distribuição de novos leads",
+      name: "Definir responsável pelo novo negócio",
       trigger_event: "lead.created",
       actions: [{ type: "assign_owner", config: { user_id: "" } }],
     },

@@ -1,0 +1,166 @@
+{
+  "schema_version": 1,
+  "diagram_type": "architecture",
+  "meta": {
+    "title": "Departamentos e permissões",
+    "subtitle": "O papel é o teto; a regra vale no banco",
+    "output": "departamentos-permissoes.html",
+    "quality_profile": "standard"
+  },
+  "lanes": [
+    {
+      "id": "app",
+      "label": "Aplicativo"
+    },
+    {
+      "id": "db",
+      "label": "Banco"
+    },
+    {
+      "id": "humano",
+      "label": "Pessoa"
+    }
+  ],
+  "mainPath": [
+    "tela_dep",
+    "api",
+    "tabelas",
+    "efetiva",
+    "rls",
+    "menu"
+  ],
+  "nodes": [
+    {
+      "id": "tela_dep",
+      "lane": "humano",
+      "col": 0,
+      "type": "ui",
+      "label": "Equipe › Departamentos e Equipe › pessoa › Permissões (admin)"
+    },
+    {
+      "id": "api",
+      "lane": "app",
+      "col": 1,
+      "type": "service",
+      "label": "/api/v1/departments e /api/v1/team/[user_id]/permissions: Zod, idempotência, auditoria"
+    },
+    {
+      "id": "tabelas",
+      "lane": "db",
+      "col": 2,
+      "type": "database",
+      "label": "departments + user_organizations.department_id / permission_overrides (0751)"
+    },
+    {
+      "id": "efetiva",
+      "lane": "db",
+      "col": 3,
+      "type": "database",
+      "label": "fn_permissao_efetiva: ajuste → departamento → padrão → teto do papel"
+    },
+    {
+      "id": "rls",
+      "lane": "db",
+      "col": 4,
+      "type": "database",
+      "label": "Policies RESTRICTIVE recorte_permissoes em conversas, negócios, contatos, canais, funis e derivadas"
+    },
+    {
+      "id": "rotas",
+      "lane": "app",
+      "col": 4,
+      "type": "service",
+      "label": "requireRole → recusaDoRecorte: módulo fechado, excluir, exportar (authz.denied)"
+    },
+    {
+      "id": "roteador",
+      "lane": "app",
+      "col": 5,
+      "type": "service",
+      "label": "Roteador, atribuição e push: fn_usuarios_que_atendem / alcançam a conversa"
+    },
+    {
+      "id": "otis",
+      "lane": "app",
+      "col": 5,
+      "type": "service",
+      "label": "Otis: ferramentas por módulo, leitura como a pessoa com recorte de relatório"
+    },
+    {
+      "id": "menu",
+      "lane": "humano",
+      "col": 6,
+      "type": "ui",
+      "label": "Menu e casca: módulo Sem acesso some e a página recusa"
+    },
+    {
+      "id": "aviso",
+      "lane": "humano",
+      "col": 6,
+      "type": "ui",
+      "label": "Central: «<nome> tem itens que não enxerga mais» para o admin"
+    }
+  ],
+  "edges": [
+    {
+      "id": "e1",
+      "from": "tela_dep",
+      "to": "api",
+      "label": "salva departamento ou ajuste"
+    },
+    {
+      "id": "e2",
+      "from": "api",
+      "to": "tabelas",
+      "label": "grava com CHECK fn_permissoes_validas"
+    },
+    {
+      "id": "e3",
+      "from": "tabelas",
+      "to": "efetiva",
+      "label": "lido por"
+    },
+    {
+      "id": "e4",
+      "from": "efetiva",
+      "to": "rls",
+      "label": "decide o que a sessão vê"
+    },
+    {
+      "id": "e5",
+      "from": "efetiva",
+      "to": "rotas",
+      "label": "fn_minha_permissao"
+    },
+    {
+      "id": "e6",
+      "from": "efetiva",
+      "to": "roteador",
+      "label": "quem atende o canal"
+    },
+    {
+      "id": "e7",
+      "from": "rls",
+      "to": "otis",
+      "label": "recorta as leituras"
+    },
+    {
+      "id": "e8",
+      "from": "efetiva",
+      "to": "menu",
+      "label": "módulos fechados no layout"
+    },
+    {
+      "id": "e9",
+      "from": "api",
+      "to": "aviso",
+      "label": "fn_itens_fora_do_alcance > 0"
+    },
+    {
+      "id": "e10",
+      "from": "aviso",
+      "to": "tela_dep",
+      "label": "laço de retorno: admin revê a permissão"
+    }
+  ]
+}

@@ -248,10 +248,10 @@ Mensagens curtas, uma pergunta por vez, sem termos jurídicos sem explicação. 
    por **tipo de atendimento** (Agenda › Tipos de atendimento), um por área, cada um com
    `default_owner_user_id` = o advogado daquela área; o agente lê `crm_list_event_types` e casa a
    área diagnosticada com o tipo certo.
-3. **Sigilo profissional entre áreas não é resolvido pelo produto hoje.** `user_pipeline_access`
-   (permissão por pipeline) não está no MVP — qualquer `agent`/`manager` com acesso ao funil
-   "Consultas" enxerga os casos de todas as áreas, não só a sua. Avise o escritório disso antes de
-   publicar; não é algo para contornar com RLS/SQL fora de migration.
+3. **Sigilo profissional entre áreas: use departamentos.** Em Equipe › Departamentos, crie um
+   departamento por área com os funis e canais dela e a visibilidade "Do departamento"; quem fica
+   fora não vê os casos, nem pela busca nem pelo Otis. O administrador vê tudo, e quem não tem
+   departamento segue a regra de "O que cada atendente enxerga".
 
 **Campos do funil** (`Configurações › Funis` → campos personalizados, não pede migration):
 `area_direito` (select, com as áreas que o escritório atende), `urgencia` (select: Alta/Média/

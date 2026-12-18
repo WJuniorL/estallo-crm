@@ -84,10 +84,16 @@ export async function openSharedContactConversation(
   admin: Admin,
   organizationId: string,
   input: OpenSharedContactInput,
+  /**
+   * Cliente da SESSÃO de quem tem recorte de permissões (spec 23). Com ele, canal, contato e conversa existente são
+   * conferidos pelo que a pessoa enxerga: quem só vê o número X não abre por Y nem puxa para X a conversa de Y.
+   */
+  leitor?: Admin,
 ): Promise<OpenSharedContactResult> {
-  const sessionId = input.channel_session_id ?? (await sessaoProntaParaEnvio(admin, organizationId));
+  const ver = leitor ?? admin;
+  const sessionId = input.channel_session_id ?? (await sessaoProntaParaEnvio(ver, organizationId));
   if (!sessionId) throw new Error("session_not_found");
-  const { data: session, error: sessErr } = await admin
+  const { data: session, error: sessErr } = await ver
     .from("channel_sessions")
     .select("id")
     .eq("organization_id", organizationId)
@@ -96,7 +102,7 @@ export async function openSharedContactConversation(
   if (sessErr) throw new Error(sessErr.message);
   if (!session) throw new Error("session_not_found");
 
-  const contactId = await resolveContactId(admin, organizationId, input);
+  const contactId = await resolveContactId(input.contact_id && leitor ? leitor : admin, organizationId, input);
   // Abrir conversa com pessoal é escrita para fora da operação (spec 21, etapa
   // 12): o ponto único recusa — vale para a rota `open-with-contact` e para a
   // tool MCP, que passam por aqui. O `send` recusaria depois, mas a conversa
@@ -121,6 +127,17 @@ export async function openSharedContactConversation(
     .eq("is_group", false)
     .eq("channel", "whatsapp")
     .maybeSingle();
+  if (antes && leitor) {
+    const { data: vista } = await leitor
+      .from("conversations")
+      .select("id")
+      .eq("organization_id", organizationId)
+      .eq("contact_id", contactId)
+      .eq("is_group", false)
+      .eq("channel", "whatsapp")
+      .maybeSingle();
+    if (!vista) throw new Error("conversation_out_of_scope");
+  }
   const conversationId = await ensureConversation(
     admin,
     organizationId,

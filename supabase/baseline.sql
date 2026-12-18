@@ -58299,19 +58299,67 @@ update public.agent_inbox_items
    and kind in ('followup_sem_agente', 'followup_dead');
 
 -- As regras de isolamento do motor saem junto das tabelas (texto literal: o update.sh de releases antigas lê o texto).
-drop policy if exists followup_enrollments_select on public.followup_enrollments;
-drop policy if exists followup_enrollments_insert on public.followup_enrollments;
-drop policy if exists followup_enrollments_update on public.followup_enrollments;
-drop policy if exists followup_enrollments_delete on public.followup_enrollments;
-drop policy if exists followup_flow_pointers_select on public.followup_flow_pointers;
-drop policy if exists followup_flow_pointers_insert on public.followup_flow_pointers;
-drop policy if exists followup_flow_pointers_update on public.followup_flow_pointers;
-drop policy if exists followup_flow_pointers_delete on public.followup_flow_pointers;
-drop policy if exists followup_enrollment_events_select on public.followup_enrollment_events;
-drop policy if exists followup_enrollment_events_insert on public.followup_enrollment_events;
-drop policy if exists followup_flow_versions_select on public.followup_flow_versions;
-drop policy if exists followup_flow_versions_delete on public.followup_flow_versions;
-drop policy if exists followup_execution_steps_select on public.followup_execution_steps;
-drop policy if exists followup_execution_attempts_select on public.followup_execution_attempts;
-drop policy if exists followup_execution_effects_select on public.followup_execution_effects;
-drop policy if exists followup_execution_attempt_jobs_select on public.followup_execution_attempt_jobs;
+do $pol0751$
+begin
+  if to_regclass('public.followup_enrollments') is not null then
+    drop policy if exists followup_enrollments_select on public.followup_enrollments;
+    drop policy if exists followup_enrollments_insert on public.followup_enrollments;
+    drop policy if exists followup_enrollments_update on public.followup_enrollments;
+    drop policy if exists followup_enrollments_delete on public.followup_enrollments;
+  end if;
+end
+$pol0751$;
+do $pol0751$
+begin
+  if to_regclass('public.followup_flow_pointers') is not null then
+    drop policy if exists followup_flow_pointers_select on public.followup_flow_pointers;
+    drop policy if exists followup_flow_pointers_insert on public.followup_flow_pointers;
+    drop policy if exists followup_flow_pointers_update on public.followup_flow_pointers;
+    drop policy if exists followup_flow_pointers_delete on public.followup_flow_pointers;
+  end if;
+end
+$pol0751$;
+do $pol0751$
+begin
+  if to_regclass('public.followup_enrollment_events') is not null then
+    drop policy if exists followup_enrollment_events_select on public.followup_enrollment_events;
+    drop policy if exists followup_enrollment_events_insert on public.followup_enrollment_events;
+  end if;
+end
+$pol0751$;
+do $pol0751$
+begin
+  if to_regclass('public.followup_flow_versions') is not null then
+    drop policy if exists followup_flow_versions_select on public.followup_flow_versions;
+    drop policy if exists followup_flow_versions_delete on public.followup_flow_versions;
+  end if;
+end
+$pol0751$;
+do $pol0751$
+begin
+  if to_regclass('public.followup_execution_steps') is not null then
+    drop policy if exists followup_execution_steps_select on public.followup_execution_steps;
+  end if;
+end
+$pol0751$;
+do $pol0751$
+begin
+  if to_regclass('public.followup_execution_attempts') is not null then
+    drop policy if exists followup_execution_attempts_select on public.followup_execution_attempts;
+  end if;
+end
+$pol0751$;
+do $pol0751$
+begin
+  if to_regclass('public.followup_execution_effects') is not null then
+    drop policy if exists followup_execution_effects_select on public.followup_execution_effects;
+  end if;
+end
+$pol0751$;
+do $pol0751$
+begin
+  if to_regclass('public.followup_execution_attempt_jobs') is not null then
+    drop policy if exists followup_execution_attempt_jobs_select on public.followup_execution_attempt_jobs;
+  end if;
+end
+$pol0751$;

@@ -506,9 +506,35 @@ function redefinicoesIntermediarias(sql: string): string[] {
 
 function proibidos(achados: Par[]): string[] {
   return achados
-    .filter((p) => p.guarda !== "condicao")
+    .filter((p) => p.guarda !== "condicao" && !REMOVIDOS_DE_PROPOSITO.has(p.nome))
     .map((p) => `${p.nome}: criado na linha ${p.linhaDaCriacao}, derrubado na ${p.linhaDoDrop}`);
 }
+
+/**
+ * Policies e gatilhos que o apêndice da migration 0751 remove DE PROPÓSITO e para sempre (o motor de Follow-up saiu
+ * do banco). O dump ainda os cria no início do arquivo e o apêndice os derruba no fim; a cerca os veria como
+ * "criado e derrubado a cada install/update". Aqui a remoção é definitiva, não uma recriação adiada, e a regra que
+ * a cerca protege — a regra antiga voltar a valer entre as duas pontas — não tem o que proteger: as tabelas somem
+ * na mesma passada. As linhas literais de `drop policy` existem porque o `update.sh` de releases antigas deriva
+ * as regras de isolamento esperadas do TEXTO do baseline (último verbo vence).
+ *
+ * Lista fechada: objeto novo criado e derrubado continua reprovando.
+ */
+const REMOVIDOS_DE_PROPOSITO = new Set([
+  ...["followup_enrollments", "followup_flow_pointers"].flatMap((t) =>
+    ["select", "insert", "update", "delete"].map((o) => `${t}_${o} on ${t}`),
+  ),
+  "followup_enrollment_events_select on followup_enrollment_events",
+  "followup_enrollment_events_insert on followup_enrollment_events",
+  "followup_flow_versions_select on followup_flow_versions",
+  "followup_flow_versions_delete on followup_flow_versions",
+  "followup_execution_steps_select on followup_execution_steps",
+  "followup_execution_attempts_select on followup_execution_attempts",
+  "followup_execution_effects_select on followup_execution_effects",
+  "followup_execution_attempt_jobs_select on followup_execution_attempt_jobs",
+  "followup_redigir_ao_anonimizar on contacts",
+  "trg_appointment_inbound on messages",
+]);
 
 const nomes = (achados: Par[]) => [...new Set(achados.map((p) => p.nome))].sort();
 const nomesProibidos = (achados: Par[]) => nomes(achados.filter((p) => p.guarda !== "condicao"));

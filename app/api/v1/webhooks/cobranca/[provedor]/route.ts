@@ -65,7 +65,10 @@ export async function POST(req: NextRequest, { params }: Rota) {
     const balde = ipDoCliente(req.headers) ?? "sem-proxy";
     const taxa = await checkRateLimit(`cobranca-webhook-recusado:${balde}`, RECUSAS_POR_MINUTO, 60);
     if (!taxa.allowed) {
-      return fail("rate_limited", "Muitos avisos recusados seguidos.", 429, { requestId, headers: { "Retry-After": "60" } });
+      return fail("rate_limited", "Muitos avisos recusados seguidos.", 429, {
+        requestId,
+        headers: { "Retry-After": "60" },
+      });
     }
     logger.warn("cobranca.webhook_recusado", { provedor, motivo: "assinatura_invalida" });
     // Recusa de segurança deixa rastro que o dono VÊ: a Visão geral conta estas
@@ -93,7 +96,8 @@ export async function POST(req: NextRequest, { params }: Rota) {
       return ok({ recebido: true, estorno: estado }, { requestId });
     } catch (erro) {
       logger.warn("cobranca.estorno_nao_reconciliado", {
-        request_id: requestId, codigo: erro instanceof Error ? erro.name : null,
+        request_id: requestId,
+        codigo: erro instanceof Error ? erro.name : null,
       });
       return fail("unavailable", "Tente de novo em instantes.", 503, { requestId });
     }
@@ -103,20 +107,27 @@ export async function POST(req: NextRequest, { params }: Rota) {
   // A recarga de Otis Coins diz de quem é nos metadados (a empresa pode nem ter
   // cliente gravado na assinatura). Empresa que não existe aqui — a mesma conta
   // Stripe em outra instalação — segue como cliente desconhecido.
-  const { data: dona, error: erroDaDona } = sinal.recarga
-    ? await admin.from("organizations").select("organization_id:id").eq("id", sinal.recarga.orgId).maybeSingle()
-    : sinal.clienteRef
+  const avisoComDona = sinal.recarga ?? sinal.troca;
+  const { data: dona, error: erroDaDona } = avisoComDona
     ? await admin
-        .from("cobranca_assinaturas")
-        .select("organization_id")
-        .eq("provedor", provedor)
-        .eq("provedor_cliente_id", sinal.clienteRef)
+        .from("organizations")
+        .select("organization_id:id")
+        .eq("id", avisoComDona.orgId)
         .maybeSingle()
-    : { data: null, error: null };
-  if (erroDaDona) return fail("internal_error", "Não foi possível identificar a empresa.", 500, { requestId });
+    : sinal.clienteRef
+      ? await admin
+          .from("cobranca_assinaturas")
+          .select("organization_id")
+          .eq("provedor", provedor)
+          .eq("provedor_cliente_id", sinal.clienteRef)
+          .maybeSingle()
+      : { data: null, error: null };
+  if (erroDaDona)
+    return fail("internal_error", "Não foi possível identificar a empresa.", 500, { requestId });
   const org = (dona as { organization_id: string } | null)?.organization_id ?? null;
   const linha = await gravarPonteiro(admin, provedor, sinal, assinatura);
-  if (linha === "erro") return fail("internal_error", "Não foi possível registrar o aviso.", 500, { requestId });
+  if (linha === "erro")
+    return fail("internal_error", "Não foi possível registrar o aviso.", 500, { requestId });
   if (linha.status === "processed") return ok({ duplicado: true }, { requestId });
   if (!org) {
     // Contestação e alerta de fraude não trazem cliente: sem empresa é o normal deles.
@@ -125,23 +136,40 @@ export async function POST(req: NextRequest, { params }: Rota) {
     const deRisco = EVENTOS_DE_RISCO_STRIPE.includes(sinal.tipo);
     await admin
       .from("webhook_events_log")
-      .update({ status: deRisco ? "processed" : "error", error_message: "cliente_desconhecido", processed_at: agora })
+      .update({
+        status: deRisco ? "processed" : "error",
+        error_message: "cliente_desconhecido",
+        processed_at: agora,
+      })
       .eq("id", linha.id)
       .is("organization_id", null);
     return ok({ ignorado: "cliente_desconhecido" }, { requestId });
   }
 
   const { error: erroDoSinal } = await admin.rpc("emit_event", {
-    // Recarga tem consumidor próprio: nunca passa pela leitura da assinatura.
-    p_event_type: sinal.recarga ? "otis.recarga_sinal" : "cobranca.sinal",
+    // Recarga e troca de plano têm consumidor próprio: nunca passam pela leitura da assinatura.
+    p_event_type: sinal.recarga
+      ? "otis.recarga_sinal"
+      : sinal.troca
+        ? "cobranca.troca_sinal"
+        : "cobranca.sinal",
     p_entity_kind: "organization",
     p_entity_id: org,
-    p_payload: { provedor, evento_id: sinal.eventoId, tipo: sinal.tipo, ...(sinal.recarga ? { sessao_id: sinal.recarga.sessaoId } : {}) },
+    p_payload: {
+      provedor,
+      evento_id: sinal.eventoId,
+      tipo: sinal.tipo,
+      ...(avisoComDona ? { sessao_id: avisoComDona.sessaoId } : {}),
+    },
     p_metadata: { origem: "webhook_cobranca" },
     p_organization_id: org,
   });
   if (erroDoSinal) {
-    logger.error("cobranca.sinal_nao_emitido", { organization_id: org, provedor, codigo: erroDoSinal.code ?? null });
+    logger.error("cobranca.sinal_nao_emitido", {
+      organization_id: org,
+      provedor,
+      codigo: erroDoSinal.code ?? null,
+    });
     return fail("unavailable", "Tente de novo em instantes.", 503, { requestId });
   }
   await admin

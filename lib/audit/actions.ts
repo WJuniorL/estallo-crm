@@ -1039,6 +1039,9 @@ export const AUDIT_ACTIONS = [
   "cobranca.plano_salvo",
   "cobranca.plano_arquivado",
   "cobranca.plano_trocado",
+  // A troca para cima é paga: o link da diferença sai aqui; o plano só muda
+  // quando o pagamento é confirmado (`cobranca.plano_trocado`, quando: "pago").
+  "cobranca.troca_paga_iniciada",
   "cobranca.prazo_concedido",
   "cobranca.isencao_definida",
   "cobranca.modulo_desligado",

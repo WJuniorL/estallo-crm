@@ -37,6 +37,8 @@ export interface SinalDoWebhook {
   readonly clienteRef: string | null;
   /** Só no aviso de uma sessão de recarga de Otis Coins: o ponteiro dela. Nunca vira cobrança de assinatura. */
   recarga?: { sessaoId: string; orgId: string };
+  /** Só no aviso de uma sessão que paga a diferença de uma troca de plano para cima. */
+  troca?: { sessaoId: string; orgId: string };
   estornoId?: string;
 }
 
@@ -136,7 +138,12 @@ export interface AdaptadorDeCobranca {
    */
   clienteExiste(clienteRef: string): Promise<boolean>;
   /** null = inválido. Corpo CRU. Tempo constante. Nunca lança. */
-  verificarWebhook(corpoCru: string, headers: Headers, segredo: string, agora: Date): SinalDoWebhook | null;
+  verificarWebhook(
+    corpoCru: string,
+    headers: Headers,
+    segredo: string,
+    agora: Date,
+  ): SinalDoWebhook | null;
   garantirCliente(org: { id: string; nome: string; email: string }): Promise<string>;
   iniciarAssinatura(p: {
     clienteRef: string;
@@ -145,7 +152,12 @@ export interface AdaptadorDeCobranca {
     trialAte: Date | null;
     urlDeVolta: string;
     chaveIdempotencia: string;
-  }): Promise<{ url: string; expiraEm: Date | null; assinaturaRef: string | null; sessaoId: string | null }>;
+  }): Promise<{
+    url: string;
+    expiraEm: Date | null;
+    assinaturaRef: string | null;
+    sessaoId: string | null;
+  }>;
   lerSituacao(p: { clienteRef: string }): Promise<Situacao>;
   /** "Vale a partir da próxima cobrança gerada." Pode recusar com ErroDoProvedor não transitório. */
   trocarPlano(p: { assinaturaRef: string; plano: PlanoParaProvedor }): Promise<void>;

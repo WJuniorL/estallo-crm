@@ -56,7 +56,7 @@ describe("registrarChamadaDeIa", () => {
           input_tokens: 120,
           output_tokens: 30,
           cost_cents: 0.25,
-          coins: 2,
+          coins: 1,
           latency_ms: 813,
           status: "ok",
           error_code: null,

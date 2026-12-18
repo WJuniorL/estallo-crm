@@ -12,8 +12,8 @@
  */
 export const PRECO_EM_COINS: Readonly<Record<string, number>> = {
   // resposta ao cliente
-  agent_turn: 5,
-  bot_respond: 5,
+  agent_turn: 2,
+  bot_respond: 2,
   // ajuda ao atendente
   draft_suggestion: 2,
   case_chat: 2,
@@ -28,8 +28,8 @@ export const PRECO_EM_COINS: Readonly<Record<string, number>> = {
   followup_decide_timing: 2,
   automation_ai_message: 2,
   // mídia
-  transcricao_de_audio: 3,
-  visao_de_imagem: 2,
+  transcricao_de_audio: 1,
+  visao_de_imagem: 1,
   // base de conhecimento: por DOCUMENTO indexado
   embedding_indexar: 2,
   // montar e testar

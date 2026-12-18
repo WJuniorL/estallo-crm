@@ -12,7 +12,7 @@ import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { format, formatRelative, isToday, isYesterday } from "date-fns";
 import { toast } from "sonner";
 import { apiClient } from "@/lib/api/client";
-import { CaretDown, CaretUp, ChatCircle, PencilSimple, Trash } from "@/lib/ui/icons";
+import { CaretDown, CaretUp, ChatCircle, DotsThree, PencilSimple, Trash } from "@/lib/ui/icons";
 import {
   Table,
   TableBody,
@@ -24,6 +24,12 @@ import {
 import { ChipDeEtiqueta } from "@/components/tags/ChipDeEtiqueta";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
 import {
   AlertDialog,
   AlertDialogCancel,
@@ -236,7 +242,7 @@ export function ContactsTable({ contacts, orderBy, orderDir, onSort, selecao }: 
             onSort={onSort}
           />
           <TableHead>{t("Status")}</TableHead>
-          <TableHead className="w-[88px]">
+          <TableHead className="w-14">
             <span className="sr-only">{t("Ações")}</span>
           </TableHead>
         </TableRow>
@@ -266,7 +272,10 @@ export function ContactsTable({ contacts, orderBy, orderDir, onSort, selecao }: 
               </Link>
             </TableCell>
             <TableCell className="text-muted-foreground">
-              {c.email ?? "—"}
+              {/* E-mail longo corta com reticências (o texto inteiro fica no title) em vez de empurrar Status e Ações para fora da tela. */}
+              <span className="block max-w-[10rem] truncate" title={c.email ?? undefined}>
+                {c.email ?? "—"}
+              </span>
             </TableCell>
             <TableCell className="text-muted-foreground">
               {c.phone_number ? phoneForDisplay(c.phone_number) : "—"}
@@ -312,57 +321,66 @@ export function ContactsTable({ contacts, orderBy, orderDir, onSort, selecao }: 
               </div>
             </TableCell>
             <TableCell>
-              <div className="flex items-center justify-end gap-0.5">
-                {c.conversa ? (
-                  <Button variant="ghost" size="icon" className="h-8 w-8" asChild>
-                    <Link
-                      href={`/app/inbox?id=${c.conversa.id}`}
-                      title={t("Abrir conversa no Inbox")}
-                      aria-label={`${t("Abrir conversa com")} ${displayName(c, t)} ${t("no Inbox")}`}
+              {/* Ações da linha num menu "⋯": as mesmas três, com as mesmas condições, e mais espaço para os dados. */}
+              <div className="flex items-center justify-end">
+                <DropdownMenu>
+                  <DropdownMenuTrigger asChild>
+                    <Button
+                      type="button"
+                      variant="ghost"
+                      size="icon"
+                      className="h-8 w-8"
+                      title={t("Ações")}
+                      aria-label={`${t("Ações")} ${displayName(c, t)}`}
                     >
-                      <ChatCircle size={16} weight="regular" aria-hidden />
-                      {c.conversa.unread > 0 && (
-                        <span className="sr-only">{c.conversa.unread} {t("sem ler")}</span>
-                      )}
-                    </Link>
-                  </Button>
-                ) : c.phone_number ? (
-                  <Button
-                    variant="ghost"
-                    size="icon"
-                    className="h-8 w-8"
-                    title={t("Iniciar conversa no Inbox")}
-                    aria-label={`${t("Iniciar conversa com")} ${displayName(c, t)} ${t("no Inbox")}`}
-                    disabled={abrindo}
-                    onClick={() => void iniciarConversa(c)}
-                  >
-                    <ChatCircle size={16} weight="regular" aria-hidden />
-                  </Button>
-                ) : null}
-                {/* Issue #2715 — atalho de edição na linha: o MESMO diálogo da ficha (EditContactDialog), sem formulário novo. A lista já é invalidada pelo useUpdateContact (["contacts"]).
-                    Anonimizado não ganha lápis, como na ficha: o servidor recusa com lgpd_anonymization_irreversible. */}
-                {!c.is_anonymized && (
-                  <Button
-                    variant="ghost"
-                    size="icon"
-                    className="h-8 w-8"
-                    title={t("Editar contato")}
-                    aria-label={`${t("Editar contato")} ${displayName(c, t)}`}
-                    onClick={() => setContatoEmEdicao(c)}
-                  >
-                    <PencilSimple size={16} weight="regular" aria-hidden />
-                  </Button>
-                )}
-                <Button
-                  variant="ghost"
-                  size="icon"
-                  className="h-8 w-8 text-muted-foreground hover:text-error-fg"
-                  title={t("Excluir contato")}
-                  aria-label={`${t("Excluir contato")} ${displayName(c, t)}`}
-                  onClick={() => setAlvo(c)}
-                >
-                  <Trash size={16} weight="regular" aria-hidden />
-                </Button>
+                      <DotsThree size={20} weight="bold" aria-hidden />
+                    </Button>
+                  </DropdownMenuTrigger>
+                  <DropdownMenuContent align="end">
+                    {c.conversa ? (
+                      <DropdownMenuItem asChild>
+                        <Link
+                          href={`/app/inbox?id=${c.conversa.id}`}
+                          aria-label={`${t("Abrir conversa com")} ${displayName(c, t)} ${t("no Inbox")}`}
+                        >
+                          <ChatCircle size={16} weight="regular" aria-hidden />
+                          {t("Abrir conversa no Inbox")}
+                          {c.conversa.unread > 0 && (
+                            <span className="sr-only">{c.conversa.unread} {t("sem ler")}</span>
+                          )}
+                        </Link>
+                      </DropdownMenuItem>
+                    ) : c.phone_number ? (
+                      <DropdownMenuItem
+                        disabled={abrindo}
+                        aria-label={`${t("Iniciar conversa com")} ${displayName(c, t)} ${t("no Inbox")}`}
+                        onSelect={() => void iniciarConversa(c)}
+                      >
+                        <ChatCircle size={16} weight="regular" aria-hidden />
+                        {t("Iniciar conversa no Inbox")}
+                      </DropdownMenuItem>
+                    ) : null}
+                    {/* Issue #2715 — atalho de edição na linha: o MESMO diálogo da ficha (EditContactDialog), sem formulário novo. A lista já é invalidada pelo useUpdateContact (["contacts"]).
+                        Anonimizado não ganha "Editar", como na ficha: o servidor recusa com lgpd_anonymization_irreversible. */}
+                    {!c.is_anonymized && (
+                      <DropdownMenuItem
+                        aria-label={`${t("Editar contato")} ${displayName(c)}`}
+                        onSelect={() => setContatoEmEdicao(c)}
+                      >
+                        <PencilSimple size={16} weight="regular" aria-hidden />
+                        {t("Editar contato")}
+                      </DropdownMenuItem>
+                    )}
+                    <DropdownMenuItem
+                      className="text-error-fg focus:text-error-fg"
+                      aria-label={`${t("Excluir contato")} ${displayName(c)}`}
+                      onSelect={() => setAlvo(c)}
+                    >
+                      <Trash size={16} weight="regular" aria-hidden />
+                      {t("Excluir contato")}
+                    </DropdownMenuItem>
+                  </DropdownMenuContent>
+                </DropdownMenu>
               </div>
             </TableCell>
           </TableRow>

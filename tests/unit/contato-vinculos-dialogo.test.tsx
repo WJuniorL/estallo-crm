@@ -213,7 +213,10 @@ function montarTabela() {
 
 async function abrirExclusao() {
   montarTabela();
-  fireEvent.click(screen.getByTitle("Excluir contato"));
+  const gatilho = screen.getByTitle("Ações");
+  // O Radix abre o menu no pointerdown, não no click.
+  fireEvent.pointerDown(gatilho, { button: 0, ctrlKey: false, pointerType: "mouse" });
+  fireEvent.click(await screen.findByRole("menuitem", { name: /Excluir contato/ }));
 }
 
 describe("diálogo 'Excluir contato?' — o aviso antes do clique", () => {

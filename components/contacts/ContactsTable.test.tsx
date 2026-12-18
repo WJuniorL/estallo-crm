@@ -85,24 +85,33 @@ function linhaDoContato() {
   return nome.closest("tr") as HTMLElement;
 }
 
+async function abrirMenu(user: ReturnType<typeof userEvent.setup>) {
+  await user.click(within(linhaDoContato()).getByRole("button", { name: "Ações Web Speed" }));
+}
+
 describe("ContactsTable — atalho de edição na linha (issue #2715)", () => {
   beforeEach(() => vi.clearAllMocks());
   afterEach(() => cleanup());
 
-  it("mostra o lápis entre a ação de conversa e a de excluir, nomeando o contato", () => {
+  it("agrupa conversa, edição e exclusão num menu \"⋯\" nomeado pelo contato", async () => {
+    const user = userEvent.setup();
     renderTabela();
-    const botoes = within(linhaDoContato()).getAllByRole("button");
-    const rotulos = botoes.map((b) => b.getAttribute("aria-label"));
-    expect(rotulos).toHaveLength(3);
-    expect(rotulos[0]).toMatch(/conversa/i);
-    expect(rotulos[1]).toBe("Editar contato Web Speed");
-    expect(rotulos[2]).toBe("Excluir contato Web Speed");
+    const gatilhos = within(linhaDoContato()).getAllByRole("button");
+    expect(gatilhos).toHaveLength(1);
+    expect(gatilhos[0].getAttribute("aria-label")).toBe("Ações Web Speed");
+    await user.click(gatilhos[0]);
+    const itens = (await screen.findAllByRole("menuitem")).map((i) => i.getAttribute("aria-label"));
+    expect(itens).toHaveLength(3);
+    expect(itens[0]).toMatch(/conversa/i);
+    expect(itens[1]).toBe("Editar contato Web Speed");
+    expect(itens[2]).toBe("Excluir contato Web Speed");
   });
 
   it("abre o EditContactDialog pré-preenchido com a linha", async () => {
     const user = userEvent.setup();
     renderTabela();
-    await user.click(screen.getByRole("button", { name: "Editar contato Web Speed" }));
+    await abrirMenu(user);
+    await user.click(await screen.findByRole("menuitem", { name: "Editar contato Web Speed" }));
     // O mesmo diálogo da ficha: título e campo de nome já com o valor da linha.
     expect(await screen.findByText("Editar contato")).toBeInTheDocument();
     expect(screen.getByDisplayValue("Web Speed")).toBeInTheDocument();
@@ -111,18 +120,22 @@ describe("ContactsTable — atalho de edição na linha (issue #2715)", () => {
   it("fechar zera o state e o lápis reabre de novo", async () => {
     const user = userEvent.setup();
     renderTabela();
-    const botaoEditar = () => screen.getByRole("button", { name: "Editar contato Web Speed" });
-    await user.click(botaoEditar());
+    const botaoEditar = async () => {
+      await abrirMenu(user);
+      await user.click(await screen.findByRole("menuitem", { name: "Editar contato Web Speed" }));
+    };
+    await botaoEditar();
     await screen.findByText("Editar contato");
     await user.keyboard("{Escape}");
     await waitFor(() =>
       expect(screen.queryByText("Editar contato")).not.toBeInTheDocument(),
     );
-    await user.click(botaoEditar());
+    await botaoEditar();
     expect(await screen.findByText("Editar contato")).toBeInTheDocument();
   });
 
-  it("contato anonimizado não ganha o lápis, como na ficha; a linha comum segue tendo", () => {
+  it("contato anonimizado não ganha \"Editar\", como na ficha; a linha comum segue tendo", async () => {
+    const user = userEvent.setup();
     const anonimizado: Contact = {
       ...contato,
       id: "00000000-0000-4000-8000-000000000003",
@@ -133,9 +146,11 @@ describe("ContactsTable — atalho de edição na linha (issue #2715)", () => {
     };
     renderTabela([contato, anonimizado]);
     const linhaAnon = screen.getByText("Cliente Anonimizado #7").closest("tr") as HTMLElement;
-    expect(within(linhaAnon).queryByRole("button", { name: /Editar contato/ })).toBeNull();
-    expect(
-      within(linhaDoContato()).getByRole("button", { name: "Editar contato Web Speed" }),
-    ).toBeInTheDocument();
+    await user.click(within(linhaAnon).getByRole("button", { name: /^Ações/ }));
+    expect(await screen.findByRole("menuitem", { name: /Excluir contato/ })).toBeInTheDocument();
+    expect(screen.queryByRole("menuitem", { name: /Editar contato/ })).toBeNull();
+    await user.keyboard("{Escape}");
+    await abrirMenu(user);
+    expect(await screen.findByRole("menuitem", { name: "Editar contato Web Speed" })).toBeInTheDocument();
   });
 });

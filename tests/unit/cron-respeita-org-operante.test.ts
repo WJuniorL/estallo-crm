@@ -36,12 +36,7 @@ const MODULO_DA_REGUA = "@/lib/organizacao/operante";
 const FUNCAO_SQL_DA_REGUA = "fn_org_operante(";
 /** Só estes FILTRAM. `OrgNaoOperanteError`/`assertOrgOperante` recusam na saída e não contam. */
 const SIMBOLOS_DE_FILTRO = new Set(["idsDeOrgsParadas", "ehOperante"]);
-/**
- * Saltos de import a partir da rota: no followup-flow-worker, o símbolo mais perto mora a 2
- * (silence-sweep → gate). Esse gate filtra só a VARREDURA de silêncio; o tick do motor é
- * filtrado no SQL do claim (`fn_claim_due_followup_enrollments`, migration 0501), que esta
- * cerca não enxerga — quem o prova é tests/invariants/followup-org-suspensa.test.ts.
- */
+/** Saltos de import a partir da rota até o símbolo que filtra. */
 const PROFUNDIDADE_MAXIMA = 4;
 /** Importar isto não faz a rota respeitar a org parada: assert na saída não é filtro. */
 const NAO_E_FILTRO = new Set([join(RAIZ, "app", "api", "v1", "messages", "_handler.ts")]);
@@ -52,6 +47,8 @@ const SEM_FILTRO: Record<string, string> = {
   "agenda-google-refresh": "renova token do Google Agenda: deliberadamente não gatilhado (spec §4)",
   "agenda-google-sync": "sincronia com o Google Agenda: deliberadamente não gatilhada (spec §4)",
   "agent-dispatcher": "no-op permanente desde a convergência; não há o que filtrar",
+  "automation-worker":
+    "o claim (fn_claim_due_automation_runs) só pega organização active; as rotinas do minuto só abrem aviso na Central e encerram roteiro vencido, sem custo nem saída",
   "canal-mudo-watcher": "só abre aviso na Central da própria org; sem custo nem saída",
   "case-stale-watcher": "só reabre aviso de caso na Central; sem custo nem saída",
   "channel-health": "só pergunta ao transporte se a sessão está de pé; nenhuma mensagem ao cliente",
@@ -60,7 +57,6 @@ const SEM_FILTRO: Record<string, string> = {
   "contact-phones": "só consulta o transporte para achar o telefone; nenhuma mensagem ao cliente",
   "contact-proposals-watcher": "só expira propostas de dado vencidas; escrita interna",
   "data-retention": "retenção e expurgo: obrigação, nunca bloqueada (spec §1.3)",
-  "followup-sem-agente": "só abre aviso na Central sobre fluxo sem agente; sem custo nem saída",
   "handoff-devolucao": "devolve a conversa à IA; a IA só fala por evento, barrado pelo gate e pelo dispatcher",
   "lead-date-field-due": "só emite lead.date_field_due; o consumidor (automationRulesHandler) é 'pula'",
   "lead-time-triggers": "só emite lead.silent_for/stage_stale; o consumidor (automationRulesHandler) é 'pula'",
@@ -272,27 +268,6 @@ describe("crons × organização parada", () => {
   it("o diretório de crons foi lido (instrumento vivo)", () => {
     expect(rotas).toContain("event-log-drain");
     expect(rotas).toContain("kb-conversations-batch");
-  });
-
-  // A cerca vê o followup-flow-worker pela aresta silence-sweep → gate, e o gate filtra só
-  // a varredura. O tick (claim) é filtrado no SQL: tests/invariants/followup-org-suspensa.test.ts.
-  it("followup-flow-worker alcança a régua PELO silence-sweep → gate, e sem o filtro do gate fica vermelho", () => {
-    const rota = join(DIR_CRON, "followup-flow-worker", "route.ts");
-    const gate = join(RAIZ, "lib", "ai", "elegibilidade", "gate.ts");
-    const envio = join(RAIZ, "lib", "followup", "enviar-texto-fixo.ts");
-    // Sem a aresta do envio (que também chega ao gate), a varredura sozinha sustenta o verde.
-    const semOEnvio: Ler = (c) => (c === envio ? "" : lerDoDisco(c));
-    expect(caminhoAteOFiltro(rota, semOEnvio, resolverNoDisco)).toEqual([
-      rota,
-      join(RAIZ, "lib", "followup", "silence-sweep.ts"),
-      gate,
-    ]);
-    // Sabotagem em memória: o gate deixa de chamar ehOperante (o import fica, sem uso). O envio
-    // segue importando OrgNaoOperanteError — e isso, sozinho, não mantém a rota verde.
-    expect(lerDoDisco(gate)).toContain("ehOperante(");
-    expect(lerDoDisco(envio)).toContain("OrgNaoOperanteError");
-    const gateSemFiltro: Ler = (c) => (c === gate ? lerDoDisco(c).replaceAll("ehOperante(", "Boolean(") : lerDoDisco(c));
-    expect(caminhoAteOFiltro(rota, gateSemFiltro, resolverNoDisco)).toBeNull();
   });
 
   it.each(rotas)("%s usa a régua ou consta de SEM_FILTRO com motivo", (rota) => {

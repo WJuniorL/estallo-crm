@@ -47,11 +47,6 @@ import { ToolPicker } from "./ToolPicker";
 import { TriggerEditor, type TriggerValue } from "./TriggerEditor";
 import { HandoffKeywordsInput } from "./HandoffKeywordsInput";
 import { LimiarDeSentimento } from "./LimiarDeSentimento";
-import { FollowupFlowPicker } from "./FollowupFlowPicker";
-import {
-  FollowupWindowEditor,
-  type FollowupWindowValue,
-} from "./FollowupWindowEditor";
 import { PainelDoOperador } from "./PainelDoOperador";
 import { PainelDeSeguranca } from "./PainelDeSeguranca";
 import { BasesDoAgente, type MaterialDoAcervo } from "./BasesDoAgente";
@@ -186,7 +181,7 @@ interface FollowupValue {
   flow_pointer_ids: string[];
   callback_enabled: boolean;
   /** Ausente em versões antigas; null = sem janela própria. */
-  send_window?: FollowupWindowValue | null;
+  send_window?: unknown;
 }
 
 const DEFAULT_FOLLOWUP: FollowupValue = {
@@ -1213,41 +1208,9 @@ export function AgentForm(props: Props) {
             </div>
             <p className="text-xs text-muted-foreground">
               {t(
-                "Desligar impede novos retornos prometidos pelo agente. Os fluxos configurados abaixo e a consulta ou o cancelamento de retornos existentes continuam disponíveis.",
+                "Desligar impede novos retornos prometidos pelo agente. A consulta e o cancelamento de retornos existentes continuam disponíveis.",
               )}
             </p>
-            <div className="flex items-center gap-2">
-              <Switch
-                id="followup_enabled"
-                checked={form.followup.enabled}
-                onCheckedChange={(v) =>
-                  patch({ followup: { ...form.followup, enabled: v } })
-                }
-                disabled={disabled}
-              />
-              <Label htmlFor="followup_enabled">
-                {t("Habilitar gatilhos automáticos de follow-up")}
-              </Label>
-            </div>
-            <p className="text-xs text-muted-foreground">
-              {t(
-                "Os fluxos abaixo só entram em ação para um cliente se este agente estiver publicado com follow-up habilitado.",
-              )}
-            </p>
-            <FollowupWindowEditor
-              value={form.followup.send_window ?? null}
-              onChange={(send_window) =>
-                patch({ followup: { ...form.followup, send_window } })
-              }
-              disabled={disabled || !form.followup.enabled}
-            />
-            <FollowupFlowPicker
-              value={form.followup.flow_pointer_ids}
-              onChange={(ids) =>
-                patch({ followup: { ...form.followup, flow_pointer_ids: ids } })
-              }
-              disabled={disabled}
-            />
           </Card>
 
           {/* Comandos pelo celular (`#on`/`#off`, C-076). Salva em

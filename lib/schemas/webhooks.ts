@@ -8,7 +8,7 @@
  */
 import { z } from "zod";
 
-import { MAX_ITENS_DO_ENVIO, itemDeEnvioSchema } from "@/lib/followup/graph-schema";
+import { MAX_ITENS_DO_ENVIO, itemDeEnvioSchema } from "@/lib/automation/item-de-envio";
 import { webhookFormFieldsSchema } from "@/lib/webhooks/formulario";
 
 import {

@@ -133,13 +133,9 @@ export const PUBLIC_PATHS: RegExp[] = [
   // tem navegador — e sem estas entradas o proxy devolve 401 antes do handler,
   // tornando a dualidade inalcançável por token.
   //
-  // Ancorados com `$` de propósito: `/^\/api\/v1\/ai\/followup-flows/` daria
-  // carona a `/[id]`, `/publish`, `/duplicate`, `/rollback`, etc., que seguem
-  // só-sessão (publicar e reverter continuam exigindo a tela). O segmento da
+  // Ancorados com `$` de propósito. O segmento da
   // versão é uma FORMA DE UUID, nunca `[^/]+` — `/api/v1/ai/agents/` tem irmãos
   // literais (assignable, [id], etc.) que um padrão largo tornaria públicos.
-  /^\/api\/v1\/ai\/followup-flows$/,
-  /^\/api\/v1\/ai\/followup-flows\/from-model$/,
   /^\/api\/v1\/ai\/agents$/,
   /^\/api\/v1\/ai\/agents\/[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}\/versions$/i,
   /^\/api\/v1\/prospecting$/,

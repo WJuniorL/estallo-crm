@@ -22,8 +22,6 @@ const RAIZ = process.cwd();
 const SEGUNDA_RODADA: EstadoDaDemonstracao = {
   regras: { existem: 3, ligadas: 3, criadasAgora: 0 },
   execucoes: { existem: 3, criadasAgora: 0 },
-  fluxo: { nome: "Retomada de contato (demonstração)", ativo: true },
-  inscricoes: { existem: 4, criadasAgora: 0 },
 };
 
 /** Os rótulos das abas como a tela os escreve: `<TabsTrigger …>{t("X")}</TabsTrigger>` ou texto cru. */
@@ -55,18 +53,15 @@ describe("resumo do seed de demonstração", () => {
     const texto = textoDoResumo(SEGUNDA_RODADA);
     expect(texto).toContain("3 regras de demonstração, 3 ligadas (0 criadas nesta rodada)");
     expect(texto).toContain("3 execuções no histórico (0 criadas nesta rodada)");
-    expect(texto).toContain("4 inscrições (0 criadas nesta rodada)");
-    expect(texto).not.toMatch(/\b0 (execuções|inscrições)\b/);
+    expect(texto).not.toMatch(/\b0 execuções\b/);
   });
 
-  it("não afirma fluxo ativo nem regra ligada que o banco não tem", () => {
+  it("não afirma regra ligada que o banco não tem", () => {
     const texto = textoDoResumo({
       ...SEGUNDA_RODADA,
       regras: { existem: 3, ligadas: 1, criadasAgora: 0 },
-      fluxo: { ...SEGUNDA_RODADA.fluxo, ativo: false },
     });
     expect(texto).toContain("3 regras de demonstração, 1 ligada");
-    expect(texto).toContain('"Retomada de contato (demonstração)" NÃO ativo');
   });
 
   it("o instrumento lê as abas das telas (controle)", () => {

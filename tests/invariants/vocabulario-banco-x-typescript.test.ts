@@ -114,7 +114,7 @@ const PARES: Array<{
     // Este par nasceu de um defeito REAL, não de zelo: a lista do TS ficou 3
     // valores atrás do banco e ninguém soube. Pior, o dev checkou a lista
     // contra o BANCO DE DEV, que estava numa versão ANTERIOR da constraint e
-    // não aceitava `followup_dead` — enquanto lib/followup/engine.ts o insere.
+    // não aceitava `followup_dead` — enquanto o motor de follow-up de então o inseria.
     // O aviso que existe para salvar um follow-up travado era rejeitado pelo
     // banco, em silêncio, num caminho fire-and-forget.
     //
@@ -184,24 +184,6 @@ const PARES: Array<{
     simbolo: "SentVia",
   },
   {
-    tabela: "followup_enrollments",
-    coluna: "status",
-    // hooks/followup/useFollowupQueue.ts → FollowupEnrollmentStatus.
-    //
-    // O par aponta para o tipo da TELA, e não para `EnrollmentStatus` de
-    // `lib/followup/node-handlers.ts`, porque são conjuntos diferentes de
-    // propósito: o do motor enumera o que o motor manipula, e o motor nunca lê
-    // nem escreve `paused_manual` (o claim filtra `active|waiting_reply`). Quem
-    // precisa conhecer TODOS os estados é quem os mostra — a fila.
-    //
-    // Nasce junto com a 0145, que acrescentou o sétimo valor. Sem o par, um
-    // status novo no CHECK vira linha na fila com rótulo cru: `rotuloDoStatus`
-    // cai no fallback e a tela mostra o identificador do banco no rosto de quem
-    // opera.
-    arquivo: "hooks/followup/useFollowupQueue.ts",
-    simbolo: "FollowupEnrollmentStatus",
-  },
-  {
     tabela: "ai_budgets",
     coluna: "enforcement_mode",
     // lib/agent-engine/edge/llm/orcamento.ts → ModoDeOrcamento.
@@ -220,16 +202,6 @@ const PARES: Array<{
     // extrator não precisa escolher.
     arquivo: "lib/agent-engine/edge/llm/orcamento.ts",
     simbolo: "ModoDeOrcamento",
-  },
-  {
-    tabela: "followup_flow_pointers",
-    coluna: "surface",
-    // lib/followup/api-schemas.ts → FOLLOWUP_FLOW_SURFACES (tupla `as const`).
-    // O type alias `FollowupFlowSurface = (typeof …)[number]` não carrega
-    // literais no fonte — o extrator lê a const, que é a fonte em runtime
-    // (`z.enum` / UI) e a que o CHECK do banco precisa espelhar.
-    arquivo: "lib/followup/api-schemas.ts",
-    simbolo: "FOLLOWUP_FLOW_SURFACES",
   },
   {
     tabela: "webhook_lead_captures",

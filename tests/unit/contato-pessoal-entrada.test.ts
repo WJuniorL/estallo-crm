@@ -28,9 +28,7 @@ const garantirLeadDaConversa = vi.fn(
   async () => ({ criado: true, leadId: "lead-1" }) as never,
 );
 const encerraDemanda = vi.fn(async () => ({ lead: {}, jaEstava: false }) as never);
-// O pós-entrada chama as duas metades do acelerador (#2337): o follow-up do
-// contato ANTES do despacho, o dreno DEPOIS. As duas contam como "gerar efeito".
-const acelerarFollowupDoInbound = vi.fn(async () => {});
+// O dreno do inbound conta como "gerar efeito".
 const drenarEventosDoInbound = vi.fn(async () => {});
 
 vi.mock("@/lib/audit", () => ({ audit: (...a: unknown[]) => audit(...(a as [])) }));
@@ -44,7 +42,6 @@ vi.mock("@/lib/logger", () => ({
   logger: { info: vi.fn(), warn: vi.fn(), error: vi.fn() },
 }));
 vi.mock("@/lib/dev/kick-local-pipeline", () => ({
-  acelerarFollowupDoInbound: (...a: unknown[]) => acelerarFollowupDoInbound(...(a as [])),
   drenarEventosDoInbound: (...a: unknown[]) => drenarEventosDoInbound(...(a as [])),
 }));
 vi.mock("@/lib/escalacao/numero-interno-de-aviso", () => ({
@@ -143,17 +140,15 @@ beforeEach(() => {
   garantirLeadDaConversa.mockClear();
   garantirLeadDaConversa.mockResolvedValue({ criado: true, leadId: "lead-1" } as never);
   encerraDemanda.mockClear();
-  acelerarFollowupDoInbound.mockClear();
   drenarEventosDoInbound.mockClear();
 });
 
 describe("pós-entrada de contato pessoal não gera nada", () => {
-  it("não chama IA (fila e resposta), follow-up nem nascimento", async () => {
+  it("não chama IA (fila e resposta) nem nascimento", async () => {
     contatoPessoal = true;
     await rodar();
 
     expect(garantirLeadDaConversa, "lead não nasce de pessoal").not.toHaveBeenCalled();
-    expect(acelerarFollowupDoInbound, "follow-up quente não acorda").not.toHaveBeenCalled();
     expect(drenarEventosDoInbound, "nem o dreno do inbound roda").not.toHaveBeenCalled();
     expect(
       rpcChamadas.filter((c) => c.args.p_event_type === "ai_agent.dispatch_requested"),
@@ -182,7 +177,6 @@ describe("pós-entrada de contato pessoal não gera nada", () => {
     await rodar();
 
     expect(garantirLeadDaConversa).toHaveBeenCalledTimes(1);
-    expect(acelerarFollowupDoInbound).toHaveBeenCalledTimes(1);
     expect(drenarEventosDoInbound).toHaveBeenCalledTimes(1);
     expect(
       rpcChamadas.filter((c) => c.args.p_event_type === "ai_agent.dispatch_requested"),

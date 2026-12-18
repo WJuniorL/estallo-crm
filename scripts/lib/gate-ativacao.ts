@@ -325,11 +325,10 @@ const CAMINHOS_COM_GATE: Array<[string, string]> = [
   ["lib/agent-engine/edge/crm/drain.ts", "decidirElegibilidadeDaConversa"],
   ["lib/agent-engine/agent/inbound-turn.ts", "decidirElegibilidadeDaConversa"],
   ["workers/ai-response-worker.ts", "decidirElegibilidadeDaConversaViaSupabase"],
-  ["lib/followup/enviar-texto-fixo.ts", "decidirElegibilidadeDaConversaViaSupabase"],
   ["lib/ai/runtime/agent.ts", "decidirElegibilidadeDaConversaViaSupabase"],
   ["lib/ai/handoff/orchestrator.ts", "decidirElegibilidadeDaConversaViaSupabase"],
   ["workers/ai-sentiment-worker.ts", "decidirElegibilidadeDaConversaViaSupabase"],
-  ["lib/followup/silence-sweep.ts", "ai_gate"],
+  ["lib/automation/silencio-db.ts", "ai_gate"],
 ];
 
 export async function checkCoberturaDosCaminhos(ctx: CtxAtivacao): Promise<Resultado> {

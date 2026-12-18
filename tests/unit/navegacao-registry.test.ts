@@ -156,7 +156,6 @@ describe("sidebarGroups", () => {
     expect(ia?.items.map((i) => i.href)).toEqual([
       "/app/ai/agents",
       "/app/automations",
-      "/app/ai/followups",
       "/app/ai/cases",
     ]);
   });

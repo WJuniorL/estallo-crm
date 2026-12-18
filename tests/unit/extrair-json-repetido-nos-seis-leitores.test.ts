@@ -1,7 +1,6 @@
 import { describe, expect, it, vi } from "vitest";
 
 import { parseLeituraDoValidador } from "../../lib/agent-engine/agent/flow-validate";
-import { parseFollowupClassification, parsePlanoDeEsperas } from "../../lib/agent-engine/agent/followup-flow-classify";
 import type { Logger } from "../../lib/agent-engine/obs/logger";
 import { parseJailbreakClassification } from "../../lib/agent-engine/guardrails/jailbreak/classifier";
 import { parsePromiseClassification } from "../../lib/agent-engine/guardrails/promise/semantic";
@@ -9,7 +8,7 @@ import { extrairJson } from "../../lib/onboarding/sugerir-funil";
 
 /**
  * #2124 — os SEIS leitores de JSON de modelo que ainda recortavam "do primeiro
- * `{` ao último `}`" (cinco arquivos: `followup-flow-classify.ts` tem dois).
+ * `{` ao último `}`" (os dois do `followup-flow-classify.ts` saíram com o Follow-up; restam quatro).
  *
  * O recorte antigo — `indexOf("{")`/`lastIndexOf("}")` em `sugerir-funil.ts` e
  * o regex gordo `/\{[\s\S]*\}/` nos outros quatro — abre no primeiro `{` e fecha
@@ -73,44 +72,6 @@ describe("flow-validate — parseLeituraDoValidador (#2124, leitor 2 de 6)", () 
 
   it("saída sem JSON continua devolvendo null (o desfecho de falha de hoje)", () => {
     expect(parseLeituraDoValidador("não sei")).toBeNull();
-  });
-});
-
-describe("followup-flow-classify — parseFollowupClassification (#2124, leitor 3 de 6)", () => {
-  it("lê a PRIMEIRA cópia quando o modelo repete o objeto no meio da prosa", () => {
-    const texto = [
-      "Classificação da última resposta do lead:",
-      '{"class": "hot"}',
-      "",
-      "Repetindo a classificação:",
-      '{"class": "cold"}',
-    ].join("\n");
-
-    expect(parseFollowupClassification(texto, ["hot", "cold"])).toBe("hot");
-  });
-
-  it("saída sem JSON continua devolvendo null (o desfecho de falha de hoje)", () => {
-    expect(parseFollowupClassification("desculpe, não sei responder", ["hot", "cold"])).toBeNull();
-  });
-});
-
-describe("followup-flow-classify — parsePlanoDeEsperas (#2124, leitor 4 de 6)", () => {
-  it("lê a PRIMEIRA cópia quando o modelo repete o objeto no meio da prosa", () => {
-    const texto = [
-      "Plano de esperas proposto para o fluxo:",
-      '{"esperas":[{"node_id":"n1","aguardar_ms":1000,"motivo":"primeira escolha"}]}',
-      "",
-      "Repetindo o plano, agora com outra espera:",
-      '{"esperas":[{"node_id":"n1","aguardar_ms":7200000,"motivo":"segunda escolha"}]}',
-    ].join("\n");
-
-    expect(parsePlanoDeEsperas(texto, ["n1"])).toEqual([
-      { node_id: "n1", aguardar_ms: 1000, motivo: "primeira escolha" },
-    ]);
-  });
-
-  it("saída sem JSON continua devolvendo [] (o desfecho de falha de hoje)", () => {
-    expect(parsePlanoDeEsperas("talvez semana que vem", ["n1"])).toEqual([]);
   });
 });
 

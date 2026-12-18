@@ -1,6 +1,4 @@
 import { afterEach, beforeEach, describe, it, expect, vi } from "vitest";
-import { readFileSync } from "node:fs";
-import { join } from "node:path";
 import type { SupabaseClient } from "@supabase/supabase-js";
 
 vi.mock("@/lib/event-log/drain", () => ({
@@ -15,40 +13,14 @@ import { env } from "@/lib/env";
 import { drainEventLog } from "@/lib/event-log/drain";
 
 describe("kickLocalPipeline", () => {
-  it("não propaga erro do tick do contato (contrato: nunca 5xx no webhook)", async () => {
-    const admin = {
-      from: () => ({
-        select: () => ({
-          eq: () => ({
-            in: () => {
-              throw new Error("boom do mock");
-            },
-          }),
-        }),
-      }),
-    } as unknown as SupabaseClient;
-
-    await expect(
-      kickLocalPipeline(admin, {
-        organizationId: "org",
-        contactId: "contact",
-      }),
-    ).resolves.toBeUndefined();
-  });
-
-  it("acorda a espera existente antes de aplicar o texto (não o contrário)", () => {
-    const src = readFileSync(join(process.cwd(), "lib/dev/kick-local-pipeline.ts"), "utf8");
-    const acordar = src.indexOf("await acordarFollowupPorInbound(admin, inbound)");
-    const aplicar = src.indexOf("await aplicarTextoNosFollowups(admin, inbound)");
-    expect(acordar).toBeGreaterThan(0);
-    expect(aplicar).toBeGreaterThan(acordar);
+  it("não propaga erro do dreno (contrato: nunca 5xx no webhook)", async () => {
+    vi.mocked(drainEventLog).mockRejectedValueOnce(new Error("boom do mock"));
+    await expect(kickLocalPipeline({} as unknown as SupabaseClient)).resolves.toBeUndefined();
   });
 });
 
 describe("drenarEventosDoInbound — o webhook não drena a fila de todo mundo quando há worker", () => {
   const ENV_ORIGINAL = env.EVENT_LOG_WORKER_DRAINS;
-  // O 2º tick do contato depois do dreno não é o que se mede aqui: o admin
-  // falha na primeira consulta, e o contrato fail-soft engole.
   const adminQueFalha = {
     from: () => {
       throw new Error("sem banco neste teste");
@@ -63,17 +35,11 @@ describe("drenarEventosDoInbound — o webhook não drena a fila de todo mundo q
     env.EVENT_LOG_WORKER_DRAINS = ENV_ORIGINAL;
   });
 
-  it("com worker drenando, o dreno é só da organização e dos gatilhos que inscrevem o contato", async () => {
+  it("com worker drenando, o webhook não drena nada: o worker alcança o evento", async () => {
     env.EVENT_LOG_WORKER_DRAINS = "true";
     await drenarEventosDoInbound(adminQueFalha, INBOUND);
 
-    expect(drainEventLog).toHaveBeenCalledTimes(1);
-    const [, opts] = vi.mocked(drainEventLog).mock.calls[0]!;
-    expect(opts?.escopo?.organizationId).toBe("org-1");
-    expect([...(opts?.escopo?.handlers ?? [])].sort()).toEqual([
-      "followup-gatilho-lead.v1",
-      "followup-gatilho-retorno.v1",
-    ]);
+    expect(drainEventLog).not.toHaveBeenCalled();
   });
 
   it("sem worker (variável vazia), o dreno continua global — o comportamento de antes", async () => {

@@ -54,13 +54,12 @@ const CURADORIA: {
     ],
   },
   {
-    href: "/app/ai/followups",
+    href: "/app/automations",
     comoChamar: "Voltar a falar com quem sumiu",
     porQue: "Para nenhum cliente sumir no silêncio — ele volta a falar sozinho, na hora certa.",
-    // A peça mais técnica do produto, e a que mais assusta quem lê o nome. Os
-    // passos abaixo são o comportamento real: `reactivity.ts` reage a mensagem
-    // recebida, a pedido de parar e a atendimento humano; `intervencao.ts` é
-    // quem dá as quatro formas de mexer no meio do caminho.
+    // A peça mais técnica do produto, e a que mais assusta quem lê o nome. Os passos abaixo são o
+    // comportamento real das automações: elas reagem a mensagem recebida, a pedido de parar e a
+    // atendimento humano, e o histórico permite pausar, adiar, pular ou cancelar.
     comoFunciona: [
       "O cliente para de responder no meio da conversa",
       "Depois do tempo que você definir, ele manda uma mensagem puxando o assunto",

@@ -4,7 +4,7 @@ import { CAMINHO_DO_TICK, comandoCurlDoRelogio, TAREFAS_DO_RELOGIO, urlDoTickDoR
 
 describe("tarefas do relógio", () => {
   it("inclui o worker de follow-up — sem ele o SIM não anda", () => {
-    expect(TAREFAS_DO_RELOGIO.map((t) => t.id)).toContain("followup-flow-worker");
+    expect(TAREFAS_DO_RELOGIO.map((t) => t.id)).toContain("automation-worker");
   });
 
   it("o curl aponta para o tick e não interpola o segredo", () => {

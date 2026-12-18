@@ -12,7 +12,7 @@ import {
   EXECUTION_RETENTION_LIMITS,
   executionRetentionUpdateSchema,
   readExecutionRetention,
-} from "@/lib/followup/execution-retention";
+} from "@/lib/automation/retencao-do-historico";
 
 export const dynamic = "force-dynamic";
 

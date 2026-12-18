@@ -28,6 +28,7 @@
  */
 import type { SupabaseClient } from "@supabase/supabase-js";
 
+import { diferencaProporcional } from "@/lib/cobranca/diferenca";
 import { adaptador as adaptadorPadrao } from "@/lib/cobranca/provedores";
 import { ErroDoProvedor, type AdaptadorDeCobranca } from "@/lib/cobranca/provedores/contrato";
 import { mensalidadeEquivalente } from "@/lib/cobranca/intervalo";
@@ -43,13 +44,26 @@ export type ResultadoDaTroca =
   | {
       ok: true;
       changed: boolean;
-      quando: "imediato" | "agendado" | "nenhum";
+      quando: "imediato" | "agendado" | "nenhum" | "pagamento";
       planoId: string;
       planoAgendadoId: string | null;
       valeAPartirDe: string | null;
       de: string;
+      /** Só em `quando: "pagamento"`: o que a rota precisa para abrir o checkout da diferença. */
+      pagamento?: {
+        origem: PlanoParaPagamento;
+        destino: PlanoParaPagamento;
+        diferencaCents: number;
+      };
     }
   | { ok: false; status: number; code: string; message: string; details?: unknown };
+
+export interface PlanoParaPagamento {
+  id: string;
+  nome: string;
+  preco_cents: number;
+  intervalo: Intervalo;
+}
 
 interface Atual {
   plano_id: string;
@@ -175,17 +189,6 @@ export async function trocarPlanoDaOrg(
   const assinaturaRef = semCobranca ? null : atual.provedor_assinatura_id;
   if (!semCobranca && EM_DIVIDA.includes(atual.estado))
     return recusa(409, "pagamento_pendente", "Regularize o pagamento antes de trocar de plano.");
-  // `ativa` sem assinatura no provedor = plano liberado pela Estallo e pago por fora. Aí o plano
-  // NÃO é só "o que o Assinar vai cobrar": trocar valeria na hora, com os limites e a franquia de
-  // Otis Coins do plano novo (o gatilho concede na troca), sem ninguém pagar a diferença. A empresa
-  // não troca sozinha; o dono atribui (origem "dono").
-  if (semCobranca && atual.estado === "ativa" && (deps.origem ?? "empresa") === "empresa") {
-    return recusa(
-      409,
-      "pagamento_necessario",
-      "Seu plano foi contratado direto com a Estallo. Para mudar de plano, fale com a Estallo: a troca depende do pagamento da diferença.",
-    );
-  }
   const emTeste =
     atual.estado === "trial" &&
     atual.trial_ate !== null &&
@@ -271,6 +274,65 @@ export async function trocarPlanoDaOrg(
       return recusa(409, "plan_limit_reached", "O uso atual não cabe no plano escolhido.", {
         excedente,
       });
+    }
+  }
+
+  // ─── Plano PAGO (`ativa`: pagou no provedor, ou foi liberado e pago por fora) ───
+  // Como nos sistemas de assinatura em geral: SUBIR vale na hora e paga a diferença
+  // proporcional ao que falta do período; DESCER vale na renovação, sem devolução.
+  // Subir sem pagar concedia limites e Otis Coins do plano novo de graça, porque o
+  // gatilho do saldo concede a franquia no instante em que `plano_id` muda.
+  if (atual.estado === "ativa" && !desfazendo && (deps.origem ?? "empresa") === "empresa") {
+    if (novo.intervalo !== antigo.intervalo) {
+      return recusa(
+        422,
+        "plano_invalido",
+        "Para mudar o período da assinatura, fale com a Estallo. Aqui é possível trocar de plano no mesmo período.",
+      );
+    }
+    const subida =
+      mensalidadeEquivalente(novo.preco_cents, novo.intervalo) >
+      mensalidadeEquivalente(antigo.preco_cents, antigo.intervalo);
+    if (subida) {
+      const dif = diferencaProporcional({
+        precoAtualCents: antigo.preco_cents,
+        precoNovoCents: novo.preco_cents,
+        intervalo: antigo.intervalo,
+        proximoVencimento: atual.proximo_vencimento ? new Date(atual.proximo_vencimento) : null,
+        agora,
+      });
+      if (!dif.ok) {
+        return dif.motivo === "pouco_tempo"
+          ? recusa(
+              409,
+              "troca_muito_perto_da_renovacao",
+              "Falta menos de um dia para a renovação. Escolha o plano novo logo depois dela, ou fale com a Estallo.",
+            )
+          : recusa(
+              409,
+              "pagamento_necessario",
+              "Não conseguimos calcular a diferença do seu período. Fale com a Estallo para mudar de plano.",
+            );
+      }
+      return {
+        ok: true,
+        changed: false,
+        quando: "pagamento",
+        planoId: atual.plano_id,
+        planoAgendadoId: atual.plano_agendado_id,
+        valeAPartirDe: null,
+        de: atual.plano_id,
+        pagamento: { origem: antigo, destino: novo, diferencaCents: dif.cents },
+      };
+    }
+    // Descer: com assinatura no provedor, agenda para a próxima cobrança (abaixo). Plano lançado à
+    // mão não tem cobrança que o aplique na renovação: quem renova é a Estallo.
+    if (semCobranca) {
+      return recusa(
+        409,
+        "pagamento_necessario",
+        "Seu plano foi contratado direto com a Estallo. Para reduzir o plano, fale com a Estallo: a mudança vale na renovação.",
+      );
     }
   }
 

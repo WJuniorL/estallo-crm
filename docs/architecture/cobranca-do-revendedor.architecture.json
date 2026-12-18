@@ -67,6 +67,8 @@
     { "id": "rotaRecarga", "lane": "app", "col": 8, "type": "api", "label": "POST otis/recarga/checkout", "sublabel": "admin; só o id do pacote (lib/otis/pacotes.ts); reserva em otis_recarga_checkouts; audit otis.recarga_iniciada" },
     { "id": "recargaHandler", "lane": "app", "col": 9, "type": "service", "label": "recargaSinalHandler", "sublabel": "relê a sessão na Stripe (paga, empresa, pacote, valor); audit otis.recarga_creditada" },
     { "id": "otisSaldos", "lane": "db", "col": 7, "type": "table", "label": "otis_saldos + otis_movimentos", "sublabel": "fn_otis_creditar_recarga: uma vez por sessão; saldo que sobe religa o atendimento" },
+    { "id": "trocaPaga", "lane": "app", "col": 9, "type": "service", "label": "trocaPagaSinalHandler · abrirCheckoutDaTroca", "sublabel": "subir de plano: Checkout da diferença proporcional (lib/cobranca/diferenca.ts); o plano só vale com a sessão paga relida; audit cobranca.troca_paga_iniciada / plano_trocado" },
+    { "id": "trocasPagas", "lane": "db", "col": 8, "type": "table", "label": "cobranca_trocas_de_plano + fn_cobranca_aplicar_troca_paga", "sublabel": "uma linha por tentativa; aplica uma vez por sessão; o gatilho de Otis Coins concede a franquia nova" },
     { "id": "email", "lane": "app", "col": 7, "type": "service", "label": "lib/email/roteador.ts · marcaDaSaida", "sublabel": "avisos da régua ao cliente; troca de chave aos admins full; melhor esforço" }
   ],
   "edges": [
@@ -163,7 +165,13 @@
     { "id": "e96", "from": "eventLog", "to": "recargaHandler", "label": "otis.recarga_sinal (a rota do webhook separa da assinatura)" },
     { "id": "e97", "from": "recargaHandler", "to": "adaptador", "label": "lerRecarga" },
     { "id": "e98", "from": "recargaHandler", "to": "otisSaldos", "label": "fn_otis_creditar_recarga" },
-    { "id": "e99", "from": "otisSaldos", "to": "recargaUi", "label": "saldo" }
+    { "id": "e99", "from": "otisSaldos", "to": "recargaUi", "label": "saldo" },
+    { "id": "e100", "from": "rotasCliente", "to": "trocaPaga", "label": "plano: subir abre o pagamento da diferença; descer agenda" },
+    { "id": "e101", "from": "trocaPaga", "to": "adaptador", "label": "iniciarTrocaDePlano · lerRecarga (relê a sessão)" },
+    { "id": "e102", "from": "eventLog", "to": "trocaPaga", "label": "cobranca.troca_sinal (a rota do webhook separa da assinatura)" },
+    { "id": "e103", "from": "trocaPaga", "to": "trocasPagas", "label": "reserva a tentativa; fn_cobranca_aplicar_troca_paga" },
+    { "id": "e104", "from": "trocasPagas", "to": "assinaturas", "label": "plano_id = o plano pago" },
+    { "id": "e105", "from": "trocasPagas", "to": "billing", "label": "plano novo e franquia na tela" }
   ],
   "cards": [
     {

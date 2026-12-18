@@ -160,7 +160,9 @@ export function emFormulario(dados: Record<string, unknown>): string {
   return params.toString();
 }
 
-const corpoDeErro = z.object({ error: z.object({ code: z.string().optional(), type: z.string().optional() }) });
+const corpoDeErro = z.object({
+  error: z.object({ code: z.string().optional(), type: z.string().optional() }),
+});
 
 /** Status HTTP + `code` da Stripe → `ErroDoProvedor`. Nunca o `message`: ele ecoa pedaço da chave. */
 export function erroDaStripe(status: number, corpo: unknown): ErroDoProvedor {
@@ -170,13 +172,17 @@ export function erroDaStripe(status: number, corpo: unknown): ErroDoProvedor {
   if (status === 401) return new ErroDoProvedor(401, codigo ?? "chave_invalida", false, true);
   if (status === 403) return new ErroDoProvedor(403, codigo ?? "sem_permissao", false, true);
   if (status === 429) return new ErroDoProvedor(429, codigo ?? "rate_limit", true);
-  if (status === 409) return new ErroDoProvedor(409, codigo ?? "conflito", CODIGOS_DE_TRAVA.has(codigo ?? ""));
+  if (status === 409)
+    return new ErroDoProvedor(409, codigo ?? "conflito", CODIGOS_DE_TRAVA.has(codigo ?? ""));
   if (status >= 500) return new ErroDoProvedor(status, codigo ?? "provedor_fora", true);
   return new ErroDoProvedor(status, codigo ?? tipo ?? "recusado", false);
 }
 
 function espera(tentativa: number, retryAfter: string | null): number {
-  const pedida = retryAfter !== null && /^\d+$/.test(retryAfter) ? Number(retryAfter) * 1000 : 500 * 2 ** (tentativa - 1);
+  const pedida =
+    retryAfter !== null && /^\d+$/.test(retryAfter)
+      ? Number(retryAfter) * 1000
+      : 500 * 2 ** (tentativa - 1);
   return Math.min(pedida, ESPERA_MAXIMA_MS);
 }
 
@@ -189,7 +195,11 @@ function ler<T>(schema: z.ZodType<T>, dados: unknown): T {
 const listaQualquer = z.object({ object: z.literal("list") });
 const comId = z.object({ id: z.string().min(1) });
 const listaDeIds = z.object({ data: z.array(comId) });
-const sessaoDeCheckout = z.object({ id: z.string().min(1), url: z.string(), expires_at: z.number().int() });
+const sessaoDeCheckout = z.object({
+  id: z.string().min(1),
+  url: z.string(),
+  expires_at: z.number().int(),
+});
 const UUID = z.string().uuid();
 /** A Stripe só aceita `trial_end` a 48 h ou mais no futuro. */
 const TESTE_MINIMO_MS = 48 * 3600 * 1000;
@@ -216,7 +226,11 @@ const assinaturaDaStripe = z.object({
   trial_end: z.number().nullish(),
   items: z.object({
     data: z.array(
-      z.object({ id: z.string(), current_period_end: z.number(), price: z.object({ unit_amount: z.number().nullish() }).nullish() }),
+      z.object({
+        id: z.string(),
+        current_period_end: z.number(),
+        price: z.object({ unit_amount: z.number().nullish() }).nullish(),
+      }),
     ),
   }),
 });
@@ -228,14 +242,20 @@ const faturaDaStripe = z.object({
   amount_paid: z.number(),
   hosted_invoice_url: z.string().nullish(),
   status_transitions: z.object({ paid_at: z.number().nullish() }),
-  parent: z.object({ subscription_details: z.object({ subscription: z.string() }).nullish() }).nullish(),
+  parent: z
+    .object({ subscription_details: z.object({ subscription: z.string() }).nullish() })
+    .nullish(),
 });
 type FaturaDaStripe = z.infer<typeof faturaDaStripe>;
 
 const listaDe = <T extends z.ZodType>(item: T) => z.object({ data: z.array(item) });
 const emData = (segundos: number) => new Date(segundos * 1000);
 
-const marcado = z.object({ id: z.string(), url: z.string().optional(), metadata: z.record(z.string(), z.string()).nullish() });
+const marcado = z.object({
+  id: z.string(),
+  url: z.string().optional(),
+  metadata: z.record(z.string(), z.string()).nullish(),
+});
 const endpointCriado = z.object({ id: z.string(), secret: z.string().startsWith("whsec_") });
 
 /** Portal SEM troca de plano (§5: troca só pela nossa tela, na virada do ciclo). */
@@ -248,12 +268,23 @@ const RECURSOS_DO_PORTAL = {
 };
 
 /** A fatura paga MAIS RECENTE é de uma assinatura já terminal, e foi paga depois do fim dela. */
-function pagouAssinaturaEncerrada(pagas: FaturaDaStripe[], assinaturas: AssinaturaDaStripe[]): boolean {
-  const ultima = [...pagas].sort((a, b) => (b.status_transitions.paid_at ?? 0) - (a.status_transitions.paid_at ?? 0))[0];
+function pagouAssinaturaEncerrada(
+  pagas: FaturaDaStripe[],
+  assinaturas: AssinaturaDaStripe[],
+): boolean {
+  const ultima = [...pagas].sort(
+    (a, b) => (b.status_transitions.paid_at ?? 0) - (a.status_transitions.paid_at ?? 0),
+  )[0];
   const pagaEm = ultima?.status_transitions.paid_at ?? null;
   const dona = assinaturas.find((s) => s.id === ultima?.parent?.subscription_details?.subscription);
   const fim = dona?.ended_at ?? null;
-  return dona !== undefined && TERMINAIS.has(dona.status) && pagaEm !== null && fim !== null && pagaEm > fim;
+  return (
+    dona !== undefined &&
+    TERMINAIS.has(dona.status) &&
+    pagaEm !== null &&
+    fim !== null &&
+    pagaEm > fim
+  );
 }
 
 function precoRecorrente(plano: PlanoParaProvedor, produto: string) {
@@ -261,7 +292,12 @@ function precoRecorrente(plano: PlanoParaProvedor, produto: string) {
     currency: "brl",
     unit_amount: plano.precoCents,
     // Semestral = a cada 6 meses (a Stripe não tem "semester").
-    recurring: plano.intervalo === "ano" ? { interval: "year" } : plano.intervalo === "semestre" ? { interval: "month", interval_count: 6 } : { interval: "month" },
+    recurring:
+      plano.intervalo === "ano"
+        ? { interval: "year" }
+        : plano.intervalo === "semestre"
+          ? { interval: "month", interval_count: 6 }
+          : { interval: "month" },
     product: produto,
   };
 }
@@ -284,6 +320,8 @@ const eventoDaStripe = z.object({
 
 /** `metadata.tipo` da sessão de recarga de Otis Coins. */
 export const TIPO_DA_RECARGA = "otis_recarga";
+/** `metadata.tipo` da sessão que paga a diferença de uma troca de plano para cima. */
+export const TIPO_DA_TROCA = "troca_de_plano";
 
 const sessaoDeRecarga = z.object({
   id: z.string(),
@@ -317,10 +355,29 @@ export interface AdaptadorStripe extends AdaptadorDeCobranca {
     urlDeVolta: string;
     chaveIdempotencia: string;
   }) => Promise<{ url: string; sessaoId: string; expiraEm: Date }>;
+  /**
+   * Checkout de pagamento único da DIFERENÇA de uma troca para cima. O valor é o
+   * que o servidor calculou (`lib/cobranca/diferenca.ts`); `plano_destino_id` e
+   * `valor_cents` vão nos metadados e o handler os confere ao reler a sessão.
+   */
+  iniciarTrocaDePlano: (p: {
+    clienteRef: string;
+    orgId: string;
+    planoOrigem: PlanoParaProvedor;
+    planoDestino: PlanoParaProvedor;
+    valorCents: number;
+    urlDeVolta: string;
+    chaveIdempotencia: string;
+  }) => Promise<{ url: string; sessaoId: string; expiraEm: Date }>;
+  /** Relê uma sessão de pagamento único (recarga ou troca de plano): é a releitura, nunca o aviso, que decide. */
   lerRecarga: (sessaoId: string) => Promise<SessaoDeRecarga>;
   lerEstorno: (id: string) => Promise<EstornoDeRecarga>;
   procurarRecarga: (pagamentoId: string) => Promise<SessaoDeRecarga | null>;
-  solicitarEstornoDeRecarga: (pagamentoId: string, valorCents: number, chave: string) => Promise<EstornoDeRecarga>;
+  solicitarEstornoDeRecarga: (
+    pagamentoId: string,
+    valorCents: number,
+    chave: string,
+  ) => Promise<EstornoDeRecarga>;
 }
 
 /**
@@ -346,7 +403,8 @@ export function verificarWebhookStripe(
     const nome = parte.slice(0, i).trim();
     const valor = parte.slice(i + 1).trim();
     if (nome === "t" && /^\d{1,12}$/.test(valor)) t = Number(valor);
-    else if (nome === "v1" && /^[0-9a-f]{64}$/.test(valor)) assinaturas.push(Buffer.from(valor, "hex"));
+    else if (nome === "v1" && /^[0-9a-f]{64}$/.test(valor))
+      assinaturas.push(Buffer.from(valor, "hex"));
   }
   if (t === null || assinaturas.length === 0) return null;
   // Falha fechada: com `agora` inválido (NaN) a comparação `>` daria false e pularia a janela.
@@ -369,13 +427,29 @@ function lerEvento(corpoCru: string): SinalDoWebhook | null {
   if (!evento.success) return null;
   const { customer: cliente, id, mode, metadata } = evento.data.data.object;
   const orgDaRecarga = UUID.safeParse(metadata?.organization_id);
+  const troca =
+    evento.data.type.startsWith("checkout.session.") &&
+    mode === "payment" &&
+    metadata?.tipo === TIPO_DA_TROCA &&
+    id &&
+    orgDaRecarga.success
+      ? { sessaoId: id, orgId: orgDaRecarga.data }
+      : null;
   const recarga =
-    evento.data.type.startsWith("checkout.session.") && mode === "payment" && metadata?.tipo === TIPO_DA_RECARGA && id && orgDaRecarga.success
+    evento.data.type.startsWith("checkout.session.") &&
+    mode === "payment" &&
+    metadata?.tipo === TIPO_DA_RECARGA &&
+    id &&
+    orgDaRecarga.success
       ? { sessaoId: id, orgId: orgDaRecarga.data }
       : null;
   return {
     ...(recarga ? { recarga } : {}),
-    ...((evento.data.type === "refund.created" || evento.data.type === "refund.updated" || evento.data.type === "refund.failed") && id?.startsWith("re_")
+    ...(troca ? { troca } : {}),
+    ...((evento.data.type === "refund.created" ||
+      evento.data.type === "refund.updated" ||
+      evento.data.type === "refund.failed") &&
+    id?.startsWith("re_")
       ? { estornoId: id }
       : {}),
     eventoId: evento.data.id,
@@ -386,9 +460,11 @@ function lerEvento(corpoCru: string): SinalDoWebhook | null {
 
 export function criarAdaptadorStripe(dep: DependenciasDaStripe): AdaptadorStripe {
   const base = dep.baseUrl ?? STRIPE_API_BASE;
-  if (!baseAceita(base)) throw new Error("base da API da Stripe recusada: só a oficial ou loopback");
+  if (!baseAceita(base))
+    throw new Error("base da API da Stripe recusada: só a oficial ou loopback");
   const buscar = dep.fetch ?? fetch;
-  const esperar = dep.esperar ?? ((ms: number) => new Promise<void>((pronto) => setTimeout(pronto, ms)));
+  const esperar =
+    dep.esperar ?? ((ms: number) => new Promise<void>((pronto) => setTimeout(pronto, ms)));
   const novaChave = dep.novaChaveDeIdempotencia ?? randomUUID;
   const agora = dep.agora ?? (() => new Date());
 
@@ -444,14 +520,21 @@ export function criarAdaptadorStripe(dep: DependenciasDaStripe): AdaptadorStripe
         erro = new ErroDoProvedor(null, "sem_resposta", true);
       }
       const repetir =
-        tentativa < TENTATIVAS && (pedidoDaStripe === "true" || (pedidoDaStripe !== "false" && erro.transitorio));
+        tentativa < TENTATIVAS &&
+        (pedidoDaStripe === "true" || (pedidoDaStripe !== "false" && erro.transitorio));
       if (!repetir) throw erro;
-      logger.warn("cobranca.stripe.nova_tentativa", { status: erro.status, codigo: erro.codigo, tentativa });
+      logger.warn("cobranca.stripe.nova_tentativa", {
+        status: erro.status,
+        codigo: erro.codigo,
+        tentativa,
+      });
       await esperar(espera(tentativa, retryAfter));
     }
   }
 
-  async function testarChave(opcoes?: { modoExigido?: Modo }): ReturnType<AdaptadorDeCobranca["testarChave"]> {
+  async function testarChave(opcoes?: {
+    modoExigido?: Modo;
+  }): ReturnType<AdaptadorDeCobranca["testarChave"]> {
     const chave = await dep.lerChave();
     const modo = chave === null ? null : modoDaChaveStripe(chave);
     if (modo === null) return { ok: false, motivo: "chave_invalida" };
@@ -497,11 +580,16 @@ export function criarAdaptadorStripe(dep: DependenciasDaStripe): AdaptadorStripe
     return id;
   }
 
-  async function garantirCliente(org: Parameters<AdaptadorDeCobranca["garantirCliente"]>[0]): Promise<string> {
+  async function garantirCliente(
+    org: Parameters<AdaptadorDeCobranca["garantirCliente"]>[0],
+  ): Promise<string> {
     const orgId = UUID.parse(org.id);
     // A busca cura o cliente que já existe na conta (linha local zerada, retomada
     // depois de isentar); a reserva de 2 min do checkout (§7b) segura o clique duplo.
-    const consulta = new URLSearchParams({ query: `metadata['organization_id']:'${orgId}'`, limit: "1" });
+    const consulta = new URLSearchParams({
+      query: `metadata['organization_id']:'${orgId}'`,
+      limit: "1",
+    });
     const achado = ler(listaDeIds, await chamar("GET", `/customers/search?${consulta}`)).data[0];
     if (achado) return achado.id;
     // Chave de idempotência DA ORG (não aleatória): o índice da busca da Stripe
@@ -509,7 +597,12 @@ export function criarAdaptadorStripe(dep: DependenciasDaStripe): AdaptadorStripe
     // cliente duplicado — e `lerSituacao` passaria a ler só um dos dois.
     return ler(
       comId,
-      await chamar("POST", "/customers", { email: org.email, name: org.nome, metadata: { organization_id: orgId } }, `cliente:${orgId}`),
+      await chamar(
+        "POST",
+        "/customers",
+        { email: org.email, name: org.nome, metadata: { organization_id: orgId } },
+        `cliente:${orgId}`,
+      ),
     ).id;
   }
 
@@ -519,7 +612,8 @@ export function criarAdaptadorStripe(dep: DependenciasDaStripe): AdaptadorStripe
     const orgId = UUID.parse(p.orgId);
     const produto = await garantirProduto(p.plano);
     const trialEnd =
-      p.trialAte !== null && p.trialAte.getTime() - agora().getTime() >= TESTE_MINIMO_MS + FOLGA_DO_TESTE_MS
+      p.trialAte !== null &&
+      p.trialAte.getTime() - agora().getTime() >= TESTE_MINIMO_MS + FOLGA_DO_TESTE_MS
         ? Math.floor(p.trialAte.getTime() / 1000)
         : undefined;
     const sucesso = new URL(p.urlDeVolta);
@@ -536,7 +630,11 @@ export function criarAdaptadorStripe(dep: DependenciasDaStripe): AdaptadorStripe
           client_reference_id: orgId,
           line_items: [{ price_data: precoRecorrente(p.plano, produto), quantity: 1 }],
           // `flexible`: o modo de cobrança que a Stripe recomenda para assinatura nova.
-          subscription_data: { metadata: metadados, trial_end: trialEnd, billing_mode: { type: "flexible" } },
+          subscription_data: {
+            metadata: metadados,
+            trial_end: trialEnd,
+            billing_mode: { type: "flexible" },
+          },
           integration_identifier: IDENTIFICADOR_DO_CHECKOUT,
           // Assinatura é só cartão (decisão do dono, 12/11/2026), com Pix e boleto ligados
           // na conta para outras vendas. Hoje a Stripe já os esconde no modo assinatura;
@@ -555,10 +653,17 @@ export function criarAdaptadorStripe(dep: DependenciasDaStripe): AdaptadorStripe
     if (url === null) throw new ErroDoProvedor(200, "resposta_invalida", false);
     // A assinatura só nasce depois do pagamento (Checkout desde a basil): sem ref aqui.
     // A SESSÃO fica: é a id que a troca de plano expira no provedor (#2609).
-    return { url, expiraEm: new Date(sessao.expires_at * 1000), assinaturaRef: null, sessaoId: sessao.id };
+    return {
+      url,
+      expiraEm: new Date(sessao.expires_at * 1000),
+      assinaturaRef: null,
+      sessaoId: sessao.id,
+    };
   }
 
-  async function iniciarRecarga(p: Parameters<AdaptadorStripe["iniciarRecarga"]>[0]): ReturnType<AdaptadorStripe["iniciarRecarga"]> {
+  async function iniciarRecarga(
+    p: Parameters<AdaptadorStripe["iniciarRecarga"]>[0],
+  ): ReturnType<AdaptadorStripe["iniciarRecarga"]> {
     const orgId = UUID.parse(p.orgId);
     const sucesso = new URL(p.urlDeVolta);
     sucesso.searchParams.set("voltou", "1");
@@ -581,7 +686,14 @@ export function criarAdaptadorStripe(dep: DependenciasDaStripe): AdaptadorStripe
           customer: p.clienteRef,
           client_reference_id: orgId,
           line_items: [
-            { price_data: { currency: "brl", unit_amount: p.pacote.precoCents, product_data: { name: `${p.pacote.coins} Otis Coins` } }, quantity: 1 },
+            {
+              price_data: {
+                currency: "brl",
+                unit_amount: p.pacote.precoCents,
+                product_data: { name: `${p.pacote.coins} Otis Coins` },
+              },
+              quantity: 1,
+            },
           ],
           metadata: metadados,
           payment_intent_data: { metadata: metadados },
@@ -597,8 +709,60 @@ export function criarAdaptadorStripe(dep: DependenciasDaStripe): AdaptadorStripe
     return { url, sessaoId: sessao.id, expiraEm: emData(sessao.expires_at) };
   }
 
+  async function iniciarTrocaDePlano(
+    p: Parameters<AdaptadorStripe["iniciarTrocaDePlano"]>[0],
+  ): ReturnType<AdaptadorStripe["iniciarTrocaDePlano"]> {
+    const orgId = UUID.parse(p.orgId);
+    const sucesso = new URL(p.urlDeVolta);
+    sucesso.searchParams.set("voltou", "1");
+    // O que o servidor vendeu NESTA sessão: o handler confere o valor pago contra `valor_cents`.
+    const metadados = {
+      tipo: TIPO_DA_TROCA,
+      organization_id: orgId,
+      plano_origem_id: UUID.parse(p.planoOrigem.id),
+      plano_destino_id: UUID.parse(p.planoDestino.id),
+      valor_cents: String(p.valorCents),
+    };
+    const sessao = ler(
+      sessaoDeCheckout,
+      await chamar(
+        "POST",
+        "/checkout/sessions",
+        {
+          mode: "payment",
+          customer: p.clienteRef,
+          client_reference_id: orgId,
+          line_items: [
+            {
+              price_data: {
+                currency: "brl",
+                unit_amount: p.valorCents,
+                product_data: {
+                  name: `Troca de plano: ${p.planoOrigem.nome} → ${p.planoDestino.nome} (diferença do período)`,
+                },
+              },
+              quantity: 1,
+            },
+          ],
+          metadata: metadados,
+          payment_intent_data: { metadata: metadados },
+          success_url: sucesso.toString(),
+          cancel_url: p.urlDeVolta,
+          locale: "pt-BR",
+        },
+        `${p.chaveIdempotencia}:troca`,
+      ),
+    );
+    const url = linkSeguro(sessao.url);
+    if (url === null) throw new ErroDoProvedor(200, "resposta_invalida", false);
+    return { url, sessaoId: sessao.id, expiraEm: emData(sessao.expires_at) };
+  }
+
   async function lerRecarga(sessaoId: string): Promise<SessaoDeRecarga> {
-    return ler(sessaoDeRecarga, await chamar("GET", `/checkout/sessions/${encodeURIComponent(sessaoId)}`));
+    return ler(
+      sessaoDeRecarga,
+      await chamar("GET", `/checkout/sessions/${encodeURIComponent(sessaoId)}`),
+    );
   }
 
   async function lerEstorno(id: string): Promise<EstornoDeRecarga> {
@@ -607,17 +771,32 @@ export function criarAdaptadorStripe(dep: DependenciasDaStripe): AdaptadorStripe
 
   async function procurarRecarga(pagamentoId: string): Promise<SessaoDeRecarga | null> {
     const query = new URLSearchParams({ payment_intent: pagamentoId, limit: "1" });
-    const lista = ler(z.object({ data: z.array(sessaoDeRecarga) }), await chamar("GET", `/checkout/sessions?${query}`));
+    const lista = ler(
+      z.object({ data: z.array(sessaoDeRecarga) }),
+      await chamar("GET", `/checkout/sessions?${query}`),
+    );
     const sessao = lista.data[0];
     return sessao?.mode === "payment" && sessao.metadata?.tipo === TIPO_DA_RECARGA ? sessao : null;
   }
 
-  async function solicitarEstornoDeRecarga(pagamentoId: string, valorCents: number, chave: string): Promise<EstornoDeRecarga> {
-    return ler(estornoDeRecarga, await chamar("POST", "/refunds", {
-      payment_intent: pagamentoId,
-      amount: valorCents,
-      metadata: { otis_tentativa: chave },
-    }, `otis-estorno:${chave}`));
+  async function solicitarEstornoDeRecarga(
+    pagamentoId: string,
+    valorCents: number,
+    chave: string,
+  ): Promise<EstornoDeRecarga> {
+    return ler(
+      estornoDeRecarga,
+      await chamar(
+        "POST",
+        "/refunds",
+        {
+          payment_intent: pagamentoId,
+          amount: valorCents,
+          metadata: { otis_tentativa: chave },
+        },
+        `otis-estorno:${chave}`,
+      ),
+    );
   }
 
   /**
@@ -629,11 +808,13 @@ export function criarAdaptadorStripe(dep: DependenciasDaStripe): AdaptadorStripe
    * achando que ele morreu.
    */
   async function expirarSessao(sessaoId: string): Promise<void> {
-    if (!sessaoId.startsWith("cs_")) throw new ErroDoProvedor(422, "sessao_de_outro_provedor", false);
+    if (!sessaoId.startsWith("cs_"))
+      throw new ErroDoProvedor(422, "sessao_de_outro_provedor", false);
     try {
       await chamar("POST", `/checkout/sessions/${encodeURIComponent(sessaoId)}/expire`);
     } catch (e) {
-      if (e instanceof ErroDoProvedor && (e.status === 404 || e.codigo === "resource_missing")) return;
+      if (e instanceof ErroDoProvedor && (e.status === 404 || e.codigo === "resource_missing"))
+        return;
       throw e;
     }
   }
@@ -643,7 +824,9 @@ export function criarAdaptadorStripe(dep: DependenciasDaStripe): AdaptadorStripe
   async function lerSituacao(p: { clienteRef: string }): Promise<Situacao> {
     const cliente = encodeURIComponent(p.clienteRef);
     const [assinaturas, pagas] = await Promise.all([
-      chamar("GET", `/subscriptions?customer=${cliente}&status=all&limit=10`).then((d) => ler(listaDe(assinaturaDaStripe), d).data),
+      chamar("GET", `/subscriptions?customer=${cliente}&status=all&limit=10`).then(
+        (d) => ler(listaDe(assinaturaDaStripe), d).data,
+      ),
       chamar("GET", `/invoices?customer=${cliente}&status=paid&limit=10`).then((d) =>
         ler(listaDe(faturaDaStripe), d).data.filter((f) => f.amount_paid > 0),
       ),
@@ -656,7 +839,10 @@ export function criarAdaptadorStripe(dep: DependenciasDaStripe): AdaptadorStripe
       principal
         ? ler(
             listaDe(faturaDaStripe),
-            await chamar("GET", `/invoices?subscription=${encodeURIComponent(principal.id)}&status=${status}&limit=10`),
+            await chamar(
+              "GET",
+              `/invoices?subscription=${encodeURIComponent(principal.id)}&status=${status}&limit=10`,
+            ),
           ).data.sort((a, b) => a.created - b.created)
         : [];
     const emAtraso = principal !== null && EM_ATRASO.has(principal.status);
@@ -665,11 +851,14 @@ export function criarAdaptadorStripe(dep: DependenciasDaStripe): AdaptadorStripe
     // incobrável ("Manage failed payments"): ela sai de `open`, mas a página
     // hospedada ainda recebe o pagamento. Sem isto, quem deve e quer pagar não
     // tem por onde (o "Assinar" some com assinatura viva).
-    if (link === null && emAtraso) link = linkSeguro((await faturasDaPrincipal("uncollectible"))[0]?.hosted_invoice_url);
+    if (link === null && emAtraso)
+      link = linkSeguro((await faturasDaPrincipal("uncollectible"))[0]?.hosted_invoice_url);
     const existe = principal !== null && COM_PAGAMENTO.has(principal.status);
     const fimDoTeste = principal?.status === "trialing" ? (principal.trial_end ?? null) : null;
     const fimDoItem = principal?.items.data[0]?.current_period_end ?? null;
-    const cancelaNoFim = principal !== null && (principal.cancel_at_period_end || (principal.cancel_at ?? null) !== null);
+    const cancelaNoFim =
+      principal !== null &&
+      (principal.cancel_at_period_end || (principal.cancel_at ?? null) !== null);
     const fimDoPeriodo = existe ? fimDoItem : fimDoTeste;
     return {
       assinaturaRef: referencia?.id ?? null,
@@ -694,7 +883,10 @@ export function criarAdaptadorStripe(dep: DependenciasDaStripe): AdaptadorStripe
     };
   }
 
-  async function trocarPlano(p: { assinaturaRef: string; plano: PlanoParaProvedor }): Promise<void> {
+  async function trocarPlano(p: {
+    assinaturaRef: string;
+    plano: PlanoParaProvedor;
+  }): Promise<void> {
     const caminho = `/subscriptions/${encodeURIComponent(p.assinaturaRef)}`;
     const item = ler(assinaturaDaStripe, await chamar("GET", caminho)).items.data[0];
     if (!item) throw new ErroDoProvedor(null, "assinatura_sem_item", false);
@@ -708,11 +900,14 @@ export function criarAdaptadorStripe(dep: DependenciasDaStripe): AdaptadorStripe
   }
 
   async function cancelarNoFim(assinaturaRef: string): Promise<void> {
-    await chamar("POST", `/subscriptions/${encodeURIComponent(assinaturaRef)}`, { cancel_at_period_end: true });
+    await chamar("POST", `/subscriptions/${encodeURIComponent(assinaturaRef)}`, {
+      cancel_at_period_end: true,
+    });
   }
 
   const metadadosDaMarca = { cobranca_do_revendedor: dep.marca };
-  const ehNosso = (m: Record<string, string> | null | undefined) => m?.cobranca_do_revendedor === dep.marca;
+  const ehNosso = (m: Record<string, string> | null | undefined) =>
+    m?.cobranca_do_revendedor === dep.marca;
 
   async function clienteExiste(clienteRef: string): Promise<boolean> {
     try {
@@ -726,9 +921,10 @@ export function criarAdaptadorStripe(dep: DependenciasDaStripe): AdaptadorStripe
 
   /** Apaga os endpoints DESTA instalação (mesma URL ou mesma marca), menos `exceto`. */
   async function removerWebhooks(url: string, exceto?: string): Promise<number> {
-    const nossos = ler(listaDe(marcado), await chamar("GET", "/webhook_endpoints?limit=100")).data.filter(
-      (e) => e.id !== exceto && (e.url === url || ehNosso(e.metadata)),
-    );
+    const nossos = ler(
+      listaDe(marcado),
+      await chamar("GET", "/webhook_endpoints?limit=100"),
+    ).data.filter((e) => e.id !== exceto && (e.url === url || ehNosso(e.metadata)));
     for (const e of nossos) await apagarEndpoint(e.id);
     return nossos.length;
   }
@@ -747,11 +943,19 @@ export function criarAdaptadorStripe(dep: DependenciasDaStripe): AdaptadorStripe
    * `reaplicar` (na conexão) regrava os recursos; o clique do cliente só cria se faltar.
    */
   async function portal(reaplicar: boolean): Promise<string> {
-    const existentes = ler(listaDe(marcado), await chamar("GET", "/billing_portal/configurations?active=true&limit=100")).data;
+    const existentes = ler(
+      listaDe(marcado),
+      await chamar("GET", "/billing_portal/configurations?active=true&limit=100"),
+    ).data;
     const nosso = existentes.find((c) => ehNosso(c.metadata));
     if (nosso && !reaplicar) return nosso.id;
-    const caminho = nosso ? `/billing_portal/configurations/${encodeURIComponent(nosso.id)}` : "/billing_portal/configurations";
-    return ler(comId, await chamar("POST", caminho, { features: RECURSOS_DO_PORTAL, metadata: metadadosDaMarca })).id;
+    const caminho = nosso
+      ? `/billing_portal/configurations/${encodeURIComponent(nosso.id)}`
+      : "/billing_portal/configurations";
+    return ler(
+      comId,
+      await chamar("POST", caminho, { features: RECURSOS_DO_PORTAL, metadata: metadadosDaMarca }),
+    ).id;
   }
 
   /**
@@ -790,7 +994,11 @@ export function criarAdaptadorStripe(dep: DependenciasDaStripe): AdaptadorStripe
     const configuracao = await portal(false);
     const sessao = ler(
       z.object({ url: z.string() }),
-      await chamar("POST", "/billing_portal/sessions", { customer: p.clienteRef, return_url: p.urlDeVolta, configuration: configuracao }),
+      await chamar("POST", "/billing_portal/sessions", {
+        customer: p.clienteRef,
+        return_url: p.urlDeVolta,
+        configuration: configuracao,
+      }),
     );
     const url = linkSeguro(sessao.url);
     if (url === null) throw new ErroDoProvedor(200, "resposta_invalida", false);
@@ -804,6 +1012,7 @@ export function criarAdaptadorStripe(dep: DependenciasDaStripe): AdaptadorStripe
     garantirCliente,
     iniciarAssinatura,
     iniciarRecarga,
+    iniciarTrocaDePlano,
     lerRecarga,
     lerEstorno,
     procurarRecarga,

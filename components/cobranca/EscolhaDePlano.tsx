@@ -9,6 +9,7 @@ import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { useT } from "@/hooks/i18n/useT";
 import { apiClient } from "@/lib/api/client";
+import { diferencaProporcional } from "@/lib/cobranca/diferenca";
 import {
   MESES_DO_INTERVALO,
   mensalidadeEquivalente,
@@ -30,8 +31,14 @@ export interface PropsDaEscolha {
   podeEscolher: boolean;
   /** Assinatura viva no provedor: só o mesmo intervalo do plano atual é escolhível. */
   intervaloTravado: boolean;
-  /** Plano liberado pela Estallo e pago por fora: a troca passa pela Estallo, não por aqui. */
+  /** Plano liberado pela Estallo e pago por fora: reduzir ou mudar o período passa pela Estallo. */
   liberadoPelaEstallo?: boolean;
+  /** Assinatura `ativa` (paga): subir cobra a diferença na hora, descer vale na renovação. */
+  planoPago?: boolean;
+  /** Fim do período pago (ISO): a base da diferença que a tela mostra. */
+  proximoVencimento?: string | null;
+  /** Voltou do checkout da diferença e o aviso do pagamento ainda não aplicou o plano. */
+  trocaEmConfirmacao?: boolean;
 }
 
 /**
@@ -46,6 +53,9 @@ export function EscolhaDePlano({
   podeEscolher,
   intervaloTravado,
   liberadoPelaEstallo = false,
+  planoPago = false,
+  proximoVencimento = null,
+  trocaEmConfirmacao = false,
 }: PropsDaEscolha) {
   const t = useT();
   const idioma = useIdioma();
@@ -61,7 +71,7 @@ export function EscolhaDePlano({
       currency: "BRL",
       minimumFractionDigits: cents % 100 === 0 ? 0 : 2,
     }).format(cents / 100);
-  const compacto = new Intl.NumberFormat(idioma, { notation: "compact" });
+  const compacto = new Intl.NumberFormat(idioma, { notation: "compact", maximumFractionDigits: 1 });
 
   const doIntervalo = useMemo(
     () => planos.filter((p) => p.intervalo === intervalo),
@@ -71,7 +81,16 @@ export function EscolhaDePlano({
   async function escolher(id: string) {
     setEscolhendo(id);
     try {
-      await apiClient.post("/api/v1/cobranca/assinatura/plano", { plano_id: id });
+      const r = await apiClient.post<{ data?: { quando?: string; url?: string } }>(
+        "/api/v1/cobranca/assinatura/plano",
+        { plano_id: id },
+        { idempotencyKey: crypto.randomUUID() },
+      );
+      // Subir de plano paga a diferença: o plano só muda depois que o pagamento é confirmado.
+      if (r.data?.quando === "pagamento" && r.data.url) {
+        window.location.assign(r.data.url);
+        return;
+      }
       router.refresh();
     } catch (err) {
       showApiError(err);
@@ -125,13 +144,23 @@ export function EscolhaDePlano({
         )}
       </div>
 
-      {liberadoPelaEstallo && (
+      {trocaEmConfirmacao && (
         <p
-          role="note"
+          role="status"
           className="rounded-lg border border-border bg-accent-soft p-3 text-sm text-text"
         >
           {t(
-            "Seu plano foi contratado direto com a Estallo. Para mudar de plano, fale com a Estallo: a troca depende do pagamento da diferença.",
+            "Recebemos o seu pagamento. O plano novo é aplicado em instantes; recarregue a página se ainda não mudou.",
+          )}
+        </p>
+      )}
+      {planoPago && (
+        <p
+          role="note"
+          className="rounded-lg border border-border bg-surface p-3 text-sm text-text-muted"
+        >
+          {t(
+            "Ao subir de plano, você paga agora só a diferença proporcional ao que falta do período, e o plano novo vale na hora. Para reduzir o plano, a mudança vale na renovação, sem devolução do período já pago.",
           )}
         </p>
       )}
@@ -143,6 +172,25 @@ export function EscolhaDePlano({
           const bloqueadoPeloIntervalo =
             intervaloTravado && atual !== null && p.intervalo !== atual.intervalo;
           const meses = MESES_DO_INTERVALO[p.intervalo];
+          const mesmoPeriodo = atual !== null && p.intervalo === atual.intervalo;
+          const sobe =
+            planoPago &&
+            !ehAtual &&
+            atual !== null &&
+            mesmoPeriodo &&
+            mensalidadeEquivalente(p.preco_cents, p.intervalo) >
+              mensalidadeEquivalente(atual.preco_cents, atual.intervalo);
+          const desce = planoPago && !ehAtual && atual !== null && mesmoPeriodo && !sobe;
+          const diferenca = sobe
+            ? diferencaProporcional({
+                precoAtualCents: atual!.preco_cents,
+                precoNovoCents: p.preco_cents,
+                intervalo: p.intervalo,
+                proximoVencimento: proximoVencimento ? new Date(proximoVencimento) : null,
+                agora: new Date(),
+              })
+            : null;
+          const descidaBloqueada = desce && liberadoPelaEstallo;
           return (
             <Card
               key={p.id ?? `${p.nome}-${p.intervalo}`}
@@ -212,17 +260,54 @@ export function EscolhaDePlano({
                   <Button
                     className="w-full"
                     variant={nivel?.destaque ? "primary" : "secondary"}
-                    disabled={!podeEscolher || bloqueadoPeloIntervalo || escolhendo !== null}
+                    disabled={
+                      !podeEscolher ||
+                      bloqueadoPeloIntervalo ||
+                      descidaBloqueada ||
+                      (diferenca !== null && !diferenca.ok) ||
+                      escolhendo !== null
+                    }
                     onClick={() => void escolher(p.id!)}
                   >
-                    {escolhendo === p.id ? t("Trocando…") : t("Escolher este plano")}
+                    {escolhendo === p.id
+                      ? t("Trocando…")
+                      : sobe
+                        ? t("Subir para este plano")
+                        : desce && !liberadoPelaEstallo
+                          ? t("Mudar na renovação")
+                          : t("Escolher este plano")}
                   </Button>
+                )}
+                {diferenca?.ok && (
+                  <p className="text-xs text-text-muted" data-diferenca>
+                    {t("Você paga agora")} {brl(diferenca.cents)}{" "}
+                    {t("pela diferença até a renovação.")}
+                  </p>
+                )}
+                {diferenca !== null && !diferenca.ok && (
+                  <p className="text-xs text-text-muted">
+                    {t(
+                      "Não dá para subir agora: falta menos de um dia para a renovação, ou o vencimento não está registrado. Fale com a Estallo.",
+                    )}
+                  </p>
+                )}
+                {desce && !liberadoPelaEstallo && (
+                  <p className="text-xs text-text-muted">
+                    {t("Vale a partir da renovação, sem devolução do período pago.")}
+                  </p>
+                )}
+                {descidaBloqueada && (
+                  <p className="text-xs text-text-muted">
+                    {t("Para reduzir o plano, fale com a Estallo.")}
+                  </p>
                 )}
                 {bloqueadoPeloIntervalo && (
                   <p className="text-xs text-text-muted">
-                    {t(
-                      "Para mudar o período da assinatura, cancele e assine de novo no período desejado.",
-                    )}
+                    {liberadoPelaEstallo
+                      ? t("Para mudar o período da assinatura, fale com a Estallo.")
+                      : t(
+                          "Para mudar o período da assinatura, cancele e assine de novo no período desejado.",
+                        )}
                   </p>
                 )}
               </div>

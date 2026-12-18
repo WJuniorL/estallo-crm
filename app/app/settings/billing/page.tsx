@@ -62,6 +62,20 @@ export default async function BillingPage({
     : null;
 
   const a = painel?.assinatura ?? null;
+  // `ativa` sem provedor = plano liberado pela Estallo e pago por fora.
+  const liberadoPelaEstallo = a?.estado === "ativa" && a.provedor === null;
+  // Voltou do checkout da diferença e a troca ainda não foi aplicada pelo aviso do pagamento.
+  const { data: trocaAberta } =
+    params.voltou === "1" && a
+      ? await admin
+          .from("cobranca_trocas_de_plano")
+          .select("id")
+          .eq("organization_id", activeOrg.orgId)
+          .eq("estado", "aberta")
+          .not("sessao_id", "is", null)
+          .maybeSingle()
+      : { data: null };
+  const trocaEmConfirmacao = trocaAberta !== null;
   const vitrine: PlanoDaVitrine[] = painel
     ? painel.catalogo.flatMap((p) =>
         ehIntervalo(p.intervalo) ? [{ ...p, intervalo: p.intervalo }] : [],
@@ -99,18 +113,21 @@ export default async function BillingPage({
           )}
           {a && (
             <EscolhaDePlano
-              liberadoPelaEstallo={a.estado === "ativa" && a.provedor === null}
+              liberadoPelaEstallo={liberadoPelaEstallo}
+              planoPago={a.estado === "ativa"}
+              proximoVencimento={a.proximo_vencimento}
+              trocaEmConfirmacao={trocaEmConfirmacao}
               planos={vitrine}
               atualId={painel.plano?.id ?? null}
               podeEscolher={
                 a.estado === "cancelada"
                   ? a.assinaturas_vivas === 0
                   : (a.estado === "trial" ||
-                      (a.estado === "ativa" && a.provedor !== null) ||
+                      a.estado === "ativa" ||
                       (a.estado === "em_atraso" && !painel.intervaloTravado)) &&
                     !a.cancela_no_fim
               }
-              intervaloTravado={painel.intervaloTravado}
+              intervaloTravado={painel.intervaloTravado || liberadoPelaEstallo}
             />
           )}
         </>

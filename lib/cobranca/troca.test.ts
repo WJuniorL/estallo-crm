@@ -102,24 +102,66 @@ beforeEach(() => {
 });
 
 describe("trocarPlanoDaOrg", () => {
-  it("⭐ plano liberado pela Estallo (ativa, sem assinatura no provedor): a empresa NÃO troca sozinha — subir de graça concederia limites e Otis Coins sem pagar", async () => {
-    m.linha = {
-      ...EM_TESTE,
-      estado: "ativa",
-      trial_ate: null,
-      proximo_vencimento: "2027-12-14T00:00:00Z",
-    };
-    expect(await trocar("pro")).toMatchObject({
-      ok: false,
-      status: 409,
-      code: "pagamento_necessario",
-    });
-    expect(escritas()).toHaveLength(0);
-    // o dono atribui plano à empresa pelo mesmo caminho
+  // ─── Plano PAGO (ativa): subir paga a diferença; descer vale na renovação ───
+  const LIBERADO = () => ({
+    ...EM_TESTE,
+    estado: "ativa",
+    trial_ate: null,
+    proximo_vencimento: "2026-11-01T00:00:00Z",
+  });
+
+  it("⭐ subir de plano pago NÃO troca na hora: devolve o valor a pagar, e nada é gravado nem enviado ao provedor", async () => {
+    m.linha = { ...PAGANDO };
+    const r = await trocar("pro");
+    expect(r).toMatchObject({ ok: true, changed: false, quando: "pagamento", planoId: "basico" });
+    // 21,5 dos 31 dias do período ainda faltam: (9990 − 4990) × 21,5/31
+    expect((r as { pagamento: { diferencaCents: number } }).pagamento.diferencaCents).toBe(3468);
+    expect(escritas()).toEqual([]);
+    expect(trocarNoProvedor).not.toHaveBeenCalled();
+  });
+
+  it("⭐ plano liberado pela Estallo (ativa, sem assinatura no provedor): subir também paga a diferença — antes trocava de graça e concedia os Otis Coins do plano novo", async () => {
+    m.linha = LIBERADO();
+    expect(await trocar("pro")).toMatchObject({ ok: true, changed: false, quando: "pagamento" });
+    expect(escritas()).toEqual([]);
+    // o dono atribui plano à empresa pelo mesmo caminho de sempre
     expect(await trocar("pro", "dono")).toMatchObject({
       ok: true,
       quando: "imediato",
       planoId: "pro",
+    });
+  });
+
+  it("plano liberado pela Estallo: reduzir é com a Estallo (não há cobrança que aplique na renovação)", async () => {
+    m.linha = { ...LIBERADO(), plano_id: "pro" };
+    expect(await trocar("basico")).toMatchObject({
+      ok: false,
+      status: 409,
+      code: "pagamento_necessario",
+    });
+    expect(escritas()).toEqual([]);
+  });
+
+  it("plano pago: outro período é recusado — a diferença só se calcula dentro do mesmo período", async () => {
+    m.linha = LIBERADO();
+    expect(await trocar("anual")).toMatchObject({ ok: false, status: 422, code: "plano_invalido" });
+  });
+
+  it("subir no último dia do período: recusa, em vez de cobrar centavos", async () => {
+    m.linha = { ...LIBERADO(), proximo_vencimento: "2026-10-10T20:00:00Z" };
+    expect(await trocar("pro")).toMatchObject({
+      ok: false,
+      status: 409,
+      code: "troca_muito_perto_da_renovacao",
+    });
+  });
+
+  it("subir sem data de vencimento: não inventa a diferença", async () => {
+    m.linha = { ...LIBERADO(), proximo_vencimento: null };
+    expect(await trocar("pro")).toMatchObject({
+      ok: false,
+      status: 409,
+      code: "pagamento_necessario",
     });
   });
 
@@ -157,16 +199,16 @@ describe("trocarPlanoDaOrg", () => {
   // Divergência 44: a D-13 ("no teste, troca na hora") vale só enquanto NADA foi
   // pago. Com o 1º pagamento confirmado (checkout com < 48 h de teste cobra na
   // hora e vira `ativa`), a troca é agendada, para não reabrir o subir-no-dia-1 da D-3.
-  it("⭐ pagou antes do fim do teste (estado ativa): a troca fica AGENDADA para a próxima cobrança paga (Divergência 44)", async () => {
-    m.linha = { ...PAGANDO };
-    expect(await trocar("pro")).toEqual({
+  it("⭐ pagou antes do fim do teste (estado ativa): DESCER fica AGENDADO para a próxima cobrança paga (Divergência 44)", async () => {
+    m.linha = { ...PAGANDO, plano_id: "pro" };
+    expect(await trocar("basico")).toEqual({
       ok: true,
       changed: true,
       quando: "agendado",
-      planoId: "basico",
-      planoAgendadoId: "pro",
+      planoId: "pro",
+      planoAgendadoId: "basico",
       valeAPartirDe: "2026-11-01T00:00:00Z",
-      de: "basico",
+      de: "pro",
     });
     expect(Object.keys(argumentos(escritas()[0]!, "update")?.[0] as object).sort()).toEqual([
       "plano_agendado_id",
@@ -250,9 +292,9 @@ describe("trocarPlanoDaOrg", () => {
   });
 
   it("⭐ provedor fora do ar: 503 provedor_indisponivel e nada gravado", async () => {
-    m.linha = { ...PAGANDO };
+    m.linha = { ...PAGANDO, plano_id: "pro" };
     trocarNoProvedor.mockRejectedValue(new ErroDoProvedor(503, "api_error", true));
-    expect(await trocar("pro")).toMatchObject({
+    expect(await trocar("basico")).toMatchObject({
       ok: false,
       status: 503,
       code: "provedor_indisponivel",
@@ -315,20 +357,20 @@ describe("trocarPlanoDaOrg", () => {
   });
 
   it("CAS perdido e o desfazer também falha: a divergência é dita", async () => {
-    m.linha = { ...PAGANDO };
+    m.linha = { ...PAGANDO, plano_id: "pro" };
     m.casPerdido = true;
     trocarNoProvedor
       .mockResolvedValueOnce(undefined)
       .mockRejectedValueOnce(new ErroDoProvedor(503, "api_error", true));
-    const r = await trocar("pro");
+    const r = await trocar("basico");
     expect(r).toMatchObject({ ok: false, status: 409 });
     expect((r as { message: string }).message).toContain("pode estar diferente");
   });
 
   it("provedor transitório: não afirma 'Nada mudou'", async () => {
-    m.linha = { ...PAGANDO };
+    m.linha = { ...PAGANDO, plano_id: "pro" };
     trocarNoProvedor.mockRejectedValueOnce(new ErroDoProvedor(503, "api_error", true));
-    const r = await trocar("pro");
+    const r = await trocar("basico");
     expect(r).toMatchObject({ ok: false, status: 503 });
     expect((r as { message: string }).message).not.toContain("Nada mudou");
   });

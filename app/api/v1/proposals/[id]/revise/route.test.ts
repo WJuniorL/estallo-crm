@@ -12,6 +12,13 @@ const mocks: Record<string, any> = vi.hoisted(() => ({
   resolverItensDaProposta: vi.fn(),
 }));
 
+// Sessão sem departamento nem ajuste (spec 23): o recorte é provado em tests/invariants/permissoes-*.
+vi.mock("@/lib/permissoes/servidor", async (original) => ({
+  ...(await original<object>()),
+  minhaPermissao: async () => null,
+  foraDoMeuAlcance: async () => null,
+  exigirVisaoTotal: async () => null,
+}));
 vi.mock("@/lib/propostas/porta", () => ({ sePropostasDesligadas: vi.fn(async () => null) }));
 vi.mock("@/lib/auth/require-role", () => ({ requireRole: mocks.requireRole }));
 vi.mock("@/lib/impersonate/support", () => ({ requireSupportWrite: mocks.requireSupportWrite }));

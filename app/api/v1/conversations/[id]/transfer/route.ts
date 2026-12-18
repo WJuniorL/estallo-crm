@@ -90,6 +90,9 @@ export async function POST(req: NextRequest, ctx: RouteCtx): Promise<Response> {
   });
 
   if (error?.message.includes(CHECK_DO_OTIS)) return recusaDoOtis(requestId, authz.user.idioma);
+  if (error?.message.includes("assignee_not_eligible_member")) {
+    return fail("unprocessable_entity", t("Esta pessoa não atende pelo número desta conversa."), 422, { requestId });
+  }
   if (error) {
     return fail("internal_error", error.message, 500, { requestId });
   }

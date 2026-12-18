@@ -36,7 +36,7 @@ import {
   type LeadDaJanela,
   montarRelatorioDeFunil,
 } from "@/lib/metrics/funil";
-import { createClient } from "@/lib/supabase/server";
+import { createClientDeRelatorio } from "@/lib/supabase/server";
 
 export const dynamic = "force-dynamic";
 
@@ -184,7 +184,7 @@ export async function GET(req: NextRequest): Promise<Response> {
   const de = from.toISOString();
   const ate = to.toISOString();
 
-  const supabase = await createClient();
+  const supabase = await createClientDeRelatorio();
   const orgId = activeOrg.orgId;
 
   // Seis leituras na mesma janela. A de leads vem em DOIS filtros (criados e

@@ -26,9 +26,11 @@ import { modulosLigados } from "@/lib/instalacao/modulos";
 import { logger } from "@/lib/logger";
 import { permitidos } from "@/lib/navigation/interface";
 import { capacidadesDaOrganizacao } from "@/lib/organizacao/capacidades";
+import type { PermissaoEfetiva } from "@/lib/permissoes/efetiva";
+import { telaFechada } from "@/lib/permissoes/modulos";
 import { createAdminClient } from "@/lib/supabase/admin";
 
-import { ferramentasDoOtis, MAX_CONSULTAS_POR_PERGUNTA } from "./ferramentas";
+import { ferramentasDoOtis, MAX_CONSULTAS_POR_PERGUNTA, modulosFechados } from "./ferramentas";
 import type { PropostaDoOtis } from "./propostas";
 
 const MAX_MENSAGENS_DE_HISTORICO = 10;
@@ -74,8 +76,9 @@ export async function responderAoOtis(
   // O papel é lido AGORA, não no envio: acesso revogado não pergunta mais nada.
   const {
     rows: [membro],
-  } = await db.query<{ role: Role; locale: string | null }>(
-    `select m.role, u.raw_user_meta_data->>'locale' as locale
+  } = await db.query<{ role: Role; locale: string | null; permissao: PermissaoEfetiva | null }>(
+    `select m.role, u.raw_user_meta_data->>'locale' as locale,
+            public.fn_permissao_efetiva(m.organization_id, m.user_id) as permissao
        from user_organizations m join auth.users u on u.id = m.user_id
       where m.organization_id = $1 and m.user_id = $2 and m.revoked_at is null`,
     [org, userId],
@@ -101,10 +104,10 @@ export async function responderAoOtis(
   if (!mensagens.length) return fixo(t("Por enquanto eu só entendo mensagens de texto."));
 
   const admin = createAdminClient();
-  const [modulos, capacidades] = await Promise.all([
-    modulosLigados(admin),
-    capacidadesDaOrganizacao(admin, org),
-  ]);
+  const [modulos, capacidades] = await Promise.all([modulosLigados(admin), capacidadesDaOrganizacao(admin, org)]);
+  // O Otis respeita a permissão de quem pergunta: módulo fechado não vira ferramenta nem tela sugerida.
+  const fechados = modulosFechados(membro.permissao ?? null);
+  const telas = permitidos(false, membro.role, modulos, capacidades).filter((d) => !telaFechada(d.href, fechados));
 
   let proposta: PropostaDoOtis | undefined;
   try {
@@ -115,13 +118,14 @@ export async function responderAoOtis(
         tenantId: org,
         perguntaId: messageId,
         purpose: "assistente_otis",
-        system: systemDoOtis(membro.role, idioma, permitidos(false, membro.role, modulos, capacidades)),
+        system: systemDoOtis(membro.role, idioma, telas),
         messages: mensagens,
         tools: ferramentasDoOtis({
           db,
           organizationId: org,
           userId,
           papel: membro.role,
+          fechados,
           aoPropor: (p) => {
             proposta = p;
           },

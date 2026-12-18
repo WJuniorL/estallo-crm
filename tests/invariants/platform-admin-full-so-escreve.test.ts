@@ -344,6 +344,8 @@ describe("0533 — support_readonly não escreve na fatia 2 do #2115 (prioridade
       select count(*) from pg_policies
        where schemaname = 'public'
          and cmd <> 'SELECT'
+         -- RESTRICTIVE só retira acesso: a pura ali (recorte de permissões, 0751) nunca concede escrita.
+         and permissive = 'PERMISSIVE'
          and (qual like '%fn_is_platform_admin(%' or with_check like '%fn_is_platform_admin(%');
     `);
     expect(Number(n), "ainda há policy de escrita aceitando a função pura").toBe(0);

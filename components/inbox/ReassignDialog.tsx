@@ -33,6 +33,8 @@ interface Props {
   conversationId: string;
   open: boolean;
   onOpenChange: (v: boolean) => void;
+  /** Número da conversa: a lista mostra só quem atende por ele. */
+  canalId?: string;
   /** Aba em que o diálogo abre. A faixa de número fora do ar abre em "numero". */
   abaInicial?: AbaDeTransferencia;
   /**
@@ -71,10 +73,11 @@ export function ReassignDialog({
   onOpenChange,
   abaInicial = "atendente",
   numero,
+  canalId,
 }: Props) {
   const t = useT();
   const { user } = useAuth();
-  const members = useAssignableMembers(open);
+  const members = useAssignableMembers(open, canalId ?? numero?.channelSessionId);
   const transfer = useTransferConversation();
   const continuar = useContinuarPorOutroNumero();
   const { data: sessoes } = useChannelSessions({ enabled: open && numero != null });

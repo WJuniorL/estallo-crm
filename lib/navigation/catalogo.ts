@@ -837,6 +837,16 @@ export const NAV_CATALOG = [
     section: "Sua empresa",
   },
   {
+    // Spec 23: departamentos e permissões. Só administrador configura.
+    href: "/app/team/departments",
+    minRole: "admin",
+    label: "Departamentos",
+    description: "Grupos da equipe e o que cada um vê: módulos, canais, funis, excluir e exportar.",
+    icon: "UsersThree",
+    group: "organizacao",
+    section: "Sua empresa",
+  },
+  {
     // A porta que faltava (issue #144): rodízio de atendimento e restrição de
     // visibilidade existiam inteiros no backend e não tinham NENHUMA tela — só
     // dava para ligar com UPDATE à mão no banco.

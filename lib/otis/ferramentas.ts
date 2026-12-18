@@ -16,6 +16,7 @@ import { z } from "zod";
 import { tool, type ToolSet } from "@/lib/agent-engine/edge/llm/run-model-call";
 import { PONTOS_DE_IA } from "@/lib/ai/pontos/registro";
 import { roleAtLeast, type Role } from "@/lib/auth/types";
+import { RECURSOS, type PermissaoEfetiva, type Recurso } from "@/lib/permissoes/efetiva";
 import { logger } from "@/lib/logger";
 import { lerAbandonoHoras } from "@/lib/metrics/atrito";
 import { agentCreateSchema } from "@/lib/ai/guardrails-schema";
@@ -32,6 +33,8 @@ export interface ContextoDasFerramentas {
   organizationId: string;
   userId: string;
   papel: Role;
+  /** Módulos com "Sem acesso" para quem pergunta: as ferramentas deles nem são oferecidas. */
+  fechados?: readonly Recurso[];
   aoPropor(proposta: PropostaDoOtis): void;
 }
 
@@ -53,6 +56,8 @@ export async function lerComoUsuario<T>(
     await c.query("select set_config('request.jwt.claims', $1, true)", [
       JSON.stringify({ sub: userId, role: "authenticated" }),
     ]);
+    // Toda resposta do Otis é relatório: conversas e negócios também se apertam ao nível de Relatórios da pessoa.
+    await c.query("select set_config('request.headers', $1, true)", [JSON.stringify({ "x-estallo-recorte": "relatorios" })]);
     return await ler(c);
   } finally {
     await c.query("rollback").catch(() => {
@@ -84,6 +89,7 @@ const GUIA_DA_AUTOMACAO =
 
 export function ferramentasDoOtis(ctx: ContextoDasFerramentas): ToolSet {
   const { db, organizationId: org, userId, papel } = ctx;
+  const aberto = (...r: Recurso[]) => !r.some((x) => ctx.fechados?.includes(x));
   let consultas = 0;
 
   const consulta = async (nome: string, ler: () => Promise<unknown>, max = MAX_CARACTERES_DO_RESULTADO): Promise<string> => {
@@ -124,7 +130,7 @@ export function ferramentasDoOtis(ctx: ContextoDasFerramentas): ToolSet {
       };
     });
 
-  if (roleAtLeast(papel, "agent")) {
+  if (roleAtLeast(papel, "agent") && aberto("relatorios", "negocios")) {
     ferramentas.resumo_de_vendas = tool({
       description:
         "Números de vendas de um funil no período (comparado ao anterior): ganhos, perdidos, carteira aberta, etapas e motivos de perda. Valores em centavos.",
@@ -162,6 +168,8 @@ export function ferramentasDoOtis(ctx: ContextoDasFerramentas): ToolSet {
           }),
         ),
     });
+  }
+  if (roleAtLeast(papel, "agent") && aberto("relatorios", "conversas")) {
     ferramentas.resumo_de_atendimento = tool({
       description:
         "Números do atendimento no período: tempo de espera, pedidos de pessoa, abandonos, envios por IA e por pessoas. Campo null significa não medido.",
@@ -182,7 +190,7 @@ export function ferramentasDoOtis(ctx: ContextoDasFerramentas): ToolSet {
     });
   }
 
-  if (roleAtLeast(papel, "manager")) {
+  if (roleAtLeast(papel, "manager") && aberto("relatorios")) {
     ferramentas.consumo_de_ia = tool({
       description: "Otis Coins gastos no período, por tipo de ação, e o saldo atual.",
       inputSchema: periodo,
@@ -213,6 +221,8 @@ export function ferramentasDoOtis(ctx: ContextoDasFerramentas): ToolSet {
           }),
         ),
     });
+  }
+  if (roleAtLeast(papel, "manager") && aberto("negocios")) {
     ferramentas.propor_criar_funil = tool({
       description:
         "Prepara a criação de um funil de vendas para a pessoa CONFIRMAR na tela. Não cria nada. Use só quando a própria pessoa pedir para criar um funil.",
@@ -225,6 +235,8 @@ export function ferramentasDoOtis(ctx: ContextoDasFerramentas): ToolSet {
         return RECADINHO_DA_PROPOSTA;
       },
     });
+  }
+  if (roleAtLeast(papel, "manager") && aberto("automacoes")) {
     ferramentas.opcoes_de_automacao = tool({
       description:
         "Os IDs reais para montar uma automação (funis e etapas, canais de WhatsApp, agentes, equipe, formulários) e as automações que já existem. Consulte antes de propor qualquer automação que use um ID.",
@@ -323,3 +335,7 @@ export function ferramentasDoOtis(ctx: ContextoDasFerramentas): ToolSet {
 
   return ferramentas;
 }
+
+/** Os módulos com "Sem acesso" para a pessoa (vazio sem departamento nem ajuste). */
+export const modulosFechados = (p: PermissaoEfetiva | null): Recurso[] =>
+  p?.recorte ? RECURSOS.filter((r) => p.recursos[r].visibilidade === "nenhum") : [];

@@ -7,7 +7,7 @@ vi.mock("@/lib/agent-engine/edge/llm/run-model-call", async (original) => ({
   ...(await original<object>()),
   runModelCall: modelo,
 }));
-vi.mock("@/lib/supabase/admin", () => ({ createAdminClient: () => ({}) }));
+vi.mock("@/lib/supabase/admin", () => ({ createAdminClient: () => ({ rpc: async () => ({ data: null, error: null }) }) }));
 vi.mock("@/lib/instalacao/modulos", async (original) => ({
   ...(await original<object>()),
   modulosLigados: async () => [],

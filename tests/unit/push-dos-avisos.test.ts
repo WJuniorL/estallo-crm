@@ -18,10 +18,11 @@ vi.mock("@/lib/notifications/vapid", () => ({ vapidPronto: () => true, vapidPubl
 vi.mock("@/lib/notifications/web_push", () => ({
   enviarPushDaOrg: vi.fn().mockResolvedValue({ sent: 1, gone: 0 }),
   enviarPushAoUsuario: vi.fn().mockResolvedValue({ sent: 1, gone: 0 }),
+  enviarPushAQuemVeAConversa: vi.fn().mockResolvedValue({ sent: 1, gone: 0 }),
 }));
 
 import { createAdminClient } from "@/lib/supabase/admin";
-import { enviarPushDaOrg } from "@/lib/notifications/web_push";
+import { enviarPushAoUsuario, enviarPushAQuemVeAConversa, enviarPushDaOrg } from "@/lib/notifications/web_push";
 import { webPushInboundHandler } from "@/lib/notifications/push.handler";
 import type { EventRow } from "@/lib/event-log/dispatcher";
 import { corpoDoAvisoDeEtapa, tituloDoAvisoDeEtapa } from "@/lib/leads/aviso-de-etapa";
@@ -39,6 +40,9 @@ function banco(linhas: Record<string, Record<string, unknown> | null>) {
           filtros.push([tabela, coluna, valor]);
           return q;
         },
+        is: () => q,
+        // Membros sem recorte de permissões (o filtro é do PostgREST; aqui, a lista que ele devolveria).
+        or: async () => ({ data: [{ user_id: "u1" }], error: null }),
         maybeSingle: async () => ({ data: linhas[tabela] ?? null, error: null }),
       };
       return q;
@@ -51,8 +55,14 @@ const evento = (event_type: string, payload: Record<string, unknown>): EventRow 
   payload, metadata: {}, consumed_by: [], attempts: 0, created_at: new Date().toISOString(),
 });
 
+/** O que foi ao celular: conversa → a quem a vê; o resto → a cada membro sem recorte. */
+const enviado = () =>
+  (vi.mocked(enviarPushAQuemVeAConversa).mock.calls[0] ?? vi.mocked(enviarPushAoUsuario).mock.calls[0])?.[2];
+
 beforeEach(() => {
   vi.mocked(enviarPushDaOrg).mockClear();
+  vi.mocked(enviarPushAoUsuario).mockClear();
+  vi.mocked(enviarPushAQuemVeAConversa).mockClear();
   filtros.length = 0;
 });
 
@@ -73,7 +83,7 @@ describe("aviso da Central → celular", () => {
     }) as never);
     const r = await webPushInboundHandler.handle(evento("central.aviso_criado", { item_id: "i1" }));
     expect(r.status).toBe("ok");
-    const payload = vi.mocked(enviarPushDaOrg).mock.calls[0]![1];
+    const payload = enviado();
     expect(payload).toEqual({
       title: "Negocio entró en «Pedido confirmado»",
       body: "Abre el negocio para dar el siguiente paso. Este aviso se pidió en la configuración de la etapa.",
@@ -92,7 +102,7 @@ describe("aviso da Central → celular", () => {
       organizations: { locale: "es" },
     }) as never);
     await webPushInboundHandler.handle(evento("central.aviso_criado", { item_id: "i2" }));
-    expect(vi.mocked(enviarPushDaOrg).mock.calls[0]![1]).toEqual({
+    expect(enviado()).toEqual({
       title: "La IA pasó una conversación al equipo",
       body: "Abre la conversación para responder al cliente.",
       tag: "aviso:i2",
@@ -106,7 +116,7 @@ describe("aviso da Central → celular", () => {
       organizations: { locale: "pt-BR" },
     }) as never);
     await webPushInboundHandler.handle(evento("central.aviso_criado", { item_id: "i3" }));
-    expect(vi.mocked(enviarPushDaOrg).mock.calls[0]![1]).toMatchObject({
+    expect(enviado()).toMatchObject({
       title: "A IA passou uma conversa para a equipe",
       href: "/app/contacts/k1",
     });
@@ -121,7 +131,7 @@ describe("aviso da Central → celular", () => {
       organizations: { locale: "es" },
     }) as never);
     await webPushInboundHandler.handle(evento("central.aviso_criado", { item_id: "i4" }));
-    expect(vi.mocked(enviarPushDaOrg).mock.calls[0]![1]).toEqual({
+    expect(enviado()).toEqual({
       title: "La inteligencia artificial no está disponible",
       body: "Avisa al administrador de la plataforma: las respuestas salen solas cuando vuelva el servicio.",
       tag: "aviso:i4",
@@ -142,7 +152,7 @@ describe("aviso da Central → celular", () => {
     expect(r.status).toBe("ok");
     // O destino é o mesmo que a Central daria ao aviso (`proposal`): um push
     // que abre a Central obriga quem atende a procurar a proposta de novo.
-    expect(vi.mocked(enviarPushDaOrg).mock.calls[0]![1]).toEqual({
+    expect(enviado()).toEqual({
       // O título é o `title` do aviso — o mesmo que o cartão da tela mostra
       // (`AvisoDePropostaEmDestaque`), que já diz de quem é o orçamento.
       title: "Proposta «Site» de Maria Souza está pronta para revisão",
@@ -166,7 +176,7 @@ describe("aviso da Central → celular", () => {
       organizations: { locale: "es" },
     }) as never);
     await webPushInboundHandler.handle(evento("central.aviso_criado", { item_id: "i8" }));
-    const payload = vi.mocked(enviarPushDaOrg).mock.calls[0]![1];
+    const payload = enviado()!;
     expect(payload.body).toBe("La IA preparó una propuesta. Revísala antes de enviar.");
     // A prova: nenhum resto do texto de passagem para pessoa.
     expect(JSON.stringify(payload)).not.toMatch(/conversación|equipo|responder al cliente/i);
@@ -179,7 +189,7 @@ describe("aviso da Central → celular", () => {
     }) as never);
     const r = await webPushInboundHandler.handle(evento("central.aviso_criado", { item_id: "i5" }));
     expect(r.status).toBe("skipped");
-    expect(enviarPushDaOrg).not.toHaveBeenCalled();
+    expect(enviado()).toBeUndefined();
   });
 
   it("o espelho de etapa recusado (também `other` + lead) NÃO vira push de etapa", async () => {
@@ -192,13 +202,13 @@ describe("aviso da Central → celular", () => {
     }) as never);
     const r = await webPushInboundHandler.handle(evento("central.aviso_criado", { item_id: "i6" }));
     expect(r.status).toBe("skipped");
-    expect(enviarPushDaOrg).not.toHaveBeenCalled();
+    expect(enviado()).toBeUndefined();
   });
 
   it("aviso que sumiu antes do dreno não manda nada", async () => {
     vi.mocked(createAdminClient).mockReturnValue(banco({ agent_inbox_items: null }) as never);
     const r = await webPushInboundHandler.handle(evento("central.aviso_criado", { item_id: "ausente" }));
     expect(r.status).toBe("skipped");
-    expect(enviarPushDaOrg).not.toHaveBeenCalled();
+    expect(enviado()).toBeUndefined();
   });
 });

@@ -6,6 +6,7 @@
  * Itens de plataforma (organization_id null) são do operador do sistema, não
  * do tenant — nunca entram aqui.
  */
+import { minhaPermissao } from "@/lib/permissoes/servidor";
 import { randomUUID } from "node:crypto";
 import { type NextRequest } from "next/server";
 import { z } from "zod";
@@ -46,7 +47,8 @@ export async function GET(req: NextRequest): Promise<Response> {
   }
   const { status, limit } = parsed.data;
 
-  const admin = createAdminClient();
+  // Com recorte de permissões, a sessão: a policy da Central segue a conversa, o negócio e o contato do aviso.
+  const admin = (await minhaPermissao(org.orgId))?.recorte ? await createClient() : createAdminClient();
   const buscar = (severity?: (typeof GRAVIDADES)[number]) => {
     let query = admin
       .from("agent_inbox_items")

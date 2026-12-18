@@ -1,4 +1,5 @@
 import { randomUUID } from "node:crypto";
+import { foraDoMeuAlcance } from "@/lib/permissoes/servidor";
 import { type NextRequest } from "next/server";
 
 import { ok, fail } from "@/lib/api/wrappers";
@@ -33,6 +34,8 @@ export async function POST(_req: NextRequest, ctx: Ctx): Promise<Response> {
   if (desligada) return desligada;
   const t = (texto: string) => traduzir(texto, authz.user.idioma);
   const { id } = await ctx.params;
+  const foraDoAlcance = await foraDoMeuAlcance("crm_proposals", id, authz.org.orgId, requestId);
+  if (foraDoAlcance) return foraDoAlcance;
   const admin = createAdminClient();
 
   const { data: proposta } = await admin

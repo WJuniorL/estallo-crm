@@ -5,7 +5,7 @@ import { toast } from "sonner";
 import { apiClient } from "@/lib/api/client";
 import { showApiError } from "@/components/feedback/ApiErrorToast";
 import { useT } from "@/hooks/i18n/useT";
-import type { AvailabilitySchedule, RoutingConfig } from "@/lib/schemas/routing";
+import type { AvailabilitySchedule } from "@/lib/schemas/routing";
 
 export interface AttendantAvailability {
   user_id: string;
@@ -38,7 +38,6 @@ export interface AttendantAvailability {
 }
 
 const ATTENDANTS_KEY = ["team", "attendants"] as const;
-const ROUTING_KEY = ["settings", "routing"] as const;
 
 /** Disponibilidade + carga da equipe (org-wide, agent+). */
 export function useAttendants() {
@@ -70,30 +69,6 @@ export function useUpdateAvailability() {
     onSuccess: () => {
       toast.success(t("Atendente atualizado."));
       qc.invalidateQueries({ queryKey: ATTENDANTS_KEY });
-    },
-  });
-}
-
-/** Config de roteamento da org (manager+). */
-export function useRoutingConfig() {
-  return useQuery({
-    queryKey: ROUTING_KEY,
-    queryFn: async () => apiClient.get<{ data: RoutingConfig }>("/api/v1/settings/routing"),
-    staleTime: 30_000,
-  });
-}
-
-/** PATCH do modo/knobs de roteamento (manager+; a API enforça). */
-export function useUpdateRouting() {
-  const qc = useQueryClient();
-  const t = useT();
-  return useMutation({
-    mutationFn: async (config: RoutingConfig) =>
-      apiClient.patch<{ data: RoutingConfig }>("/api/v1/settings/routing", config),
-    onError: (err) => showApiError(err),
-    onSuccess: () => {
-      toast.success(t("Roteamento atualizado."));
-      qc.invalidateQueries({ queryKey: ROUTING_KEY });
     },
   });
 }

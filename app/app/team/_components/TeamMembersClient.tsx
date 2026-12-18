@@ -4,6 +4,7 @@ import { EditarNomeDialog } from "@/components/team/EditarNomeDialog";
 import { MemberInterfaceDialog } from "@/components/team/MemberInterfaceDialog";
 import { useChangeMemberName } from "@/hooks/team/useChangeMemberName";
 import { useTagDeIdioma } from "@/hooks/i18n/useLocaleDeData";
+import Link from "next/link";
 import { useState } from "react";
 import { toast } from "sonner";
 
@@ -183,6 +184,11 @@ export function TeamMembersClient({ currentUserId, canManage }: Props) {
                           {!m.revoked_at && (
                             <DropdownMenuItem onClick={() => setNomeMember(m)}>
                               {t("Alterar nome")}
+                            </DropdownMenuItem>
+                          )}
+                          {!m.revoked_at && (
+                            <DropdownMenuItem asChild>
+                              <Link href={`/app/team/${m.user_id}/permissions`}>{t("Permissões")}</Link>
                             </DropdownMenuItem>
                           )}
                           {/*

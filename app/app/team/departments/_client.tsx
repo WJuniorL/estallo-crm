@@ -119,7 +119,7 @@ export function DepartamentosClient() {
               />
             </div>
           ) : null}
-          <DialogFooter>
+          <DialogFooter className="sticky -bottom-6 z-10 -mx-6 -mb-6 border-t bg-background px-6 py-4">
             <Button variant="ghost" onClick={() => setEditando(null)}>{t("Cancelar")}</Button>
             <Button
               disabled={!editando?.name.trim() || salvar.isPending}

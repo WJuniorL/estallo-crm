@@ -46,37 +46,25 @@ export interface EscopoDaGestao {
 
 /**
  * Onde o modelo é usado, em frases para a tela (pt; a rota traduz os rótulos).
- * Lê só o que VALE hoje: a versão ativa e o rascunho de cada follow-up, e a
- * versão publicada de cada agente.
+ * Lê só o que VALE hoje: as ações de cada automação e a versão publicada de
+ * cada agente.
  */
 export async function usosDoModelo(
   admin: SupabaseClient,
   orgId: string,
   alvo: { name: string; ids: string[] },
-): Promise<{ tipo: "fluxo" | "agente"; nome: string }[]> {
-  const usos: { tipo: "fluxo" | "agente"; nome: string }[] = [];
+): Promise<{ tipo: "automacao" | "agente"; nome: string }[]> {
+  const usos: { tipo: "automacao" | "agente"; nome: string }[] = [];
 
   if (alvo.ids.length > 0) {
-    const { data: ponteiros, error } = await admin
-      .from("followup_flow_pointers")
-      .select("name, active_version_id, draft_graph")
+    const { data: regras, error } = await admin
+      .from("automation_rules")
+      .select("name, actions")
       .eq("organization_id", orgId);
-    if (error) throw new Error(`usos_fluxos: ${error.message}`);
-    const lista = (ponteiros ?? []) as { name: string; active_version_id: string | null; draft_graph: unknown }[];
-    const ativas = lista.map((p) => p.active_version_id).filter((v): v is string => !!v);
-    const grafos = new Map<string, string>();
-    if (ativas.length > 0) {
-      const { data: versoes, error: ev } = await admin
-        .from("followup_flow_versions")
-        .select("id, graph")
-        .eq("organization_id", orgId)
-        .in("id", ativas);
-      if (ev) throw new Error(`usos_versoes: ${ev.message}`);
-      for (const v of (versoes ?? []) as { id: string; graph: unknown }[]) grafos.set(v.id, JSON.stringify(v.graph));
-    }
-    for (const p of lista) {
-      const textos = [JSON.stringify(p.draft_graph ?? null), p.active_version_id ? (grafos.get(p.active_version_id) ?? "") : ""];
-      if (alvo.ids.some((id) => textos.some((t) => t.includes(id)))) usos.push({ tipo: "fluxo", nome: p.name });
+    if (error) throw new Error(`usos_automacoes: ${error.message}`);
+    for (const r of (regras ?? []) as { name: string; actions: unknown }[]) {
+      const texto = JSON.stringify(r.actions ?? null);
+      if (alvo.ids.some((id) => texto.includes(id))) usos.push({ tipo: "automacao", nome: r.name });
     }
   }
 
@@ -104,7 +92,7 @@ export async function usosDoModelo(
 
 export type ResultadoDaGestao =
   | { ok: true; acao: "editar" | "apagar" }
-  | { ok: false; codigo: "em_uso"; usos: { tipo: "fluxo" | "agente"; nome: string }[] };
+  | { ok: false; codigo: "em_uso"; usos: { tipo: "automacao" | "agente"; nome: string }[] };
 
 /**
  * Executa a edição ou o apagamento. Erro da plataforma SOBE com o texto dela —

@@ -75,7 +75,6 @@ async function appointment(tenant: Tenant) {
 }
 const changeQuery = "select fn_appointment_change($1,$2,1,$3) result";
 const settingsQuery = "select fn_agenda_settings($1,$2) result";
-const recoverQuery = "select fn_appointment_recover($1,$2) result";
 const colegasQuery = "select fn_definir_colegas_podem_mexer_na_agenda($1,$2) result";
 
 describe("agenda: superfícies humanas e recibo privado têm autorização comportamental", () => {
@@ -254,114 +253,5 @@ describe("agenda: superfícies humanas e recibo privado têm autorização compo
         ).rows[0].agenda,
       ).toEqual(config);
     }
-  });
-
-  it("recuperação service-only rejeita tupla cruzada A/B antes e depois do recibo; operação válida cria uma decisão própria", async () => {
-    const sources: { org: string; id: string; event: string }[] = [];
-    for (const tenant of tenants) {
-      const id = await appointment(tenant);
-      await asRole("authenticated", tenant.agent, changeQuery, [
-        tenant.org,
-        id,
-        { status: "no_show" },
-      ]);
-      const event = (
-        await pool.query(
-          "select id from event_log where organization_id=$1 and entity_id=$2 and event_type='appointment.outcome_confirmed'",
-          [tenant.org, id],
-        )
-      ).rows[0].id as string;
-      sources.push({ org: tenant.org, id, event });
-    }
-    for (const source of sources) {
-      const other = sources.find((s) => s.org !== source.org)!;
-      for (const tenant of tenants) {
-        await expect(
-          asRole("authenticated", tenant.manager, recoverQuery, [source.org, source.event]),
-        ).rejects.toMatchObject({ code: "42501" });
-      }
-      await expect(
-        asRole("anon", null, recoverQuery, [source.org, source.event]),
-      ).rejects.toMatchObject({ code: "42501" });
-      await expect(
-        asRole("service_role", null, recoverQuery, [other.org, source.event]),
-      ).rejects.toMatchObject({ code: "P0002" });
-      expect(
-        (
-          await pool.query(
-            "select count(*)::int n from appointment_recovery_receipts where appointment_id=$1",
-            [source.id],
-          )
-        ).rows[0].n,
-      ).toBe(0);
-      const result = (await asRole("service_role", null, recoverQuery, [source.org, source.event]))
-        .rows[0].result;
-      expect(result).toMatchObject({
-        organization_id: source.org,
-        appointment_id: source.id,
-        appointment_revision: 2,
-        source_event_id: source.event,
-        result: "not_configured",
-      });
-      expect(
-        (await asRole("service_role", null, recoverQuery, [source.org, source.event])).rows[0]
-          .result,
-      ).toEqual(result);
-      await expect(
-        asRole("service_role", null, recoverQuery, [other.org, source.event]),
-      ).rejects.toMatchObject({ code: "P0002" });
-      expect(
-        (
-          await asRole(
-            "service_role",
-            null,
-            "select organization_id,appointment_id from appointment_recovery_receipts where organization_id=$1",
-            [source.org],
-          )
-        ).rows,
-      ).toEqual([{ organization_id: source.org, appointment_id: source.id }]);
-
-      const writes = [
-        [
-          "insert into appointment_recovery_receipts(organization_id,appointment_id,appointment_revision,result) values($1,$2,999,'stale')",
-          [source.org, source.id],
-        ],
-        [
-          "update appointment_recovery_receipts set result='stale' where appointment_id=$1",
-          [source.id],
-        ],
-        ["delete from appointment_recovery_receipts where appointment_id=$1", [source.id]],
-        ["truncate appointment_recovery_receipts", []],
-      ] as const;
-      for (const [role, user] of [
-        ["anon", null],
-        ["authenticated", tenants[0]!.manager],
-        ["authenticated", tenants[1]!.manager],
-        ["service_role", null],
-      ] as const) {
-        if (role !== "service_role") {
-          await expect(
-            asRole(
-              role,
-              user,
-              "select * from appointment_recovery_receipts where appointment_id=$1",
-              [source.id],
-            ),
-          ).rejects.toMatchObject({ code: "42501" });
-        }
-        for (const [query, values] of writes) {
-          await expect(asRole(role, user, query, [...values])).rejects.toMatchObject({
-            code: "42501",
-          });
-        }
-      }
-      expect(
-        (await asRole("service_role", null, recoverQuery, [source.org, source.event])).rows[0]
-          .result,
-      ).toEqual(result);
-    }
-    expect(
-      (await pool.query("select count(*)::int n from appointment_recovery_receipts")).rows[0].n,
-    ).toBe(2);
   });
 });

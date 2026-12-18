@@ -24,7 +24,7 @@ import type { SupabaseClient } from "@supabase/supabase-js";
  *   de `conversations` → agent_cases, conversation_notes,
  *     conversation_assignment_events, demanda_conversas, messages
  *   de `contacts` → demandas, lead_state, lead_state_transitions,
- *     lead_checkpoints, lead_notes, followup_enrollments, send_ledger,
+ *     lead_checkpoints, lead_notes, send_ledger,
  *     job_queue, cron_jobs, before_send_traces, contact_field_proposals
  *   de `crm_leads` → crm_lead_activities, crm_lead_links, crm_lead_scores,
  *     crm_lead_risk_states, crm_lead_reactivations

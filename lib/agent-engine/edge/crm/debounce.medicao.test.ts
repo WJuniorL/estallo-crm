@@ -1,19 +1,20 @@
 /**
- * Medição do pior caso da janela de rajada — contato falante, teto da janela.
+ * Medição do pior caso da janela de rajada — janela DESLIZANTE com teto.
  *
- * A issue #1390 pede o número: "hoje cada mensagem empurra o `run_after` para
- * frente, e ninguém mediu o pior caso com contato falante". O que a medição
- * mostra (e o `decidirRajada` de verdade, com fila falsa fazendo o papel do
- * banco):
+ * O que a medição mostra (o `decidirRajada` de verdade, com fila falsa fazendo o
+ * papel do banco e do UPDATE que empurra o `run_after`):
  *
- *   - a janela é ANCORADA no job que a abriu — nada aqui empurra `run_after`
- *     para frente; quem não está dentro dela abre janela nova;
- *   - por isso a espera de uma mensagem não cresce com o tamanho da rajada: com
- *     a lane livre, o teto é `debounceMs` + a espera do próximo tick de claim;
- *   - o teto real é a LANE: enquanto o turno anterior está rodando, o job novo
- *     não pode ser claimado (o claim não abre dois jobs do mesmo contato), e a
- *     espera da mensagem vira `turno + debounceMs`. É este o número que a
- *     decisão de knob precisa olhar.
+ *   - cada mensagem de carona REINICIA a janela: quem escreve picado é esperado
+ *     até terminar, e a rajada inteira vira UM turno;
+ *   - o preço é a espera: a primeira mensagem do lote espera a rajada toda mais a
+ *     janela — por isso há o teto (`TETO_RAJADA_MS`, 50s desde a primeira);
+ *   - contato que nunca para de escrever é respondido no teto, e o que vem depois
+ *     abre janela nova — o atendimento não fica refém de quem digita sem parar;
+ *   - o teto real continua sendo a LANE: enquanto o turno anterior roda, o job
+ *     novo não pode ser claimado (o claim não abre dois jobs do mesmo contato).
+ *
+ * (Até a #1390 a janela era deslizante sem teto; foi ancorada; agora é deslizante
+ * COM teto, e estes números são o contrato.)
  *
  * Determinístico de propósito: relógio fixo, fila falsa, nada de timer real.
  */
@@ -28,6 +29,7 @@ const T0 = 1_700_000_000_000;
 interface JobNaFila {
   id: string;
   status: 'pending' | 'running' | 'done';
+  criadoEm: number;
   runAfter: number;
   held: boolean;
   claimedEm: number;
@@ -60,12 +62,16 @@ async function simular(c: Cenario): Promise<Resumo> {
 
   const pool = {
     query: vi.fn().mockImplementation((sql: string, params: unknown[]) => {
-      if (!sql.includes('select id from job_queue')) throw new Error(`consulta inesperada: ${sql}`);
+      if (!sql.includes('update job_queue')) throw new Error(`consulta inesperada: ${sql}`);
       if (String(params[1]) !== alvo.contactId) throw new Error('consulta de carona no contato errado');
+      const [, , debounceMs, teto] = params as [string, string, number, number];
       const job = fila.find(
         (j) => j.status === 'pending' && j.runAfter > agora && !j.held,
       );
-      return { rows: job === undefined ? [] : [{ id: job.id }] };
+      if (job === undefined) return { rows: [] };
+      // O UPDATE do banco: a janela só anda para a frente e nunca passa do teto.
+      job.runAfter = Math.max(job.runAfter, Math.min(agora + debounceMs, job.criadoEm + teto));
+      return { rows: [{ id: job.id }] };
     }),
   } as unknown as pg.Pool;
 
@@ -106,6 +112,7 @@ async function simular(c: Cenario): Promise<Resumo> {
       const job: JobNaFila = {
         id: `job-${proximoId++}`,
         status: 'pending',
+        criadoEm: agora,
         runAfter: decisao.runAfter?.getTime() ?? agora,
         held: false,
         claimedEm: 0,
@@ -139,39 +146,32 @@ async function simular(c: Cenario): Promise<Resumo> {
 }
 
 /** Contato falante: uma mensagem a cada segundo, janela de 2s, poll de 1s. */
-const base = { debounceMs: 2_000, intervaloDePollMs: 1_000, cadenciaMs: 1_000, quantasMensagens: 24 };
+const base = { debounceMs: 2_000, intervaloDePollMs: 1_000, cadenciaMs: 1_000 };
 
-it('mede a rajada com turno curto: o teto é a janela mais o tick de claim', async () => {
-  const resumo = await simular({ ...base, turnoMs: 1_500 });
-  // Medido: turno curto não segura a lane, então quem manda é a janela — 24
-  // mensagens viram 12 turnos de 2 mensagens, e a espera máxima é 2× o tick.
-  expect(resumo).toEqual({
-    turnos: 12,
-    mensagens: 24,
-    maiorEsperaMs: 2_000,
-    mediaEsperaMs: 1_500,
-    maiorLote: 2,
-  });
-  expect(resumo.maiorLote).toBe(base.debounceMs / base.cadenciaMs); // a 3ª chega quando a janela já venceu e o job é claimável
-  expect(resumo.maiorEsperaMs).toBeLessThanOrEqual(base.debounceMs + base.intervaloDePollMs);
+it('mede a rajada que cabe no teto: uma mensagem por segundo vira UM turno, que sai 2s depois da última', async () => {
+  const resumo = await simular({ ...base, quantasMensagens: 24, turnoMs: 1_500 });
+  // Medido: 24 mensagens em 23s cabem no teto — um turno, claimado 2s depois da
+  // última (25s para a 1ª mensagem). É o preço de deslizar: quem escreve picado
+  // espera até terminar, e recebe UMA resposta.
+  expect(resumo).toEqual({ turnos: 1, mensagens: 24, maiorEsperaMs: 25_000, mediaEsperaMs: 13_500, maiorLote: 24 });
 });
 
-it('mede a rajada com turno longo: a espera deixa de ser a janela e passa a ser a fila da lane', async () => {
-  const resumo = await simular({ ...base, turnoMs: 12_000 });
-  // Medido: com o turno (12s) segurando a lane, o job novo não é claimado e a
-  // espera cresce com a fila — 112s para a última mensagem da rajada. O teto
-  // não é o debounce; é a duração do turno × fila na frente.
-  expect(resumo).toEqual({
-    turnos: 12,
-    mensagens: 24,
-    maiorEsperaMs: 112_000,
-    mediaEsperaMs: 56_500,
-    maiorLote: 2,
-  });
-  expect(resumo.maiorEsperaMs).toBeGreaterThan(base.debounceMs * 10);
+it('mede o teto: contato que nunca para é respondido aos 50s e o resto abre janela nova', async () => {
+  const resumo = await simular({ ...base, quantasMensagens: 120, turnoMs: 1_500 });
+  // Medido: 120 mensagens em 2 min viram 3 turnos (50 + 50 + 20). Ninguém espera
+  // mais que o teto de 50s contado da primeira — sem teto seriam 1 turno só, 121s
+  // depois da 1ª mensagem.
+  expect(resumo).toEqual({ turnos: 3, mensagens: 120, maiorEsperaMs: 50_000, mediaEsperaMs: 23_167, maiorLote: 50 });
 });
 
-it('mede a rajada apertada: a janela junta o lote inteiro num turno só', async () => {
+it('mede a rajada com turno longo: o teto continua sendo a lane', async () => {
+  const resumo = await simular({ ...base, quantasMensagens: 120, turnoMs: 70_000 });
+  // Medido: com o turno de 70s segurando a lane, o job seguinte espera o turno
+  // acabar — o teto vale para a JANELA, não para a fila atrás de turno lento.
+  expect(resumo).toEqual({ turnos: 3, mensagens: 120, maiorEsperaMs: 90_000, mediaEsperaMs: 43_000, maiorLote: 50 });
+});
+
+it('mede a rajada apertada: 12 mensagens em 2,2s viram um turno só', async () => {
   const resumo = await simular({
     debounceMs: 2_000,
     intervaloDePollMs: 1_000,
@@ -179,15 +179,7 @@ it('mede a rajada apertada: a janela junta o lote inteiro num turno só', async 
     turnoMs: 3_000,
     quantasMensagens: 12,
   });
-  // Medido: 12 mensagens em 2,2s viram 2 turnos — o primeiro leva 10 mensagens.
-  // É para isto que a janela existe: sem ela seriam 12 turnos, 12 respostas e
-  // 12× o custo de LLM para a mesma conversa.
-  expect(resumo).toEqual({
-    turnos: 2,
-    mensagens: 12,
-    maiorEsperaMs: 3_000,
-    mediaEsperaMs: 1_400,
-    maiorLote: 10,
-  });
-  expect(resumo.maiorLote).toBeGreaterThan(resumo.mensagens / 2);
+  // Medido: 12 mensagens em 2,2s viram 1 turno (antes, ancorada, eram 2). É para
+  // isto que a janela existe: sem ela seriam 12 turnos e 12× o custo de LLM.
+  expect(resumo).toEqual({ turnos: 1, mensagens: 12, maiorEsperaMs: 5_000, mediaEsperaMs: 3_900, maiorLote: 12 });
 });

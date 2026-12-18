@@ -31,19 +31,6 @@ export async function GET(_req: Request, context: { params: Promise<{ id: string
     return fail("internal_error", "Não foi possível carregar o compromisso.", 500, { requestId });
   if (!data)
     return fail("not_found", "Este compromisso está indisponível para você.", 404, { requestId });
-  // Só depois de provar a entidade pela sessão. Recibo privado não é listável.
-  const recovery = await createAdminClient()
-    .from("appointment_recovery_receipts")
-    .select("result,enrollment_id,invalidated_at,recorded_at")
-    .eq("organization_id", org)
-    .eq("appointment_id", id)
-    .eq("appointment_revision", data.revision)
-    .maybeSingle();
-  if (recovery.error)
-    return fail("internal_error", "Não foi possível carregar o próximo passo.", 500, { requestId });
-  const enrollment=recovery.data?.enrollment_id ? await createAdminClient().from("followup_enrollments")
-    .select("status,cancel_reason").eq("organization_id",org).eq("id",recovery.data.enrollment_id).maybeSingle() : {data:null,error:null};
-  if(enrollment.error) return fail("internal_error","Não foi possível carregar o acompanhamento.",500,{requestId});
   const messages = data.contact_id
     ? await db
         .from("messages")
@@ -83,5 +70,5 @@ export async function GET(_req: Request, context: { params: Promise<{ id: string
   const { meeting_delivery_job_id: _deliveryJob, meeting_delivery: _privateDelivery, meeting_request_id: _request, meeting_last_error: _error, meeting_state: _state, meeting_url: _url, google_domain_revision, google_conflict, google_local_revision, google_synced_local_revision, google_etag, google_synced_at, google_sync_error, owner_user_id, ...detail } = data;
   const conflict = conflictSchema.safeParse(google_conflict);
   return ok({ ...detail, meeting, google_sync: { revision: google_domain_revision, local_revision: String(google_local_revision), etag: google_etag, synced_at: google_synced_at, error: google_sync_error,
-    pending: BigInt(google_local_revision) > BigInt(google_synced_local_revision), conflict: conflict.success ? conflict.data : null, can_resolve: owner_user_id === auth.user.id }, recovery: recovery.data ? {...recovery.data,enrollment_status:enrollment.data?.status??null,cancel_reason:enrollment.data?.cancel_reason??null} : null, evidence_messages: messages.data }, { requestId });
+    pending: BigInt(google_local_revision) > BigInt(google_synced_local_revision), conflict: conflict.success ? conflict.data : null, can_resolve: owner_user_id === auth.user.id }, evidence_messages: messages.data }, { requestId });
 }

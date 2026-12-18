@@ -110,12 +110,6 @@ export const MAX_LOTES = 20;
 
 export interface ResultadoDaRetencao {
   /** Contam execuções, não linhas de snapshots. O prazo é da organização. */
-  execucoes_com_payload_expurgado?: number;
-  execucoes_de_automacao_apagadas?: number;
-  lotes_payloads_automacao?: number;
-  payloads_automacao_tem_resto?: boolean;
-  lotes_execucoes_automacao?: number;
-  execucoes_automacao_tem_resto?: boolean;
   /** As Regras (automation_rule_runs, migration 0744): mesmo prazo por organização. */
   execucoes_de_regras_com_payload_expurgado?: number;
   execucoes_de_regras_apagadas?: number;
@@ -233,9 +227,7 @@ export interface PodaDb {
       | "fn_expurgar_telemetria_de_ia_vencida"
     | "fn_expurgar_payloads_de_regras"
     | "fn_expurgar_execucoes_de_regras"
-      | "fn_expurgar_checkpoints_superados"
-      | "fn_expurgar_payloads_de_automacao"
-      | "fn_expurgar_execucoes_de_automacao",
+      | "fn_expurgar_checkpoints_superados",
     args: { p_retencao_dias: number; p_limite: number },
   ): Promise<{ data: number | null; error: { message: string } | null }>;
   /**
@@ -302,9 +294,7 @@ async function drenar(
     | "fn_expurgar_telemetria_de_ia_vencida"
     | "fn_expurgar_payloads_de_regras"
     | "fn_expurgar_execucoes_de_regras"
-    | "fn_expurgar_checkpoints_superados"
-    | "fn_expurgar_payloads_de_automacao"
-    | "fn_expurgar_execucoes_de_automacao",
+    | "fn_expurgar_checkpoints_superados",
   dias: number,
 ): Promise<{ apagadas: number; lotes: number; temResto: boolean }> {
   let apagadas = 0;
@@ -619,8 +609,6 @@ export async function podarHistorico(
   const checkpointsDrenados = await executarDreno(falhas, "fn_expurgar_checkpoints_superados", () => drenar(db, "fn_expurgar_checkpoints_superados", checkpoints.dias), zerado);
   // O banco resolve a política por organização e protege execuções vivas e
   // checkpoints herdados. Falha em uma poda não impede a outra nem a LGPD.
-  const payloadsDeAutomacao = await executarDreno(falhas, "fn_expurgar_payloads_de_automacao", () => drenar(db, "fn_expurgar_payloads_de_automacao", EXECUTION_RETENTION_DEFAULTS.payload_days), zerado);
-  const execucoesDeAutomacao = await executarDreno(falhas, "fn_expurgar_execucoes_de_automacao", () => drenar(db, "fn_expurgar_execucoes_de_automacao", EXECUTION_RETENTION_DEFAULTS.metadata_days), zerado);
   const payloadsDeRegras = await executarDreno(falhas, "fn_expurgar_payloads_de_regras", () => drenar(db, "fn_expurgar_payloads_de_regras", EXECUTION_RETENTION_DEFAULTS.payload_days), zerado);
   const execucoesDeRegras = await executarDreno(falhas, "fn_expurgar_execucoes_de_regras", () => drenar(db, "fn_expurgar_execucoes_de_regras", EXECUTION_RETENTION_DEFAULTS.metadata_days), zerado);
 
@@ -629,12 +617,6 @@ export async function podarHistorico(
     execucoes_de_regras_apagadas: execucoesDeRegras.apagadas,
     payloads_de_regras_tem_resto: payloadsDeRegras.temResto,
     execucoes_de_regras_tem_resto: execucoesDeRegras.temResto,
-    execucoes_com_payload_expurgado: payloadsDeAutomacao.apagadas,
-    execucoes_de_automacao_apagadas: execucoesDeAutomacao.apagadas,
-    lotes_payloads_automacao: payloadsDeAutomacao.lotes,
-    payloads_automacao_tem_resto: payloadsDeAutomacao.temResto,
-    lotes_execucoes_automacao: execucoesDeAutomacao.lotes,
-    execucoes_automacao_tem_resto: execucoesDeAutomacao.temResto,
     jobs_apagados: jobs.apagadas,
     auditoria_apagada: linhas.apagadas,
     espelho_apagado: eventos.apagadas,
@@ -714,8 +696,6 @@ export async function podarHistorico(
  */
 export function houveEfeito(resultado: ResultadoDaRetencao): boolean {
   return (
-    (resultado.execucoes_com_payload_expurgado ?? 0) > 0 ||
-    (resultado.execucoes_de_automacao_apagadas ?? 0) > 0 ||
     resultado.jobs_apagados > 0 ||
     resultado.auditoria_apagada > 0 ||
     // A terceira conta: sem ela, uma rodada que só podou o espelho apagaria
@@ -765,7 +745,11 @@ export function houveEfeito(resultado: ResultadoDaRetencao): boolean {
     resultado.midia_expurgada > 0 ||
     // As duas da 0587, pela mesma razão: o predicado esquecido é mudo.
     resultado.telemetria_de_ia_apagada > 0 ||
-    resultado.checkpoints_apagados > 0
+    resultado.checkpoints_apagados > 0 ||
+    // As execuções das Regras: poda de payload e de metadados, pela mesma razão — sem trilha seria
+    // encolhimento silencioso.
+    (resultado.execucoes_de_regras_com_payload_expurgado ?? 0) > 0 ||
+    (resultado.execucoes_de_regras_apagadas ?? 0) > 0
   );
 }
 

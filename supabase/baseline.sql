@@ -55675,22 +55675,7 @@ create policy recorte_permissoes on public.crm_tasks as restrictive for all to a
         and (contact_id is null or lead_id is not null or exists (select 1 from public.contacts k where k.id = crm_tasks.contact_id)))
   );
 
--- O aviso da Central repete nome e trecho do assunto: segue o assunto.
-drop policy if exists recorte_permissoes on public.agent_inbox_items;
-create policy recorte_permissoes on public.agent_inbox_items as restrictive for all to authenticated
-  using (
-    organization_id in (select public.fn_orgs_sem_recorte())
-    or (select public.fn_is_platform_admin())
-    or case ref_kind
-         when 'conversation' then exists (select 1 from public.conversations c where c.id = ref_id)
-         when 'lead' then exists (select 1 from public.crm_leads l where l.id = ref_id)
-         when 'contact' then exists (select 1 from public.contacts k where k.id = ref_id)
-         when 'channel_session' then exists (select 1 from public.channel_sessions s where s.id = ref_id)
-         when 'proposal' then exists (select 1 from public.crm_proposals p where p.id = ref_id)
-         when 'agent_case' then exists (select 1 from public.agent_cases a where a.id = ref_id)
-         when 'followup_enrollment' then exists (select 1 from public.followup_enrollments e where e.id = ref_id)
-         else true end
-  );
+-- (a policy de recorte do aviso da Central é criada mais abaixo, na remoção do motor de Follow-up — migration 0752)
 
 -- O PDF da proposta é lido pela organização inteira no Storage: segue a proposta.
 -- Em plpgsql (e security invoker, a RLS de crm_proposals vale como a da sessão) para o planejador não expandir as
@@ -59600,6 +59585,83 @@ alter table public.cobranca_assinaturas
   add constraint cobranca_assinaturas_provedor_check check (provedor = any (array['stripe']));
 
 -- ---- O motor de Follow-up sai do banco, 2/2: guarda e remoção (migration 0752) ----
+-- O gerador de recortes (0751) listava as tabelas do motor que cai aqui (0752): sai da lista.
+create or replace function public.fn_aplicar_recorte_de_permissoes()
+returns void language plpgsql set search_path = public as $$
+declare t record; cond text; tem text[];
+begin
+  for t in
+    select c.oid, c.relname from pg_class c join pg_namespace n on n.oid = c.relnamespace
+     where n.nspname = 'public' and c.relkind in ('r', 'p') and c.relrowsecurity
+       and has_any_column_privilege('authenticated', c.oid, 'select')
+       and exists (select 1 from pg_attribute a where a.attrelid = c.oid and a.attname = 'organization_id' and not a.attisdropped)
+       and c.relname not in ('conversations','crm_leads','contacts','channel_sessions','crm_pipelines','messages',
+                             'crm_tasks','calendar_appointments','lgpd_requests')
+  loop
+    select coalesce(array_agg(a.attname::text), '{}') into tem from pg_attribute a
+     where a.attrelid = t.oid and not a.attisdropped and a.atttypid = 'uuid'::regtype
+       and a.attname in ('conversation_id','lead_id','contact_id','pipeline_id','channel_session_id');
+    continue when tem = '{}';
+    cond := 'true';
+    if 'conversation_id' = any (tem) then
+      cond := cond || format(' and (conversation_id is null or exists (select 1 from public.conversations c where c.id = %I.conversation_id))', t.relname);
+    end if;
+    if 'lead_id' = any (tem) then
+      cond := cond || format(' and (lead_id is null or exists (select 1 from public.crm_leads l where l.id = %I.lead_id))', t.relname);
+    end if;
+    if 'pipeline_id' = any (tem) then
+      cond := cond || format(' and (pipeline_id is null or exists (select 1 from public.crm_pipelines p where p.id = %I.pipeline_id))', t.relname);
+    end if;
+    -- Contato e canal só decidem quando não há conversa nem negócio para decidir.
+    if 'contact_id' = any (tem) then
+      cond := cond || ' and (contact_id is null'
+        || case when 'conversation_id' = any (tem) then ' or conversation_id is not null' else '' end
+        || case when 'lead_id' = any (tem) then ' or lead_id is not null' else '' end
+        || format(' or exists (select 1 from public.contacts k where k.id = %I.contact_id))', t.relname);
+    end if;
+    if 'channel_session_id' = any (tem) then
+      cond := cond || ' and (channel_session_id is null'
+        || case when 'conversation_id' = any (tem) then ' or conversation_id is not null' else '' end
+        || format(' or exists (select 1 from public.channel_sessions s where s.id = %I.channel_session_id))', t.relname);
+    end if;
+    execute format('drop policy if exists recorte_permissoes on public.%I', t.relname);
+    execute format('create policy recorte_permissoes on public.%I as restrictive for all to authenticated using ('
+      || 'organization_id is null or organization_id in (select public.fn_orgs_sem_recorte()) or (select public.fn_is_platform_admin()) or (%s))',
+      t.relname, cond);
+  end loop;
+
+  -- Filhos cujo pai já tem recorte, mas por uma coluna de outro nome: seguem o pai.
+  for t in select * from (values
+      ('agent_case_events', 'case_id', 'agent_cases'),
+      ('crm_proposal_items', 'proposal_id', 'crm_proposals'),
+      ('automation_run_steps', 'run_id', 'automation_rule_runs'),
+      ('service_script_events', 'run_id', 'service_script_runs')
+    ) v(relname, coluna, pai) where to_regclass('public.' || v.relname) is not null
+  loop
+    execute format('drop policy if exists recorte_permissoes on public.%I', t.relname);
+    execute format('create policy recorte_permissoes on public.%I as restrictive for all to authenticated using ('
+      || 'organization_id is null or organization_id in (select public.fn_orgs_sem_recorte()) or (select public.fn_is_platform_admin())'
+      || ' or %I.%I is null or exists (select 1 from public.%I p where p.id = %I.%I))',
+      t.relname, t.relname, t.coluna, t.pai, t.relname, t.coluna);
+  end loop;
+
+  -- Conteúdo de módulo (o texto do agente, a regra da automação): some com "sem acesso". O NOME do agente e do fluxo
+  -- continua legível, porque a conversa e o funil o mostram.
+  for t in select * from (values
+      ('ai_agent_versions','agentes'), ('service_script_versions','agentes'), ('ai_faq_items','agentes'),
+      ('org_memory_entries','agentes'), ('org_memory_versions','agentes'), ('ai_chunks','agentes'),
+      ('automation_rules','automacoes'), ('automation_run_steps','automacoes')
+    ) v(relname, recurso) where to_regclass('public.' || v.relname) is not null
+  loop
+    execute format('drop policy if exists recorte_modulo on public.%I', t.relname);
+    execute format('create policy recorte_modulo on public.%I as restrictive for all to authenticated using ('
+      || 'organization_id is null or organization_id in (select public.fn_orgs_sem_recorte()) or (select public.fn_is_platform_admin())'
+      || ' or exists (select 1 from public.fn_meus_recortes() r where r.organization_id = %I.organization_id and r.%I <> ''nenhum''))',
+      t.relname, t.relname, t.recurso);
+  end loop;
+end $$;
+revoke execute on function public.fn_aplicar_recorte_de_permissoes() from public, anon, authenticated, service_role;
+
 -- O aviso da Central deixa de consultar a inscrição do follow-up (0752): o ramo `followup_enrollment` da policy de
 -- recorte (0751, departamentos) aponta para a tabela que cai abaixo; sem trocá-la o drop seria recusado. Sobra o `else true`.
 drop policy if exists recorte_permissoes on public.agent_inbox_items;

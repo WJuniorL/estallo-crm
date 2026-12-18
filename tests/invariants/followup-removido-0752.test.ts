@@ -129,6 +129,26 @@ beforeAll(() => {
   const antes = BASELINE.slice(0, p1) + BASELINE.slice(v, p2);
   sql(`drop database if exists ${BANCO} with (force);\ncreate database ${BANCO};`);
   noBanco(["\\o /dev/null", PRELUDE, antes, "\\o"].join("\n"));
+  // A policy do aviso da Central como a 0751 (departamentos) a deixou na produção: com o ramo que lê a inscrição do
+  // motor. O baseline atual já não a tem (a final é a da 0752), então ela é plantada aqui, para a migration ter o que trocar.
+  noBanco(`
+-- O aviso da Central repete nome e trecho do assunto: segue o assunto.
+drop policy if exists recorte_permissoes on public.agent_inbox_items;
+create policy recorte_permissoes on public.agent_inbox_items as restrictive for all to authenticated
+  using (
+    organization_id in (select public.fn_orgs_sem_recorte())
+    or (select public.fn_is_platform_admin())
+    or case ref_kind
+         when 'conversation' then exists (select 1 from public.conversations c where c.id = ref_id)
+         when 'lead' then exists (select 1 from public.crm_leads l where l.id = ref_id)
+         when 'contact' then exists (select 1 from public.contacts k where k.id = ref_id)
+         when 'channel_session' then exists (select 1 from public.channel_sessions s where s.id = ref_id)
+         when 'proposal' then exists (select 1 from public.crm_proposals p where p.id = ref_id)
+         when 'agent_case' then exists (select 1 from public.agent_cases a where a.id = ref_id)
+         when 'followup_enrollment' then exists (select 1 from public.followup_enrollments e where e.id = ref_id)
+         else true end
+  );
+`);
   noBanco(`
     insert into public.organizations (id, slug, legal_name, display_name) values ('${ORG}', 'o0752', 'O 0752', 'O 0752');
     insert into public.contacts (id, organization_id, display_name) values ('${CONTATO}', '${ORG}', 'Cliente 0752');

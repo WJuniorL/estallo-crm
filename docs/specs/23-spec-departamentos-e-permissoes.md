@@ -80,14 +80,14 @@ Canais limitam conversas. Funis limitam negócios, só por funil, sem etapa.
 
 Também fecham para quem tem recorte: `event_log` (o payload traz trecho de mensagem; os leitores do produto usam a chave de serviço com a organização da sessão). O exporte LGPD no Storage passou a ser só de administrador.
 
-**Desempenho (migration 0752):** as policies de `conversations`, `crm_leads` e `contacts` escrevem a regra de dono por extenso em vez de chamar `fn_alcanca_dono`, que tem `set search_path` e por isso não é embutida (uma chamada por linha). A carteira de contatos é o conjunto `fn_contatos_pela_carteira()`, calculado uma vez por consulta. `tests/invariants/permissoes-departamentos.test.ts` prende as policies à função, nível a nível. Medido com 20 mil contatos e conversas, pessoa com recorte: inbox ~106 → ~45 ms, busca de contatos ~227 → ~114 ms.
+**Desempenho (migration 0753):** as policies de `conversations`, `crm_leads` e `contacts` escrevem a regra de dono por extenso em vez de chamar `fn_alcanca_dono`, que tem `set search_path` e por isso não é embutida (uma chamada por linha). A carteira de contatos é o conjunto `fn_contatos_pela_carteira()`, calculado uma vez por consulta. `tests/invariants/permissoes-departamentos.test.ts` prende as policies à função, nível a nível. Medido com 20 mil contatos e conversas, pessoa com recorte: inbox ~106 → ~45 ms, busca de contatos ~227 → ~114 ms.
 
 **Limite:** `exportar` barra o arquivo, não a cópia. Quem lê um dado na tela pode copiá-lo.
 
 **Riscos residuais aceitos:**
 
 - Tokens `dsk_` e MCP são da organização, criados por administrador, e não carregam recorte por pessoa.
-- Dentro da organização ainda há um oráculo de existência: `fn_mesclar_contatos` responde `contato_secundario_indisponivel` antes de conferir o papel. (`fn_contatos_fora_dos_meus_canais()` listava como RPC ids de contatos que a pessoa não vê; desde a migration 0752 só outras funções a chamam, e a sessão não a executa.)
+- Dentro da organização ainda há um oráculo de existência: `fn_mesclar_contatos` responde `contato_secundario_indisponivel` antes de conferir o papel. (`fn_contatos_fora_dos_meus_canais()` listava como RPC ids de contatos que a pessoa não vê; desde a migration 0753 só outras funções a chamam, e a sessão não a executa.)
 - O broadcast `org:<org>:queue` (`lib/ai/handoff/orchestrator.ts`) é anterior a esta entrega e usa canal público: quem está autenticado pode assinar o tópico e ver id de conversa e motivo da passagem. Sem consumidor no front; conserto é canal privado ou remoção.
 - Membros leem `departments.permissions`, e gerentes leem `permission_overrides` dos colegas (inclusive pelo Realtime de `user_organizations`). É configuração, sem dado de cliente.
 

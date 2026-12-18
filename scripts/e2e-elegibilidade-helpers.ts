@@ -263,22 +263,6 @@ async function main(): Promise<void> {
         break;
       }
 
-      // ── enrollment-for-contact <contactId> ────────────────────────────────
-      // A linha de `followup_enrollments` (ou `null`). J20.12: o autorizado TEM,
-      // o não autorizado NÃO.
-      case "enrollment-for-contact": {
-        const contactId = args[0];
-        if (!contactId) throw new Error("contactId obrigatório");
-        const { rows } = await pool.query(
-          `select id, pointer_id, status, current_node_id
-             from followup_enrollments where contact_id = $1
-            order by started_at desc limit 1`,
-          [contactId],
-        );
-        out(rows[0] ?? null);
-        break;
-      }
-
       // ── cleanup-contact <contactId> ──────────────────────────────────────
       // Ordem que respeita as FKs do baseline. Não deixa lixo no dev DB
       // compartilhado.
@@ -286,12 +270,6 @@ async function main(): Promise<void> {
         const contactId = args[0];
         if (!contactId) throw new Error("contactId obrigatório");
         await pool.query(`delete from job_queue where contact_id = $1`, [contactId]);
-        await pool.query(
-          `delete from followup_enrollment_events where enrollment_id in
-             (select id from followup_enrollments where contact_id = $1)`,
-          [contactId],
-        );
-        await pool.query(`delete from followup_enrollments where contact_id = $1`, [contactId]);
         await pool.query(
           `delete from messages where conversation_id in
              (select id from conversations where contact_id = $1)`,
@@ -304,30 +282,6 @@ async function main(): Promise<void> {
         await pool.query(`delete from crm_leads where contact_id = $1`, [contactId]);
         await pool.query(`delete from contacts where id = $1`, [contactId]);
         out({ ok: true });
-        break;
-      }
-
-      // ── cleanup-flow <pointerId> ─────────────────────────────────────────
-      // Desativa o pointer e apaga os enrollments que ticks intermediários
-      // possam ter criado (a varredura de silêncio é cross-contato — pode ter
-      // pego contato silencioso real do dev DB). Mesmo cuidado de
-      // e2e-followup-journey-helpers.
-      case "cleanup-flow": {
-        const pointerId = args[0];
-        if (!pointerId) throw new Error("pointerId obrigatório");
-        await pool.query(`update followup_flow_pointers set status = 'disabled' where id = $1`, [
-          pointerId,
-        ]);
-        await pool.query(
-          `delete from followup_enrollment_events where enrollment_id in
-             (select id from followup_enrollments where pointer_id = $1)`,
-          [pointerId],
-        );
-        const { rowCount } = await pool.query(
-          `delete from followup_enrollments where pointer_id = $1`,
-          [pointerId],
-        );
-        out({ ok: true, enrollmentsRemovidos: rowCount });
         break;
       }
 

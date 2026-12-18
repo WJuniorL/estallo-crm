@@ -264,7 +264,7 @@ describe("paridade: a regra em TypeScript e em SQL", () => {
   });
 });
 
-// As policies de conversations, crm_leads e contacts escrevem a regra de dono por extenso (migration 0752: com
+// As policies de conversations, crm_leads e contacts escrevem a regra de dono por extenso (migration 0753: com
 // `set search_path`, fn_alcanca_dono não é embutida e custava uma chamada por linha). Este caso prende as duas
 // formas uma à outra, nível a nível.
 describe("paridade: policies x fn_alcanca_dono", () => {

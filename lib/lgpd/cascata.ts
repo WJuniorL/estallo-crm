@@ -47,29 +47,15 @@ export const TITULO_PRESERVADO = 20;
 export const PAYLOAD_REDIGIDO: Record<string, unknown> = { redacted: true };
 
 /**
- * Os status em que a régua de recuperação ainda CORRE — e portanto ainda pode
- * mandar mensagem ou abrir aviso.
- *
- * São os mesmos que o cancelamento por compromisso desfeito usa em SQL
- * (`fn_appointment_change`) e que o índice de claim filtra. Divergir daqui é
- * deixar régua viva para trás: `completed`, `cancelled` e `dead` são terminais,
- * e é a ausência deles nesta lista que torna o passo idempotente.
+ * Os status em que uma execução de automação ainda CORRE — e portanto ainda pode
+ * mandar mensagem. `completed`, `failed` e `cancelled` são terminais, e é a ausência
+ * deles nesta lista que torna o passo idempotente. Espelha o gatilho
+ * `fn_redigir_automacoes_do_contato_anonimizado`, que cobre só a transição.
  */
-export const STATUS_DA_REGUA_VIVA = [
-  "active",
-  "waiting_reply",
-  // Dorme, mas corre: tem hora marcada para voltar a falar. Deixá-lo de fora
-  // faria o expurgo passar ao largo de uma régua que acorda meses depois.
-  "dormente",
-  "paused_handoff",
-  "paused_manual",
-] as const;
+export const STATUS_DA_EXECUCAO_VIVA = ["running", "waiting", "waiting_reply", "paused"] as const;
 
-/**
- * O motivo gravado em `cancel_reason` — curto, sem PII, e greppável na
- * auditoria, no mesmo vocabulário de `nono_digito_merge`.
- */
-export const MOTIVO_CANCELAMENTO_POR_LGPD = "Contato anonimizado (LGPD)";
+/** O motivo gravado em `cancel_reason`: o mesmo do gatilho, curto e sem PII. */
+export const MOTIVO_CANCELAMENTO_POR_LGPD = "lgpd_anonimizado";
 
 export function jaRedigida(titulo: string | null): boolean {
   return (titulo ?? "").endsWith(SUFIXO_ANONIMIZADO);
@@ -266,56 +252,48 @@ export async function completarRedacaoDoContato(
     }
   }
 
-  // ── Passo 4 — a RÉGUA DE RECUPERAÇÃO do contato (issue #701) ──
+  // ── Passo 4 — as AUTOMAÇÕES vivas do contato (issue #701) ──
   //
-  // A cascata redigia contatos, leads e atividades — e deixava a régua de
-  // recuperação CORRENDO. Medido na issue, com controle positivo:
-  // `git grep -l "followup" lib/lgpd/` voltava vazio.
+  // A cascata redige contatos, leads e atividades; uma automação que espera ou
+  // continua a rodar depois disso manda mensagem a quem pediu para ser esquecido.
+  // O gatilho de banco cobre a TRANSIÇÃO para anonimizado; a retomada
+  // (`lgpd.anonymize_catchup`) alcança contato que já estava anonimizado e não
+  // dispara gatilho — por isso o passo mora aqui, nas duas bocas.
   //
-  // A consequência não é cosmética: a régua esgota DEPOIS da redação e o
-  // adaptador de `abrirAvisoRecuperacaoEsgotada` abre um aviso novo apontando
-  // para o compromisso que a anonimização tinha desligado. O aviso ressuscita o
-  // vínculo que a LGPD mandou cortar — e, antes dele, as mensagens da própria
-  // régua chegam a quem pediu para ser esquecido.
-  //
-  // Mora AQUI, e não na RPC `fn_lgpd_cascade_redact_contact`, porque este
-  // arquivo é a unidade que as DUAS bocas compartilham (a rota e o cron) — ver o
-  // cabeçalho. Cancelar só na RPC deixaria a RETOMADA (`lgpd.anonymize_catchup`,
-  // que não passa pela RPC de cascata) sem cancelamento, e é justamente por ela
-  // que o contato anonimizado antes desta issue é alcançado.
-  //
-  // SELECT antes do UPDATE, como no passo anterior e pelo mesmo motivo: em
-  // regime a régua já está cancelada, e escrever de novo seria gravar sobre dado
-  // certo em toda rodada diária, com a auditoria registrando efeito que não
-  // houve. É a mesma cadeia que torna o passo idempotente — `cancelled` não está
-  // em `STATUS_DA_REGUA_VIVA`, então a segunda passada não encontra linha.
-  const { data: reguaData, error: reguaSelErr } = await db
-    .from("followup_enrollments")
-    .select("id")
+  // SELECT antes do UPDATE, pelo mesmo motivo dos passos anteriores: em regime a
+  // execução já está cancelada, e `cancelled` não está em
+  // `STATUS_DA_EXECUCAO_VIVA`, então a segunda passada não encontra linha.
+  const { data: execData, error: execSelErr } = await db
+    .from("automation_rule_runs")
+    .select("id, status")
     .eq("organization_id", contato.organizationId)
     .eq("contact_id", contato.id)
-    .in("status", [...STATUS_DA_REGUA_VIVA]);
-  if (reguaSelErr) falhas.push(`followup_enrollments select: ${reguaSelErr.message}`);
+    .in("status", [...STATUS_DA_EXECUCAO_VIVA]);
+  if (execSelErr) falhas.push(`automation_rule_runs select: ${execSelErr.message}`);
 
-  const reguasVivas = ((reguaData ?? []) as { id: string }[]).map((r) => r.id);
-  if (reguasVivas.length > 0) {
+  const execucoesVivas = (execData ?? []) as { id: string; status: string }[];
+  if (execucoesVivas.length > 0) {
+    const agora = new Date().toISOString();
     const { error } = await db
-      .from("followup_enrollments")
+      .from("automation_rule_runs")
       .update({
         status: "cancelled",
         cancel_reason: MOTIVO_CANCELAMENTO_POR_LGPD,
-        completed_at: new Date().toISOString(),
-        // Soltar o relógio e o lease é parte do cancelamento: sem isto a linha
-        // cancelada continua com cara de reivindicável para o claim do worker.
+        completed_at: agora,
         next_eval_at: null,
         claimed_until: null,
+        holds_contact: false,
+        updated_at: agora,
       })
       .eq("organization_id", contato.organizationId)
-      .in("id", reguasVivas);
-    if (error) falhas.push(`followup_enrollments: ${error.message}`);
-    // `tabelas` é o que a auditoria grava como tocado de verdade: numa retomada,
-    // esta linha é a diferença entre "não faltava nada" e "a régua foi cortada".
-    else tabelas.push("followup_enrollments");
+      .in(
+        "id",
+        execucoesVivas.map((r) => r.id),
+      )
+      .in("status", [...STATUS_DA_EXECUCAO_VIVA]);
+    if (error) falhas.push(`automation_rule_runs: ${error.message}`);
+    // `tabelas` é o que a auditoria grava como tocado de verdade.
+    else tabelas.push("automation_rule_runs");
   }
 
   // ── Passo 5 — MEMÓRIA DO AGENTE (`lead_notes`) — issue #1957 ──

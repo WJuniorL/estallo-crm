@@ -242,7 +242,6 @@ echo "    ✓ $linhas linhas semeadas (event_types vêm do trigger da 0185)"
 identidade() {
   docker exec "$CONTAINER" psql -U postgres -d postgres -tA -c "
     with alvo(item, rel) as (values
-      ('índice idx_followup_enrollments_one_live',           'public.idx_followup_enrollments_one_live'),
       ('índice calendar_appointments_google_evento_key',     'public.calendar_appointments_google_evento_key'),
       ('índice calendar_appointments_pendente_no_google_idx','public.calendar_appointments_pendente_no_google_idx'),
       ('view calendar_google_reconcilable_appointments',     'public.calendar_google_reconcilable_appointments'))
@@ -271,8 +270,8 @@ if grep -q 'AUSENTE' <<<"$identidade_antes"; then
   echo "       Renomearam ou removeram o objeto? Atualize a lista em identidade()." >&2
   exit 1
 fi
-[ "$(wc -l <<<"$identidade_antes" | tr -d ' ')" -eq 8 ] || {
-  echo "FATAL: a sonda de identidade devolveu $(wc -l <<<"$identidade_antes" | tr -d ' ') itens, e não 8." >&2
+[ "$(wc -l <<<"$identidade_antes" | tr -d ' ')" -eq 7 ] || {
+  echo "FATAL: a sonda de identidade devolveu $(wc -l <<<"$identidade_antes" | tr -d ' ') itens, e não 7." >&2
   exit 1
 }
 

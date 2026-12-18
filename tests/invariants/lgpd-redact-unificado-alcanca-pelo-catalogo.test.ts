@@ -271,10 +271,6 @@ const DECISOES: Record<string, Decisao> = {
     decidida: "manter",
     razao: "Agenda do agendador (kind, intervalo, expressão, payload de configuração) — dado de operação da instalação, sem texto da pessoa; a FK existe para dizer de QUEM é o job.",
   },
-  followup_enrollments: {
-    decidida: "manter",
-    razao: "Trilha de estados do roteiro (ponte, nó atual, status, motivo de cancelamento — vocabulário fechado), sem texto livre. A virada de is_anonymizado ENCERRA o roteiro em curso pelo gatilho da 0394; encerrar não é redigir, e não sobra nada legível da pessoa.",
-  },
   service_script_runs: {
     decidida: "manter",
     razao: "Trilha de estados do roteiro de atendimento (passo, status, desfecho, motivo de cancelamento — vocabulário fechado), sem texto livre; a resposta do cliente mora em contacts.custom_fields, que a cascata zera. A virada de is_anonymized ENCERRA o roteiro em curso pelo gatilho da 0745; encerrar não é redigir, e não sobra nada legível da pessoa.",

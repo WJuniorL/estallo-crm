@@ -1,16 +1,28 @@
 import { expect, it, vi } from 'vitest';
 import type pg from 'pg';
 
-import { decidirRajada, janelaDeRajada, debounceEfetivo, TETO_DEBOUNCE_MS } from './debounce';
+import {
+  decidirRajada,
+  janelaDeRajada,
+  debounceEfetivo,
+  tetoDaRajada,
+  TETO_DEBOUNCE_MS,
+  TETO_RAJADA_MS,
+} from './debounce';
 
 const alvo = { organizationId: 'org1', contactId: 'contato1' };
 /** Instante fixo: a janela é aritmética e o teste não depende do relógio. */
 const AGORA = 1_700_000_000_000;
 
 /** Pool falso no padrão do `drain.test.ts`: responde por leitura do SQL. */
-function poolFalso(resposta: (sql: string) => { id: string }[], chamadas: string[] = []): pg.Pool {
-  const query = vi.fn().mockImplementation((sql: string) => {
+function poolFalso(
+  resposta: (sql: string) => { id: string }[],
+  chamadas: string[] = [],
+  parametros: unknown[][] = [],
+): pg.Pool {
+  const query = vi.fn().mockImplementation((sql: string, params: unknown[] = []) => {
     chamadas.push(sql);
+    parametros.push(params);
     return { rows: resposta(sql) };
   });
   return { query } as unknown as pg.Pool;
@@ -25,6 +37,40 @@ it('mensagem dentro da janela viaja de carona no job pendente — sem abrir turn
   expect(decisao).toEqual({ tipo: 'coalescido', jobId: 'job-pendente' });
   expect(chamadas).toHaveLength(1);
   expect(chamadas[0]).toContain("kind = 'inbound_turn'");
+});
+
+/**
+ * A janela DESLIZA: a carona é um UPDATE que reinicia o `run_after` (agora +
+ * debounce), limitado ao teto contado do `created_at` do job. Tirar o UPDATE, o
+ * `least` do teto ou o `greatest` (a janela nunca anda para trás) deixa isto
+ * vermelho.
+ */
+it('a carona reinicia a janela do job e respeita o teto desde a primeira mensagem', async () => {
+  const chamadas: string[] = [];
+  const parametros: unknown[][] = [];
+  const pool = poolFalso(() => [{ id: 'job-pendente' }], chamadas, parametros);
+
+  await decidirRajada(pool, alvo, 10_000, AGORA);
+
+  expect(chamadas[0]).toMatch(/^update job_queue/);
+  expect(chamadas[0]).toContain('greatest(run_after, least(');
+  expect(chamadas[0]).toContain('created_at + ($4::bigint * interval');
+  expect(chamadas[0]).toContain("status = 'pending' and run_after > now()");
+  expect(parametros[0]).toEqual(['org1', 'contato1', 10_000, TETO_RAJADA_MS]);
+});
+
+it('o teto da rajada é 50s e nunca fica abaixo da janela configurada', () => {
+  expect(TETO_RAJADA_MS).toBe(50_000);
+  expect(tetoDaRajada(10_000)).toBe(50_000);
+  expect(tetoDaRajada(60_000)).toBe(60_000);
+});
+
+it('job levado pelo worker entre o achar e o empurrar: nenhuma linha volta e a mensagem abre job novo', async () => {
+  const pool = poolFalso(() => []);
+
+  const decisao = await decidirRajada(pool, alvo, 10_000, AGORA);
+
+  expect(decisao).toEqual({ tipo: 'enfileirar', runAfter: new Date(AGORA + 10_000) });
 });
 
 it('sem job futuro: a janela abre em agora + debounceMs', async () => {
@@ -72,7 +118,7 @@ it('janelaDeRajada: sem debounce não há janela; com debounce a janela é agora
 });
 
 // ── Leitor de debounce configurável por agente (issue #1856) ────────────
-const ENV = 8_000;
+const ENV = 10_000;
 
 it('debounceEfetivo: campo vazio (null) usa o default da instalação — regressão zero', () => {
   expect(debounceEfetivo(null, ENV)).toBe(ENV);

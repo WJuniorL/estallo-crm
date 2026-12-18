@@ -27,9 +27,9 @@ import { cn } from "@/lib/utils"
 // linha era o strut do pai, e o token era ignorado. Fechar esses 4px exige tirar
 // o `leading-none` — decisão de design, não de migração, e por isso não foi
 // tomada aqui.
+// Tipografia: ver o fim do comentário acima — agora é a do Design System v2
+// (`.es-label`): 15px, peso 600, linha 1,4. O `leading-none` saiu.
 const labelVariants = cva(
-  // Rótulo do Design System v2 (`.es-label`): 15px, peso 600, linha 1,4. O
-  // `leading-none` saiu — era a decisão de design que o comentário acima deixava pendente.
   "inline-block text-[length:var(--ui-text-body)] font-semibold leading-(--ui-line-control) peer-disabled:cursor-not-allowed peer-disabled:opacity-70"
 )
 

@@ -35,6 +35,7 @@ Este conjunto aplica o Brand System ao CRM, sob a doutrina de `CLAUDE.md`. Specs
 | [09 — Anti-patterns](09-anti-patterns.md)                  | Escolhas que violam o padrão        |
 | [16 — Select com busca](16-selects.md)                     | Combobox: estilo e contrato         |
 | [17 — Botão, Badge e Switch](17-botoes-badges-switches.md) | Variantes, tokens e tamanhos        |
+| [18 — Input, Textarea, Label e Select](18-campos.md)       | Campos, estados e lista do select   |
 | [Fluxos de tela](screen-flow/README.md)                    | Jornadas, estados e acessibilidade  |
 
 ## Implementação e escopo atual

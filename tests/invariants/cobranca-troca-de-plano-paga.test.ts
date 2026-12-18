@@ -1,5 +1,5 @@
 /**
- * SUBIR DE PLANO PAGA A DIFERENÇA (migration 0755), num Postgres real: o plano
+ * SUBIR DE PLANO PAGA A DIFERENÇA (migration 0756), num Postgres real: o plano
  * novo só vale com a sessão paga registrada, uma vez por sessão, só na própria
  * empresa, e a tabela e a função não são alcançáveis por quem tem só a anon key.
  */

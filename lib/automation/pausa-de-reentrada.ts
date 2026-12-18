@@ -36,8 +36,8 @@
  * pausa só decide QUANDO o fluxo pode recomeçar do início.
  *
  * Por fluxo, e não por organização: é a política de reentrada DESTE fluxo. O
- * índice `idx_followup_enrollments_one_live` já impede dois fluxos vivos ao
- * mesmo tempo para o mesmo contato.
+ * índice `uniq_automation_run_viva_por_contato` já impede duas execuções vivas da
+ * mesma regra para o mesmo contato.
  */
 
 /** Teto da pausa: 90 dias, o mesmo do gatilho "cliente voltou". */

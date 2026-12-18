@@ -1,43 +1,20 @@
 /**
- * A RÉGUA DE RECUPERAÇÃO PARA DE CORRER PARA QUEM PEDIU PARA SER ESQUECIDO.
+ * AS AUTOMAÇÕES PARAM DE CORRER PARA QUEM PEDIU PARA SER ESQUECIDO.
  *
- * ─── O defeito, medido (issue #701) ─────────────────────────────────────────
+ * (Nasceu na issue #701 com a régua de recuperação do motor de Follow-up; desde a unificação das
+ * automações o passo é o mesmo, sobre as execuções do motor de Regras.)
  *
- * `appointment_recovery_review` — o aviso "cliente faltou e não respondeu à
- * recuperação" — tem quatro portas de entrada, e três guardam anonimização (o
- * trigger `fn_meet_redact_contact` resolve os abertos, `fn_appointment_recover`
- * recusa contato anonimizado, e há um bloco de cura no baseline). A quarta é
- * escrita pelo TypeScript, nos adaptadores de `followup`, e nascia sem guarda.
+ * A cascata de LGPD redige contato, leads e atividades; uma automação que espera e continua depois
+ * disso manda mensagem a quem exerceu o direito de ser esquecido. O gatilho de banco
+ * `fn_redigir_automacoes_do_contato_anonimizado` cobre a TRANSIÇÃO; a retomada
+ * (`lgpd.anonymize_catchup`) alcança quem já estava anonimizado e não dispara gatilho — por isso o
+ * passo mora também em `lib/lgpd/cascata.ts`, a unidade que as duas bocas (a rota e o varredor
+ * diário do cron de retenção) compartilham. Três propriedades o tornam seguro rodar todo dia:
  *
- * A CAUSA, porém, não é a porta: é que a cascata de LGPD não cancelava
- * `followup_enrollments`. Medido com controle positivo:
- *
- *   $ git grep -l "followup" lib/lgpd/           → (vazio)
- *   $ git grep -l "agent_inbox_items" lib/lgpd/  → (a sonda enxerga)
- *
- * Ou seja: o contato é anonimizado, e a régua CONTINUA correndo. Quando ela
- * esgota, nasce um aviso apontando para o compromisso que a redação tinha
- * desligado — o aviso ressuscitando o vínculo que a LGPD mandou cortar, e
- * mensagem saindo para quem exerceu o direito de ser esquecido.
- *
- * ─── O que este arquivo mede ────────────────────────────────────────────────
- *
- * O passo que cancela a régua mora na MESMA unidade que as duas bocas da cascata
- * compartilham (`lib/lgpd/cascata.ts`): a rota `POST /api/v1/lgpd/anonymize` e o
- * varredor diário do cron de retenção. As três propriedades que o tornam seguro
- * rodar todo dia, para sempre, estão aqui:
- *
- *   1. ele CANCELA a régua viva do contato (senão a causa continua de pé);
- *   2. ele NÃO toca em régua de outro contato nem de outra organização — o
- *      client do cron é service role, que bypassa a RLS, e o filtro de org é à
- *      mão justamente por isso;
- *   3. ele é IDEMPOTENTE — a segunda passada não encontra régua viva e não
- *      escreve nada. Sem isso a varredura diária gravaria `completed_at` novo em
- *      toda rodada, com a auditoria registrando efeito que não houve.
- *
- * O que o Postgres de fato aceita está fora daqui, como em
- * `lgpd-varredura-completa-a-cascata`: o dublê aplica o UPDATE, mas o CHECK de
- * `followup_enrollments` (status × `next_eval_at`) quem garante é o banco.
+ *   1. CANCELA a execução viva do contato (senão a causa continua de pé);
+ *   2. NÃO toca em execução de outro contato nem de outra organização — o client do cron é service
+ *      role, que bypassa a RLS, e o filtro de org é à mão justamente por isso;
+ *   3. é IDEMPOTENTE — a segunda passada não encontra execução viva e não escreve nada.
  */
 import { describe, expect, it } from "vitest";
 
@@ -53,7 +30,7 @@ const CONTATO = "contacts:a";
 const OUTRO_CONTATO = "contacts:b";
 
 /** O motivo é pinado por VALOR: vocabulário de auditoria não é detalhe interno. */
-const MOTIVO = "Contato anonimizado (LGPD)";
+const MOTIVO = "lgpd_anonimizado";
 
 interface Linha {
   id: string;
@@ -67,6 +44,7 @@ interface Linha {
   next_eval_at?: string | null;
   claimed_until?: string | null;
   completed_at?: string | null;
+  holds_contact?: boolean;
 }
 
 interface Escrita {
@@ -94,17 +72,16 @@ function banco(linhas: Linha[]) {
 
   const cliente = {
     from(tabela: string) {
-      const casar = (filtros: Array<[string, unknown]>, dentro: [string, string[]] | null): Linha[] =>
+      const casar = (filtros: Array<[string, unknown]>, dentros: Array<[string, string[]]>): Linha[] =>
         linhas.filter((l) => {
           if ((l.id.split(":")[0] ?? "") !== tabela) return false;
           for (const [col, val] of filtros) {
             if ((l as unknown as Record<string, unknown>)[col] !== val) return false;
           }
-          // O `.in()` desta cascata vem em duas colunas — `status` no SELECT da
-          // régua e `id` no UPDATE das atividades. Um dublê que ignorasse a
+          // Os `.in()` desta cascata vêm em colunas diferentes — `status` no SELECT
+          // das execuções e `id` + `status` no UPDATE. Um dublê que ignorasse a
           // coluna casaria as duas na errada e daria verde falso.
-          if (dentro) {
-            const [col, vals] = dentro;
+          for (const [col, vals] of dentros) {
             const valor = (l as unknown as Record<string, string | undefined>)[col];
             if (valor === undefined || !vals.includes(valor)) return false;
           }
@@ -113,7 +90,7 @@ function banco(linhas: Linha[]) {
 
       const construir = (modo: "select" | "update", patch: Record<string, unknown>) => {
         const filtros: Array<[string, unknown]> = [];
-        let dentro: [string, string[]] | null = null;
+        const dentros: Array<[string, string[]]> = [];
         let teto: number | null = null;
         const q: Record<string, unknown> = {
           eq: (col: string, val: unknown) => {
@@ -121,7 +98,7 @@ function banco(linhas: Linha[]) {
             return q;
           },
           in: (col: string, vals: string[]) => {
-            dentro = [col, vals];
+            dentros.push([col, vals]);
             return q;
           },
           // `.not(col, "is", null)` do passo da transcrição (0497): este arquivo
@@ -132,7 +109,7 @@ function banco(linhas: Linha[]) {
             return q;
           },
           then: (r: (v: unknown) => unknown) => {
-            let achadas = casar(filtros, dentro);
+            let achadas = casar(filtros, dentros);
             if (teto !== null) achadas = achadas.slice(0, teto);
             if (modo === "update") {
               aplicar(tabela, patch, achadas);
@@ -165,7 +142,7 @@ function matricula(
   { org = ORG, contactId = CONTATO }: { org?: string; contactId?: string } = {},
 ): Linha {
   return {
-    id: `followup_enrollments:${sufixo}`,
+    id: `automation_rule_runs:${sufixo}`,
     organization_id: org,
     contact_id: contactId,
     status,
@@ -174,112 +151,111 @@ function matricula(
   };
 }
 
-/** As escritas na régua, que é o que este arquivo vigia. */
-function escritasNaRegua(alvo: ReturnType<typeof banco>): Escrita[] {
-  return alvo.escritas.filter((e) => e.tabela === "followup_enrollments");
+/** As escritas nas execuções, que é o que este arquivo vigia. */
+function escritasNasExecucoes(alvo: ReturnType<typeof banco>): Escrita[] {
+  return alvo.escritas.filter((e) => e.tabela === "automation_rule_runs");
 }
 
-describe("a cascata cancela a régua de recuperação do contato", () => {
-  it("⭐ régua viva do contato anonimizado é cancelada — é a causa, não o sintoma", async () => {
+describe("a cascata cancela as automações vivas do contato", () => {
+  it("⭐ execução viva do contato anonimizado é cancelada — é a causa, não o sintoma", async () => {
     const alvo = banco([
       contatoAnonimizado(),
-      matricula("e1", "active"),
-      matricula("e2", "waiting_reply"),
-      matricula("e3", "paused_handoff"),
-      // `paused_manual` é a quarta janela de status vivo (migration 0225): se o
-      // vocabulário do cancelamento divergir do claim do worker, sobra régua
-      // viva para trás — e é ela que abre o aviso depois.
-      matricula("e4", "paused_manual"),
+      matricula("e1", "running"),
+      matricula("e2", "waiting"),
+      matricula("e3", "waiting_reply"),
+      // `paused` é a quarta janela de status vivo: se o vocabulário do cancelamento divergir do
+      // claim do worker, sobra execução viva para trás.
+      matricula("e4", "paused"),
     ]);
 
     await completarRedacaoDoContato(alvo.cliente, { id: CONTATO, organizationId: ORG });
 
-    const escritas = escritasNaRegua(alvo);
-    expect(escritas, "a régua continuou correndo para o contato anonimizado").toHaveLength(1);
+    const escritas = escritasNasExecucoes(alvo);
+    expect(escritas, "a automação continuou correndo para o contato anonimizado").toHaveLength(1);
     expect(escritas[0]!.alvos.sort()).toEqual([
-      "followup_enrollments:e1",
-      "followup_enrollments:e2",
-      "followup_enrollments:e3",
-      "followup_enrollments:e4",
+      "automation_rule_runs:e1",
+      "automation_rule_runs:e2",
+      "automation_rule_runs:e3",
+      "automation_rule_runs:e4",
     ]);
     expect(escritas[0]!.patch.status).toBe("cancelled");
     expect(escritas[0]!.patch.cancel_reason).toBe(MOTIVO);
-    // Sem soltar o relógio e o lease, a linha cancelada continua parecendo
+    // Sem soltar o relógio, o lease e a reserva do contato, a linha cancelada continua parecendo
     // reivindicável: é o `next_eval_at`/`claimed_until` que o claim filtra.
     expect(escritas[0]!.patch.next_eval_at).toBeNull();
     expect(escritas[0]!.patch.claimed_until).toBeNull();
+    expect(escritas[0]!.patch.holds_contact).toBe(false);
     expect(typeof escritas[0]!.patch.completed_at).toBe("string");
 
     // A auditoria registra o que foi tocado de verdade — a linha
-    // `lgpd.anonymize_catchup` deixaria de citar a régua se ela não entrasse aqui.
+    // `lgpd.anonymize_catchup` deixaria de citar a automação se ela não entrasse aqui.
     expect(escritas[0]!.patch).toHaveProperty("completed_at");
   });
 
-  it("⭐ régua de OUTRO contato e de OUTRA organização não é tocada", async () => {
+  it("⭐ execução de OUTRO contato e de OUTRA organização não é tocada", async () => {
     const alvo = banco([
       contatoAnonimizado(),
       contatoAnonimizado("b"),
       contatoAnonimizado("z", OUTRA_ORG),
-      matricula("e1", "active"),
-      matricula("e2", "active", { contactId: OUTRO_CONTATO }),
-      matricula("e3", "active", { org: OUTRA_ORG }),
+      matricula("e1", "running"),
+      matricula("e2", "running", { contactId: OUTRO_CONTATO }),
+      matricula("e3", "running", { org: OUTRA_ORG }),
     ]);
 
     await completarRedacaoDoContato(alvo.cliente, { id: CONTATO, organizationId: ORG });
 
-    const escritas = escritasNaRegua(alvo);
-    expect(escritas, "cancelou régua alheia").toHaveLength(1);
-    expect(escritas[0]!.alvos).toEqual(["followup_enrollments:e1"]);
+    const escritas = escritasNasExecucoes(alvo);
+    expect(escritas, "cancelou execução alheia").toHaveLength(1);
+    expect(escritas[0]!.alvos).toEqual(["automation_rule_runs:e1"]);
   });
 
-  it("⭐ régua já terminal não é reescrita — a varredura diária não grava sobre dado certo", async () => {
+  it("⭐ execução já terminal não é reescrita — a varredura diária não grava sobre dado certo", async () => {
     const alvo = banco([
       contatoAnonimizado(),
       matricula("e1", "completed"),
       matricula("e2", "cancelled"),
-      matricula("e3", "dead"),
+      matricula("e3", "failed"),
     ]);
 
     const r = await completarRedacaoDoContato(alvo.cliente, { id: CONTATO, organizationId: ORG });
 
-    expect(escritasNaRegua(alvo), "reescreveu régua que já tinha terminado").toEqual([]);
-    expect(r.tabelas).not.toContain("followup_enrollments");
+    expect(escritasNasExecucoes(alvo), "reescreveu execução que já tinha terminado").toEqual([]);
+    expect(r.tabelas).not.toContain("automation_rule_runs");
   });
 
   it("⭐ a segunda passada não escreve — idempotência é o que torna o cron diário seguro", async () => {
-    const alvo = banco([contatoAnonimizado(), matricula("e1", "active")]);
+    const alvo = banco([contatoAnonimizado(), matricula("e1", "running")]);
 
     await completarRedacaoDoContato(alvo.cliente, { id: CONTATO, organizationId: ORG });
-    const depoisDaPrimeira = escritasNaRegua(alvo).length;
+    const depoisDaPrimeira = escritasNasExecucoes(alvo).length;
     await completarRedacaoDoContato(alvo.cliente, { id: CONTATO, organizationId: ORG });
     await completarRedacaoDoContato(alvo.cliente, { id: CONTATO, organizationId: ORG });
 
-    expect(escritasNaRegua(alvo), "a régua foi cancelada mais de uma vez").toHaveLength(depoisDaPrimeira);
+    expect(escritasNasExecucoes(alvo), "a execução foi cancelada mais de uma vez").toHaveLength(depoisDaPrimeira);
   });
 
-  it("⭐ `tabelas` passa a citar a régua quando ela foi tocada", async () => {
-    const alvo = banco([contatoAnonimizado(), matricula("e1", "active")]);
+  it("⭐ `tabelas` cita a automação quando ela foi tocada", async () => {
+    const alvo = banco([contatoAnonimizado(), matricula("e1", "running")]);
 
     const r = await completarRedacaoDoContato(alvo.cliente, { id: CONTATO, organizationId: ORG });
 
-    expect(r.tabelas).toContain("followup_enrollments");
+    expect(r.tabelas).toContain("automation_rule_runs");
   });
 
-  it("⭐ a varredura do cron alcança a régua do contato que ficou pela metade", async () => {
-    // A retomada existe para curar cascata interrompida — e a interrupção pode
-    // ter sido ANTES deste passo existir: o contato anonimizado de ontem tem
-    // régua viva e resíduo de lead. É por esta porta que o conserto o alcança.
+  it("⭐ a varredura do cron alcança a automação do contato que ficou pela metade", async () => {
+    // A retomada existe para curar cascata interrompida: o contato anonimizado de ontem tem
+    // execução viva e resíduo de lead. É por esta porta que o conserto o alcança.
     const alvo = banco([
       contatoAnonimizado(),
       { id: "crm_leads:1", organization_id: ORG, contact_id: CONTATO, title: "Orçamento com PII" },
-      matricula("e1", "active"),
+      matricula("e1", "running"),
     ]);
 
     const r = await varrerRedacoesIncompletas(alvo.cliente);
 
     expect(r.completados).toHaveLength(1);
-    const escritas = escritasNaRegua(alvo);
-    expect(escritas, "o cron completou o resíduo e deixou a régua correndo").toHaveLength(1);
-    expect(escritas[0]!.alvos).toEqual(["followup_enrollments:e1"]);
+    const escritas = escritasNasExecucoes(alvo);
+    expect(escritas, "o cron completou o resíduo e deixou a automação correndo").toHaveLength(1);
+    expect(escritas[0]!.alvos).toEqual(["automation_rule_runs:e1"]);
   });
 });

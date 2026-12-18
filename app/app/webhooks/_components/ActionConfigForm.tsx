@@ -433,9 +433,9 @@ function AssignOwnerForm({ config, onChange }: FormProps<{ user_id: string }>) {
   const rodizioLigado = !!roteamento?.data.mode && roteamento.data.mode !== "manual";
   return (
     <div className="space-y-1">
-      <Label>{t("Responsável pelo negócio")}</Label>
+      <Label>{t("Responsável pelo lead")}</Label>
       <p className="text-xs text-muted-foreground">
-        {t("Define quem é dono do negócio. Quem recebe as conversas é decidido em")}{" "}
+        {t("Define quem é dono do lead. Quem recebe as conversas é decidido em")}{" "}
         <Link href="/app/settings/atendimento" className="font-medium text-accent-text underline-offset-4 hover:underline">
           {t("Distribuição de atendimento")}
         </Link>
@@ -443,7 +443,7 @@ function AssignOwnerForm({ config, onChange }: FormProps<{ user_id: string }>) {
       </p>
       {rodizioLigado ? (
         <p className="text-xs text-amber-700 dark:text-amber-400" data-testid="aviso-rodizio-ligado">
-          {t("O rodízio está ligado: a conversa pode ir para outra pessoa, diferente do dono do negócio.")}
+          {t("O rodízio está ligado: a conversa pode ir para outra pessoa, diferente do dono do lead.")}
         </p>
       ) : null}
       <Select value={config.user_id} onValueChange={(v) => onChange({ user_id: v })}>

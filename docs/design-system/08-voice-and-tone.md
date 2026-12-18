@@ -60,7 +60,7 @@ Os 4 atributos canônicos:
 | ------------------------ | --------------------------------------------------------------------------------------------- |
 | "Nada por aqui ainda 🌱" | "Nenhuma conversa pendente. Quando uma chegar, ela aparece aqui."                             |
 | "Sem resultados :("      | "Nenhuma conversa encontrada para 'pedido cancelado'. Tente outros termos ou limpe o filtro." |
-| "Lista vazia"            | "Você não tem pedidos abertos. Crie um a partir de uma conversa."                             |
+| "Lista vazia"            | "Você não tem leads abertos. Crie um a partir de uma conversa."                               |
 
 ### Loading states
 

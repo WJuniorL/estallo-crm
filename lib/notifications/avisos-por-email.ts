@@ -123,7 +123,7 @@ export const emailDosAvisosHandler: EventHandler = {
         const n = await enviar(admin, org, ids, {
           titulo: "Lead atribuído a você",
           corpo: lead?.title?.trim() || "Lead",
-          botao: "Abrir negócio",
+          botao: "Abrir lead",
           href: lead?.pipeline_id ? `/app/pipelines/${lead.pipeline_id}` : "/app/kanban",
         });
         return fim("ok", `sent:${n}`);

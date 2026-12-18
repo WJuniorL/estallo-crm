@@ -49,7 +49,17 @@ export interface ResumoDaImportacao {
  *     pergunta a mais para uma resposta que já é a certa — e quem quiser outra
  *     etapa arrasta os cards, que é o gesto do quadro.
  */
-export function ImportarLeads({ funis }: { funis: FunilDaLista[] }) {
+export function ImportarLeads({
+  funis,
+  aoImportar,
+  comIcone = false,
+}: {
+  funis: Array<Pick<FunilDaLista, "id" | "name">>;
+  /** Depois de uma importação que criou leads — quem mostra o funil relê o quadro. */
+  aoImportar?: () => void;
+  /** No cabeçalho do funil, o botão tem ícone e rótulo curto, como o de Contatos. */
+  comIcone?: boolean;
+}) {
   const t = useT();
   const [aberto, setAberto] = useState(false);
   const [funilId, setFunilId] = useState(funis[0]?.id ?? "");
@@ -80,6 +90,7 @@ export function ImportarLeads({ funis }: { funis: FunilDaLista[] }) {
       // O resumo fica NA TELA, não num toast que some em quatro segundos: quem
       // importou 300 linhas precisa ler quais foram recusadas e por quê.
       setResumo(json.data);
+      if (json.data.criados > 0) aoImportar?.();
     } catch {
       setErro(t("Não consegui enviar o arquivo."));
     } finally {
@@ -91,7 +102,8 @@ export function ImportarLeads({ funis }: { funis: FunilDaLista[] }) {
   return (
     <>
       <Button variant="outline" onClick={() => setAberto(true)} data-testid="abrir-importar-leads">
-        {t("Importar planilha")}
+        {comIcone ? <UploadSimple size={16} weight="bold" aria-hidden /> : null}
+        {comIcone ? <span>{t("Importar")}</span> : t("Importar planilha")}
       </Button>
 
       <Dialog open={aberto} onOpenChange={setAberto}>
@@ -107,21 +119,24 @@ export function ImportarLeads({ funis }: { funis: FunilDaLista[] }) {
               )}
             </p>
 
-            <div className="space-y-1.5">
-              <Label htmlFor="funil-de-destino">{t("Funil de destino")}</Label>
-              <Select value={funilId} onValueChange={setFunilId}>
-                <SelectTrigger id="funil-de-destino">
-                  <SelectValue />
-                </SelectTrigger>
-                <SelectContent>
-                  {funis.map((f) => (
-                    <SelectItem key={f.id} value={f.id}>
-                      {f.name}
-                    </SelectItem>
-                  ))}
-                </SelectContent>
-              </Select>
-            </div>
+            {/* Com um funil só (o botão do cabeçalho do próprio funil), não há o que escolher. */}
+            {funis.length > 1 ? (
+              <div className="space-y-1.5">
+                <Label htmlFor="funil-de-destino">{t("Funil de destino")}</Label>
+                <Select value={funilId} onValueChange={setFunilId}>
+                  <SelectTrigger id="funil-de-destino">
+                    <SelectValue />
+                  </SelectTrigger>
+                  <SelectContent>
+                    {funis.map((f) => (
+                      <SelectItem key={f.id} value={f.id}>
+                        {f.name}
+                      </SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
+              </div>
+            ) : null}
 
             <input
               ref={arquivoRef}

@@ -26,21 +26,21 @@ import { LeadDossier } from "./LeadDossier";
 
 type Coluna = "title" | "stage" | "value" | "created_at";
 
-/** Linhas por vez: o quadro já tem todos os negócios na memória, mas desenhar milhares de linhas de uma vez trava a tela. */
+/** Linhas por vez: o quadro já tem todos os leads na memória, mas desenhar milhares de linhas de uma vez trava a tela. */
 const POR_VEZ = 100;
 
 interface Props {
   pipelineId: string;
   pipeline: Pipeline;
   stages: Stage[];
-  /** Os negócios já filtrados pela barra da página — a MESMA entrada do quadro. */
+  /** Os leads já filtrados pela barra da página — a MESMA entrada do quadro. */
   leads: Lead[];
   selectedIds: string[];
   onSelectionChange: (ids: string[]) => void;
 }
 
 /**
- * A visão Lista do funil: os mesmos negócios do quadro, no formato da lista de Contatos
+ * A visão Lista do funil: os mesmos leads do quadro, no formato da lista de Contatos
  * (colunas de largura fixa, texto longo com reticências). Os filtros são os da barra
  * da página, que valem para as duas visões; a seleção alimenta a mesma barra de ações
  * em lote do quadro, e clicar no nome abre a mesma ficha (`LeadDossier`).
@@ -117,7 +117,7 @@ export function ListaDoFunil({ pipelineId, pipeline, stages, leads, selectedIds,
   if (leads.length === 0) {
     return (
       <Card className="p-6 text-center text-sm text-muted-foreground">
-        {t("Nenhum negócio com estes filtros.")}
+        {t("Nenhum lead com estes filtros.")}
       </Card>
     );
   }
@@ -156,7 +156,7 @@ export function ListaDoFunil({ pipelineId, pipeline, stages, leads, selectedIds,
                   }}
                 />
               </TableHead>
-              {cabecalho("title", t("Negócio"))}
+              {cabecalho("title", t("Lead"))}
               <TableHead>{t("Contato")}</TableHead>
               {cabecalho("stage", t("Etapa"))}
               <TableHead>{t("Responsável")}</TableHead>

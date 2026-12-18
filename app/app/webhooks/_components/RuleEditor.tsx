@@ -122,7 +122,7 @@ type CuratedField = CampoCurado;
 
 const LEAD_FIELDS: CuratedField[] = [
   { value: "lead.title", label: "Nome do lead", op: "eq" },
-  { value: "lead.products", label: "Produtos do negócio", op: "contains", lista: true },
+  { value: "lead.products", label: "Produtos do lead", op: "contains", lista: true },
   { value: "lead.tags", label: "Tags do lead", op: "contains", lista: true },
   // utm_* entram pelo webhook em source_metadata (decisão da rota inbound),
   // não em custom_fields — o path aqui tem que apontar pra onde o dado mora.
@@ -175,7 +175,7 @@ const AGENDAMENTO_FIELDS: CuratedField[] = [
 const CONVERSA_PARADA_FIELDS: CuratedField[] = [
   ...CONTACT_FIELDS,
   ...LEAD_FIELDS,
-  { value: "lead.stage_id", label: "Etapa do negócio", op: "eq", kind: "stage" },
+  { value: "lead.stage_id", label: "Etapa do lead", op: "eq", kind: "stage" },
 ];
 
 // ponytail: etapa de destino usa o funil default (cobre o caso comum de 1

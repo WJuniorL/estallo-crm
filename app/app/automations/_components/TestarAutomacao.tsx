@@ -55,25 +55,25 @@ export function TestarAutomacao({ regra }: Props) {
     <section aria-label={t("Testar a automação")} className="space-y-3 rounded-md border border-border bg-card p-4 text-sm">
       <h3 className="text-base font-semibold text-text">{t("Testar")}</h3>
       <p className="text-muted-foreground">
-        {t("Escolha um negócio e veja o que esta automação faria com ele. Nada é enviado nem gravado.")}
+        {t("Escolha um lead e veja o que esta automação faria com ele. Nada é enviado nem gravado.")}
       </p>
       <Input
         value={busca}
         onChange={(e) => setBusca(e.target.value)}
-        placeholder={t("Buscar negócio pelo nome…")}
-        aria-label={t("Buscar negócio")}
+        placeholder={t("Buscar lead pelo nome…")}
+        aria-label={t("Buscar lead")}
       />
       <Combobox
-        aria-label={t("Negócio para testar")}
+        aria-label={t("Lead para testar")}
         value={leadId}
         onValueChange={setLeadId}
-        placeholder={t("Escolha o negócio")}
+        placeholder={t("Escolha o lead")}
         searchPlaceholder={t("Filtrar…")}
-        emptyText={t("Nenhum negócio encontrado.")}
+        emptyText={t("Nenhum lead encontrado.")}
         options={(leads?.data ?? []).map((l) => ({ value: l.id, label: l.title }))}
       />
       <Button type="button" variant="secondary" disabled={!leadId || teste.isPending} onClick={() => teste.mutate()}>
-        {teste.isPending ? t("Testando…") : t("Testar com este negócio")}
+        {teste.isPending ? t("Testando…") : t("Testar com este lead")}
       </Button>
       {resultado ? (
         resultado.casa ? (
@@ -89,7 +89,7 @@ export function TestarAutomacao({ regra }: Props) {
             ))}
           </ol>
         ) : (
-          <p className="text-muted-foreground">{t("As condições não valem para este negócio: a automação nem começaria.")}</p>
+          <p className="text-muted-foreground">{t("As condições não valem para este lead: a automação nem começaria.")}</p>
         )
       ) : null}
     </section>

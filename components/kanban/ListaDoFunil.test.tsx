@@ -59,9 +59,9 @@ function montar(leads: Lead[], selectedIds: string[] = [], onSelectionChange = v
 afterEach(cleanup);
 
 describe("ListaDoFunil", () => {
-  it("mostra etapa, responsável, valor e tags de cada negócio", () => {
+  it("mostra etapa, responsável, valor e tags de cada lead", () => {
     montar([
-      lead("a", "Pedido da Maria", {
+      lead("a", "Lead da Maria", {
         stage_id: "e2",
         owner_user_id: "u1",
         owner_kind: "user",
@@ -70,7 +70,7 @@ describe("ListaDoFunil", () => {
         contact_name: "Maria",
       }),
     ]);
-    const linha = screen.getByText("Pedido da Maria").closest("tr") as HTMLElement;
+    const linha = screen.getByText("Lead da Maria").closest("tr") as HTMLElement;
     expect(within(linha).getByText("Proposta")).toBeInTheDocument();
     expect(within(linha).getByText("Ana Souza")).toBeInTheDocument();
     expect(within(linha).getByText(/1\.500,00/)).toBeInTheDocument();
@@ -90,7 +90,7 @@ describe("ListaDoFunil", () => {
     expect(nomes()).toEqual(["Barato", "Caro"]);
   });
 
-  it("marcar um negócio e marcar todos avisam a seleção; o nome abre a ficha", async () => {
+  it("marcar um lead e marcar todos avisam a seleção; o nome abre a ficha", async () => {
     const user = userEvent.setup();
     const onSelectionChange = montar([lead("a", "Um"), lead("b", "Dois")]);
     await user.click(screen.getByRole("checkbox", { name: "Selecionar Um" }));

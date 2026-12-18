@@ -2,7 +2,8 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { useT } from "@/hooks/i18n/useT";
-import { useBoard } from "@/hooks/kanban/useBoard";
+import { useQueryClient } from "@tanstack/react-query";
+import { chaveDoQuadro, useBoard } from "@/hooks/kanban/useBoard";
 
 function formatError(err: unknown, t: (texto: string) => string): string {
   if (err instanceof Error) return err.message;
@@ -25,7 +26,9 @@ import { FilterBar } from "@/components/kanban/FilterBar";
 import { BotaoFixarFunil } from "@/components/kanban/BotaoFixarFunil";
 import { useFunisFixados } from "@/hooks/kanban/useFunisFixados";
 import { BulkActionBar } from "@/components/kanban/BulkActionBar";
+import { ExportarLeads } from "@/components/kanban/ExportarLeads";
 import { NewLeadDialog } from "@/components/kanban/NewLeadDialog";
+import { ImportarLeads } from "@/app/app/kanban/_components/ImportarLeads";
 import { Button } from "@/components/ui/button";
 import {
   Select,
@@ -60,6 +63,7 @@ export function PipelinePageClient({
 }) {
   const t = useT();
   const { data, isLoading, error, pulses, realtimeStatus, seguranca } = useBoard(pipelineId);
+  const qc = useQueryClient();
   const router = useRouter();
   const pathname = usePathname();
   const searchParams = useSearchParams();
@@ -123,6 +127,8 @@ export function PipelinePageClient({
     [data?.leads],
   );
   const nomeAtual = data?.pipeline.name ?? initialName;
+  // Espelha o `requireRole("agent")` de `/api/v1/leads/import` e de `/export`.
+  const podeImportarEExportar = ROLE_RANK[role] >= ROLE_RANK.agent;
   // Funil fixado no menu leva o nome de quando foi fixado; abrir o quadro o atualiza.
   const { renomear: renomearFixado } = useFunisFixados();
   useEffect(() => {
@@ -256,6 +262,19 @@ export function PipelinePageClient({
               {t("Lista")}
             </button>
           </div>
+          {podeImportarEExportar ? (
+            <>
+              <ImportarLeads
+                funis={[{ id: pipelineId, name: nomeAtual }]}
+                comIcone
+                aoImportar={() => void qc.invalidateQueries({ queryKey: chaveDoQuadro(pipelineId) })}
+              />
+              <ExportarLeads
+                pipelineId={pipelineId}
+                ids={filteredLeads.length !== (data?.leads.length ?? 0) ? filteredLeads.map((l) => l.id) : undefined}
+              />
+            </>
+          ) : null}
           <Button
             onClick={() => {
               setNewStage(undefined);

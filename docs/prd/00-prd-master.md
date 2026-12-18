@@ -114,7 +114,7 @@ Em três anos: ser a resposta padrão pra "melhor CRM open source com agentes de
 - Identity resolution determinística por email + telefone E.164 + CPF
 - Timeline event-sourced via `crm_lead_activities` polimórfica
 - Custom fields declarativos por pipeline (`pipeline.settings.fields`)
-- Vocabulary customizável (lead=Cliente, deal=Pedido, won=Pago, lost=Cancelado pra e-commerce)
+- Vocabulário: o card é sempre "Lead"; só os rótulos de ganho e perda são configuráveis por funil
 
 **Canal WhatsApp via WAHA Plus**
 - Conexão de número por QR code via UI

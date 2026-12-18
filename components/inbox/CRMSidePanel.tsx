@@ -18,7 +18,6 @@ import { Button, buttonVariants } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import {
   Tag,
-  Receipt,
   ArrowRight,
   PencilSimple,
   Check,
@@ -92,15 +91,6 @@ interface LeadRow {
   stage_id?: string;
   /** As etapas ativas do funil, na ordem do quadro (rota crm-summary). */
   etapas_do_funil?: Array<{ id: string; name: string; is_won: boolean; is_lost: boolean }>;
-}
-
-interface OrderRow {
-  id: string;
-  external_id: string | null;
-  status: string | null;
-  total_cents: number | null;
-  currency: string | null;
-  created_at: string;
 }
 
 interface ActivityRow {
@@ -495,7 +485,6 @@ export function CRMSidePanel({ conversation }: Props) {
     (ProspectEnrichment & { collected_at: string }) | null
   >(null);
   const [leads, setLeads] = useState<LeadRow[] | null>(null);
-  const [orders, setOrders] = useState<OrderRow[] | null>(null);
   const [activities, setActivities] = useState<ActivityRow[] | null>(null);
   const [summaryContactId, setSummaryContactId] = useState<string | null>(null);
   /**
@@ -535,7 +524,6 @@ export function CRMSidePanel({ conversation }: Props) {
   useEffect(() => {
     if (!contactId) {
       setLeads(null);
-      setOrders(null);
       setActivities(null);
       setLeadAberto(null);
       return;
@@ -555,7 +543,6 @@ export function CRMSidePanel({ conversation }: Props) {
             enrichment_error?: boolean;
             leads: LeadRow[];
             leads_total?: number;
-            orders: OrderRow[];
             activities: ActivityRow[];
           };
         }>(`/api/v1/contacts/${contactId}/crm-summary?leads_limit=${limiteLeads}`);
@@ -564,7 +551,6 @@ export function CRMSidePanel({ conversation }: Props) {
         setEnrichment(r.data.enrichment ?? null);
         setLeads(r.data.leads);
         setLeadsTotal(r.data.leads_total ?? r.data.leads.length);
-        setOrders(r.data.orders);
         setActivities(r.data.activities);
       } catch {
         if (cancelled) return;
@@ -572,7 +558,6 @@ export function CRMSidePanel({ conversation }: Props) {
         // não conseguiu ler — nunca que não há.
         setErro(true);
         setLeads(null);
-        setOrders(null);
         setActivities(null);
       }
     }
@@ -621,8 +606,8 @@ export function CRMSidePanel({ conversation }: Props) {
     () =>
       !erro &&
       (summaryContactId !== contactId ||
-        (leads === null && orders === null && activities === null)),
-    [erro, summaryContactId, contactId, leads, orders, activities],
+        (leads === null && activities === null)),
+    [erro, summaryContactId, contactId, leads, activities],
   );
 
   if (!conversation) {
@@ -829,42 +814,6 @@ export function CRMSidePanel({ conversation }: Props) {
       {contactId && !contact?.is_anonymized && (
         <RoteirosDoContato contactId={contactId} variante="painel" />
       )}
-
-      <BlocoRecolhivel
-        id="inbox-pedidos"
-        titulo={t("Pedidos recentes")}
-        icone={<Receipt size={14} aria-hidden />}
-        contagem={orders?.length ?? null}
-      >
-        {sectionsLoading ? (
-          <Skeleton className="h-14 w-full" />
-        ) : orders && orders.length > 0 ? (
-          <ul className="space-y-1.5">
-            {orders.map((o) => (
-              <li
-                key={o.id}
-                className="flex items-center justify-between rounded-md border border-border p-2 text-xs"
-              >
-                <div className="min-w-0">
-                  <div className="flex items-center gap-1 truncate font-medium">
-                    <Receipt size={11} weight="regular" aria-hidden />
-                    {o.external_id ?? o.id.slice(0, 8)}
-                  </div>
-                  <div className="text-muted-foreground">
-                    {o.status ?? "—"} · {formatMoney(o.total_cents, o.currency)}
-                  </div>
-                </div>
-              </li>
-            ))}
-          </ul>
-        ) : (
-          <SemLista
-            vazio="Sem pedidos."
-            erro={erro}
-            onTentarDeNovo={() => setTentativa((n) => n + 1)}
-          />
-        )}
-      </BlocoRecolhivel>
 
       <BlocoRecolhivel
         id="inbox-atividade"

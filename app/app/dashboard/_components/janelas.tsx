@@ -198,10 +198,10 @@ function FichaDaOportunidade({ l, nomes }: { l: Oportunidade; nomes: Nomes }) {
   return (
     <Ficha
       titulo={l.nome}
-      subtitulo={t("Detalhes da oportunidade")}
+      subtitulo={t("Detalhes do lead")}
       registro={l.id}
       itens={[
-        [t("Valor da oportunidade"), f.dinheiro(l.valor, l.moeda ?? "BRL")],
+        [t("Valor do lead"), f.dinheiro(l.valor, l.moeda ?? "BRL")],
         [t("Status"), <Selo key="s" de={STATUS[l.status]} />],
         [t("Etapa"), l.etapa ?? "—"],
         [t("Responsável"), <Dono key="d" l={l} nomes={nomes} />],
@@ -209,7 +209,7 @@ function FichaDaOportunidade({ l, nomes }: { l: Oportunidade; nomes: Nomes }) {
         [t("Funil"), l.funil ?? "—"],
       ]}
       eventos={[
-        { icone: "plus", rotulo: t("Oportunidade criada"), quando: l.criado_em },
+        { icone: "plus", rotulo: t("Lead criado"), quando: l.criado_em },
         {
           icone: "columns",
           rotulo: `${t("Entrada em")} ${l.etapa ?? "—"}`,
@@ -221,13 +221,13 @@ function FichaDaOportunidade({ l, nomes }: { l: Oportunidade; nomes: Nomes }) {
         },
         {
           icone: "check",
-          rotulo: l.status === "won" ? t("Negócio ganho") : t("Negócio perdido"),
+          rotulo: l.status === "won" ? t("Lead ganho") : t("Lead perdido"),
           quando: l.fechado_em,
           extra: l.motivo ? t(rotuloDoMotivoDePerda(l.motivo)) : undefined,
         },
       ]}
       href={`/app/leads/${l.id}`}
-      abrirNoCrm={t("Abrir a oportunidade no funil")}
+      abrirNoCrm={t("Abrir o lead no funil")}
     />
   );
 }
@@ -282,7 +282,7 @@ export function TabelaDeOportunidades({
   if (lista.linhas.length === 0) {
     return (
       <Vazio
-        titulo={t("Nenhuma oportunidade neste recorte")}
+        titulo={t("Nenhum lead neste recorte")}
         texto={t("Ajuste os filtros para visualizar outros registros.")}
       />
     );
@@ -290,7 +290,7 @@ export function TabelaDeOportunidades({
   return (
     <Tabela
       colunas={[
-        t("Oportunidade"),
+        t("Lead"),
         t("Etapa"),
         t("Responsável"),
         t("Valor"),
@@ -747,38 +747,38 @@ const criterios = (t: ReturnType<typeof useT>): Record<Aba, [string, string, str
     [
       t("Valor vendido"),
       t(
-        "Soma dos valores dos negócios marcados como ganhos pela data de fechamento no período. Não representa recebimentos financeiros.",
+        "Soma dos valores dos leads marcados como ganhos pela data de fechamento no período. Não representa recebimentos financeiros.",
       ),
-      t("Σ valor dos negócios ganhos no período"),
+      t("Σ valor dos leads ganhos no período"),
     ],
     [
       t("Novos leads"),
       t(
-        "Oportunidades distintas criadas no período. Um negócio que mudou de etapa não se torna um novo lead.",
+        "Leads distintos criados no período. Um lead que mudou de etapa não se torna um novo lead.",
       ),
       t("Contagem por data de criação"),
     ],
     [
       t("Taxa de ganho"),
       t(
-        "Participação dos negócios ganhos entre todos os negócios encerrados no período. Sem encerramentos, o indicador fica “Sem base”.",
+        "Participação dos leads ganhos entre todos os leads encerrados no período. Sem encerramentos, o indicador fica “Sem base”.",
       ),
       t("Ganhos ÷ (ganhos + perdidos) × 100"),
     ],
     [
       t("Ticket médio"),
-      t("Média do valor dos negócios ganhos no período."),
+      t("Média do valor dos leads ganhos no período."),
       t("Valor vendido ÷ quantidade de ganhos"),
     ],
     [
       t("Ciclo mediano"),
-      t("Mediana do tempo corrido entre a criação e o ganho dos negócios fechados no período."),
+      t("Mediana do tempo corrido entre a criação e o ganho dos leads fechados no período."),
       t("Mediana de data do ganho − data de criação"),
     ],
     [
-      t("Carteira e oportunidades que exigem atenção"),
+      t("Carteira e leads que exigem atenção"),
       t(
-        "Mostram os negócios abertos agora, independentemente do período. Os filtros de funil, responsável e origem continuam sendo respeitados. “7+ dias” é um recorte operacional de tempo na etapa, não uma previsão de perda.",
+        "Mostram os leads abertos agora, independentemente do período. Os filtros de funil, responsável e origem continuam sendo respeitados. “7+ dias” é um recorte operacional de tempo na etapa, não uma previsão de perda.",
       ),
     ],
   ],
@@ -888,7 +888,7 @@ export function Criterios({ aba }: { aba: Aba }) {
           <dd>
             {aba === "geral"
               ? t(
-                  "Cada pessoa vê os negócios que já pode ver no funil. Valores em moedas diferentes não são somados, e a transferência entre funis não conta como perda.",
+                  "Cada pessoa vê os leads que já pode ver no funil. Valores em moedas diferentes não são somados, e a transferência entre funis não conta como perda.",
                 )
               : t(
                   "Conversas, entradas e encerramentos usam o registro de atendimentos, que começou quando esta tela foi ativada. Atendimentos anteriores não são estimados. Grupos, conversas com o Otis e contatos pessoais ficam fora.",

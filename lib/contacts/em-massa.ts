@@ -75,6 +75,12 @@ const COLUNAS: Array<[string, (c: Contact) => string]> = [
   ["id", (c) => c.id],
 ];
 
+/** Uma célula de CSV: aspas quando preciso e apóstrofo contra fórmula de planilha. */
+export function celulaDeCsv(bruto: string): string {
+  const v = /^(?:[=@\t\r]|[+-](?!\d))/.test(bruto) ? `'${bruto}` : bruto;
+  return /[",\n\r;]/.test(v) ? `"${v.replace(/"/g, '""')}"` : v;
+}
+
 /**
  * CSV com separador `,`, aspas quando preciso e BOM (o Excel em português abre
  * acentuado). Célula que começa com `=` ou `@` (ou `+`/`-` sem dígito depois)
@@ -82,10 +88,7 @@ const COLUNAS: Array<[string, (c: Contact) => string]> = [
  * planilha de quem exporta. O telefone "+5577…" passa intacto.
  */
 export function csvDosContatos(contatos: readonly Contact[]): string {
-  const celula = (bruto: string) => {
-    const v = /^(?:[=@\t\r]|[+-](?!\d))/.test(bruto) ? `'${bruto}` : bruto;
-    return /[",\n\r;]/.test(v) ? `"${v.replace(/"/g, '""')}"` : v;
-  };
+  const celula = celulaDeCsv;
   const linhas = [COLUNAS.map(([nome]) => nome).join(",")];
   for (const c of contatos) linhas.push(COLUNAS.map(([, ler]) => celula(ler(c))).join(","));
   return "﻿" + linhas.join("\r\n") + "\r\n";

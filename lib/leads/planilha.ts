@@ -64,6 +64,13 @@ const COLUNAS: Record<string, readonly string[]> = {
   etiquetas: ["tags", "etiquetas", "marcadores"],
 };
 
+/**
+ * Colunas que a exportação (`lib/leads/exportar.ts`) escreve só para informar.
+ * Reconhecê-las e descartá-las em silêncio evita que a planilha exportada volte
+ * com um aviso de "colunas que não reconheci" sobre o que o próprio produto gerou.
+ */
+const SO_INFORMATIVAS = new Set(["etapa", "situacao", "criado_em", "criado em", "id"]);
+
 function normalizarCabecalho(texto: string): string {
   return texto
     .normalize("NFD")
@@ -124,7 +131,9 @@ export function lerPlanilhaDeLeads(
   cabecalho.forEach((titulo, i) => {
     const campo = campoDaColuna(titulo);
     if (campo && ![...mapa.values()].includes(campo)) mapa.set(i, campo);
-    else if (titulo.trim() !== "") colunasIgnoradas.push(titulo.trim());
+    else if (titulo.trim() !== "" && !SO_INFORMATIVAS.has(normalizarCabecalho(titulo))) {
+      colunasIgnoradas.push(titulo.trim());
+    }
   });
 
   const campos = new Set(mapa.values());

@@ -2966,6 +2966,7 @@ export const DICIONARIO: Traducoes = {
   "Atendimento, funil e agenda": { es: "Atención, embudo y agenda" },
   "Contratação em breve: os preços desta etapa são demonstrativos.": { es: "Contratación próximamente: los precios de esta etapa son demostrativos." },
   "Contratação em breve": { es: "Contratación próximamente" },
+  "Seu plano foi contratado direto com a Estallo. Para mudar de plano, fale com a Estallo: a troca depende do pagamento da diferença.": { es: "Su plan fue contratado directamente con Estallo. Para cambiar de plan, hable con Estallo: el cambio depende del pago de la diferencia." },
   "Você poderá contratar e gerenciar seu plano por aqui quando o pagamento estiver disponível.": { es: "Podrá contratar y administrar su plan por aquí cuando el pago esté disponible." },
   "Como vai sair (exemplo simulado)": { es: "Cómo saldrá (ejemplo simulado)" },
   "Ficaria sem valor com este exemplo:": { es: "Quedaría sin valor con este ejemplo:" },

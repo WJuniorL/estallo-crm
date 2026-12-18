@@ -9,7 +9,12 @@ import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { useT } from "@/hooks/i18n/useT";
 import { apiClient } from "@/lib/api/client";
-import { MESES_DO_INTERVALO, mensalidadeEquivalente, NOME_DO_INTERVALO, POR_INTERVALO } from "@/lib/cobranca/intervalo";
+import {
+  MESES_DO_INTERVALO,
+  mensalidadeEquivalente,
+  NOME_DO_INTERVALO,
+  POR_INTERVALO,
+} from "@/lib/cobranca/intervalo";
 import { INTERVALOS, type Intervalo } from "@/lib/cobranca/vocabulario";
 import { useIdioma } from "@/lib/i18n/IdiomaProvider";
 import { APRESENTACAO_DOS_NIVEIS, DESCONTO_DO_INTERVALO } from "@/lib/planos/apresentacao";
@@ -25,6 +30,8 @@ export interface PropsDaEscolha {
   podeEscolher: boolean;
   /** Assinatura viva no provedor: só o mesmo intervalo do plano atual é escolhível. */
   intervaloTravado: boolean;
+  /** Plano liberado pela Estallo e pago por fora: a troca passa pela Estallo, não por aqui. */
+  liberadoPelaEstallo?: boolean;
 }
 
 /**
@@ -33,7 +40,13 @@ export interface PropsDaEscolha {
  * (decisão do dono, 12/11/2026); o valor cobrado no período fica pequeno embaixo.
  * Escolher troca o plano da assinatura (POST /plano); quem cobra é o Assinar.
  */
-export function EscolhaDePlano({ planos, atualId, podeEscolher, intervaloTravado }: PropsDaEscolha) {
+export function EscolhaDePlano({
+  planos,
+  atualId,
+  podeEscolher,
+  intervaloTravado,
+  liberadoPelaEstallo = false,
+}: PropsDaEscolha) {
   const t = useT();
   const idioma = useIdioma();
   const router = useRouter();
@@ -43,10 +56,17 @@ export function EscolhaDePlano({ planos, atualId, podeEscolher, intervaloTravado
   const [escolhendo, setEscolhendo] = useState<string | null>(null);
 
   const brl = (cents: number) =>
-    new Intl.NumberFormat(idioma, { style: "currency", currency: "BRL", minimumFractionDigits: cents % 100 === 0 ? 0 : 2 }).format(cents / 100);
+    new Intl.NumberFormat(idioma, {
+      style: "currency",
+      currency: "BRL",
+      minimumFractionDigits: cents % 100 === 0 ? 0 : 2,
+    }).format(cents / 100);
   const compacto = new Intl.NumberFormat(idioma, { notation: "compact" });
 
-  const doIntervalo = useMemo(() => planos.filter((p) => p.intervalo === intervalo), [planos, intervalo]);
+  const doIntervalo = useMemo(
+    () => planos.filter((p) => p.intervalo === intervalo),
+    [planos, intervalo],
+  );
 
   async function escolher(id: string) {
     setEscolhendo(id);
@@ -69,7 +89,11 @@ export function EscolhaDePlano({ planos, atualId, podeEscolher, intervaloTravado
           {t("Escolha seu plano")}
         </h2>
         {intervalos.length > 1 && (
-          <div role="radiogroup" aria-label={t("Período de cobrança")} className="inline-flex rounded-lg border border-border bg-surface p-1">
+          <div
+            role="radiogroup"
+            aria-label={t("Período de cobrança")}
+            className="inline-flex rounded-lg border border-border bg-surface p-1"
+          >
             {intervalos.map((i) => (
               <button
                 key={i}
@@ -79,12 +103,19 @@ export function EscolhaDePlano({ planos, atualId, podeEscolher, intervaloTravado
                 onClick={() => setIntervalo(i)}
                 className={cn(
                   "rounded-md px-3 py-1.5 text-sm font-medium transition-colors",
-                  intervalo === i ? "bg-accent text-accent-foreground" : "text-text-muted hover:text-text",
+                  intervalo === i
+                    ? "bg-accent text-accent-foreground"
+                    : "text-text-muted hover:text-text",
                 )}
               >
                 {t(NOME_DO_INTERVALO[i])}
                 {DESCONTO_DO_INTERVALO[i] > 0 && (
-                  <span className={cn("ml-1.5 text-xs", intervalo === i ? "opacity-90" : "text-success-fg")}>
+                  <span
+                    className={cn(
+                      "ml-1.5 text-xs",
+                      intervalo === i ? "opacity-90" : "text-success-fg",
+                    )}
+                  >
                     −{DESCONTO_DO_INTERVALO[i]}%
                   </span>
                 )}
@@ -94,24 +125,41 @@ export function EscolhaDePlano({ planos, atualId, podeEscolher, intervaloTravado
         )}
       </div>
 
+      {liberadoPelaEstallo && (
+        <p
+          role="note"
+          className="rounded-lg border border-border bg-accent-soft p-3 text-sm text-text"
+        >
+          {t(
+            "Seu plano foi contratado direto com a Estallo. Para mudar de plano, fale com a Estallo: a troca depende do pagamento da diferença.",
+          )}
+        </p>
+      )}
+
       <div className="grid gap-4 lg:grid-cols-3">
         {doIntervalo.map((p) => {
           const nivel = Object.values(APRESENTACAO_DOS_NIVEIS).find((n) => n.nome === p.nome);
           const ehAtual = p.id !== null && p.id === atualId;
-          const bloqueadoPeloIntervalo = intervaloTravado && atual !== null && p.intervalo !== atual.intervalo;
+          const bloqueadoPeloIntervalo =
+            intervaloTravado && atual !== null && p.intervalo !== atual.intervalo;
           const meses = MESES_DO_INTERVALO[p.intervalo];
           return (
             <Card
               key={p.id ?? `${p.nome}-${p.intervalo}`}
               data-plano={p.nome}
-              className={cn("flex flex-col gap-5 p-6", (ehAtual || nivel?.destaque) && "border-accent shadow-md")}
+              className={cn(
+                "flex flex-col gap-5 p-6",
+                (ehAtual || nivel?.destaque) && "border-accent shadow-md",
+              )}
             >
               <div>
                 <p className="mb-2 text-xs font-semibold tracking-wider text-accent-text uppercase">
                   {ehAtual ? t("Seu plano") : nivel?.destaque ? t("Mais escolhido") : t("Plano")}
                 </p>
                 <h3 className="text-xl font-semibold">{p.nome}</h3>
-                {nivel && <p className="mt-2 min-h-10 text-sm text-text-muted">{t(nivel.descricao)}</p>}
+                {nivel && (
+                  <p className="mt-2 min-h-10 text-sm text-text-muted">{t(nivel.descricao)}</p>
+                )}
               </div>
               <div>
                 <p>
@@ -132,18 +180,32 @@ export function EscolhaDePlano({ planos, atualId, podeEscolher, intervaloTravado
                   return (
                     <li key={item.frase} className="flex gap-2">
                       <Check aria-hidden className="mt-0.5 size-4 shrink-0 text-success-fg" />
-                      <span>{t(item.frase).replace("{n}", n).replace("{e}", String(item.e ?? ""))}</span>
+                      <span>
+                        {t(item.frase)
+                          .replace("{n}", n)
+                          .replace("{e}", String(item.e ?? ""))}
+                      </span>
                     </li>
                   );
                 })}
               </ul>
               <div className="mt-auto space-y-1">
                 {p.id === null ? (
-                  <Button disabled className="w-full" variant="secondary" title={t("A contratação abre quando a cobrança estiver ligada.")}>
+                  <Button
+                    disabled
+                    className="w-full"
+                    variant="secondary"
+                    title={t("A contratação abre quando a cobrança estiver ligada.")}
+                  >
                     {t("Contratação em breve")}
                   </Button>
                 ) : ehAtual ? (
-                  <Button disabled className="w-full" variant="secondary" title={t("Este é o plano da sua assinatura.")}>
+                  <Button
+                    disabled
+                    className="w-full"
+                    variant="secondary"
+                    title={t("Este é o plano da sua assinatura.")}
+                  >
                     {t("Plano atual")}
                   </Button>
                 ) : (
@@ -157,7 +219,11 @@ export function EscolhaDePlano({ planos, atualId, podeEscolher, intervaloTravado
                   </Button>
                 )}
                 {bloqueadoPeloIntervalo && (
-                  <p className="text-xs text-text-muted">{t("Para mudar o período da assinatura, cancele e assine de novo no período desejado.")}</p>
+                  <p className="text-xs text-text-muted">
+                    {t(
+                      "Para mudar o período da assinatura, cancele e assine de novo no período desejado.",
+                    )}
+                  </p>
                 )}
               </div>
             </Card>
@@ -167,4 +233,3 @@ export function EscolhaDePlano({ planos, atualId, podeEscolher, intervaloTravado
     </section>
   );
 }
-

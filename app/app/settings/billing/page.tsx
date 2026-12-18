@@ -28,18 +28,24 @@ export const dynamic = "force-dynamic";
  * A troca de plano mora na vitrine; por isso as ações recebem `planosParaTroca`
  * vazio — duas portas para a mesma troca confundem.
  */
-export default async function BillingPage({ searchParams }: { searchParams: Promise<{ voltou?: string; plano_expirado?: string }> }) {
+export default async function BillingPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ voltou?: string; plano_expirado?: string }>;
+}) {
   const user = await requireAuth();
   const activeOrg = await resolveActiveOrg(user);
   if (!activeOrg) redirect("/403");
   const idioma = user.idioma;
   const t = (texto: string) => traduzir(texto, idioma);
   const params = await searchParams;
-  const planoExpirado = async () => tipoDaSuspensao(activeOrg.org_status, activeOrg.suspended_kind) === "cobranca" ||
+  const planoExpirado = async () =>
+    tipoDaSuspensao(activeOrg.org_status, activeOrg.suspended_kind) === "cobranca" ||
     (await lerAcessoDaAssinatura(activeOrg.orgId)).tipo === "somente_leitura";
-  const modalDaRecusa = params.plano_expirado === "1" && await planoExpirado()
-    ? <ModalPlanoExpirado somenteLeitura={false} abrirAoEntrar />
-    : null;
+  const modalDaRecusa =
+    params.plano_expirado === "1" && (await planoExpirado()) ? (
+      <ModalPlanoExpirado somenteLeitura={false} abrirAoEntrar />
+    ) : null;
   if (ROLE_RANK[activeOrg.role] < ROLE_RANK.admin) {
     if (!(await planoExpirado())) redirect("/403");
     return (
@@ -51,21 +57,29 @@ export default async function BillingPage({ searchParams }: { searchParams: Prom
     );
   }
   const admin = createAdminClient();
-  const painel = (await moduloLigado(admin, "cobranca")) ? await lerPainelDaAssinatura(admin, activeOrg.orgId) : null;
+  const painel = (await moduloLigado(admin, "cobranca"))
+    ? await lerPainelDaAssinatura(admin, activeOrg.orgId)
+    : null;
 
   const a = painel?.assinatura ?? null;
   const vitrine: PlanoDaVitrine[] = painel
-    ? painel.catalogo.flatMap((p) => (ehIntervalo(p.intervalo) ? [{ ...p, intervalo: p.intervalo }] : []))
+    ? painel.catalogo.flatMap((p) =>
+        ehIntervalo(p.intervalo) ? [{ ...p, intervalo: p.intervalo }] : [],
+      )
     : vitrineDoCatalogo();
 
   return (
     <div className="mx-auto w-full max-w-6xl space-y-6 p-4 md:p-6">
       {modalDaRecusa}
       <header>
-        <p className="mb-2 text-xs font-semibold tracking-wider text-accent-text uppercase">{t("Seu próximo passo")}</p>
+        <p className="mb-2 text-xs font-semibold tracking-wider text-accent-text uppercase">
+          {t("Seu próximo passo")}
+        </p>
         {/* Mesmo nome do item de menu (catalogo.ts), ligada ou não. */}
         <h1 className="text-2xl font-semibold tracking-tight">{t("Plano e cobrança")}</h1>
-        <p className="mt-2 text-sm text-text-muted">{t("Uma opção para cada etapa da sua operação.")}</p>
+        <p className="mt-2 text-sm text-text-muted">
+          {t("Uma opção para cada etapa da sua operação.")}
+        </p>
       </header>
       {painel ? (
         <>
@@ -85,12 +99,16 @@ export default async function BillingPage({ searchParams }: { searchParams: Prom
           )}
           {a && (
             <EscolhaDePlano
+              liberadoPelaEstallo={a.estado === "ativa" && a.provedor === null}
               planos={vitrine}
               atualId={painel.plano?.id ?? null}
               podeEscolher={
                 a.estado === "cancelada"
                   ? a.assinaturas_vivas === 0
-                  : (a.estado === "trial" || a.estado === "ativa" || (a.estado === "em_atraso" && !painel.intervaloTravado)) && !a.cancela_no_fim
+                  : (a.estado === "trial" ||
+                      (a.estado === "ativa" && a.provedor !== null) ||
+                      (a.estado === "em_atraso" && !painel.intervaloTravado)) &&
+                    !a.cancela_no_fim
               }
               intervaloTravado={painel.intervaloTravado}
             />
@@ -98,11 +116,23 @@ export default async function BillingPage({ searchParams }: { searchParams: Prom
         </>
       ) : (
         <>
-          <div role="note" className="rounded-lg border border-border bg-accent-soft p-4 text-sm text-text">
+          <div
+            role="note"
+            className="rounded-lg border border-border bg-accent-soft p-4 text-sm text-text"
+          >
             <p className="font-semibold">{t("Contratação em breve")}</p>
-            <p className="mt-1">{t("Estes são os planos da Estallo. A contratação pelo sistema abre em breve; até lá, nenhuma cobrança é feita.")}</p>
+            <p className="mt-1">
+              {t(
+                "Estes são os planos da Estallo. A contratação pelo sistema abre em breve; até lá, nenhuma cobrança é feita.",
+              )}
+            </p>
           </div>
-          <EscolhaDePlano planos={vitrine} atualId={null} podeEscolher={false} intervaloTravado={false} />
+          <EscolhaDePlano
+            planos={vitrine}
+            atualId={null}
+            podeEscolher={false}
+            intervaloTravado={false}
+          />
         </>
       )}
     </div>

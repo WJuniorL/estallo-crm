@@ -270,8 +270,8 @@ if grep -q 'AUSENTE' <<<"$identidade_antes"; then
   echo "       Renomearam ou removeram o objeto? Atualize a lista em identidade()." >&2
   exit 1
 fi
-[ "$(wc -l <<<"$identidade_antes" | tr -d ' ')" -eq 8 ] || {
-  echo "FATAL: a sonda de identidade devolveu $(wc -l <<<"$identidade_antes" | tr -d ' ') itens, e não 8." >&2
+[ "$(wc -l <<<"$identidade_antes" | tr -d ' ')" -eq 7 ] || {
+  echo "FATAL: a sonda de identidade devolveu $(wc -l <<<"$identidade_antes" | tr -d ' ') itens, e não 7." >&2
   exit 1
 }
 

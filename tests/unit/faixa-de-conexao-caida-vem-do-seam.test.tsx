@@ -37,6 +37,7 @@ const conexoesDoSeam = [
 ];
 const listarConexoesCaidas = vi.fn(async () => conexoesDoSeam);
 
+vi.mock("@/lib/permissoes/servidor", () => ({ minhaPermissao: async () => null }));
 vi.mock("@/lib/channels/health", () => ({
   listarConexoesCaidas: (...args: unknown[]) => listarConexoesCaidas(...(args as [])),
 }));

@@ -3528,7 +3528,7 @@ Spec: `tests/e2e/dashboard-tres-abas.spec.ts`. Evidência: `evidence/dashboard-t
 
 ## J-departamentos — Departamentos e permissões individuais `[P1]` (2026-12-17)
 
-Spec: `tests/e2e/departamentos-permissoes.spec.ts`. Evidência em `evidence/departamentos-permissoes/`. Regra: `docs/specs/23-spec-departamentos-e-permissoes.md`.
+Spec: `tests/e2e/departamentos-permissoes.spec.ts`. Evidência: `evidence/departamentos-permissoes/01-editor-claro.png`, `evidence/departamentos-permissoes/02-pessoa-claro.png`, `evidence/departamentos-permissoes/03-sem-acesso-claro.png`, `evidence/departamentos-permissoes/04-pessoa-escuro.png`, `evidence/departamentos-permissoes/05-editor-escuro.png`, `evidence/departamentos-permissoes/06-departamentos-390.png`, `evidence/departamentos-permissoes/07-pessoa-390.png`. Regra: `docs/specs/23-spec-departamentos-e-permissoes.md`.
 
 - Administrador cria o departamento "Vendas Norte" (Contatos sem acesso, só o Canal Norte) e põe a Ana nele.
 - A Ana deixa de ver o Canal Sul e o menu Contatos; `/app/contacts` mostra a recusa e a API responde 403.

@@ -30,6 +30,8 @@ import { VoiceCallProvider } from "@/components/voice/VoiceCallContext";
 import { ProvedorDaOcupacaoDoRodape } from "@/lib/ui/rodape-ocupado";
 import { acessoFoiRevogado } from "@/lib/auth/vinculo-revogado";
 import { env } from "@/lib/env";
+import { minhaPermissao } from "@/lib/permissoes/servidor";
+import { RECURSOS } from "@/lib/permissoes/efetiva";
 
 export default async function AppLayout({ children }: { children: React.ReactNode }) {
   const user = await loadAuthUser();
@@ -133,6 +135,14 @@ export default async function AppLayout({ children }: { children: React.ReactNod
       // Mesma linha de `settings` já lida acima — nenhuma consulta a mais.
       capacidades_ligadas: capacidadesLigadas(orgRow?.settings, modulos),
     };
+
+    // Módulos com "Sem acesso" pela permissão da pessoa: o menu esconde e a casca recusa a página.
+    // Falha aberta na APRESENTAÇÃO — o dado continua barrado pela RLS e por `recusaDoRecorte`.
+    const permissao = await minhaPermissao(activeOrg.orgId).catch(() => null);
+    if (permissao?.recorte) {
+      const bloqueados = RECURSOS.filter((r) => permissao.recursos[r].visibilidade === "nenhum");
+      if (bloqueados.length) activeOrg = { ...activeOrg, interface_settings: { ...(activeOrg.interface_settings ?? { preset: "completa" }), bloqueados } };
+    }
 
     // A faixa do teste grátis (spec da cobrança §9): uma consulta a mais SÓ com
     // a cobrança ligada (quem não administra só vê o atraso). Falha aberta na INFORMAÇÃO: sem a

@@ -6,9 +6,9 @@ import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { motivoDoErro, sql } from "./psql-transporte";
 
 /**
- * O MOTOR DE FOLLOW-UP SAI DO BANCO — migration 0751.
+ * O MOTOR DE FOLLOW-UP SAI DO BANCO — migration 0752.
  *
- * `pnpm test:db` aplica só o baseline, e o baseline já traz o 0751 no apêndice: o banco dos outros
+ * `pnpm test:db` aplica só o baseline, e o baseline já traz o 0752 no apêndice: o banco dos outros
  * invariantes nunca viu uma tabela `followup_*`. Por isso este arquivo monta, num banco próprio, o
  * estado de ANTES (prelude + baseline cortado no rótulo do apêndice), planta linhas nas tabelas e só
  * então aplica o `.sql` da migration — o texto que a produção recebe, não uma cópia.
@@ -27,14 +27,14 @@ const RAIZ = process.cwd();
 const PRELUDE = readFileSync(join(RAIZ, "scripts", "selfhost-prelude.sql"), "utf8");
 const BASELINE = readFileSync(join(RAIZ, "supabase", "baseline.sql"), "utf8");
 const MIGRATION = readFileSync(
-  join(RAIZ, "supabase", "migrations", "20261217200000_0751_remove_tabelas_do_motor_followup.sql"),
+  join(RAIZ, "supabase", "migrations", "20261217200000_0752_remove_tabelas_do_motor_followup.sql"),
   "utf8",
 );
-const MARCA_1 = "-- ---- O motor de Follow-up sai do banco, 1/2: funções reescritas (migration 0751) ----";
-const MARCA_2 = "-- ---- O motor de Follow-up sai do banco, 2/2: guarda e remoção (migration 0751) ----";
+const MARCA_1 = "-- ---- O motor de Follow-up sai do banco, 1/2: funções reescritas (migration 0752) ----";
+const MARCA_2 = "-- ---- O motor de Follow-up sai do banco, 2/2: guarda e remoção (migration 0752) ----";
 const VARREDURA = "-- ---- VARREDURA anon";
 
-const BANCO = "inv_followup_removido_0751";
+const BANCO = "inv_followup_removido_0752";
 const ORG = "75100000-0000-4000-8000-000000000001";
 const CONTATO = "75100000-0000-4000-8000-0000000000c1";
 const VERSAO = "75100000-0000-4000-8000-0000000000f1";
@@ -125,16 +125,16 @@ beforeAll(() => {
   const p1 = BASELINE.indexOf(MARCA_1);
   const p2 = BASELINE.indexOf(MARCA_2);
   const v = BASELINE.indexOf(VARREDURA, p1);
-  if (p1 === -1 || p2 === -1 || v === -1) throw new Error("o apêndice da 0751 não está inteiro no baseline");
+  if (p1 === -1 || p2 === -1 || v === -1) throw new Error("o apêndice da 0752 não está inteiro no baseline");
   const antes = BASELINE.slice(0, p1) + BASELINE.slice(v, p2);
   sql(`drop database if exists ${BANCO} with (force);\ncreate database ${BANCO};`);
   noBanco(["\\o /dev/null", PRELUDE, antes, "\\o"].join("\n"));
   noBanco(`
-    insert into public.organizations (id, slug, legal_name, display_name) values ('${ORG}', 'o0751', 'O 0751', 'O 0751');
-    insert into public.contacts (id, organization_id, display_name) values ('${CONTATO}', '${ORG}', 'Cliente 0751');
+    insert into public.organizations (id, slug, legal_name, display_name) values ('${ORG}', 'o0752', 'O 0752', 'O 0752');
+    insert into public.contacts (id, organization_id, display_name) values ('${CONTATO}', '${ORG}', 'Cliente 0752');
     insert into public.followup_flow_versions (id, organization_id, graph) values ('${VERSAO}', '${ORG}', '{}'::jsonb);
     insert into public.followup_flow_pointers (id, organization_id, name, status, active_version_id)
-      values ('${PONTEIRO}', '${ORG}', 'Fluxo 0751', 'disabled', '${VERSAO}');
+      values ('${PONTEIRO}', '${ORG}', 'Fluxo 0752', 'disabled', '${VERSAO}');
     insert into public.followup_enrollments (id, organization_id, pointer_id, version_id, contact_id, current_node_id, status)
       values ('${INSCRICAO}', '${ORG}', '${PONTEIRO}', '${VERSAO}', '${CONTATO}', 'n1', 'active');
     insert into public.agent_inbox_items (organization_id, kind, title, status) values
@@ -147,7 +147,7 @@ afterAll(() => {
   sql(`drop database if exists ${BANCO} with (force);`);
 });
 
-describe("migration 0751 — a guarda", () => {
+describe("migration 0752 — a guarda", () => {
   it("instrumento: as nove tabelas e as funções existem antes (senão o resto não prova nada)", () => {
     expect(existem(TABELAS, "tabela")).toHaveLength(TABELAS.length);
     expect(existem(FUNCOES, "funcao")).toHaveLength(FUNCOES.length);
@@ -172,7 +172,7 @@ describe("migration 0751 — a guarda", () => {
   });
 });
 
-describe("migration 0751 — a aplicação", () => {
+describe("migration 0752 — a aplicação", () => {
   it("aplica quando o fluxo já virou regra", () => {
     noBanco(`insert into public.automation_rules (organization_id, name, trigger_event, converted_from_flow_id)
              values ('${ORG}', 'Regra convertida', 'lead.created', '${PONTEIRO}');`);
@@ -182,6 +182,18 @@ describe("migration 0751 — a aplicação", () => {
   it("derruba as nove tabelas e as vinte funções do motor", () => {
     expect(existem(TABELAS, "tabela")).toEqual([]);
     expect(existem(FUNCOES, "funcao")).toEqual([]);
+  });
+
+  it("⭐ nenhuma policy sobrevivente cita tabela do motor (a do aviso da Central, do recorte de permissões, citava)", () => {
+    const citam = valor(
+      `select coalesce(string_agg(tablename || '.' || policyname, ','), '') from pg_policies
+        where schemaname = 'public' and (coalesce(qual, '') || coalesce(with_check, '')) ~ 'followup_(enrollment|execution|flow)|appointment_recovery';`,
+    );
+    expect(citam).toBe("");
+    // e a policy do aviso continua lá, só sem o ramo do motor antigo
+    expect(
+      valor(`select count(*)::text from pg_policies where tablename = 'agent_inbox_items' and policyname = 'recorte_permissoes';`),
+    ).toBe("1");
   });
 
   it("não deixa gatilho nenhum apontando para função do motor antigo", () => {
@@ -233,7 +245,7 @@ describe("migration 0751 — a aplicação", () => {
          from pg_proc p join caiu c on p.prosrc ~ ('\\m' || c.nome || '\\M')
         where p.pronamespace = 'public'::regnamespace;`,
     );
-    expect(citam, "função viva cita o que a 0751 derrubou").toBe("");
+    expect(citam, "função viva cita o que a 0752 derrubou").toBe("");
   });
 
   it("reaplicar a migration é inofensivo", () => {

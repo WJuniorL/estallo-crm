@@ -4,6 +4,7 @@ import { requireSupportWrite } from "@/lib/impersonate/support";
  * PATCH { status: 'ack' | 'resolved' | 'open' } — org-scoped, auditado.
  * Reabrir (→'open') é permitido: resolver por engano não pode esconder alerta.
  */
+import { minhaPermissao } from "@/lib/permissoes/servidor";
 import { randomUUID } from "node:crypto";
 import { type NextRequest } from "next/server";
 import { z } from "zod";
@@ -12,6 +13,7 @@ import { ok, fail } from "@/lib/api/wrappers";
 import { audit } from "@/lib/audit";
 import { requireRole } from "@/lib/auth/require-role";
 import { createAdminClient } from "@/lib/supabase/admin";
+import { createClient } from "@/lib/supabase/server";
 import { traduzir } from "@/lib/i18n/dicionario";
 
 export const dynamic = "force-dynamic";
@@ -50,7 +52,8 @@ export async function PATCH(req: NextRequest, ctx: Ctx): Promise<Response> {
     });
   }
 
-  const admin = createAdminClient();
+  // Com recorte de permissões, a sessão: a policy da Central segue a conversa, o negócio e o contato do aviso.
+  const admin = (await minhaPermissao(org.orgId))?.recorte ? await createClient() : createAdminClient();
   const { data, error } = await admin
     .from("agent_inbox_items")
     .update({ status: parsed.data.status })

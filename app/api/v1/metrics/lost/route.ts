@@ -11,6 +11,7 @@
  * client admin + `organization_id` explícito — a mesma disciplina de todo
  * service-role query do projeto. Read-only ⇒ sem audit.
  */
+import { exigirVisaoTotal } from "@/lib/permissoes/servidor";
 import { randomUUID } from "node:crypto";
 import { type NextRequest } from "next/server";
 import { z } from "zod";
@@ -45,6 +46,8 @@ export async function GET(req: NextRequest): Promise<Response> {
   if (!authz.ok) return authz.response;
   const t = (texto: string) => traduzir(texto, authz.user.idioma);
   const { org: activeOrg } = authz;
+  const semVisao = await exigirVisaoTotal(activeOrg.orgId, authz.user, requestId);
+  if (semVisao) return semVisao;
 
   const url = new URL(req.url);
   const parsed = querySchema.safeParse({

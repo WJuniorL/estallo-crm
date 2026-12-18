@@ -6696,6 +6696,33 @@ export type Database = {
           },
         ]
       }
+      departments: {
+        Row: {
+          created_at: string
+          id: string
+          name: string
+          organization_id: string
+          permissions: Json
+          updated_at: string
+        }
+        Insert: {
+          created_at?: string
+          id?: string
+          name: string
+          organization_id: string
+          permissions?: Json
+          updated_at?: string
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          name?: string
+          organization_id?: string
+          permissions?: Json
+          updated_at?: string
+        }
+        Relationships: []
+      }
       disclosure_template_pointers: {
         Row: {
           organization_id: string
@@ -11242,6 +11269,8 @@ export type Database = {
       }
       user_organizations: {
         Row: {
+          department_id: string | null
+          permission_overrides: Json | null
           accepted_at: string | null
           avisos_por_email: string[]
           calendar_trilha: number | null
@@ -11259,6 +11288,8 @@ export type Database = {
         }
         ComputedFields: never
         Insert: {
+          department_id?: string | null
+          permission_overrides?: Json | null
           accepted_at?: string | null
           avisos_por_email?: string[]
           calendar_trilha?: number | null
@@ -11275,6 +11306,8 @@ export type Database = {
           user_id: string
         }
         Update: {
+          department_id?: string | null
+          permission_overrides?: Json | null
           accepted_at?: string | null
           avisos_por_email?: string[]
           calendar_trilha?: number | null
@@ -12327,6 +12360,14 @@ export type Database = {
       }
     }
     Functions: {
+      fn_minha_permissao: { Args: { p_org: string }; Returns: Json }
+      fn_permissao_efetiva: { Args: { p_org: string; p_user: string }; Returns: Json }
+      fn_usuario_atende_canal: { Args: { p_canal: string; p_org: string; p_user: string }; Returns: boolean }
+      fn_usuario_usa_funil: { Args: { p_funil: string; p_org: string; p_user: string }; Returns: boolean }
+      fn_usuarios_que_atendem: { Args: { p_canal: string; p_org: string }; Returns: string[] }
+      fn_usuarios_que_alcancam_conversa: { Args: { p_conversa: string; p_org: string }; Returns: string[] }
+      fn_recorte_alcanca_conversa: { Args: { p_conversa: string; p_user: string }; Returns: boolean }
+      fn_itens_fora_do_alcance: { Args: { p_org: string; p_user: string }; Returns: { conversas: number; negocios: number }[] }
       activate_kb_version: {
         Args: { p_agent_id: string; p_version_id: string }
         Returns: undefined

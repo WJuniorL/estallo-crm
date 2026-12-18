@@ -511,7 +511,7 @@ function proibidos(achados: Par[]): string[] {
 }
 
 /**
- * Policies e gatilhos que o apêndice da migration 0751 remove DE PROPÓSITO e para sempre (o motor de Follow-up saiu
+ * Policies e gatilhos que o apêndice da migration 0752 remove DE PROPÓSITO e para sempre (o motor de Follow-up saiu
  * do banco). O dump ainda os cria no início do arquivo e o apêndice os derruba no fim; a cerca os veria como
  * "criado e derrubado a cada install/update". Aqui a remoção é definitiva, não uma recriação adiada, e a regra que
  * a cerca protege — a regra antiga voltar a valer entre as duas pontas — não tem o que proteger: as tabelas somem

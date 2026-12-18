@@ -98,7 +98,7 @@ correspondentes localizados no repo):
   budget por org, MCP server interno.
 - **LGPD** — export e redact via workers, anonimização em cascata, consentimento auditado.
 - **Self-host** — `vps-setup-kit`, `baseline.sql` auto-curativo, runbook de produção.
-- **Webhooks & automação** — captação (Webhooks) e, em página própria (`/app/automations`), regras QUANDO/SE/ENTÃO que podem esperar, esperar a resposta e agir "só se" (migrations 0743 e 0744, cron `automation-worker`). O motor de Follow-up foi absorvido e removido por inteiro: código, tela, crons e, na migration 0751, as tabelas `followup_*` e os recibos de recuperação da agenda; `/app/ai/followups` redireciona para Automações. A cerca `tests/unit/motor-de-followup-nao-volta.test.ts` reprova o retorno.
+- **Webhooks & automação** — captação (Webhooks) e, em página própria (`/app/automations`), regras QUANDO/SE/ENTÃO que podem esperar, esperar a resposta e agir "só se" (migrations 0743 e 0744, cron `automation-worker`). O motor de Follow-up foi absorvido e removido por inteiro: código, tela, crons e, na migration 0752, as tabelas `followup_*` e os recibos de recuperação da agenda; `/app/ai/followups` redireciona para Automações. A cerca `tests/unit/motor-de-followup-nao-volta.test.ts` reprova o retorno.
 - **Operação visível** — transparência do motivo de retenção anti-ban, central de avisos,
   knobs de proteção de envio, propostas do flywheel com gate humano.
 
@@ -112,6 +112,15 @@ Entregou: RBAC server-side em toda a API, atribuição e transferência auditada
 (IA como assignee de primeira classe), visibilidade por papel via RLS, métricas por
 atendente, roteamento automático com fila e painel de gestão, e `docs/specs/14` —
 o contrato de governança para agentes de IA externos.
+
+### Departamentos e permissões individuais — ENTREGUE em 2026-12-17 (spec 23, migration 0751)
+
+Departamentos (`departments`) e ajuste individual (`user_organizations.permission_overrides`)
+limitam visibilidade por módulo, excluir/exportar, canais e funis. Vale no banco (policies
+RESTRICTIVE `recorte_permissoes`), nas rotas (`recusaDoRecorte` em `requireRole`), no roteador,
+no push, no Otis e no menu. O papel continua sendo o teto e o administrador vê tudo. Fora do
+escopo: matriz criar/editar, permissão por etapa ou campo, distribuição por departamento.
+Risco residual: tokens `dsk_` e MCP são da organização e não recebem recorte por pessoa.
 
 ---
 

@@ -4,6 +4,7 @@
  * `llm_calls` é fechada para `authenticated`, então a função só roda pelo servidor:
  * quem protege é o papel exigido aqui e a organização da sessão em `p_org`.
  */
+import { exigirVisaoTotal } from "@/lib/permissoes/servidor";
 import { type NextRequest } from "next/server";
 import { z } from "zod";
 
@@ -18,6 +19,8 @@ export const dynamic = "force-dynamic";
 export async function GET(req: NextRequest): Promise<Response> {
   const d = await abrirDashboard(req, "manager", z.object({}));
   if (!d.ok) return d.response;
+  const semVisao = await exigirVisaoTotal(d.orgId, d.user, d.requestId);
+  if (semVisao) return semVisao;
   const { data, error } = await createAdminClient().rpc("fn_dashboard_ia", {
     ...d.periodo,
     ...d.anterior,

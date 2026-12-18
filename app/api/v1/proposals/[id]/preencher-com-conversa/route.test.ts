@@ -8,6 +8,13 @@ import { montarDocumentoDaProposta } from "@/lib/propostas/documento/documento-d
 import { sugerirValoresDaConversa } from "@/lib/propostas/preencher-com-conversa";
 import { LlmBudgetExceededError } from "@/lib/agent-engine/edge/llm/run-model-call";
 
+// Sessão sem departamento nem ajuste (spec 23): o recorte é provado em tests/invariants/permissoes-*.
+vi.mock("@/lib/permissoes/servidor", async (original) => ({
+  ...(await original<object>()),
+  minhaPermissao: async () => null,
+  foraDoMeuAlcance: async () => null,
+  exigirVisaoTotal: async () => null,
+}));
 vi.mock("@/lib/propostas/porta", () => ({ sePropostasDesligadas: vi.fn(async () => null) }));
 vi.mock("@/lib/auth/require-role", () => ({ requireRole: vi.fn() }));
 vi.mock("@/lib/impersonate/support", () => ({ requireSupportWrite: vi.fn() }));

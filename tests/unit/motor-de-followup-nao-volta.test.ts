@@ -8,7 +8,7 @@ import { describe, expect, it } from "vitest";
  *
  * O motor antigo (`lib/followup/`, tabelas `followup_enrollments`, `followup_flow_*`, `followup_execution_*`,
  * os recibos de recuperação da agenda e as funções que só ele usava) saiu do código e do banco (migration
- * 0751). O que tem de continuar falso, em código que roda:
+ * 0752). O que tem de continuar falso, em código que roda:
  *
  *   - importar `@/lib/followup/...`;
  *   - consultar uma das tabelas removidas (`.from("followup_...")` ou SQL em texto);
@@ -76,6 +76,6 @@ describe("o motor de Follow-up não volta", () => {
         if (re.test(texto)) achados.push(`${relative(RAIZ, arquivo).split(sep).join("/")} — ${nome}`);
       }
     }
-    expect(achados, "o motor de Follow-up foi removido na migration 0751; use Automações (lib/automation)").toEqual([]);
+    expect(achados, "o motor de Follow-up foi removido na migration 0752; use Automações (lib/automation)").toEqual([]);
   });
 });

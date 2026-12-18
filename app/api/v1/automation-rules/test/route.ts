@@ -15,6 +15,7 @@ import { z } from "zod";
 
 import { ok, fail } from "@/lib/api/wrappers";
 import { requireRole } from "@/lib/auth/require-role";
+import { exigirAlcanceParaAutomacao } from "@/lib/permissoes/servidor";
 import { buildContext } from "@/lib/automation/engine";
 import { simularRegra } from "@/lib/automation/simular";
 import type { EventRow } from "@/lib/event-log/dispatcher";
@@ -53,6 +54,9 @@ export async function POST(req: NextRequest): Promise<Response> {
   const authz = await requireRole("manager", { requestId, resource: "automation_rules" });
   if (!authz.ok) return authz.response;
   const t = (texto: string) => traduzir(texto, authz.user.idioma);
+  // Testar avalia a regra contra qualquer negócio ou contato da organização, pela chave de serviço.
+  const semAlcance = await exigirAlcanceParaAutomacao(authz.org.orgId, authz.user, requestId);
+  if (semAlcance) return semAlcance;
 
   const parsed = bodySchema.safeParse(await req.json().catch(() => ({})));
   if (!parsed.success) {

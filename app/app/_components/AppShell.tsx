@@ -16,6 +16,10 @@ import { useInboundCallAlerts } from "@/hooks/calls/useInboundCallAlerts";
 import { useCrmAlerts } from "@/hooks/notifications/useCrmAlerts";
 import { useNotifyOpenFromServiceWorker } from "@/lib/notifications/notify_open";
 import { estiloDaReserva, useOcupacaoDoRodape } from "@/lib/ui/rodape-ocupado";
+import { usePathname } from "next/navigation";
+import { useActiveOrgOpcional } from "@/hooks/auth/AuthProvider";
+import { useT } from "@/hooks/i18n/useT";
+import { telaFechada } from "@/lib/permissoes/modulos";
 
 interface AppShellProps {
   sidebarCollapsed: boolean;
@@ -62,6 +66,9 @@ export function AppShell({ sidebarCollapsed, podeAtender, semCoins = false, chil
   // o `p-6` inteiro é rodapé. Com o painel de chamada na tela, é ele que
   // decide a faixa que o conteúdo perde, e ninguém mais mede isso por fora.
   const ocupacaoDoRodape = useOcupacaoDoRodape();
+  // Módulo com "Sem acesso": a página não abre nem por URL digitada (o dado já é barrado no banco).
+  const t = useT();
+  const fechada = telaFechada(usePathname() ?? "", useActiveOrgOpcional()?.interface_settings?.bloqueados);
   return (
     /*
       `min-h-dvh`, e não `min-h-screen`: `100vh` no celular é a janela com a
@@ -127,7 +134,14 @@ export function AppShell({ sidebarCollapsed, podeAtender, semCoins = false, chil
           style={estiloDaReserva(ocupacaoDoRodape)}
           data-rodape-ocupado={ocupacaoDoRodape}
         >
-          {children}
+          {fechada ? (
+            <div role="alert" className="mx-auto mt-16 max-w-md rounded-lg border bg-card p-6 text-center">
+              <h1 className="font-display text-lg font-semibold">{t("Você não tem acesso a esta área.")}</h1>
+              <p className="mt-2 text-sm text-muted-foreground">{t("Peça ao administrador para revisar suas permissões.")}</p>
+            </div>
+          ) : (
+            children
+          )}
         </main>
       </div>
       {/*

@@ -67,7 +67,7 @@ function corposDeLimpeza(): string[] {
 }
 
 /**
- * Tabelas que o apêndice final do baseline derruba (`drop table if exists ...`, migration 0751). As definições
+ * Tabelas que o apêndice final do baseline derruba (`drop table if exists ...`, migration 0752). As definições
  * antigas das funções de limpeza continuam no TEXTO do dump e ainda as citam; mas tabela que não existe mais no
  * banco não tem o que exportar.
  */

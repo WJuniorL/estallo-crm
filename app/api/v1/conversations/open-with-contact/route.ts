@@ -14,6 +14,7 @@ import { audit } from "@/lib/audit";
 import { ok, fail } from "@/lib/api/wrappers";
 import { openSharedContactConversation } from "@/lib/messaging/open-shared-contact-conversation";
 import { openConversationWithContactSchema, validateRequest } from "@/lib/schemas";
+import { minhaPermissao } from "@/lib/permissoes/servidor";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { traduzir } from "@/lib/i18n/dicionario";
 import { IDIOMA_PADRAO } from "@/lib/i18n/idiomas";
@@ -58,7 +59,9 @@ export async function POST(req: NextRequest): Promise<Response> {
 
   try {
     const admin = createAdminClient();
-    const result = await openSharedContactConversation(admin, authz.organizationId, input);
+    const leitor =
+      authz.via === "session" && (await minhaPermissao(authz.organizationId))?.recorte ? authz.supabase : undefined;
+    const result = await openSharedContactConversation(admin, authz.organizationId, input, leitor);
     if (result.canal_anterior) {
       await audit({
         actorUserId: authz.actor.type === "user" ? authz.actor.id : null,
@@ -74,6 +77,14 @@ export async function POST(req: NextRequest): Promise<Response> {
     return ok(result, { requestId });
   } catch (err) {
     const msg = err instanceof Error ? err.message : "open_failed";
+    if (msg === "conversation_out_of_scope") {
+      return fail(
+        "forbidden_permission",
+        t("Este contato já conversa por um número que não está no seu acesso."),
+        403,
+        { requestId },
+      );
+    }
     if (msg === "contact_not_found") {
       return fail("not_found", t("Contato não encontrado."), 404, { requestId });
     }

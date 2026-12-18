@@ -16,7 +16,7 @@ import type { Role } from "@/lib/auth/types";
 import { traduzir } from "@/lib/i18n/dicionario";
 import { contarDias, janelasDoPeriodo, PERIODO_MAXIMO_DIAS } from "@/lib/metrics/dashboard";
 import { createAdminClient } from "@/lib/supabase/admin";
-import { createClient } from "@/lib/supabase/server";
+import { createClientDeRelatorio } from "@/lib/supabase/server";
 
 const dia = z.iso.date();
 
@@ -59,7 +59,7 @@ export async function abrirDashboard<S extends z.ZodObject<z.ZodRawShape>>(
   if (!lido.success) return recusa(t("Filtros inválidos."), lido.error.flatten().fieldErrors);
   const filtros = lido.data as z.infer<typeof filtrosSchema> & z.infer<S>;
 
-  const supabase = await createClient();
+  const supabase = await createClientDeRelatorio();
   const orgId = authz.org.orgId;
   const { data: fuso, error } = await supabase.rpc("fn_dashboard_fuso", { p_org: orgId });
   if (error) {
@@ -79,6 +79,7 @@ export async function abrirDashboard<S extends z.ZodObject<z.ZodRawShape>>(
   return {
     ok: true as const,
     requestId,
+    user: authz.user,
     supabase,
     orgId,
     filtros,

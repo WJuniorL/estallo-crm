@@ -159,7 +159,7 @@ begin
   end if;
 
   -- 0583: turno de retorno agendado que a parada falhou. Desde a unificação das automações
-  -- (0751) nada o refaz sozinho: todo turno falhado por `org_nao_operante` conta. `job_queue` não
+  -- (0752) nada o refaz sozinho: todo turno falhado por `org_nao_operante` conta. `job_queue` não
   -- tem `updated_at`: a janela é "criado depois da volta anterior", porque o que
   -- estava na fila numa volta anterior já foi falhado e contado nela. Lido ANTES
   -- de gravar o `tenant.reactivated` desta volta.
@@ -227,7 +227,7 @@ create or replace function public.fn_followup_generation_write()
 as $function$
 begin
  -- O turno de retorno agendado (job_queue.kind = 'followup_turn') é interno: sessão de usuário
- -- não o escreve, e a origem dele não muda. (Até a 0751 este gatilho também guardava os eventos
+ -- não o escreve, e a origem dele não muda. (Até a 0752 este gatilho também guardava os eventos
  -- do motor de Follow-up; a tabela saiu e ficou só a parte da fila.)
  -- DELETE que chega em CASCATA não é escrita de retorno: o gatilho é BEFORE ROW, e o DELETE vindo
  -- de `on delete cascade` roda com `pg_trigger_depth() > 1` (apagar o contato ou a organização
@@ -248,7 +248,24 @@ begin
  return new;
 end; $function$;
 
-do $mig0751$
+-- O aviso da Central deixa de consultar a inscrição do follow-up (0752): o ramo `followup_enrollment` da policy de
+-- recorte (0751, departamentos) aponta para a tabela que cai abaixo; sem trocá-la o drop seria recusado. Sobra o `else true`.
+drop policy if exists recorte_permissoes on public.agent_inbox_items;
+create policy recorte_permissoes on public.agent_inbox_items as restrictive for all to authenticated
+  using (
+    organization_id in (select public.fn_orgs_sem_recorte())
+    or (select public.fn_is_platform_admin())
+    or case ref_kind
+         when 'conversation' then exists (select 1 from public.conversations c where c.id = ref_id)
+         when 'lead' then exists (select 1 from public.crm_leads l where l.id = ref_id)
+         when 'contact' then exists (select 1 from public.contacts k where k.id = ref_id)
+         when 'channel_session' then exists (select 1 from public.channel_sessions s where s.id = ref_id)
+         when 'proposal' then exists (select 1 from public.crm_proposals p where p.id = ref_id)
+         when 'agent_case' then exists (select 1 from public.agent_cases a where a.id = ref_id)
+         else true end
+  );
+
+do $mig0752$
 declare
   fk record;
 begin
@@ -325,7 +342,7 @@ begin
   drop function if exists public.fn_redigir_execucoes_ao_anonimizar_contato();
   drop function if exists public.fn_superficie_do_fluxo_imutavel();
 end
-$mig0751$;
+$mig0752$;
 
 -- Os avisos do motor antigo que ainda estavam abertos deixam de ter o que cobrar: o fluxo e a inscrição
 -- a que apontavam não existem mais. As linhas ficam, resolvidas, como histórico.

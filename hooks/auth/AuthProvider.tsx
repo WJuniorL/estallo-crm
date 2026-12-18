@@ -103,6 +103,11 @@ export function AuthProvider({
   </Ctx.Provider>;
 }
 
+/** A organização ativa, ou `null` fora do provedor (casca em teste isolado). */
+export function useActiveOrgOpcional(): ActiveOrg | null {
+  return useContext(Ctx)?.activeOrg ?? null;
+}
+
 export function useAuth(): AuthCtx {
   const ctx = useContext(Ctx);
   if (!ctx) throw new Error("useAuth must be used inside <AuthProvider>");

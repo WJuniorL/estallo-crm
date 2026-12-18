@@ -1,4 +1,5 @@
 import { randomUUID } from "node:crypto";
+import { foraDoMeuAlcance } from "@/lib/permissoes/servidor";
 import type { NextRequest } from "next/server";
 import { z } from "zod";
 
@@ -173,6 +174,8 @@ export async function POST(_req: NextRequest, ctx: Context): Promise<Response> {
   if (!z.uuid().safeParse(id).success) {
     return fail("validation_failed", t("Contato inválido."), 422, { requestId });
   }
+  const foraDoAlcance = await foraDoMeuAlcance("contacts", id, authz.org.orgId, requestId);
+  if (foraDoAlcance) return foraDoAlcance;
 
   const admin = createAdminClient();
   // Admin client bypassa RLS: o filtro por organização é PROGRAMÁTICO e
@@ -481,6 +484,8 @@ export async function DELETE(_req: NextRequest, ctx: Context): Promise<Response>
   if (!z.uuid().safeParse(id).success) {
     return fail("validation_failed", t("Contato inválido."), 422, { requestId });
   }
+  const foraDoAlcance = await foraDoMeuAlcance("contacts", id, authz.org.orgId, requestId);
+  if (foraDoAlcance) return foraDoAlcance;
 
   const admin = createAdminClient();
   const { data: contato, error: leituraErro } = await admin

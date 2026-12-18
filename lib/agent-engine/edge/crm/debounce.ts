@@ -13,16 +13,39 @@
  *   - mensagem que chega fora da janela abre janela nova;
  *   - `debounceMs = 0` desliga a coalescência: job imediato, zero consulta.
  *
- * A janela é ANCORADA no primeiro job, não deslizante: mensagens que chegam
- * dentro dela não empurram o `run_after` para frente (nada aqui faz update de
- * `run_after`). Quem mede o pior caso com contato falante é
- * `debounce.medicao.test.ts`.
+ * A janela é DESLIZANTE com teto: cada mensagem de carona REINICIA a contagem
+ * (`run_after = agora + debounce`), mas nunca além de `TETO_RAJADA_MS` contado
+ * desde a primeira mensagem (`created_at` do job). Quem escreve picado é esperado
+ * até terminar; quem não para de escrever é respondido no teto, e não nunca.
+ *
+ * (Até a #1390 a janela era deslizante sem teto; virou ancorada para o contato
+ * falante não adiar a resposta sem limite. O teto devolve o deslizar sem o risco.)
+ * Quem mede o pior caso com contato falante é `debounce.medicao.test.ts`.
  */
 import type pg from 'pg';
 
 /**
- * Job pendente do contato cuja janela ainda não venceu — a carona desta
- * mensagem.
+ * Teto da rajada: a resposta sai, no mais tardar, este tempo depois da PRIMEIRA
+ * mensagem, por mais que o cliente continue escrevendo. Nunca fica abaixo do
+ * debounce configurado (agente com janela > 50s não pode ter teto menor que ela).
+ */
+export const TETO_RAJADA_MS = 50_000;
+
+export function tetoDaRajada(debounceMs: number): number {
+  return Math.max(TETO_RAJADA_MS, debounceMs);
+}
+
+/**
+ * Empurra a janela do job pendente do contato — a carona desta mensagem — e
+ * devolve o id; nenhuma linha = não há janela aberta para pegar carona.
+ *
+ * Um UPDATE só, atômico: o select e o empurrão são o mesmo comando, então o job
+ * não pode ser reivindicado entre "achei" e "empurrei" (`status = 'pending'` e
+ * `run_after > now()` são conferidos de novo no UPDATE). Se o worker levou o job
+ * no meio, nenhuma linha volta e a mensagem abre job novo.
+ *
+ * `greatest(run_after, …)` garante que a janela só anda para a frente, e
+ * `least(…, created_at + teto)` é o teto desde a primeira mensagem.
  *
  * ⚠️ `run_after > now()` sozinho casa com um job em HOLD (`enforceHolds`,
  * session-watchdog.ts), que usa `run_after = 'infinity'` como marcador, e
@@ -35,25 +58,34 @@ import type pg from 'pg';
  * (2026-09-14): 6 mensagens ao longo de 7h, zero resposta, zero job novo — só o
  * coalescing silencioso repetido no mesmo job com `held_run_after` no payload.
  */
-const SQL_JOB_PARA_COALESCER = `select id from job_queue
- where organization_id = $1 and contact_id = $2
-   and kind = 'inbound_turn' and status = 'pending' and run_after > now()
-   and not (payload ? 'held_run_after')
- limit 1`;
+const SQL_EMPURRAR_JOB_PARA_COALESCER = `update job_queue
+   set run_after = greatest(run_after, least(
+         now() + ($3::bigint * interval '1 millisecond'),
+         created_at + ($4::bigint * interval '1 millisecond')))
+ where id = (select id from job_queue
+              where organization_id = $1 and contact_id = $2
+                and kind = 'inbound_turn' and status = 'pending' and run_after > now()
+                and not (payload ? 'held_run_after')
+              limit 1)
+   and status = 'pending' and run_after > now()
+ returning id`;
 
 /** O que fazer com a mensagem que acabou de chegar. */
 export type DecisaoDeRajada =
   | { tipo: 'coalescido'; jobId: string }
   | { tipo: 'enfileirar'; runAfter: Date | undefined };
 
-/** Job pendente do contato que pode receber a mensagem de carona. */
+/** Pega carona no job pendente do contato, reiniciando a janela dele. */
 export async function buscarJobParaCoalescer(
   pool: pg.Pool,
   alvo: { organizationId: string; contactId: string },
+  debounceMs: number,
 ): Promise<string | undefined> {
-  const { rows } = await pool.query<{ id: string }>(SQL_JOB_PARA_COALESCER, [
+  const { rows } = await pool.query<{ id: string }>(SQL_EMPURRAR_JOB_PARA_COALESCER, [
     alvo.organizationId,
     alvo.contactId,
+    debounceMs,
+    tetoDaRajada(debounceMs),
   ]);
   return rows[0]?.id;
 }
@@ -100,7 +132,7 @@ export async function decidirRajada(
   agora: number = Date.now(),
 ): Promise<DecisaoDeRajada> {
   if (debounceMs > 0) {
-    const jobId = await buscarJobParaCoalescer(pool, alvo);
+    const jobId = await buscarJobParaCoalescer(pool, alvo, debounceMs);
     if (jobId !== undefined) return { tipo: 'coalescido', jobId };
   }
   return { tipo: 'enfileirar', runAfter: janelaDeRajada(debounceMs, agora) };

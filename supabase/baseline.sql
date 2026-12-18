@@ -55329,7 +55329,7 @@ grant execute on function public.fn_menor_nivel(text, text) to authenticated, se
 
 -- Sem SECURITY DEFINER nem `set`, para o planejador a embutir na policy.
 create or replace function public.fn_alcanca_dono(p_nivel text, p_dono uuid, p_eu uuid, p_colegas uuid[])
-returns boolean language sql immutable as $$
+returns boolean language sql immutable set search_path = '' as $$
   select case p_nivel
     when 'todos' then true
     when 'departamento' then p_dono is null or p_dono = p_eu or p_dono = any (p_colegas)

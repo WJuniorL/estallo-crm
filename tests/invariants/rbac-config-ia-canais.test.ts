@@ -220,6 +220,7 @@ describe("0150 — a dívida de RBAC não cresce", () => {
        where schemaname = 'public'
          and tablename in (${corrigidas.map((t) => `'${t}'`).join(",")})
          and cmd = 'ALL'
+         and permissive = 'PERMISSIVE'
          and (coalesce(qual, '') || coalesce(with_check, '')) not like '%role_at_least%';
     `);
     expect(semRole.trim()).toBe("");

@@ -75,8 +75,6 @@ const ADMIN_B = "03940000-1111-4000-8000-00000000000b";
 const SESSAO_B = "03940000-2222-4000-8000-00000000000b";
 const ROTEIRO_A = "03940000-3333-4000-8000-00000000000a";
 const VERSAO_A = "03940000-4444-4000-8000-00000000000a";
-const FOLLOWUP_A = "03940000-3333-4000-8000-0000000000fa";
-const VERSAO_FOLLOWUP_A = "03940000-4444-4000-8000-0000000000fa";
 const VIA_TELA = "03940000-5555-4000-8000-000000000001";
 const VIA_PEDIDO = "03940000-5555-4000-8000-000000000002";
 const VAGA = "03940000-5555-4000-8000-000000000003";
@@ -87,13 +85,6 @@ const DEFINICAO = JSON.stringify({
     { id: "c1", tipo: "pergunta", key: "nome_completo", label: "Nome completo", type: "text", required: true, permite_correcao: true },
   ],
   max_tentativas_pergunta: 3,
-});
-const GRAFO_FOLLOWUP = JSON.stringify({
-  nodes: [
-    { id: "t", type: "trigger", label: "Início", position: { x: 0, y: 0 }, config: {} },
-    { id: "e", type: "end", label: "Fim", position: { x: 0, y: 0 }, config: { outcome: "converted" } },
-  ],
-  edges: [{ id: "a", source: "t", target: "e", priority: 0, condition: { type: "always" } }],
 });
 
 function roteiroColetando(contato: string): string {
@@ -127,11 +118,6 @@ beforeAll(() => {
     insert into public.service_script_versions (id, organization_id, script_id, definition)
       values ('${VERSAO_A}', '${ORG_A}', '${ROTEIRO_A}', '${DEFINICAO}'::jsonb);
     update public.service_scripts set status = 'active', active_version_id = '${VERSAO_A}' where id = '${ROTEIRO_A}';
-    insert into public.followup_flow_pointers (id, organization_id, name, status, surface)
-      values ('${FOLLOWUP_A}', '${ORG_A}', 'Retomada', 'active', 'followup');
-    insert into public.followup_flow_versions (id, organization_id, pointer_id, graph)
-      values ('${VERSAO_FOLLOWUP_A}', '${ORG_A}', '${FOLLOWUP_A}', '${GRAFO_FOLLOWUP}'::jsonb);
-    update public.followup_flow_pointers set active_version_id = '${VERSAO_FOLLOWUP_A}' where id = '${FOLLOWUP_A}';
 
     ${contatos}
     ${roteiroColetando(VIA_TELA)};
@@ -177,19 +163,11 @@ describe("isolamento entre empresas", () => {
   });
 });
 
-describe("a vaga do roteiro é dele, não do follow-up", () => {
+describe("a vaga do roteiro é dele", () => {
   it("um segundo roteiro 'collecting' no mesmo contato é recusado (23505)", () => {
     expect(tenta(roteiroColetando(VIA_TELA))).toBe("23505");
   });
 
-  it("⭐ o follow-up vivo convive com o roteiro no mesmo contato (bloqueio 3 da prova)", () => {
-    expect(tenta(roteiroColetando(VAGA))).toBe("ok");
-    expect(
-      tenta(`insert into public.followup_enrollments
-               (organization_id, pointer_id, version_id, contact_id, current_node_id, status, next_eval_at)
-             values ('${ORG_A}', '${FOLLOWUP_A}', '${VERSAO_FOLLOWUP_A}', '${VAGA}', 't', 'active', now())`),
-    ).toBe("ok");
-  });
 });
 
 describe("status coerente", () => {

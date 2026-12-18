@@ -20,15 +20,10 @@ export const REFERENCIAS_DE_AVISO = {
   conversation: { tabela: "conversations", papel: "agent", rotulo: "Abrir conversa", href: (id: string) => `/app/inbox/${id}` },
   contact: { tabela: "contacts", papel: "agent", rotulo: "Ver contato", href: (id: string) => `/app/contacts/${id}` },
   lead: { tabela: "crm_leads", papel: "agent", rotulo: "Abrir lead", href: (id: string, pipelineId?: string) => `/app/pipelines/${pipelineId}?lead=${id}` },
-  followup_enrollment: { tabela: "followup_enrollments", papel: "viewer", rotulo: "Abrir acompanhamento", href: () => "/app/automations" },
   channel_session: { tabela: "channel_sessions", papel: "admin", rotulo: "Revisar conexão", href: () => "/app/connections", ativo: true },
   ai_knowledge_source: { tabela: "ai_knowledge_sources", papel: "manager", rotulo: "Abrir base de conhecimento", href: () => "/app/ai/knowledge/sources" },
   agent_case: { tabela: "agent_cases", papel: "agent", rotulo: "Abrir atendimento", href: (id: string) => `/app/ai/cases?caso=${id}` },
   proposal: { tabela: "crm_proposals", papel: "agent", rotulo: "Abrir proposta", href: (id: string) => `/app/proposals/${id}` },
-  // O PONTEIRO do fluxo, não a inscrição: o aviso de `followup_sem_agente` é
-  // sobre um fluxo que não tem inscrição nenhuma — é exatamente essa a queixa.
-  // `manager` é a mesma régua da aba Fluxos (`canWrite` em FlowsList).
-  followup_flow: { tabela: "followup_flow_pointers", papel: "manager", rotulo: "Abrir o fluxo", href: () => "/app/automations" },
 } satisfies Record<string, Alvo>;
 
 export type InboxRefKind = keyof typeof REFERENCIAS_DE_AVISO | "organization" | "ai_budget" | "plano" | "job_queue" | "cron_jobs";
@@ -43,12 +38,9 @@ export const POLITICAS_DE_AVISO = {
   // O caso parado.  traz só  porque o aviso SEMPRE nasce com
   // o id do caso — nunca é genérico.
   case_stale: { refs: ["agent_case"], orientacao: "Abra o atendimento e diga o que fazer: concluir, pedir informação ao cliente ou passar para uma pessoa." },
-  // Aponta para o FLUXO, e não para a tela de agentes onde mora o conserto, por
-  // uma razão só: a organização pode ter vários agentes, e nenhum deles é "o"
-  // agente deste fluxo — é justamente isso que falta. O botão leva a quem o
-  // aviso é sobre; o passo que conserta está escrito no corpo, com as três
-  // telas na ordem.
-  followup_sem_agente: { refs: ["followup_flow"], orientacao: "Abra o agente que atende esse número, ligue este fluxo em «follow-ups que arma» e publique a versão." },
+  // Sem emissor desde a unificação das automações: o motor de Follow-up saiu e o aviso fica só
+  // como linha histórica, sem link (o fluxo e a inscrição que ele apontava deixaram de existir).
+  followup_sem_agente: { refs: [], orientacao: "Abra o agente que atende esse número, ligue este fluxo em «follow-ups que arma» e publique a versão." },
   appointment_outcome_required:{refs:["appointment"],orientacao:"Abra o compromisso e confirme a presença."},
   appointment_recovery_review:{refs:["appointment"],orientacao:"Confira o motivo e escolha o próximo passo no compromisso."},
   routing_unassigned: { refs: ["conversation"], orientacao: "Confira os responsáveis em Configurações → Atendimento." },
@@ -66,7 +58,7 @@ export const POLITICAS_DE_AVISO = {
   handoff: { refs: ["conversation", "contact"], orientacao: "Abra a conversa: o cartão no fim do fio diz por que a IA passou, o que ela já tentou e se o cliente foi avisado." },
   promotion_review: { refs: [], orientacao: "Na evolução do assistente, confira as propostas disponíveis. Este aviso não identifica uma proposta específica.", geral: EVOLUCAO },
   judge_unaligned: { refs: [], orientacao: "Na evolução do assistente, confira a avaliação de qualidade. Este aviso não identifica uma avaliação específica.", geral: EVOLUCAO },
-  followup_dead: { refs: ["followup_enrollment"], orientacao: "Peça ao gestor para revisar o acompanhamento que parou." },
+  followup_dead: { refs: [], orientacao: "Peça ao gestor para revisar o acompanhamento que parou." },
   snooze_expired: { refs: ["conversation"], orientacao: "Confira se cabe retomar o atendimento descrito neste aviso." },
   next_action_ambiguous: { refs: ["contact"], orientacao: "Confira os leads do contato e escolha a qual deles pertence a próxima ação." },
   risk_backlog_seeded: { refs: ["organization"], orientacao: "Revise os leads parados no Radar e defina o próximo passo." },

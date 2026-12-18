@@ -66,8 +66,8 @@ const followupSendWindowSchema = z
 // Task 7.2 — vínculo do agente com fluxos de follow-up publicados. Aditivo:
 // `.default(...)` faz agents/versions existentes (sem este campo no payload)
 // continuarem válidos, lidos com enabled=false/[] (comportamento inalterado).
-// `flow_pointer_ids` referencia `followup_flow_pointers.id` — sem FK real de
-// array no Postgres (mesma doutrina de `tool_ids`: domínio validado em app,
+// `flow_pointer_ids` referenciava os ponteiros do motor de Follow-up (removido); hoje é um campo
+// dormente, sem FK real de array no Postgres (mesma doutrina de `tool_ids`: domínio validado em app,
 // não em constraint de banco).
 //
 // #490 acrescenta `send_window`: `null` preserva o comportamento histórico; uma

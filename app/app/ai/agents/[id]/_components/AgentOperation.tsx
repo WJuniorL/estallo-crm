@@ -1,5 +1,6 @@
 "use client";
 import { useState } from "react";
+import { Combobox } from "@/components/ui/combobox";
 import { useRouter } from "next/navigation";
 import { Button } from "@/components/ui/button";
 import { useT } from "@/hooks/i18n/useT";
@@ -28,16 +29,18 @@ export function AgentOperation({ agent, readOnly }: { agent: AgentRow; readOnly?
     >
       <label className="text-sm">
         {t("Operação do agente")}{" "}
-        <select
-          className="ml-2 rounded-md border bg-background p-2"
+        <Combobox
+          className="ml-2 inline-flex w-80 max-w-full"
           aria-label={t("Modo de operação")}
           value={agent.operation_mode ?? "automatic"}
           disabled={readOnly || busy}
-          onChange={(e) => change({ operation_mode: e.target.value })}
-        >
-          <option value="assisted">{t("Assistido: revisar antes de enviar")}</option>
-          <option value="automatic">{t("Automático: responder com as regras do agente")}</option>
-        </select>
+          onValueChange={(v) => change({ operation_mode: v })}
+          placeholder={t("Modo de operação")}
+          options={[
+            { value: "assisted", label: t("Assistido: revisar antes de enviar") },
+            { value: "automatic", label: t("Automático: responder com as regras do agente") },
+          ]}
+        />
       </label>
       <Button
         type="button"

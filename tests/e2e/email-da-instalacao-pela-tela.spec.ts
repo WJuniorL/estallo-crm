@@ -1,5 +1,6 @@
 import { execFileSync } from "node:child_process";
 import * as fs from "node:fs";
+import { escolherPorValor } from "./helpers/seletor";
 import * as path from "node:path";
 
 import { test, expect, type Page } from "./helpers/test";
@@ -169,7 +170,7 @@ test.describe("o servidor de e-mail da instalação, pela tela", () => {
 
     await page.getByTestId("smtp-host").fill(SERVIDOR.host);
     await page.getByTestId("smtp-port").fill(SERVIDOR.porta);
-    await page.getByTestId("smtp-security").selectOption("tls");
+    await escolherPorValor(page.getByTestId("smtp-security"), "tls");
     await page.getByTestId("smtp-username").fill(SERVIDOR.usuario);
     await page.getByTestId("smtp-password").fill(SERVIDOR.senha);
     await page.getByTestId("smtp-from-email").fill(SERVIDOR.remetente);

@@ -1,4 +1,4 @@
-import { cleanup, render, screen, waitFor } from "@testing-library/react";
+import { cleanup, render, screen, waitFor, fireEvent } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
@@ -23,6 +23,11 @@ const PAGANDO = {
 beforeEach(() => vi.clearAllMocks());
 afterEach(cleanup);
 
+async function escolherPorValor(rotulo: string, valor: string) {
+  fireEvent.click(screen.getByLabelText(rotulo));
+  fireEvent.click(screen.getAllByRole("option").find((o) => o.getAttribute("data-value") === valor)!);
+}
+
 describe("card do tenant com a troca agendada", () => {
   it("⭐ mostra o plano novo e a partir de quando vale", () => {
     render(<CardDeCobranca orgId={ORG} planos={[BASICO, PRO]} assinatura={PAGANDO} suspensaPorCobranca={false} rotuloAntigo={null} />);
@@ -33,7 +38,7 @@ describe("card do tenant com a troca agendada", () => {
     h.patch.mockResolvedValue({ data: { changed: true, plano_id: BASICO.id, plano_agendado_id: PRO.id, vale_a_partir_de: PAGANDO.proximo_vencimento } });
     const u = userEvent.setup();
     render(<CardDeCobranca orgId={ORG} planos={[BASICO, PRO]} assinatura={{ ...PAGANDO, plano_agendado_id: null }} suspensaPorCobranca={false} rotuloAntigo={null} />);
-    await u.selectOptions(screen.getByLabelText("Plano da empresa"), PRO.id);
+    await escolherPorValor("Plano da empresa", PRO.id);
     await u.click(screen.getByRole("button", { name: "Trocar plano" }));
     await waitFor(() => expect(h.sucesso).toHaveBeenCalledWith("Troca agendada: o novo plano vale a partir da próxima cobrança paga."));
   });

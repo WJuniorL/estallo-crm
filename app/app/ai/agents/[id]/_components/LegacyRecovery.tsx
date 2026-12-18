@@ -1,5 +1,6 @@
 "use client";
 import { useState } from "react";
+import { Combobox } from "@/components/ui/combobox";
 import { useRouter } from "next/navigation";
 import { Button } from "@/components/ui/button";
 import { useT } from "@/hooks/i18n/useT";
@@ -58,19 +59,17 @@ export function LegacyRecovery({
           <div className="grid gap-3 sm:grid-cols-2">
             <label className="text-sm">
               {t("Canal")}
-              <select
+              <Combobox
                 aria-label={t("Canal da recuperação")}
-                className="mt-1 block w-full rounded-md border bg-background p-2"
+                className="mt-1"
                 value={channel}
-                onChange={(e) => setChannel(e.target.value)}
-              >
-                <option value="">{t("Escolha um canal")}</option>
-                {channels.map((c) => (
-                  <option key={c.id} value={c.id}>
-                    {c.display_name}
-                  </option>
-                ))}
-              </select>
+                onValueChange={setChannel}
+                placeholder={t("Escolha um canal")}
+                options={[
+                  { value: "", label: t("Escolha um canal") },
+                  ...channels.map((c) => ({ value: c.id, label: c.display_name })),
+                ]}
+              />
             </label>
           </div>
           <Button

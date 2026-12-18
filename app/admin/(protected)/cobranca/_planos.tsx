@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, type ChangeEvent, type FormEvent } from "react";
+import { Combobox } from "@/components/ui/combobox";
 import { useRouter } from "next/navigation";
 import { toast } from "sonner";
 
@@ -211,18 +212,13 @@ export function PlanosDaInstalacao({ planos }: { planos: readonly PlanoDaTela[] 
           </div>
           <div className="space-y-1">
             <Label htmlFor="plano-intervalo">{t("Intervalo de cobrança")}</Label>
-            <select
+            <Combobox
               id="plano-intervalo"
-              className="h-9 w-full rounded-md border bg-background px-2 text-sm"
               value={campos.intervalo}
-              onChange={(e) => setCampos({ ...campos, intervalo: e.target.value as Intervalo })}
-            >
-              {INTERVALOS.map((i) => (
-                <option key={i} value={i}>
-                  {t(NOME_DO_INTERVALO[i])}
-                </option>
-              ))}
-            </select>
+              onValueChange={(v) => setCampos({ ...campos, intervalo: v as Intervalo })}
+              placeholder={t("Intervalo de cobrança")}
+              options={INTERVALOS.map((i) => ({ value: i, label: t(NOME_DO_INTERVALO[i]) }))}
+            />
           </div>
         </div>
         <div className="space-y-1">

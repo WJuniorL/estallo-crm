@@ -7,6 +7,7 @@
  * tenta ser o painel.
  */
 import Link from "next/link";
+import { Combobox } from "@/components/ui/combobox";
 import { useMemo, useState } from "react";
 
 import { EstadoDaCampanha } from "@/components/campanhas/EstadoDaCampanha";
@@ -39,15 +40,15 @@ export function ListaDeCampanhas() {
           </p>
         </div>
         <div className="flex shrink-0 items-center gap-2">
-        <Button variant="outline" asChild>
-          <Link href="/app/campaigns/settings">{t("Configuração")}</Link>
-        </Button>
-        <Button asChild>
-          <Link href="/app/campaigns/new">
-            <Plus size={16} weight="bold" aria-hidden />
-            <span>{t("Nova campanha")}</span>
-          </Link>
-        </Button>
+          <Button variant="outline" asChild>
+            <Link href="/app/campaigns/settings">{t("Configuração")}</Link>
+          </Button>
+          <Button asChild>
+            <Link href="/app/campaigns/new">
+              <Plus size={16} weight="bold" aria-hidden />
+              <span>{t("Nova campanha")}</span>
+            </Link>
+          </Button>
         </div>
       </header>
 
@@ -55,19 +56,17 @@ export function ListaDeCampanhas() {
         <label className="text-sm text-muted-foreground" htmlFor="filtro-status">
           {t("Situação")}
         </label>
-        <select
+        <Combobox
           id="filtro-status"
-          className="h-9 rounded-md border border-border bg-surface px-2 text-sm"
+          className="w-56"
           value={status}
-          onChange={(e) => setStatus(e.target.value)}
-        >
-          <option value="">{t("Todas")}</option>
-          {STATUS_DA_CAMPANHA.map((s) => (
-            <option key={s} value={s}>
-              {t(rotulo(s))}
-            </option>
-          ))}
-        </select>
+          onValueChange={setStatus}
+          placeholder={t("Todas")}
+          options={[
+            { value: "", label: t("Todas") },
+            ...STATUS_DA_CAMPANHA.map((s) => ({ value: s, label: t(rotulo(s)) })),
+          ]}
+        />
       </div>
 
       {q.isLoading ? (
@@ -154,7 +153,13 @@ function rotulo(status: string): string {
 
 /** A data que importa depende do estado — mostrar "criada em" numa campanha que já terminou é ruído. */
 function quando(
-  c: { status: string; scheduled_at: string | null; started_at: string | null; completed_at: string | null; created_at: string },
+  c: {
+    status: string;
+    scheduled_at: string | null;
+    started_at: string | null;
+    completed_at: string | null;
+    created_at: string;
+  },
   t: (s: string) => string,
   idioma: string,
 ): string {

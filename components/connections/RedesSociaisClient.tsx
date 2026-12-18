@@ -1,5 +1,6 @@
 "use client";
 import { useState } from "react";
+import { Combobox } from "@/components/ui/combobox";
 import Link from "next/link";
 import { useQuery } from "@tanstack/react-query";
 import { useSearchParams } from "next/navigation";
@@ -65,7 +66,9 @@ export function RedesSociaisClient() {
   const [profiles, setProfiles] = useState<{ id: string; name: string }[]>([]);
   const [profile, setProfile] = useState("");
   // Nome da conexão: pedido logo depois de ligar o recebimento ou pelo lápis.
-  const [nomeando, setNomeando] = useState<{ accountId: string; aposConectar: boolean } | null>(null);
+  const [nomeando, setNomeando] = useState<{ accountId: string; aposConectar: boolean } | null>(
+    null,
+  );
   const [platform, setPlatform] = useState("instagram");
   const [editing, setEditing] = useState(false);
   const [health, setHealth] = useState<Record<string, string>>({});
@@ -168,7 +171,9 @@ export function RedesSociaisClient() {
       setBusy(null);
     }
   }
-  const contaNomeada = nomeando ? state?.accounts.find((a) => a.id === nomeando.accountId) : undefined;
+  const contaNomeada = nomeando
+    ? state?.accounts.find((a) => a.id === nomeando.accountId)
+    : undefined;
   return (
     <div className="flex flex-col gap-4">
       {nomeando && contaNomeada?.channel && (
@@ -253,18 +258,13 @@ export function RedesSociaisClient() {
             <>
               <div className="space-y-2">
                 <Label htmlFor="social-profile">{t("Perfil da empresa")}</Label>
-                <select
+                <Combobox
                   id="social-profile"
-                  className="w-full rounded-md border bg-background p-2"
                   value={profile}
-                  onChange={(e) => setProfile(e.target.value)}
-                >
-                  {profiles.map((p) => (
-                    <option key={p.id} value={p.id}>
-                      {p.name}
-                    </option>
-                  ))}
-                </select>
+                  onValueChange={setProfile}
+                  placeholder={t("Perfil da empresa")}
+                  options={profiles.map((p) => ({ value: p.id, label: p.name }))}
+                />
               </div>
               <Button
                 disabled={!!busy || !profile}
@@ -287,18 +287,13 @@ export function RedesSociaisClient() {
           <Card className="flex flex-wrap items-end gap-3 p-4">
             <div className="min-w-48 flex-1 space-y-2">
               <Label htmlFor="social-network">{t("Conectar uma rede")}</Label>
-              <select
+              <Combobox
                 id="social-network"
-                className="w-full rounded-md border bg-background p-2"
                 value={platform}
-                onChange={(e) => setPlatform(e.target.value)}
-              >
-                {state.networks.map((n) => (
-                  <option key={n.id} value={n.id}>
-                    {n.label}
-                  </option>
-                ))}
-              </select>
+                onValueChange={setPlatform}
+                placeholder={t("Conectar uma rede")}
+                options={state.networks.map((n) => ({ value: n.id, label: n.label }))}
+              />
             </div>
             <Button
               disabled={!!busy}
@@ -327,7 +322,9 @@ export function RedesSociaisClient() {
                         <span>{nomeSalvo(account.channel) ?? account.username}</span>
                         <BotaoRenomearConexao
                           rotulo={nomeSalvo(account.channel) ?? account.username}
-                          onClick={() => setNomeando({ accountId: account.id, aposConectar: false })}
+                          onClick={() =>
+                            setNomeando({ accountId: account.id, aposConectar: false })
+                          }
                         />
                       </div>
                     )}
@@ -363,8 +360,13 @@ export function RedesSociaisClient() {
                       <Button
                         disabled={!!busy || !account.active}
                         onClick={() =>
-                          void perform(account.id, { action: "inbox", account_id: account.id }).then(
-                            (deuCerto) => deuCerto && setNomeando({ accountId: account.id, aposConectar: true }),
+                          void perform(account.id, {
+                            action: "inbox",
+                            account_id: account.id,
+                          }).then(
+                            (deuCerto) =>
+                              deuCerto &&
+                              setNomeando({ accountId: account.id, aposConectar: true }),
                           )
                         }
                       >
@@ -484,7 +486,10 @@ export function RedesSociaisClient() {
               {t("Desvincular perfil")}
             </Button>
           </div>
-          <AlertDialog open={confirmandoDesvincular} onOpenChange={(open) => !open && setConfirmandoDesvincular(false)}>
+          <AlertDialog
+            open={confirmandoDesvincular}
+            onOpenChange={(open) => !open && setConfirmandoDesvincular(false)}
+          >
             <AlertDialogContent>
               <AlertDialogHeader>
                 <AlertDialogTitle>{t("Desvincular o perfil?")}</AlertDialogTitle>

@@ -2,6 +2,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { Combobox } from "@/components/ui/combobox";
 
 import { showApiError } from "@/components/feedback/ApiErrorToast";
 import { Button } from "@/components/ui/button";
@@ -292,21 +293,15 @@ export function DocumentoCanvas({ propostaId, podeRevisar = false, emRascunho = 
               {t("Usar este modelo")}
             </button>
           )}
-          <select
+          <Combobox
             disabled={ocupado}
             defaultValue=""
-            onChange={(e) => e.target.value && void confirmarModelo(e.target.value)}
-            className="rounded-md border px-2 py-1.5 text-sm"
-          >
-            <option value="" disabled>
-              {t("Ou escolha outro modelo")}
-            </option>
-            {opcoesDeModelo.map(([slug, rotulo]) => (
-              <option key={slug} value={slug}>
-                {rotulo}
-              </option>
-            ))}
-          </select>
+            onValueChange={(v) => v && void confirmarModelo(v)}
+            aria-label={t("Ou escolha outro modelo")}
+            className="w-56"
+            placeholder={t("Ou escolha outro modelo")}
+            options={opcoesDeModelo.map(([slug, rotulo]) => ({ value: slug, label: rotulo }))}
+          />
         </div>
       </div>
     );
@@ -327,19 +322,15 @@ export function DocumentoCanvas({ propostaId, podeRevisar = false, emRascunho = 
       {editavel && (
         <div className="flex items-center gap-2 text-sm">
           <span>{t("Modelo do documento")}</span>
-          <select
+          <Combobox
             aria-label={t("Modelo do documento")}
             disabled={ocupado}
             value={doc.modeloSlug}
-            onChange={(e) => trocarModelo(e.target.value)}
-            className="rounded-md border px-2 py-1.5 text-sm"
-          >
-            {opcoesDeModelo.map(([slug, rotulo]) => (
-              <option key={slug} value={slug}>
-                {rotulo}
-              </option>
-            ))}
-          </select>
+            onValueChange={trocarModelo}
+            className="w-56"
+            placeholder={t("Modelo do documento")}
+            options={opcoesDeModelo.map(([slug, rotulo]) => ({ value: slug, label: rotulo }))}
+          />
         </div>
       )}
 

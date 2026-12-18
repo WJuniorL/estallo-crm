@@ -117,12 +117,14 @@ describe("DocumentoCanvas", () => {
     render(<DocumentoCanvas propostaId="p1" />);
     const seletor = await screen.findByRole("combobox");
     expect(seletor).toBeInTheDocument();
+    fireEvent.click(seletor);
     expect(screen.getByRole("option", { name: "Site institucional" })).toBeInTheDocument();
   });
 
   it("o seletor mostra o modelo da empresa", async () => {
     responderDocumento(docBase());
     render(<DocumentoCanvas propostaId="p1" />);
+    fireEvent.click(await screen.findByRole("combobox"));
     expect(await screen.findByRole("option", { name: "Locação" })).toBeInTheDocument();
   });
 
@@ -133,7 +135,7 @@ describe("DocumentoCanvas", () => {
         : { data: docBase() },
     );
     render(<DocumentoCanvas propostaId="p1" />);
-    await screen.findByRole("combobox");
+    fireEvent.click(await screen.findByRole("combobox"));
     expect(screen.queryByRole("option", { name: "Site institucional" })).toBeNull();
     expect(screen.getByRole("option", { name: "Locação" })).toBeInTheDocument();
   });
@@ -152,7 +154,8 @@ describe("DocumentoCanvas", () => {
     );
     render(<DocumentoCanvas propostaId="p1" podeRevisar emRascunho />);
     const seletor = await screen.findByLabelText("Modelo do documento");
-    expect(seletor).toHaveValue("site_institucional");
+    expect(seletor).toHaveAttribute("data-value", "site_institucional");
+    fireEvent.click(seletor);
     expect(screen.getByRole("option", { name: "Site institucional (desligado)" })).toBeInTheDocument();
     expect(screen.queryByRole("option", { name: "Site institucional" })).toBeNull();
   });
@@ -226,7 +229,8 @@ describe("DocumentoCanvas — P1 (edição)", () => {
     responderDocumento(COM_MODELO);
     const confirmar = vi.spyOn(window, "confirm").mockReturnValue(false);
     render(<DocumentoCanvas propostaId="p1" podeRevisar emRascunho />);
-    fireEvent.change(await screen.findByLabelText("Modelo do documento"), { target: { value: "empresa_locacao" } });
+    fireEvent.click(await screen.findByLabelText("Modelo do documento"));
+    fireEvent.click(await screen.findByRole("option", { name: "Locação" }));
     expect(confirmar).toHaveBeenCalled();
     expect(patch).not.toHaveBeenCalled();
     confirmar.mockRestore();
@@ -237,7 +241,8 @@ describe("DocumentoCanvas — P1 (edição)", () => {
     patch.mockResolvedValue({ data: {} });
     const confirmar = vi.spyOn(window, "confirm").mockReturnValue(true);
     render(<DocumentoCanvas propostaId="p1" podeRevisar emRascunho />);
-    fireEvent.change(await screen.findByLabelText("Modelo do documento"), { target: { value: "empresa_locacao" } });
+    fireEvent.click(await screen.findByLabelText("Modelo do documento"));
+    fireEvent.click(await screen.findByRole("option", { name: "Locação" }));
     await waitFor(() =>
       expect(patch).toHaveBeenCalledWith("/api/v1/proposals/p1/modelo", { template_slug: "empresa_locacao", descartar_reescritas: true }),
     );

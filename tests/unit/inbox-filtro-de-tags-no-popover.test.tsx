@@ -142,7 +142,8 @@ describe("a busca dentro do seletor e o E/OU", () => {
     fireEvent.change(busca, { target: { value: "" } });
     expect(within(seletor()!).getByRole("checkbox", { name: /vip/ })).toBeChecked();
     expect(within(seletor()!).getByRole("checkbox", { name: /retorno/ })).toBeChecked();
-    fireEvent.change(screen.getByLabelText("Combinar tags"), { target: { value: "ou" } });
+    fireEvent.click(screen.getByLabelText("Combinar tags"));
+    fireEvent.click(screen.getByRole("option", { name: "Qualquer selecionada (OU)" }));
     fireEvent.click(screen.getByRole("button", { name: "Aplicar filtros" }));
     expect(onChange).toHaveBeenCalledWith(
       expect.objectContaining({ tag: ["vip", "retorno"], tagMode: "ou" }),

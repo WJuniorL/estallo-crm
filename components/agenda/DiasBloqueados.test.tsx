@@ -88,7 +88,8 @@ describe("Dias fora da rotina — fechar e abrir", () => {
     const u = userEvent.setup();
     montar();
 
-    await u.selectOptions(screen.getByTestId("modo-do-dia"), "abrir");
+    await u.click(screen.getByTestId("modo-do-dia"));
+    await u.click(screen.getByRole("option", { name: "Abrir para atendimento" }));
     await u.type(screen.getByLabelText("Dia"), "2026-10-01");
     await u.clear(screen.getByLabelText("Das"));
     await u.type(screen.getByLabelText("Das"), "14:00");
@@ -109,7 +110,8 @@ describe("Dias fora da rotina — fechar e abrir", () => {
     const u = userEvent.setup();
     montar();
 
-    await u.selectOptions(screen.getByTestId("modo-do-dia"), "abrir");
+    await u.click(screen.getByTestId("modo-do-dia"));
+    await u.click(screen.getByRole("option", { name: "Abrir para atendimento" }));
     await u.type(screen.getByLabelText("Dia"), "2026-10-01");
     await u.clear(screen.getByLabelText("Das"));
     await u.type(screen.getByLabelText("Das"), "18:00");
@@ -124,7 +126,8 @@ describe("Dias fora da rotina — fechar e abrir", () => {
     const u = userEvent.setup();
     montar();
 
-    await u.selectOptions(screen.getByTestId("modo-do-dia"), "abrir");
+    await u.click(screen.getByTestId("modo-do-dia"));
+    await u.click(screen.getByRole("option", { name: "Abrir para atendimento" }));
     await u.type(screen.getByLabelText("Dia"), "2026-10-01");
     await u.clear(screen.getByLabelText("Das"));
     await u.type(screen.getByLabelText("Das"), "14:00");
@@ -152,7 +155,8 @@ describe("Dias fora da rotina — fechar e abrir", () => {
     const u = userEvent.setup();
     montar();
 
-    await u.selectOptions(screen.getByTestId("modo-do-dia"), "abrir");
+    await u.click(screen.getByTestId("modo-do-dia"));
+    await u.click(screen.getByRole("option", { name: "Abrir para atendimento" }));
     await u.type(screen.getByLabelText("Dia"), "2026-10-01");
     // Dez anos: é o dedo escorregando na data, e sem teto viraria 520 linhas.
     await u.type(screen.getByLabelText("Repetir toda semana até (opcional)"), "2036-10-01");
@@ -180,7 +184,8 @@ describe("Dias fora da rotina — fechar e abrir", () => {
     montar();
     await screen.findByText(/08\/10\/2026|10\/8\/2026/);
 
-    await u.selectOptions(screen.getByTestId("modo-do-dia"), "abrir");
+    await u.click(screen.getByTestId("modo-do-dia"));
+    await u.click(screen.getByRole("option", { name: "Abrir para atendimento" }));
     await u.type(screen.getByLabelText("Dia"), "2026-10-01");
     await u.clear(screen.getByLabelText("Das"));
     await u.type(screen.getByLabelText("Das"), "14:00");

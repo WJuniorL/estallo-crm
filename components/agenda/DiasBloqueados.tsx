@@ -25,6 +25,7 @@
  * tinha como ser montada pela tela — só por SQL.
  */
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { Combobox } from "@/components/ui/combobox";
 import { useState } from "react";
 
 import { showApiError } from "@/components/feedback/ApiErrorToast";
@@ -69,7 +70,11 @@ function faixa(e: Excecao, t: (s: string) => string): string {
 function datasSemanais(inicio: string, ate: string, teto: number): string[] {
   const fim = new Date(`${ate}T12:00:00Z`).getTime();
   const datas: string[] = [];
-  for (let d = new Date(`${inicio}T12:00:00Z`); d.getTime() <= fim; d.setUTCDate(d.getUTCDate() + 7)) {
+  for (
+    let d = new Date(`${inicio}T12:00:00Z`);
+    d.getTime() <= fim;
+    d.setUTCDate(d.getUTCDate() + 7)
+  ) {
     if (datas.length >= teto) break;
     datas.push(d.toISOString().slice(0, 10));
   }
@@ -100,8 +105,7 @@ export function DiasBloqueados({ podeEditar }: { podeEditar: boolean }) {
 
   const query = useQuery({
     queryKey: ["agenda", "excecoes"],
-    queryFn: async () =>
-      (await apiClient.get<{ data: Excecao[] }>("/api/v1/agenda/excecoes")).data,
+    queryFn: async () => (await apiClient.get<{ data: Excecao[] }>("/api/v1/agenda/excecoes")).data,
   });
 
   const lista = query.data ?? [];
@@ -177,16 +181,18 @@ export function DiasBloqueados({ podeEditar }: { podeEditar: boolean }) {
         <div className="flex flex-wrap items-end gap-2">
           <label className="block">
             <span className="block text-sm">{t("O que fazer")}</span>
-            <select
+            <Combobox
               aria-label={t("O que fazer")}
-              className="mt-1 rounded-md border p-2"
+              className="mt-1"
               data-testid="modo-do-dia"
               value={modo}
-              onChange={(e) => setModo(e.target.value === "abrir" ? "abrir" : "fechar")}
-            >
-              <option value="fechar">{t("Fechar o dia")}</option>
-              <option value="abrir">{t("Abrir para atendimento")}</option>
-            </select>
+              onValueChange={(v) => setModo(v === "abrir" ? "abrir" : "fechar")}
+              placeholder={t("O que fazer")}
+              options={[
+                { value: "fechar", label: t("Fechar o dia") },
+                { value: "abrir", label: t("Abrir para atendimento") },
+              ]}
+            />
           </label>
           <label className="block">
             <span className="block text-sm">{t("Dia")}</span>
@@ -278,7 +284,9 @@ export function DiasBloqueados({ podeEditar }: { podeEditar: boolean }) {
       ) : query.isLoading ? (
         <p>{t("Carregando…")}</p>
       ) : lista.length === 0 ? (
-        <p className="text-sm text-text-muted">{t("Nenhum dia fora da rotina daqui para a frente.")}</p>
+        <p className="text-sm text-text-muted">
+          {t("Nenhum dia fora da rotina daqui para a frente.")}
+        </p>
       ) : (
         <ul className="space-y-1">
           {lista.map((e) => (

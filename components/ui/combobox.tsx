@@ -153,6 +153,7 @@ export function Combobox({
           role="combobox"
           id={rest.id}
           data-testid={rest["data-testid"]}
+          data-value={value}
           aria-expanded={open}
           aria-controls={open ? listaId : undefined}
           aria-label={rest["aria-label"]}
@@ -225,6 +226,7 @@ export function Combobox({
                     // `move`, não `enter`: a lista que rola sob o ponteiro parado não troca a opção ativa.
                     onMouseMove={() => !o.disabled && setAtivo(o.value)}
                     onClick={() => escolher(o)}
+                    data-value={o.value}
                     data-active={i === indiceAtivo || undefined}
                     className="es-option"
                   >

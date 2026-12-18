@@ -1,5 +1,6 @@
 "use client";
 import { AgendasConectadas } from "@/components/agenda/AgendasConectadas";
+import { Combobox } from "@/components/ui/combobox";
 import { PrazosDePresenca } from "@/components/agenda/PrazosDePresenca";
 import { AgendaDosColegas } from "@/components/agenda/AgendaDosColegas";
 import { ClientePelaAgenda } from "@/components/agenda/ClientePelaAgenda";
@@ -194,28 +195,30 @@ function LembreteDoCompromisso({
       </label>
       <label className="grid gap-1 text-xs text-text-muted">
         {t("Canal para enviar os lembretes")}
-        <select
+        <Combobox
           name="reminder_channel_session_id"
+          aria-label={t("Canal para enviar os lembretes")}
           disabled={!ligado || Boolean(erroCanais)}
           defaultValue={tipo.reminder_channel_session_id ?? ""}
           data-testid={`editar-lembrete-canal-${tipo.id}`}
-          className="rounded-md border border-border bg-surface p-2 text-sm text-text disabled:opacity-50"
-        >
-          <option value="">
-            {t("Automático — conversa da reserva ou único canal disponível")}
-          </option>
-          {tipo.reminder_channel_session_id &&
-          !canais.some((c) => c.id === tipo.reminder_channel_session_id) ? (
-            <option value={tipo.reminder_channel_session_id}>
-              {t("Canal configurado indisponível — escolha outro")}
-            </option>
-          ) : null}
-          {canais.map((c) => (
-            <option key={c.id} value={c.id}>
-              {c.nome}
-            </option>
-          ))}
-        </select>
+          placeholder={t("Automático — conversa da reserva ou único canal disponível")}
+          options={[
+            {
+              value: "",
+              label: t("Automático — conversa da reserva ou único canal disponível"),
+            },
+            ...(tipo.reminder_channel_session_id &&
+            !canais.some((c) => c.id === tipo.reminder_channel_session_id)
+              ? [
+                  {
+                    value: tipo.reminder_channel_session_id,
+                    label: t("Canal configurado indisponível — escolha outro"),
+                  },
+                ]
+              : []),
+            ...canais.map((c) => ({ value: c.id, label: c.nome })),
+          ]}
+        />
         <span>
           {t(
             "O canal escolhido vale para todas as reservas deste tipo, inclusive as criadas manualmente. Se ele não puder enviar, a equipe recebe um aviso; o sistema não troca de número sozinho.",
@@ -264,21 +267,23 @@ function LembreteDoCompromisso({
                 </label>
                 <label className="flex min-w-28 flex-col gap-1 text-xs text-text-muted">
                   <span className="sr-only">{t("Unidade")}</span>
-                  <select
+                  <Combobox
+                    aria-label={t("Unidade")}
                     disabled={!ligado}
                     value={c.unidade}
-                    onChange={(e) => mudarUnidade(c.id, e.target.value as UnidadeDeAntecedencia)}
+                    onValueChange={(v) => mudarUnidade(c.id, v as UnidadeDeAntecedencia)}
                     data-testid={
                       i === 0
                         ? `editar-lembrete-unidade-${tipo.id}`
                         : `editar-lembrete-unidade-${tipo.id}-${i}`
                     }
-                    className="rounded-md border border-border bg-surface p-2 text-sm text-text disabled:opacity-50"
-                  >
-                    <option value="minutos">{t("minutos")}</option>
-                    <option value="horas">{t("horas")}</option>
-                    <option value="dias">{t("dias")}</option>
-                  </select>
+                    placeholder={t("Unidade")}
+                    options={[
+                      { value: "minutos", label: t("minutos") },
+                      { value: "horas", label: t("horas") },
+                      { value: "dias", label: t("dias") },
+                    ]}
+                  />
                 </label>
                 <span className="pb-2 text-xs text-text-muted">{t("antes")}</span>
                 {ligado && cartoes.length > 1 ? (
@@ -481,18 +486,14 @@ export function TiposDeAgendamentoClient({
               </label>
               <label className="flex flex-col gap-1 text-xs font-medium text-text-muted">
                 {t("Categoria")}
-                <select
+                <Combobox
                   data-testid="novo-tipo-categoria"
+                  aria-label={t("Categoria")}
                   value={rascunho.category}
-                  onChange={(e) => setRascunho((r) => ({ ...r, category: e.target.value }))}
-                  className="rounded-md border border-border bg-surface-elevated p-2 text-sm text-text outline-hidden focus:border-border-strong"
-                >
-                  {CATEGORIAS.map((c) => (
-                    <option key={c.valor} value={c.valor}>
-                      {t(c.rotulo)}
-                    </option>
-                  ))}
-                </select>
+                  onValueChange={(v) => setRascunho((r) => ({ ...r, category: v }))}
+                  placeholder={t("Categoria")}
+                  options={CATEGORIAS.map((c) => ({ value: c.valor, label: t(c.rotulo) }))}
+                />
               </label>
               <label className="flex flex-col gap-1 text-xs font-medium text-text-muted">
                 {t("Duração (minutos)")}
@@ -510,18 +511,14 @@ export function TiposDeAgendamentoClient({
               </label>
               <label className="flex flex-col gap-1 text-xs font-medium text-text-muted">
                 {t("Onde acontece")}
-                <select
+                <Combobox
                   data-testid="novo-tipo-local"
+                  aria-label={t("Onde acontece")}
                   value={rascunho.location_kind}
-                  onChange={(e) => setRascunho((r) => ({ ...r, location_kind: e.target.value }))}
-                  className="rounded-md border border-border bg-surface-elevated p-2 text-sm text-text outline-hidden focus:border-border-strong"
-                >
-                  {LOCAIS.map((l) => (
-                    <option key={l.valor} value={l.valor}>
-                      {t(l.rotulo)}
-                    </option>
-                  ))}
-                </select>
+                  onValueChange={(v) => setRascunho((r) => ({ ...r, location_kind: v }))}
+                  placeholder={t("Onde acontece")}
+                  options={LOCAIS.map((l) => ({ value: l.valor, label: t(l.rotulo) }))}
+                />
               </label>
               <label className="flex flex-col gap-1 text-xs font-medium text-text-muted sm:col-span-2">
                 {/* ⚠️ SEM RESPONSÁVEL NÃO HÁ AGENDA. `lib/agenda/consulta.ts` exige
@@ -529,21 +526,17 @@ export function TiposDeAgendamentoClient({
                     `sem_responsavel` e a tela de marcar não oferece horário nenhum.
                     Era exatamente o estado dos três tipos semeados. */}
                 {t("Quem atende (sem isto, não há horário para oferecer)")}
-                <select
+                <Combobox
                   data-testid="novo-tipo-dono"
+                  aria-label={t("Quem atende (sem isto, não há horário para oferecer)")}
                   value={rascunho.default_owner_user_id}
-                  onChange={(e) =>
-                    setRascunho((r) => ({ ...r, default_owner_user_id: e.target.value }))
-                  }
-                  className="rounded-md border border-border bg-surface-elevated p-2 text-sm text-text outline-hidden focus:border-border-strong"
-                >
-                  <option value="">{t("Definir depois")}</option>
-                  {pessoas.map((p) => (
-                    <option key={p.id} value={p.id}>
-                      {p.nome}
-                    </option>
-                  ))}
-                </select>
+                  onValueChange={(v) => setRascunho((r) => ({ ...r, default_owner_user_id: v }))}
+                  placeholder={t("Definir depois")}
+                  options={[
+                    { value: "", label: t("Definir depois") },
+                    ...pessoas.map((p) => ({ value: p.id, label: p.nome })),
+                  ]}
+                />
               </label>
               <div className="flex justify-end gap-2 sm:col-span-2">
                 <Button type="button" variant="ghost" size="sm" onClick={() => setCriando(false)}>
@@ -814,19 +807,17 @@ export function TiposDeAgendamentoClient({
                   </label>
                   <label className="flex flex-col gap-1 text-xs text-text-muted">
                     {t("Quem atende")}
-                    <select
+                    <Combobox
                       name="default_owner_user_id"
+                      aria-label={t("Quem atende")}
                       defaultValue={tipo.default_owner_user_id ?? ""}
                       data-testid={`editar-dono-${tipo.id}`}
-                      className="rounded-md border border-border bg-surface-elevated p-2 text-sm text-text"
-                    >
-                      <option value="">{t("Sem responsável")}</option>
-                      {pessoas.map((p) => (
-                        <option key={p.id} value={p.id}>
-                          {p.nome}
-                        </option>
-                      ))}
-                    </select>
+                      placeholder={t("Sem responsável")}
+                      options={[
+                        { value: "", label: t("Sem responsável") },
+                        ...pessoas.map((p) => ({ value: p.id, label: p.nome })),
+                      ]}
+                    />
                   </label>
                   <label className="flex flex-col gap-1 text-xs text-text-muted">
                     {t("Preço padrão")}

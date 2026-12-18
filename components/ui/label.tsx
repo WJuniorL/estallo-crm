@@ -28,7 +28,9 @@ import { cn } from "@/lib/utils"
 // o `leading-none` — decisão de design, não de migração, e por isso não foi
 // tomada aqui.
 const labelVariants = cva(
-  "inline-block text-sm font-medium leading-none peer-disabled:cursor-not-allowed peer-disabled:opacity-70"
+  // Rótulo do Design System v2 (`.es-label`): 15px, peso 600, linha 1,4. O
+  // `leading-none` saiu — era a decisão de design que o comentário acima deixava pendente.
+  "inline-block text-[length:var(--ui-text-body)] font-semibold leading-(--ui-line-control) peer-disabled:cursor-not-allowed peer-disabled:opacity-70"
 )
 
 const Label = React.forwardRef<

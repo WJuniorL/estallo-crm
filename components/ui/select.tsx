@@ -27,7 +27,7 @@ const SelectTrigger = React.forwardRef<
       // `h-9`: assim o seletor que o chamador dimensionou à mão não muda.
       //
       // `lg:` é o mesmo corte de `components/ui/button.tsx`.
-      "flex h-9 min-h-11 w-full items-center justify-between rounded-md border border-input bg-transparent px-3 py-2 text-sm whitespace-nowrap shadow-sm ring-offset-background focus:ring-1 focus:ring-ring focus:outline-hidden disabled:cursor-not-allowed disabled:opacity-50 data-[placeholder]:text-muted-foreground lg:min-h-0 [&>span]:line-clamp-1",
+      "flex h-10 min-h-11 w-full items-center justify-between rounded-md border border-(--ui-control-border) bg-(--ui-control-bg) px-3 py-2 text-[length:var(--ui-text-body)] whitespace-nowrap text-text focus:border-(--ui-focus) focus:ring-1 focus:ring-(--ui-focus) focus:outline-hidden enabled:hover:border-(--ui-focus) disabled:cursor-not-allowed disabled:border-(--ui-disabled-border) disabled:bg-(--ui-disabled-bg) disabled:text-(--ui-disabled-fg) aria-[invalid=true]:border-(--ui-danger-border) data-[placeholder]:text-(--ui-placeholder) lg:min-h-0 [&>span]:line-clamp-1",
       className,
     )}
     {...props}
@@ -76,7 +76,7 @@ const SelectContent = React.forwardRef<
     <SelectPrimitive.Content
       ref={ref}
       className={cn(
-        "ds-painel relative z-50 max-h-(--radix-select-content-available-height) min-w-[8rem] origin-(--radix-select-content-transform-origin) overflow-x-hidden overflow-y-auto rounded-md border bg-popover text-popover-foreground shadow-md",
+        "ds-painel relative z-50 max-h-(--radix-select-content-available-height) min-w-[8rem] origin-(--radix-select-content-transform-origin) overflow-x-hidden overflow-y-auto rounded-lg border border-(--ui-control-border) bg-surface-elevated text-text shadow-lg",
         position === "popper" &&
           "data-[side=bottom]:translate-y-1 data-[side=left]:-translate-x-1 data-[side=right]:translate-x-1 data-[side=top]:-translate-y-1",
         className,
@@ -106,7 +106,10 @@ const SelectLabel = React.forwardRef<
 >(({ className, ...props }, ref) => (
   <SelectPrimitive.Label
     ref={ref}
-    className={cn("px-2 py-1.5 text-sm font-semibold", className)}
+    className={cn(
+      "px-3 pt-2 pb-1 text-[length:var(--ui-text-secondary)] font-semibold text-text-muted",
+      className,
+    )}
     {...props}
   />
 ));
@@ -123,20 +126,22 @@ const SelectItem = React.forwardRef<
   <SelectPrimitive.Item
     ref={ref}
     className={cn(
-      "group relative flex w-full cursor-default items-center rounded-sm py-1.5 pr-8 pl-2 text-sm outline-hidden select-none focus:bg-accent dark:focus:bg-accent-700 focus:text-accent-foreground data-[disabled]:pointer-events-none data-[disabled]:opacity-50",
+      // Percorrida ≠ escolhida, como no Combobox: a percorrida é contorno e
+      // fundo de hover, a escolhida é fundo e cor de seleção.
+      "group relative flex min-h-10 w-full cursor-default items-center rounded-sm border border-transparent py-2 pr-9 pl-3 text-[length:var(--ui-text-body)] outline-hidden select-none data-[disabled]:pointer-events-none data-[disabled]:text-(--ui-disabled-fg) data-[highlighted]:bg-(--ui-hover-bg) data-[highlighted]:outline-2 data-[highlighted]:-outline-offset-2 data-[highlighted]:outline-(--ui-focus) data-[state=checked]:border-(--ui-selected-border) data-[state=checked]:bg-(--ui-selected-bg) data-[state=checked]:text-(--ui-selected-fg)",
       descricao && "flex-col items-start gap-0.5 py-2",
       className,
     )}
     {...props}
   >
-    <span className="absolute top-2.5 right-2 flex h-3.5 w-3.5 items-center justify-center">
+    <span className="absolute top-1/2 right-3 flex h-4 w-4 -translate-y-1/2 items-center justify-center">
       <SelectPrimitive.ItemIndicator>
         <Check className="h-4 w-4" />
       </SelectPrimitive.ItemIndicator>
     </span>
     <SelectPrimitive.ItemText>{children}</SelectPrimitive.ItemText>
     {descricao && (
-      <span className="text-xs text-muted-foreground group-focus:text-accent-foreground">
+      <span className="text-[length:var(--ui-text-secondary)] text-text-muted group-data-[state=checked]:text-inherit">
         {descricao}
       </span>
     )}
@@ -150,7 +155,7 @@ const SelectSeparator = React.forwardRef<
 >(({ className, ...props }, ref) => (
   <SelectPrimitive.Separator
     ref={ref}
-    className={cn("-mx-1 my-1 h-px bg-muted", className)}
+    className={cn("-mx-1 my-1 h-px bg-border", className)}
     {...props}
   />
 ));

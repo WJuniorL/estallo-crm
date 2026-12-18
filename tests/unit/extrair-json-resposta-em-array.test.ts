@@ -1,7 +1,6 @@
 import { describe, expect, it, vi } from "vitest";
 
 import { parseLeituraDoValidador } from "../../lib/agent-engine/agent/flow-validate";
-import { parseFollowupClassification, parsePlanoDeEsperas } from "../../lib/agent-engine/agent/followup-flow-classify";
 import { parseIntentVerdict } from "../../lib/agent-engine/agent/intent-classifier";
 import type { Logger } from "../../lib/agent-engine/obs/logger";
 import { parseJailbreakClassification } from "../../lib/agent-engine/guardrails/jailbreak/classifier";
@@ -50,16 +49,6 @@ describe("os leitores leem a resposta inteira dentro de array, como o recorte an
     expect(parseLeituraDoValidador(RESPOSTA_EM_ARRAY('{"respostas":[{"campo":"ano","valor":"2020"}]}'))).toEqual({
       respostas: [{ campo: "ano", valor: "2020" }],
     });
-  });
-
-  it("followup-flow-classify — classe", () => {
-    expect(parseFollowupClassification(RESPOSTA_EM_ARRAY('{"class":"hot"}'), ["hot", "cold"])).toBe("hot");
-  });
-
-  it("followup-flow-classify — plano de esperas", () => {
-    expect(
-      parsePlanoDeEsperas(RESPOSTA_EM_ARRAY('{"esperas":[{"node_id":"n1","aguardar_ms":1000,"motivo":"m"}]}'), ["n1"]),
-    ).toEqual([{ node_id: "n1", aguardar_ms: 1000, motivo: "m" }]);
   });
 
   it("intent-classifier", () => {

@@ -29,7 +29,7 @@
  *     `docs/runbooks/custo-e-cota-do-supabase.md` traz o comando para quem
  *     decidir pagar o lock;
  *   - **não audita rodada vazia.** Varredura que não apagou nada não é mutação
- *     (mesmo critério do snooze-watcher, do followup-flow-worker e do
+ *     (mesmo critério do snooze-watcher, do automation-worker e do
  *     recover-stuck-messages). Um cron diário que auditasse sempre seria mais
  *     uma fonte do problema que ele existe para resolver. A ÚNICA exceção é a
  *     rodada que FALHOU: sem ela, uma poda que parou de funcionar num clone
@@ -89,7 +89,7 @@ import {
   type ResultadoDaVarredura,
 } from "@/lib/lgpd/cascata";
 import { createAdminClient } from "@/lib/supabase/admin";
-import { EXECUTION_RETENTION_DEFAULTS } from "@/lib/followup/execution-retention";
+import { EXECUTION_RETENTION_DEFAULTS } from "@/lib/automation/retencao-do-historico";
 
 export const dynamic = "force-dynamic";
 

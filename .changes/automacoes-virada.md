@@ -7,4 +7,4 @@ A automação ganhou o gatilho "cliente ficou um tempo sem responder" (em minuto
 
 ## Requer atenção
 
-Depois de atualizar, rode a conversão dos fluxos de follow-up (`scripts/converter-followups.ts`; sem `--aplicar` ele só simula). Cada fluxo vira uma automação; o que não tem equivalente nasce desligado, com o motivo num aviso na Central. **As execuções de follow-up em andamento são canceladas**, e esses contatos não recebem as mensagens que faltavam. O gatilho de silêncio passa a disparar uma vez por período sem resposta.
+Os fluxos de follow-up já foram convertidos em automações (o script de conversão foi removido junto com o motor antigo). Cada fluxo virou uma automação; o que não tem equivalente nasce desligado, com o motivo num aviso na Central. **As execuções de follow-up em andamento são canceladas**, e esses contatos não recebem as mensagens que faltavam. O gatilho de silêncio passa a disparar uma vez por período sem resposta.

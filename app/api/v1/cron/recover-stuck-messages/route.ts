@@ -226,7 +226,7 @@ async function handle(req: NextRequest): Promise<Response> {
   }
 
   // Varredura que não marcou nada não é mutação e não ocupa linha de auditoria
-  // (mesmo critério do snooze-watcher e do followup-flow-worker).
+  // (mesmo critério do snooze-watcher e do automation-worker).
   if (result.failed > 0) {
     void audit({
       action: "message.recover_stuck_run",

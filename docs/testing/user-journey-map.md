@@ -1078,7 +1078,7 @@ processo, sem contexto de browser, sem cookie: é literalmente o comando que
 `page.request` compartilharia o contexto do teste e provaria menos, já que a
 rota está em `PUBLIC_PATHS` justamente porque quem a chama não tem sessão.
 
-Spec: `tests/e2e/relogio-http-cron-externo.spec.ts` (`SPECS_PARTE_1`).
+Spec: `tests/e2e/relogio-http-cron-externo.spec.ts` — removida em 17/12/2026 junto com o motor de Follow-up que ela exercitava.
 
 | #     | Caso                               | Expectativa                                       | Resultado |
 | ----- | ---------------------------------- | ------------------------------------------------- | --------- |

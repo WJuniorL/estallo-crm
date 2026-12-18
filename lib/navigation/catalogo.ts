@@ -513,21 +513,10 @@ export const NAV_CATALOG = [
   },
   {
     // A página única de automações (regras QUANDO / SE / ENTÃO, com espera e histórico).
-    // O motor de Follow-up logo abaixo é o antigo: sai quando as automações dele forem
-    // convertidas (ver o plano de unificação).
+    // Ela absorveu o antigo Follow-up; `/app/ai/followups` redireciona para cá.
     href: "/app/automations",
     label: "Automações",
     description: "Regras que agem sozinhas: quando algo acontece, se uma condição valer, o sistema faz — e espera, se precisar.",
-    icon: "FlowArrow",
-    group: "ia",
-    section: "Montar o agente",
-    minRole: "manager",
-    sidebar: true,
-  },
-  {
-    href: "/app/ai/followups",
-    label: "Follow-up",
-    description: "Como o agente retoma uma conversa que esfriou, para nenhuma morrer no silêncio.",
     icon: "FlowArrow",
     group: "ia",
     section: "Montar o agente",

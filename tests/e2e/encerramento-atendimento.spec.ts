@@ -1,4 +1,4 @@
-import { createSupabaseSilenceSweepDb } from "../../lib/followup/silence-sweep";
+import { createSupabaseSilenceSweepDb } from "../../lib/automation/silencio-db";
 import { randomUUID } from "node:crypto";
 import { createServer } from "node:http";
 import { mkdirSync } from "node:fs";

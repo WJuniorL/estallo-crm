@@ -226,14 +226,11 @@ export function DetalheDoCompromisso({
                   <p className="mt-2 text-sm">{a.recovery.cancel_reason}</p>
                 ) : null}
                 {a.recovery.enrollment_id ? (
-                  <Link
-                    className="underline"
-                    href={`/app/ai/followups/enrollments/${a.recovery.enrollment_id}`}
-                  >
+                  <Link className="underline" href="/app/automations">
                     {t("Abrir acompanhamento")}
                   </Link>
                 ) : (
-                  <Link className="underline" href="/app/ai/followups">
+                  <Link className="underline" href="/app/automations">
                     {t("Revisar acompanhamentos")}
                   </Link>
                 )}
@@ -243,7 +240,7 @@ export function DetalheDoCompromisso({
                 <p>
                   {t("Falta confirmada. O resultado da recuperação ainda não está disponível.")}
                 </p>
-                <Link className="underline" href="/app/ai/followups">
+                <Link className="underline" href="/app/automations">
                   {t("Revisar acompanhamentos")}
                 </Link>
               </div>

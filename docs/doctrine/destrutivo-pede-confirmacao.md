@@ -18,10 +18,10 @@ canvas custa o turno.
 
 ## O caso que originou a regra (issue #700)
 
-No builder de follow-up, o botão de excluir a **seleção** (nó ou aresta) e o botão de excluir o
+No builder de follow-up (removido em 17/12/2026, com o motor antigo), o botão de excluir a **seleção** (nó ou aresta) e o botão de excluir o
 **fluxo inteiro** dividem o mesmo assento da barra: mesmo ícone de lixeira, mesma cor destrutiva,
-mesmo tamanho, a poucos pixels de distância — em
-`app/app/ai/followups/[id]/_components/PublishBar.tsx`.
+mesmo tamanho, a poucos pixels de distância — na
+barra de publicação do builder.
 
 Só um dos dois pedia confirmação. O arranjo resultante é o pior possível entre dois irmãos: o
 botão mais à mão (o que existe para limpar o que o operador acabou de selecionar) disparava a
@@ -58,12 +58,9 @@ O padrão da casa é o `AlertDialog` de `components/ui/alert-dialog`, o mesmo de
 
 ## Verificação
 
-O contrato do call-site é medido em teste, não em prosa:
-`app/app/ai/followups/[id]/_components/PublishBar.test.tsx` fixa que nada é excluído antes da
+O contrato do call-site é medido em teste, não em prosa: o teste do call-site fixa que nada é excluído antes da
 confirmação, que cancelar não exclui, que confirmar exclui uma vez, e que o diálogo nomeia o
-alvo conforme a seleção. Do lado do canvas,
-`tests/unit/followup-excluir-no-leva-as-arestas.test.ts` garante que apagar o nó continua levando
-as arestas ligadas — a frase que a confirmação promete.
+alvo conforme a seleção.
 
 Não há gate de varredura: a regra se cobra na revisão de quem adiciona o próximo botão
 destrutivo e nos testes do call-site. Um alerta que só existe para telas já corrigidas não

@@ -10,6 +10,9 @@
  * rodízio por organização, só organização `active` — a org parada não avança
  * regra nenhuma.
  *
+ * Junto vão duas rotinas que não são regra (`rotinas-do-minuto`): a varredura de
+ * confirmação de presença da agenda e o prazo dos roteiros de atendimento.
+ *
  * Auth: Bearer INTERNAL_CRON_SECRET|INTERNAL_SECRET, fail-closed. Audit só
  * quando a rodada fez alguma coisa: 1×/min sem nada para fazer não é mutação.
  */
@@ -19,6 +22,7 @@ import type { NextRequest } from "next/server";
 import { ok, fail } from "@/lib/api/wrappers";
 import { audit } from "@/lib/audit";
 import { autorizaCron } from "@/lib/auth/cron-auth";
+import { rodarRotinasDoMinuto } from "@/lib/automation/rotinas-do-minuto";
 import { rodarWorkerDeAutomacoes } from "@/lib/automation/run-worker";
 import { varrerConversasParadas } from "@/lib/automation/silencio-de-conversa";
 import { logger } from "@/lib/logger";
@@ -34,7 +38,12 @@ async function handle(req: NextRequest): Promise<Response> {
   try {
     const admin = createAdminClient();
     const paradas = await varrerConversasParadas(admin);
-    const resumo = { ...(await rodarWorkerDeAutomacoes(admin)), conversas_paradas: paradas.emitidos };
+    const rotinas = await rodarRotinasDoMinuto(admin, requestId);
+    const resumo = {
+      ...(await rodarWorkerDeAutomacoes(admin)),
+      conversas_paradas: paradas.emitidos,
+      ...rotinas,
+    };
     if (resumo.reclamados > 0 || paradas.emitidos > 0) {
       void audit({
         action: "automation.worker_run",

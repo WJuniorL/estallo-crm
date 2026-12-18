@@ -168,20 +168,26 @@ const DESCRICAO = (p: Produtor) => `${p.arquivo}:${p.linha} — ${p.trecho}`;
 describe("produtor de aviso de compromisso checa anonimização", () => {
   const reais = produtores(fontesVigiadas());
 
-  it("a sonda enxerga os produtores que existem (sem isto, o verde seria vazio)", () => {
-    // Guarda de vacuidade: uma sonda que deixasse de reconhecer os dois formatos
-    // devolveria lista vazia e passaria — o pior resultado possível para uma
-    // guarda, e o modo de falha que ela existe para não ter.
-    expect(reais.length, "a sonda não reconheceu produtor nenhum").toBeGreaterThanOrEqual(2);
-    expect(reais.map((p) => p.arquivo)).toEqual(
-      expect.arrayContaining([
-        "lib/followup/engine.ts",
-        "lib/followup/no-show-recuperacao-esgotada.ts",
-      ]),
-    );
-    // Os dois formatos aparecem: o do PostgREST e o do SQL.
-    expect(reais.some((p) => p.trecho.includes("insert into"))).toBe(true);
-    expect(reais.some((p) => p.trecho.includes(".from("))).toBe(true);
+  it("a sonda reconhece os DOIS formatos (sem isto, o verde seria vazio)", () => {
+    // Guarda de vacuidade. Os dois produtores reais em TypeScript (o motor e a recuperação de
+    // falta do Follow-up) foram removidos junto com ele — hoje a escrita mora em SQL
+    // (`fn_appointment_recover`). A sonda segue de pé para o próximo produtor em .ts, e esta
+    // prova que ela ainda o reconheceria nos dois formatos: PostgREST e SQL.
+    const fontes = new Map<string, string>([
+      [
+        "lib/fixture/postgrest.ts",
+        `async function a(admin: Admin) {
+           await admin.from("agent_inbox_items").insert({ kind: "x", ref_kind: "appointment", ref_id: c });
+         }`,
+      ],
+      [
+        "lib/fixture/sql.ts",
+        "export const q = \`insert into agent_inbox_items (kind, ref_kind) select 'x', 'appointment'\`;\n",
+      ],
+    ]);
+    const achados = produtores(fontes);
+    expect(achados.some((p) => p.trecho.includes(".from("))).toBe(true);
+    expect(achados.some((p) => p.trecho.includes("insert into"))).toBe(true);
   });
 
   it("⭐ nenhum deles escreve sem checar `is_anonymized`", () => {

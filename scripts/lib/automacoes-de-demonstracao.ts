@@ -1,7 +1,7 @@
 /**
  * As regras de automação e o histórico que o seed de demonstração grava.
  *
- * ⚠️ VIVE FORA DO SEEDER PELO MESMO MOTIVO DO GRAFO (`grafo-de-demonstracao.ts`):
+ * ⚠️ VIVE FORA DO SEEDER:
  * o seeder roda `main()` ao ser importado, e aqui é só dado. É o que deixa
  * `tests/unit/automacoes-de-demonstracao-sao-coerentes.test.ts` passar cada regra
  * pelo `createAutomationRuleSchema` e cada condição pelo `evaluateConditions` de

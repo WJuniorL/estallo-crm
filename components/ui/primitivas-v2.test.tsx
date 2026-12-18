@@ -69,7 +69,11 @@ describe("Button", () => {
 
   it("alvo de toque de 44px abaixo de lg em todos os tamanhos", () => {
     for (const size of ["sm", "default", "md", "lg", "icon"] as const) {
-      const { unmount } = render(<Button size={size}>x</Button>);
+      const { unmount } = render(
+        <Button size={size} type="button" onClick={() => {}}>
+          x
+        </Button>,
+      );
       expect(screen.getByRole("button").className).toContain("h-11");
       unmount();
     }

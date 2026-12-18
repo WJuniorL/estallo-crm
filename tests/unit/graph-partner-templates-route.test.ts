@@ -171,14 +171,14 @@ describe("rota de modelos do canal parceiro Graph", () => {
 
   it("apagar modelo em uso responde 409 com onde ele está, e não apaga", async () => {
     h.espelho = [{ id: "tpl-1", name: "boas_vindas", language: "pt_BR" }];
-    h.tabelas.followup_flow_pointers = [
-      { name: "Remarketing", active_version_id: null, draft_graph: { t: "tpl-1" } },
+    h.tabelas.automation_rules = [
+      { name: "Remarketing", actions: [{ config: { template_id: "tpl-1" } }] },
     ];
     const r = await post({ acao: "apagar", name: "boas_vindas", language: "pt_BR" });
     expect(r.status).toBe(409);
     const j = (await r.json()) as { error: { code: string; details: { usos: string[] } } };
     expect(j.error.code).toBe("template_in_use");
-    expect(j.error.details.usos).toEqual(["Follow-up «Remarketing»"]);
+    expect(j.error.details.usos).toEqual(["Automação «Remarketing»"]);
     expect(h.remove).not.toHaveBeenCalled();
     expect(h.audit).not.toHaveBeenCalled();
   });

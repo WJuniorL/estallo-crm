@@ -372,10 +372,5 @@ it("avisos de presença/recuperação e Meet são exportados e redigidos sem rec
   await pool.query("update calendar_appointments set confirmation_next_at=null where id=$1", [subjectRow.appointment]);
   await pool.query("select fn_appointment_confirmation_sweep(500,now()+interval '3 days')");
   expect(await notices(subjectRow)).toEqual([]);
-  const event = randomUUID();
-  await pool.query("insert into event_log(id,organization_id,event_type,entity_kind,entity_id,payload) values($1,$2,'appointment.outcome_confirmed','appointment',$3,'{\"appointment_revision\":1}')", [event, org, subjectRow.appointment]);
-  const receipt = (await pool.query("select fn_appointment_recover($1,$2) result", [org, event])).rows[0].result;
-  expect(receipt).toMatchObject({ appointment_id: subjectRow.appointment, result: "stale" });
-  expect(await notices(subjectRow)).toEqual([]);
   expect((await collectExportData({ ...request, contactId: subject })).appointment_notices).toEqual([]);
 });

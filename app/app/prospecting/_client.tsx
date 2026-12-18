@@ -77,7 +77,6 @@ const labels: Record<string, string> = {
   replied: "Respondeu",
   qualified: "Qualificado",
 };
-const selectClass = "h-10 w-full rounded-md border border-input bg-background px-3 text-sm";
 const emptyConfig: CampaignConfig = {
   agent_id: "",
   channel_session_id: "",

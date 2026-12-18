@@ -96,10 +96,10 @@ export function EditorDePermissoes({ modo, valor, onChange, canais, funis, herda
 
   return (
     <div className="flex flex-col gap-6">
-      <div className="overflow-x-auto rounded-md border">
+      <div className="max-h-[40vh] overflow-auto rounded-md border">
         <table className="w-full min-w-[620px] text-sm">
           <caption className="sr-only">{t("Permissões por módulo")}</caption>
-          <thead className="bg-muted/50 text-left">
+          <thead className="sticky top-0 z-10 bg-muted text-left">
             <tr>
               <th scope="col" className="px-3 py-2 font-medium">{t("Módulo")}</th>
               <th scope="col" className="px-3 py-2 font-medium">{t("O que vê")}</th>

@@ -55477,7 +55477,7 @@ returns setof uuid language sql stable security definer set search_path = public
    group by c.contact_id, r.canais having not bool_or(c.channel_session_id = any (r.canais));
 $$;
 revoke execute on function public.fn_contatos_fora_dos_meus_canais() from public, anon;
-grant execute on function public.fn_contatos_fora_dos_meus_canais() to authenticated, service_role;
+grant execute on function public.fn_contatos_fora_dos_meus_canais() to service_role;
 
 -- As duas perguntas que as funções SECURITY DEFINER chamadas pela sessão precisam fazer (nelas a RLS não vale).
 -- Sem sessão (worker com a chave de serviço) não há recorte a aplicar.
@@ -55559,18 +55559,8 @@ revoke all on function public.fn_can_view_lead(uuid, uuid) from public, anon;
 grant execute on function public.fn_can_view_lead(uuid, uuid) to authenticated, service_role;
 
 -- ── As policies das tabelas-raiz ─────────────────────────────────────────────
+-- recorte_permissoes e *_select_recorte de conversations, crm_leads e contacts: na versão final, no bloco da migration 0752.
 
-drop policy if exists recorte_permissoes on public.conversations;
-create policy recorte_permissoes on public.conversations as restrictive for all to authenticated
-  using (
-    organization_id in (select public.fn_orgs_sem_recorte())
-    or (select public.fn_is_platform_admin())
-    or otis_user_id = (select auth.uid())
-    or exists (select 1 from public.fn_meus_recortes() r
-                where r.organization_id = conversations.organization_id
-                  and (r.canais = '{}' or conversations.channel_session_id = any (r.canais))
-                  and public.fn_alcanca_dono(r.conversas, conversations.assigned_to_user_id, r.eu, r.colegas))
-  );
 drop policy if exists recorte_permissoes_delete on public.conversations;
 create policy recorte_permissoes_delete on public.conversations as restrictive for delete to authenticated
   using (
@@ -55579,23 +55569,7 @@ create policy recorte_permissoes_delete on public.conversations as restrictive f
     or exists (select 1 from public.fn_meus_recortes() r
                 where r.organization_id = conversations.organization_id and r.exclui_conversas)
   );
--- Junto com a irmã de crm_leads, a ÚNICA coisa que amplia: o nível escolhido pelo administrador vence visibility_mode.
-drop policy if exists conversations_select_recorte on public.conversations;
-create policy conversations_select_recorte on public.conversations for select to authenticated
-  using (exists (select 1 from public.fn_meus_recortes() r
-                  where r.organization_id = conversations.organization_id
-                    and public.fn_alcanca_dono(r.conversas, conversations.assigned_to_user_id, r.eu, r.colegas)));
 
-drop policy if exists recorte_permissoes on public.crm_leads;
-create policy recorte_permissoes on public.crm_leads as restrictive for all to authenticated
-  using (
-    organization_id in (select public.fn_orgs_sem_recorte())
-    or (select public.fn_is_platform_admin())
-    or exists (select 1 from public.fn_meus_recortes() r
-                where r.organization_id = crm_leads.organization_id
-                  and (r.funis = '{}' or crm_leads.pipeline_id = any (r.funis))
-                  and public.fn_alcanca_dono(r.negocios, crm_leads.owner_user_id, r.eu, r.colegas))
-  );
 drop policy if exists recorte_permissoes_delete on public.crm_leads;
 create policy recorte_permissoes_delete on public.crm_leads as restrictive for delete to authenticated
   using (
@@ -55604,26 +55578,8 @@ create policy recorte_permissoes_delete on public.crm_leads as restrictive for d
     or exists (select 1 from public.fn_meus_recortes() r
                 where r.organization_id = crm_leads.organization_id and r.exclui_negocios)
   );
-drop policy if exists crm_leads_select_recorte on public.crm_leads;
-create policy crm_leads_select_recorte on public.crm_leads for select to authenticated
-  using (exists (select 1 from public.fn_meus_recortes() r
-                  where r.organization_id = crm_leads.organization_id
-                    and public.fn_alcanca_dono(r.negocios, crm_leads.owner_user_id, r.eu, r.colegas)));
 
--- Contato: pelo próprio nível, ou porque a pessoa enxerga uma conversa ou um negócio dele (senão a conversa permitida
--- apareceria sem nome).
-drop policy if exists recorte_permissoes on public.contacts;
-create policy recorte_permissoes on public.contacts as restrictive for all to authenticated
-  using (
-    organization_id in (select public.fn_orgs_sem_recorte())
-    or (select public.fn_is_platform_admin())
-    or id in (select public.fn_contatos_por_item_do_recorte())
-    or (exists (select 1 from public.fn_meus_recortes() r
-                 where r.organization_id = contacts.organization_id
-                   and public.fn_alcanca_dono(r.contatos, contacts.carteira_user_id, r.eu, r.colegas))
-        and id not in (select public.fn_contatos_fora_dos_meus_canais()))
-  );
--- A versão por linha que a policy acima substituiu (só existiu em bancos de desenvolvimento).
+-- A versão por linha da policy de contatos (só existiu em bancos de desenvolvimento).
 drop function if exists public.fn_contato_fora_dos_canais(uuid, uuid[]);
 drop policy if exists recorte_permissoes_delete on public.contacts;
 create policy recorte_permissoes_delete on public.contacts as restrictive for delete to authenticated
@@ -56522,6 +56478,106 @@ end$$;
 revoke execute on function public.decrypt_cpf(uuid) from public, anon;
 grant execute on function public.decrypt_cpf(uuid) to authenticated, service_role;
 -- ---- fim: departamentos e permissões (0751) ----
+
+-- ---- recorte de permissões mais rápido: regra de dono embutida nas policies e carteira como conjunto (migration 0752) ----
+create or replace function public.fn_contatos_por_item_do_recorte()
+returns setof uuid language sql stable security definer set search_path = public rows 100 as $$
+  select c.contact_id from public.conversations c join public.fn_meus_recortes() r on r.organization_id = c.organization_id
+   where (r.canais = '{}' or c.channel_session_id = any (r.canais))
+     and case r.conversas when 'todos' then true
+           when 'departamento' then c.assigned_to_user_id is null or c.assigned_to_user_id = r.eu or c.assigned_to_user_id = any (r.colegas)
+           when 'meus' then c.assigned_to_user_id is null or c.assigned_to_user_id = r.eu
+           when 'somente_meus' then coalesce(c.assigned_to_user_id = r.eu, false) else false end
+  union
+  select l.contact_id from public.crm_leads l join public.fn_meus_recortes() r on r.organization_id = l.organization_id
+   where l.contact_id is not null and (r.funis = '{}' or l.pipeline_id = any (r.funis))
+     and case r.negocios when 'todos' then true
+           when 'departamento' then l.owner_user_id is null or l.owner_user_id = r.eu or l.owner_user_id = any (r.colegas)
+           when 'meus' then l.owner_user_id is null or l.owner_user_id = r.eu
+           when 'somente_meus' then coalesce(l.owner_user_id = r.eu, false) else false end;
+$$;
+revoke execute on function public.fn_contatos_por_item_do_recorte() from public, anon;
+grant execute on function public.fn_contatos_por_item_do_recorte() to authenticated, service_role;
+
+create or replace function public.fn_contatos_pela_carteira()
+returns setof uuid language sql stable security definer set search_path = public rows 100 as $$
+  select k.id from public.contacts k join public.fn_meus_recortes() r on r.organization_id = k.organization_id
+   where case r.contatos when 'todos' then true
+           when 'departamento' then k.carteira_user_id is null or k.carteira_user_id = r.eu or k.carteira_user_id = any (r.colegas)
+           when 'meus' then k.carteira_user_id is null or k.carteira_user_id = r.eu
+           when 'somente_meus' then coalesce(k.carteira_user_id = r.eu, false) else false end
+  except
+  select public.fn_contatos_fora_dos_meus_canais();
+$$;
+revoke execute on function public.fn_contatos_pela_carteira() from public, anon;
+grant execute on function public.fn_contatos_pela_carteira() to authenticated, service_role;
+-- Só as funções acima a chamam; como RPC listava ids de contatos que a pessoa não vê (risco residual da spec 23).
+revoke execute on function public.fn_contatos_fora_dos_meus_canais() from public, anon, authenticated;
+
+create or replace function public.fn_sessao_alcanca_contato(p_contato uuid)
+returns boolean language sql stable security definer set search_path = public as $$
+  select auth.uid() is null or public.fn_is_platform_admin()
+      or exists (select 1 from public.contacts k
+                  where k.id = p_contato and k.organization_id in (select public.fn_orgs_sem_recorte()))
+      or p_contato in (select public.fn_contatos_por_item_do_recorte())
+      or p_contato in (select public.fn_contatos_pela_carteira());
+$$;
+revoke execute on function public.fn_sessao_alcanca_contato(uuid) from public, anon, authenticated;
+grant execute on function public.fn_sessao_alcanca_contato(uuid) to service_role;
+
+drop policy if exists recorte_permissoes on public.contacts;
+create policy recorte_permissoes on public.contacts as restrictive for all to authenticated
+  using (
+    organization_id in (select public.fn_orgs_sem_recorte())
+    or (select public.fn_is_platform_admin())
+    or id in (select public.fn_contatos_por_item_do_recorte())
+    or id in (select public.fn_contatos_pela_carteira())
+  );
+
+drop policy if exists recorte_permissoes on public.conversations;
+create policy recorte_permissoes on public.conversations as restrictive for all to authenticated
+  using (
+    organization_id in (select public.fn_orgs_sem_recorte())
+    or (select public.fn_is_platform_admin())
+    or otis_user_id = (select auth.uid())
+    or exists (select 1 from public.fn_meus_recortes() r
+                where r.organization_id = conversations.organization_id
+                  and (r.canais = '{}' or conversations.channel_session_id = any (r.canais))
+                  and case r.conversas when 'todos' then true
+                        when 'departamento' then conversations.assigned_to_user_id is null or conversations.assigned_to_user_id = r.eu or conversations.assigned_to_user_id = any (r.colegas)
+                        when 'meus' then conversations.assigned_to_user_id is null or conversations.assigned_to_user_id = r.eu
+                        when 'somente_meus' then coalesce(conversations.assigned_to_user_id = r.eu, false) else false end)
+  );
+drop policy if exists conversations_select_recorte on public.conversations;
+create policy conversations_select_recorte on public.conversations for select to authenticated
+  using (exists (select 1 from public.fn_meus_recortes() r
+                  where r.organization_id = conversations.organization_id
+                    and case r.conversas when 'todos' then true
+                          when 'departamento' then conversations.assigned_to_user_id is null or conversations.assigned_to_user_id = r.eu or conversations.assigned_to_user_id = any (r.colegas)
+                          when 'meus' then conversations.assigned_to_user_id is null or conversations.assigned_to_user_id = r.eu
+                          when 'somente_meus' then coalesce(conversations.assigned_to_user_id = r.eu, false) else false end));
+
+drop policy if exists recorte_permissoes on public.crm_leads;
+create policy recorte_permissoes on public.crm_leads as restrictive for all to authenticated
+  using (
+    organization_id in (select public.fn_orgs_sem_recorte())
+    or (select public.fn_is_platform_admin())
+    or exists (select 1 from public.fn_meus_recortes() r
+                where r.organization_id = crm_leads.organization_id
+                  and (r.funis = '{}' or crm_leads.pipeline_id = any (r.funis))
+                  and case r.negocios when 'todos' then true
+                        when 'departamento' then crm_leads.owner_user_id is null or crm_leads.owner_user_id = r.eu or crm_leads.owner_user_id = any (r.colegas)
+                        when 'meus' then crm_leads.owner_user_id is null or crm_leads.owner_user_id = r.eu
+                        when 'somente_meus' then coalesce(crm_leads.owner_user_id = r.eu, false) else false end)
+  );
+drop policy if exists crm_leads_select_recorte on public.crm_leads;
+create policy crm_leads_select_recorte on public.crm_leads for select to authenticated
+  using (exists (select 1 from public.fn_meus_recortes() r
+                  where r.organization_id = crm_leads.organization_id
+                    and case r.negocios when 'todos' then true
+                          when 'departamento' then crm_leads.owner_user_id is null or crm_leads.owner_user_id = r.eu or crm_leads.owner_user_id = any (r.colegas)
+                          when 'meus' then crm_leads.owner_user_id is null or crm_leads.owner_user_id = r.eu
+                          when 'somente_meus' then coalesce(crm_leads.owner_user_id = r.eu, false) else false end));
 
 -- ---- VARREDURA anon: função nova nasce exposta em quem ATUALIZA (migration 0116) ----
 --
@@ -59357,103 +59413,5 @@ begin
   perform public.fn_aplicar_travas_de_suporte();
 end;
 $$;
-
--- ---- recorte de permissões mais rápido: regra de dono embutida nas policies e carteira como conjunto (migration 0752) ----
-create or replace function public.fn_contatos_por_item_do_recorte()
-returns setof uuid language sql stable security definer set search_path = public rows 100 as $$
-  select c.contact_id from public.conversations c join public.fn_meus_recortes() r on r.organization_id = c.organization_id
-   where (r.canais = '{}' or c.channel_session_id = any (r.canais))
-     and case r.conversas when 'todos' then true
-           when 'departamento' then c.assigned_to_user_id is null or c.assigned_to_user_id = r.eu or c.assigned_to_user_id = any (r.colegas)
-           when 'meus' then c.assigned_to_user_id is null or c.assigned_to_user_id = r.eu
-           when 'somente_meus' then coalesce(c.assigned_to_user_id = r.eu, false) else false end
-  union
-  select l.contact_id from public.crm_leads l join public.fn_meus_recortes() r on r.organization_id = l.organization_id
-   where l.contact_id is not null and (r.funis = '{}' or l.pipeline_id = any (r.funis))
-     and case r.negocios when 'todos' then true
-           when 'departamento' then l.owner_user_id is null or l.owner_user_id = r.eu or l.owner_user_id = any (r.colegas)
-           when 'meus' then l.owner_user_id is null or l.owner_user_id = r.eu
-           when 'somente_meus' then coalesce(l.owner_user_id = r.eu, false) else false end;
-$$;
-revoke execute on function public.fn_contatos_por_item_do_recorte() from public, anon;
-grant execute on function public.fn_contatos_por_item_do_recorte() to authenticated, service_role;
-
-create or replace function public.fn_contatos_pela_carteira()
-returns setof uuid language sql stable security definer set search_path = public rows 100 as $$
-  select k.id from public.contacts k join public.fn_meus_recortes() r on r.organization_id = k.organization_id
-   where case r.contatos when 'todos' then true
-           when 'departamento' then k.carteira_user_id is null or k.carteira_user_id = r.eu or k.carteira_user_id = any (r.colegas)
-           when 'meus' then k.carteira_user_id is null or k.carteira_user_id = r.eu
-           when 'somente_meus' then coalesce(k.carteira_user_id = r.eu, false) else false end
-  except
-  select public.fn_contatos_fora_dos_meus_canais();
-$$;
-revoke execute on function public.fn_contatos_pela_carteira() from public, anon;
-grant execute on function public.fn_contatos_pela_carteira() to authenticated, service_role;
-
-create or replace function public.fn_sessao_alcanca_contato(p_contato uuid)
-returns boolean language sql stable security definer set search_path = public as $$
-  select auth.uid() is null or public.fn_is_platform_admin()
-      or exists (select 1 from public.contacts k
-                  where k.id = p_contato and k.organization_id in (select public.fn_orgs_sem_recorte()))
-      or p_contato in (select public.fn_contatos_por_item_do_recorte())
-      or p_contato in (select public.fn_contatos_pela_carteira());
-$$;
-revoke execute on function public.fn_sessao_alcanca_contato(uuid) from public, anon, authenticated;
-grant execute on function public.fn_sessao_alcanca_contato(uuid) to service_role;
-
-drop policy if exists recorte_permissoes on public.contacts;
-create policy recorte_permissoes on public.contacts as restrictive for all to authenticated
-  using (
-    organization_id in (select public.fn_orgs_sem_recorte())
-    or (select public.fn_is_platform_admin())
-    or id in (select public.fn_contatos_por_item_do_recorte())
-    or id in (select public.fn_contatos_pela_carteira())
-  );
-
-drop policy if exists recorte_permissoes on public.conversations;
-create policy recorte_permissoes on public.conversations as restrictive for all to authenticated
-  using (
-    organization_id in (select public.fn_orgs_sem_recorte())
-    or (select public.fn_is_platform_admin())
-    or otis_user_id = (select auth.uid())
-    or exists (select 1 from public.fn_meus_recortes() r
-                where r.organization_id = conversations.organization_id
-                  and (r.canais = '{}' or conversations.channel_session_id = any (r.canais))
-                  and case r.conversas when 'todos' then true
-                        when 'departamento' then conversations.assigned_to_user_id is null or conversations.assigned_to_user_id = r.eu or conversations.assigned_to_user_id = any (r.colegas)
-                        when 'meus' then conversations.assigned_to_user_id is null or conversations.assigned_to_user_id = r.eu
-                        when 'somente_meus' then coalesce(conversations.assigned_to_user_id = r.eu, false) else false end)
-  );
-drop policy if exists conversations_select_recorte on public.conversations;
-create policy conversations_select_recorte on public.conversations for select to authenticated
-  using (exists (select 1 from public.fn_meus_recortes() r
-                  where r.organization_id = conversations.organization_id
-                    and case r.conversas when 'todos' then true
-                          when 'departamento' then conversations.assigned_to_user_id is null or conversations.assigned_to_user_id = r.eu or conversations.assigned_to_user_id = any (r.colegas)
-                          when 'meus' then conversations.assigned_to_user_id is null or conversations.assigned_to_user_id = r.eu
-                          when 'somente_meus' then coalesce(conversations.assigned_to_user_id = r.eu, false) else false end));
-
-drop policy if exists recorte_permissoes on public.crm_leads;
-create policy recorte_permissoes on public.crm_leads as restrictive for all to authenticated
-  using (
-    organization_id in (select public.fn_orgs_sem_recorte())
-    or (select public.fn_is_platform_admin())
-    or exists (select 1 from public.fn_meus_recortes() r
-                where r.organization_id = crm_leads.organization_id
-                  and (r.funis = '{}' or crm_leads.pipeline_id = any (r.funis))
-                  and case r.negocios when 'todos' then true
-                        when 'departamento' then crm_leads.owner_user_id is null or crm_leads.owner_user_id = r.eu or crm_leads.owner_user_id = any (r.colegas)
-                        when 'meus' then crm_leads.owner_user_id is null or crm_leads.owner_user_id = r.eu
-                        when 'somente_meus' then coalesce(crm_leads.owner_user_id = r.eu, false) else false end)
-  );
-drop policy if exists crm_leads_select_recorte on public.crm_leads;
-create policy crm_leads_select_recorte on public.crm_leads for select to authenticated
-  using (exists (select 1 from public.fn_meus_recortes() r
-                  where r.organization_id = crm_leads.organization_id
-                    and case r.negocios when 'todos' then true
-                          when 'departamento' then crm_leads.owner_user_id is null or crm_leads.owner_user_id = r.eu or crm_leads.owner_user_id = any (r.colegas)
-                          when 'meus' then crm_leads.owner_user_id is null or crm_leads.owner_user_id = r.eu
-                          when 'somente_meus' then coalesce(crm_leads.owner_user_id = r.eu, false) else false end));
 
 notify pgrst, 'reload schema';

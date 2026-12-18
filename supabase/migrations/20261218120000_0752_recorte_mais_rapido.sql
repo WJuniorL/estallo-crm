@@ -44,6 +44,8 @@ returns setof uuid language sql stable security definer set search_path = public
 $$;
 revoke execute on function public.fn_contatos_pela_carteira() from public, anon;
 grant execute on function public.fn_contatos_pela_carteira() to authenticated, service_role;
+-- Só as funções acima a chamam; como RPC listava ids de contatos que a pessoa não vê (risco residual da spec 23).
+revoke execute on function public.fn_contatos_fora_dos_meus_canais() from public, anon, authenticated;
 
 create or replace function public.fn_sessao_alcanca_contato(p_contato uuid)
 returns boolean language sql stable security definer set search_path = public as $$

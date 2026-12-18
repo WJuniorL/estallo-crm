@@ -1,25 +1,25 @@
 {
-  "medido_em": "2026-12-17T23:48:42.459Z",
+  "medido_em": "2026-12-18T13:43:08.756Z",
   "execucoes_no_fluxo": 10000,
   "execucoes_de_ruido": 5000,
   "medicoes": [
     {
       "consulta": "lista, página 1",
-      "ms": 0.327,
+      "ms": 0.116,
       "linhas": 51,
-      "plano": "Limit  (cost=0.41..7.79 rows=51 width=41)\n  ->  Index Scan using idx_followup_enrollments_lista_do_fluxo on followup_enrollments  (cost=0.41..1447.91 rows=10000 width=41)\n        Index Cond: ((organization_id = 'cccccccc-0000-4000-8000-000000000001'::uuid) AND (pointer_id = '95e9aae4-72f7-4637-90a8-cf7df5b07cee'::uuid))"
+      "plano": "Limit  (cost=0.41..7.87 rows=51 width=41)\n  ->  Index Scan using idx_followup_enrollments_lista_do_fluxo on followup_enrollments  (cost=0.41..1463.91 rows=10000 width=41)\n        Index Cond: ((organization_id = 'cccccccc-0000-4000-8000-000000000001'::uuid) AND (pointer_id = '61b93567-59d9-46d8-924e-d84940e1b91f'::uuid))"
     },
     {
       "consulta": "lista, página no meio pelo cursor",
-      "ms": 0.168,
+      "ms": 0.11,
       "linhas": 51,
-      "plano": "Limit  (cost=0.29..11.74 rows=51 width=33)\n  ->  Index Scan using followup_enrollments_org_id_key on followup_enrollments  (cost=0.29..1134.72 rows=5050 width=33)\n        Index Cond: ((organization_id = 'cccccccc-0000-4000-8000-000000000001'::uuid) AND (id > '81a701fc-d84d-438f-bb33-016a6900c25e'::uuid))\n        Filter: ((next_eval_at IS NULL) AND (pointer_id = '95e9aae4-72f7-4637-90a8-cf7df5b07cee'::uuid))"
+      "plano": "Limit  (cost=0.29..12.00 rows=51 width=33)\n  ->  Index Scan using followup_enrollments_org_id_key on followup_enrollments  (cost=0.29..1137.10 rows=4950 width=33)\n        Index Cond: ((organization_id = 'cccccccc-0000-4000-8000-000000000001'::uuid) AND (id > '81235841-35fd-408a-a46b-e8fcd71fbfed'::uuid))\n        Filter: ((next_eval_at IS NULL) AND (pointer_id = '61b93567-59d9-46d8-924e-d84940e1b91f'::uuid))"
     },
     {
       "consulta": "diário de uma execução com 200 tentativas",
-      "ms": 0.146,
+      "ms": 0.2,
       "linhas": 200,
-      "plano": "Sort  (cost=19.66..20.16 rows=200 width=27)\n  Sort Key: s.visit, a.attempt_no\n  ->  Nested Loop  (cost=0.00..12.02 rows=200 width=27)\n        Join Filter: (s.id = a.step_id)\n        ->  Seq Scan on followup_execution_steps s  (cost=0.00..1.01 rows=1 width=48)\n              Filter: ((organization_id = 'cccccccc-0000-4000-8000-000000000001'::uuid) AND (enrollment_id = '93e1f95f-3810-4777-a980-0d684e2cd499'::uuid))\n        ->  Seq Scan on followup_execution_attempts a  (cost=0.00..8.50 rows=200 width=43)\n              Filter: (organization_id = 'cccccccc-0000-4000-8000-000000000001'::uuid)"
+      "plano": "Sort  (cost=19.66..20.16 rows=200 width=27)\n  Sort Key: s.visit, a.attempt_no\n  ->  Nested Loop  (cost=0.00..12.02 rows=200 width=27)\n        Join Filter: (s.id = a.step_id)\n        ->  Seq Scan on followup_execution_steps s  (cost=0.00..1.01 rows=1 width=48)\n              Filter: ((organization_id = 'cccccccc-0000-4000-8000-000000000001'::uuid) AND (enrollment_id = '9b1126b7-266d-4f68-9e19-d8fcf82dfadb'::uuid))\n        ->  Seq Scan on followup_execution_attempts a  (cost=0.00..8.50 rows=200 width=43)\n              Filter: (organization_id = 'cccccccc-0000-4000-8000-000000000001'::uuid)"
     }
   ]
 }

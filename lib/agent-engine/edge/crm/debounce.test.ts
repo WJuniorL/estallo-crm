@@ -50,27 +50,27 @@ it('a carona reinicia a janela do job e respeita o teto desde a primeira mensage
   const parametros: unknown[][] = [];
   const pool = poolFalso(() => [{ id: 'job-pendente' }], chamadas, parametros);
 
-  await decidirRajada(pool, alvo, 15_000, AGORA);
+  await decidirRajada(pool, alvo, 10_000, AGORA);
 
   expect(chamadas[0]).toMatch(/^update job_queue/);
   expect(chamadas[0]).toContain('greatest(run_after, least(');
   expect(chamadas[0]).toContain('created_at + ($4::bigint * interval');
   expect(chamadas[0]).toContain("status = 'pending' and run_after > now()");
-  expect(parametros[0]).toEqual(['org1', 'contato1', 15_000, TETO_RAJADA_MS]);
+  expect(parametros[0]).toEqual(['org1', 'contato1', 10_000, TETO_RAJADA_MS]);
 });
 
 it('o teto da rajada é 50s e nunca fica abaixo da janela configurada', () => {
   expect(TETO_RAJADA_MS).toBe(50_000);
-  expect(tetoDaRajada(15_000)).toBe(50_000);
+  expect(tetoDaRajada(10_000)).toBe(50_000);
   expect(tetoDaRajada(60_000)).toBe(60_000);
 });
 
 it('job levado pelo worker entre o achar e o empurrar: nenhuma linha volta e a mensagem abre job novo', async () => {
   const pool = poolFalso(() => []);
 
-  const decisao = await decidirRajada(pool, alvo, 15_000, AGORA);
+  const decisao = await decidirRajada(pool, alvo, 10_000, AGORA);
 
-  expect(decisao).toEqual({ tipo: 'enfileirar', runAfter: new Date(AGORA + 15_000) });
+  expect(decisao).toEqual({ tipo: 'enfileirar', runAfter: new Date(AGORA + 10_000) });
 });
 
 it('sem job futuro: a janela abre em agora + debounceMs', async () => {
@@ -118,7 +118,7 @@ it('janelaDeRajada: sem debounce não há janela; com debounce a janela é agora
 });
 
 // ── Leitor de debounce configurável por agente (issue #1856) ────────────
-const ENV = 15_000;
+const ENV = 10_000;
 
 it('debounceEfetivo: campo vazio (null) usa o default da instalação — regressão zero', () => {
   expect(debounceEfetivo(null, ENV)).toBe(ENV);

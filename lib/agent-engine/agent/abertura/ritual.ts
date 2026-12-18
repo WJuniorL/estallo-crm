@@ -137,7 +137,7 @@ export function ritualBlocks(
  *
  * ## Por que não basta "a última inbound"
  *
- * O drain COALESCE rajada: com `INBOUND_DEBOUNCE_MS` (default 15000, janela deslizante), a segunda
+ * O drain COALESCE rajada: com `INBOUND_DEBOUNCE_MS` (default 10000, janela deslizante), a segunda
  * mensagem do cliente não ganha job próprio — ela "entra de carona" no job da
  * primeira (`edge/crm/drain.ts`, "Coalescência"). O turno responde à mensagem que
  * o job aponta, e isso está certo; mas quem só olhasse essa mensagem não OUVIRIA

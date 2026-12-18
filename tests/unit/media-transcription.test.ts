@@ -2,17 +2,25 @@ import { describe, expect, it, vi } from "vitest";
 
 import {
   apiTranscriptionProvider,
+  custoDoWhisperCents,
   idiomasDaTranscricao,
   modeloDeTranscricaoEmVigor,
 } from "@/lib/messaging/media/transcription";
 
 function respostaOk() {
-  return vi.fn().mockResolvedValue(
-    new Response(JSON.stringify({ text: "ok" }), { status: 200, headers: { "content-type": "application/json" } }),
-  );
+  return vi
+    .fn()
+    .mockResolvedValue(
+      new Response(JSON.stringify({ text: "ok" }), {
+        status: 200,
+        headers: { "content-type": "application/json" },
+      }),
+    );
 }
 
-async function corpoEnviado(creds: Parameters<typeof apiTranscriptionProvider>[0]): Promise<FormData> {
+async function corpoEnviado(
+  creds: Parameters<typeof apiTranscriptionProvider>[0],
+): Promise<FormData> {
   const fetchMock = respostaOk();
   await apiTranscriptionProvider(creds, fetchMock).transcribe(Buffer.from([1]), "audio/ogg");
   return fetchMock.mock.calls[0]![1].body as FormData;
@@ -35,27 +43,66 @@ describe("apiTranscriptionProvider", () => {
     expect(init.body).toBeInstanceOf(FormData);
   });
 
+  it("lê a duração que o whisper devolve e a converte em custo (US$ 0,006 por minuto)", async () => {
+    const fetchMock = vi
+      .fn()
+      .mockResolvedValue(
+        new Response(JSON.stringify({ text: "oi", usage: { type: "duration", seconds: 30 } }), {
+          status: 200,
+        }),
+      );
+    const provider = apiTranscriptionProvider({ apiKey: "sk-test" }, fetchMock);
+    const r = await provider.transcribeMedindoDuracao!(Buffer.from([1]), "audio/ogg");
+    expect(r).toEqual({ texto: "oi", segundos: 30 });
+    expect(custoDoWhisperCents("whisper-1", r.segundos)).toBeCloseTo(0.3, 10);
+    // sem duração ou com outro modelo: desconhecido, nunca zero
+    expect(custoDoWhisperCents("whisper-1", null)).toBeNull();
+    expect(custoDoWhisperCents("gpt-4o-transcribe", 30)).toBeNull();
+  });
+
   it("propaga erro HTTP do provider", async () => {
     const fetchMock = vi.fn().mockResolvedValue(new Response("nope", { status: 401 }));
     const provider = apiTranscriptionProvider({ apiKey: "bad" }, fetchMock);
-    await expect(provider.transcribe(Buffer.from([1]), "audio/ogg")).rejects.toThrow(/transcription_401/);
+    await expect(provider.transcribe(Buffer.from([1]), "audio/ogg")).rejects.toThrow(
+      /transcription_401/,
+    );
   });
 
   it("normaliza baseUrl em todos os formatos sem duplicar /v1 nem manter barra final", async () => {
     const cenarios = [
       { input: undefined, esperado: "https://api.openai.com/v1/audio/transcriptions" },
-      { input: "https://api.openai.com", esperado: "https://api.openai.com/v1/audio/transcriptions" },
-      { input: "https://api.openai.com/", esperado: "https://api.openai.com/v1/audio/transcriptions" },
-      { input: "https://api.groq.com/openai/v1", esperado: "https://api.groq.com/openai/v1/audio/transcriptions" },
-      { input: "https://api.groq.com/openai/v1/", esperado: "https://api.groq.com/openai/v1/audio/transcriptions" },
-      { input: "http://10.0.0.1:8000/v1", esperado: "http://10.0.0.1:8000/v1/audio/transcriptions" },
+      {
+        input: "https://api.openai.com",
+        esperado: "https://api.openai.com/v1/audio/transcriptions",
+      },
+      {
+        input: "https://api.openai.com/",
+        esperado: "https://api.openai.com/v1/audio/transcriptions",
+      },
+      {
+        input: "https://api.groq.com/openai/v1",
+        esperado: "https://api.groq.com/openai/v1/audio/transcriptions",
+      },
+      {
+        input: "https://api.groq.com/openai/v1/",
+        esperado: "https://api.groq.com/openai/v1/audio/transcriptions",
+      },
+      {
+        input: "http://10.0.0.1:8000/v1",
+        esperado: "http://10.0.0.1:8000/v1/audio/transcriptions",
+      },
       { input: "http://10.0.0.1:8000", esperado: "http://10.0.0.1:8000/v1/audio/transcriptions" },
     ];
 
     for (const c of cenarios) {
-      const fetchMock = vi.fn().mockResolvedValue(
-        new Response(JSON.stringify({ text: "ok" }), { status: 200, headers: { "content-type": "application/json" } }),
-      );
+      const fetchMock = vi
+        .fn()
+        .mockResolvedValue(
+          new Response(JSON.stringify({ text: "ok" }), {
+            status: 200,
+            headers: { "content-type": "application/json" },
+          }),
+        );
       const provider = apiTranscriptionProvider({ apiKey: "sk-test", baseUrl: c.input }, fetchMock);
       await provider.transcribe(Buffer.from([1]), "audio/ogg");
       expect(String(fetchMock.mock.calls[0]![0])).toBe(c.esperado);
@@ -101,15 +148,19 @@ describe("idioma da transcrição", () => {
     const semServico = { apiKey: undefined, baseUrl: undefined };
     expect(modeloDeTranscricaoEmVigor({ ...semServico, model: undefined })).toBe("whisper-1");
     expect(modeloDeTranscricaoEmVigor({ ...semServico, model: "  " })).toBe("whisper-1");
-    expect(modeloDeTranscricaoEmVigor({ ...semServico, model: "gpt-transcribe" })).toBe("gpt-transcribe");
+    expect(modeloDeTranscricaoEmVigor({ ...semServico, model: "gpt-transcribe" })).toBe(
+      "gpt-transcribe",
+    );
   });
 
   it("modelo escrito para outro serviço (BASE_URL sem API_KEY) não vai para a OpenAI: vale whisper-1", () => {
     const groq = "https://api.groq.com/openai/v1";
-    expect(modeloDeTranscricaoEmVigor({ model: "whisper-large-v3", apiKey: "", baseUrl: groq })).toBe("whisper-1");
+    expect(
+      modeloDeTranscricaoEmVigor({ model: "whisper-large-v3", apiKey: "", baseUrl: groq }),
+    ).toBe("whisper-1");
     // Com a chave própria, o modelo vai ao serviço dele — e vale.
-    expect(modeloDeTranscricaoEmVigor({ model: "whisper-large-v3", apiKey: "k", baseUrl: groq })).toBe(
-      "whisper-large-v3",
-    );
+    expect(
+      modeloDeTranscricaoEmVigor({ model: "whisper-large-v3", apiKey: "k", baseUrl: groq }),
+    ).toBe("whisper-large-v3");
   });
 });

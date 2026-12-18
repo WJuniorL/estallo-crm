@@ -7,8 +7,8 @@ const decidir = (e: Partial<Parameters<typeof decidirSaldoDeCoins>[0]>) =>
 
 describe("gate de Otis Coins", () => {
   it("segue quando o saldo cobre o preço; barra quando falta", () => {
-    expect(decidir({ saldo: 5 })).toBe("seguir");
-    expect(decidir({ saldo: 4 })).toBe("bloquear");
+    expect(decidir({ saldo: 2 })).toBe("seguir");
+    expect(decidir({ saldo: 1 })).toBe("bloquear");
     expect(decidir({ saldo: 2, purpose: "draft_suggestion" })).toBe("seguir");
   });
 

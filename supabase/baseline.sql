@@ -59894,4 +59894,15 @@ begin
 end;
 $$;
 
+-- ---- o atendimento custa 2 Otis Coins (migration 0754) ----
+create or replace function public.fn_otis_preco_do_atendimento()
+returns integer
+  language sql
+  immutable
+  set search_path to 'public', 'pg_temp'
+as $$ select 2 $$;
+
+revoke execute on function public.fn_otis_preco_do_atendimento() from public, anon, authenticated;
+grant execute on function public.fn_otis_preco_do_atendimento() to service_role;
+
 notify pgrst, 'reload schema';

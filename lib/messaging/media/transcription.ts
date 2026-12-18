@@ -16,6 +16,26 @@ export interface TranscriptionProvider {
    * desconhecido" e fora do teto de gasto.
    */
   transcribeMedindo?(audio: Buffer, mime: string): Promise<{ texto: string; uso: TokenUsage }>;
+  /**
+   * O serviço `/v1/audio/transcriptions` do whisper cobra por MINUTO de áudio, e a
+   * resposta traz `usage: { type: "duration", seconds }`. `segundos` é null quando
+   * o serviço não devolveu (outro vendor, modelo cobrado por token): custo
+   * desconhecido, nunca zero.
+   */
+  transcribeMedindoDuracao?(
+    audio: Buffer,
+    mime: string,
+  ): Promise<{ texto: string; segundos: number | null }>;
+}
+
+/** US$ por minuto do `whisper-1` (tabela Standard da OpenAI). Só ele é cobrado por duração. */
+export const WHISPER_CENTAVOS_POR_MINUTO = 0.6;
+
+/** Centavos de dólar de `segundos` de áudio no whisper-1; null para outro modelo ou duração ausente. */
+export function custoDoWhisperCents(model: string, segundos: number | null): number | null {
+  return model === "whisper-1" && segundos !== null
+    ? (segundos / 60) * WHISPER_CENTAVOS_POR_MINUTO
+    : null;
 }
 
 /**
@@ -26,7 +46,10 @@ export interface TranscriptionProvider {
  * aviso de "preço desconhecido" os separa do degrau 3, que é LLM cobrado por
  * token (`lib/ai/budget/check.ts`).
  */
-export const ORIGENS_DA_TRANSCRICAO_POR_SERVICO = ["servico_da_instalacao", "padrao_openai_compativel"] as const;
+export const ORIGENS_DA_TRANSCRICAO_POR_SERVICO = [
+  "servico_da_instalacao",
+  "padrao_openai_compativel",
+] as const;
 
 export interface TranscriptionCreds {
   apiKey: string;
@@ -68,7 +91,8 @@ export function modeloDeTranscricaoEmVigor(doAmbiente: {
   baseUrl: string | undefined;
 }): string {
   const m = (doAmbiente.model ?? "").trim();
-  const modeloDeOutroServico = (doAmbiente.baseUrl ?? "").trim() !== "" && (doAmbiente.apiKey ?? "").trim() === "";
+  const modeloDeOutroServico =
+    (doAmbiente.baseUrl ?? "").trim() !== "" && (doAmbiente.apiKey ?? "").trim() === "";
   return m === "" || modeloDeOutroServico ? DEFAULT_MODEL : m;
 }
 
@@ -114,24 +138,34 @@ export function apiTranscriptionProvider(
   const rawBase = (creds.baseUrl ?? DEFAULT_BASE).trim().replace(/\/+$/, "");
   const base = rawBase.replace(/\/v1$/, "");
   const model = creds.model ?? DEFAULT_MODEL;
+  const chamar = async (audio: Buffer, mime: string) => {
+    const form = new FormData();
+    form.append("model", model);
+    form.append(
+      "file",
+      new Blob([new Uint8Array(audio)], { type: mime.split(";")[0]!.trim() }),
+      `audio.${extFor(mime)}`,
+    );
+    for (const [campo, valor] of camposDeIdioma(model, creds.languages ?? []))
+      form.append(campo, valor);
+    const res = await fetchImpl(`${base}/v1/audio/transcriptions`, {
+      method: "POST",
+      headers: { Authorization: `Bearer ${creds.apiKey}` },
+      body: form,
+    });
+    if (!res.ok) throw new Error(`transcription_${res.status}`);
+    const json = (await res.json()) as {
+      text?: string;
+      usage?: { type?: string; seconds?: number };
+    };
+    const segundos =
+      json.usage?.type === "duration" && typeof json.usage.seconds === "number"
+        ? json.usage.seconds
+        : null;
+    return { texto: json.text ?? "", segundos };
+  };
   return {
-    async transcribe(audio, mime) {
-      const form = new FormData();
-      form.append("model", model);
-      form.append(
-        "file",
-        new Blob([new Uint8Array(audio)], { type: mime.split(";")[0]!.trim() }),
-        `audio.${extFor(mime)}`,
-      );
-      for (const [campo, valor] of camposDeIdioma(model, creds.languages ?? [])) form.append(campo, valor);
-      const res = await fetchImpl(`${base}/v1/audio/transcriptions`, {
-        method: "POST",
-        headers: { Authorization: `Bearer ${creds.apiKey}` },
-        body: form,
-      });
-      if (!res.ok) throw new Error(`transcription_${res.status}`);
-      const json = (await res.json()) as { text?: string };
-      return json.text ?? "";
-    },
+    transcribe: async (audio, mime) => (await chamar(audio, mime)).texto,
+    transcribeMedindoDuracao: chamar,
   };
 }

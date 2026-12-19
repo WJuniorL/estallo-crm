@@ -28,6 +28,7 @@ import { avisoDeCasoAoSuporteHandler } from "@/lib/escalacao/aviso-ao-suporte.ha
 import { avisoDePropostaNoWhatsAppHandler } from "@/lib/propostas/aviso-no-whatsapp.handler";
 import { cobrancaSinalHandler } from "@/lib/cobranca/sinal.handler";
 import { recargaSinalHandler } from "@/lib/otis/recarga.handler";
+import { trocaPagaSinalHandler } from "@/lib/cobranca/troca-paga.handler";
 import { assistenteOtisHandler } from "@/lib/otis/assistente.handler";
 import { registerHandler } from "@/lib/event-log/dispatcher";
 
@@ -69,6 +70,8 @@ export function ensureHandlersRegistered(): void {
   registerHandler(cobrancaSinalHandler);
   // A recarga de Otis Coins: mesmo critério, relê o pagamento e credita.
   registerHandler(recargaSinalHandler);
+  // A troca de plano para cima: relê o pagamento da diferença e só então troca o plano.
+  registerHandler(trocaPagaSinalHandler);
   // Penúltimo, pelo MESMO critério do último: o aviso ao suporte sai por rede de
   // terceiro (o transporte de WhatsApp) e nunca pode atrasar quem escreve no
   // banco. Ele também é o único handler que adia a si mesmo quando o dreno

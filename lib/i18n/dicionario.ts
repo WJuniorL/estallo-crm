@@ -15832,6 +15832,29 @@ export const DICIONARIO: Traducoes = {
   "Definir responsável pelo lead": { es: "Definir responsable del lead" },
   "Definir responsável pelo novo lead": { es: "Definir responsable del nuevo lead" },
   "Defina quem é dono de cada lead novo. A distribuição das conversas fica em Distribuição de atendimento.": { es: "Defina quién es el dueño de cada lead nuevo. La distribución de las conversaciones está en Distribución de atención." },
+  "Recebemos o seu pagamento. O plano novo é aplicado em instantes; recarregue a página se ainda não mudou.":
+    {
+      es: "Recibimos su pago. El plan nuevo se aplica en instantes; recargue la página si aún no cambió.",
+    },
+  "Ao subir de plano, você paga agora só a diferença proporcional ao que falta do período, e o plano novo vale na hora. Para reduzir o plano, a mudança vale na renovação, sem devolução do período já pago.":
+    {
+      es: "Al subir de plan, paga ahora solo la diferencia proporcional a lo que falta del período, y el plan nuevo vale de inmediato. Para reducir el plan, el cambio vale en la renovación, sin devolución del período ya pagado.",
+    },
+  "Subir para este plano": { es: "Subir a este plan" },
+  "Mudar na renovação": { es: "Cambiar en la renovación" },
+  "Você paga agora": { es: "Paga ahora" },
+  "pela diferença até a renovação.": { es: "por la diferencia hasta la renovación." },
+  "Não dá para subir agora: falta menos de um dia para a renovação, ou o vencimento não está registrado. Fale com a Estallo.":
+    {
+      es: "No es posible subir ahora: falta menos de un día para la renovación, o el vencimiento no está registrado. Hable con Estallo.",
+    },
+  "Vale a partir da renovação, sem devolução do período pago.": {
+    es: "Vale desde la renovación, sin devolución del período pagado.",
+  },
+  "Para reduzir o plano, fale com a Estallo.": { es: "Para reducir el plan, hable con Estallo." },
+  "Para mudar o período da assinatura, fale com a Estallo.": {
+    es: "Para cambiar el período de la suscripción, hable con Estallo.",
+  },
 };
 
 /**

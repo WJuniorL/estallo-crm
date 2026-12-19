@@ -48,7 +48,7 @@ describe("EscolhaDePlano", () => {
     render(<EscolhaDePlano planos={DO_BANCO} atualId="Essencial-mes" podeEscolher intervaloTravado={false} />);
     await userEvent.click(screen.getByRole("radio", { name: /Anual/ }));
     await userEvent.click(within(cartao("Profissional")).getByRole("button", { name: "Escolher este plano" }));
-    expect(h.post).toHaveBeenCalledWith("/api/v1/cobranca/assinatura/plano", { plano_id: "Profissional-ano" });
+    expect(h.post).toHaveBeenCalledWith("/api/v1/cobranca/assinatura/plano", { plano_id: "Profissional-ano" }, { idempotencyKey: expect.any(String) });
     expect(h.refresh).toHaveBeenCalled();
   });
 

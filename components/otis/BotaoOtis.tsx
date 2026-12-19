@@ -62,7 +62,7 @@ export function BotaoOtis({ variante, semCoins = false }: { variante: "flutuante
       )}
     >
       <IconeOtisComExpressao size={aba ? 22 : 40} semCoins={semCoins} />
-      {aba && <span className="w-full truncate text-center text-[10px] leading-tight">Otis</span>}
+      {aba && <span className="w-full truncate text-center text-[12px] leading-tight">Otis</span>}
     </button>
   );
 }

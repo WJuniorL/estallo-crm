@@ -286,7 +286,7 @@ function CardDeTarefa({
           <div className="flex flex-wrap items-center gap-1.5">
             <span
               className={cn(
-                "rounded-full px-2 py-0.5 text-[11px] font-medium",
+                "rounded-full px-2 py-0.5 text-[12px] font-medium",
                 COR_DA_PRIORIDADE[tarefa.priority],
               )}
             >
@@ -294,7 +294,7 @@ function CardDeTarefa({
             </span>
             {atrasada && (
               <span
-                className="rounded-full bg-destructive/15 px-2 py-0.5 text-[11px] font-semibold text-destructive"
+                className="rounded-full bg-destructive/15 px-2 py-0.5 text-[12px] font-semibold text-destructive"
                 data-testid="tag-atrasada"
               >
                 {t("Atrasada")}
@@ -369,7 +369,7 @@ function CardDeTarefa({
                   <Button
                     variant="destructive"
                     size="sm"
-                    className="h-6 px-2 text-[11px]"
+                    className="h-6 px-2 text-[12px]"
                     onClick={() => void aoApagar(tarefa)}
                     onBlur={() => setConfirmando(false)}
                     autoFocus

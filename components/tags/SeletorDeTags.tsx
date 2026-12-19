@@ -87,7 +87,7 @@ export function SeletorDeTags({
               key={tag}
               tag={tag}
               entidade={entidade}
-              className="h-5 gap-1 px-1.5 text-[11px]"
+              className="h-5 gap-1 px-1.5 text-[12px]"
             >
               <button
                 type="button"

@@ -1,0 +1,230 @@
+{
+  "dashboard__light": {
+    "url": "/app/dashboard?aba=geral&periodo=30d",
+    "textos": 155,
+    "min": 12,
+    "abaixo": {}
+  },
+  "dashboard__dark": {
+    "url": "/app/dashboard?aba=geral&periodo=30d",
+    "textos": 155,
+    "min": 12,
+    "abaixo": {}
+  },
+  "contacts__light": {
+    "url": "/app/contacts",
+    "textos": 149,
+    "min": 12,
+    "abaixo": {}
+  },
+  "contacts__dark": {
+    "url": "/app/contacts",
+    "textos": 149,
+    "min": 12,
+    "abaixo": {}
+  },
+  "kanban__light": {
+    "url": "/app/kanban",
+    "textos": 44,
+    "min": 12,
+    "abaixo": {}
+  },
+  "kanban__dark": {
+    "url": "/app/kanban",
+    "textos": 44,
+    "min": 12,
+    "abaixo": {}
+  },
+  "inbox__light": {
+    "url": "/app/inbox",
+    "textos": 61,
+    "min": 12,
+    "abaixo": {}
+  },
+  "inbox__dark": {
+    "url": "/app/inbox",
+    "textos": 61,
+    "min": 12,
+    "abaixo": {}
+  },
+  "agenda__light": {
+    "url": "/app/agenda",
+    "textos": 114,
+    "min": 12,
+    "abaixo": {}
+  },
+  "agenda__dark": {
+    "url": "/app/agenda",
+    "textos": 114,
+    "min": 12,
+    "abaixo": {}
+  },
+  "tasks__light": {
+    "url": "/app/tasks",
+    "textos": 41,
+    "min": 12,
+    "abaixo": {}
+  },
+  "tasks__dark": {
+    "url": "/app/tasks",
+    "textos": 41,
+    "min": 12,
+    "abaixo": {}
+  },
+  "connections__light": {
+    "url": "/403",
+    "textos": 4,
+    "min": 15,
+    "abaixo": {}
+  },
+  "connections__dark": {
+    "url": "/403",
+    "textos": 4,
+    "min": 15,
+    "abaixo": {}
+  },
+  "ai/agents__light": {
+    "url": "/app/ai/agents",
+    "textos": 44,
+    "min": 12,
+    "abaixo": {}
+  },
+  "ai/agents__dark": {
+    "url": "/app/ai/agents",
+    "textos": 44,
+    "min": 12,
+    "abaixo": {}
+  },
+  "ai/inbox__light": {
+    "url": "/app/ai/inbox",
+    "textos": 78,
+    "min": 12,
+    "abaixo": {}
+  },
+  "ai/inbox__dark": {
+    "url": "/app/ai/inbox",
+    "textos": 78,
+    "min": 12,
+    "abaixo": {}
+  },
+  "automations__light": {
+    "url": "/app/automations",
+    "textos": 62,
+    "min": 12,
+    "abaixo": {}
+  },
+  "automations__dark": {
+    "url": "/app/automations",
+    "textos": 62,
+    "min": 12,
+    "abaixo": {}
+  },
+  "webhooks__light": {
+    "url": "/app/webhooks",
+    "textos": 40,
+    "min": 12,
+    "abaixo": {}
+  },
+  "webhooks__dark": {
+    "url": "/app/webhooks",
+    "textos": 40,
+    "min": 12,
+    "abaixo": {}
+  },
+  "audit__light": {
+    "url": "/app/audit",
+    "textos": 44,
+    "min": 12,
+    "abaixo": {}
+  },
+  "audit__dark": {
+    "url": "/app/audit",
+    "textos": 44,
+    "min": 12,
+    "abaixo": {}
+  },
+  "campaigns__light": {
+    "url": "/app/campaigns",
+    "textos": 40,
+    "min": 12,
+    "abaixo": {}
+  },
+  "campaigns__dark": {
+    "url": "/app/campaigns",
+    "textos": 40,
+    "min": 12,
+    "abaixo": {}
+  },
+  "settings__light": {
+    "url": "/app/settings",
+    "textos": 51,
+    "min": 12,
+    "abaixo": {}
+  },
+  "settings__dark": {
+    "url": "/app/settings",
+    "textos": 51,
+    "min": 12,
+    "abaixo": {}
+  },
+  "team__light": {
+    "url": "/app/team",
+    "textos": 73,
+    "min": 12,
+    "abaixo": {}
+  },
+  "team__dark": {
+    "url": "/app/team",
+    "textos": 73,
+    "min": 12,
+    "abaixo": {}
+  },
+  "pipelines__light": {
+    "url": "/app/pipelines",
+    "textos": 4,
+    "min": 15,
+    "abaixo": {}
+  },
+  "pipelines__dark": {
+    "url": "/app/pipelines",
+    "textos": 4,
+    "min": 15,
+    "abaixo": {}
+  },
+  "products__light": {
+    "url": "/app/products",
+    "textos": 40,
+    "min": 12,
+    "abaixo": {}
+  },
+  "products__dark": {
+    "url": "/app/products",
+    "textos": 40,
+    "min": 12,
+    "abaixo": {}
+  },
+  "analise__light": {
+    "url": "/app/analise",
+    "textos": 47,
+    "min": 12,
+    "abaixo": {}
+  },
+  "analise__dark": {
+    "url": "/app/analise",
+    "textos": 47,
+    "min": 12,
+    "abaixo": {}
+  },
+  "metrics__light": {
+    "url": "/app/metrics",
+    "textos": 161,
+    "min": 12,
+    "abaixo": {}
+  },
+  "metrics__dark": {
+    "url": "/app/metrics",
+    "textos": 161,
+    "min": 12,
+    "abaixo": {}
+  }
+}

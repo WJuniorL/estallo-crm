@@ -402,7 +402,7 @@
   --color-warning-fg: #e0ad77;
   --color-error: #ff8e95;
   --color-error-bg: rgba(200, 114, 99, 0.18);
-  --color-error-fg: #d99182;
+  --color-error-fg: #e3a193;
   --color-info: #8fd9f5;
   --color-info-bg: rgba(125, 169, 191, 0.18);
   --color-info-fg: #9bbfd2;
@@ -1718,7 +1718,7 @@ html body[data-scroll-locked] {
 
 /* Legibilidade transversal: metadados com piso de 12px, sem ampliar a grade.
    Classes legadas menores deixam de reduzir a leitura abaixo deste piso. */
-:is([class~="text-[8px]"], [class~="text-[9px]"], [class~="text-[10px]"], [class~="text-[11px]"]) {
+:is([class~="text-[12px]"], [class~="text-[12px]"], [class~="text-[12px]"], [class~="text-[12px]"]) {
   font-size: 0.75rem;
   line-height: 1.5;
 }
@@ -1748,13 +1748,13 @@ html body[data-scroll-locked] {
   align-items: center;
   justify-content: center;
   box-sizing: border-box;
-  height: 18px;
-  min-width: 18px;
+  height: 20px;
+  min-width: 20px;
   padding: 0 5px;
-  border-radius: 9px;
+  border-radius: 10px;
   background: #bc3038;
   color: #ffffff;
-  font-size: 11px;
+  font-size: 12px;
   font-weight: 600;
   line-height: 1;
   font-variant-numeric: tabular-nums;

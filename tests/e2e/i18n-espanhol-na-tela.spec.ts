@@ -62,7 +62,9 @@ const PRAZO = 60_000;
  * varre tudo é o guarda estático, que alcança arquivo que ainda não existe e
  * roda em segundos.
  */
-const TELAS = ["/app/inbox", "/app/kanban", "/app/contacts", "/app/metrics", "/app/settings"];
+// O dashboard entra por causa da data: ele escreve "19 de dez. de 2026, 13:31" (a tabela de
+// contatos deixou de escrever "ontem às …" quando "Última atividade" cedeu lugar a "Último ganho").
+const TELAS = ["/app/inbox", "/app/kanban", "/app/contacts", "/app/metrics", "/app/settings", "/app/dashboard"];
 
 /**
  * Chaves que o dicionário traduz de verdade — o espanhol DIFERE do português.
@@ -327,7 +329,7 @@ test.describe("o idioma escolhido chega à tela", () => {
     // É o mesmo defeito de acento que já apareceu no extrator de chaves deste
     // PR — `\w` e `\b` não falam português.
     const DATA_EM_PORTUGUES =
-      /\b(janeiro|fevereiro|março|abril|maio|junho|julho|agosto|setembro|outubro|novembro|dezembro|domingo|segunda-feira|terça-feira|quarta-feira|quinta-feira|sexta-feira|sábado|ontem|hoje)\b[^]*\sàs\s|\sde\s(janeiro|fevereiro|março|abril|maio|junho|julho|agosto|setembro|outubro|novembro|dezembro)\b/i;
+      /\b(janeiro|fevereiro|março|abril|maio|junho|julho|agosto|setembro|outubro|novembro|dezembro|domingo|segunda-feira|terça-feira|quarta-feira|quinta-feira|sexta-feira|sábado|ontem|hoje)\b[^]*\sàs\s|\sde\s(janeiro|fevereiro|março|abril|maio|junho|julho|agosto|setembro|outubro|novembro|dezembro)\b|\sde\s(jan|fev|mar|abr|mai|jun|jul|ago|set|out|nov|dez)\.\sde\s\d{4}/i;
 
     const achouEmPortugues = [...antes.values()]
       .flat()

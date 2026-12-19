@@ -74,7 +74,8 @@ async function escolherPerfil(page: Page, perfil: "Completa" | "Simplificada"): 
   await page.goto(CONFIGURACOES);
   const cartao = page.getByText("Menu lateral", { exact: true });
   await expect(cartao, "o card do menu lateral não apareceu em Configurações → Organização").toBeVisible();
-  await page.getByLabel(/perfil de interface/i).selectOption({ label: perfil });
+  await page.getByLabel(/perfil de interface/i).click();
+  await page.getByRole("option", { name: perfil, exact: true }).click();
   await page.getByRole("button", { name: /aplicar interface/i }).click();
   // A confirmação é a do produto, não um sleep: sem ela, o reload abaixo pode
   // acontecer antes de a action gravar, e o teste mediria o estado anterior.

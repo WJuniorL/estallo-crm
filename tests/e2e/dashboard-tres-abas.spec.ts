@@ -227,7 +227,7 @@ test("três abas: vazio, números reais, filtros, janelas, exportação, teclado
       expect(csv).toContain(`"'=Desistiu"`);
       await janela.getByRole("row", { name: /Desistiu/ }).press("Enter");
       await expect(
-        page.getByRole("link", { name: "Abrir a oportunidade no funil" }),
+        page.getByRole("link", { name: "Abrir o lead no funil" }),
       ).toHaveAttribute("href", `/app/leads/${desistiu}`);
       await page.keyboard.press("Escape");
       await expect(page.getByRole("dialog")).toHaveCount(0);

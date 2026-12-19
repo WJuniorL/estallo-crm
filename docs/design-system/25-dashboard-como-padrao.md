@@ -17,6 +17,7 @@ Decisão do dono do produto: o dashboard (`/app/dashboard`) é a referência vis
 | Tabela                   | Cabeçalho `#f8fafb`, célula 12px 20px, bordas 24px nas pontas, hover próprio | `table.tsx`                                                                                                   |
 | Selo                     | Sem borda, pares verde/âmbar/azul/rosa/neutro                                | `badge.tsx`                                                                                                   |
 | Menus, selects, popovers | Fundo, borda e sombra próprios; opção de 39px; opção ativa azul claro        | `popover`, `dropdown-menu`, `select`, `combobox`, `estallo-selects.css`                                       |
+| Controle segmentado ("Valor \| Quantidade") | Trilho com borda, opção de 32px, escolhida em tinta cheia | Componente `components/ui/segmented-control.tsx`, usado em Agenda, Funil (Quadro/Lista e Mês/Semana), Tarefas, Pareamento do WhatsApp, Filtros de contatos (E/OU) e Prospecção |
 | Diálogos                 | Cortina com desfoque de 3px e sombra de 64px                                 | `dialog`, `alert-dialog`, `sheet`                                                                             |
 
 Todos os valores nascem como tokens `--ui-*` em `app/estallo-tokens.css`, com paridade entre claro e escuro.

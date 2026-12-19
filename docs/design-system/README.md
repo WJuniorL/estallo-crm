@@ -39,6 +39,7 @@ Este conjunto aplica o Brand System ao CRM, sob a doutrina de `CLAUDE.md`. Specs
 | [19 — Diálogo, gaveta, menu, balão, dica e abas](19-sobreposicoes-e-abas.md) | Sobreposições e abas                |
 | [20 — Selects nos formulários](20-selects-nos-formularios.md)                | Combobox como select de formulário  |
 | [21 — Card e Tabela](21-card-e-tabela.md)                                    | Card, KPI e tabela                  |
+| [22 — Card do funil](22-card-do-funil.md)                                        | Borda da etapa, pendência e piso de 12px |
 | [Fluxos de tela](screen-flow/README.md)                                      | Jornadas, estados e acessibilidade  |
 
 ## Implementação e escopo atual

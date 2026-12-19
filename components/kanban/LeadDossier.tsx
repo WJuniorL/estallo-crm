@@ -202,7 +202,7 @@ export function LeadDossier({
             Sem esta linha, quem visse o número mudando no cabeçalho e nunca na
             timeline concluiria que a timeline está incompleta. */}
       {score?.at && (
-        <p className="-mt-1 text-[11px] leading-4 text-text-muted">
+        <p className="-mt-1 text-[12px] leading-4 text-text-muted">
           {t("Probabilidade recalculada automaticamente")} ·{" "}
           {new Date(score.at).toLocaleString(tagDoIdioma)}
         </p>

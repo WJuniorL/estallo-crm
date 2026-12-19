@@ -342,10 +342,10 @@ function Grupo({
       aria-label={titulo}
     >
       {titulo && (
-        <h4 className="flex items-center gap-1.5 text-[11px] font-semibold tracking-wide text-muted-foreground uppercase">
+        <h4 className="flex items-center gap-1.5 text-[12px] font-semibold tracking-wide text-muted-foreground uppercase">
           {titulo}
           {contagem !== undefined && (
-            <span className="rounded-full bg-muted px-1.5 text-[10px] leading-4 font-semibold tabular-nums">
+            <span className="rounded-full bg-muted px-1.5 text-[12px] leading-4 font-semibold tabular-nums">
               {contagem}
             </span>
           )}

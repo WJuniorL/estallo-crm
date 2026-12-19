@@ -1,0 +1,131 @@
+{
+  "barras_light": {
+    "background-color: rgb(249, 115, 22); border-color: rgb(249, 115, 22); color: rgb(0, 0, 0);": {
+      "chip": "rgb(249, 115, 22)",
+      "barras": [
+        "rgb(249, 115, 22)"
+      ],
+      "n": 17,
+      "larg": [
+        4
+      ]
+    },
+    "background-color: rgb(236, 72, 153); border-color: rgb(236, 72, 153); color: rgb(0, 0, 0);": {
+      "chip": "rgb(236, 72, 153)",
+      "barras": [
+        "rgb(236, 72, 153)"
+      ],
+      "n": 3,
+      "larg": [
+        4
+      ]
+    },
+    "background-color: rgb(132, 204, 22); border-color: rgb(132, 204, 22); color: rgb(0, 0, 0);": {
+      "chip": "rgb(132, 204, 22)",
+      "barras": [
+        "rgb(132, 204, 22)"
+      ],
+      "n": 3,
+      "larg": [
+        4
+      ]
+    },
+    "background-color: rgb(234, 179, 8); border-color: rgb(234, 179, 8); color: rgb(0, 0, 0);": {
+      "chip": "rgb(234, 179, 8)",
+      "barras": [
+        "rgb(234, 179, 8)"
+      ],
+      "n": 3,
+      "larg": [
+        4
+      ]
+    },
+    "background-color: rgb(16, 185, 129); border-color: rgb(16, 185, 129); color: rgb(0, 0, 0);": {
+      "chip": "rgb(16, 185, 129)",
+      "barras": [
+        "rgb(16, 185, 129)"
+      ],
+      "n": 4,
+      "larg": [
+        4
+      ]
+    }
+  },
+  "piso_fonte_light": {
+    "min": 12,
+    "quem": "(",
+    "abaixo": {}
+  },
+  "barras_dark": {
+    "background-color: rgb(249, 115, 22); border-color: rgb(249, 115, 22); color: rgb(0, 0, 0);": {
+      "chip": "rgb(249, 115, 22)",
+      "barras": [
+        "rgb(249, 115, 22)"
+      ],
+      "n": 17,
+      "larg": [
+        4
+      ]
+    },
+    "background-color: rgb(236, 72, 153); border-color: rgb(236, 72, 153); color: rgb(0, 0, 0);": {
+      "chip": "rgb(236, 72, 153)",
+      "barras": [
+        "rgb(236, 72, 153)"
+      ],
+      "n": 3,
+      "larg": [
+        4
+      ]
+    },
+    "background-color: rgb(132, 204, 22); border-color: rgb(132, 204, 22); color: rgb(0, 0, 0);": {
+      "chip": "rgb(132, 204, 22)",
+      "barras": [
+        "rgb(132, 204, 22)"
+      ],
+      "n": 3,
+      "larg": [
+        4
+      ]
+    },
+    "background-color: rgb(234, 179, 8); border-color: rgb(234, 179, 8); color: rgb(0, 0, 0);": {
+      "chip": "rgb(234, 179, 8)",
+      "barras": [
+        "rgb(234, 179, 8)"
+      ],
+      "n": 3,
+      "larg": [
+        4
+      ]
+    },
+    "background-color: rgb(16, 185, 129); border-color: rgb(16, 185, 129); color: rgb(0, 0, 0);": {
+      "chip": "rgb(16, 185, 129)",
+      "barras": [
+        "rgb(16, 185, 129)"
+      ],
+      "n": 4,
+      "larg": [
+        4
+      ]
+    }
+  },
+  "piso_fonte_dark": {
+    "min": 12,
+    "quem": "(",
+    "abaixo": {}
+  },
+  "nome_abre_painel": 1,
+  "painel_fecha_com_esc": 0,
+  "menu_abre": 1,
+  "menu_nao_abre_painel": 0,
+  "menu_itens": [
+    "Editar",
+    "Responsável",
+    "Marcar como ganho",
+    "Marcar como perdido",
+    "Mover de funil",
+    "Excluir"
+  ],
+  "ctrl_clique_seleciona": 1,
+  "ctrl_clique_nao_abre_painel": 0,
+  "nome_do_primeiro": "Pedido de Escalação E2E"
+}

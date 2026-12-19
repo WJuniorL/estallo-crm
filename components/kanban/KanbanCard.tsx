@@ -12,6 +12,7 @@ import { opcoesDaTimeline } from "@/hooks/leads/useLeadTimeline";
 import { opcoesDosProdutosDoNegocio } from "@/hooks/leads/useProdutosDoNegocio";
 import { useT } from "@/hooks/i18n/useT";
 import { cn } from "@/lib/utils";
+import { normalizarCorDeEtiqueta } from "@/lib/tags/cor-da-etiqueta";
 import { formatValorDoNegocio, MOEDA_PADRAO } from "@/lib/money";
 import type { Lead } from "@/lib/types/leads";
 import { buildCardInput, resolveCardState, stageAgeLabel } from "@/lib/kanban/card-state";
@@ -32,6 +33,8 @@ interface KanbanCardProps {
   /** A linha do lead. O que o card MOSTRA sai dela por `buildCardInput`. */
   lead: Lead;
   stageName: string;
+  /** Cor cadastrada na etapa (hex). É a origem única da borda esquerda do card. */
+  stageColor?: string | null;
   ownerNames?: Map<string, string | null>;
   coolingIds?: Set<string>;
   reactivations?: Map<string, { proposalId: string; expiresAt: string }>;
@@ -75,6 +78,7 @@ function formatValor(cents: number | null, currency: string | null): string | nu
 export const KanbanCard = memo(function KanbanCard({
   lead,
   stageName,
+  stageColor,
   ownerNames,
   coolingIds,
   reactivations,
@@ -196,15 +200,14 @@ export const KanbanCard = memo(function KanbanCard({
               className="card-pulse pointer-events-none absolute inset-0"
             />
           )}
-          {/* A borda sinaliza uma ação pendente, além das etiquetas do lead. */}
+          {/* A borda esquerda é a COR DA ETAPA (DS v2): a mesma do cabeçalho da
+              coluna, resolvida pela etapa atual — ao mover o card ela troca junto.
+              A ação pendente saiu daqui e vive na faixa ③ (fundo tingido). */}
           <span
             aria-hidden
-            className={cn(
-              "absolute inset-y-0 left-0 w-0.5",
-              state.border === "accent" && "bg-accent",
-              state.border === "warning" && "bg-warning",
-              state.border === "neutral" && "bg-transparent",
-            )}
+            data-stage-bar
+            style={{ backgroundColor: normalizarCorDeEtiqueta(stageColor) ?? "var(--color-border-strong)" }}
+            className="absolute inset-y-0 left-0 w-1"
           />
 
           <div className="flex items-start gap-2.5">
@@ -286,9 +289,14 @@ export const KanbanCard = memo(function KanbanCard({
 
           {/* ③ a linha do agente — um slot, três estados, nunca três blocos. */}
           <div
+            data-pendencia={state.border === "neutral" ? undefined : state.border}
             className={cn(
               "mt-2 flex min-h-6 items-center gap-2 text-xs",
               state.slot.type === "idle" && "hidden",
+              // A pendência (decisão do humano / negócio parado) passou da borda
+              // para o fundo da faixa: texto e botões já dizem o que é, a cor reforça.
+              state.border === "accent" && "rounded-lg bg-accent-soft px-2 py-1",
+              state.border === "warning" && "rounded-lg bg-warning-bg px-2 py-1",
             )}
           >
             {state.slot.type === "awaiting" && (

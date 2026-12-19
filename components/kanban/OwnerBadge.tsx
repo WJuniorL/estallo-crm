@@ -50,7 +50,7 @@ export function OwnerBadge({
           className={`${compacto ? "h-4 w-4" : "h-7 w-7"} shrink-0 rounded-full border border-dashed border-border-strong`}
           aria-hidden
         />
-        <span className={`truncate text-text-muted ${compacto ? "text-[10px]" : "text-xs"}`}>
+        <span className={`truncate text-text-muted ${compacto ? "text-[12px]" : "text-xs"}`}>
           {t("Sem responsável")}
         </span>
       </div>
@@ -83,7 +83,7 @@ export function OwnerBadge({
         {ownerName ? ownerInitials(ownerName) : "?"}
       </span>
       <span
-        className={`truncate text-text-muted ${compacto ? "max-w-[7rem] text-[10px]" : "max-w-[9rem] text-xs"}`}
+        className={`truncate text-text-muted ${compacto ? "max-w-[7rem] text-[12px]" : "max-w-[9rem] text-xs"}`}
       >
         {label}
       </span>

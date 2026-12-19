@@ -16,6 +16,7 @@ import {
   SheetTitle,
 } from "@/components/ui/sheet";
 import { Switch } from "@/components/ui/switch";
+import { SegmentedControl } from "@/components/ui/segmented-control";
 import { useCamposPersonalizados } from "@/hooks/campos/useCamposPersonalizados";
 import { useT } from "@/hooks/i18n/useT";
 import type { DefinicaoDeCampo } from "@/lib/campos/definicao";
@@ -129,24 +130,15 @@ export function FiltrosDeContatosPainel({
               )}
               {/* O E/OU só aparece com DUAS etiquetas: com uma só o parâmetro não muda o resultado. */}
               {valor.tags.length > 1 && (
-                <div className="flex gap-2" role="group" aria-label={t("Combinação das tags")}>
-                  <Button
-                    size="sm"
-                    variant={valor.tagMode === "ou" ? "outline" : "default"}
-                    aria-pressed={valor.tagMode !== "ou"}
-                    onClick={() => set({ tagMode: undefined })}
-                  >
-                    {t("Todas (E)")}
-                  </Button>
-                  <Button
-                    size="sm"
-                    variant={valor.tagMode === "ou" ? "default" : "outline"}
-                    aria-pressed={valor.tagMode === "ou"}
-                    onClick={() => set({ tagMode: "ou" })}
-                  >
-                    {t("Qualquer uma (OU)")}
-                  </Button>
-                </div>
+                <SegmentedControl
+                  ariaLabel={t("Combinação das tags")}
+                  options={[
+                    { value: "e", label: t("Todas (E)") },
+                    { value: "ou", label: t("Qualquer uma (OU)") },
+                  ]}
+                  value={valor.tagMode === "ou" ? "ou" : "e"}
+                  onValueChange={(modo) => set({ tagMode: modo === "ou" ? "ou" : undefined })}
+                />
               )}
             </section>
 

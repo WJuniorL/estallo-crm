@@ -16,8 +16,8 @@ import { corDaTrilha, TRILHAS } from "@/components/agenda/paleta";
 import type { VisaoDaAgenda } from "@/components/agenda/tipos";
 import { EmptyAgenda } from "@/components/empty";
 import { Button } from "@/components/ui/button";
+import { SegmentedControl } from "@/components/ui/segmented-control";
 import { CalendarPlus, CaretLeft, CaretRight } from "@/lib/ui/icons";
-import { cn } from "@/lib/utils";
 import { useTheme } from "@/lib/theme";
 
 const VISOES: Array<{ id: VisaoDaAgenda; rotulo: string }> = [
@@ -137,29 +137,13 @@ export function VitrineDaAgenda() {
               sem como trocar de visão. */}
           <div className="flex flex-wrap items-center gap-3">
             <FiltroDePessoas pessoas={PESSOAS} isolada={isolada} onIsolar={setIsolada} />
-            <div
+            <SegmentedControl
               data-testid="alternador-de-visao"
-              className="flex items-center gap-0.5 rounded-md border border-border bg-surface p-0.5"
-            >
-              {VISOES.map((v) => (
-                <button
-                  key={v.id}
-                  type="button"
-                  data-testid={`visao-${v.id}`}
-                  aria-pressed={visao === v.id}
-                  onClick={() => setVisao(v.id)}
-                  className={cn(
-                    "rounded-sm px-2.5 py-1 text-xs transition-colors duration-fast ease-out",
-                    "focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent-500",
-                    visao === v.id
-                      ? "bg-accent dark:bg-accent-700 font-semibold text-accent-foreground"
-                      : "text-text-muted hover:bg-surface-elevated hover:text-text",
-                  )}
-                >
-                  {v.rotulo}
-                </button>
-              ))}
-            </div>
+              ariaLabel="Visão da agenda"
+              options={VISOES.map((v) => ({ value: v.id, label: v.rotulo, testId: `visao-${v.id}` }))}
+              value={visao}
+              onValueChange={setVisao}
+            />
             <Button size="sm">
               <CalendarPlus size={16} weight="bold" aria-hidden />
               <span>Novo agendamento</span>

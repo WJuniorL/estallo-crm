@@ -3,6 +3,7 @@
 import { useEffect, useId, useRef, useState, type ReactNode } from "react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { SegmentedControl } from "@/components/ui/segmented-control";
 import { apiClient } from "@/lib/api/client";
 import { ApiError } from "@/lib/api/types";
 import { useT } from "@/hooks/i18n/useT";
@@ -59,29 +60,24 @@ export function PairingOptions({ sessionId, qr }: { sessionId: string; qr: React
   }
   return (
     <div className="w-full space-y-4">
-      <div className="flex justify-center gap-2" role="group" aria-label={t("Forma de conectar")}>
-        <Button
-          type="button"
-          variant={mode === "qr" ? "default" : "outline"}
-          aria-pressed={mode === "qr"}
-          disabled={busy}
-          onClick={() => {
-            setMode("qr");
-            setCode(null);
-            setError(null);
+      <div className="flex justify-center">
+        <SegmentedControl
+          ariaLabel={t("Forma de conectar")}
+          options={[
+            { value: "qr", label: t("QR Code"), disabled: busy },
+            { value: "code", label: t("Conectar por código"), disabled: busy },
+          ]}
+          value={mode}
+          onValueChange={(proximo) => {
+            if (proximo === "qr") {
+              setMode("qr");
+              setCode(null);
+              setError(null);
+            } else {
+              setMode("code");
+            }
           }}
-        >
-          {t("QR Code")}
-        </Button>
-        <Button
-          type="button"
-          variant={mode === "code" ? "default" : "outline"}
-          aria-pressed={mode === "code"}
-          disabled={busy}
-          onClick={() => setMode("code")}
-        >
-          {t("Conectar por código")}
-        </Button>
+        />
       </div>
       {mode === "qr" ? (
         <div className="flex justify-center">{qr}</div>

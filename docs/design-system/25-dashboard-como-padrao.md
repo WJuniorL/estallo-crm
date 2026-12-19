@@ -24,7 +24,6 @@ Todos os valores nascem como tokens `--ui-*` em `app/estallo-tokens.css`, com pa
 ## O que NÃO mudou
 
 - O dashboard continua com o CSS próprio; ele já era a referência.
-- Controle segmentado ("Valor | Quantidade"): não há componente compartilhado, cada tela tem o seu.
 - Margens da página (32px/40px no dashboard, 24px no resto): `<main>` do `AppShell` é compartilhado com Inbox e Funil, que usam `-m` para sangrar a tela; mexer ali é decisão à parte.
 - Checkbox e rádio mantêm a borda forte (`--ui-control-border-strong`), porque o contorno é o único sinal deles.
 

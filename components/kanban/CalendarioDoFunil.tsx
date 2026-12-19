@@ -12,6 +12,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
+import { SegmentedControl } from "@/components/ui/segmented-control";
 import { camposDoFunil } from "@/lib/leads/campos-do-funil";
 import {
   chaveDoDia,
@@ -251,36 +252,15 @@ export function CalendarioDoFunil({ pipelineId, pipeline: funil, stages, leads }
             </SelectContent>
           </Select>
 
-          <div className="flex items-center gap-0.5 rounded-md border bg-muted p-0.5">
-            <button
-              type="button"
-              data-testid="calendario-mes"
-              aria-pressed={visao === "mes"}
-              onClick={() => setVisao("mes")}
-              className={cn(
-                "rounded-md px-2.5 py-1.5 text-xs font-medium transition-colors",
-                visao === "mes"
-                  ? "bg-background text-foreground shadow-sm"
-                  : "text-muted-foreground hover:text-foreground",
-              )}
-            >
-              {t("Mês")}
-            </button>
-            <button
-              type="button"
-              data-testid="calendario-semana"
-              aria-pressed={visao === "semana"}
-              onClick={() => setVisao("semana")}
-              className={cn(
-                "rounded-md px-2.5 py-1.5 text-xs font-medium transition-colors",
-                visao === "semana"
-                  ? "bg-background text-foreground shadow-sm"
-                  : "text-muted-foreground hover:text-foreground",
-              )}
-            >
-              {t("Semana")}
-            </button>
-          </div>
+          <SegmentedControl
+            ariaLabel={t("Escala do calendário")}
+            options={[
+              { value: "mes", label: t("Mês"), testId: "calendario-mes" },
+              { value: "semana", label: t("Semana"), testId: "calendario-semana" },
+            ]}
+            value={visao}
+            onValueChange={setVisao}
+          />
         </div>
       </div>
 

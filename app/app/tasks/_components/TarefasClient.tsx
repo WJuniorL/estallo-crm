@@ -5,6 +5,7 @@ import { useCallback, useMemo, useState } from "react";
 import { toast } from "sonner";
 
 import { Button } from "@/components/ui/button";
+import { SegmentedControl } from "@/components/ui/segmented-control";
 import { useUser } from "@/hooks/auth/AuthProvider";
 import { useT } from "@/hooks/i18n/useT";
 import { useAssignableMembers } from "@/hooks/inbox/useAssignableMembers";
@@ -115,25 +116,6 @@ export function TarefasClient({ podeEditar }: { podeEditar: boolean }) {
   }
 
   const alternaVisao = (visao: "quadro" | "calendario") => escrever(filtro, visao);
-  const botaoDeVisao = (visao: "quadro" | "calendario", rotulo: string, Icone: typeof Kanban) => (
-    <button
-      type="button"
-      onClick={() => alternaVisao(visao)}
-      aria-pressed={modo === visao}
-      aria-label={rotulo}
-      title={rotulo}
-      data-testid={`visao-${visao}`}
-      className={cn(
-        "flex items-center gap-1.5 rounded-md px-2.5 py-1.5 text-xs font-medium transition-colors",
-        modo === visao
-          ? "bg-background text-foreground shadow-sm"
-          : "text-muted-foreground hover:text-foreground",
-      )}
-    >
-      <Icone size={14} aria-hidden />
-      <span className="hidden lg:inline">{rotulo}</span>
-    </button>
-  );
 
   return (
     <div
@@ -160,10 +142,15 @@ export function TarefasClient({ podeEditar }: { podeEditar: boolean }) {
             usuarioId={usuario.id}
           />
 
-          <div className="flex items-center gap-0.5 rounded-md border bg-muted p-0.5">
-            {botaoDeVisao("quadro", t("Quadro"), Kanban)}
-            {botaoDeVisao("calendario", t("Calendário"), CalendarBlank)}
-          </div>
+          <SegmentedControl
+            ariaLabel={t("Visão das tarefas")}
+            options={[
+              { value: "quadro", label: <span className="hidden lg:inline">{t("Quadro")}</span>, icon: <Kanban size={14} aria-hidden />, ariaLabel: t("Quadro"), title: t("Quadro"), testId: "visao-quadro" },
+              { value: "calendario", label: <span className="hidden lg:inline">{t("Calendário")}</span>, icon: <CalendarBlank size={14} aria-hidden />, ariaLabel: t("Calendário"), title: t("Calendário"), testId: "visao-calendario" },
+            ]}
+            value={modo}
+            onValueChange={alternaVisao}
+          />
 
           <Button
             variant="outline"

@@ -2,6 +2,7 @@
 @import "./estallo-tokens.css";
 @import "./estallo-components.css";
 @import "./estallo-selects.css";
+@import "./estallo-notifications.css";
 
 /* Alcance do scanner. O v4 acha os arquivos sozinho a partir da raiz do git,
    mas isso varreria `docs/` (149 markdowns cheios de exemplo de classe) e

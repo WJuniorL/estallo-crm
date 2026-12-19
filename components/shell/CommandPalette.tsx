@@ -257,7 +257,7 @@ function Resultados({ aoEscolher }: { aoEscolher: () => void }) {
                   <h3 className="text-xs font-semibold tracking-wider text-muted-foreground uppercase">
                     {t(rotuloGrupo)}
                   </h3>
-                  <span className="text-[11px] text-muted-foreground">
+                  <span className="text-[12px] text-muted-foreground">
                     {itens.length} {itens.length === 1 ? t("ferramenta") : t("ferramentas")}
                   </span>
                 </div>
@@ -298,7 +298,7 @@ function Resultados({ aoEscolher }: { aoEscolher: () => void }) {
                           </p>
                           <p
                             className={cn(
-                              "mt-0.5 line-clamp-2 text-[11px] leading-snug",
+                              "mt-0.5 line-clamp-2 text-[12px] leading-snug",
                               secundario,
                             )}
                           >
@@ -357,7 +357,7 @@ function Resultados({ aoEscolher }: { aoEscolher: () => void }) {
                     <span className="text-sm font-medium">{t(d.label)}</span>
                     <span
                       className={cn(
-                        "truncate text-[10px] font-medium tracking-wider uppercase",
+                        "truncate text-[12px] font-medium tracking-wider uppercase",
                         secundario,
                       )}
                     >
@@ -373,7 +373,7 @@ function Resultados({ aoEscolher }: { aoEscolher: () => void }) {
           })}
         </ul>
       )}
-      <div className="flex items-center justify-between border-t bg-muted/20 px-4 py-2 text-[11px] text-muted-foreground">
+      <div className="flex items-center justify-between border-t bg-muted/20 px-4 py-2 text-[12px] text-muted-foreground">
         <span>{t("Use as setas ↑↓ e Enter para navegar")}</span>
         <span>{t("ESC para fechar")}</span>
       </div>

@@ -307,7 +307,7 @@ function CardDoNegocio({
         <div className="mt-1.5 flex items-center gap-2">
           <span
             className={cn(
-              "rounded-full px-1.5 py-0.5 text-[10px] font-medium",
+              "rounded-full px-1.5 py-0.5 text-[12px] font-medium",
               COR_DO_STATUS[l.status] ?? "bg-muted text-muted-foreground",
             )}
           >
@@ -654,7 +654,7 @@ export function CRMSidePanel({ conversation }: Props) {
                   key={t}
                   tag={t}
                   entidade="contact"
-                  className="h-4 px-1.5 text-[10px]"
+                  className="h-5 px-1.5 text-[12px]"
                 />
               ))}
             </div>

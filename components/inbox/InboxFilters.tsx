@@ -678,7 +678,7 @@ export function InboxFilters({ value, onChange, onAbrirAtalhos }: Props) {
                         </label>
                       ))}
                       {termoDaEtiqueta !== "" && opcoesVisiveis.length === 0 && (
-                        <p className="mt-2 text-[10px] text-text-subtle">
+                        <p className="mt-2 text-[12px] text-text-subtle">
                           {t("Nenhuma etiqueta com esse texto")}
                         </p>
                       )}

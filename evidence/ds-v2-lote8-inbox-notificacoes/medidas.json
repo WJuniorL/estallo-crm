@@ -1,0 +1,162 @@
+{
+  "sino_light": {
+    "texto": "5",
+    "h": 20,
+    "w": 20,
+    "fonte": "12px",
+    "borda": "2px",
+    "fundo": "rgb(11, 110, 154)",
+    "cor": "rgb(255, 255, 255)",
+    "aria": "Central de avisos — 5 em aberto",
+    "ariaHidden": "true"
+  },
+  "sino_contraste_light": 5.66,
+  "central_light": {
+    "linhas": 5,
+    "naoLidas": 5,
+    "simbolos": [
+      "danger",
+      "danger",
+      "danger",
+      "danger",
+      "warning"
+    ]
+  },
+  "central_fonte_light": {
+    "min": 13,
+    "abaixo": {}
+  },
+  "sino_dark": {
+    "texto": "5",
+    "h": 20,
+    "w": 20,
+    "fonte": "12px",
+    "borda": "2px",
+    "fundo": "rgb(84, 188, 232)",
+    "cor": "rgb(16, 24, 32)",
+    "aria": "Central de avisos — 5 em aberto",
+    "ariaHidden": "true"
+  },
+  "sino_contraste_dark": 8.3,
+  "central_dark": {
+    "linhas": 5,
+    "naoLidas": 5,
+    "simbolos": [
+      "danger",
+      "danger",
+      "danger",
+      "danger",
+      "warning"
+    ]
+  },
+  "central_fonte_dark": {
+    "min": 13,
+    "abaixo": {}
+  },
+  "inbox_fonte_light": {
+    "min": 12,
+    "abaixo": {}
+  },
+  "bolhas_light": [
+    {
+      "saida": false,
+      "fundo": "rgb(241, 244, 246)",
+      "cor": "rgb(38, 51, 61)",
+      "borda": "rgb(226, 231, 235)",
+      "tempoCor": "color(srgb 0.286667 0.352941 0.404392)",
+      "tempoFonte": "12px"
+    },
+    {
+      "saida": true,
+      "fundo": "rgb(11, 110, 154)",
+      "cor": "rgb(255, 255, 255)",
+      "borda": "rgb(11, 110, 154)",
+      "tempoCor": "rgb(255, 255, 255)",
+      "tempoFonte": "12px"
+    },
+    {
+      "saida": false,
+      "fundo": "rgb(241, 244, 246)",
+      "cor": "rgb(38, 51, 61)",
+      "borda": "rgb(226, 231, 235)",
+      "tempoCor": "color(srgb 0.286667 0.352941 0.404392)",
+      "tempoFonte": "12px"
+    }
+  ],
+  "bolhas_contraste_light": [
+    {
+      "texto": 11.71,
+      "tempo": 18.97
+    },
+    {
+      "texto": 5.66,
+      "tempo": 5.66
+    },
+    {
+      "texto": 11.71,
+      "tempo": 18.97
+    }
+  ],
+  "inbox_fonte_dark": {
+    "min": 12,
+    "abaixo": {}
+  },
+  "bolhas_dark": [
+    {
+      "saida": false,
+      "fundo": "rgb(52, 66, 78)",
+      "cor": "rgb(248, 250, 251)",
+      "borda": "rgb(62, 78, 90)",
+      "tempoCor": "color(srgb 0.81349 0.842745 0.86502)",
+      "tempoFonte": "12px"
+    },
+    {
+      "saida": true,
+      "fundo": "rgb(8, 90, 127)",
+      "cor": "rgb(255, 255, 255)",
+      "borda": "rgb(8, 90, 127)",
+      "tempoCor": "rgb(255, 255, 255)",
+      "tempoFonte": "12px"
+    },
+    {
+      "saida": false,
+      "fundo": "rgb(52, 66, 78)",
+      "cor": "rgb(248, 250, 251)",
+      "borda": "rgb(62, 78, 90)",
+      "tempoCor": "color(srgb 0.81349 0.842745 0.86502)",
+      "tempoFonte": "12px"
+    }
+  ],
+  "bolhas_contraste_dark": [
+    {
+      "texto": 9.86,
+      "tempo": 2.03
+    },
+    {
+      "texto": 7.56,
+      "tempo": 7.56
+    },
+    {
+      "texto": 9.86,
+      "tempo": 2.03
+    }
+  ],
+  "composer_valor": "rascunho de teste\nsegunda linha",
+  "composer_fonte": "15px",
+  "toast_erro": {
+    "texto": "Falha simulada\nFalar com a equipe Estallo",
+    "raio": "8px",
+    "fundo": "rgb(255, 240, 240)",
+    "borda": "rgb(255, 224, 225)",
+    "bordaEsq": "1px rgb(255, 224, 225)",
+    "fonte": "13px"
+  },
+  "toast_sucesso": {
+    "texto": "Conversa fixada no topo",
+    "raio": "8px",
+    "fundo": "rgb(236, 253, 243)",
+    "borda": "rgb(191, 252, 217)",
+    "bordaEsq": "1px rgb(191, 252, 217)",
+    "fonte": "13px"
+  }
+}

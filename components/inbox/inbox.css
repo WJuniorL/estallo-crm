@@ -227,7 +227,7 @@
   height: 18px;
   padding: 0 5px;
   border-radius: 999px;
-  font-size: 11px;
+  font-size: 12px;
   font-weight: 600;
   font-variant-numeric: tabular-nums;
   background: var(--color-surface-elevated);
@@ -1003,19 +1003,19 @@
   max-width: min(78%, 490px);
   min-width: 95px;
   padding: 10px 13px 7px;
-  border: 1px solid var(--ibx-line-soft);
+  border: 1px solid var(--ui-message-incoming-border);
   border-radius: 2px 12px 12px 12px;
-  background: var(--ibx-panel);
-  color: var(--ibx-ink);
+  background: var(--ui-message-incoming-bg);
+  color: var(--ui-message-incoming-fg);
   font-size: 15px;
   line-height: 1.65;
   box-shadow: 0 1px 1px rgb(24 60 83 / 0.02);
 }
 .ibx-bubble.ibx-outgoing {
   border-radius: 12px 2px 12px 12px;
-  background: var(--ibx-blue);
-  border-color: var(--ibx-blue);
-  color: var(--color-accent-foreground);
+  background: var(--ui-message-outgoing-bg);
+  border-color: var(--ui-message-outgoing-border);
+  color: var(--ui-message-outgoing-fg);
 }
 .ibx-bubble.ibx-com-menu {
   padding-right: 32px;
@@ -1082,7 +1082,12 @@
   line-height: 1.5;
 }
 .ibx-outgoing .ibx-bubble-time {
-  color: color-mix(in srgb, var(--color-accent-foreground) 75%, transparent);
+  color: var(--ui-message-outgoing-meta);
+}
+/* O meta do token (--ui-message-incoming-meta) dá 4,37:1 sobre o fundo elevado do
+   tema claro; escurecido um passo para chegar a 4,5:1 em texto de 12px. */
+.ibx-bubble:not(.ibx-outgoing) .ibx-bubble-time {
+  color: color-mix(in srgb, var(--ui-message-incoming-meta) 78%, var(--color-text));
 }
 .ibx-quoted-message {
   border-left: 2px solid var(--color-accent-300);
@@ -1167,8 +1172,15 @@
   background: none !important;
   resize: none;
   padding: 3px 7px;
-  font-size: 13px;
+  /* DS v2: o texto digitado usa o corpo (15px); no toque, 16px — abaixo disso o
+     Safari do iPhone dá zoom ao focar o campo. */
+  font-size: var(--ui-text-body);
   line-height: 1.7;
+}
+@media (pointer: coarse) {
+  .ibx-input-box textarea {
+    font-size: 16px;
+  }
 }
 .ibx-input-tools {
   display: flex;
@@ -1423,7 +1435,7 @@
   color: var(--color-text);
 }
 .ibx-bubble.ibx-outgoing {
-  color: #ffffff;
+  color: var(--ui-message-outgoing-fg);
 }
 .ibx-bubble-time,
 .ibx-bubble-label,

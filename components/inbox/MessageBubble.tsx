@@ -368,7 +368,7 @@ export function MessageBubble({
           </div>
         )}
         {remetente && (
-          <p className="mb-0.5 text-[11px] font-medium text-muted-foreground">
+          <p className="mb-0.5 text-[12px] font-medium text-muted-foreground">
             {rotuloDoRemetente(remetente)}
           </p>
         )}
@@ -429,7 +429,7 @@ export function MessageBubble({
                 interna. Não revelamos texto de uma mensagem apagada pelo cliente. */}
             {isOutbound && message.body && (
               <div className="border-t border-current/20 pt-1">
-                <p className="text-[10px] opacity-70">{t("Visível só aqui no CRM")}</p>
+                <p className="text-[12px] opacity-70">{t("Visível só aqui no CRM")}</p>
                 <p className="whitespace-pre-wrap wrap-anywhere leading-snug">{message.body}</p>
               </div>
             )}

@@ -512,7 +512,7 @@ export function ConversationHeader({
       <div className="ibx-motivo">
         <Badge
           variant="outline"
-          className="h-4 w-fit max-w-full truncate px-1.5 text-[10px]"
+          className="h-5 w-fit max-w-full truncate px-1.5 text-[12px]"
           title={t(ROTULO_DO_MOTIVO[motivo])}
           data-testid="badge-atendimento-humano"
         >

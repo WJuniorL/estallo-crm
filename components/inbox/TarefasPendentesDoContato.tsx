@@ -172,7 +172,7 @@ function LinhaDaTarefa({
       )}
       <div className="min-w-0 flex-1">
         <p className="font-medium wrap-anywhere text-text">{tarefa.title}</p>
-        <div className="mt-1 flex flex-wrap items-center gap-x-2 gap-y-0.5 text-[11px] text-muted-foreground">
+        <div className="mt-1 flex flex-wrap items-center gap-x-2 gap-y-0.5 text-[12px] text-muted-foreground">
           <span className={cn(atrasada && "font-semibold text-destructive")}>
             {tarefa.due_date
               ? new Date(tarefa.due_date).toLocaleString(tag, {
@@ -198,7 +198,7 @@ function LinhaDaTarefa({
             onClick={(e) => {
               if (!e.metaKey && !e.ctrlKey && tarefa.lead && onAbrirLead(tarefa.lead.id)) e.preventDefault();
             }}
-            className="mt-0.5 flex min-w-0 items-center gap-1 text-[11px] text-muted-foreground hover:text-foreground hover:underline"
+            className="mt-0.5 flex min-w-0 items-center gap-1 text-[12px] text-muted-foreground hover:text-foreground hover:underline"
             title={tarefa.lead.title}
             data-testid={`inbox-tarefa-lead-${tarefa.id}`}
           >
@@ -223,7 +223,7 @@ function LinhaDaTarefa({
             <Button
               variant="destructive"
               size="sm"
-              className="h-6 px-1.5 text-[11px]"
+              className="h-6 px-1.5 text-[12px]"
               onClick={() => void aoApagar()}
             >
               {t("Confirmar")}

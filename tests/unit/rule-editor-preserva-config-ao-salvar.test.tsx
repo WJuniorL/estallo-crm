@@ -34,6 +34,14 @@ beforeAll(() => {
 
 const h = vi.hoisted(() => ({ criar: vi.fn(), atualizar: vi.fn() }));
 
+// O SeletorDeTags lê a organização ativa para sugerir as etiquetas em uso nos contatos.
+vi.mock("@/hooks/contacts/useContactTagVocabulary", () => ({
+  useContactTagVocabulary: () => ({ data: [] }),
+}));
+vi.mock("@/hooks/auth/AuthProvider", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("@/hooks/auth/AuthProvider")>()),
+  useActiveOrg: () => ({ orgId: "org-1", role: "agent" }),
+}));
 vi.mock("sonner", () => ({ toast: { success: vi.fn(), error: vi.fn() } }));
 vi.mock("@/lib/api/client", () => ({
   apiClient: { get: vi.fn(), post: vi.fn(), patch: vi.fn(), put: vi.fn(), del: vi.fn() },

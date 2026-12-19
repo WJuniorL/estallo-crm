@@ -160,7 +160,7 @@ describe("a sétima cópia não nasce", () => {
     // ── prospecção (PR #963): nenhuma destas é nome de CONTATO ──────────────
     {
       arquivo: "app/app/prospecting/_client.tsx",
-      trecho: "{c.display_name ?? c.phone_number ?? c.id}",
+      trecho: "label: c.display_name ?? c.phone_number ?? c.id,",
       motivo: "rótulo do CANAL na lista de conexões (channel_sessions), não de contato",
     },
     {
@@ -210,7 +210,7 @@ describe("a sétima cópia não nasce", () => {
     },
     {
       arquivo: "components/inbox/InboxFilters.tsx",
-      trecho: "{c.display_name || channelLabel(c)}",
+      trecho: "label: c.display_name || channelLabel(c),",
       motivo: "rótulo do CANAL na lista de números do filtro do Inbox, não de contato",
     },
     {

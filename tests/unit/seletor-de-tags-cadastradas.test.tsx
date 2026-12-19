@@ -12,8 +12,12 @@ import { useTagsDoContato } from "@/hooks/contacts/useTagsDoContato";
  * com a entidade de cada etiqueta.
  */
 
+vi.mock("@/hooks/contacts/useContactTagVocabulary", () => ({
+  useContactTagVocabulary: () => ({ data: [] }),
+}));
 vi.mock("@/hooks/auth/AuthProvider", () => ({
   useAuth: () => ({ activeOrg: { orgId: "org-1" } }),
+  useActiveOrg: () => ({ orgId: "org-1" }),
 }));
 const get = vi.fn();
 vi.mock("@/lib/api/client", () => ({

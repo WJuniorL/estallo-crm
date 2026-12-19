@@ -53,7 +53,7 @@ export function PermissoesDaPessoaClient({ userId }: { userId: string }) {
         <p className="text-sm text-muted-foreground">
           <Link href="/app/team" className="underline-offset-4 hover:underline">{t("Equipe")}</Link> › {nome}
         </p>
-        <h1 className="font-display text-2xl font-semibold tracking-tight">{t("Permissões")}</h1>
+        <h1 className="es-page-title">{t("Permissões")}</h1>
         <p className="text-sm text-muted-foreground">
           {t("Papel")}: <Badge variant="secondary">{t(rotuloDoPapel(data.role))}</Badge>
         </p>

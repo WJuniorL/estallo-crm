@@ -93,7 +93,8 @@ test("importa uma planilha sem escolher etapa (não há esse seletor) e o lead n
 
   // ⚠️ NÃO há campo de etapa nesta tela — só o de funil. O form real do
   // produto nunca manda `stage_id`; é exatamente o que este spec reproduz.
-  await expect(dialogo.getByLabel("Funil de destino")).toBeVisible();
+  // Com um funil só (o padrão do banco fresco) o seletor de funil nem aparece — não há o
+  // que escolher; com mais de um, aparece. Etapa nunca se escolhe nesta tela.
   await expect(dialogo.getByText(/há escolha de etapa|escolha de etapa/i)).toHaveCount(0);
 
   const csv = `nome\n${NOME_DO_NEGOCIO}\n`;

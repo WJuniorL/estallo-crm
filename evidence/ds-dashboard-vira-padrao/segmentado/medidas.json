@@ -1,0 +1,272 @@
+{
+  "dashboard__light": {
+    "grupo": {
+      "h": 42,
+      "w": 180,
+      "fonte": "15px",
+      "peso": "400",
+      "raio": "14px",
+      "borda": "1px rgb(226, 231, 235)",
+      "fundo": "rgb(248, 250, 251)",
+      "cor": "rgb(38, 51, 61)",
+      "pad": "4px",
+      "gap": "4px",
+      "sombra": "none"
+    },
+    "ativo": {
+      "h": 32,
+      "w": 59,
+      "fonte": "15px",
+      "peso": "500",
+      "raio": "10px",
+      "borda": "0px rgb(248, 250, 251)",
+      "fundo": "rgb(38, 51, 61)",
+      "cor": "rgb(248, 250, 251)",
+      "pad": "4px 12px",
+      "gap": "normal",
+      "sombra": "sim"
+    },
+    "inativo": {
+      "h": 32,
+      "w": 107,
+      "fonte": "15px",
+      "peso": "500",
+      "raio": "10px",
+      "borda": "0px rgb(83, 101, 115)",
+      "fundo": "rgba(0, 0, 0, 0)",
+      "cor": "rgb(83, 101, 115)",
+      "pad": "4px 12px",
+      "gap": "normal",
+      "sombra": "none"
+    }
+  },
+  "dashboard__dark": {
+    "grupo": {
+      "h": 42,
+      "w": 180,
+      "fonte": "15px",
+      "peso": "400",
+      "raio": "14px",
+      "borda": "1px rgb(62, 78, 90)",
+      "fundo": "rgb(23, 35, 44)",
+      "cor": "rgb(248, 250, 251)",
+      "pad": "4px",
+      "gap": "4px",
+      "sombra": "none"
+    },
+    "ativo": {
+      "h": 32,
+      "w": 59,
+      "fonte": "15px",
+      "peso": "500",
+      "raio": "10px",
+      "borda": "0px rgb(23, 35, 44)",
+      "fundo": "rgb(248, 250, 251)",
+      "cor": "rgb(23, 35, 44)",
+      "pad": "4px 12px",
+      "gap": "normal",
+      "sombra": "sim"
+    },
+    "inativo": {
+      "h": 32,
+      "w": 107,
+      "fonte": "15px",
+      "peso": "500",
+      "raio": "10px",
+      "borda": "0px rgb(165, 182, 195)",
+      "fundo": "rgba(0, 0, 0, 0)",
+      "cor": "rgb(165, 182, 195)",
+      "pad": "4px 12px",
+      "gap": "normal",
+      "sombra": "none"
+    }
+  },
+  "tarefas__light": {
+    "url": "/app/tasks",
+    "grupo": {
+      "h": 42,
+      "w": 242,
+      "fonte": "16px",
+      "peso": "400",
+      "raio": "14px",
+      "borda": "1px rgb(226, 231, 235)",
+      "fundo": "rgb(248, 250, 251)",
+      "cor": "rgb(38, 51, 61)",
+      "pad": "4px",
+      "gap": "4px",
+      "sombra": "none"
+    },
+    "ativo": {
+      "h": 32,
+      "w": 102,
+      "fonte": "15px",
+      "peso": "500",
+      "raio": "10px",
+      "borda": "0px rgb(226, 231, 235)",
+      "fundo": "rgb(38, 51, 61)",
+      "cor": "rgb(248, 250, 251)",
+      "pad": "4px 12px",
+      "gap": "8px",
+      "sombra": "sim"
+    },
+    "inativo": {
+      "h": 32,
+      "w": 126,
+      "fonte": "15px",
+      "peso": "500",
+      "raio": "10px",
+      "borda": "0px rgb(226, 231, 235)",
+      "fundo": "rgba(0, 0, 0, 0)",
+      "cor": "rgb(83, 101, 115)",
+      "pad": "4px 12px",
+      "gap": "8px",
+      "sombra": "none"
+    }
+  },
+  "tarefas__dark": {
+    "url": "/app/tasks",
+    "grupo": {
+      "h": 42,
+      "w": 242,
+      "fonte": "16px",
+      "peso": "400",
+      "raio": "14px",
+      "borda": "1px rgb(62, 78, 90)",
+      "fundo": "rgb(23, 35, 44)",
+      "cor": "rgb(248, 250, 251)",
+      "pad": "4px",
+      "gap": "4px",
+      "sombra": "none"
+    },
+    "ativo": {
+      "h": 32,
+      "w": 102,
+      "fonte": "15px",
+      "peso": "500",
+      "raio": "10px",
+      "borda": "0px rgb(62, 78, 90)",
+      "fundo": "rgb(248, 250, 251)",
+      "cor": "rgb(23, 35, 44)",
+      "pad": "4px 12px",
+      "gap": "8px",
+      "sombra": "sim"
+    },
+    "inativo": {
+      "h": 32,
+      "w": 126,
+      "fonte": "15px",
+      "peso": "500",
+      "raio": "10px",
+      "borda": "0px rgb(62, 78, 90)",
+      "fundo": "rgba(0, 0, 0, 0)",
+      "cor": "rgb(196, 205, 212)",
+      "pad": "4px 12px",
+      "gap": "8px",
+      "sombra": "none"
+    }
+  },
+  "tarefas__apos_clique": {
+    "clicou": "Calendário",
+    "pressionado": "Calendário"
+  },
+  "agenda__light": {
+    "url": "/app/agenda",
+    "grupo": {
+      "h": 42,
+      "w": 199,
+      "fonte": "16px",
+      "peso": "400",
+      "raio": "14px",
+      "borda": "1px rgb(226, 231, 235)",
+      "fundo": "rgb(248, 250, 251)",
+      "cor": "rgb(38, 51, 61)",
+      "pad": "4px",
+      "gap": "4px",
+      "sombra": "none"
+    },
+    "ativo": {
+      "h": 32,
+      "w": 81,
+      "fonte": "15px",
+      "peso": "500",
+      "raio": "10px",
+      "borda": "0px rgb(226, 231, 235)",
+      "fundo": "rgb(38, 51, 61)",
+      "cor": "rgb(248, 250, 251)",
+      "pad": "4px 12px",
+      "gap": "8px",
+      "sombra": "sim"
+    },
+    "inativo": {
+      "h": 32,
+      "w": 46,
+      "fonte": "15px",
+      "peso": "500",
+      "raio": "10px",
+      "borda": "0px rgb(226, 231, 235)",
+      "fundo": "rgba(0, 0, 0, 0)",
+      "cor": "rgb(83, 101, 115)",
+      "pad": "4px 12px",
+      "gap": "8px",
+      "sombra": "none"
+    }
+  },
+  "agenda__dark": {
+    "url": "/app/agenda",
+    "grupo": {
+      "h": 42,
+      "w": 199,
+      "fonte": "16px",
+      "peso": "400",
+      "raio": "14px",
+      "borda": "1px rgb(62, 78, 90)",
+      "fundo": "rgb(23, 35, 44)",
+      "cor": "rgb(248, 250, 251)",
+      "pad": "4px",
+      "gap": "4px",
+      "sombra": "none"
+    },
+    "ativo": {
+      "h": 32,
+      "w": 81,
+      "fonte": "15px",
+      "peso": "500",
+      "raio": "10px",
+      "borda": "0px rgb(62, 78, 90)",
+      "fundo": "rgb(248, 250, 251)",
+      "cor": "rgb(23, 35, 44)",
+      "pad": "4px 12px",
+      "gap": "8px",
+      "sombra": "sim"
+    },
+    "inativo": {
+      "h": 32,
+      "w": 46,
+      "fonte": "15px",
+      "peso": "500",
+      "raio": "10px",
+      "borda": "0px rgb(62, 78, 90)",
+      "fundo": "rgba(0, 0, 0, 0)",
+      "cor": "rgb(196, 205, 212)",
+      "pad": "4px 12px",
+      "gap": "8px",
+      "sombra": "none"
+    }
+  },
+  "agenda__apos_clique": {
+    "clicou": "Dia",
+    "pressionado": "Dia"
+  },
+  "funil__light": {
+    "url": "/app/kanban",
+    "grupo": null,
+    "ativo": null,
+    "inativo": null
+  },
+  "funil__dark": {
+    "url": "/app/kanban",
+    "grupo": null,
+    "ativo": null,
+    "inativo": null
+  }
+}

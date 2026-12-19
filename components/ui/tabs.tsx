@@ -33,7 +33,7 @@ const TabsList = React.forwardRef<
       // Abas sublinhadas do Design System v2 (`.es-tabs`): fila com filete embaixo,
       // aba ativa com 2px de cor de ação. Era "pílula" (fundo `muted` + aba ativa
       // elevada). `min-h` e `overflow-y-hidden` ficam pelo motivo acima.
-      "inline-flex min-h-9 max-w-full items-stretch justify-start gap-4 overflow-x-auto overflow-y-hidden border-b border-border text-text-muted",
+      "inline-flex min-h-9 max-w-full items-stretch justify-start gap-8 overflow-x-auto overflow-y-hidden border-b border-border text-text-muted",
       className,
     )}
     {...props}
@@ -65,7 +65,7 @@ const TabsTrigger = React.forwardRef<
       //
       // `lg:` é o mesmo corte que `components/ui/button.tsx` usa para separar
       // "quem aciona é dedo" de "quem aciona é cursor".
-      "inline-flex min-h-11 items-center justify-center border-b-2 border-transparent px-2 py-2 text-[length:var(--ui-text-body)] font-medium whitespace-nowrap transition-[color,border-color] duration-fast hover:text-(--ui-link) focus-visible:outline-2 focus-visible:-outline-offset-4 focus-visible:outline-(--ui-focus) disabled:pointer-events-none disabled:text-(--ui-disabled-fg) data-[state=active]:border-(--ui-action-bg) data-[state=active]:font-semibold data-[state=active]:text-(--ui-link) lg:min-h-0",
+      "inline-flex min-h-11 items-center justify-center border-b-2 border-transparent px-1 py-2 text-[length:var(--ui-text-body)] font-medium whitespace-nowrap transition-[color,border-color] duration-fast hover:text-text focus-visible:outline-2 focus-visible:-outline-offset-4 focus-visible:outline-(--ui-focus) disabled:pointer-events-none disabled:text-(--ui-disabled-fg) data-[state=active]:border-(--ui-action-bg) data-[state=active]:font-semibold data-[state=active]:text-(--ui-link) lg:min-h-0",
       className,
     )}
     {...props}

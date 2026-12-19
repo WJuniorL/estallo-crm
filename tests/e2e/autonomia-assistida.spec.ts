@@ -4,6 +4,7 @@ import { mkdirSync, writeFileSync } from "node:fs";
 import pg from "pg";
 import { createClient } from "@supabase/supabase-js";
 import { test, expect, type Page, type TestInfo, type Locator } from "./helpers/test";
+import { escolherPorValor } from "./helpers/seletor";
 import { credenciaisSupabaseDeTeste } from "../../scripts/lib/env-de-teste";
 import { createApprovedReplyHandler } from "../../lib/agent-engine/agent/approved-reply";
 import { seedPlatformPlaybook } from "../../lib/agent-engine/agent/playbook-seed";
@@ -379,8 +380,8 @@ test("testa sem enviar, pausa preserva publicação e duas aprovações entregam
     await capture(page, panel(page), info, "obsoleta-mobile");
     await page.setViewportSize({ width: 1440, height: 1000 });
     await page.goto(`/app/ai/agents/${f.agent}`);
-    await page.getByLabel("Modo de operação").selectOption("automatic");
-    await expect(page.getByLabel("Modo de operação")).toHaveValue("automatic");
+    await escolherPorValor(page.getByLabel("Modo de operação"), "automatic");
+    await expect(page.getByLabel("Modo de operação")).toHaveAttribute("data-value", "automatic");
     await page.getByRole("button", { name: "Retomar automático", exact: true }).click();
     await expect(
       page.getByRole("button", { name: "Pausar automático", exact: true }),

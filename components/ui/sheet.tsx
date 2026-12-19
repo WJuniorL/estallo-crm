@@ -26,7 +26,7 @@ const SheetOverlay = React.forwardRef<
       // do plugin `tailwindcss-animate`, que NUNCA foi instalado neste repo, e
       // classe inexistente no Tailwind não gera CSS nem erro — a cortina
       // aparecia e desaparecia seca. A régua está em `app/globals.css`.
-      "ds-cortina fixed inset-0 z-50 bg-overlay",
+      "ds-cortina fixed inset-0 z-50 bg-(--ui-curtain) backdrop-blur-[3px]",
       className,
     )}
     {...props}
@@ -56,7 +56,7 @@ SheetOverlay.displayName = SheetPrimitive.Overlay.displayName;
  * 120/200/320/420ms — e 500ms numa gaveta é o que a lei chama de "parece
  * travado".
  */
-const sheetVariants = cva("ds-gaveta fixed z-50 gap-4 bg-surface p-6 text-text shadow-xl", {
+const sheetVariants = cva("ds-gaveta fixed z-50 gap-4 bg-surface p-6 text-text shadow-(--ui-modal-shadow)", {
   variants: {
     side: {
       top: "inset-x-0 top-0 border-b",

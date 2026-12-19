@@ -93,6 +93,29 @@
     color: inherit;
   }
 
+  /* Lote 10 — o visual do dashboard é o padrão: borda forte ao passar o mouse,
+     opção de 39px e as cores de opção/seleção do popover do dashboard. */
+  .es-select:not(:disabled):not([aria-expanded="true"]):hover {
+    border-color: var(--ui-control-border-hover);
+  }
+  .es-option {
+    min-height: 39px;
+    color: var(--ui-option-fg);
+  }
+  .es-option[aria-selected="true"] {
+    background: var(--ui-option-active-bg);
+    color: var(--ui-option-active-fg);
+    border-color: transparent;
+  }
+  .es-select-list > .es-option[data-active="true"]:not([aria-selected="true"]) {
+    background: var(--ui-option-hover);
+  }
+  @media (hover: hover) {
+    .es-option:not([aria-disabled="true"]):not([aria-selected="true"]):hover {
+      background: var(--ui-option-hover);
+    }
+  }
+
   @media (pointer: coarse), (max-width: 640px) {
     /* 16px: abaixo disso o Safari do iPhone amplia a página ao focar o campo. */
     .es-select-search {

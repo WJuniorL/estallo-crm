@@ -52,7 +52,7 @@
   --ui-selected-border: var(--color-accent-600);
   --ui-focus: var(--color-accent-600);
   --ui-control-bg: var(--color-surface);
-  --ui-control-border: var(--color-neutral-500);
+  --ui-control-border: var(--color-border);
   --ui-placeholder: var(--color-text-subtle);
   --ui-disabled-bg: var(--color-surface-elevated);
   --ui-disabled-fg: var(--color-text-subtle);
@@ -90,6 +90,41 @@
   --ui-message-incoming-fg: var(--color-text);
   --ui-message-incoming-meta: var(--color-text-muted);
   --ui-message-incoming-border: var(--color-border);
+  /* Papéis do dashboard (Lote 10): o visual do dashboard virou o padrão do produto. */
+  --ui-control-border-strong: var(--color-neutral-500);
+  --ui-control-border-hover: #92a0ab;
+  --ui-field-bg: #f8fafb;
+  --ui-overlay-bg: #ffffff;
+  --ui-overlay-border: #c4cdd4;
+  --ui-overlay-shadow: 0 8px 24px #0000001f;
+  --ui-modal-shadow: 0 24px 64px #00000029;
+  --ui-raised-shadow: 0 4px 16px #00000008;
+  --ui-curtain: #17232c80;
+  --ui-option-fg: #34424e;
+  --ui-option-hover: #f1f4f6;
+  --ui-option-active-fg: #095a7f;
+  --ui-option-active-bg: var(--color-accent-100);
+  --ui-table-head-bg: #f8fafb;
+  --ui-table-line: #e2e7eb;
+  --ui-table-cell: #3e4e5a;
+  --ui-table-row-hover: #f1f4f6;
+  --ui-switch-off: var(--color-border);
+  --ui-switch-thumb: #ffffff;
+  --ui-switch-on: var(--color-accent-600);
+  --ui-switch-thumb-on: #ffffff;
+  --ui-badge-neutral-bg: #f1f4f6;
+  --ui-badge-neutral-fg: #536573;
+  --ui-badge-green-bg: #e3f5ed;
+  --ui-badge-green-fg: #087653;
+  --ui-badge-amber-bg: #fbf1dc;
+  --ui-badge-amber-fg: #895800;
+  --ui-badge-blue-bg: #d9effa;
+  --ui-badge-blue-fg: #095a7f;
+  --ui-badge-rose-bg: #fbe6e7;
+  --ui-badge-rose-fg: #a3262e;
+  --ui-chip-fg: #084866;
+  --ui-chip-bg: var(--color-accent-100);
+  --ui-chip-border: var(--color-accent-500);
 }
 
 [data-theme="light"] {
@@ -109,7 +144,7 @@
   --ui-selected-border: var(--color-accent-600);
   --ui-focus: var(--color-accent-600);
   --ui-control-bg: var(--color-surface);
-  --ui-control-border: var(--color-neutral-500);
+  --ui-control-border: var(--color-border);
   --ui-placeholder: var(--color-text-subtle);
   --ui-disabled-bg: var(--color-surface-elevated);
   --ui-disabled-fg: var(--color-text-subtle);
@@ -147,6 +182,41 @@
   --ui-message-incoming-fg: var(--color-text);
   --ui-message-incoming-meta: var(--color-text-muted);
   --ui-message-incoming-border: var(--color-border);
+  /* Papéis do dashboard (Lote 10): o visual do dashboard virou o padrão do produto. */
+  --ui-control-border-strong: var(--color-neutral-500);
+  --ui-control-border-hover: #92a0ab;
+  --ui-field-bg: #f8fafb;
+  --ui-overlay-bg: #ffffff;
+  --ui-overlay-border: #c4cdd4;
+  --ui-overlay-shadow: 0 8px 24px #0000001f;
+  --ui-modal-shadow: 0 24px 64px #00000029;
+  --ui-raised-shadow: 0 4px 16px #00000008;
+  --ui-curtain: #17232c80;
+  --ui-option-fg: #34424e;
+  --ui-option-hover: #f1f4f6;
+  --ui-option-active-fg: #095a7f;
+  --ui-option-active-bg: var(--color-accent-100);
+  --ui-table-head-bg: #f8fafb;
+  --ui-table-line: #e2e7eb;
+  --ui-table-cell: #3e4e5a;
+  --ui-table-row-hover: #f1f4f6;
+  --ui-switch-off: var(--color-border);
+  --ui-switch-thumb: #ffffff;
+  --ui-switch-on: var(--color-accent-600);
+  --ui-switch-thumb-on: #ffffff;
+  --ui-badge-neutral-bg: #f1f4f6;
+  --ui-badge-neutral-fg: #536573;
+  --ui-badge-green-bg: #e3f5ed;
+  --ui-badge-green-fg: #087653;
+  --ui-badge-amber-bg: #fbf1dc;
+  --ui-badge-amber-fg: #895800;
+  --ui-badge-blue-bg: #d9effa;
+  --ui-badge-blue-fg: #095a7f;
+  --ui-badge-rose-bg: #fbe6e7;
+  --ui-badge-rose-fg: #a3262e;
+  --ui-chip-fg: #084866;
+  --ui-chip-bg: var(--color-accent-100);
+  --ui-chip-border: var(--color-accent-500);
 }
 
 [data-theme="dark"] {
@@ -166,7 +236,7 @@
   --ui-selected-border: var(--color-accent-400);
   --ui-focus: var(--color-accent-400);
   --ui-control-bg: var(--color-surface);
-  --ui-control-border: var(--color-neutral-300);
+  --ui-control-border: var(--color-border);
   --ui-placeholder: var(--color-text-subtle);
   --ui-disabled-bg: var(--color-surface-elevated);
   --ui-disabled-fg: var(--color-text-subtle);
@@ -204,4 +274,39 @@
   --ui-message-incoming-fg: var(--color-text);
   --ui-message-incoming-meta: var(--color-text-muted);
   --ui-message-incoming-border: var(--color-border);
+  /* Papéis do dashboard (Lote 10): o visual do dashboard virou o padrão do produto. */
+  --ui-control-border-strong: var(--color-neutral-300);
+  --ui-control-border-hover: #597181;
+  --ui-field-bg: #192b36;
+  --ui-overlay-bg: #263741;
+  --ui-overlay-border: #526a7b;
+  --ui-overlay-shadow: 0 8px 24px #00000026;
+  --ui-modal-shadow: 0 24px 64px #00000038;
+  --ui-raised-shadow: 0 4px 16px #00000012;
+  --ui-curtain: #0b151dc7;
+  --ui-option-fg: #d5e1e9;
+  --ui-option-hover: #3b5260;
+  --ui-option-active-fg: #8bd8f7;
+  --ui-option-active-bg: #234759;
+  --ui-table-head-bg: #24313a;
+  --ui-table-line: #3a4a55;
+  --ui-table-cell: #d8e2e9;
+  --ui-table-row-hover: #2d3e49;
+  --ui-switch-off: var(--color-border);
+  --ui-switch-thumb: #c4d3dc;
+  --ui-switch-on: #237fa4;
+  --ui-switch-thumb-on: #e2f4fc;
+  --ui-badge-neutral-bg: #314651;
+  --ui-badge-neutral-fg: #bcd4df;
+  --ui-badge-green-bg: #214d41;
+  --ui-badge-green-fg: #7ee3c0;
+  --ui-badge-amber-bg: #464335;
+  --ui-badge-amber-fg: #f7c46b;
+  --ui-badge-blue-bg: #284b5c;
+  --ui-badge-blue-fg: #9bdcfa;
+  --ui-badge-rose-bg: #51383e;
+  --ui-badge-rose-fg: #ffabb0;
+  --ui-chip-fg: #b8e8fa;
+  --ui-chip-bg: #244654;
+  --ui-chip-border: #42768b;
 }

@@ -21,7 +21,7 @@ const PopoverContent = React.forwardRef<
       align={align}
       sideOffset={sideOffset}
       className={cn(
-        "ds-painel z-50 w-72 origin-(--radix-popover-content-transform-origin) rounded-lg border border-(--ui-control-border) bg-surface p-4 text-text shadow-lg outline-hidden",
+        "ds-painel z-50 w-72 origin-(--radix-popover-content-transform-origin) rounded-lg border border-(--ui-overlay-border) bg-(--ui-overlay-bg) p-4 text-text shadow-(--ui-overlay-shadow) outline-hidden",
         className,
       )}
       {...props}

@@ -190,7 +190,7 @@ export function Combobox({
           borda, ou com o teclado do celular aberto, quem encolhe é a lista. */}
       <PopoverContent
         align="start"
-        className="flex max-h-(--radix-popover-content-available-height) w-(--radix-popover-trigger-width) max-w-(--radix-popover-content-available-width) min-w-64 flex-col overflow-hidden border-(--ui-control-border) bg-surface-elevated p-0 shadow-lg"
+        className="flex max-h-(--radix-popover-content-available-height) w-(--radix-popover-trigger-width) max-w-(--radix-popover-content-available-width) min-w-64 flex-col overflow-hidden border-(--ui-overlay-border) bg-(--ui-overlay-bg) p-0 shadow-(--ui-overlay-shadow)"
       >
         <input
           autoFocus

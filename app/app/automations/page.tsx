@@ -17,7 +17,7 @@ export default async function AutomationsPage() {
   return (
     <div className="flex h-full flex-col gap-6 p-6">
       <header>
-        <h1 className="text-2xl font-semibold tracking-tight">{traduzir("Automações", user.idioma)}</h1>
+        <h1 className="es-page-title">{traduzir("Automações", user.idioma)}</h1>
         <p className="text-sm text-muted-foreground">
           {traduzir(
             "Regras que agem sozinhas: quando algo acontece, se uma condição valer, o sistema faz — inclusive esperar e continuar depois.",

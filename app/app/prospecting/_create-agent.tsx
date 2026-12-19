@@ -5,6 +5,7 @@ import Link from "next/link";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
 import { Label } from "@/components/ui/label";
+import { SegmentedControl } from "@/components/ui/segmented-control";
 import { apiClient } from "@/lib/api/client";
 import { ApiError } from "@/lib/api/types";
 import { randomId } from "@/lib/random-id";
@@ -367,37 +368,25 @@ export function ProspectingAgentBuilder(props: Props) {
       </div>
       <div className="grid min-w-0 gap-4 xl:grid-cols-[minmax(0,1.35fr)_minmax(240px,1fr)]">
         <div className="min-w-0 overflow-hidden rounded-xl border">
-          <div
-            className="flex gap-2 border-b p-2"
-            role="group"
-            aria-label={t("Modo do assistente")}
-          >
-            <Button
-              type="button"
-              size="sm"
-              variant={mode === "configure" ? "secondary" : "ghost"}
-              disabled={busy}
-              aria-pressed={mode === "configure"}
-              onClick={() => setMode("configure")}
-            >
-              {t("Configurar conversando")}
-            </Button>
-            <Button
-              type="button"
-              size="sm"
-              variant={mode === "preview" ? "secondary" : "ghost"}
-              disabled={
-                busy ||
-                !ready ||
-                !!session.input.trim() ||
-                !!store.error ||
-                (session.uncertain && session.attempt_action === "publish")
-              }
-              aria-pressed={mode === "preview"}
-              onClick={() => setMode("preview")}
-            >
-              {t("Testar como cliente")}
-            </Button>
+          <div className="flex border-b p-2">
+            <SegmentedControl
+              ariaLabel={t("Modo do assistente")}
+              options={[
+                { value: "configure", label: t("Configurar conversando"), disabled: busy },
+                {
+                  value: "preview",
+                  label: t("Testar como cliente"),
+                  disabled:
+                    busy ||
+                    !ready ||
+                    !!session.input.trim() ||
+                    !!store.error ||
+                    (session.uncertain && session.attempt_action === "publish"),
+                },
+              ]}
+              value={mode}
+              onValueChange={setMode}
+            />
           </div>
           {mode === "configure" ? (
             <>

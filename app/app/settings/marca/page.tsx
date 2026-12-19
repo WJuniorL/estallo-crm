@@ -18,7 +18,7 @@ export default async function IdentidadeDoProdutoPage() {
   return (
     <div className="space-y-6 p-4 md:p-6">
       <header>
-        <h1 className="text-2xl font-semibold">{t("Identidade do produto")}</h1>
+        <h1 className="es-page-title">{t("Identidade do produto")}</h1>
         <p className="mt-2 text-sm text-text-muted">
           {t("Uma experiência consistente para todas as empresas.")}
         </p>

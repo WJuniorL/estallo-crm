@@ -37,13 +37,13 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
+import { SegmentedControl } from "@/components/ui/segmented-control";
 import { Plus } from "@/lib/ui/icons";
 import type { LeadFilters } from "@/lib/kanban/filters";
 import { applyFilters, filtersFromParams, filtersToParams } from "@/lib/kanban/filters";
 import { ordenacaoDaUrl, type OrdenacaoDoFunil } from "@/lib/kanban/ordenacao";
 import { categoriaDoMotivo } from "@/lib/leads/motivos-de-perda-do-funil";
 import { ROLE_RANK, type Role } from "@/lib/auth/types";
-import { cn } from "@/lib/utils";
 
 export function PipelinePageClient({
   pipelineId,
@@ -231,36 +231,15 @@ export function PipelinePageClient({
         */}
         <div className="flex shrink-0 flex-wrap items-center justify-end gap-2">
           <BotaoFixarFunil id={pipelineId} nome={nomeAtual} />
-          <div className="flex items-center gap-0.5 rounded-md border bg-muted p-0.5">
-            <button
-              type="button"
-              data-testid="visao-quadro"
-              aria-pressed={visao === "quadro"}
-              onClick={() => setVisao("quadro")}
-              className={cn(
-                "rounded-md px-2.5 py-1.5 text-xs font-medium transition-colors",
-                visao === "quadro"
-                  ? "bg-background text-foreground shadow-sm"
-                  : "text-muted-foreground hover:text-foreground",
-              )}
-            >
-              {t("Quadro")}
-            </button>
-            <button
-              type="button"
-              data-testid="visao-lista"
-              aria-pressed={visao === "lista"}
-              onClick={() => setVisao("lista")}
-              className={cn(
-                "rounded-md px-2.5 py-1.5 text-xs font-medium transition-colors",
-                visao === "lista"
-                  ? "bg-background text-foreground shadow-sm"
-                  : "text-muted-foreground hover:text-foreground",
-              )}
-            >
-              {t("Lista")}
-            </button>
-          </div>
+          <SegmentedControl
+            ariaLabel={t("Visão do funil")}
+            options={[
+              { value: "quadro", label: t("Quadro"), testId: "visao-quadro" },
+              { value: "lista", label: t("Lista"), testId: "visao-lista" },
+            ]}
+            value={visao}
+            onValueChange={setVisao}
+          />
           {podeImportarEExportar ? (
             <>
               <ImportarLeads

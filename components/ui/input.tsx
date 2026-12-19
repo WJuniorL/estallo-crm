@@ -17,7 +17,7 @@ const Input = React.forwardRef<HTMLInputElement, React.ComponentProps<"input">>(
           //
           // `min-h` em vez de trocar o `h-10`: o campo que o chamador
           // dimensionou à mão continua com a medida dele.
-          "flex h-10 min-h-11 w-full rounded-md border border-(--ui-control-border) bg-(--ui-control-bg) px-3 py-2 lg:min-h-0",
+          "flex h-10 min-h-11 w-full rounded-sm border border-(--ui-control-border) bg-(--ui-field-bg) px-3 py-2 lg:min-h-0",
           // `text-base md:text-sm` — e isto é conserto de COMPORTAMENTO, não de
           // tipografia.
           //
@@ -39,7 +39,7 @@ const Input = React.forwardRef<HTMLInputElement, React.ComponentProps<"input">>(
           // `app/estallo-tokens.css`; só a aparência mudou, nenhuma prop.
           "text-base text-text placeholder:text-(--ui-placeholder) md:text-[length:var(--ui-text-body)]",
           "transition-[border-color,background-color] duration-fast ease-out",
-          "enabled:hover:border-(--ui-focus)",
+          "enabled:hover:border-(--ui-control-border-hover)",
           "focus-visible:border-(--ui-focus) focus-visible:ring-1 focus-visible:ring-(--ui-focus) focus-visible:outline-hidden",
           "file:border-0 file:bg-transparent file:text-sm file:font-medium file:text-text",
           "disabled:cursor-not-allowed disabled:border-(--ui-disabled-border) disabled:bg-(--ui-disabled-bg) disabled:text-(--ui-disabled-fg)",

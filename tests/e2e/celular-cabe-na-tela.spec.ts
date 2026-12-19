@@ -200,7 +200,7 @@ test("nenhum controle do painel fica abaixo de 44px de altura em 360px", async (
   ).toEqual([]);
 });
 
-test("o rodapé reserva espaço para as abas no celular e para o botão do Otis no desktop", async ({ page }) => {
+test("o rodapé reserva espaço para as abas no celular, e no desktop o botão do Otis não reserva faixa", async ({ page }) => {
   await loginComoAdmin(page, creds);
 
   // ── no celular: existe, encosta no fundo, e o conteúdo desconta ────────────
@@ -229,18 +229,15 @@ test("o rodapé reserva espaço para as abas no celular e para o botão do Otis 
   // ficava POR BAIXO das abas — o defeito da #1305 numa peça nova.
   expect(noCelular!.descontado).toBeGreaterThanOrEqual(noCelular!.altura);
 
-  // No desktop a barra some. O rodapé reserva apenas o espaço medido do botão flutuante.
+  // No desktop a barra some. O botão do Otis flutua POR CIMA do conteúdo e não reserva faixa
+  // (componente BotaoOtis): reservar 64px deixava uma linha em branco no fim de toda tela.
   await page.setViewportSize({ width: 1440, height: 900 });
   await abrir(page, "/app/kanban");
 
   await expect(page.locator("nav[data-barra-inferior]")).toBeHidden();
-  const otis = page.locator('button[data-botao-otis="flutuante"]');
-  await expect(otis).toBeVisible();
-  await expect
-    .poll(() => otis.evaluate((botao) => {
-      const alcance = Math.round(window.innerHeight - botao.getBoundingClientRect().top);
-      const reserva = document.documentElement.style.getPropertyValue("--rodape-ocupado").trim();
-      return reserva === `${alcance}px`;
-    }))
-    .toBe(true);
+  await expect(page.locator('button[data-botao-otis="flutuante"]')).toBeVisible();
+  const reserva = await page.evaluate(() =>
+    document.documentElement.style.getPropertyValue("--rodape-ocupado").trim(),
+  );
+  expect(["", "0px"], "o botão flutuante do Otis não reserva faixa no rodapé").toContain(reserva);
 });

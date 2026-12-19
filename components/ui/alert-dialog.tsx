@@ -17,7 +17,7 @@ const AlertDialogOverlay = React.forwardRef<
   React.ComponentPropsWithoutRef<typeof AlertDialogPrimitive.Overlay>
 >(({ className, ...props }, ref) => (
   <AlertDialogPrimitive.Overlay
-    className={cn("ds-cortina fixed inset-0 z-50 bg-overlay", className)}
+    className={cn("ds-cortina fixed inset-0 z-50 bg-(--ui-curtain) backdrop-blur-[3px]", className)}
     {...props}
     ref={ref}
   />
@@ -40,7 +40,7 @@ const AlertDialogContent = React.forwardRef<
         // ⚠️ `translate-x-[-50%] translate-y-[-50%]` FICAM: é a centralização, e
         // ela não pode depender de a animação rodar. Os keyframes animam a
         // mesma propriedade `translate` e terminam no mesmo `-50% -50%`.
-        "ds-modal fixed top-[50%] left-[50%] z-50 grid w-full max-w-lg translate-x-[-50%] translate-y-[-50%] grid-cols-[minmax(0,1fr)] gap-4 border border-(--ui-control-border) bg-surface p-6 text-text shadow-xl sm:rounded-xl",
+        "ds-modal fixed top-[50%] left-[50%] z-50 grid w-full max-w-lg translate-x-[-50%] translate-y-[-50%] grid-cols-[minmax(0,1fr)] gap-4 border border-(--ui-overlay-border) bg-surface p-6 text-text shadow-(--ui-modal-shadow) sm:rounded-xl",
         className,
       )}
       {...props}

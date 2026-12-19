@@ -27,7 +27,7 @@ export function EditorDaAutomacao({ ruleId, modeloId }: { ruleId: string | null;
         <span aria-hidden>/</span>
         <span className="font-medium text-text">{ruleId ? t("Editar automação") : t("Nova automação")}</span>
       </nav>
-      <h1 className="text-2xl font-semibold tracking-tight">
+      <h1 className="es-page-title">
         {ruleId ? (rule?.name ?? t("Editar automação")) : t("Nova automação")}
       </h1>
       {ruleId && isLoading ? (

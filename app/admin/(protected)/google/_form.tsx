@@ -59,7 +59,7 @@ export function FormularioDoGoogle({
   return (
     <div className="mx-auto flex max-w-2xl flex-col gap-6 p-6">
       <header>
-        <h1 className="text-2xl font-semibold tracking-tight">{t("Google Agenda desta instalação")}</h1>
+        <h1 className="es-page-title">{t("Google Agenda desta instalação")}</h1>
         <p className="mt-1 text-sm text-muted-foreground">
           {t("Com estas duas informações, a equipe pode conectar a agenda pessoal do Google e ver lá os compromissos do CRM. Elas valem para a instalação toda; depois, cada pessoa conecta a própria conta.")}
         </p>

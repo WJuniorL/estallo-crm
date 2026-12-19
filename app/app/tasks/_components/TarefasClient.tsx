@@ -148,7 +148,7 @@ export function TarefasClient({ podeEditar }: { podeEditar: boolean }) {
       )}
     >
       <div className="flex flex-col gap-3 md:flex-row md:items-center md:justify-between">
-        <h1 className="shrink-0 text-2xl font-semibold tracking-tight">{t("Tarefas")}</h1>
+        <h1 className="es-page-title shrink-0">{t("Tarefas")}</h1>
 
         {/* Uma linha só a partir do tablet, com "Nova tarefa" sempre por último;
             os rótulos secundários viram só ícone quando o espaço aperta. */}

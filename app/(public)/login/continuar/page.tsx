@@ -33,7 +33,7 @@ export default async function ContinuarPage({
   if (!tokenHash || !type) {
     return (
       <div className="space-y-6 text-center">
-        <h1 className="text-2xl font-semibold tracking-tight">{t("Link inválido ou incompleto")}</h1>
+        <h1 className="es-page-title">{t("Link inválido ou incompleto")}</h1>
         <p className="text-sm text-muted-foreground">{t("Peça um novo link para continuar.")}</p>
         <Link href="/login/forgot" className="text-sm font-medium text-foreground underline underline-offset-4">
           {t("Recuperar senha")}
@@ -45,7 +45,7 @@ export default async function ContinuarPage({
   return (
     <div className="space-y-6">
       <div className="space-y-1.5 text-center">
-        <h1 className="text-2xl font-semibold tracking-tight">{t("Confirmar acesso")}</h1>
+        <h1 className="es-page-title">{t("Confirmar acesso")}</h1>
         <p className="text-sm text-muted-foreground">
           {t("Para sua segurança, confirme que foi você quem abriu este link.")}
         </p>

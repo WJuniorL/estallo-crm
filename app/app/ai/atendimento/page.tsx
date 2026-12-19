@@ -34,7 +34,7 @@ export default async function AtendimentoRoteirosPage() {
   return (
     <div className="flex h-full flex-col gap-6 p-6">
       <header>
-        <h1 className="text-2xl font-semibold tracking-tight">{t("Fluxos de atendimento")}</h1>
+        <h1 className="es-page-title">{t("Fluxos de atendimento")}</h1>
         <p className="text-sm text-text-muted">
           {t(
             "Perguntas que a IA faz durante a conversa, em ordem, e o que fazer ao concluir — os dados ficam guardados por cliente.",

@@ -87,14 +87,14 @@ describe("Table", () => {
     expect(cliques).toBe(1);
     expect(linha).toHaveAttribute("data-state", "selected");
     expect(linha.className).toContain("(--ui-selected-bg)");
-    expect(linha.className).toContain("(--ui-hover-bg)");
+    expect(linha.className).toContain("(--ui-table-row-hover)");
   });
 
-  it("o cabeçalho usa texto secundário em peso 600 sobre a superfície elevada", () => {
+  it("o cabeçalho usa texto secundário em peso 600 sobre o fundo de cabeçalho do dashboard", () => {
     montar();
     const th = screen.getByRole("columnheader", { name: "Nome" });
     expect(th.className).toContain("var(--ui-text-secondary)");
     expect(th.className).toContain("font-semibold");
-    expect(th.className).toContain("bg-surface-elevated");
+    expect(th.className).toContain("bg-(--ui-table-head-bg)");
   });
 });

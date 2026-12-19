@@ -396,9 +396,9 @@
     position: absolute;
     width: 40px;
     height: 24px;
-    border: 1px solid var(--ui-control-border);
+    border: 0;
     border-radius: var(--radius-full);
-    background: var(--ui-hover-bg);
+    background: var(--ui-switch-off);
     transition:
       background-color var(--duration-fast) var(--ease-out),
       border-color var(--duration-fast) var(--ease-out);
@@ -410,19 +410,18 @@
     width: 16px;
     height: 16px;
     border-radius: var(--radius-full);
-    background: var(--color-text-muted);
+    background: var(--ui-switch-thumb);
     translate: -8px 0;
     transition:
       translate var(--duration-fast) var(--ease-out),
       background-color var(--duration-fast) var(--ease-out);
   }
   .es-switch:is([aria-checked="true"], [data-state="checked"])::before {
-    background: var(--ui-action-bg);
-    border-color: var(--ui-action-bg);
+    background: var(--ui-switch-on);
   }
   .es-switch:is([aria-checked="true"], [data-state="checked"]) .es-switch-thumb {
     translate: 8px 0;
-    background: var(--ui-action-fg);
+    background: var(--ui-switch-thumb-on);
   }
   .es-switch:is(:disabled, [aria-disabled="true"]) {
     cursor: default;
@@ -1904,6 +1903,22 @@
     }
     .es-chart-grid {
       stroke: GrayText;
+    }
+  }
+}
+
+/* Lote 10 — título de página: o do dashboard (Sora 32px, peso 650) é o padrão. */
+@layer components {
+  .es-page-title {
+    font-family: var(--ui-font-title);
+    font-size: var(--ui-title-xl);
+    font-weight: 650;
+    line-height: 1.25;
+    letter-spacing: -0.045em;
+  }
+  @media (max-width: 640px) {
+    .es-page-title {
+      font-size: var(--ui-title-lg);
     }
   }
 }

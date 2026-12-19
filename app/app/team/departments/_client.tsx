@@ -52,7 +52,7 @@ export function DepartamentosClient() {
           <p className="text-sm text-muted-foreground">
             <Link href="/app/team" className="underline-offset-4 hover:underline">{t("Equipe")}</Link> ›
           </p>
-          <h1 className="font-display text-2xl font-semibold tracking-tight">{t("Departamentos")}</h1>
+          <h1 className="es-page-title">{t("Departamentos")}</h1>
           <p className="text-sm text-muted-foreground">
             {t("Agrupe pessoas e defina o que elas veem. Cada pessoa pode receber ajustes próprios em Equipe.")}
           </p>

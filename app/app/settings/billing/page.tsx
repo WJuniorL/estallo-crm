@@ -51,7 +51,7 @@ export default async function BillingPage({
     return (
       <section className="mx-auto max-w-2xl space-y-3 p-6">
         {modalDaRecusa}
-        <h1 className="text-2xl font-semibold">{t(TITULO_PLANO_EXPIRADO)}</h1>
+        <h1 className="es-page-title">{t(TITULO_PLANO_EXPIRADO)}</h1>
         <p>{t("Peça à pessoa que administra a empresa para renovar ou contratar um plano.")}</p>
       </section>
     );
@@ -90,7 +90,7 @@ export default async function BillingPage({
           {t("Seu próximo passo")}
         </p>
         {/* Mesmo nome do item de menu (catalogo.ts), ligada ou não. */}
-        <h1 className="text-2xl font-semibold tracking-tight">{t("Plano e cobrança")}</h1>
+        <h1 className="es-page-title">{t("Plano e cobrança")}</h1>
         <p className="mt-2 text-sm text-text-muted">
           {t("Uma opção para cada etapa da sua operação.")}
         </p>

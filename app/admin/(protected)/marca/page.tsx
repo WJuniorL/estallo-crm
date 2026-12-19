@@ -13,7 +13,7 @@ export default async function Page() {
   const t = (texto: string) => traduzir(texto, user.idioma);
   return (
     <div className="space-y-6 p-4 md:p-6">
-      <h1 className="text-2xl font-semibold">Identidade da plataforma</h1>
+      <h1 className="es-page-title">Identidade da plataforma</h1>
       <Card className="max-w-2xl space-y-5 p-6">
         <LogotipoDoProduto nome={marca.name} className="h-12 w-auto" />
         <p className="text-sm text-text-muted">

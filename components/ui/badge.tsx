@@ -19,15 +19,15 @@ const badgeVariants = cva(
   {
     variants: {
       variant: {
-        default: "border-transparent bg-(--ui-selected-bg) text-(--ui-selected-fg)",
-        neutral: "border-border bg-surface-elevated text-text-muted",
-        success: "border-(--ui-success-border) bg-(--ui-success-bg) text-(--ui-success-text)",
-        warning: "border-(--ui-warning-border) bg-(--ui-warning-bg) text-(--ui-warning-text)",
-        error: "border-(--ui-danger-border) bg-(--ui-danger-bg) text-(--ui-danger-text)",
-        info: "border-(--ui-info-border) bg-(--ui-info-bg) text-(--ui-info-text)",
+        default: "border-transparent bg-(--ui-badge-blue-bg) text-(--ui-badge-blue-fg)",
+        neutral: "border-transparent bg-(--ui-badge-neutral-bg) text-(--ui-badge-neutral-fg)",
+        success: "border-transparent bg-(--ui-badge-green-bg) text-(--ui-badge-green-fg)",
+        warning: "border-transparent bg-(--ui-badge-amber-bg) text-(--ui-badge-amber-fg)",
+        error: "border-transparent bg-(--ui-badge-rose-bg) text-(--ui-badge-rose-fg)",
+        info: "border-transparent bg-(--ui-badge-blue-bg) text-(--ui-badge-blue-fg)",
         // shadcn aliases
-        secondary: "border-border bg-surface-elevated text-text-muted",
-        destructive: "border-(--ui-danger-border) bg-(--ui-danger-bg) text-(--ui-danger-text)",
+        secondary: "border-transparent bg-(--ui-badge-neutral-bg) text-(--ui-badge-neutral-fg)",
+        destructive: "border-transparent bg-(--ui-badge-rose-bg) text-(--ui-badge-rose-fg)",
         outline: "border-border bg-transparent text-text",
       },
     },

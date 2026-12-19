@@ -45,7 +45,7 @@ export default async function IntegracaoDeDadosPage() {
   return (
     <div className="flex h-full flex-col gap-6 overflow-y-auto p-6">
       <header>
-        <h1 className="text-2xl font-semibold tracking-tight">{traduzir("Dados externos", idioma)}</h1>
+        <h1 className="es-page-title">{traduzir("Dados externos", idioma)}</h1>
         <p className="max-w-2xl text-sm text-muted-foreground">
           {traduzir(
             "Conecte o banco de dados de outro sistema (outro CRM, um ERP, uma planilha em PostgreSQL) e o agente passa a consultá-lo em tempo real. A conexão é só de leitura: o agente nunca altera o banco de origem.",

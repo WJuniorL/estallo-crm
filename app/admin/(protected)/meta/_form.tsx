@@ -119,7 +119,7 @@ export function FormularioDaMeta({
   return (
     <div className="mx-auto flex max-w-2xl flex-col gap-6 p-6">
       <header>
-        <h1 className="text-2xl font-semibold tracking-tight">{t("API Oficial da Meta desta instalação")}</h1>
+        <h1 className="es-page-title">{t("API Oficial da Meta desta instalação")}</h1>
         <p className="mt-1 text-sm text-muted-foreground">
           {t("Com estas duas informações, o sistema confirma que cada mensagem recebida pelo número oficial veio mesmo da Meta. Elas valem para a instalação toda; depois, cada empresa conecta o próprio número em Conexões.")}
         </p>

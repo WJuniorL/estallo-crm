@@ -27,7 +27,7 @@ const SelectTrigger = React.forwardRef<
       // `h-9`: assim o seletor que o chamador dimensionou à mão não muda.
       //
       // `lg:` é o mesmo corte de `components/ui/button.tsx`.
-      "flex h-10 min-h-11 w-full items-center justify-between rounded-md border border-(--ui-control-border) bg-(--ui-control-bg) px-3 py-2 text-[length:var(--ui-text-body)] whitespace-nowrap text-text focus:border-(--ui-focus) focus:ring-1 focus:ring-(--ui-focus) focus:outline-hidden enabled:hover:border-(--ui-focus) disabled:cursor-not-allowed disabled:border-(--ui-disabled-border) disabled:bg-(--ui-disabled-bg) disabled:text-(--ui-disabled-fg) aria-[invalid=true]:border-(--ui-danger-border) data-[placeholder]:text-(--ui-placeholder) lg:min-h-0 [&>span]:line-clamp-1",
+      "flex h-10 min-h-11 w-full items-center justify-between rounded-md border border-(--ui-control-border) bg-(--ui-control-bg) px-3 py-2 text-[length:var(--ui-text-body)] whitespace-nowrap text-text focus:border-(--ui-focus) focus:ring-1 focus:ring-(--ui-focus) focus:outline-hidden enabled:hover:border-(--ui-control-border-hover) disabled:cursor-not-allowed disabled:border-(--ui-disabled-border) disabled:bg-(--ui-disabled-bg) disabled:text-(--ui-disabled-fg) aria-[invalid=true]:border-(--ui-danger-border) data-[placeholder]:text-(--ui-placeholder) lg:min-h-0 [&>span]:line-clamp-1",
       className,
     )}
     {...props}
@@ -76,7 +76,7 @@ const SelectContent = React.forwardRef<
     <SelectPrimitive.Content
       ref={ref}
       className={cn(
-        "ds-painel relative z-50 max-h-(--radix-select-content-available-height) min-w-[8rem] origin-(--radix-select-content-transform-origin) overflow-x-hidden overflow-y-auto rounded-lg border border-(--ui-control-border) bg-surface-elevated text-text shadow-lg",
+        "ds-painel relative z-50 max-h-(--radix-select-content-available-height) min-w-[8rem] origin-(--radix-select-content-transform-origin) overflow-x-hidden overflow-y-auto rounded-lg border border-(--ui-overlay-border) bg-(--ui-overlay-bg) text-text shadow-(--ui-overlay-shadow)",
         position === "popper" &&
           "data-[side=bottom]:translate-y-1 data-[side=left]:-translate-x-1 data-[side=right]:translate-x-1 data-[side=top]:-translate-y-1",
         className,
@@ -128,7 +128,7 @@ const SelectItem = React.forwardRef<
     className={cn(
       // Percorrida ≠ escolhida, como no Combobox: a percorrida é contorno e
       // fundo de hover, a escolhida é fundo e cor de seleção.
-      "group relative flex min-h-10 w-full cursor-default items-center rounded-sm border border-transparent py-2 pr-9 pl-3 text-[length:var(--ui-text-body)] outline-hidden select-none data-[disabled]:pointer-events-none data-[disabled]:text-(--ui-disabled-fg) data-[highlighted]:bg-(--ui-hover-bg) data-[highlighted]:outline-2 data-[highlighted]:-outline-offset-2 data-[highlighted]:outline-(--ui-focus) data-[state=checked]:border-(--ui-selected-border) data-[state=checked]:bg-(--ui-selected-bg) data-[state=checked]:text-(--ui-selected-fg)",
+      "group relative flex min-h-10 w-full cursor-default items-center rounded-sm border border-transparent py-2 pr-9 pl-3 text-[length:var(--ui-text-body)] outline-hidden select-none data-[disabled]:pointer-events-none data-[disabled]:text-(--ui-disabled-fg) data-[highlighted]:bg-(--ui-option-hover) data-[highlighted]:outline-2 data-[highlighted]:-outline-offset-2 data-[highlighted]:outline-(--ui-focus) data-[state=checked]:bg-(--ui-option-active-bg) data-[state=checked]:text-(--ui-option-active-fg)",
       descricao && "flex-col items-start gap-0.5 py-2",
       className,
     )}

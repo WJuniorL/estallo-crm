@@ -124,7 +124,7 @@ export function TagsClient() {
   return (
     <div className="flex flex-col gap-4 p-6">
       <div className="flex flex-wrap items-center gap-3">
-        <h1 className="text-2xl font-semibold tracking-tight">{t("Tags")}</h1>
+        <h1 className="es-page-title">{t("Tags")}</h1>
         <div className="relative min-w-60 flex-1">
           <MagnifyingGlass
             size={16}

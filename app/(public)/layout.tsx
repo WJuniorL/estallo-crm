@@ -68,7 +68,7 @@ export default async function PublicLayout({ children }: { children: React.React
               <p className="mb-4 text-xs font-semibold tracking-widest text-[#8fd9f5] uppercase">
                 {t("Sua operação, conectada")}
               </p>
-              <h1 className="text-3xl leading-tight font-semibold">
+              <h1 className="es-page-title">
                 {t("Mais tempo para vender.")}
                 <br />
                 {t("Mais clareza para crescer.")}

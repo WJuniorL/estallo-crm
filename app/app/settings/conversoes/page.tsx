@@ -241,7 +241,7 @@ export default async function ConversoesPage({
   return (
     <div className="flex h-full flex-col gap-6 overflow-y-auto p-6">
       <header>
-        <h1 className="text-2xl font-semibold tracking-tight">{t("Conversões")}</h1>
+        <h1 className="es-page-title">{t("Conversões")}</h1>
         <p className="max-w-2xl text-sm text-muted-foreground">
           {t(
             "Quando um lead vindo de anúncio é marcado como ganho, o valor da venda é enviado à plataforma de anúncios. Esse retorno ensina o anúncio a buscar mais pessoas parecidas com quem comprou.",

@@ -42,3 +42,18 @@ export function useUnmarkPersonalContact(id: string) {
     },
   });
 }
+
+/** O desmarcar para a LISTA: o id vem na chamada (uma linha por contato), não no hook. */
+export function useUnmarkPersonalContactById() {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: async (id: string) =>
+      apiClient.delete<{ data: Contact }>(`/api/v1/contacts/${id}/personal`),
+    onError: showApiError,
+    onSuccess: (_data, id) => {
+      qc.invalidateQueries({ queryKey: ["contact", id] });
+      qc.invalidateQueries({ queryKey: ["contacts"] });
+      qc.invalidateQueries({ queryKey: ["conversations"] });
+    },
+  });
+}

@@ -16,8 +16,10 @@ export interface OpcaoDoCombobox extends OpcaoBuscavel {
 }
 
 interface Props {
-  value: string;
-  onValueChange: (value: string) => void;
+  /** Controlado. Sem ele, o componente guarda o valor (use com `defaultValue` e `name`). */
+  value?: string;
+  defaultValue?: string;
+  onValueChange?: (value: string) => void;
   options: readonly OpcaoDoCombobox[];
   placeholder: string;
   searchPlaceholder?: string;
@@ -25,17 +27,44 @@ interface Props {
   disabled?: boolean;
   className?: string;
   "aria-label"?: string;
+  "aria-labelledby"?: string;
+  "aria-describedby"?: string;
+  "aria-invalid"?: boolean;
+  /** Para `<Label htmlFor>` e para os testes que já achavam o campo por esse id. */
+  id?: string;
+  "data-testid"?: string;
+  /** Entra no envio do formulário (GET ou POST) com o valor escolhido, como o select nativo. */
+  name?: string;
+  /** Impede o envio do formulário sem escolha, com a mesma mensagem do navegador. */
+  required?: boolean;
   /** Não mostra a opção escolhida no gatilho (usado em "Adicionar ação"). */
   semValorSelecionado?: boolean;
 }
 
+/** Rola só a lista. `scrollIntoView` rolaria também o modal ou a página. */
+function manterNaLista(opcao: HTMLLIElement | null) {
+  const lista = opcao?.parentElement;
+  if (!opcao || !lista) return;
+  const fim = opcao.offsetTop + opcao.offsetHeight;
+  if (opcao.offsetTop < lista.scrollTop) lista.scrollTop = opcao.offsetTop;
+  else if (fim > lista.scrollTop + lista.clientHeight) lista.scrollTop = fim - lista.clientHeight;
+}
+
 /**
  * Seletor com busca inteligente (acento, sinônimos, erro de digitação — ver
- * `lib/busca/busca-tolerante.ts`). Mesma aparência do `Select`; teclado: setas,
- * Enter escolhe, Esc fecha. Sem dependência nova: Popover + input.
+ * `lib/busca/busca-tolerante.ts`). Teclado: setas, Enter escolhe, Esc fecha.
+ * Sem dependência nova: Popover + input.
+ *
+ * Aparência: Design System Estallo v2 (`.es-select*` e `.es-option*`). Posição,
+ * portal, foco e empilhamento continuam sendo do Popover.
+ *
+ * Contrato: abrir, pesquisar e percorrer NUNCA chamam `onValueChange`. Só o clique
+ * ou o Enter sobre a opção ativa confirma, e uma vez por abertura — o consumidor
+ * pode executar algo ao confirmar ("Adicionar ação" acrescenta um bloco).
  */
 export function Combobox({
-  value,
+  value: valorControlado,
+  defaultValue = "",
   onValueChange,
   options,
   placeholder,
@@ -44,21 +73,59 @@ export function Combobox({
   disabled,
   className,
   semValorSelecionado,
+  name,
+  required,
   ...rest
 }: Props) {
+  const [interno, setInterno] = React.useState(defaultValue);
+  const value = valorControlado ?? interno;
+  const gatilho = React.useRef<HTMLButtonElement>(null);
   const [open, setOpen] = React.useState(false);
   const [busca, setBusca] = React.useState("");
-  const [ativo, setAtivo] = React.useState(0);
+  // Guardada por VALOR, não por posição: se o catálogo recarregar com a lista
+  // aberta, o Enter não cai na opção que passou a ocupar o mesmo lugar.
+  const [ativo, setAtivo] = React.useState<string | null>(null);
   const listaId = React.useId();
+  const jaConfirmou = React.useRef(false);
 
   const visiveis = React.useMemo(() => filtrarOrdenado(options, busca), [options, busca]);
   const selecionada = semValorSelecionado ? undefined : options.find((o) => o.value === value);
 
-  React.useEffect(() => setAtivo(0), [busca, open]);
+  const indiceAtivo = visiveis.findIndex((o) => o.value === ativo && !o.disabled);
+
+  const aoMudarAbertura = (abrir: boolean) => {
+    setOpen(abrir);
+    setBusca("");
+    if (!abrir) return;
+    jaConfirmou.current = false;
+    // Abre sobre a opção já escolhida; sem escolha, sem opção ativa — um Enter
+    // logo após abrir não troca o valor nem executa nada.
+    setAtivo(selecionada?.value ?? null);
+  };
+
+  const pesquisar = (texto: string) => {
+    setBusca(texto);
+    setAtivo(
+      texto.trim()
+        ? (filtrarOrdenado(options, texto).find((o) => !o.disabled)?.value ?? null)
+        : (selecionada?.value ?? null),
+    );
+  };
+
+  const percorrer = (passo: 1 | -1) => {
+    let i = indiceAtivo + passo;
+    while (visiveis[i]?.disabled) i += passo;
+    const proxima = visiveis[i];
+    if (proxima) setAtivo(proxima.value);
+  };
 
   const escolher = (o: OpcaoDoCombobox | undefined) => {
-    if (!o || o.disabled) return;
-    onValueChange(o.value);
+    // `jaConfirmou`: a lista segue no DOM durante a animação de saída, e o segundo
+    // clique de um duplo clique confirmaria de novo.
+    if (!o || o.disabled || jaConfirmou.current) return;
+    jaConfirmou.current = true;
+    if (valorControlado === undefined) setInterno(o.value);
+    onValueChange?.(o.value);
     setOpen(false);
     setBusca("");
   };
@@ -66,56 +133,79 @@ export function Combobox({
   const aoTeclar = (e: React.KeyboardEvent) => {
     if (e.key === "ArrowDown") {
       e.preventDefault();
-      setAtivo((i) => Math.min(i + 1, visiveis.length - 1));
+      percorrer(1);
     } else if (e.key === "ArrowUp") {
       e.preventDefault();
-      setAtivo((i) => Math.max(i - 1, 0));
-    } else if (e.key === "Enter") {
+      percorrer(-1);
+    } else if (e.key === "Enter" && !e.nativeEvent.isComposing) {
       e.preventDefault();
-      escolher(visiveis[ativo]);
+      // Enter segurado desde a abertura chega aqui como repetição.
+      if (!e.repeat) escolher(visiveis[indiceAtivo]);
     }
   };
 
   return (
-    <Popover
-      open={open}
-      onOpenChange={(o) => {
-        setOpen(o);
-        if (!o) setBusca("");
-      }}
-    >
+    <Popover open={open} onOpenChange={aoMudarAbertura}>
       <PopoverTrigger asChild>
         <button
+          ref={gatilho}
           type="button"
           role="combobox"
+          id={rest.id}
+          data-testid={rest["data-testid"]}
+          data-value={value}
           aria-expanded={open}
           aria-controls={open ? listaId : undefined}
           aria-label={rest["aria-label"]}
+          aria-labelledby={rest["aria-labelledby"]}
+          aria-describedby={rest["aria-describedby"]}
+          aria-invalid={rest["aria-invalid"]}
+          aria-required={required || undefined}
           disabled={disabled}
-          className={cn(
-            "flex h-9 min-h-11 w-full items-center justify-between gap-2 rounded-md border border-input bg-transparent px-3 py-2 text-left text-sm whitespace-nowrap shadow-sm ring-offset-background focus:ring-1 focus:ring-ring focus:outline-hidden disabled:cursor-not-allowed disabled:opacity-50 lg:min-h-0",
-            !selecionada && "text-muted-foreground",
-            className,
-          )}
+          data-placeholder={selecionada ? undefined : ""}
+          className={cn("es-select", className)}
         >
-          <span className="line-clamp-1">{selecionada?.label ?? placeholder}</span>
-          <ChevronDown className="h-4 w-4 shrink-0 opacity-50" />
+          <span>{selecionada?.label ?? placeholder}</span>
+          <ChevronDown aria-hidden />
         </button>
       </PopoverTrigger>
-      <PopoverContent align="start" className="w-(--radix-popover-trigger-width) min-w-64 p-0">
+      {/* Leva a escolha no envio do formulário e a obrigatoriedade à validação do
+          navegador, como o select nativo. Fica DEPOIS do gatilho para que `<label>`
+          continue apontando para o botão. */}
+      {name || required ? (
+        <input
+          tabIndex={-1}
+          aria-hidden
+          autoComplete="off"
+          name={name}
+          required={required}
+          disabled={disabled}
+          value={value}
+          onChange={() => {}}
+          onInvalid={() => gatilho.current?.focus()}
+          className="pointer-events-none absolute size-px opacity-0"
+        />
+      ) : null}
+      {/* Altura e largura limitadas ao que o Radix mediu de espaço livre: perto da
+          borda, ou com o teclado do celular aberto, quem encolhe é a lista. */}
+      <PopoverContent
+        align="start"
+        className="flex max-h-(--radix-popover-content-available-height) w-(--radix-popover-trigger-width) max-w-(--radix-popover-content-available-width) min-w-64 flex-col overflow-hidden border-(--ui-control-border) bg-surface-elevated p-0 shadow-lg"
+      >
         <input
           autoFocus
           value={busca}
-          onChange={(e) => setBusca(e.target.value)}
+          onChange={(e) => pesquisar(e.target.value)}
           onKeyDown={aoTeclar}
           placeholder={searchPlaceholder}
           aria-label={searchPlaceholder}
           aria-controls={listaId}
-          className="w-full border-b border-border bg-transparent px-3 py-2 text-sm outline-hidden placeholder:text-muted-foreground"
+          aria-activedescendant={indiceAtivo >= 0 ? `${listaId}-${indiceAtivo}` : undefined}
+          className="es-select-search"
         />
-        <ul id={listaId} role="listbox" className="max-h-64 overflow-y-auto p-1">
+        <ul id={listaId} role="listbox" className="es-select-list">
           {visiveis.length === 0 ? (
-            <li className="px-2 py-3 text-center text-sm text-muted-foreground">{emptyText}</li>
+            <li className="es-select-empty">{emptyText}</li>
           ) : (
             visiveis.map((o, i) => {
               const tituloDoGrupo =
@@ -123,28 +213,32 @@ export function Combobox({
               return (
                 <React.Fragment key={o.value}>
                   {tituloDoGrupo ? (
-                    <li role="presentation" className="px-2 pt-2 pb-1 text-xs font-semibold text-muted-foreground">
+                    <li role="presentation" className="es-select-group">
                       {tituloDoGrupo}
                     </li>
                   ) : null}
                   <li
+                    id={`${listaId}-${i}`}
+                    ref={i === indiceAtivo ? manterNaLista : undefined}
                     role="option"
                     aria-selected={o.value === value}
                     aria-disabled={o.disabled || undefined}
-                    onMouseEnter={() => setAtivo(i)}
+                    // `move`, não `enter`: a lista que rola sob o ponteiro parado não troca a opção ativa.
+                    onMouseMove={() => !o.disabled && setAtivo(o.value)}
                     onClick={() => escolher(o)}
-                    className={cn(
-                      "flex cursor-pointer items-start gap-2 rounded-sm px-2 py-1.5 text-sm select-none",
-                      i === ativo && "bg-accent text-accent-foreground dark:bg-accent-700",
-                      o.disabled && "pointer-events-none opacity-50",
-                    )}
+                    data-value={o.value}
+                    data-active={i === indiceAtivo || undefined}
+                    className="es-option"
                   >
-                    <Check className={cn("mt-0.5 h-4 w-4 shrink-0", o.value === value ? "opacity-100" : "opacity-0")} />
-                    <span className="min-w-0">
-                      <span className="block">{o.label}</span>
+                    <span className="es-option-content">
+                      <span className="es-option-label">{o.label}</span>
                       {o.descricao ? (
-                        <span className="block text-xs text-muted-foreground">{o.descricao}</span>
+                        <span className="es-option-description">{o.descricao}</span>
                       ) : null}
+                    </span>
+                    {/* Coluna reservada mesmo vazia: a marca não desloca o texto. */}
+                    <span className="es-option-indicator">
+                      {o.value === value ? <Check aria-hidden /> : null}
                     </span>
                   </li>
                 </React.Fragment>

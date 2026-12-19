@@ -43,7 +43,7 @@ const bodySchema = z
     contact_id: z.string().uuid().optional(),
   })
   .refine((b) => Boolean(b.lead_id) !== Boolean(b.contact_id), {
-    message: "Escolha um negócio OU um contato para testar.",
+    message: "Escolha um lead OU um contato para testar.",
   });
 
 export async function POST(req: NextRequest): Promise<Response> {
@@ -76,7 +76,7 @@ export async function POST(req: NextRequest): Promise<Response> {
 
   const context = await buildContext(createAdminClient(), evento);
   if (!context.lead && !context.contact) {
-    return fail("not_found", t("Não encontrei esse negócio ou contato nesta empresa."), 404, { requestId });
+    return fail("not_found", t("Não encontrei esse lead ou contato nesta empresa."), 404, { requestId });
   }
   return ok(
     simularRegra({

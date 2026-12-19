@@ -171,6 +171,7 @@ export {
   // CRM › Tags: oportunidade, contato, nome e salvar (diálogo "Nova Tag")
   Target,
   User,
+  UserMinus,
   TextT,
   FloppyDisk,
   // Chat suspenso: minimizar a janela

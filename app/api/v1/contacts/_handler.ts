@@ -35,10 +35,11 @@ import { padraoRegexDeBusca } from "@/lib/contacts/busca-regex";
 type SB = SupabaseClient;
 
 const SELECT_COLS =
-  "id, organization_id, name, display_name, email, email_normalized, phone_number, cpf_hash, birthdate, is_blocked, blocked_reason, is_personal, is_anonymized, anonymized_at, is_merged_into, merged_at, consent, tags, source, source_metadata, custom_fields, created_at, updated_at, last_activity_at, first_service_at";
+  "id, organization_id, name, display_name, email, email_normalized, phone_number, cpf_hash, birthdate, is_blocked, blocked_reason, is_personal, is_anonymized, anonymized_at, is_merged_into, merged_at, consent, tags, source, source_metadata, custom_fields, created_at, updated_at, last_activity_at, first_service_at, won_total_cents, won_avg_cents, last_won_at";
 
 interface CursorPayload {
-  sort: string | null;
+  // número nas colunas de ganho (bigint); `0` é um valor, não ausência.
+  sort: string | number | null;
   id: string;
 }
 
@@ -255,7 +256,24 @@ export async function listContactsHandler(
   } else if (q.tag) {
     query = query.contains("tags", q.tag);
   }
-  if (q.source) query = query.eq("source", q.source);
+  if (q.source) query = q.source.length === 1 ? query.eq("source", q.source[0]!) : query.in("source", q.source);
+  // Dias desde o último ganho. `min`: ganhou há pelo menos N dias (last_won_at <= agora-N);
+  // `max`: há no máximo N dias (last_won_at >= agora-N). Nulo (nunca ganhou) não casa com nenhum.
+  const DIA_MS = 86_400_000;
+  if (q.ganho_dias_min !== undefined)
+    query = query.lte("last_won_at", new Date(Date.now() - q.ganho_dias_min * DIA_MS).toISOString());
+  if (q.ganho_dias_max !== undefined)
+    query = query.gte("last_won_at", new Date(Date.now() - q.ganho_dias_max * DIA_MS).toISOString());
+  // Campos personalizados: `chave:modo:valor` (a chave já passou pela regex do schema).
+  for (const item of q.campo ?? []) {
+    const [chave, modo, ...resto] = item.split(":");
+    const valor = resto.join(":");
+    if (!chave || !modo) continue;
+    query =
+      modo === "eq"
+        ? query.filter(`custom_fields->>${chave}`, "eq", valor)
+        : query.filter(`custom_fields->>${chave}`, "ilike", `%${valor.replace(/[\\%_]/g, (c) => "\\" + c)}%`);
+  }
   if (soContato) query = query.eq("id", soContato);
   // Pessoal fora da lista por padrão; `?pessoais=true` lista SÓ pessoais
   // (spec 21, etapa 13 — a tela do filtro e o desmarcar). Sem esta linha a
@@ -276,9 +294,12 @@ export async function listContactsHandler(
       );
     }
     const op = asc ? "gt" : "lt";
-    if (c.sort) {
+    if (c.sort !== null) {
       query = query.or(
-        `${sortCol}.${op}.${c.sort},and(${sortCol}.eq.${c.sort},id.${op}.${c.id})`,
+        // `.is.null` por último: a ordenação põe os nulos DEPOIS dos valores nos dois sentidos, então
+        // a página que termina na última linha com valor continua pelos nulos (sem isto, quem nunca
+        // ganhou — a maioria — sumia ao ordenar por último ganho).
+        `${sortCol}.${op}.${c.sort},and(${sortCol}.eq.${c.sort},id.${op}.${c.id}),${sortCol}.is.null`,
       );
     } else {
       // Página na região de sort NULL (nulls last): pagina só por id.
@@ -299,7 +320,7 @@ export async function listContactsHandler(
   const nextCursor =
     hasMore && last
       ? encodeCursor({
-          sort: (last[sortCol] as string | null) ?? null,
+          sort: (last[sortCol] as string | number | null) ?? null,
           id: last.id,
         })
       : null;

@@ -17,7 +17,7 @@ import {
 } from "@/hooks/ai/useAgentInbox";
 import { kindLabel, SEVERITY_LABEL, type AgentInboxSeverity } from "@/lib/ai/agent-inbox-copy";
 import { linkDePagamentoSeguro } from "@/lib/cobranca/link";
-import { Bell, Check } from "@/lib/ui/icons";
+import { Bell, Check, Info, Warning, WarningOctagon } from "@/lib/ui/icons";
 import { useT } from "@/hooks/i18n/useT";
 import { ApiError } from "@/lib/api/types";
 
@@ -25,6 +25,13 @@ const SEVERITY_VARIANT: Record<AgentInboxSeverity, "info" | "warning" | "error">
   info: "info",
   warn: "warning",
   critical: "error",
+};
+
+/** Tom e ícone do símbolo da linha (DS v2: a cor reforça, o texto da severidade continua no selo). */
+const SIMBOLO: Record<AgentInboxSeverity, { tom: "warning" | "danger" | undefined; Icone: typeof Info }> = {
+  info: { tom: undefined, Icone: Info },
+  warn: { tom: "warning", Icone: Warning },
+  critical: { tom: "danger", Icone: WarningOctagon },
 };
 
 export function AgentInboxList({ canResolve }: { canResolve: boolean }) {
@@ -96,7 +103,7 @@ export function AgentInboxList({ canResolve }: { canResolve: boolean }) {
             {t("Os mais graves primeiro; entre iguais, os mais recentes.")}
           </p>
         ) : null}
-        <ul className="divide-y divide-border rounded-lg border border-border">
+        <ul className="es-notification-list overflow-hidden rounded-lg border border-border">
           {data.items.map((item) => (
             <InboxRow
               key={item.id}
@@ -130,8 +137,16 @@ function InboxRow({
     addSuffix: true,
     locale: localeDaData,
   });
+  const { tom, Icone } = SIMBOLO[item.severity];
   return (
-    <li className="flex flex-wrap items-start gap-3 px-4 py-3" data-testid="inbox-item">
+    <li
+      className="es-notification-row flex-wrap"
+      data-testid="inbox-item"
+      data-unread={item.status === "open" ? "true" : undefined}
+    >
+      <span className="es-notification-symbol" data-tone={tom} aria-hidden>
+        <Icone size={18} />
+      </span>
       <Badge variant={SEVERITY_VARIANT[item.severity]} className="mt-0.5 shrink-0">
         {t(SEVERITY_LABEL[item.severity])}
       </Badge>
@@ -146,7 +161,7 @@ function InboxRow({
             cadastrou por outra que ela não sabe procurar.
             O que continua traduzido é o que é NOSSO: severidade, rótulo do kind,
             orientação e rótulo do destino. */}
-        <p className="text-sm font-medium">{item.title}</p>
+        <p className="text-sm font-semibold leading-normal">{item.title}</p>
         <p className="text-xs text-muted-foreground">
           {kindLabel(item.kind, t)} · {when}
         </p>

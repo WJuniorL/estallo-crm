@@ -1,5 +1,6 @@
 "use client";
 import { useMemo, useState } from "react";
+import { Combobox } from "@/components/ui/combobox";
 import { toast } from "sonner";
 import { useT } from "@/hooks/i18n/useT";
 
@@ -149,7 +150,7 @@ function Trecho({ texto }: { texto: string }) {
           <span
             key={i}
             data-testid="parametro-em-falta"
-            className="rounded-md bg-accent-soft px-1 py-0.5 font-mono text-[11px] font-medium text-accent-text ring-1 ring-primary/20"
+            className="rounded-md bg-accent-soft px-1 py-0.5 font-mono text-[12px] font-medium text-accent-text ring-1 ring-primary/20"
           >
             {parte}
           </span>
@@ -205,7 +206,7 @@ function Bloco({ bloco, prefixo }: { bloco: BlocoDaPrevia; prefixo: string }) {
       {bloco.cabecalho && (
         <p
           data-testid={`${prefixo}cabecalho`}
-          className="wrap-anywhere text-sm font-semibold text-amber-900 dark:text-amber-200"
+          className="text-sm font-semibold wrap-anywhere text-amber-900 dark:text-amber-200"
         >
           <Trecho texto={bloco.cabecalho} />
         </p>
@@ -214,7 +215,7 @@ function Bloco({ bloco, prefixo }: { bloco: BlocoDaPrevia; prefixo: string }) {
       {bloco.corpo && (
         <p
           data-testid={`${prefixo}corpo`}
-          className="whitespace-pre-wrap wrap-anywhere text-sm leading-relaxed text-amber-900 dark:text-amber-200"
+          className="text-sm leading-relaxed wrap-anywhere whitespace-pre-wrap text-amber-900 dark:text-amber-200"
         >
           <Trecho texto={bloco.corpo} />
         </p>
@@ -270,7 +271,7 @@ function Previa({ previa }: { previa: PreviaDaMensagem }) {
       aria-label={t("Prévia da mensagem")}
       className="mt-2 flex flex-col gap-1.5 rounded-md border border-amber-300/70 bg-background/60 p-2.5 dark:border-amber-800/70 dark:bg-black/25"
     >
-      <span className="text-[10px] font-medium uppercase tracking-wide text-amber-900/70 dark:text-amber-200/70">
+      <span className="text-[12px] font-medium tracking-wide text-amber-900/70 uppercase dark:text-amber-200/70">
         {t("Prévia da mensagem")}
       </span>
 
@@ -279,7 +280,7 @@ function Previa({ previa }: { previa: PreviaDaMensagem }) {
       {previa.rodape && (
         <p
           data-testid="previa-rodape"
-          className="text-[11px] text-amber-900/70 dark:text-amber-200/70"
+          className="text-[12px] text-amber-900/70 dark:text-amber-200/70"
         >
           {previa.rodape}
         </p>
@@ -292,7 +293,7 @@ function Previa({ previa }: { previa: PreviaDaMensagem }) {
           key={card.indice}
           className="flex flex-col gap-1.5 rounded-md border border-dashed border-amber-300/70 p-1.5 dark:border-amber-800/70"
         >
-          <span className="text-[10px] font-medium uppercase tracking-wide text-amber-900/70 dark:text-amber-200/70">
+          <span className="text-[12px] font-medium tracking-wide text-amber-900/70 uppercase dark:text-amber-200/70">
             {t("Item do carrossel")} {card.indice + 1}
           </span>
           <Bloco bloco={card} prefixo={`previa-card-${card.indice}-`} />
@@ -437,7 +438,12 @@ export function JanelaFechadaAviso({
     );
   }
 
-  if (!fonte) return <p role="status" className="border-t px-4 py-3 text-sm text-muted-foreground">{motivo}</p>;
+  if (!fonte)
+    return (
+      <p role="status" className="border-t px-4 py-3 text-sm text-muted-foreground">
+        {motivo}
+      </p>
+    );
 
   return (
     <div className="border-t border-amber-300 bg-amber-50/60 px-4 py-3 dark:border-amber-800/60 dark:bg-amber-950/30">
@@ -447,29 +453,26 @@ export function JanelaFechadaAviso({
         // Sem modelo aprovado não há saída por aqui, e dizer isso é melhor que
         // um seletor vazio que se lê como "ainda não carregou".
         <p className="text-xs text-amber-900/80 dark:text-amber-200/80">
-          {t("Nenhum modelo aprovado ainda. Crie um em")} <strong>{t("Conexões → Templates")}</strong>{" "}
-          {t("e envie quando a plataforma aprovar.")}
+          {t("Nenhum modelo aprovado ainda. Crie um em")}{" "}
+          <strong>{t("Conexões → Templates")}</strong> {t("e envie quando a plataforma aprovar.")}
         </p>
       ) : (
         <div className="flex flex-wrap items-center gap-2">
-          <select
+          <Combobox
             value={escolhido}
-            onChange={(e) => escolher(e.target.value)}
+            onValueChange={escolher}
             disabled={send.isPending}
             aria-label={t("Modelo aprovado")}
-            className={cn(
-              "h-9 min-w-[16rem] flex-1 rounded-md border border-input bg-background px-2 text-sm",
-              "focus:outline-hidden focus:ring-1 focus:ring-ring",
-            )}
-          >
-            <option value="">{t("Escolha um modelo aprovado…")}</option>
-            {aprovados.map((tpl) => (
-              <option key={`${tpl.name}|${tpl.language}`} value={`${tpl.name}|${tpl.language}`}>
-                {tpl.name} ({tpl.language})
-                {(tpl.slots?.length ?? 0) > 0 ? ` · ${tpl.slots!.length} ${t("parâmetro(s)")}` : ""}
-              </option>
-            ))}
-          </select>
+            className="min-w-[16rem] flex-1"
+            placeholder={t("Escolha um modelo aprovado…")}
+            options={[
+              { value: "", label: t("Escolha um modelo aprovado…") },
+              ...aprovados.map((tpl) => ({
+                value: `${tpl.name}|${tpl.language}`,
+                label: `${tpl.name} (${tpl.language})${(tpl.slots?.length ?? 0) > 0 ? ` · ${tpl.slots!.length} ${t("parâmetro(s)")}` : ""}`,
+              })),
+            ]}
+          />
           {/* Desabilitado enquanto faltar valor: é a mesma conta que o servidor
               refaz em `missingSlots`, adiantada para antes do clique. */}
           <Button
@@ -493,24 +496,22 @@ export function JanelaFechadaAviso({
         <div className="mt-2 flex flex-col gap-2">
           {slots.map((slot) => (
             <label key={slot.valueKey} className="flex flex-col gap-1">
-              <span className="text-[11px] text-amber-900/80 dark:text-amber-200/80">
+              <span className="text-[12px] text-amber-900/80 dark:text-amber-200/80">
                 {rotuloDoSlot(slot, t)}
               </span>
               <input
                 type={ehMidia(slot) ? "url" : "text"}
                 value={valores[slot.valueKey] ?? ""}
-                onChange={(e) =>
-                  setValores((v) => ({ ...v, [slot.valueKey]: e.target.value }))
-                }
+                onChange={(e) => setValores((v) => ({ ...v, [slot.valueKey]: e.target.value }))}
                 disabled={send.isPending}
                 placeholder={ehMidia(slot) ? "https://…" : ""}
                 className={cn(
                   "h-9 rounded-md border border-input bg-background px-2 text-sm",
-                  "focus:outline-hidden focus:ring-1 focus:ring-ring",
+                  "focus:ring-1 focus:ring-ring focus:outline-hidden",
                 )}
               />
               {ehMidia(slot) && atual?.savedValues !== undefined && (
-                <span className="flex items-center gap-1.5 text-[11px] text-amber-900/80 dark:text-amber-200/80">
+                <span className="flex items-center gap-1.5 text-[12px] text-amber-900/80 dark:text-amber-200/80">
                   <input
                     type="checkbox"
                     checked={salvar[slot.valueKey] ?? false}
@@ -531,8 +532,10 @@ export function JanelaFechadaAviso({
               parâmetro de novo, sempre — sem ele vem `132012 Format mismatch,
               expected IMAGE, received UNKNOWN`. */}
           {slots.some(ehMidia) && (
-            <p className="text-[11px] text-amber-900/70 dark:text-amber-200/70">
-              {t("A mídia do modelo entra por link público — a plataforma baixa o arquivo na hora do envio.")}
+            <p className="text-[12px] text-amber-900/70 dark:text-amber-200/70">
+              {t(
+                "A mídia do modelo entra por link público — a plataforma baixa o arquivo na hora do envio.",
+              )}
             </p>
           )}
         </div>

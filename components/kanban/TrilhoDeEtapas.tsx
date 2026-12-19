@@ -226,7 +226,7 @@ export function TrilhoDeEtapas({
                 </svg>
                 <span
                   className={cn(
-                    "pointer-events-none line-clamp-2 w-full min-w-0 text-center text-[11px] leading-[14px]",
+                    "pointer-events-none line-clamp-2 w-full min-w-0 text-center text-[12px] leading-[14px]",
                     atual ? "font-extrabold" : "font-semibold",
                   )}
                 >
@@ -238,7 +238,7 @@ export function TrilhoDeEtapas({
                   espremia o texto. A linha existe em TODA etapa (vazia nas
                   outras) para a altura do trilho não pular ao trocar de etapa. */}
               <span
-                className="block min-h-5 overflow-x-clip pt-1 text-center text-[10px] font-semibold leading-4 text-ellipsis whitespace-nowrap text-text-muted"
+                className="block min-h-5 overflow-x-clip pt-1 text-center text-[12px] font-semibold leading-4 text-ellipsis whitespace-nowrap text-text-muted"
                 data-testid={atual ? "trilho-dias-na-etapa" : undefined}
               >
                 {atual && lead.stage_changed_at && atualId === lead.stage_id ? `${rotuloDias} ${t("na etapa")}` : null}
@@ -248,7 +248,7 @@ export function TrilhoDeEtapas({
         })}
       </ol>
       {rola.transborda && (
-        <div className="flex items-center justify-between gap-2 pt-1.5 text-[11px] text-text-muted">
+        <div className="flex items-center justify-between gap-2 pt-1.5 text-[12px] text-text-muted">
           {/* Etapa arquivada não entra na fila: sem "Etapa 0/N". */}
           <span>
             {indiceAtual >= 0 ? (

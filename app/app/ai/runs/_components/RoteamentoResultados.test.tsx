@@ -28,7 +28,8 @@ describe('aba de resultados do roteamento', () => {
     const linha = await screen.findByTestId(`roteamento-${caso.id}`);
     expect(linha).toHaveTextContent('Janela de histórico: 8');
     expect(linha).toHaveTextContent('vendas');
-    expect(screen.getByRole('option', { name: 'Atendimento principal' })).toHaveValue(caso.router_id);
+    fireEvent.click(screen.getByLabelText('Roteador'));
+    expect(screen.getByRole('option', { name: 'Atendimento principal' })).toHaveAttribute('data-value', caso.router_id);
     expect(screen.getByRole('link', { name: 'Abrir conversa' })).toHaveAttribute('href', `/app/inbox?id=${caso.conversation_id}`);
     // Sem ninguém tendo revisado, não se inventa porcentagem de acerto.
     expect(screen.getByText(/Acerto revisado por pessoa/)).toHaveTextContent('Sem revisões');
@@ -40,7 +41,8 @@ describe('aba de resultados do roteamento', () => {
     vi.stubGlobal('fetch', fetch);
     render(<RoteamentoResultados />);
     const seletor = await screen.findByLabelText('Revisão');
-    fireEvent.change(seletor, { target: { value: 'incorreto' } });
+    fireEvent.click(seletor);
+    fireEvent.click(screen.getByRole('option', { name: 'Incorreto' }));
     await waitFor(() => expect(fetch.mock.calls.some(([, init]) => init?.method === 'PATCH')).toBe(true));
     const patch = fetch.mock.calls.find(([, init]) => init?.method === 'PATCH');
     expect(JSON.parse(String(patch?.[1]?.body))).toEqual({ revisao: 'incorreto', agent_id_esperado: null });

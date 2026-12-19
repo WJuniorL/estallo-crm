@@ -169,7 +169,7 @@ export function BarraInferior({ semCoins = false }: { semCoins?: boolean }) {
                 )}
               >
                 <Icone size={22} weight={aqui ? "fill" : "regular"} aria-hidden />
-                <span className="w-full truncate text-center text-[10px] leading-tight">
+                <span className="w-full truncate text-center text-[12px] leading-tight">
                   {t(aba.label)}
                 </span>
                 {/*

@@ -172,7 +172,7 @@ function PessoasRelacionadas({ leadId }: { leadId: string | null }) {
   if (pessoas.length === 0) return null;
   return (
     <div className="mt-3 space-y-1 border-t border-border pt-3" data-testid="pessoas-relacionadas">
-      <p className="text-[11px] leading-4 font-semibold tracking-[0.035em] text-text-muted uppercase">
+      <p className="text-[12px] leading-4 font-semibold tracking-[0.035em] text-text-muted uppercase">
         {t("Pessoas relacionadas")}
       </p>
       <ul className="space-y-1">
@@ -349,7 +349,7 @@ function FormularioDeLinks({ contato, pipelineId }: { contato: Contact; pipeline
                   </a>
                 )}
               </div>
-              {erro && <p className="text-[11px] text-destructive">{t("Endereço inválido.")}</p>}
+              {erro && <p className="text-[12px] text-destructive">{t("Endereço inválido.")}</p>}
             </div>
           );
         })}

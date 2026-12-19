@@ -1,0 +1,207 @@
+/* Estallo Design System v2 — papéis de interface (`--ui-*`).
+
+   Arquivo próprio, e não dentro de `globals.css`, por um motivo: `extrairRegua`
+   (lib/branding/contraste.ts) lê o `globals.css` e trata todo token que aponta
+   para a rampa do accent como PAPEL DA MARCA. Aqui eles só CONSOMEM os tokens de
+   lá: nenhum valor existente muda, e quem não usa `--ui-*` ou `.es-*` não muda.
+
+   Sem `@layer`, como os blocos de token do `globals.css`. O claro é declarado
+   duas vezes (`:root` e `[data-theme="light"]`) para subárvore clara dentro de
+   página escura; `tests/unit/estallo-tokens.test.ts` cobra a paridade. */
+:root {
+  --ui-font-body:
+    var(--font-manrope, "Manrope"), ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+  --ui-font-title:
+    var(--font-sora, "Sora"), var(--font-manrope, "Manrope"), ui-sans-serif, sans-serif;
+  --ui-font-mono:
+    var(--font-jetbrains, "JetBrains Mono"), ui-monospace, SFMono-Regular, Menlo, Consolas,
+    monospace;
+  --ui-text-body: 0.9375rem;
+  --ui-text-secondary: 0.8125rem;
+  --ui-text-small: 0.75rem;
+  --ui-title-xl: 2rem;
+  --ui-title-lg: 1.5rem;
+  --ui-title-md: 1.25rem;
+  --ui-title-sm: 1rem;
+  --ui-line-body: 1.5;
+  --ui-line-control: 1.4;
+  --ui-line-heading: 1.3;
+  --ui-control-height: 40px;
+  --ui-control-height-sm: 36px;
+  --ui-control-height-lg: 48px;
+  --ui-touch-target: 44px;
+  --ui-chip-height: 36px;
+  --ui-table-row: 56px;
+  --ui-icon-size: 18px;
+  --ui-focus-width: 2px;
+  --ui-focus-offset: 4px;
+  --ui-chart-stroke: 2.5px;
+  --ui-action-bg: var(--color-accent-600);
+  --ui-action-fg: var(--color-accent-fg);
+  --ui-action-hover: var(--color-accent-700);
+  --ui-action-active: var(--color-accent-800);
+  --ui-action-danger-bg: var(--color-error);
+  --ui-action-danger-fg: #ffffff;
+  --ui-action-danger-hover: color-mix(in srgb, var(--color-error) 88%, var(--color-neutral-950));
+  --ui-action-danger-active: color-mix(in srgb, var(--color-error) 76%, var(--color-neutral-950));
+  --ui-link: var(--color-accent-text);
+  --ui-hover-bg: var(--color-surface-elevated);
+  --ui-active-bg: var(--color-accent-100);
+  --ui-selected-bg: var(--color-accent-100);
+  --ui-selected-fg: var(--color-accent-800);
+  --ui-selected-border: var(--color-accent-600);
+  --ui-focus: var(--color-accent-600);
+  --ui-control-bg: var(--color-surface);
+  --ui-control-border: var(--color-neutral-500);
+  --ui-placeholder: var(--color-text-subtle);
+  --ui-disabled-bg: var(--color-surface-elevated);
+  --ui-disabled-fg: var(--color-text-subtle);
+  --ui-disabled-border: var(--color-border);
+  --ui-segment-bg: var(--color-surface-elevated);
+  --ui-segment-selected-bg: var(--color-surface);
+  --ui-segment-selected-fg: var(--color-text);
+  --ui-tooltip-bg: var(--color-neutral-900);
+  --ui-tooltip-fg: var(--color-neutral-50);
+  --ui-success-bg: var(--color-success-bg);
+  --ui-success-text: var(--color-success);
+  --ui-success-border: var(--color-success);
+  --ui-warning-bg: var(--color-warning-bg);
+  --ui-warning-text: var(--color-warning);
+  --ui-warning-border: var(--color-warning);
+  --ui-danger-bg: var(--color-error-bg);
+  --ui-danger-text: var(--color-error);
+  --ui-danger-border: var(--color-error);
+  --ui-info-bg: var(--color-info-bg);
+  --ui-info-text: var(--color-info);
+  --ui-info-border: var(--color-info);
+  --ui-chart-1: var(--color-accent-600);
+  --ui-chart-2: var(--color-success);
+  --ui-chart-negative: var(--color-error);
+  --ui-chart-compare: var(--color-text-subtle);
+  --ui-chart-grid: var(--color-border);
+  --ui-chart-track: var(--color-surface-elevated);
+  --ui-chart-fill: color-mix(in srgb, var(--ui-chart-1) 14%, transparent);
+  --ui-chart-gradient: linear-gradient(90deg, var(--ui-chart-1), var(--ui-chart-2));
+  --ui-message-outgoing-bg: var(--color-accent);
+  --ui-message-outgoing-fg: var(--color-accent-fg);
+  --ui-message-outgoing-meta: var(--color-accent-fg);
+  --ui-message-outgoing-border: var(--color-accent);
+  --ui-message-incoming-bg: var(--color-surface-elevated);
+  --ui-message-incoming-fg: var(--color-text);
+  --ui-message-incoming-meta: var(--color-text-muted);
+  --ui-message-incoming-border: var(--color-border);
+}
+
+[data-theme="light"] {
+  --ui-action-bg: var(--color-accent-600);
+  --ui-action-fg: var(--color-accent-fg);
+  --ui-action-hover: var(--color-accent-700);
+  --ui-action-active: var(--color-accent-800);
+  --ui-action-danger-bg: var(--color-error);
+  --ui-action-danger-fg: #ffffff;
+  --ui-action-danger-hover: color-mix(in srgb, var(--color-error) 88%, var(--color-neutral-950));
+  --ui-action-danger-active: color-mix(in srgb, var(--color-error) 76%, var(--color-neutral-950));
+  --ui-link: var(--color-accent-text);
+  --ui-hover-bg: var(--color-surface-elevated);
+  --ui-active-bg: var(--color-accent-100);
+  --ui-selected-bg: var(--color-accent-100);
+  --ui-selected-fg: var(--color-accent-800);
+  --ui-selected-border: var(--color-accent-600);
+  --ui-focus: var(--color-accent-600);
+  --ui-control-bg: var(--color-surface);
+  --ui-control-border: var(--color-neutral-500);
+  --ui-placeholder: var(--color-text-subtle);
+  --ui-disabled-bg: var(--color-surface-elevated);
+  --ui-disabled-fg: var(--color-text-subtle);
+  --ui-disabled-border: var(--color-border);
+  --ui-segment-bg: var(--color-surface-elevated);
+  --ui-segment-selected-bg: var(--color-surface);
+  --ui-segment-selected-fg: var(--color-text);
+  --ui-tooltip-bg: var(--color-neutral-900);
+  --ui-tooltip-fg: var(--color-neutral-50);
+  --ui-success-bg: var(--color-success-bg);
+  --ui-success-text: var(--color-success);
+  --ui-success-border: var(--color-success);
+  --ui-warning-bg: var(--color-warning-bg);
+  --ui-warning-text: var(--color-warning);
+  --ui-warning-border: var(--color-warning);
+  --ui-danger-bg: var(--color-error-bg);
+  --ui-danger-text: var(--color-error);
+  --ui-danger-border: var(--color-error);
+  --ui-info-bg: var(--color-info-bg);
+  --ui-info-text: var(--color-info);
+  --ui-info-border: var(--color-info);
+  --ui-chart-1: var(--color-accent-600);
+  --ui-chart-2: var(--color-success);
+  --ui-chart-negative: var(--color-error);
+  --ui-chart-compare: var(--color-text-subtle);
+  --ui-chart-grid: var(--color-border);
+  --ui-chart-track: var(--color-surface-elevated);
+  --ui-chart-fill: color-mix(in srgb, var(--ui-chart-1) 14%, transparent);
+  --ui-chart-gradient: linear-gradient(90deg, var(--ui-chart-1), var(--ui-chart-2));
+  --ui-message-outgoing-bg: var(--color-accent);
+  --ui-message-outgoing-fg: var(--color-accent-fg);
+  --ui-message-outgoing-meta: var(--color-accent-fg);
+  --ui-message-outgoing-border: var(--color-accent);
+  --ui-message-incoming-bg: var(--color-surface-elevated);
+  --ui-message-incoming-fg: var(--color-text);
+  --ui-message-incoming-meta: var(--color-text-muted);
+  --ui-message-incoming-border: var(--color-border);
+}
+
+[data-theme="dark"] {
+  --ui-action-bg: var(--color-accent-400);
+  --ui-action-fg: var(--color-neutral-950);
+  --ui-action-hover: var(--color-accent-300);
+  --ui-action-active: var(--color-accent-500);
+  --ui-action-danger-bg: var(--color-error);
+  --ui-action-danger-fg: var(--color-neutral-950);
+  --ui-action-danger-hover: color-mix(in srgb, var(--color-error) 88%, var(--color-neutral-50));
+  --ui-action-danger-active: color-mix(in srgb, var(--color-error) 88%, var(--color-neutral-950));
+  --ui-link: var(--color-accent-text);
+  --ui-hover-bg: var(--color-surface-elevated);
+  --ui-active-bg: color-mix(in srgb, var(--color-accent-400) 18%, var(--color-surface));
+  --ui-selected-bg: color-mix(in srgb, var(--color-accent-400) 14%, var(--color-surface));
+  --ui-selected-fg: var(--color-accent-300);
+  --ui-selected-border: var(--color-accent-400);
+  --ui-focus: var(--color-accent-400);
+  --ui-control-bg: var(--color-surface);
+  --ui-control-border: var(--color-neutral-300);
+  --ui-placeholder: var(--color-text-subtle);
+  --ui-disabled-bg: var(--color-surface-elevated);
+  --ui-disabled-fg: var(--color-text-subtle);
+  --ui-disabled-border: var(--color-border);
+  --ui-segment-bg: var(--color-surface-elevated);
+  --ui-segment-selected-bg: var(--color-text);
+  --ui-segment-selected-fg: var(--color-bg);
+  --ui-tooltip-bg: var(--color-neutral-50);
+  --ui-tooltip-fg: var(--color-neutral-950);
+  --ui-success-bg: var(--color-success-bg);
+  --ui-success-text: var(--color-success);
+  --ui-success-border: var(--color-success);
+  --ui-warning-bg: var(--color-warning-bg);
+  --ui-warning-text: var(--color-warning);
+  --ui-warning-border: var(--color-warning);
+  --ui-danger-bg: var(--color-error-bg);
+  --ui-danger-text: var(--color-error);
+  --ui-danger-border: var(--color-error);
+  --ui-info-bg: var(--color-info-bg);
+  --ui-info-text: var(--color-info);
+  --ui-info-border: var(--color-info);
+  --ui-chart-1: var(--color-accent-400);
+  --ui-chart-2: var(--color-brand-green, #10ba84);
+  --ui-chart-negative: var(--color-error);
+  --ui-chart-compare: var(--color-text-subtle);
+  --ui-chart-grid: var(--color-border);
+  --ui-chart-track: var(--color-surface-elevated);
+  --ui-chart-fill: color-mix(in srgb, var(--ui-chart-1) 14%, transparent);
+  --ui-chart-gradient: linear-gradient(90deg, var(--ui-chart-1), var(--ui-chart-2));
+  --ui-message-outgoing-bg: var(--color-accent);
+  --ui-message-outgoing-fg: var(--color-accent-fg);
+  --ui-message-outgoing-meta: var(--color-accent-fg);
+  --ui-message-outgoing-border: var(--color-accent);
+  --ui-message-incoming-bg: var(--color-surface-elevated);
+  --ui-message-incoming-fg: var(--color-text);
+  --ui-message-incoming-meta: var(--color-text-muted);
+  --ui-message-incoming-border: var(--color-border);
+}

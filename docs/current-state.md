@@ -92,7 +92,7 @@ correspondentes localizados no repo):
   isolamento, RBAC de 4 papéis, audit log append-only, onboarding de tenant.
 - **Atendimento WhatsApp** — inbox de 3 painéis em tempo real, conexões WAHA multi-número,
   mídia via Storage, anti-banimento (throttle + jitter + janela de horário), STOP detection.
-- **CRM & pedidos** — kanban com vocabulário configurável por nicho (fractional indexing),
+- **CRM & leads** — funis de leads em quadro e lista (fractional indexing), importação e exportação de planilha,
   customer 360, contatos, tags, Nuvemshop.
 - **IA nativa** — agentes com RAG por tenant (pgvector), sentiment, handoff IA→humano,
   budget por org, MCP server interno.

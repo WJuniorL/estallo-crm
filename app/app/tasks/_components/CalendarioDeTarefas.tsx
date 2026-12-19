@@ -112,7 +112,7 @@ export function CalendarioDeTarefas({ tarefas, podeEditar, aoAbrirTarefa, aoClic
       </div>
 
       {/* A MESMA cor de cada coluna do quadro: as duas visões falam a mesma língua. */}
-      <div className="flex flex-wrap items-center gap-x-4 gap-y-1 border-b px-4 py-2 text-[11px] text-muted-foreground">
+      <div className="flex flex-wrap items-center gap-x-4 gap-y-1 border-b px-4 py-2 text-[12px] text-muted-foreground">
         {COLUNAS_DO_QUADRO.map((s) => (
           <span key={s} className="flex items-center gap-1.5">
             <span className={cn("size-2 rounded-full", COR_DA_SITUACAO[s])} aria-hidden />
@@ -129,7 +129,7 @@ export function CalendarioDeTarefas({ tarefas, podeEditar, aoAbrirTarefa, aoClic
         {cabecalhos.map((rotulo) => (
           <div
             key={rotulo}
-            className="py-2 text-center text-[11px] font-semibold tracking-wider text-muted-foreground uppercase"
+            className="py-2 text-center text-[12px] font-semibold tracking-wider text-muted-foreground uppercase"
           >
             {rotulo}
           </div>
@@ -168,7 +168,7 @@ export function CalendarioDeTarefas({ tarefas, podeEditar, aoAbrirTarefa, aoClic
                 </span>
                 {atrasadasNoDia > 0 && (
                   <span
-                    className="rounded-full bg-destructive/15 px-1.5 text-[10px] font-semibold text-destructive"
+                    className="rounded-full bg-destructive/15 px-1.5 text-[12px] font-semibold text-destructive"
                     title={t("Atrasadas")}
                     aria-label={`${atrasadasNoDia} ${t("Atrasadas")}`}
                   >
@@ -193,7 +193,7 @@ export function CalendarioDeTarefas({ tarefas, podeEditar, aoAbrirTarefa, aoClic
                     aoAbrirTarefa(tarefa);
                   }}
                   className={cn(
-                    "flex w-full min-w-0 items-center gap-1 rounded-md px-1.5 py-0.5 text-left text-[10px] font-medium",
+                    "flex w-full min-w-0 items-center gap-1 rounded-md px-1.5 py-0.5 text-left text-[12px] font-medium",
                     estaEncerrada(tarefa)
                       ? "bg-muted text-muted-foreground line-through"
                       : estaAtrasada(tarefa)
@@ -213,7 +213,7 @@ export function CalendarioDeTarefas({ tarefas, podeEditar, aoAbrirTarefa, aoClic
               ))}
 
               {excedente > 0 ? (
-                <span className="pl-1 text-[10px] font-semibold text-muted-foreground">
+                <span className="pl-1 text-[12px] font-semibold text-muted-foreground">
                   +{excedente} {t("mais")}
                 </span>
               ) : null}

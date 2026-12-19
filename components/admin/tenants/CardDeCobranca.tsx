@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { Combobox } from "@/components/ui/combobox";
 import { useQueryClient } from "@tanstack/react-query";
 import { useRouter } from "next/navigation";
 import { toast } from "sonner";
@@ -172,16 +173,14 @@ export function CardDeCobranca({
         <div className="flex flex-wrap items-end gap-2">
           <div className="space-y-1">
             <Label htmlFor="plano-da-empresa">{t("Plano da empresa")}</Label>
-            <select
+            <Combobox
               id="plano-da-empresa"
-              className="h-9 rounded-md border bg-background px-2 text-sm"
+              className="w-56"
               value={escolhido}
-              onChange={(e) => setEscolhido(e.target.value)}
-            >
-              {ativos.map((p) => (
-                <option key={p.id} value={p.id}>{p.nome}</option>
-              ))}
-            </select>
+              onValueChange={setEscolhido}
+              placeholder={t("Plano da empresa")}
+              options={ativos.map((p) => ({ value: p.id, label: p.nome }))}
+            />
           </div>
           {assinatura ? (
             <Button

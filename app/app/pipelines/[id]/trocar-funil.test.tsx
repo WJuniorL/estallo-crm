@@ -59,6 +59,11 @@ vi.mock("@/hooks/inbox/useAssignableMembers", () => ({
 vi.mock("@/hooks/kanban/useAssignableAgents", () => ({
   useAssignableAgents: () => ({ data: [] }),
 }));
+// A página invalida o quadro ao terminar a importação de leads: precisa de um cliente.
+vi.mock("@tanstack/react-query", async (importar) => ({
+  ...(await importar<typeof import("@tanstack/react-query")>()),
+  useQueryClient: () => ({ invalidateQueries: vi.fn() }),
+}));
 vi.mock("sonner", () => ({ toast: { error: vi.fn(), success: vi.fn() } }));
 vi.mock("@/components/kanban/FilterBar", () => ({ FilterBar: () => null }));
 vi.mock("@/components/kanban/NewLeadDialog", () => ({ NewLeadDialog: () => null }));

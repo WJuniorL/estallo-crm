@@ -16,6 +16,7 @@
  * operador precisa ver antes de apertar é "quantas pessoas isto pega".
  */
 import { useRouter } from "next/navigation";
+import { Combobox } from "@/components/ui/combobox";
 import { useMemo, useState } from "react";
 
 import { Button } from "@/components/ui/button";
@@ -28,11 +29,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { useCriarCampanha, usePreviaDaAudiencia } from "@/hooks/campanhas/useCampanhas";
 import { channelLabel, useChannelSessions } from "@/hooks/channels/useChannelSessions";
 import { useT } from "@/hooks/i18n/useT";
-import {
-  useAgentesPublicados,
-  useEtapas,
-  useFunis,
-} from "@/hooks/campanhas/useDestinoDaCampanha";
+import { useAgentesPublicados, useEtapas, useFunis } from "@/hooks/campanhas/useDestinoDaCampanha";
 import { VARIAVEIS_DA_CAMPANHA, DESCRICAO_DA_VARIAVEL } from "@/lib/campanhas/renderizador";
 
 export function NovaCampanha() {
@@ -137,19 +134,16 @@ export function NovaCampanha() {
         </div>
         <div className="space-y-2">
           <Label htmlFor="canal">{t("Enviar pelo número")}</Label>
-          <select
+          <Combobox
             id="canal"
-            className="h-9 w-full rounded-md border border-border bg-surface px-2 text-sm"
             value={canal}
-            onChange={(e) => setCanal(e.target.value)}
-          >
-            <option value="">{t("Escolha um número")}</option>
-            {(canais.data ?? []).map((c) => (
-              <option key={c.id} value={c.id}>
-                {channelLabel(c, t)}
-              </option>
-            ))}
-          </select>
+            onValueChange={setCanal}
+            placeholder={t("Escolha um número")}
+            options={[
+              { value: "", label: t("Escolha um número") },
+              ...(canais.data ?? []).map((c) => ({ value: c.id, label: channelLabel(c, t) })),
+            ]}
+          />
           {canais.data?.length === 0 && (
             <p className="text-sm text-warning-fg">
               {t("Nenhum número conectado. Conecte um em Conexões antes de criar a campanha.")}
@@ -234,7 +228,9 @@ export function NovaCampanha() {
       <Card className="space-y-4 p-4">
         <h2 className="font-medium">{t("Público")}</h2>
         <p className="text-sm text-muted-foreground">
-          {t("Escolha pelo menos um critério — uma lista sem recorte ninguém confere antes de apertar.")}
+          {t(
+            "Escolha pelo menos um critério — uma lista sem recorte ninguém confere antes de apertar.",
+          )}
         </p>
         <div className="grid gap-4 sm:grid-cols-2">
           <div className="space-y-2">
@@ -269,39 +265,33 @@ export function NovaCampanha() {
           </div>
           <div className="space-y-2">
             <Label htmlFor="pub-funil">{t("Com lead no funil")}</Label>
-            <select
+            <Combobox
               id="pub-funil"
-              className="h-9 w-full rounded-md border border-border bg-surface px-2 text-sm"
               value={funilDoPublico}
-              onChange={(e) => {
-                setFunilDoPublico(e.target.value);
+              onValueChange={(v) => {
+                setFunilDoPublico(v);
                 setEtapaDoPublico("");
               }}
-            >
-              <option value="">{t("Qualquer um")}</option>
-              {(funis.data ?? []).map((f) => (
-                <option key={f.id} value={f.id}>
-                  {f.name}
-                </option>
-              ))}
-            </select>
+              placeholder={t("Qualquer um")}
+              options={[
+                { value: "", label: t("Qualquer um") },
+                ...(funis.data ?? []).map((f) => ({ value: f.id, label: f.name })),
+              ]}
+            />
           </div>
           <div className="space-y-2">
             <Label htmlFor="pub-etapa">{t("Na etapa")}</Label>
-            <select
+            <Combobox
               id="pub-etapa"
-              className="h-9 w-full rounded-md border border-border bg-surface px-2 text-sm"
               value={etapaDoPublico}
-              onChange={(e) => setEtapaDoPublico(e.target.value)}
+              onValueChange={setEtapaDoPublico}
               disabled={!funilDoPublico}
-            >
-              <option value="">{t("Qualquer etapa")}</option>
-              {(etapasDoPublico.data ?? []).map((e) => (
-                <option key={e.id} value={e.id}>
-                  {e.name}
-                </option>
-              ))}
-            </select>
+              placeholder={t("Qualquer etapa")}
+              options={[
+                { value: "", label: t("Qualquer etapa") },
+                ...(etapasDoPublico.data ?? []).map((e) => ({ value: e.id, label: e.name })),
+              ]}
+            />
           </div>
           <div className="space-y-2">
             <Label htmlFor="limite">{t("Máximo de contatos nesta campanha")}</Label>
@@ -320,18 +310,14 @@ export function NovaCampanha() {
             type="button"
             variant="outline"
             disabled={!temCriterio || previa.isPending}
-            onClick={() =>
-              previa.mutate({ audience_filter: filtro, message_body: texto })
-            }
+            onClick={() => previa.mutate({ audience_filter: filtro, message_body: texto })}
           >
             {previa.isPending ? t("Contando…") : t("Ver quantas pessoas")}
           </Button>
           {previa.data && (
             <p className="text-sm">
               <strong>{previa.data.elegiveis}</strong> {t("podem receber")}
-              {previa.data.excluidos > 0
-                ? ` · ${previa.data.excluidos} ${t("ficam de fora")}`
-                : ""}
+              {previa.data.excluidos > 0 ? ` · ${previa.data.excluidos} ${t("ficam de fora")}` : ""}
             </p>
           )}
         </div>
@@ -389,65 +375,60 @@ export function NovaCampanha() {
       <Card className="space-y-4 p-4">
         <h2 className="font-medium">{t("Quem responder")}</h2>
         <p className="text-sm text-muted-foreground">
-          {t("Em branco, tudo segue como hoje: o cartão nasce no funil do número e quem atende é o agente publicado nele.")}
+          {t(
+            "Em branco, tudo segue como hoje: o cartão nasce no funil do número e quem atende é o agente publicado nele.",
+          )}
         </p>
         <div className="grid gap-4 sm:grid-cols-2">
           <div className="space-y-2">
             <Label htmlFor="funil">{t("Vira card no funil")}</Label>
-            <select
+            <Combobox
               id="funil"
-              className="h-9 w-full rounded-md border border-border bg-surface px-2 text-sm"
               value={funil}
-              onChange={(e) => {
-                setFunil(e.target.value);
+              onValueChange={(v) => {
+                setFunil(v);
                 setEtapa("");
               }}
-            >
-              <option value="">{t("Funil do número (padrão)")}</option>
-              {(funis.data ?? []).map((f) => (
-                <option key={f.id} value={f.id}>
-                  {f.name}
-                </option>
-              ))}
-            </select>
+              placeholder={t("Funil do número (padrão)")}
+              options={[
+                { value: "", label: t("Funil do número (padrão)") },
+                ...(funis.data ?? []).map((f) => ({ value: f.id, label: f.name })),
+              ]}
+            />
           </div>
           <div className="space-y-2">
             <Label htmlFor="etapa">{t("Na etapa")}</Label>
-            <select
+            <Combobox
               id="etapa"
-              className="h-9 w-full rounded-md border border-border bg-surface px-2 text-sm"
               value={etapa}
-              onChange={(e) => setEtapa(e.target.value)}
+              onValueChange={setEtapa}
               disabled={!funil}
-            >
-              <option value="">{t("Primeira etapa do funil")}</option>
-              {(etapas.data ?? [])
-                .filter((e) => !e.is_won && !e.is_lost)
-                .map((e) => (
-                  <option key={e.id} value={e.id}>
-                    {e.name}
-                  </option>
-                ))}
-            </select>
+              placeholder={t("Primeira etapa do funil")}
+              options={[
+                { value: "", label: t("Primeira etapa do funil") },
+                ...(etapas.data ?? [])
+                  .filter((e) => !e.is_won && !e.is_lost)
+                  .map((e) => ({ value: e.id, label: e.name })),
+              ]}
+            />
           </div>
         </div>
         <div className="space-y-2">
           <Label htmlFor="agente">{t("Quem atende a resposta")}</Label>
-          <select
+          <Combobox
             id="agente"
-            className="h-9 w-full rounded-md border border-border bg-surface px-2 text-sm"
             value={agente}
-            onChange={(e) => setAgente(e.target.value)}
-          >
-            <option value="">{t("Agente publicado no número (padrão)")}</option>
-            {(agentes.data ?? []).map((a) => (
-              <option key={a.id} value={a.id}>
-                {a.name}
-              </option>
-            ))}
-          </select>
+            onValueChange={setAgente}
+            placeholder={t("Agente publicado no número (padrão)")}
+            options={[
+              { value: "", label: t("Agente publicado no número (padrão)") },
+              ...(agentes.data ?? []).map((a) => ({ value: a.id, label: a.name })),
+            ]}
+          />
           <p className="text-sm text-muted-foreground">
-            {t("Vale só para conversas iniciadas por esta campanha; quem já conversava com você continua com o mesmo atendente. O agente que aborda precisa saber explicar de onde veio o contato — inclua isso no material dele.")}
+            {t(
+              "Vale só para conversas iniciadas por esta campanha; quem já conversava com você continua com o mesmo atendente. O agente que aborda precisa saber explicar de onde veio o contato — inclua isso no material dele.",
+            )}
           </p>
         </div>
       </Card>
@@ -526,4 +507,3 @@ export function NovaCampanha() {
     </div>
   );
 }
-

@@ -21,19 +21,28 @@ Este conjunto aplica o Brand System ao CRM, sob a doutrina de `CLAUDE.md`. Specs
 
 ## Documentos
 
-| Documento                                      | Uso                                 |
-| ---------------------------------------------- | ----------------------------------- |
-| [00 — Overview](00-overview.md)                | Princípios e escopo                 |
-| [01 — Fundamentos](01-foundation-tokens.md)    | Espaçamento, raio, sombra e camadas |
-| [02 — Paleta Estallo](02-palette-estallo.md)   | Cores oficiais, papéis e contraste  |
-| [03 — Tipografia](03-typography.md)            | Fontes e hierarquia                 |
-| [04 — Densidade](04-density-aerada.md)         | Leitura e responsividade            |
-| [05 — Iconografia](05-iconography-phosphor.md) | Convenção de ícones do CRM          |
-| [06 — Componentes](06-components.md)           | Estados e composição                |
-| [07 — Movimento](07-motion-language.md)        | Transições e redução de movimento   |
-| [08 — Voz e tom](08-voice-and-tone.md)         | Linguagem e microcopy               |
-| [09 — Anti-patterns](09-anti-patterns.md)      | Escolhas que violam o padrão        |
-| [Fluxos de tela](screen-flow/README.md)        | Jornadas, estados e acessibilidade  |
+| Documento                                                                    | Uso                                          |
+| ---------------------------------------------------------------------------- | -------------------------------------------- |
+| [00 — Overview](00-overview.md)                                              | Princípios e escopo                          |
+| [01 — Fundamentos](01-foundation-tokens.md)                                  | Espaçamento, raio, sombra e camadas          |
+| [02 — Paleta Estallo](02-palette-estallo.md)                                 | Cores oficiais, papéis e contraste           |
+| [03 — Tipografia](03-typography.md)                                          | Fontes e hierarquia                          |
+| [04 — Densidade](04-density-aerada.md)                                       | Leitura e responsividade                     |
+| [05 — Iconografia](05-iconography-phosphor.md)                               | Convenção de ícones do CRM                   |
+| [06 — Componentes](06-components.md)                                         | Estados e composição                         |
+| [07 — Movimento](07-motion-language.md)                                      | Transições e redução de movimento            |
+| [08 — Voz e tom](08-voice-and-tone.md)                                       | Linguagem e microcopy                        |
+| [09 — Anti-patterns](09-anti-patterns.md)                                    | Escolhas que violam o padrão                 |
+| [16 — Select com busca](16-selects.md)                                       | Combobox: estilo e contrato                  |
+| [17 — Botão, Badge e Switch](17-botoes-badges-switches.md)                   | Variantes, tokens e tamanhos                 |
+| [18 — Input, Textarea, Label e Select](18-campos.md)                         | Campos, estados e lista do select            |
+| [19 — Diálogo, gaveta, menu, balão, dica e abas](19-sobreposicoes-e-abas.md) | Sobreposições e abas                         |
+| [20 — Selects nos formulários](20-selects-nos-formularios.md)                | Combobox como select de formulário           |
+| [21 — Card e Tabela](21-card-e-tabela.md)                                    | Card, KPI e tabela                           |
+| [22 — Card do funil](22-card-do-funil.md)                                    | Borda da etapa, pendência e piso de 12px     |
+| [24 — Piso tipográfico e estados](24-piso-tipografico-e-estados.md)          | Piso de 12px e contraste das cores de estado |
+| [23 — Notificações, Inbox e composer](23-notificacoes-e-inbox.md)            | Sino, Central, toasts, bolhas e composer     |
+| [Fluxos de tela](screen-flow/README.md)                                      | Jornadas, estados e acessibilidade           |
 
 ## Implementação e escopo atual
 

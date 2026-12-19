@@ -17,6 +17,9 @@ import { BulkActionBar } from "@/components/kanban/BulkActionBar";
  */
 
 const mutate = vi.fn();
+vi.mock("@/hooks/contacts/useContactTagVocabulary", () => ({
+  useContactTagVocabulary: () => ({ data: [] }),
+}));
 vi.mock("@/hooks/kanban/useBulkAction", () => ({
   useBulkAction: () => ({ mutate, isPending: false }),
 }));
@@ -27,6 +30,11 @@ vi.mock("@/hooks/auth/AuthProvider", () => ({
 }));
 vi.mock("@/hooks/inbox/useAssignableMembers", () => ({
   useAssignableMembers: () => ({ data: [] }),
+}));
+// A página invalida o quadro ao terminar a importação de leads: precisa de um cliente.
+vi.mock("@tanstack/react-query", async (importar) => ({
+  ...(await importar<typeof import("@tanstack/react-query")>()),
+  useQueryClient: () => ({ invalidateQueries: vi.fn() }),
 }));
 vi.mock("sonner", () => ({ toast: { error: vi.fn(), success: vi.fn() } }));
 

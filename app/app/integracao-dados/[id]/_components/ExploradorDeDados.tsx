@@ -428,7 +428,7 @@ export function ExploradorDeDados({ connectionId }: Props) {
                               title={ehPk ? t("Chave primária") : undefined}
                             >
                               {ehPk && (
-                                <span className="rounded-md bg-surface-elevated px-1 text-[10px] font-semibold text-text-muted">
+                                <span className="rounded-md bg-surface-elevated px-1 text-[12px] font-semibold text-text-muted">
                                   PK
                                 </span>
                               )}

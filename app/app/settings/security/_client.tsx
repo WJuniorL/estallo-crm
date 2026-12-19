@@ -1,5 +1,6 @@
 "use client";
 import { useState, useTransition } from "react";
+import { Combobox } from "@/components/ui/combobox";
 import { toast } from "sonner";
 
 import {
@@ -18,10 +19,7 @@ import { RecoveryCodesPanel } from "@/components/auth/RecoveryCodesPanel";
 import { MfaEnrollModal } from "@/components/auth/MfaEnrollModal";
 import { regenerateRecoveryCodes } from "@/app/actions/settings/regenerateRecoveryCodes";
 import { signOutEverywhere } from "@/app/actions/settings/signOutEverywhere";
-import {
-  definirExigenciaDeMfa,
-  desativarMfaDaConta,
-} from "@/app/actions/auth/politicaDeMfa";
+import { definirExigenciaDeMfa, desativarMfaDaConta } from "@/app/actions/auth/politicaDeMfa";
 import { ROTULO_DO_PAPEL } from "@/lib/auth/types";
 import type { PapelMinimoDeMfa } from "@/lib/auth/politica-mfa";
 import { PainelDeChamadaDeVoz } from "@/components/voice/PainelDeChamadaDeVoz";
@@ -158,20 +156,20 @@ export function SecurityClient({
           <div className="flex flex-col gap-3 sm:flex-row sm:items-end">
             <label className="flex flex-1 flex-col gap-1 text-sm">
               {t("Nível mínimo")}
-              <select
+              <Combobox
                 id="mfa-papel-minimo"
-                className="h-9 rounded-md border border-input bg-background px-2 text-sm"
                 value={novoPapel}
                 disabled={mexendo}
-                onChange={(e) => setNovoPapel(e.target.value as PapelMinimoDeMfa)}
-              >
-                <option value="none">{t("Não exigir de ninguém")}</option>
-                {(["admin", "manager", "agent", "viewer"] as const).map((p) => (
-                  <option key={p} value={p}>
-                    {t(ROTULO_DO_PAPEL[p])}
-                  </option>
-                ))}
-              </select>
+                onValueChange={(v) => setNovoPapel(v as PapelMinimoDeMfa)}
+                placeholder={t("Nível mínimo")}
+                options={[
+                  { value: "none", label: t("Não exigir de ninguém") },
+                  ...(["admin", "manager", "agent", "viewer"] as const).map((p) => ({
+                    value: p,
+                    label: t(ROTULO_DO_PAPEL[p]),
+                  })),
+                ]}
+              />
             </label>
 
             <label className="flex flex-col gap-1 text-sm">
@@ -241,11 +239,7 @@ export function SecurityClient({
         <p className="text-xs text-muted-foreground">
           {t("Listagem de sessões — em breve. Por enquanto, deslogue todos os dispositivos:")}
         </p>
-        <Button
-          variant="outline"
-          disabled={isSigningOut}
-          onClick={() => setConfirmSignOut(true)}
-        >
+        <Button variant="outline" disabled={isSigningOut} onClick={() => setConfirmSignOut(true)}>
           {isSigningOut ? t("Saindo…") : t("Sair de todos os dispositivos")}
         </Button>
       </Card>
@@ -260,9 +254,7 @@ export function SecurityClient({
           </AlertDialogHeader>
           <AlertDialogFooter>
             <AlertDialogCancel>{t("Cancelar")}</AlertDialogCancel>
-            <AlertDialogAction onClick={handleRegenerate}>
-              {t("Confirmar")}
-            </AlertDialogAction>
+            <AlertDialogAction onClick={handleRegenerate}>{t("Confirmar")}</AlertDialogAction>
           </AlertDialogFooter>
         </AlertDialogContent>
       </AlertDialog>
@@ -277,9 +269,7 @@ export function SecurityClient({
           </AlertDialogHeader>
           <AlertDialogFooter>
             <AlertDialogCancel>{t("Cancelar")}</AlertDialogCancel>
-            <AlertDialogAction onClick={handleSignOutAll}>
-              {t("Confirmar")}
-            </AlertDialogAction>
+            <AlertDialogAction onClick={handleSignOutAll}>{t("Confirmar")}</AlertDialogAction>
           </AlertDialogFooter>
         </AlertDialogContent>
       </AlertDialog>

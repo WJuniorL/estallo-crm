@@ -230,7 +230,7 @@ export const StageColumn = memo(function StageColumn({
                 {formatSomaPorMoeda(totais, formatValorDoNegocio, { primeira })}
               </span>
             )}
-            <span className="text-[11px] text-text-muted">
+            <span className="text-[12px] text-text-muted">
               ({selecionadosAqui > 0 ? `${selecionadosAqui}/${leads.length}` : leads.length})
             </span>
           </span>
@@ -266,6 +266,7 @@ export const StageColumn = memo(function StageColumn({
                 key={lead.id}
                 lead={lead}
                 stageName={stage.name}
+                stageColor={stage.color}
                 etapaDePerda={stage.is_lost}
                 ownerNames={ownerNames}
                 coolingIds={coolingIds}

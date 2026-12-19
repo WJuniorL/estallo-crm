@@ -1,5 +1,6 @@
 import { randomUUID } from "node:crypto";
 import { mkdirSync } from "node:fs";
+import { escolherPorValor } from "./helpers/seletor";
 import { createClient } from "@supabase/supabase-js";
 import { test, expect, type Page } from "./helpers/test";
 import { credenciaisSupabaseDeTeste } from "../../scripts/lib/env-de-teste";
@@ -20,7 +21,7 @@ const nav = (page: Page) => page.getByRole("navigation", { name: "Navegação pr
 async function customize(page: Page, email: string, only?: string) {
   await page.getByRole("button", { name: `Interface de ${email}`, exact: true }).click();
   const dialog = page.getByRole("dialog");
-  await dialog.getByLabel("Perfil de interface").selectOption("simplificada");
+  await escolherPorValor(dialog.getByLabel("Perfil de interface"), "simplificada");
   if (only) {
     await dialog.getByText("Personalizar áreas visíveis", { exact: false }).click();
     for (const checkbox of await dialog.getByRole("checkbox").all())
@@ -142,7 +143,7 @@ test("interface por membro atualiza ao vivo, preserva formulário e convite apli
     // Convite pela tela, sem serviço de e-mail e com configuração anterior ao aceite.
     await page.goto("/app/team/invite");
     await page.getByLabel("Emails").fill(emails[3]!);
-    await page.getByLabel("Perfil de interface").selectOption("simplificada");
+    await escolherPorValor(page.getByLabel("Perfil de interface"), "simplificada");
     await page.getByText("Personalizar áreas visíveis", { exact: false }).click();
     for (const checkbox of await page.getByRole("checkbox").all())
       if (await checkbox.isChecked()) await checkbox.uncheck();

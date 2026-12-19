@@ -71,6 +71,9 @@ const CONTATO = {
   // agendamento, com a regra "Clientes pela agenda" ligada (migration 0262), e
   // este caso é o do cadastro manual.
   first_service_at: null,
+  won_total_cents: 0,
+  won_avg_cents: null,
+  last_won_at: null,
 } satisfies Contact;
 
 /** O corpo que a rota devolve, tipado pelo retorno dela. */

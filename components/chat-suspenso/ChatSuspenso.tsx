@@ -195,7 +195,7 @@ function Doca({ chat }: { chat: ChatSuspensoApi }) {
                       <AvatarDoContato conversa={porId.get(id)} nome={nomeDe(id)} className="size-10" />
                     </button>
                     {naoLidas(id) > 0 && id !== ativo && (
-                      <span className="pointer-events-none absolute -right-1 -top-1 flex h-4 min-w-4 items-center justify-center rounded-full bg-destructive px-1 text-[10px] font-semibold text-destructive-foreground ring-2 ring-background">
+                      <span className="pointer-events-none absolute -right-1 -top-1 flex h-5 min-w-5 items-center justify-center rounded-full bg-destructive px-1 text-[12px] font-semibold text-destructive-foreground ring-2 ring-background">
                         {naoLidas(id)}
                       </span>
                     )}
@@ -254,7 +254,7 @@ function Doca({ chat }: { chat: ChatSuspensoApi }) {
         >
           <ChatCircle size={26} weight="fill" aria-hidden />
           {totalNaoLidas > 0 && (
-            <span className="absolute -right-0.5 -top-0.5 flex h-5 min-w-5 items-center justify-center rounded-full bg-destructive px-1 text-[11px] font-semibold text-destructive-foreground ring-2 ring-background">
+            <span className="absolute -right-0.5 -top-0.5 flex h-5 min-w-5 items-center justify-center rounded-full bg-destructive px-1 text-[12px] font-semibold text-destructive-foreground ring-2 ring-background">
               {totalNaoLidas > 99 ? "99+" : totalNaoLidas}
             </span>
           )}
@@ -463,7 +463,7 @@ function SeletorDeInstancia({
         </button>
       </DropdownMenuTrigger>
       <DropdownMenuContent align="start" className="w-64">
-        <DropdownMenuLabel className="text-[11px] font-semibold uppercase tracking-wide text-muted-foreground">
+        <DropdownMenuLabel className="text-[12px] font-semibold uppercase tracking-wide text-muted-foreground">
           {t("Conversa e envio")}
         </DropdownMenuLabel>
         <DropdownMenuItem disabled className="gap-2 opacity-100">
@@ -487,7 +487,7 @@ function SeletorDeInstancia({
             <ChannelLogo channel={{ ...s, provider: s.provider ?? null }} size={14} />
             <span className="min-w-0 flex-1 truncate">{channelLabel(s, t)}</span>
             {!s.conectado && (
-              <span className="shrink-0 text-[11px] text-muted-foreground">{t("fora do ar")}</span>
+              <span className="shrink-0 text-[12px] text-muted-foreground">{t("fora do ar")}</span>
             )}
           </DropdownMenuItem>
         ))}

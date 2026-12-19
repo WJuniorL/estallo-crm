@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { Combobox } from "@/components/ui/combobox";
 import { useCallback, useEffect, useState } from "react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
@@ -88,14 +89,27 @@ export function RoteamentoResultados() {
       </header>
       <Card className="grid gap-3 p-4 sm:grid-cols-3">
         <label className="text-xs">{t("Período")}
-          <select className="mt-1 block w-full rounded-md border bg-background p-2" value={dias} onChange={(e) => setDias(e.target.value)}>
-            {[7,30,90].map((n) => <option key={n} value={n}>{n} {t("dias")}</option>)}
-          </select>
+          <Combobox
+            aria-label={t("Período")}
+            className="mt-1"
+            value={dias}
+            onValueChange={setDias}
+            placeholder={t("Período")}
+            options={[7, 30, 90].map((n) => ({ value: String(n), label: `${n} ${t("dias")}` }))}
+          />
         </label>
         <label className="text-xs">{t("Roteador")}
-          <select className="mt-1 block w-full rounded-md border bg-background p-2" value={routerId} onChange={(e) => setRouterId(e.target.value)}>
-            <option value="">{t("Todos")}</option>{routers.map((router) => <option key={router.id} value={router.id}>{router.name}</option>)}
-          </select>
+          <Combobox
+            aria-label={t("Roteador")}
+            className="mt-1"
+            value={routerId}
+            onValueChange={setRouterId}
+            placeholder={t("Todos")}
+            options={[
+              { value: "", label: t("Todos") },
+              ...routers.map((router) => ({ value: router.id, label: router.name })),
+            ]}
+          />
         </label>
         <div><Label htmlFor="filtro-contexto" className="text-xs">{t("Mensagens anteriores")}</Label>
           <Input id="filtro-contexto" type="number" min={0} max={16} value={contexto} onChange={(e) => setContexto(e.target.value)} placeholder={t("Todas")} className="mt-1" />
@@ -121,15 +135,44 @@ export function RoteamentoResultados() {
           <div className="flex flex-wrap items-center gap-2">
             {c.conversation_id && <Link className="text-xs underline" href={`/app/inbox?id=${c.conversation_id}`}>{t("Abrir conversa")}</Link>}
             {dados.pode_revisar && <><label className="text-xs" htmlFor={`revisao-${c.id}`}>{t("Revisão")}</label>
-              <select id={`revisao-${c.id}`} className="rounded-md border bg-background p-1 text-xs" value={c.revisao ?? ""} disabled={salvando === c.id}
-                onChange={(e) => void revisar(c, e.target.value ? e.target.value as "correto" | "incorreto" : null, null)}>
-                <option value="">{t("Não revisado")}</option><option value="correto">{t("Correto")}</option><option value="incorreto">{t("Incorreto")}</option>
-              </select>
-              {c.revisao === "incorreto" && <select aria-label={t("Agente esperado")} className="rounded-md border bg-background p-1 text-xs" value={c.agent_id_esperado ?? ""} disabled={salvando === c.id}
-                onChange={(e) => void revisar(c, "incorreto", e.target.value || null)}>
-                <option value="">{t("Escolher agente esperado")}</option>
-                {dados.membros.filter((m) => m.router_id === c.router_id).map((m) => <option key={`${m.agent_id}-${m.intent_name}`} value={m.agent_id}>{m.intent_name}</option>)}
-              </select>}
+              <Combobox
+                id={`revisao-${c.id}`}
+                className="h-8 w-40 text-xs"
+                value={c.revisao ?? ""}
+                disabled={salvando === c.id}
+                onValueChange={(v) => void revisar(c, v ? (v as "correto" | "incorreto") : null, null)}
+                placeholder={t("Não revisado")}
+                options={[
+                  { value: "", label: t("Não revisado") },
+                  { value: "correto", label: t("Correto") },
+                  { value: "incorreto", label: t("Incorreto") },
+                ]}
+              />
+              {c.revisao === "incorreto" && <Combobox
+                  aria-label={t("Agente esperado")}
+                  className="h-8 w-56 text-xs"
+                  value={c.agent_id_esperado ?? ""}
+                  disabled={salvando === c.id}
+                  onValueChange={(v) => void revisar(c, "incorreto", v || null)}
+                  placeholder={t("Escolher agente esperado")}
+                  options={[
+                    { value: "", label: t("Escolher agente esperado") },
+                    // Um agente pode responder por mais de uma intenção: a opção é o
+                    // agente, e o rótulo junta as intenções dele neste roteador.
+                    ...[
+                      ...dados.membros
+                        .filter((m) => m.router_id === c.router_id)
+                        .reduce(
+                          (por, m) =>
+                            por.set(m.agent_id, [...(por.get(m.agent_id) ?? []), m.intent_name]),
+                          new Map<string, string[]>(),
+                        ),
+                    ].map(([agentId, intencoes]) => ({
+                      value: agentId,
+                      label: intencoes.join(" · "),
+                    })),
+                  ]}
+                />}
             </>}
           </div>
         </Card>)}

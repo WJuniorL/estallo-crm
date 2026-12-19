@@ -51,7 +51,7 @@ export function CartaoDeAnuncio({ anuncio }: { anuncio: Anuncio }) {
         />
       ) : null}
       <span className="min-w-0 flex-1">
-        <span className="block text-[10px] font-semibold uppercase tracking-wide opacity-70">
+        <span className="block text-[12px] font-semibold uppercase tracking-wide opacity-70">
           {origem ? `${t("Anúncio")} · ${origem}` : t("Anúncio")}
         </span>
         {anuncio.titulo ? <span className="line-clamp-2 block font-semibold leading-snug">{anuncio.titulo}</span> : null}

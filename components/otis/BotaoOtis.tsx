@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, type RefObject } from "react";
+import { useState } from "react";
 import { usePathname, useRouter } from "next/navigation";
 
 import { useChatSuspenso } from "@/components/chat-suspenso/ChatSuspensoContext";
@@ -8,24 +8,18 @@ import { useAuth } from "@/hooks/auth/AuthProvider";
 import { useT } from "@/hooks/i18n/useT";
 import { apiClient } from "@/lib/api/client";
 import { showApiError } from "@/components/feedback/ApiErrorToast";
-import { usePecaDoRodape, type PecaDoRodape } from "@/lib/ui/rodape-ocupado";
 import { cn } from "@/lib/utils";
 
 import { IconeOtisComExpressao } from "./IconeOtis";
 
 /**
- * O que o botão flutuante ocupa no rodapé (`bottom-4` mais `size-12`): a casca e
- * as telas de altura fixa descontam isso, e ele não cobre conteúdo nem ação. Sem
- * piso de altura: escondido no celular, ele mede zero.
- */
-const BOTAO_FLUTUANTE: PecaDoRodape = { dono: "components/otis/BotaoOtis.tsx", distancia: 16, altura: 0 };
-const NA_BARRA: PecaDoRodape = { dono: "components/otis/BotaoOtis.tsx#aba", distancia: 0, altura: 0 };
-
-/**
  * O BOTÃO DO OTIS. Abre a conversa de quem está logado com o assistente: no
  * chat suspenso em qualquer tela; no Inbox, dentro do próprio Inbox.
  *
- * No computador flutua no canto inferior direito. No celular é a última vaga da
+ * No computador flutua no canto inferior direito, POR CIMA do conteúdo: ele não
+ * reserva faixa no rodapé (não se registra em `lib/ui/rodape-ocupado`). Reservar
+ * 16px + os 48px dele deixava 64px vazios no fim de toda tela — o funil, que mede
+ * a própria altura, ficava com uma linha em branco. No celular é a última vaga da
  * barra de baixo (`variante="aba"`): flutuando ali ele cobriria o composer.
  */
 export function BotaoOtis({ variante, semCoins = false }: { variante: "flutuante" | "aba"; semCoins?: boolean }) {
@@ -35,7 +29,6 @@ export function BotaoOtis({ variante, semCoins = false }: { variante: "flutuante
   const chat = useChatSuspenso();
   const { user } = useAuth();
   const [abrindo, setAbrindo] = useState(false);
-  const ancora = usePecaDoRodape(variante === "aba" ? NA_BARRA : BOTAO_FLUTUANTE);
   // Suporte acompanhando a empresa não é membro dela: não tem conversa própria.
   if (user.support) return null;
 
@@ -55,7 +48,6 @@ export function BotaoOtis({ variante, semCoins = false }: { variante: "flutuante
   const aba = variante === "aba";
   return (
     <button
-      ref={aba ? undefined : (ancora as unknown as RefObject<HTMLButtonElement>)}
       type="button"
       onClick={() => void abrir()}
       disabled={abrindo}
@@ -70,7 +62,7 @@ export function BotaoOtis({ variante, semCoins = false }: { variante: "flutuante
       )}
     >
       <IconeOtisComExpressao size={aba ? 22 : 40} semCoins={semCoins} />
-      {aba && <span className="w-full truncate text-center text-[10px] leading-tight">Otis</span>}
+      {aba && <span className="w-full truncate text-center text-[12px] leading-tight">Otis</span>}
     </button>
   );
 }

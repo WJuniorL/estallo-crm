@@ -84,7 +84,7 @@ export function BlocoRecolhivel({
           {icone && <span className="shrink-0 text-accent-text">{icone}</span>}
           <h3 className="truncate font-sans text-xs font-semibold text-text">{titulo}</h3>
           {contagem != null && contagem > 0 && (
-            <span className="rounded-full bg-background px-1.5 text-[10px] font-medium tabular-nums text-muted-foreground">
+            <span className="rounded-full bg-background px-1.5 text-[12px] font-medium tabular-nums text-muted-foreground">
               {contagem}
             </span>
           )}

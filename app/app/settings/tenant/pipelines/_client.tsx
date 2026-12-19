@@ -216,8 +216,6 @@ function PipelineEditor({
 }) {
   const t = useT();
   const v = pipeline.vocabulary ?? {};
-  const [lead, setLead] = useState(v.lead ?? "Lead");
-  const [deal, setDeal] = useState(v.deal ?? "Deal");
   const [won, setWon] = useState(v.won ?? "Ganho");
   const [lost, setLost] = useState(v.lost ?? "Perdido");
   const [reasonsText, setReasonsText] = useState(readLostReasons(pipeline.settings).join(", "));
@@ -249,7 +247,8 @@ function PipelineEditor({
       .filter((s2) => s2.length > 0);
 
     const patch: PipelineConfigPatch = {
-      vocabulary: { lead, deal, won, lost },
+      // O card é sempre "Lead" (`lib/kanban/vocabulary.ts`): só ganho e perda se renomeiam.
+      vocabulary: { lead: "Lead", deal: "Lead", won, lost },
       lost_reasons: motivosComCategoria,
       won_reasons: wonReasons,
       won_reason_required: wonRequired,
@@ -271,21 +270,13 @@ function PipelineEditor({
     <div className="space-y-4 border-t border-border pt-6">
       <h3 className="text-sm font-semibold">{t("Vocabulário e campos")}</h3>
 
-      <div className="grid grid-cols-2 gap-3 md:grid-cols-4">
+      <div className="grid grid-cols-2 gap-3">
         <div className="space-y-1">
-          <Label className="text-xs">Lead</Label>
-          <Input value={lead} onChange={(e) => setLead(e.target.value)} />
-        </div>
-        <div className="space-y-1">
-          <Label className="text-xs">Deal</Label>
-          <Input value={deal} onChange={(e) => setDeal(e.target.value)} />
-        </div>
-        <div className="space-y-1">
-          <Label className="text-xs">Won</Label>
+          <Label className="text-xs">{t("Nome da etapa de ganho")}</Label>
           <Input value={won} onChange={(e) => setWon(e.target.value)} />
         </div>
         <div className="space-y-1">
-          <Label className="text-xs">Lost</Label>
+          <Label className="text-xs">{t("Nome da etapa de perda")}</Label>
           <Input value={lost} onChange={(e) => setLost(e.target.value)} />
         </div>
       </div>

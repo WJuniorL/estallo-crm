@@ -144,7 +144,8 @@ test("o dono cria o plano, os limites valem pela tela e desligar a chave libera 
 
     // ── 2. Atribui o plano a B pelo card ────────────────────────────────────
     await page.goto(`/admin/tenants/${orgB}`);
-    await page.locator("#plano-da-empresa").selectOption({ label: NOME_DO_PLANO });
+    await page.locator("#plano-da-empresa").click();
+    await page.getByRole("option", { name: NOME_DO_PLANO, exact: true }).click();
     await page.getByRole("button", { name: "Atribuir plano" }).click();
     await expect(page.getByText("Teste grátis", { exact: true })).toBeVisible();
     const assinatura = await db.from("cobranca_assinaturas").select("estado, plano_id").eq("organization_id", orgB).single();

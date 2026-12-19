@@ -18,6 +18,7 @@
  * ele se edita na própria tela de detalhe, com a campanha em pé.
  */
 import { useRouter } from "next/navigation";
+import { Combobox } from "@/components/ui/combobox";
 import { useEffect, useMemo, useState } from "react";
 
 import { Button } from "@/components/ui/button";
@@ -28,7 +29,11 @@ import { normalizarTag } from "@/lib/contacts/tag-normalizada";
 import { Label } from "@/components/ui/label";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Textarea } from "@/components/ui/textarea";
-import { useCampanha, useEditarCampanha, usePreviaDaAudiencia } from "@/hooks/campanhas/useCampanhas";
+import {
+  useCampanha,
+  useEditarCampanha,
+  usePreviaDaAudiencia,
+} from "@/hooks/campanhas/useCampanhas";
 import { channelLabel, useChannelSessions } from "@/hooks/channels/useChannelSessions";
 import { useT } from "@/hooks/i18n/useT";
 import { useAgentesPublicados, useEtapas, useFunis } from "@/hooks/campanhas/useDestinoDaCampanha";
@@ -161,18 +166,13 @@ export function EditarCampanha({ id }: { id: string }) {
         </div>
         <div className="space-y-2">
           <Label htmlFor="e-canal">{t("Enviar pelo número")}</Label>
-          <select
+          <Combobox
             id="e-canal"
-            className="h-9 w-full rounded-md border border-border bg-surface px-2 text-sm"
             value={canal}
-            onChange={(e) => setCanal(e.target.value)}
-          >
-            {(canais.data ?? []).map((s) => (
-              <option key={s.id} value={s.id}>
-                {channelLabel(s, t)}
-              </option>
-            ))}
-          </select>
+            onValueChange={setCanal}
+            placeholder={t("Enviar pelo número")}
+            options={(canais.data ?? []).map((s) => ({ value: s.id, label: channelLabel(s, t) }))}
+          />
         </div>
         <fieldset className="space-y-2">
           <legend className="text-sm font-medium">{t("Base legal do envio")}</legend>
@@ -252,7 +252,9 @@ export function EditarCampanha({ id }: { id: string }) {
             type="button"
             variant="outline"
             disabled={!temCriterio || previa.isPending}
-            onClick={() => previa.mutate({ audience_filter: filtro, message_body: texto, campaign_id: id })}
+            onClick={() =>
+              previa.mutate({ audience_filter: filtro, message_body: texto, campaign_id: id })
+            }
           >
             {previa.isPending ? t("Contando…") : t("Ver quantas pessoas")}
           </Button>
@@ -275,63 +277,56 @@ export function EditarCampanha({ id }: { id: string }) {
       <Card className="space-y-4 p-4">
         <h2 className="font-medium">{t("Quem responder")}</h2>
         <p className="text-sm text-muted-foreground">
-          {t("Em branco, tudo segue como hoje: o cartão nasce no funil do número e quem atende é o agente publicado nele.")}
+          {t(
+            "Em branco, tudo segue como hoje: o cartão nasce no funil do número e quem atende é o agente publicado nele.",
+          )}
         </p>
         <div className="grid gap-4 sm:grid-cols-2">
           <div className="space-y-2">
             <Label htmlFor="e-funil">{t("Vira card no funil")}</Label>
-            <select
+            <Combobox
               id="e-funil"
-              className="h-9 w-full rounded-md border border-border bg-surface px-2 text-sm"
               value={funil}
-              onChange={(ev) => {
-                setFunil(ev.target.value);
+              onValueChange={(v) => {
+                setFunil(v);
                 setEtapa("");
               }}
-            >
-              <option value="">{t("Funil do número (padrão)")}</option>
-              {(funis.data ?? []).map((f) => (
-                <option key={f.id} value={f.id}>
-                  {f.name}
-                </option>
-              ))}
-            </select>
+              placeholder={t("Funil do número (padrão)")}
+              options={[
+                { value: "", label: t("Funil do número (padrão)") },
+                ...(funis.data ?? []).map((f) => ({ value: f.id, label: f.name })),
+              ]}
+            />
           </div>
           <div className="space-y-2">
             <Label htmlFor="e-etapa">{t("Na etapa")}</Label>
-            <select
+            <Combobox
               id="e-etapa"
-              className="h-9 w-full rounded-md border border-border bg-surface px-2 text-sm"
               value={etapa}
-              onChange={(ev) => setEtapa(ev.target.value)}
+              onValueChange={setEtapa}
               disabled={!funil}
-            >
-              <option value="">{t("Primeira etapa do funil")}</option>
-              {(etapas.data ?? [])
-                .filter((x) => !x.is_won && !x.is_lost)
-                .map((x) => (
-                  <option key={x.id} value={x.id}>
-                    {x.name}
-                  </option>
-                ))}
-            </select>
+              placeholder={t("Primeira etapa do funil")}
+              options={[
+                { value: "", label: t("Primeira etapa do funil") },
+                ...(etapas.data ?? [])
+                  .filter((x) => !x.is_won && !x.is_lost)
+                  .map((x) => ({ value: x.id, label: x.name })),
+              ]}
+            />
           </div>
         </div>
         <div className="space-y-2">
           <Label htmlFor="e-agente">{t("Quem atende a resposta")}</Label>
-          <select
+          <Combobox
             id="e-agente"
-            className="h-9 w-full rounded-md border border-border bg-surface px-2 text-sm"
             value={agente}
-            onChange={(ev) => setAgente(ev.target.value)}
-          >
-            <option value="">{t("Agente publicado no número (padrão)")}</option>
-            {(agentes.data ?? []).map((a) => (
-              <option key={a.id} value={a.id}>
-                {a.name}
-              </option>
-            ))}
-          </select>
+            onValueChange={setAgente}
+            placeholder={t("Agente publicado no número (padrão)")}
+            options={[
+              { value: "", label: t("Agente publicado no número (padrão)") },
+              ...(agentes.data ?? []).map((a) => ({ value: a.id, label: a.name })),
+            ]}
+          />
         </div>
       </Card>
 
@@ -386,7 +381,6 @@ export function EditarCampanha({ id }: { id: string }) {
     </div>
   );
 }
-
 
 function juntar(valor: unknown): string[] {
   return Array.isArray(valor) ? valor.filter((v): v is string => typeof v === "string") : [];

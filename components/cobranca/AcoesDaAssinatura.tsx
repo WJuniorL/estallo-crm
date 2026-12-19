@@ -1,6 +1,7 @@
 "use client";
 
 import { useRouter } from "next/navigation";
+import { Combobox } from "@/components/ui/combobox";
 import { useEffect, useRef, useState } from "react";
 
 import { FRASE_DO_EXCEDENTE } from "@/components/admin/tenants/CardDeCobranca";
@@ -227,13 +228,14 @@ export function AcoesDaAssinatura(p: PropsDasAcoes) {
         <div className="flex flex-wrap items-end gap-2 rounded-md border p-3">
           <div className="space-y-1">
             <Label htmlFor="novo-plano">{t("Novo plano")}</Label>
-            <select id="novo-plano" className="h-9 rounded-md border bg-background px-2 text-sm" value={novo} onChange={(e) => setNovo(e.target.value)}>
-              {p.planosParaTroca.map((plano) => (
-                <option key={plano.id} value={plano.id}>
-                  {plano.nome}
-                </option>
-              ))}
-            </select>
+            <Combobox
+              id="novo-plano"
+              className="w-56"
+              value={novo}
+              onValueChange={setNovo}
+              placeholder={t("Novo plano")}
+              options={p.planosParaTroca.map((plano) => ({ value: plano.id, label: plano.nome }))}
+            />
           </div>
           <Button
             disabled={ocupado || !novo}

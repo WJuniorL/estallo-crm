@@ -7,6 +7,7 @@
  * do evento (o mesmo em todas as tentativas), o protocolo e a ação.
  */
 import { formatCentsBRL } from "@/lib/money";
+import { Combobox } from "@/components/ui/combobox";
 import {
   PERIODOS,
   rotuloDoEvento,
@@ -92,58 +93,49 @@ export function HistoricoDeEnvios({
         <input type="hidden" name="aba" value="historico" />
         <label className="flex flex-col gap-1 text-xs">
           {t("Período")}
-          <select
+          <Combobox
             name="periodo"
             defaultValue={filtros.periodo}
-            className="rounded-md border bg-background p-2 text-sm"
-          >
-            {PERIODOS.map((p) => (
-              <option key={p} value={p}>
-                {t(ROTULO_DO_PERIODO[p])}
-              </option>
-            ))}
-          </select>
+            placeholder={t("Período")}
+            options={PERIODOS.map((p) => ({ value: p, label: t(ROTULO_DO_PERIODO[p]) }))}
+          />
         </label>
         <label className="flex flex-col gap-1 text-xs">
           {t("Status")}
-          <select
+          <Combobox
             name="situacao"
             defaultValue={filtros.situacao}
-            className="rounded-md border bg-background p-2 text-sm"
-          >
-            {(Object.keys(ROTULO_DA_SITUACAO) as Situacao[]).map((s) => (
-              <option key={s} value={s}>
-                {t(ROTULO_DA_SITUACAO[s])}
-              </option>
-            ))}
-          </select>
+            placeholder={t("Status")}
+            options={(Object.keys(ROTULO_DA_SITUACAO) as Situacao[]).map((s) => ({
+              value: s,
+              label: t(ROTULO_DA_SITUACAO[s]),
+            }))}
+          />
         </label>
         <label className="flex flex-col gap-1 text-xs">
           {t("Evento")}
-          <select
+          <Combobox
             name="evento"
             defaultValue={filtros.evento}
-            className="rounded-md border bg-background p-2 text-sm"
-          >
-            <option value="">{t("Todos os eventos")}</option>
-            {eventos.map((e) => (
-              <option key={e.valor} value={e.valor}>
-                {t(e.rotulo)}
-              </option>
-            ))}
-          </select>
+            placeholder={t("Todos os eventos")}
+            options={[
+              { value: "", label: t("Todos os eventos") },
+              ...eventos.map((e) => ({ value: e.valor, label: t(e.rotulo) })),
+            ]}
+          />
         </label>
         <label className="flex flex-col gap-1 text-xs">
           {t("Plataforma")}
-          <select
+          <Combobox
             name="plataforma"
             defaultValue={filtros.plataforma}
-            className="rounded-md border bg-background p-2 text-sm"
-          >
-            <option value="">{t("Todas")}</option>
-            <option value="google_ads">Google Ads</option>
-            <option value="meta_ads">Meta Ads</option>
-          </select>
+            placeholder={t("Todas")}
+            options={[
+              { value: "", label: t("Todas") },
+              { value: "google_ads", label: "Google Ads" },
+              { value: "meta_ads", label: "Meta Ads" },
+            ]}
+          />
         </label>
         <label className="flex min-w-48 flex-1 flex-col gap-1 text-xs">
           {t("Buscar por lead")}
@@ -156,7 +148,7 @@ export function HistoricoDeEnvios({
         </label>
         <button
           type="submit"
-          className="rounded-md border bg-primary dark:bg-accent-700 px-4 py-2 text-sm text-primary-foreground"
+          className="rounded-md border bg-primary px-4 py-2 text-sm text-primary-foreground dark:bg-accent-700"
         >
           {t("Filtrar")}
         </button>

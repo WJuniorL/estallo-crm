@@ -1,6 +1,7 @@
 "use client";
 
 import { useT } from "@/hooks/i18n/useT";
+import { Combobox } from "@/components/ui/combobox";
 import { useTagDeIdioma } from "@/hooks/i18n/useLocaleDeData";
 import Link from "next/link";
 import { useMemo, useState } from "react";
@@ -61,7 +62,6 @@ import {
  * para o mesmo dia, que é a segunda régua do mesmo número.
  */
 const DOW_LABELS: readonly string[] = ROTULOS_DOS_DIAS;
-
 
 interface Attendant {
   userId: string;
@@ -247,7 +247,9 @@ export function ScheduleDialog({
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent>
         <DialogHeader>
-          <DialogTitle>{t("Horário de")} {attendant.name}</DialogTitle>
+          <DialogTitle>
+            {t("Horário de")} {attendant.name}
+          </DialogTitle>
           <DialogDescription>
             {t(
               "Sem janelas, o roteamento aceita conversa a qualquer hora — mas a Agenda não oferece NENHUM horário para marcar. Adicione janelas para publicar seus horários de atendimento.",
@@ -262,18 +264,16 @@ export function ScheduleDialog({
                 este fuso é lido por `localMoment`, que LANÇA num fuso inexistente
                 — e o atendente com agenda quebrada nunca fica elegível, sem que
                 nada na tela diga por quê. */}
-            <select
+            <Combobox
               id="tz"
               value={timezone}
-              onChange={(e) => setTimezone(e.target.value)}
-              className="h-9 w-full rounded-md border border-input bg-background px-2 text-sm"
-            >
-              {FUSOS_OFERECIDOS.map((f) => (
-                <option key={f.codigo} value={f.codigo}>
-                  {f.rotulo} — {f.codigo}
-                </option>
-              ))}
-            </select>
+              onValueChange={setTimezone}
+              placeholder={t("Fuso horário")}
+              options={FUSOS_OFERECIDOS.map((f) => ({
+                value: f.codigo,
+                label: `${f.rotulo} — ${f.codigo}`,
+              }))}
+            />
           </div>
 
           <div className="space-y-2">
@@ -283,13 +283,16 @@ export function ScheduleDialog({
               </p>
             ) : null}
             {windows.map((w, i) => (
-              <div key={i} data-testid="janela" data-dow={w.dow} className="flex items-center gap-2">
+              <div
+                key={i}
+                data-testid="janela"
+                data-dow={w.dow}
+                className="flex items-center gap-2"
+              >
                 <Select
                   value={String(w.dow)}
                   onValueChange={(v) =>
-                    setWindows((ws) =>
-                      ws.map((x, j) => (j === i ? { ...x, dow: Number(v) } : x)),
-                    )
+                    setWindows((ws) => ws.map((x, j) => (j === i ? { ...x, dow: Number(v) } : x)))
                   }
                 >
                   <SelectTrigger className="w-[90px]" aria-label="Dia da semana">
@@ -337,9 +340,7 @@ export function ScheduleDialog({
             <Button
               variant="outline"
               size="sm"
-              onClick={() =>
-                setWindows((ws) => [...ws, { dow: 1, start: "08:00", end: "18:00" }])
-              }
+              onClick={() => setWindows((ws) => [...ws, { dow: 1, start: "08:00", end: "18:00" }])}
             >
               <Plus size={16} className="mr-1" /> Adicionar janela
             </Button>
@@ -450,7 +451,10 @@ export function AttendantsClient({ canManage, organizationTimezone }: Props) {
       {/* A forma de distribuir mora num lugar só: Configurações › Distribuição de atendimento. */}
       <p className="text-sm text-muted-foreground" data-testid="distribuicao-mora-em-configuracoes">
         {t("A forma de distribuir as conversas fica em")}{" "}
-        <Link href="/app/settings/atendimento" className="font-medium text-accent-text underline-offset-4 hover:underline">
+        <Link
+          href="/app/settings/atendimento"
+          className="font-medium text-accent-text underline-offset-4 hover:underline"
+        >
           {t("Configurações › Distribuição de atendimento")}
         </Link>
         .
@@ -484,7 +488,9 @@ export function AttendantsClient({ canManage, organizationTimezone }: Props) {
           <p className="p-4 text-sm text-destructive">Erro ao carregar atendentes.</p>
         ) : attendants.length === 0 ? (
           <p className="p-4 text-sm text-muted-foreground">
-            {t("Nenhum atendente na organização. Convide membros com papel de atendente ou superior.")}
+            {t(
+              "Nenhum atendente na organização. Convide membros com papel de atendente ou superior.",
+            )}
           </p>
         ) : (
           <Table>
@@ -594,7 +600,11 @@ export function AttendantsClient({ canManage, organizationTimezone }: Props) {
       </div>
 
       {historicoDe ? (
-        <HistoricoDePresenca userId={historicoDe.userId} nome={historicoDe.name} onClose={() => setHistoricoDe(null)} />
+        <HistoricoDePresenca
+          userId={historicoDe.userId}
+          nome={historicoDe.name}
+          onClose={() => setHistoricoDe(null)}
+        />
       ) : null}
 
       {scheduleFor ? (

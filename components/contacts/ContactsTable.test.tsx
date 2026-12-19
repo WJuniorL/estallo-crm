@@ -67,6 +67,9 @@ const contato: Contact = {
   updated_at: "2026-10-01T12:00:00.000Z",
   last_activity_at: "2026-10-10T19:00:00.000Z",
   first_service_at: null,
+  won_total_cents: 0,
+  won_avg_cents: null,
+  last_won_at: null,
 };
 
 function renderTabela(contacts: Contact[] = [contato]) {
@@ -85,24 +88,34 @@ function linhaDoContato() {
   return nome.closest("tr") as HTMLElement;
 }
 
+async function abrirMenu(user: ReturnType<typeof userEvent.setup>) {
+  await user.click(within(linhaDoContato()).getByRole("button", { name: "Ações Web Speed" }));
+}
+
 describe("ContactsTable — atalho de edição na linha (issue #2715)", () => {
   beforeEach(() => vi.clearAllMocks());
   afterEach(() => cleanup());
 
-  it("mostra o lápis entre a ação de conversa e a de excluir, nomeando o contato", () => {
+  it("agrupa conversa, edição e exclusão num menu \"⋯\" nomeado pelo contato", async () => {
+    const user = userEvent.setup();
     renderTabela();
-    const botoes = within(linhaDoContato()).getAllByRole("button");
-    const rotulos = botoes.map((b) => b.getAttribute("aria-label"));
-    expect(rotulos).toHaveLength(3);
-    expect(rotulos[0]).toMatch(/conversa/i);
-    expect(rotulos[1]).toBe("Editar contato Web Speed");
-    expect(rotulos[2]).toBe("Excluir contato Web Speed");
+    const gatilhos = within(linhaDoContato()).getAllByRole("button");
+    expect(gatilhos).toHaveLength(1);
+    const gatilho = gatilhos[0]!;
+    expect(gatilho.getAttribute("aria-label")).toBe("Ações Web Speed");
+    await user.click(gatilho);
+    const itens = (await screen.findAllByRole("menuitem")).map((i) => i.getAttribute("aria-label"));
+    expect(itens).toHaveLength(3);
+    expect(itens[0]).toMatch(/conversa/i);
+    expect(itens[1]).toBe("Editar contato Web Speed");
+    expect(itens[2]).toBe("Excluir contato Web Speed");
   });
 
   it("abre o EditContactDialog pré-preenchido com a linha", async () => {
     const user = userEvent.setup();
     renderTabela();
-    await user.click(screen.getByRole("button", { name: "Editar contato Web Speed" }));
+    await abrirMenu(user);
+    await user.click(await screen.findByRole("menuitem", { name: "Editar contato Web Speed" }));
     // O mesmo diálogo da ficha: título e campo de nome já com o valor da linha.
     expect(await screen.findByText("Editar contato")).toBeInTheDocument();
     expect(screen.getByDisplayValue("Web Speed")).toBeInTheDocument();
@@ -111,18 +124,22 @@ describe("ContactsTable — atalho de edição na linha (issue #2715)", () => {
   it("fechar zera o state e o lápis reabre de novo", async () => {
     const user = userEvent.setup();
     renderTabela();
-    const botaoEditar = () => screen.getByRole("button", { name: "Editar contato Web Speed" });
-    await user.click(botaoEditar());
+    const botaoEditar = async () => {
+      await abrirMenu(user);
+      await user.click(await screen.findByRole("menuitem", { name: "Editar contato Web Speed" }));
+    };
+    await botaoEditar();
     await screen.findByText("Editar contato");
     await user.keyboard("{Escape}");
     await waitFor(() =>
       expect(screen.queryByText("Editar contato")).not.toBeInTheDocument(),
     );
-    await user.click(botaoEditar());
+    await botaoEditar();
     expect(await screen.findByText("Editar contato")).toBeInTheDocument();
   });
 
-  it("contato anonimizado não ganha o lápis, como na ficha; a linha comum segue tendo", () => {
+  it("contato anonimizado não ganha \"Editar\", como na ficha; a linha comum segue tendo", async () => {
+    const user = userEvent.setup();
     const anonimizado: Contact = {
       ...contato,
       id: "00000000-0000-4000-8000-000000000003",
@@ -133,9 +150,58 @@ describe("ContactsTable — atalho de edição na linha (issue #2715)", () => {
     };
     renderTabela([contato, anonimizado]);
     const linhaAnon = screen.getByText("Cliente Anonimizado #7").closest("tr") as HTMLElement;
-    expect(within(linhaAnon).queryByRole("button", { name: /Editar contato/ })).toBeNull();
-    expect(
-      within(linhaDoContato()).getByRole("button", { name: "Editar contato Web Speed" }),
-    ).toBeInTheDocument();
+    await user.click(within(linhaAnon).getByRole("button", { name: /^Ações/ }));
+    expect(await screen.findByRole("menuitem", { name: /Excluir contato/ })).toBeInTheDocument();
+    expect(screen.queryByRole("menuitem", { name: /Editar contato/ })).toBeNull();
+    await user.keyboard("{Escape}");
+    await abrirMenu(user);
+    expect(await screen.findByRole("menuitem", { name: "Editar contato Web Speed" })).toBeInTheDocument();
+  });
+});
+
+describe("ContactsTable — ganhos do contato", () => {
+  afterEach(() => cleanup());
+
+  it("mostra valor já gasto, ticket médio e último ganho (e '—' para quem nunca ganhou)", () => {
+    const comGanho: Contact = {
+      ...contato,
+      id: "00000000-0000-4000-8000-000000000010",
+      name: "Cliente Fiel",
+      won_total_cents: 150000,
+      won_avg_cents: 75000,
+      last_won_at: new Date().toISOString(),
+    };
+    renderTabela([comGanho, contato]);
+    const fiel = screen.getByText("Cliente Fiel").closest("tr") as HTMLElement;
+    expect(within(fiel).getByText(/1\.500,00/)).toBeInTheDocument();
+    expect(within(fiel).getByText(/750,00/)).toBeInTheDocument();
+    expect(within(fiel).getByText("hoje")).toBeInTheDocument();
+    const quemNuncaGanhou = within(linhaDoContato()).getAllByText("—");
+    // ticket médio e último ganho (e o e-mail, ausente)
+    expect(quemNuncaGanhou.length).toBeGreaterThanOrEqual(2);
+  });
+
+  it("não há mais colunas de Status nem de Última atividade, e e-mail e telefone não ordenam", () => {
+    renderTabela();
+    expect(screen.queryByRole("columnheader", { name: /Status/ })).toBeNull();
+    expect(screen.queryByRole("columnheader", { name: /Última atividade/ })).toBeNull();
+    expect(screen.getByRole("columnheader", { name: "Email" }).querySelector("button")).toBeNull();
+    expect(screen.getByRole("columnheader", { name: "Telefone" }).querySelector("button")).toBeNull();
+    for (const nome of ["Nome", "Valor já gasto", "Ticket médio", "Último ganho"]) {
+      expect(screen.getByRole("columnheader", { name: new RegExp(nome) }).querySelector("button")).not.toBeNull();
+    }
+  });
+
+  it("colunas de largura fixa: nome e e-mail longos cortam com reticências em vez de esticar a coluna", () => {
+    const longo: Contact = {
+      ...contato,
+      id: "00000000-0000-4000-8000-000000000011",
+      name: "Maria Fernanda de Albuquerque Cavalcanti",
+      email: "maria.fernanda.albuquerque.cavalcanti@clinicapraticabiomed.com.br",
+    };
+    renderTabela([longo]);
+    expect(screen.getByRole("table").className).toContain("table-fixed");
+    expect(screen.getByRole("link", { name: longo.name! }).className).toContain("truncate");
+    expect(screen.getByText(longo.email!).className).toContain("truncate");
   });
 });

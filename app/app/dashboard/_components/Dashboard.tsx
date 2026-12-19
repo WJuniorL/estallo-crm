@@ -298,8 +298,8 @@ function Topo({
       return [
         [`${t("Valor vendido")} (${moeda})`, a.valor_ganho / 100, noPeriodo],
         [t("Novos leads"), a.criados, noPeriodo],
-        [t("Negócios ganhos"), a.ganhos, noPeriodo],
-        [t("Negócios perdidos"), a.perdidos, noPeriodo],
+        [t("Leads ganhos"), a.ganhos, noPeriodo],
+        [t("Leads perdidos"), a.perdidos, noPeriodo],
         [`${t("Taxa de ganho")} (%)`, casas(razao(a.ganhos, a.ganhos + a.perdidos)), noPeriodo],
         [
           `${t("Ticket médio")} (${moeda})`,
@@ -312,7 +312,7 @@ function Topo({
           noPeriodo,
         ],
         [`${t("Carteira aberta")} (${moeda})`, c.valor / 100, agora],
-        [t("Negócios abertos"), c.quantidade, agora],
+        [t("Leads abertos"), c.quantidade, agora],
       ];
     }
     if (aba === "ia") {

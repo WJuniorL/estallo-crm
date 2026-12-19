@@ -151,6 +151,7 @@ export function NewContactDialog({ open, onOpenChange, nomeInicial, onCriado }: 
               onChange={(novas) => form.setValue("tags", novas, { shouldDirty: true })}
               normalizar={normalizarTag}
               rotulo={t("Tags do contato")}
+              tamanho="normal"
             />
           </div>
           {serverError && (

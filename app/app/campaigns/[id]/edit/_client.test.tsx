@@ -12,6 +12,14 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 import { EditarCampanha } from "./_client";
 
 // O seletor de tags lê o cadastro de etiquetas da organização; aqui ele vem vazio.
+// O SeletorDeTags lê a organização ativa para sugerir as etiquetas em uso nos contatos.
+vi.mock("@/hooks/auth/AuthProvider", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("@/hooks/auth/AuthProvider")>()),
+  useActiveOrg: () => ({ orgId: "org-1", role: "agent" }),
+}));
+vi.mock("@/hooks/contacts/useContactTagVocabulary", () => ({
+  useContactTagVocabulary: () => ({ data: [] }),
+}));
 vi.mock("@/components/tags/CoresDasEtiquetas", async (importOriginal) => ({
   ...(await importOriginal<Record<string, unknown>>()),
   useEtiquetasDaEntidade: () => [],

@@ -3,7 +3,7 @@
  * uma rota da empresa, e cada situação é uma frase que um leigo entende.
  * Pagar em um clique é o que recupera a receita do revendedor.
  */
-import { cleanup, render, screen, waitFor } from "@testing-library/react";
+import { cleanup, render, screen, waitFor, fireEvent } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
@@ -37,6 +37,11 @@ beforeEach(() => {
   vi.clearAllMocks();
 });
 afterEach(cleanup);
+
+async function escolherPorValor(rotulo: string, valor: string) {
+  fireEvent.click(screen.getByLabelText(rotulo));
+  fireEvent.click(screen.getAllByRole("option").find((o) => o.getAttribute("data-value") === valor)!);
+}
 
 describe("as situações, em frases", () => {
   it.each([
@@ -116,7 +121,7 @@ describe("AcoesDaAssinatura", () => {
     h.post.mockResolvedValue({ data: { changed: true, quando: "agendado", plano_id: "plano-a", plano_agendado_id: "plano-b", vale_a_partir_de: "2026-11-01T12:00:00Z" } });
     render(<AcoesDaAssinatura {...acoes()} />);
     await u.click(screen.getByRole("button", { name: "Trocar de plano" }));
-    await u.selectOptions(screen.getByLabelText("Novo plano"), "plano-b");
+    await escolherPorValor("Novo plano", "plano-b");
     await u.click(screen.getByRole("button", { name: "Confirmar troca" }));
     expect((await screen.findByRole("status")).textContent).toMatch(/O novo plano vale a partir de \d{2}\/\d{2}/);
     expect(h.post).toHaveBeenCalledWith("/api/v1/cobranca/assinatura/plano", { plano_id: "plano-b" });

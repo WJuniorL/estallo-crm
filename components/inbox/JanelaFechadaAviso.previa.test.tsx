@@ -112,7 +112,10 @@ const PROMO = "promo_oferta|pt_BR";
 const AVISO = "aviso_debriefing_adv|pt_BR";
 
 async function escolher(user: ReturnType<typeof userEvent.setup>, valor: string) {
-  await user.selectOptions(screen.getByRole("combobox"), valor);
+  await user.click(screen.getByRole("combobox"));
+  await user.click(
+    screen.getAllByRole("option").find((o) => o.getAttribute("data-value") === valor)!,
+  );
 }
 
 /** O texto da prévia, no que ela declara ser a mensagem. */

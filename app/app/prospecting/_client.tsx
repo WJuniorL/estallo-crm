@@ -1,5 +1,6 @@
 "use client";
 import { useRef, useState } from "react";
+import { Combobox } from "@/components/ui/combobox";
 import Link from "next/link";
 import { randomId } from "@/lib/random-id";
 import { useQuery } from "@tanstack/react-query";
@@ -76,7 +77,6 @@ const labels: Record<string, string> = {
   replied: "Respondeu",
   qualified: "Qualificado",
 };
-const selectClass = "h-10 w-full rounded-md border border-input bg-background px-3 text-sm";
 const emptyConfig: CampaignConfig = {
   agent_id: "",
   channel_session_id: "",
@@ -740,20 +740,18 @@ export function ProspectingClient() {
                               <div className="grid gap-4 md:grid-cols-2">
                                 <div>
                                   <Label htmlFor="prospecting-agent">{t("Agente de IA")}</Label>
-                                  <select
+                                  <Combobox
                                     id="prospecting-agent"
-                                    className={`${selectClass} mt-1`}
+                                    className="mt-1"
                                     value={config.agent_id}
-                                    onChange={(e) => update("agent_id", e.target.value)}
+                                    onValueChange={(v) => update("agent_id", v)}
                                     required
-                                  >
-                                    <option value="">{t("Escolha um agente publicado")}</option>
-                                    {agents.map((a) => (
-                                      <option key={a.id} value={a.id}>
-                                        {a.name}
-                                      </option>
-                                    ))}
-                                  </select>
+                                    placeholder={t("Escolha um agente publicado")}
+                                    options={[
+                                      { value: "", label: t("Escolha um agente publicado") },
+                                      ...agents.map((a) => ({ value: a.id, label: a.name })),
+                                    ]}
+                                  />
                                   {config.agent_id && (
                                     <Link
                                       className="mt-2 block text-xs underline"
@@ -767,22 +765,23 @@ export function ProspectingClient() {
                                   <Label htmlFor="prospecting-channel">
                                     {t("Conexão de saída")}
                                   </Label>
-                                  <select
+                                  <Combobox
                                     id="prospecting-channel"
-                                    className={`${selectClass} mt-1`}
+                                    className="mt-1"
                                     value={config.channel_session_id}
-                                    onChange={(e) => update("channel_session_id", e.target.value)}
+                                    onValueChange={(v) => update("channel_session_id", v)}
                                     required
-                                  >
-                                    <option value="">{t("Escolha uma conexão ativa")}</option>
-                                    {data?.channels
-                                      .filter((c) => c.status === "WORKING")
-                                      .map((c) => (
-                                        <option key={c.id} value={c.id}>
-                                          {c.display_name ?? c.phone_number ?? c.id}
-                                        </option>
-                                      ))}
-                                  </select>
+                                    placeholder={t("Escolha uma conexão ativa")}
+                                    options={[
+                                      { value: "", label: t("Escolha uma conexão ativa") },
+                                      ...(data?.channels ?? [])
+                                        .filter((c) => c.status === "WORKING")
+                                        .map((c) => ({
+                                          value: c.id,
+                                          label: c.display_name ?? c.phone_number ?? c.id,
+                                        })),
+                                    ]}
+                                  />
                                   <Link className="text-xs underline" href="/app/connections">
                                     {t("Ver conexões e proteções de envio")}
                                   </Link>
@@ -790,31 +789,29 @@ export function ProspectingClient() {
                               </div>
                               <div>
                                 <Label htmlFor="prospecting-pipeline">{t("Funil")}</Label>
-                                <select
+                                <Combobox
                                   id="prospecting-pipeline"
-                                  className={`${selectClass} mt-1`}
+                                  className="mt-1"
                                   value={funil}
                                   required
-                                  onChange={(e) => {
+                                  onValueChange={(v) => {
                                     setConfig((c) => ({
                                       ...c,
-                                      pipeline_id: e.target.value,
+                                      pipeline_id: v,
                                       stage_id: "",
                                       qualified_stage_id: "",
                                     }));
                                   }}
-                                >
-                                  <option value="">{t("Escolha o funil")}</option>
-                                  {[
-                                    ...new Map(
-                                      data?.stages.map((s) => [s.pipeline_id, s.pipeline_name]),
-                                    ).entries(),
-                                  ].map(([id, name]) => (
-                                    <option key={id} value={id}>
-                                      {name}
-                                    </option>
-                                  ))}
-                                </select>
+                                  placeholder={t("Escolha o funil")}
+                                  options={[
+                                    { value: "", label: t("Escolha o funil") },
+                                    ...[
+                                      ...new Map(
+                                        data?.stages.map((s) => [s.pipeline_id, s.pipeline_name]),
+                                      ).entries(),
+                                    ].map(([id, name]) => ({ value: id, label: name })),
+                                  ]}
+                                />
                               </div>
                               <div className="grid gap-4 md:grid-cols-2">
                                 {(
@@ -825,22 +822,20 @@ export function ProspectingClient() {
                                 ).map(([field, label]) => (
                                   <div key={field}>
                                     <Label htmlFor={`prospecting-${field}`}>{t(label)}</Label>
-                                    <select
+                                    <Combobox
                                       id={`prospecting-${field}`}
-                                      className={`${selectClass} mt-1`}
+                                      className="mt-1"
                                       required
                                       value={config[field]}
-                                      onChange={(e) => update(field, e.target.value)}
-                                    >
-                                      <option value="">{t("Escolha a etapa")}</option>
-                                      {data?.stages
-                                        .filter((s) => s.pipeline_id === funil)
-                                        .map((s) => (
-                                          <option key={s.id} value={s.id}>
-                                            {s.name}
-                                          </option>
-                                        ))}
-                                    </select>
+                                      onValueChange={(v) => update(field, v)}
+                                      placeholder={t("Escolha a etapa")}
+                                      options={[
+                                        { value: "", label: t("Escolha a etapa") },
+                                        ...(data?.stages ?? [])
+                                          .filter((s) => s.pipeline_id === funil)
+                                          .map((s) => ({ value: s.id, label: s.name })),
+                                      ]}
+                                    />
                                   </div>
                                 ))}
                               </div>

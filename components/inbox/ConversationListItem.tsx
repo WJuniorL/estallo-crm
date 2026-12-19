@@ -130,7 +130,7 @@ function AvatarDoAtendente({ userId, nome }: { userId: string | null; nome: stri
           <span className="ibx-attendant" role="img" aria-label={nome}>
             <Avatar className="size-5">
               {foto ? <AvatarImage src={foto} alt="" className="object-cover" /> : null}
-              <AvatarFallback className={cn("text-[9px] font-semibold", corDoAvatar(nome))}>
+              <AvatarFallback className={cn("text-[12px] font-semibold", corDoAvatar(nome))}>
                 {initials(nome, "?")}
               </AvatarFallback>
             </Avatar>
@@ -327,7 +327,7 @@ export function ConversationListItem({
               mandou cada mensagem dentro do grupo).
             */}
             {conversation.is_group && (
-              <Badge variant="secondary" className="h-4 shrink-0 px-1.5 text-[10px]">
+              <Badge variant="secondary" className="h-5 shrink-0 px-1.5 text-[12px]">
                 {t("Grupo")}
               </Badge>
             )}
@@ -356,28 +356,28 @@ export function ConversationListItem({
                   key={t}
                   tag={t}
                   entidade="contact"
-                  className="h-4 px-1.5 text-[10px]"
+                  className="h-5 px-1.5 text-[12px]"
                 />
               ))}
-              {overflow > 0 && <span className="text-[10px] text-text-muted">+{overflow}</span>}
+              {overflow > 0 && <span className="text-[12px] text-text-muted">+{overflow}</span>}
               {/* #2383: `min-w-0` + `max-w` + `truncate` — o mesmo tratamento do
                   badge do cabeçalho. O `title` devolve o texto inteiro. */}
               {mostrarCanal && rotuloCanal && (
                 <Badge
                   variant="outline"
-                  className="h-4 max-w-[9rem] min-w-0 gap-1 truncate px-1.5 text-[10px] font-normal text-text-muted"
+                  className="h-5 max-w-[9rem] min-w-0 gap-1 truncate px-1.5 text-[12px] font-normal text-text-muted"
                   title={`${t("Entrou por")} ${rotuloCanal}`}
                 >
                   <span className="truncate">{rotuloCanal}</span>
                 </Badge>
               )}
               {c?.is_blocked && (
-                <Badge variant="destructive" className="h-4 px-1.5 text-[10px]">
+                <Badge variant="destructive" className="h-5 px-1.5 text-[12px]">
                   {t("Bloqueado")}
                 </Badge>
               )}
               {c?.is_anonymized && (
-                <Badge variant="outline" className="h-4 px-1.5 text-[10px]">
+                <Badge variant="outline" className="h-5 px-1.5 text-[12px]">
                   {t("Anonimizado")}
                 </Badge>
               )}

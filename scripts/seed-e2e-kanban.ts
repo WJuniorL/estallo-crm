@@ -1,5 +1,5 @@
 /**
- * Seed E2E kanban fixtures: 2 leads na pipeline default ("Pedidos") da org de
+ * Seed E2E kanban fixtures: 2 leads na pipeline default ("Funil de vendas") da org de
  * teste — um COM responsável (agent) e um SEM. Alimenta o e2e do filtro por
  * responsável (G3-03) e a evidência de UI (card com owner + card sem dono).
  *

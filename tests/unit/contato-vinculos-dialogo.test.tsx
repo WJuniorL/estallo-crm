@@ -80,6 +80,9 @@ const CONTATO_LINHA = {
   updated_at: "2026-01-01T10:00:00.000Z",
   last_activity_at: null,
   first_service_at: null,
+  won_total_cents: 0,
+  won_avg_cents: null,
+  last_won_at: null,
 } satisfies Contact;
 
 /** Onde a contagem enxerga: ficha existente e agenda desta organização. */
@@ -213,7 +216,10 @@ function montarTabela() {
 
 async function abrirExclusao() {
   montarTabela();
-  fireEvent.click(screen.getByTitle("Excluir contato"));
+  const gatilho = screen.getByTitle("Ações");
+  // O Radix abre o menu no pointerdown, não no click.
+  fireEvent.pointerDown(gatilho, { button: 0, ctrlKey: false, pointerType: "mouse" });
+  fireEvent.click(await screen.findByRole("menuitem", { name: /Excluir contato/ }));
 }
 
 describe("diálogo 'Excluir contato?' — o aviso antes do clique", () => {

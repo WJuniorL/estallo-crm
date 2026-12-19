@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, useTransition } from "react";
+import { Combobox } from "@/components/ui/combobox";
 import { useRouter } from "next/navigation";
 import { toast } from "sonner";
 
@@ -159,17 +160,18 @@ export function FormularioDeSmtp({
 
         <div className="flex flex-col gap-1.5">
           <Label htmlFor="smtp-security">{t("Segurança")}</Label>
-          <select
+          <Combobox
             id="smtp-security"
             data-testid="smtp-security"
-            className="w-full rounded-md border bg-background p-2 text-sm"
             value={form.security}
-            onChange={(e) => setSeguranca(e.target.value)}
-          >
-            <option value="starttls">{t("STARTTLS (normalmente a porta 587)")}</option>
-            <option value="tls">{t("TLS/SSL (normalmente a porta 465)")}</option>
-            <option value="none">{t("Sem criptografia")}</option>
-          </select>
+            onValueChange={setSeguranca}
+            placeholder={t("Segurança")}
+            options={[
+              { value: "starttls", label: t("STARTTLS (normalmente a porta 587)") },
+              { value: "tls", label: t("TLS/SSL (normalmente a porta 465)") },
+              { value: "none", label: t("Sem criptografia") },
+            ]}
+          />
         </div>
 
         <div className="flex flex-col gap-1.5">

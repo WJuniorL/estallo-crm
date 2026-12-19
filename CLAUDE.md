@@ -215,7 +215,7 @@ Estallo CRM é o SaaS comercial da Estallo para atendimento e vendas por WhatsAp
     apenas colunas que JÁ têm CHECK. Ver o cabeçalho desse arquivo antes de "completar" o schema.
 - `tags text[]` + GIN index; promove pra coluna gerada apenas quando vira hot path
 - `custom_fields jsonb` com schema declarativo em `pipeline.settings.fields`; Zod construído dinamicamente
-- `vocabulary jsonb` em pipeline permite renomear lead/deal/won/lost (e-commerce: lead=Cliente, deal=Pedido, won=Pago, lost=Cancelado)
+- Nomenclatura única: o card do funil é **Lead** (nunca negócio, oportunidade, pedido ou cliente). `vocabulary jsonb` em pipeline só varia `won`/`lost` (rótulos de ganho e perda); `lead`/`deal` são fixos em `lib/kanban/vocabulary.ts`
 
 ---
 

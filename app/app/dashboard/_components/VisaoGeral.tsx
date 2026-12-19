@@ -135,9 +135,9 @@ function Indicadores({ d }: { d: VisaoGeralPayload }) {
         rotulo={t("Valor vendido")}
         valor={f.dinheiro(a.valor_ganho, d.moeda)}
         icone="coins"
-        contexto={`${f.numero(a.ganhos)} ${a.ganhos === 1 ? t("negócio ganho") : t("negócios ganhos")}`}
+        contexto={`${f.numero(a.ganhos)} ${a.ganhos === 1 ? t("lead ganho") : t("leads ganhos")}`}
         variacao={variacao(a.valor_ganho, p.valor_ganho)}
-        aoAbrir={() => abrir(<ListaDeOportunidades tipo="ganhos" titulo={t("Negócios ganhos")} />)}
+        aoAbrir={() => abrir(<ListaDeOportunidades tipo="ganhos" titulo={t("Leads ganhos")} />)}
       />
       <Indicador
         rotulo={t("Novos leads")}
@@ -154,18 +154,18 @@ function Indicadores({ d }: { d: VisaoGeralPayload }) {
         contexto={`${f.numero(a.ganhos)} ${t("de")} ${f.numero(fechados)} ${t("encerrados")}`}
         variacao={variacao(taxa, taxaAntes, true)}
         aoAbrir={() =>
-          abrir(<ListaDeOportunidades tipo="fechados" titulo={t("Negócios encerrados")} />)
+          abrir(<ListaDeOportunidades tipo="fechados" titulo={t("Leads encerrados")} />)
         }
       />
       <Indicador
         rotulo={t("Ticket médio")}
         valor={f.dinheiro(ticket, d.moeda)}
         icone="ticket"
-        contexto={t("por negócio ganho")}
+        contexto={t("por lead ganho")}
         variacao={variacao(ticket, ticketAntes)}
         aoAbrir={() =>
           abrir(
-            <ListaDeOportunidades tipo="ganhos" titulo={t("Negócios usados no ticket médio")} />,
+            <ListaDeOportunidades tipo="ganhos" titulo={t("Leads usados no ticket médio")} />,
           )
         }
       />
@@ -195,7 +195,7 @@ function Evolucao({ d }: { d: VisaoGeralPayload }) {
     <section className="panel">
       <Cabecalho
         titulo={t("Evolução das vendas")}
-        texto={t("Negócios ganhos pela data de fechamento.")}
+        texto={t("Leads ganhos pela data de fechamento.")}
       >
         <Alternador
           rotulo={t("Visualização de vendas")}
@@ -232,7 +232,7 @@ function Evolucao({ d }: { d: VisaoGeralPayload }) {
                 pontos={pontos}
                 segunda={segunda}
                 rotulos={[
-                  dinheiro ? t("Valor vendido") : t("Negócios ganhos"),
+                  dinheiro ? t("Valor vendido") : t("Leads ganhos"),
                   t("Período anterior"),
                 ]}
                 valor={valor}
@@ -258,7 +258,7 @@ function Carteira({ d, aoAtender }: { d: VisaoGeralPayload; aoAtender: (a: Atenc
     <section className="panel">
       <Cabecalho
         titulo={t("Carteira aberta")}
-        texto={t("Oportunidades em andamento neste momento.")}
+        texto={t("Leads em andamento neste momento.")}
       >
         <Agora />
       </Cabecalho>
@@ -269,7 +269,7 @@ function Carteira({ d, aoAtender }: { d: VisaoGeralPayload; aoAtender: (a: Atenc
             <div className="portfolio-caption">{t("Valor potencial em negociação")}</div>
           </div>
           <span className="portfolio-open">
-            {f.numero(c.quantidade)} {c.quantidade === 1 ? t("negócio") : t("negócios")}
+            {f.numero(c.quantidade)} {c.quantidade === 1 ? t("lead") : t("leads")}
           </span>
         </div>
         <div className="portfolio-stages">
@@ -278,7 +278,7 @@ function Carteira({ d, aoAtender }: { d: VisaoGeralPayload; aoAtender: (a: Atenc
               key={e.nome}
               type="button"
               className="stage-button"
-              aria-label={`${e.nome}: ${e.quantidade} ${t("oportunidades abertas")}`}
+              aria-label={`${e.nome}: ${e.quantidade} ${t("leads abertos")}`}
               onClick={() =>
                 abrir(
                   <ListaDeOportunidades
@@ -356,7 +356,7 @@ function Origens({ d }: { d: VisaoGeralPayload }) {
                   <ListaDeOportunidades
                     tipo="origem"
                     chave={o.origem}
-                    titulo={`${t("Negócios ganhos")} · ${f.origem(o.origem)}`}
+                    titulo={`${t("Leads ganhos")} · ${f.origem(o.origem)}`}
                   />,
                 )
               }
@@ -383,7 +383,7 @@ function Origens({ d }: { d: VisaoGeralPayload }) {
         </Tabela>
       )}
       <div className="panel-footer">
-        <span>{t("Ganhos ÷ negócios encerrados na origem.")}</span>
+        <span>{t("Ganhos ÷ leads encerrados na origem.")}</span>
         <Botao
           className="text-btn compact"
           icone="info"
@@ -411,13 +411,13 @@ function Perdas({ d }: { d: VisaoGeralPayload }) {
         {total === 0 ? (
           <Vazio
             titulo={t("Nenhuma perda registrada")}
-            texto={t("Não há negócios perdidos neste recorte.")}
+            texto={t("Não há leads perdidos neste recorte.")}
           />
         ) : (
           <>
             <div className="loss-total">
               <strong>
-                {f.numero(total)} {total === 1 ? t("negócio") : t("negócios")}
+                {f.numero(total)} {total === 1 ? t("lead") : t("leads")}
               </strong>
               <span>{f.dinheiro(d.atual.valor_perdido, d.moeda)}</span>
             </div>
@@ -481,7 +481,7 @@ function PrecisamDeAtencao({
   return (
     <section ref={ref} className="panel attention">
       <Cabecalho
-        titulo={t("Oportunidades que precisam de atenção")}
+        titulo={t("Leads que precisam de atenção")}
         texto={t("Organize os próximos contatos a partir da situação atual.")}
       >
         <Agora />
@@ -509,7 +509,7 @@ function PrecisamDeAtencao({
       <div className="panel-footer">
         <span>
           {data ? `${f.numero(data.linhas.length)} ${t("de")} ${f.numero(data.total)}` : "—"}{" "}
-          {t("oportunidades · independente do período")}
+          {t("leads · independente do período")}
         </span>
         {data && data.total > 5 ? (
           <Botao className="text-btn compact" onClick={() => setTodas(!todas)}>

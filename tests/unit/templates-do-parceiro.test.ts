@@ -204,8 +204,8 @@ describe("o conteúdo da definição, e o campo que causava as recusas", () => {
     // categoria errada é mais cara.
     const fonte = readFileSync("components/connections/TemplatesParceiroClient.tsx", "utf8");
     expect(fonte).toMatch(/category: categoria/);
-    expect(fonte).toMatch(/value="MARKETING"/);
-    expect(fonte).toMatch(/value="AUTHENTICATION"/);
+    expect(fonte).toMatch(/value: "MARKETING"/);
+    expect(fonte).toMatch(/value: "AUTHENTICATION"/);
   });
 
   it("e PEDE os exemplos, em vez de mandar sem eles", () => {

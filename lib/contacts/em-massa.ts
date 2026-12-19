@@ -20,7 +20,10 @@ export const filtroDaListaSchema = z
     search: z.string().max(200).optional(),
     tag: z.array(z.string().max(60)).max(20).optional(),
     modo: z.enum(MODOS_DE_ETIQUETA).optional(),
-    source: z.string().max(60).optional(),
+    source: z.union([z.string().max(60), z.array(z.string().max(60)).max(20)]).optional(),
+    ganho_dias_min: z.number().int().min(0).max(36500).optional(),
+    ganho_dias_max: z.number().int().min(0).max(36500).optional(),
+    campo: z.array(z.string().max(300)).max(10).optional(),
     pessoais: z.boolean().optional(),
   })
   .strict();
@@ -72,6 +75,12 @@ const COLUNAS: Array<[string, (c: Contact) => string]> = [
   ["id", (c) => c.id],
 ];
 
+/** Uma célula de CSV: aspas quando preciso e apóstrofo contra fórmula de planilha. */
+export function celulaDeCsv(bruto: string): string {
+  const v = /^(?:[=@\t\r]|[+-](?!\d))/.test(bruto) ? `'${bruto}` : bruto;
+  return /[",\n\r;]/.test(v) ? `"${v.replace(/"/g, '""')}"` : v;
+}
+
 /**
  * CSV com separador `,`, aspas quando preciso e BOM (o Excel em português abre
  * acentuado). Célula que começa com `=` ou `@` (ou `+`/`-` sem dígito depois)
@@ -79,10 +88,7 @@ const COLUNAS: Array<[string, (c: Contact) => string]> = [
  * planilha de quem exporta. O telefone "+5577…" passa intacto.
  */
 export function csvDosContatos(contatos: readonly Contact[]): string {
-  const celula = (bruto: string) => {
-    const v = /^(?:[=@\t\r]|[+-](?!\d))/.test(bruto) ? `'${bruto}` : bruto;
-    return /[",\n\r;]/.test(v) ? `"${v.replace(/"/g, '""')}"` : v;
-  };
+  const celula = celulaDeCsv;
   const linhas = [COLUNAS.map(([nome]) => nome).join(",")];
   for (const c of contatos) linhas.push(COLUNAS.map(([, ler]) => celula(ler(c))).join(","));
   return "﻿" + linhas.join("\r\n") + "\r\n";

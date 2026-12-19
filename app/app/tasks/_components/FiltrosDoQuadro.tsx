@@ -83,7 +83,7 @@ export function FiltrosDoQuadro({
             <FadersHorizontal size={14} aria-hidden />
             {t("Filtro")}
             {ativos > 0 && (
-              <span className="inline-flex min-w-5 items-center justify-center rounded-full bg-accent px-1.5 text-[11px] font-semibold text-accent-foreground">
+              <span className="inline-flex min-w-5 items-center justify-center rounded-full bg-accent px-1.5 text-[12px] font-semibold text-accent-foreground">
                 {ativos}
               </span>
             )}

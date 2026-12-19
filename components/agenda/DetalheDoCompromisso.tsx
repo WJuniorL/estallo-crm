@@ -1,5 +1,6 @@
 "use client";
 import { SincronizacaoDoCompromisso, type SyncDetail } from "./SincronizacaoDoCompromisso";
+import { Combobox } from "@/components/ui/combobox";
 import { useState } from "react";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import Link from "next/link";
@@ -221,22 +222,23 @@ export function DetalheDoCompromisso({
               <div className="space-y-4">
                 <label className="block">
                   {t("Mensagem do cliente usada como evidência (opcional)")}
-                  <select
-                    className="mt-2 w-full rounded-md border bg-surface p-2"
+                  <Combobox
+                    className="mt-2"
                     aria-label={t("Mensagem de evidência")}
                     value={evidence}
-                    onChange={(e) => {
+                    onValueChange={(v) => {
                       beginDraft();
-                      setEvidence(e.target.value);
+                      setEvidence(v);
                     }}
-                  >
-                    <option value="">{t("Confirmação da equipe, sem mensagem")}</option>
-                    {a.evidence_messages.map((m) => (
-                      <option key={m.id} value={m.id}>
-                        {m.body?.slice(0, 140) ?? t("Mensagem sem texto")}
-                      </option>
-                    ))}
-                  </select>
+                    placeholder={t("Confirmação da equipe, sem mensagem")}
+                    options={[
+                      { value: "", label: t("Confirmação da equipe, sem mensagem") },
+                      ...a.evidence_messages.map((m) => ({
+                        value: m.id,
+                        label: m.body?.slice(0, 140) ?? t("Mensagem sem texto"),
+                      })),
+                    ]}
+                  />
                 </label>
                 <p className="text-sm text-text-muted">
                   {t("Ao confirmar, você valida o significado da mensagem para este compromisso.")}

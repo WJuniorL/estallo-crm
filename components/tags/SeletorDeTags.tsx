@@ -1,11 +1,13 @@
 "use client";
 
-import { useRef, useState } from "react";
+import { useMemo, useRef, useState } from "react";
 
 import { ChipDeEtiqueta } from "@/components/tags/ChipDeEtiqueta";
 import { useEtiquetasDaEntidade } from "@/components/tags/CoresDasEtiquetas";
 import { PontoDaEtiqueta } from "@/components/tags/PontoDaEtiqueta";
 import { Input } from "@/components/ui/input";
+import { useActiveOrg } from "@/hooks/auth/AuthProvider";
+import { useContactTagVocabulary } from "@/hooks/contacts/useContactTagVocabulary";
 import { Popover, PopoverAnchor, PopoverContent } from "@/components/ui/popover";
 import { useT } from "@/hooks/i18n/useT";
 import type { EntidadeDaEtiqueta } from "@/lib/tags/cor-da-etiqueta";
@@ -30,6 +32,7 @@ export function SeletorDeTags({
   normalizar = (bruto) => bruto.trim(),
   disabled,
   rotulo,
+  tamanho = "compacto",
 }: {
   entidade: EntidadeDaEtiqueta;
   valor: string[];
@@ -38,9 +41,22 @@ export function SeletorDeTags({
   normalizar?: (bruto: string) => string;
   disabled?: boolean;
   rotulo: string;
+  /** "compacto" nos painéis apertados (Inbox, negócio); "normal" nos formulários, com a altura dos outros campos. */
+  tamanho?: "compacto" | "normal";
 }) {
   const t = useT();
-  const cadastro = useEtiquetasDaEntidade(entidade);
+  const cadastroRegistrado = useEtiquetasDaEntidade(entidade);
+  // Contato: além das etiquetas CADASTRADAS, as que já estão EM USO nos contatos da organização — sem isto
+  // quem nunca cadastrou etiqueta clicava no campo e não via nenhuma sugestão.
+  const orgId = useActiveOrg()?.orgId ?? null;
+  const emUso = useContactTagVocabulary(entidade === "contact" ? orgId : null);
+  const cadastro = useMemo(() => {
+    const nomes = new Set(cadastroRegistrado.map((e) => e.tag.toLowerCase()));
+    const extras = (entidade === "contact" ? (emUso.data ?? []) : [])
+      .filter((tag) => !nomes.has(tag.toLowerCase()))
+      .map((tag) => ({ tag }) as (typeof cadastroRegistrado)[number]);
+    return [...cadastroRegistrado, ...extras];
+  }, [cadastroRegistrado, emUso.data, entidade]);
   const [texto, setTexto] = useState("");
   const [aberto, setAberto] = useState(false);
   const campo = useRef<HTMLInputElement>(null);
@@ -71,7 +87,7 @@ export function SeletorDeTags({
               key={tag}
               tag={tag}
               entidade={entidade}
-              className="h-5 gap-1 px-1.5 text-[11px]"
+              className="h-5 gap-1 px-1.5 text-[12px]"
             >
               <button
                 type="button"
@@ -116,7 +132,7 @@ export function SeletorDeTags({
             disabled={disabled || cheio}
             maxLength={60}
             aria-label={rotulo}
-            className="h-8 text-xs"
+            className={tamanho === "compacto" ? "h-8 text-xs" : undefined}
           />
         </PopoverAnchor>
         <PopoverContent

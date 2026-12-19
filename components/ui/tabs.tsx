@@ -30,7 +30,10 @@ const TabsList = React.forwardRef<
       // altura fixa (8px a mais no celular, com o alvo de 44px). Resultado: uma
       // barrinha de rolagem vertical em toda fila de abas — medido 36/37px em
       // seis telas. A fila agora cresce com a aba e nunca rola na vertical.
-      "inline-flex min-h-9 max-w-full items-center justify-center overflow-x-auto overflow-y-hidden rounded-lg bg-muted p-1 text-muted-foreground",
+      // Abas sublinhadas do Design System v2 (`.es-tabs`): fila com filete embaixo,
+      // aba ativa com 2px de cor de ação. Era "pílula" (fundo `muted` + aba ativa
+      // elevada). `min-h` e `overflow-y-hidden` ficam pelo motivo acima.
+      "inline-flex min-h-9 max-w-full items-stretch justify-start gap-4 overflow-x-auto overflow-y-hidden border-b border-border text-text-muted",
       className,
     )}
     {...props}
@@ -62,7 +65,7 @@ const TabsTrigger = React.forwardRef<
       //
       // `lg:` é o mesmo corte que `components/ui/button.tsx` usa para separar
       // "quem aciona é dedo" de "quem aciona é cursor".
-      "inline-flex min-h-11 items-center justify-center rounded-md px-3 py-1 text-sm font-medium whitespace-nowrap ring-offset-background transition-[background-color,color,box-shadow] duration-fast focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:outline-hidden disabled:pointer-events-none disabled:opacity-50 data-[state=active]:bg-background data-[state=active]:text-foreground data-[state=active]:shadow-sm lg:min-h-0",
+      "inline-flex min-h-11 items-center justify-center border-b-2 border-transparent px-2 py-2 text-[length:var(--ui-text-body)] font-medium whitespace-nowrap transition-[color,border-color] duration-fast hover:text-(--ui-link) focus-visible:outline-2 focus-visible:-outline-offset-4 focus-visible:outline-(--ui-focus) disabled:pointer-events-none disabled:text-(--ui-disabled-fg) data-[state=active]:border-(--ui-action-bg) data-[state=active]:font-semibold data-[state=active]:text-(--ui-link) lg:min-h-0",
       className,
     )}
     {...props}
@@ -77,7 +80,7 @@ const TabsContent = React.forwardRef<
   <TabsPrimitive.Content
     ref={ref}
     className={cn(
-      "mt-2 ring-offset-background focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:outline-hidden",
+      "mt-3 focus-visible:ring-2 focus-visible:ring-(--ui-focus) focus-visible:outline-hidden",
       className,
     )}
     {...props}

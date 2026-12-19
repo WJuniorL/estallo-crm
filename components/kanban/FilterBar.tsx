@@ -260,7 +260,7 @@ export function FilterBar({
             {t("Filtros")}
             {ativos > 0 && (
               <span
-                className="ml-1.5 inline-flex min-w-5 items-center justify-center rounded-full bg-accent px-1.5 text-[11px] font-semibold text-accent-foreground"
+                className="ml-1.5 inline-flex min-w-5 items-center justify-center rounded-full bg-accent px-1.5 text-[12px] font-semibold text-accent-foreground"
                 data-testid="filtros-ativos"
               >
                 {ativos}

@@ -24,7 +24,7 @@ import {
 
 export const ROTULO_DO_RECURSO: Record<Recurso, string> = {
   conversas: "Conversas",
-  negocios: "Negócios (funis)",
+  negocios: "Leads (funis)",
   contatos: "Contatos",
   agentes: "Agentes de IA",
   automacoes: "Automações",
@@ -181,7 +181,7 @@ export function EditorDePermissoes({ modo, valor, onChange, canais, funis, herda
       />
       <SeletorDeLista
         titulo={t("Funis")}
-        ajuda={t("Só vê os negócios destes funis.")}
+        ajuda={t("Só vê os leads destes funis.")}
         modo={modo}
         valor={valor.funis}
         itens={funis}

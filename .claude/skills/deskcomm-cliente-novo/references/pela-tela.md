@@ -22,7 +22,7 @@ base de conhecimento entra aqui também.
 ## 3. IA › Provedores
 
 Um modelo por **ponto de uso**: atendimento (precisa usar ferramentas), roteador (classificador —
-um modelo barato basta), follow-up, transcrição de áudio, embeddings (fixo: `text-embedding-3-small`
+um modelo barato basta), retornos agendados, transcrição de áudio, embeddings (fixo: `text-embedding-3-small`
 da OpenAI). "Automático" usa o provedor padrão da organização. É aqui que se troca de provedor
 depois da instalação.
 
@@ -43,42 +43,46 @@ texto colado), *catálogo* (vem da loja integrada) e *conversas* (aprendizado au
 sem chave da OpenAI ele fica sem indexar e a tela avisa. Materiais são da organização; cada agente
 escolhe quais usa.
 
-## 6. IA › Follow-ups ("Fluxos")
+## 6. IA › Automações
 
-**Começar de um modelo** é o caminho curto, e para clínica é o caminho certo: quatro fluxos
-prontos, com os textos escritos — *consulta* (retomar quem sumiu na marcação, dispara com um dia
-de silêncio), *exame* (marcar o que foi pedido, dispara na etapa do funil que você escolher),
-*cirurgia* (acompanhar a decisão por quase três meses) e *falta* (remarcar quem não veio, dispara
-quando alguém confirma a falta na agenda). Instalar **não manda mensagem**: o fluxo nasce
-rascunho, com o gatilho armado, e abre no construtor para a pessoa ler os textos na voz da
-clínica. Nos quatro, responder qualquer coisa encerra o fluxo e devolve a conversa a quem
-atende. Os modelos vivem em `lib/followup/modelos/`; para ver os que existem sem confiar nesta
-linha: `grep -n 'jornada:' lib/followup/modelos/clinica.ts`.
+Não existe mais o motor "Follow-up": **Automações é um motor só** (regras QUANDO → SE → ENTÃO, com
+espera e histórico), em *IA › Automações* (`/app/automations`; o endereço antigo
+`/app/ai/followups` só redireciona). Contrato completo: `docs/specs/automacoes-crm.md`.
 
-⚠️ Depois de instalar faltam **dois** passos, e sem eles o fluxo fica vivo na lista e morto no
-motor: **Publicar** no construtor, e ligar o fluxo no agente (passo 7 abaixo, campo
-*follow-ups que arma*). Gatilho automático só cria inscrição se um agente **publicado** arma o
-ponteiro. Esquecer o segundo passo não é mais silencioso: uma verificação de hora em hora abre
-na **Central de avisos** um aviso por fluxo publicado que nenhum agente arma, e o fecha sozinho
-quando o vínculo aparece. Vale para silêncio, cliente voltou, etapa, atendimento aberto e falta —
-manual e webhook funcionam sem agente e não geram aviso.
+**Começar de um template** é o caminho curto: aba **Templates**, com categorias Vendas,
+Atendimento, Produtividade, Relacionamento e **Clínica** (reagendar quem faltou, acompanhar depois
+do atendimento, parabéns no aniversário, avisar quando o lead parar na etapa). **Usar template**
+abre o editor já preenchido e **nada é salvo** até a pessoa salvar — escolha o canal de envio,
+leia os textos na voz da clínica e só então ative. O catálogo vive em
+`app/app/automations/_components/templates.ts`.
 
-**Novo fluxo** → nome (único). No editor: **gatilho** (manual; silêncio por N minutos; cliente voltou
-depois de X sem falar — número + minutos/horas/dias, padrão 1 dia, teto 90 dias; mudança de
-etapa; falta a compromisso; caso aberto; webhook) com *cancelar quando responder*; depois os nós:
-**espera** (fixa, de 5 min a 90 dias, ou inteligente com mínimo/máximo), **mensagem** (texto,
-gerada pela IA com uma orientação, ou modelo de mensagem), **condição** (etapa, tag, passos dados,
-último desfecho), **classificar resposta** (até 8 classes, com carência mínima de 15 min), **fim**
-(convertido, esgotado, personalizado). Política ao passar para humano: pausar, cancelar ou seguir.
-**Publicar** valida o grafo (gatilho presente, nada inalcançável, caminho de fallback, ciclos só com
-espera). Rascunho não roda.
+**Nova automação** → nome; **1 QUANDO** (o gatilho: lead criado, etapa, falta/confirmação na
+agenda, mensagem recebida, etiqueta, aniversário, lead ou conversa **parada há N tempo** —
+`conversation.silent_for`, em minutos, com teto e janela —, manual…); **2 SE** (condições, E/OU);
+**3 ENTÃO** (até 20 ações em linha reta, cada uma com "só se" e "se falhar: parar/continuar":
+**aguardar** — prazo ou até um horário —, **aguardar resposta**, mensagem de WhatsApp ou de IA,
+criar/mover lead, etiqueta, responsável, tarefa, plano de tarefas, webhook, iniciar outra
+automação, **decisão da IA** e **encerrar** com desfecho). Opções da regra: *cancelar ao
+responder* e *cancelar com humano na conversa*. Salvar rascunho, ou salvar e ativar. **Testar
+regra** mostra, para um contato real, o que cada passo faria — sem enviar nada.
+
+A aba **Histórico de execuções** mostra cada execução passo a passo e permite pausar, retomar,
+adiar, pular a espera e cancelar. Os **retornos agendados pela IA** ("te chamo dia 30") aparecem
+ali também, com cancelar. Uma regra com espera só tem **uma execução viva por contato**: o bloqueio
+aparece no histórico com o motivo.
+
+⚠️ Diferente do antigo Follow-up, **não há mais passo de "ligar o fluxo no agente"**: a regra
+ativa dispara sozinha pelo gatilho. Para o agente iniciar uma regra de dentro da conversa, a regra
+usa o gatilho *manual* e a ferramenta é `crm_start_automation`. Quem atua é o **Otis**, que cria e
+edita automações (elas nascem desligadas e só valem depois da confirmação). **Fluxos de
+atendimento** (roteiros, em *IA › Atendimento*) são outra coisa e não são automação.
 
 ## 7. IA › Agentes
 
 **Novo agente** → aba **Configuração**: nome, descrição, prioridade (desempata quando dois agentes
 publicados atendem o mesmo número); o **prompt**; provedor, modelo e credencial (ou "chave desta
 instalação"); o **número** que atende; **funis** em que pode mover leads (nenhum = só conversa);
-**materiais** que consulta; **follow-ups** que arma; palavras de passagem para humano (padrão:
+**materiais** que consulta; se pode **marcar retornos** por conta própria; palavras de passagem para humano (padrão:
 "falar com humano", "atendente", "pessoa real"); casos (abrir demanda para o time); dividir
 mensagens longas; horário de atendimento (fora dele, adia). Aba **Capacidades**: os pacotes
 (*vender* já traz agenda, catálogo, conhecimento, notas e funil) e as capacidades **críticas**

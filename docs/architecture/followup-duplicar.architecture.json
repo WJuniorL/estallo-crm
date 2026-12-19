@@ -2,7 +2,7 @@
   "schema_version": 1,
   "diagram_type": "fluxo",
   "meta": {
-    "titulo": "Duplicar e renomear um fluxo de follow-up",
+    "titulo": "[HISTÓRICO — motor removido em 18/12/2026] Duplicar e renomear um fluxo de follow-up",
     "pergunta": "Como a pessoa copia um fluxo que já funciona, ou só troca o nome, sem mandar mensagem a ninguém?",
     "resumo": "Duplicar clona rascunho (ou a versão no ar, se o rascunho estiver vazio), gatilho e handoff num ponteiro novo sempre draft. Renomear é o PATCH de nome que já existia, agora com superfície na lista e no construtor. Inscrições, versões publicadas e o vínculo com o agente ficam no original."
   },

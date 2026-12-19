@@ -100,8 +100,11 @@ disparar. Entrada do turno em `lib/agent-engine/agent/inbound-turn.ts`; diagrama
 | `app/app/`              | UI autenticada do tenant                                                                                        |
 | `app/admin/`            | UI de plataforma (platform admin)                                                                               |
 | `app/actions/`          | Server Actions (auth, onboarding, team, settings)                                                               |
-| `lib/agent-engine/`     | Runtime do agente: turno inbound/outbound, playbooks, handoff, follow-up, memória da org                        |
+| `lib/agent-engine/`     | Runtime do agente: turno inbound/outbound, playbooks, handoff, memória da org                                    |
 | `lib/ai/`               | Modelos, custo, orçamento, RAG, dispatcher, catálogo de providers                                               |
+| `lib/automation/`       | **O** motor de automação (Regras): gatilhos, executor durável, worker. Contrato: `docs/specs/automacoes-crm.md`. Não existe mais motor de Follow-up |
+| `lib/retornos/`         | Retornos agendados pela IA ("te chamo dia 30") — `cron_jobs`, não é motor de automação                          |
+| `lib/roteiros/`         | Fluxos de atendimento (`service_scripts*`, `/app/ai/atendimento`) — não é automação                              |
 | `lib/channels/`         | Abstração de canal (invariante de restrição de canal)                                                           |
 | `lib/api/`              | `wrappers.ts` (`ok()`/`fail()`) e `errors.ts` (catálogo de códigos)                                             |
 | `lib/auth/`             | `server.ts` (sessão/org), `require-role.ts` (`requireRole`), `public-paths.ts` (borda)                          |
@@ -198,7 +201,7 @@ cite cada um:
 | ----------------------------------------------------------------------------------- | ----------------------- |
 | Instalar, atualizar ou consertar a instalação numa VPS; domínio, Supabase, WhatsApp | `deskcomm-instalar`     |
 | Usar o CRM no dia a dia; encontrar telas, fluxos e configurações pela interface     | `deskcomm-operacao`     |
-| Configurar o CRM para um cliente ou nicho: agentes, roteadores, follow-ups, base    | `deskcomm-cliente-novo` |
+| Configurar o CRM para um cliente ou nicho: agentes, roteadores, automações, base   | `deskcomm-cliente-novo` |
 | Desempenho, conversão, custo de IA, funil, relatório                                | `deskcomm-metricas`     |
 | O agente responde errado, passa tudo para humano, não usa a agenda; afinar o prompt | `deskcomm-prompt`       |
 | Contribuir: corrigir bug, abrir ou atualizar PR, migration, conflito com a `main`   | `deskcomm-contribuir`   |
@@ -522,7 +525,7 @@ casar, mesmo que a pessoa não saiba que ele existe. Fora de um clone (ou num cl
 | situação                                                                                            | guia                                                                                                                               |
 | --------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------- |
 | instalar, atualizar ou consertar a instalação numa VPS; domínio, Supabase, WhatsApp que não conecta | `deskcomm-instalar`                                                                                                                |
-| configurar o CRM para um cliente ou nicho: agentes, roteadores, follow-ups, base de conhecimento    | `deskcomm-cliente-novo`                                                                                                            |
+| configurar o CRM para um cliente ou nicho: agentes, roteadores, automações, base de conhecimento  | `deskcomm-cliente-novo`                                                                                                            |
 | desempenho, conversão, custo de IA, funil, relatório                                                | `deskcomm-metricas`                                                                                                                |
 | o agente responde errado, passa tudo para humano, não usa a agenda; melhorar o prompt               | `deskcomm-prompt`                                                                                                                  |
 | contribuir: corrigir bug, abrir ou atualizar PR, migration, conflito com a `main`                   | `deskcomm-contribuir` — que fica quieto quando `bash .agents/skills/deskcomm-contribuir/scripts/quem-sou.sh` responde `mantenedor` |

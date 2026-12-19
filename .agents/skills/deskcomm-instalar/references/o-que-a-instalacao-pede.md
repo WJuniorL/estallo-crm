@@ -74,5 +74,5 @@ do Calendar — o link que pede para participar. Nunca sem link: é a escolha de
 3. **Banco e domínio** — DNS (espera junto), extensões (`vector`, `citext`, `pg_trgm`), o
    `baseline.sql` (o schema inteiro, idempotente), e-mails de acesso (com token), o dono.
 4. **Subir** — puxa as imagens da versão, sobe os 7 contêineres, confere `/api/v1/health`, instala
-   o cron das automações (sem ele, follow-ups e automações **nunca rodam**) e o cron do agente de
+   o cron das automações (sem ele, as automações **nunca rodam**) e o cron do agente de
    atualização pela tela.

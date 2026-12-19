@@ -332,7 +332,7 @@ Endpoint `GET /api/v1/mcp/tools` (admin+) retorna o catálogo completo com schem
 No runtime interno dos agentes, `ai_agent_versions.followup.callback_enabled=false`
 remove `crm_schedule_followup` depois da seleção por `tool_ids`, para o
 Conversador e para o Operador. O filtro mantém `crm_list_followups`,
-`crm_cancel_followup`, `crm_enroll_followup_flow` e ferramentas de agendamento
+`crm_cancel_followup`, `crm_start_automation` (que substituiu `crm_enroll_followup_flow` na migration 0748) e ferramentas de agendamento
 de compromisso. A superfície pública genérica `/api/mcp` não recebe política
 por-agente: ela continua obedecendo ao token e às permissões do seu chamador.
 

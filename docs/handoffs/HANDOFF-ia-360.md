@@ -1,5 +1,8 @@
 # HANDOFF — IA 360
 
+> ⚠️ **HISTÓRICO — descreve o motor de Follow-up, que foi REMOVIDO em 18/12/2026** (tabelas `followup_*`, `lib/followup/`, tela `/app/ai/followups`; migration 0752). Hoje existe **um motor só de automação, as Regras** (`lib/automation/`, `/app/automations`). O contrato vigente é [`docs/specs/automacoes-crm.md`](../specs/automacoes-crm.md). Leia como história, não como estado.
+
+
 > Documento **vivo**. Alimentado a cada progresso, cada bug encontrado e cada bug corrigido.
 > Toda afirmação declara o **SHA curto** de onde foi medida. Número sem SHA não compara.
 >

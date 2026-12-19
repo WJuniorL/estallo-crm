@@ -39,5 +39,5 @@ plataforma inteira — ver `docs/white-label.md`.
 4. O cliente sabe que atualiza pela tela (menu → rodapé → "Nova versão").
 5. Senhas e tokens entregues ao cliente por canal seguro — e apagados da máquina da agência.
 
-Montar os agentes de IA, roteadores, follow-ups e base de conhecimento para o nicho do cliente é o
+Montar os agentes de IA, roteadores, automações e base de conhecimento para o nicho do cliente é o
 passo seguinte: guia `deskcomm-cliente-novo`.

@@ -325,7 +325,7 @@ envelhecer. Quem precisar da verdade de hoje roda o script.
 | `/app/ai`                                                                           | hub da IA                                                      |
 | `/app/ai/inbox`                                                                     | Central do agente (avisos que pedem humano)                    |
 | `/app/ai/cases`, `/app/ai/proposals`, `/app/ai/runs`, `/app/ai/evolution`           | o harness de vendas: casos, propostas, execuções, evolução     |
-| `/app/ai/followups`, `/app/ai/followups/[id]`, `/app/ai/followups/enrollments/[id]` | follow-up vivo                                                 |
+| `/app/automations`, `/app/automations/new`, `/app/automations/[id]`                 | Automações: o motor único de regras (`/app/ai/followups/*` redireciona para cá) |
 | `/app/ai/routers`, `/app/ai/routers/[id]`, `/app/ai/skills`, `/app/ai/memory`       | roteamento, habilidades e memória do agente                    |
 | `/app/ai/providers`, `/app/ai/credentials`                                          | provedores de LLM e credenciais                                |
 | `/app/settings`                                                                     | hub de Configurações                                           |

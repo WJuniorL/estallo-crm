@@ -1,5 +1,8 @@
 # Automações do CRM — plano de implementação e homologação local
 
+> ⚠️ **HISTÓRICO — descreve o motor de Follow-up, que foi REMOVIDO em 18/12/2026** (tabelas `followup_*`, `lib/followup/`, tela `/app/ai/followups`; migration 0752). Hoje existe **um motor só de automação, as Regras** (`lib/automation/`, `/app/automations`). O contrato vigente é [`docs/specs/automacoes-crm.md`](../../specs/automacoes-crm.md). Leia como história, não como estado.
+
+
 Data: 18/10/2026. Estado: plano de referência; fundação em implementação, sem homologação completa. O progresso e as evidências locais estão em [HANDOFF-automacoes-crm.md](../../handoffs/HANDOFF-automacoes-crm.md). As fases abaixo descrevem o escopo e seus critérios de aceite, não funcionalidades já entregues.
 
 ## 1. Objetivo e decisões do produto

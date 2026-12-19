@@ -2,7 +2,7 @@
   "schema_version": 1,
   "diagram_type": "architecture",
   "meta": {
-    "title": "Dossiê do follow-up — o que já foi feito, e como uma pessoa intervém",
+    "title": "[HISTÓRICO — motor removido em 18/12/2026] Dossiê do follow-up — o que já foi feito, e como uma pessoa intervém",
     "subtitle": "a tabela de eventos que existia desde a 0054 e nenhuma tela lia; e as duas metades da corrida contra o motor",
     "output": "followup-dossie.html",
     "quality_profile": "standard"

@@ -108,24 +108,27 @@ select c.purpose, c.provider, c.model, count(*) as chamadas,
  group by 1,2,3 order by custo_usd_cents desc nulls last;
 ```
 
-**P7 — Follow-ups que convertem: desfecho por fluxo e versão**
+**P7 — Automações que convertem: desfecho por regra**
 ```sql
-select p.name as fluxo, e.version_id, count(*) as inscricoes,
-       count(*) filter (where e.outcome='converted') as convertidos,
-       count(*) filter (where e.outcome='replied')   as responderam,
-       count(*) filter (where e.outcome='exhausted') as esgotados,
-       count(*) filter (where e.outcome='opted_out') as opt_out,
-       count(*) filter (where e.outcome='handoff')   as handoff,
-       count(*) filter (where e.status in ('active','waiting_reply','paused_handoff','paused_manual')) as em_voo,
-       count(*) filter (where e.status = 'dead') as mortos_por_infra,
-       round(count(*) filter (where e.outcome='converted')::numeric
-             / nullif(count(*) filter (where e.status in ('completed','cancelled')),0), 4) as taxa_conversao,
-       percentile_cont(0.5) within group (order by e.steps_taken) as passos_p50
-  from public.followup_enrollments e
-  join public.followup_flow_pointers p on p.id = e.pointer_id
- where e.organization_id = :org and e.started_at >= :de and e.started_at < :ate
- group by 1,2 order by 1,2;
+select r.name as automacao, count(*) as execucoes,
+       count(*) filter (where x.outcome='converted') as convertidos,
+       count(*) filter (where x.outcome='replied')   as responderam,
+       count(*) filter (where x.outcome='exhausted') as esgotados,
+       count(*) filter (where x.outcome='opted_out') as opt_out,
+       count(*) filter (where x.outcome='handoff')   as handoff,
+       count(*) filter (where x.status in ('running','waiting','waiting_reply','paused')) as em_voo,
+       count(*) filter (where x.status = 'failed') as falhas,
+       round(count(*) filter (where x.outcome='converted')::numeric
+             / nullif(count(*) filter (where x.status in ('success','partial','cancelled')),0), 4) as taxa_conversao
+  from public.automation_rule_runs x
+  join public.automation_rules r on r.id = x.rule_id
+ where x.organization_id = :org and x.mode = 'production'
+   and x.created_at >= :de and x.created_at < :ate
+ group by 1 order by 1;
 ```
+(`outcome` só vem preenchido quando a regra termina numa ação *encerrar* ou é encerrada por
+resposta/opt-out/handoff; regra sem *encerrar* termina em `success` com `outcome` nulo — declare
+isso na leitura. `mode='test'` é a simulação da tela e não conta.)
 
 **P8 — Quem está esperando agora: conversas com a última palavra do cliente**
 ```sql
@@ -291,7 +294,7 @@ select r.name, r.is_active, count(m.id) as intencoes, r.fallback_agent_id is not
   from public.ai_routers r left join public.ai_router_members m on m.router_id = r.id
  where r.organization_id = :org group by 1,2,4;
 
-select name, status, handoff_policy, trigger_config->>'kind' as gatilho from public.followup_flow_pointers where organization_id = :org;
+select name, is_active, trigger_event as gatilho, jsonb_array_length(actions) as passos from public.automation_rules where organization_id = :org;
 select name, source_type, status, last_index_status, chunks_count from public.ai_knowledge_sources where organization_id = :org and status <> 'archived';
 select exists(select 1 from public.org_memory_pointers where organization_id = :org) as memoria_publicada;
 ```

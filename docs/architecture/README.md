@@ -42,6 +42,15 @@ ser fonte sem ninguém decidir isso.
 | `suspensao-de-organizacao.architecture.json` | suspensão que suspende (PR 1 da cobrança do revendedor): 17 peças, 24 arestas; a régua única de "opera", a escrita do estado só por duas funções definer (e o gatilho que fecha o PostgREST), o hub `/account-suspended` e o laço de retorno pela Central até a Fila; as **não-ligações declaradas** (entrada de mensagens, landings, escrita pela RLS) estão no card do próprio mapa |
 | `cobranca-do-revendedor.architecture.json` | cobrança do revendedor, PR 2 (planos e limites): a chave da instalação acima de uma régua única de limite (`fn_limite_do_plano`), as travas no banco para pessoas e números, o teto de IA numa consulta separada do orçamento da org, o teste grátis na criação e a liberação ao desligar a chave. Cada nó que espelha outro mapa declara `espelho`, e o teste reprova quando a peça espelhada some; a PR 3a acrescenta o caminho do dinheiro (conexão, adaptador, aviso assinado, releitura, régua, cron, hub do suspenso) e o card lista o que ainda não liga; a PR 3b liga o Asaas (Pix e boleto recorrentes) no mesmo encaixe, com o dialeto /v3 no mesmo dublê |
 
+> ⚠️ **Motor de Follow-up removido (18/12/2026).** Os mapas `followup-dossie`, `followup-duplicar`,
+> `followup-lead-criado`, `followup-modelos` e `followup-retorno` descrevem o motor antigo (tabelas
+> `followup_*`, `lib/followup/`, tela `/app/ai/followups`) e ficam só como **história**: o título de cada
+> um diz isso. O motor vigente é um só — as Regras, em `lib/automation/` — e o contrato dele está em
+> [`docs/specs/automacoes-crm.md`](../specs/automacoes-crm.md). Nós de outros mapas
+> (`escalacao-ciclo-humano`, `ia-360-retencao`, `roteiros-de-atendimento`) que citem `lib/followup/*` ou
+> `followup_*` apontam, hoje, para `lib/retornos/` (retornos agendados), `lib/roteiros/` (fluxos de
+> atendimento) ou `lib/automation/`. O mesmo vale para `ponte-agendamento-followup.md`.
+
 > **Esta tabela já apodreceu uma vez:** ela listava 8 mapas quando o disco tinha 9 — faltava
 > `indice-de-atrito`. Nenhum teste lê este README (o gate lê os `.json`), então mapa novo que
 > não ganhe linha aqui nasce invisível para quem lê antes de codar. Confira com

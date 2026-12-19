@@ -494,14 +494,17 @@ Resposta:
 #### Follow-up configurado por versão
 
 `ai_agent_versions.followup` é a configuração JSONB versionada. `enabled` e
-`flow_pointer_ids` controlam apenas os fluxos publicados inscritos pelo agente.
-`callback_enabled` é independente: controla a criação de um retorno pontual
+`flow_pointer_ids` são **campos dormentes**: eles controlavam os fluxos do motor de
+Follow-up, removido em 18/12/2026 (migration 0752), e hoje nada os lê — a regra de
+automação ativa dispara sozinha, sem ser "armada" no agente (contrato em
+`docs/specs/automacoes-crm.md`). O agente inicia uma regra com `crm_start_automation`.
+`callback_enabled` é o que vale: controla a criação de um retorno pontual
 prometido pelo agente (`schedule_followup` nativa e `crm_schedule_followup` no
 catálogo MCP). Campo ausente mantém o comportamento legado habilitado.
 
 Quando `callback_enabled=false`, o runtime não oferece as duas ferramentas de
 criação, inclusive ao papel Operador. As ferramentas para consultar e cancelar
-retornos, inscrever um cliente num fluxo configurado e agendar compromissos
+retornos, iniciar uma automação (`crm_start_automation`) e agendar compromissos
 continuam disponíveis. PATCH de `followup` mescla somente as propriedades
 enviadas; desligar callbacks não muda `enabled` nem `flow_pointer_ids`.
 

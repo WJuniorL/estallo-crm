@@ -1,77 +1,143 @@
-# Contrato de Automações do CRM
+# Automações do CRM — o motor único
 
-Estado: em implementação. Referência de escopo: [plano por fases](../superpowers/plans/2026-10-18-automacoes-crm.md). Progresso e evidências: [handoff](../handoffs/HANDOFF-automacoes-crm.md).
+Estado: **em produção desde 17/12/2026** (unificação concluída em 18/12/2026). Este documento descreve o que roda hoje. Quando ele e outro documento discordarem sobre automação, **vale este** (precedência registrada em [`docs/index.md`](../index.md)).
 
-## Compatibilidade e catálogo
+## A regra de ouro: existe um motor só
 
-O grafo existente continua válido sem inclusão automática de campos. `execution_contract: 1` identifica o contrato de execução inspecionável; sua ausência mantém o contrato legado. O campo deve sobreviver a edição, persistência, cópia e transporte. Acrescentar o marcador a um grafo não pode habilitar um executor sem implementação.
+O CRM tem **um** motor de automação: as **Regras** (`lib/automation/`, tabela `automation_rules`). Elas sabem esperar, esperar a resposta do cliente, pausar, retomar e agir "só se" uma condição valer.
 
-O catálogo em `lib/followup/node-catalog.ts` é a fonte de nomes, categorias, descrição, palavras de busca, superfícies e natureza de efeito dos nós. A lista oferecida pela paleta e a aceitação da publicação vêm da mesma origem. Contratos de configuração continuam definidos no grafo discriminado; o catálogo não mantém uma segunda versão deles.
+O motor antigo de **Follow-up** (fluxograma com tabelas `followup_*`, código em `lib/followup/`, tela em `/app/ai/followups`) foi **absorvido e removido por inteiro**. Não existe mais:
 
-`lib/followup/node-output-contracts.ts` declara as saídas do contrato 1 para os onze tipos usados em follow-up/automação. O catálogo referencia esses schemas e sua versão. A representação JSON Schema é derivada de Zod, sem duplicar o contrato ou incluir amostras de clientes. São contratos preparados para integração; o motor legado não passa a emitir esses outputs por causa desta declaração. `collect` e `skill`, exclusivos de atendimento, mantêm contrato de saída indisponível até sua instrumentação própria.
+- código `lib/followup/`, `hooks/followup/`, rotas `app/api/v1/ai/followup*`;
+- as 9 tabelas `followup_enrollment_events`, `followup_enrollments`, `followup_execution_attempt_jobs`, `followup_execution_attempts`, `followup_execution_effects`, `followup_execution_steps`, `followup_flow_pointers`, `followup_flow_versions` e `appointment_recovery_receipts` (migration 0752);
+- os crons `followup-flow-worker` e `followup-sem-agente`;
+- a ferramenta de agente `crm_enroll_followup_flow` (virou `crm_start_automation`);
+- o fluxograma, o contrato de execução `execution_contract`, o catálogo de nós (`node-catalog`) e os nós `wait`/`condition`/`skill` etc. **como grafo**.
 
-Saídas comerciais exigem identificadores reais: tarefa criada, lead e etapas da movimentação, tags resultantes e mensagens aceitas. Aceitação não afirma entrega/leitura. Classificação sem resposta é distinguida de classe produzida pela IA; repetições recusam índices impossíveis. Os refinamentos de domínio continuam sendo verificados pelo schema Zod em runtime, além da descrição estrutural JSON Schema.
+**Quem precisar "de um follow-up" cria uma regra.** Nunca recrie tabela `followup_*` nem um segundo motor: a cerca `tests/unit/motor-de-followup-nao-volta.test.ts` reprova o retorno. Documentos antigos (handoffs, planos, PRDs, auditorias) que falam do motor de Follow-up descrevem história, não o presente.
 
-## Identidades e resultados
+O nome "follow-up" **ainda existe** em três lugares, e nenhum é o motor antigo:
 
-Execução reutiliza a inscrição existente e fixa organização, versão, contato, lead explícito quando necessário e origem. Passagem é uma visita lógica ao nó; rechecagem de relógio não cria nova passagem. Tentativa representa processamento dessa passagem. Efeito identifica a ação concreta e permanece estável entre tentativas de recuperação, sem confundir reinício intencional com repetição de worker.
+1. **Retornos agendados pela IA** ("te chamo dia 30"): tabela `cron_jobs` (`job_kind = 'followup_turn'`), código em `lib/retornos/`, ferramentas de agente `crm_schedule_followup`, `crm_cancel_followup`, `crm_list_followups`. Aparecem em **Automações › Retornos agendados**.
+2. **Templates** de regra com "follow-up" no nome (receitas prontas de regra).
+3. Campos **dormentes** no schema da versão do agente (`followup.flow_pointer_ids`, `followup.send_window`): nada os lê para disparar fluxo. Não construa em cima deles.
 
-Status técnico e desfecho comercial são campos separados. Resultado desconhecido não equivale a falha segura para reenvio. Sucesso exige efeito confirmado. Resultados de nós carregam dados JSON tipados e metadados de tentativa separados.
+## O que é uma regra
 
-Detalhes adicionais de persistência, endpoints e comportamento são acrescentados nesta especificação à medida que cada fase é implementada e validada. Este documento não declara que recursos planejados já existem.
+Uma linha de `automation_rules`: **QUANDO** (gatilho) → **SE** (condições) → **ENTÃO** (lista de ações, em linha reta, no máximo 20). Não há blocos aninhados nem grafo: cada ação pode ter a sua própria condição ("Só se").
 
-## Persistência preparada na migration 0698
+| Campo | O que é |
+|---|---|
+| `trigger_event` | um dos gatilhos abaixo (fonte única: `ENTIDADE_ESPERADA_POR_GATILHO` em `lib/schemas/webhooks.ts`) |
+| `trigger_config` | o que o gatilho precisa além do nome (gatilhos de tempo e de data) |
+| `conditions` + `condition_logic` | até 10 condições, unidas por `and` ou `or` |
+| `actions` | de 1 a 20 ações; cada uma aceita `only_if` (condições próprias) e `on_error` (`stop` ou `continue`, padrão `continue`) |
+| `settings` | política da regra: `cancelar_ao_responder`, `cancelar_com_humano` (ver abaixo) |
+| `is_active` | ligada/desligada |
+| `converted_from_flow_id` | só nas regras que nasceram da conversão dos fluxos antigos (17/12/2026) |
 
-- `followup_enrollments`: campos aditivos `execution_contract` (default 0 legado), `execution_mode`, `lead_id`, `source_enrollment_id` e `recovery_kind`.
-- `followup_execution_steps`: uma passagem por execução/nó/visita; estado, iteração, timestamps, ramo e vínculo com passagem herdada.
-- `followup_execution_attempts`: número de tentativa único por passagem, snapshots de entrada/configuração/saída/erro, timestamps e indicação explícita de saída registrada. Essa indicação distingue saída JSON null de dado não registrado.
-- `followup_execution_effects`: chave única de efeito por organização, passagem, operação, estado, resultado e referência externa.
-- FKs compostas impedem misturar tenants, vincular lead de outro contato, trocar o contato da execução original numa recuperação e registrar efeito numa passagem de outra execução. Passagens são legíveis por membros autorizados; snapshots/efeitos exigem manager+. Sessões autenticadas não escrevem nessas tabelas, inclusive manager.
+Operadores de condição: `eq`, `neq`, `contains`, `gte`, `lte`, `exists`, `not_exists`.
 
-A migration e o apêndice foram aplicados em ambiente local: instalação/reaplicação do baseline e atualização com dados passaram. Tipos regenerados e typecheck completo passaram. A suíte ampla aprovou 442 arquivos e revelou três falhas em dois arquivos; os cenários afetados passaram após as correções, numa rodada de 139 testes. A suíte inteira não foi repetida após a correção pontual; detalhes e limites no handoff. A integração iniciou pelo nó Criar tarefa, descrito abaixo. O contrato novo continua indisponível para publicação.
+### Gatilhos (21)
 
-## Fase 2 — alvo explícito em integração
+`lead.created`, `lead.stage_changed`, `lead.won`, `lead.lost`, `lead.reopened`, `lead.assigned`, `lead.tag_added`, `lead.date_field_due` (data do funil), `lead.silent_for` (silêncio em **dias**), `lead.stage_stale` (etapa parada), `message.received`, `message.failed`, `contact.tag_added`, `contact.birthday`, `appointment.created`, `appointment.confirmed`, `appointment.rescheduled`, `appointment.cancelled`, `appointment.completed`, `appointment.no_show`, `conversation.silent_for` (cliente sem responder, em **minutos**) e `automation.manual` (só roda quando um agente de IA ou outra regra a inicia).
 
-`execution-lead.ts` centraliza a escolha de lead nos fatos, renderização e escritores existentes de tarefa, movimentação e tag. No contrato 1, `lead_id` vem da inscrição: a consulta filtra organização, contato e ID; alvo indisponível é erro e não permite buscar outro lead. Um `lead_id: null` explícito não consulta leads. O filtro de funil da movimentação e a seleção por atualização continuam restritos ao contrato legado.
+- `conversation.silent_for`: `trigger_config = { minutos (mín. 5), maximo_minutos?, pausa_minutos?, pausa_base?, segmentos? }`. Âncora = **última mensagem do cliente**; dispara **uma vez por episódio**. Quem varre é o cron `automation-worker` (`lib/automation/silencio-de-conversa.ts`). Fica de fora, sem consumir o episódio: conversa com pessoa da equipe no comando, retorno já agendado, compromisso que protege a agenda, pausa de reentrada e — para regra que espera — contato ocupado em outra regra. **`maximo_minutos` é a janela de segurança**: sem ele, ligar a regra dispara para toda conversa parada há dias.
+- `lead.silent_for` e `lead.stage_stale` (dias) nascem da varredura `cron/lead-time-triggers`; `lead.date_field_due`, de `lead-date-field-due`.
+- Gatilhos de lead que regravam status/dono (`lead.won/lost/reopened/assigned`) **recusam** as ações `assign_owner` e `create_or_move_lead` (veto de laço: `acoesQueFechamLaco`).
 
-O motor confere a concordância entre o contrato do grafo e da inscrição antes de processar o nó. Contrato incompatível ou ainda indisponível interrompe a execução e usa o aviso operacional existente; não cai silenciosamente no executor legado. A gravação de tentativas e a confirmação transacional estão integradas aos nós descritos abaixo; recibos de envio e os demais nós seguem pendentes. Esta preparação não habilita o contrato novo.
+### Ações (13)
 
-A conclusão assíncrona em `turn-bridge.ts` aplica a mesma verificação de contrato antes de gravar avanço. Seu adapter Postgres preserva `execution_contract` e `lead_id` ao mapear a inscrição. `execution-lead-pg.ts` também fixa o mesmo alvo nos fatos e no contexto de renderização usado pelo worker, sem fallback entre Leads. Esses leitores foram exercitados contra Postgres real, com dois Leads do mesmo contato, alvo ausente e referências fora da organização/contato.
+| Ação | O que faz |
+|---|---|
+| `wait` | espera `minutes` (1 a 525600) **ou** até `until_time` (`HH:MM`, fuso da organização) |
+| `wait_for_reply` | espera a resposta do cliente até `timeout_minutes`; `save_to` guarda o texto no estado da execução |
+| `finish` | encerra a execução com desfecho `converted`, `exhausted` ou `custom` |
+| `send_whatsapp_message` | `template` (um texto) **ou** `items` (vários envios, com anexo) |
+| `send_ai_message` | um agente publicado escreve UMA mensagem, seguindo a `instruction` |
+| `create_or_move_lead` | cria ou move o negócio para uma etapa de um funil |
+| `add_tag` | etiqueta no card ou no contato (`destino`) |
+| `assign_owner` | define o responsável |
+| `create_task` | tarefa interna (nunca fala com o cliente) |
+| `apply_task_plan` | aplica um plano de tarefas ao negócio (idempotente) |
+| `call_webhook` | chama uma URL externa (anti-SSRF; `secret` guardado cifrado) |
+| `start_automation` | inicia outra regra de início manual para o contato (teto de encadeamento `MAX_ENCADEAMENTO = 3`) |
+| `ai_decide` | a IA escolhe UMA entre 2 e 6 opções fechadas; exige `custo_de_token: true` declarado |
 
-`lib/automation/execution-capability.ts` mantém a capacidade compartilhada entre publicação, cron, conclusão assíncrona e envio. O worker consulta o contrato da inscrição e de sua versão fixada antes de chegar à cadeia de envio; o atalho inline faz a mesma validação antes da elegibilidade, janela e diário de envio. Divergência ou contrato indisponível falha antes da mensagem. Não se confia em um marcador no payload do job para essa decisão.
+Toda regra roda no executor durável; só `wait` e `wait_for_reply` fazem o run **parar** (`finish` o encerra). Os efeitos usam os executores de `lib/automation/actions/`, com as guardas de envio (bloqueio, consentimento, elegibilidade de IA, janela de disparo, ritmo, organização operante, proteção de agenda).
 
-Ainda falta propagar o Lead na preparação efetiva dos turnos de IA/modelos e completar a persistência transacional dos demais nós. Portanto o contrato continua indisponível, inclusive para publicação. Os testes de bloqueio do envio usam a cadeia substituída por spies: não comprovam entrega por um canal real nem recuperação após crash.
+## Execução durável
 
-## Diário transacional — integração inicial do nó Criar tarefa
+O run existe **antes** de qualquer efeito (`automation_rule_runs`) e o cursor é gravado a cada ação. Contrato (`lib/automation/run-executor.ts`, cada item com teste em `run-executor.test.ts`):
 
-`execution-journal.ts` define a porta de persistência consumida pelo motor existente; `execution-journal-pg.ts` usa um único PoolClient por transação curta. O adapter Supabase resolve o pool canônico sob demanda; o worker reutiliza o pool que já possui. O nó Criar tarefa do contrato 1 chama a porta antes do caminho legado. A disponibilidade pública continua bloqueada; os testes de integração liberam apenas esse bloqueio em um seam explícito.
+- **Snapshot das ações**: o run usa a cópia do momento do disparo (`actions_snapshot`). Editar a regra **não** altera quem está no meio.
+- **Passo reservado antes do efeito** (`automation_run_steps`, único por `(run, posição)`): se o processo cair durante um envio, o passo vira falha "interrompido" e **não é refeito** — envio em dobro é pior que não-envio.
+- **Uma execução viva por contato** para regra que espera (`holds_contact`): o bloqueio aparece no Histórico, com o motivo.
+- **Status do run**: `running`, `waiting`, `waiting_reply`, `paused`, `cancelled`, `success`, `partial`, `failed`, `adiado`.
+- **Quem retoma**: o cron `automation-worker` (1×/min; `fn_claim_due_automation_runs` com `SKIP LOCKED`, rodízio por organização, só organização `active`), a resposta do cliente (`acordarEsperasPorResposta`) ou a janela de envio que reabriu.
+- **Política da regra**, copiada para a execução no disparo (`state.politica`): `cancelar_ao_responder` encerra quando o cliente responde; `cancelar_com_humano` encerra quando alguém da equipe assume a conversa.
+- Reatividade: a guarda do contato (`guarda-do-contato.ts`) recusa envio a contato bloqueado (opt-out); evento de **contato pessoal** não casa com regra nenhuma (spec 21, `engine.ts`); com `cancelar_com_humano`, assumir a conversa encerra a execução antes do próximo passo (`run-driver.ts`).
+- O cron audita **só quando a rodada fez algo**; rodada vazia não é mutação.
 
-- `begin` grava passagem e tentativa, leituras de contato/Lead, configuração da versão fixada e parâmetros de tarefa resolvidos antes da criação. Repetição do mesmo begin/lease retorna a mesma tentativa. Leituras históricas não são substituídas por dados atuais na conclusão.
-- A preparação de tarefa e de atividade é compartilhada com os escritores canônicos em `lib/tarefas/criar-tarefa.ts` e `lib/tarefas/atividade.ts`. A transação confirma tarefa, atividade no Lead, recibo de efeito, output validado, estado da passagem/tentativa e avanço com o evento existente. Push ocorre após commit; auditoria é best effort e usa SAVEPOINT para não desfazer o trabalho por falha de log.
-- Organização, contato, Lead, versão, nó, revisão, lease, fronteira de atendimento e proteção de agenda são conferidos na escrita. O alvo de atribuição deve continuar sendo membro aceito da organização. Worker obsoleto, pausa e cancelamento não criam tarefa nem avançam a execução.
-- Revisão capturada e prazo do lease são metadados separados na tentativa. Reclaim interrompe a tentativa anterior e abre outra na mesma passagem. Existência de efeito ainda não reconciliado encerra a passagem como desconhecida e abre aviso na Central, em vez de repetir o efeito. O número de tentativas limita também interrupções de worker.
-- Repetir a conclusão após commit devolve o recibo confirmado sem nova tarefa, atividade ou avanço. A chave de efeito desta integração ainda usa a própria execução; o compartilhamento da identidade nas recuperações de linhagem será integrado antes de liberar a recuperação na fase 6.
-- Falhas de configuração ficam registradas na tentativa, interrompem a execução e abrem aviso operacional na Central. Falhas transitórias usam o backoff existente, sem transformar falha em sucesso.
+Tabelas (todas com `organization_id`, RLS por `fn_user_org_ids()`; `authenticated` **não** tem INSERT/UPDATE em `automation_rule_runs` desde a 0743 — a escrita é do servidor, que filtra a organização do papel resolvido):
 
-Migration 0704 acrescenta `lease_revision`/`lease_until` e impede alterar a origem do contrato 1 (organização, contato, Lead, versão, modo, linhagem e fronteira). Também recusa converter uma inscrição legada em contrato novo no lugar: a transição cria uma execução nova. Foi aplicada somente na stack local isolada, e os tipos foram regenerados do banco. Não editar a migration já aplicada.
+- `automation_rules` — a regra;
+- `automation_rule_runs` — a execução (status, `cursor`, `state`, `next_eval_at`, `claimed_until`, `actions_snapshot`, `holds_contact`, vínculos com contato, lead e conversa);
+- `automation_run_steps` — uma linha por passo, com entrada, saída e erro.
 
-Condição, Acionamento sem planejamento de IA e Encerrar fluxo também usam o diário. O handler puro fornece a aresta e o ramo no ponto da decisão; condição registra os checks avaliados, inclusive a precedência no modo por regra e o fallback efetivamente percorrido. O diário persiste output/ramo/aresta e avanço na mesma transação, sem inventar um efeito de CRM para uma decisão pura. Uma tentativa reutilizada consome os fatos congelados do input registrado. O encerramento conserva o aviso de recuperação de falta, escrito por SQL compartilhado com o adapter PG e protegido contra anonimização.
+## API (`/api/v1/`)
 
-Tags e Mover Lead também confirmam a mutação, atividade, evento, recibo e avanço na mesma transação. A preparação comercial é compartilhada com os escritores canônicos; a movimentação respeita campos obrigatórios, reabertura e motivo de encerramento. Mudanças concorrentes no Lead ou nas regras do funil recusam o snapshot antigo antes da escrita. Foram validados concorrência, rollback e recusas comerciais em Postgres local.
+Papel mínimo `manager` em tudo, exceto onde indicado. Mutações exigem `requireSupportWrite()` e geram `api_audit_log`.
 
-Aguardar está em integração: uma passagem/tentativa permanece `waiting`, com `next_eval_at` durável. Retomar atualiza o lease da tentativa existente; rechecagens não contam como novas visitas. O output informa o agendamento original e a retomada; prazo null significa que uma resposta dispensou a espera antes de agendar. Falha transitória preserva o prazo na próxima tentativa.
+| Rota | Para quê |
+|---|---|
+| `GET/POST /automation-rules` | listar e criar regras (corpo validado por `createAutomationRuleSchema`) |
+| `PATCH/DELETE /automation-rules/[id]` | editar e excluir |
+| `GET /automation-rules/[id]/runs` · `GET /automation-rules/runs` | histórico de execuções (por regra e geral) |
+| `POST /automation-rules/runs/[runId]/control` | `pause`, `resume`, `cancel`, `skip_wait`, `postpone` (só execução viva da própria organização) |
+| `POST /automation-rules/runs/[runId]/resend` | reexecuta **só** as ações `call_webhook` da regra, contra o evento original (`409 event_gone` se o evento foi apagado); grava um run novo |
+| `POST /automation-rules/test` | **testar** a regra com um contato/lead real: mostra o que cada passo faria, sem enviar nem gravar |
+| `GET/PATCH /automation-rules/retention` | política de retenção do histórico |
+| `POST /automation-rules/media` | upload de anexo das mensagens |
+| `GET /automations/retornos` (`viewer`) · `POST /automations/retornos/[id]/cancel` | retornos agendados pela IA |
+| `GET/POST /cron/automation-worker` | relógio (Bearer `INTERNAL_CRON_SECRET`; agendado a cada minuto em `docker/scheduler/entrypoint.sh`) |
 
-Integração ainda incompleta: provas finais das esperas, repetição, captura de resposta e envio/IA. A detecção de efeito incerto não constitui uma interface de reconciliação pronta. O rollback testado por exceção SQL antes do commit e a repetição após ignorar uma resposta não equivalem a teste de SIGKILL ou perda real de conexão durante COMMIT.
+## Telas
 
-## Retenção, anonimização e configuração
+- **`/app/automations`** (menu IA › "Automações", papel `manager`): três abas — **Minhas automações** (liga/desliga, duplicar, excluir), **Templates** (receitas prontas, entre elas as de clínica) e **Histórico de execuções** (filtros, detalhe passo a passo, pausar/retomar/adiar/pular/cancelar). Inclui **Retornos agendados**.
+- **`/app/automations/new`** e **`/app/automations/[id]`**: o editor (blocos QUANDO / SE / ENTÃO, "Só se" por ação, testar regra).
+- **`/app/ai/followups`** e subcaminhos: **redirecionam (308)** para `/app/automations` (`next.config.ts`). É a única menção ao caminho antigo que deve existir.
+- **`/app/webhooks`** ficou só com **Receber dados** (fontes de formulário/lead). A aba de regras saiu de lá.
+- **`/app/ai/atendimento`**: **Fluxos de atendimento** (roteiros), módulo à parte — ver abaixo.
+- O interruptor "IA decide" mora em `/app/settings/automacoes`.
 
-Implementação presente na mesma migration, aplicada somente em banco local de teste:
+## O que NÃO é automação (e não deve ser confundido)
 
-- Política em `organizations.settings.automations.retention`: padrão de 30 dias para payload e 180 para metadados; payload entre 1–365 dias e metadados entre 30–1825, nunca menores que o prazo do payload. Configuração inválida utiliza o padrão inteiro e informa `configuration_valid: false`.
-- O cron existente de retenção chama `fn_expurgar_payloads_de_automacao` e `fn_expurgar_execucoes_de_automacao`. Contagens são de execuções; cada dreno reporta lotes/resto e falha isoladamente. Qualquer efeito ou falha é auditado pelo caminho já existente.
-- Expurgo por prazo só alcança contrato 1 e execuções terminais, contado a partir de `completed_at`. A linhagem de execuções vivas e passagens herdadas protege os dados necessários à continuação. A limpeza de metadados respeita FKs e drena filhos antes dos pais.
-- `payload_expired_at` distingue dado expurgado de saída JSON null. A anonimização do contato limpa tentativas e efeitos; um trigger em escritas posteriores consulta o contato com trava para impedir que uma gravação tardia ressuscite o conteúdo. A marca de expiração é permanente, inclusive após expurgo por prazo: callbacks não podem removê-la nem repor snapshots ou recibos.
-- Gestores chegam à configuração por **Retenção do histórico**, na lista de fluxos. O formulário mantém valores se a escrita falhar, separa caches por empresa e mostra que fluxos antigos preservam seu histórico existente.
-- `GET/PATCH /api/v1/ai/followup-flows/retention` exige manager+. PATCH exige os dois prazos, recusa organização no body e aplica `requireSupportWrite` antes do efeito. O RPC de gravação é exclusivo de service role, bloqueia a organização e preserva as demais configurações. A mutação emite `followup.retention_updated`.
+- **Roteiros de atendimento** (`/app/ai/atendimento`): perguntas e habilidades que a IA conduz na conversa. Tabelas próprias (`service_scripts`, `service_script_versions`, `service_script_runs`, `service_script_events`, migration 0745), código em `lib/roteiros/`. O roteiro é uma **lista de passos**, não um grafo, e **não** é uma regra.
+- **Retornos agendados** (`lib/retornos/`): o agente combina "te chamo daqui a pouco" e isso vira um `cron_jobs`. Um retorno vivo **segura** a regra de silêncio do mesmo contato.
+- **Campanhas** e **Agenda** (confirmação de presença) são módulos próprios; a varredura de confirmação roda no mesmo cron do minuto (`rotinas-do-minuto`), mas não é regra.
 
-A validação adicional isolada em PGlite possui evidência com hash da migration em `docs/testing/automacoes-fundacao-pglite.json`. Não substitui baseline completo, PostgREST, concorrência ou prova visual. Os invariantes de Docker e a jornada Playwright da retenção passaram localmente; resultados e limites estão no handoff. O E2E de retenção não valida o executor novo.
+## Quem mais enxerga o motor
+
+- **Otis** (`lib/otis/ferramentas.ts`): `opcoes_de_automacao` (os IDs reais de funis, etapas, canais, agentes, equipe e formulários), `ler_automacao`, `propor_criar_automacao` e `propor_editar_automacao`. Toda proposta passa por **confirmação** e a automação nasce **desligada**. Nunca inclui segredo de webhook.
+- **Agentes de IA**: `crm_start_automation` inicia uma regra `automation.manual` para o contato (`lib/automation/iniciar-automacao.ts`; recusas: `automacao_nao_encontrada`, `automacao_desligada`, `contato_nao_encontrado`, `ja_em_andamento`, `encadeamento_demais`).
+- **Planos**: o limite de automações do plano **conta `automation_rules`** (migration 0749, `fn_trava_automacoes_do_plano`). Empresa acima do teto mantém o que tem e só não cria novas.
+- **Retenção do histórico**: `automation_rule_runs` entra na retenção da organização — dados detalhados somem no prazo curto, a execução inteira no longo (migration 0744, `lib/automation/retencao-do-historico.ts`).
+- **LGPD**: anonimizar o contato cancela as execuções vivas dele (motivo `lgpd_anonimizado`); exportação e redação cobrem `automation_rule_runs`.
+- **Eventos**: `ai.handoff_triggered`, `ai.handoff_resolved` e `appointment.outcome_confirmed` viraram **registro** (sem consumidor de automação; migration 0750). Gatilhos de regra usam os eventos listados acima.
+
+## Como mudar este módulo
+
+1. Gatilho ou ação novos: acrescente **uma vez** em `lib/schemas/webhooks.ts` (`ENTIDADE_ESPERADA_POR_GATILHO` ou `acoesFixas`), registre o executor em `lib/automation/actions/register-all.ts` e a rotulagem em `app/app/webhooks/_components/labels.ts`. O teste `lib/automation/gatilhos-em-uma-fonte.test.ts` reprova lista duplicada.
+2. Ação que escreve no lead ou grava mensagem: respeite o veto de laço e as guardas de envio. Nunca chame o WAHA direto.
+3. Mudança de schema: migration versionada + apêndice **idempotente** no `baseline.sql`, com função nova **antes** do bloco "VARREDURA anon". Prove com `pnpm test:db`.
+4. Antes de mexer num run em andamento, lembre: o snapshot das ações protege quem já está no meio; edição só vale para disparos novos.
+5. Texto de UI nas três línguas (`lib/i18n/`); tela nova com porta em `lib/navigation/catalogo.ts`.
+
+## Histórico (por que está assim)
+
+- **15/12/2026 — decisões do dono do produto**: (1) caminhos em linha reta, com "Só se" por ação, sem blocos aninhados; (2) fluxos de atendimento mantidos, com tabelas e editor próprios; (3) retornos agendados mantidos, visíveis e canceláveis em Automações; (4) na virada, converter os fluxos em regras e **cancelar** as execuções em andamento.
+- **Migrations**: 0743 (execução durável), 0744 (retenção), 0745 (roteiros), 0747 (Otis edita regra), 0748 (`crm_start_automation`), 0749 (limite do plano), 0750 (eventos viram registro), 0752 (remove as tabelas do Follow-up). Os 8 fluxos existentes foram convertidos em 17/12/2026 por um script de conversão que **já não está no repositório** (saiu com o motor); as regras resultantes guardam o fluxo de origem em `converted_from_flow_id`.
+- **Backup**: as 9 tabelas removidas foram copiadas para o esquema fechado `arquivo_followup` da produção, com **prazo de exclusão em 17/01/2027** (contém dado pessoal).
+- **Mudança de comportamento aceita**: mudar um compromisso já não cancela uma automação de falta em andamento.
+- O conteúdo anterior deste arquivo (contrato de execução do fluxograma, `execution_contract`, diário transacional dos nós, migrations 0698/0704) descrevia o motor removido; está no histórico do git.

@@ -20,8 +20,8 @@
  * ⚠️ PAPEL: as leituras e o encerramento pedem `agent`; AGENDAR e CANCELAR
  * retorno pedem `ai_operator`. A distinção não é estética.
  *
- * As rotas equivalentes (`ai/followups/enrollments` POST e `.../[id]/cancel`
- * POST) exigem `manager`: um ATENDENTE humano não mexe na régua de retorno pela
+ * As rotas equivalentes (`automations/retornos/[id]/cancel` e o controle de
+ * execuções em `automation-rules/runs/[runId]/control`) exigem `manager`: um ATENDENTE humano não mexe na régua de retorno pela
  * tela. Deixar essas duas em `agent` daria à IA um poder que o produto não dá a
  * uma pessoa do mesmo papel — divergência na direção perigosa. Fechá-las em
  * `manager` tiraria do agente o que ele existe para fazer, e o invariante 4 da

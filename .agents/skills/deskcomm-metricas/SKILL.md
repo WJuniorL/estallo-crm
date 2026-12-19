@@ -1,6 +1,6 @@
 ---
 name: deskcomm-metricas
-description: 'Guia de análise das métricas de uma instalação do DeskcommCRM como um analista de dados experiente — conversão, funil, tempo de resposta, handoff, follow-ups, custo de IA, motivos de perda, horários de pico — lendo o banco por consultas agregadas sem dado pessoal. Use SEMPRE que alguém perguntar "como está o desempenho", "o agente está vendendo?", "por que a conversão caiu", "quanto estou gastando com IA", "onde o funil trava", "quantos atendimentos", "que horas os clientes mais falam", pedir relatório, dashboard ou análise estratégica das conversas, ou quiser saber se vale otimizar o prompt. Declara a régua de cada número, o fuso e o que não foi medido.'
+description: 'Guia de análise das métricas de uma instalação do DeskcommCRM como um analista de dados experiente — conversão, funil, tempo de resposta, handoff, automações, custo de IA, motivos de perda, horários de pico — lendo o banco por consultas agregadas sem dado pessoal. Use SEMPRE que alguém perguntar "como está o desempenho", "o agente está vendendo?", "por que a conversão caiu", "quanto estou gastando com IA", "onde o funil trava", "quantos atendimentos", "que horas os clientes mais falam", pedir relatório, dashboard ou análise estratégica das conversas, ou quiser saber se vale otimizar o prompt. Declara a régua de cada número, o fuso e o que não foi medido.'
 metadata:
   publico: dono do negócio, agência, operador
   leitura: SQL agregado via SUPABASE_DB_URL (pooler), nunca texto de mensagem
@@ -30,7 +30,7 @@ ao lado de cada número e transforma medida em decisão.
 - **Compare com uma referência.** Período anterior, outro agente, outro funil, ou a meta que a
   pessoa disse. Número solto não é análise.
 - **Termine em ação.** Cada achado vira uma hipótese e um próximo passo: ajustar prompt (guia
-  `deskcomm-prompt`), follow-up, horário do agente, base de conhecimento, equipe, ou "coletar
+  `deskcomm-prompt`), automações, horário do agente, base de conhecimento, equipe, ou "coletar
   mais 2 semanas".
 
 ## Passo 0 — onde está o dado e como chegar nele
@@ -53,7 +53,7 @@ antes de rodar qualquer coisa.
 Rode o bloco "panorama" de `references/consultas.md`: volume de mensagens recebidas por semana e
 por origem de resposta (IA, pessoa, celular), funil por origem com taxa de ganho sobre fechados e
 dias até ganhar, estagnação por etapa, handoffs (somando os dois runtimes), custo de IA por
-propósito com o furo de preço declarado, follow-ups por desfecho, conversas esperando resposta
+propósito com o furo de preço declarado, automações por desfecho, conversas esperando resposta
 agora. Apresente em uma tabela por bloco, com a régua embaixo.
 
 ## Passo 3 — aprofunde onde dói
@@ -64,7 +64,7 @@ agora. Apresente em uma tabela por bloco, com a régua embaixo.
 | "demora / cliente reclama" | 1ª resposta por hora do dia (IA × humano); conversas esperando agora; horários de pico × janela do agente | agente fora da janela nos horários de pico; humano assume e demora |
 | "o agente passa tudo para pessoa" | handoffs por agente; vetos por portão; casos por desfecho | prompt manda encaminhar demais; portão de promessa/vocabulário vetando |
 | "gasta muito com IA" | custo por propósito/modelo; custo por contato qualificado e por ganho; chamadas sem preço | classificadores em modelo caro; turno com prompt gigante; custo desconhecido em modelo fora da tabela de preços |
-| "follow-up não funciona" | desfecho por fluxo/versão; promessas de retorno com resposta em 48 h | esperas longas demais; mensagem genérica; muitos `esgotado` |
+| "a automação não funciona" | desfecho por regra (`automation_rule_runs`); promessas de retorno com resposta em 48 h | esperas longas demais; mensagem genérica; muitos `esgotado` |
 | "a base não responde" | consultas ao conhecimento: acertos, quase-acertos, limiar | material não cobre; limiar apertado |
 
 Cada achado: o número, a régua, a comparação, a hipótese, o próximo passo. As armadilhas que

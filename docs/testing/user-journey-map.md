@@ -1,3 +1,5 @@
+> ⚠️ **HISTÓRICO — descreve o motor de Follow-up, que foi REMOVIDO em 18/12/2026** (tabelas `followup_*`, `lib/followup/`, tela `/app/ai/followups`; migration 0752). Hoje existe **um motor só de automação, as Regras** (`lib/automation/`, `/app/automations`). O contrato vigente é [`docs/specs/automacoes-crm.md`](../specs/automacoes-crm.md). As jornadas e os achados abaixo que falam de fluxo, inscrição (`enrollment`) ou da tela de Follow-up foram medidos contra o motor antigo; a cobertura do motor novo é a das specs `tests/e2e/automacoes-*` e `lib/automation/*.test.ts`.
+
 > **Referência visual substituída (14/10/2026):** o único padrão vigente é o [Design System Estallo](../design-system/README.md). Cores, fontes, regras de marca e restrições estéticas herdadas neste documento não orientam novas implementações. Contratos técnicos e registros históricos permanecem em seu escopo; não copiar escolhas visuais do upstream.
 
 # Mapa de Jornadas & Testes E2E — Experiência do usuário em VPS fresca

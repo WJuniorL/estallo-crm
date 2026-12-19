@@ -1,5 +1,8 @@
 # W1-GATILHOS — relatório
 
+> ⚠️ **HISTÓRICO — descreve o motor de Follow-up, que foi REMOVIDO em 18/12/2026** (tabelas `followup_*`, `lib/followup/`, `/app/ai/followups`). Hoje há **um motor só, as Regras** (`lib/automation/`, `/app/automations`); o contrato vigente é [`docs/specs/automacoes-crm.md`](docs/specs/automacoes-crm.md). Leia como história.
+
+
 **Worktree:** `/Users/rafaelmelgaco/fv-gatilhos` · **Branch:** `fv/gatilhos` (de `feat/followup-vivo` = `4f89a0da`)
 **Autor:** DevGatilhos · **Data:** 2026-08-10
 

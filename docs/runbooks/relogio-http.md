@@ -4,7 +4,7 @@
 
 O caminho do produto é o self-host, e lá o agendador já vem junto: o serviço
 `scheduler` do compose bate cada rota na cadência do
-`docker/scheduler/entrypoint.sh` (follow-up, dreno, dispatcher, agenda…). Esse
+`docker/scheduler/entrypoint.sh` (automações, dreno, dispatcher, agenda…). Esse
 crontab é a **única** fonte de agendamento do produto, e
 `tests/unit/cron-routes-scheduled.test.ts` o mantém colado ao diretório
 `app/api/v1/cron/` nas duas direções: reprova rota de cron sem agendamento e
@@ -17,7 +17,7 @@ Aí o relógio precisa vir de fora, batendo `POST /api/v1/system/relogio/tick`.
 ### ⚠️ O relógio HTTP não substitui o `scheduler` — ele é um subconjunto
 
 O tick executa a lista `TAREFAS_DO_RELOGIO` de `lib/relogio/tarefas.ts`, que é o
-mínimo para follow-up, fila e dreno de eventos não pararem. O resto do crontab
+mínimo para automações, fila e dreno de eventos não pararem. O resto do crontab
 (agenda, dispatcher do agente, retenção, watchers…) **não roda** neste caminho.
 Para ver hoje, na sua árvore, o que fica de fora:
 
@@ -36,18 +36,18 @@ Sem nada batendo de poucos em poucos minutos:
 
 1. o lead responde "SIM" no WhatsApp;
 2. a mensagem entra no banco (inbox OK);
-3. o enrollment fica em `waiting_reply` / `cap_nome` para sempre.
+3. a execução da automação fica em `waiting_reply` para sempre.
 
-O endpoint `POST /api/v1/system/relogio/tick` drena eventos, aplica respostas
-inbound nos follow-ups e envia textos fixos pendentes. Quem precisa chamar
+O endpoint `POST /api/v1/system/relogio/tick` drena eventos, anda as
+automações (acorda quem espera resposta e dispara o passo seguinte de quem esperava um prazo). Quem precisa chamar
 esse endpoint a cada poucos minutos é um **cron de fora** — grátis.
 
 ## Pré-requisito: um só endereço para a UI e para o webhook
 
 O webhook do WAHA tem que bater na **mesma** instalação que serve a UI e
 `webhooks/in`. Se o domínio do webhook apontar para um deploy e a UI para
-outro, o tick anda numa instalação e o "SIM" chega na outra — o follow-up fica
-preso com a mensagem visível na inbox.
+outro, o tick anda numa instalação e o "SIM" chega na outra — a automação fica
+presa com a mensagem visível na inbox.
 
 Confirme nos logs: `POST /api/v1/webhooks/waha` e `POST /api/v1/webhooks/in`
 têm de chegar no mesmo lugar em que o tick bate.
@@ -105,14 +105,14 @@ curl -fsS -X POST \
 Nos logs da sua instalação, a cada batida:
 
 - `POST /api/v1/system/relogio/tick` → 200
-- quando há "SIM" preso: `[relogio] follow-up avancou por resposta inbound`
+- se alguma tarefa falhar: `[relogio] tarefa falhou` (com o id e o motivo)
 
-Na fila de follow-ups, o status sai de **Aguardando resposta**.
+Em *IA › Automações › Histórico de execuções*, a execução sai de **Aguardando resposta**.
 
 ## O que o tick faz (ordem)
 
-1. `event-log-drain` — consome `message.received` (reatividade do follow-up)
-2. `followup-flow-worker` — aplica texto inbound + claim de enrollments + envio fixo
+1. `event-log-drain` — consome `message.received` e os demais eventos (acorda as automações)
+2. `automation-worker` — anda as execuções vencidas (`fn_claim_due_automation_runs`), varre conversas paradas e roda as rotinas do minuto
 3. `routing-worker`
 4. `recover-stuck-messages`
 

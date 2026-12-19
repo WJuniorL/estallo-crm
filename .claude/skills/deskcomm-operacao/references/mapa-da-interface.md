@@ -19,7 +19,7 @@
 ## Agente de IA
 
 - **Agentes** — configuração e publicação dos agentes.
-- **Follow-ups** — fluxos de retomada.
+- **Automações** — regras QUANDO / SE / ENTÃO que agem sozinhas (com espera, resposta do cliente e histórico); absorveram o antigo Follow-up.
 - **Roteadores** — distribuição/intenção quando há mais de um agente.
 - **Provedores / Credenciais** — modelos e chaves de IA.
 - **Conhecimento** — FAQ/documentos usados no RAG.

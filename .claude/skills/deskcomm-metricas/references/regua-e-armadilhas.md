@@ -91,8 +91,8 @@ A entidade `demandas` nasceu depois das conversas; o histórico anterior foi pre
 `aberta_em = conversations.created_at`. Análises de tempo de vida de demanda misturam duas
 formas — corte pelo período posterior à existência da entidade, ou declare.
 
-## Follow-up: fluxo × promessa
+## Automação: regra × promessa
 
-Fluxos (`followup_enrollments`) registram desfecho (`converted`, `replied`, `exhausted`,
+Execuções de regra (`automation_rule_runs`) registram desfecho (`converted`, `replied`, `exhausted`,
 `opted_out`, `handoff`). Promessas de retorno do agente ("volto amanhã", `cron_jobs`) **não**
 registram desfecho — "respondeu em 48 h depois do retorno" é inferência, e este guia a declara.

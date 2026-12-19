@@ -51,7 +51,7 @@ Quem usa o mesmo número para vender e para a vida — família, fornecedor, ami
 ### 3.2 Marcar e desmarcar
 
 - Só gerente e dono (`requireRole("manager")`). Marcar grava quem marcou e quando; desmarcar grava quem desmarcou e quando.
-- Marcar cancela follow-up de fluxo pendente (mesmo comportamento do bloqueio: parada total, inclusive dormente).
+- Marcar cancela a automação em andamento do contato (mesmo comportamento do bloqueio: parada total, inclusive dormente). *(O motor de Follow-up que esta frase descrevia foi removido; vale o motor único de Regras, `docs/specs/automacoes-crm.md`.)*
 - Marcar cancela retorno avulso pendente. Hoje o retorno avulso só tem veto na hora do envio; para pessoal a spec decide: cancela na hora de marcar, para não deixar lixo pendente.
 - Marcar tira o contato da campanha com efeito de saída (marca saída sem remover a linha, como o pedido de saída faz).
 - Candidato de prospecção nativa que virar pessoal vira pulado (a prospecção não tem estado de bloqueio; pulado é o estado que diz não chamar mais).
@@ -73,7 +73,7 @@ Quem usa o mesmo número para vender e para a vida — família, fornecedor, ami
   - alerta no navegador (`useInboundMessageAlerts` → `entregarAviso` em `lib/notifications/deliver.ts` → `emitNotification` em `lib/notifications/emit.ts` + `playSound` em `lib/notifications/sounds.ts`);
   - inbox em tempo real (`useConversationsRealtime` em `hooks/inbox/useConversationsRealtime.ts` + `useMessagesRealtime` em `hooks/inbox/useMessagesRealtime.ts`, via `useRealtimeChannel`): a invalidação chega, mas a lista filtrada não mostra nada;
   - push no celular (`webPushInboundHandler` → `montarPayloadDeInbound` em `lib/notifications/push_payload.ts` → `enviarPushDaOrg` em `lib/notifications/web_push.ts`);
-  - follow-up quente (`aplicarEfeitosPosEntrada` → `acelerarPipelineDeEventos` → `followupReactivityHandler` em `lib/followup/reactivity.handler.ts` / `applyReactivityEvent` em `lib/followup/reactivity.ts` / `aplicarTextoNosFollowups` em `lib/followup/aplicar-inbound.ts`) e morno (`aplicarRespostasQueChegaram` em `lib/relogio/executar.ts`);
+  - automações (o motor não dispara regra nem acorda espera de contato pessoal: `runAutomationForEvent` em `lib/automation/engine.ts` e `acordarEsperasPorResposta`; provado em `lib/automation/contato-pessoal-no-motor.test.ts`);
   - campanha (`campanhaRespostaHandler` → `aplicarRespostaNaCampanha`: resposta de pessoal não carimba nada);
   - Jev (`processSentiment` → `medirClima` em `lib/ai/decisao/clima.ts` → `observarPedidos`/`avisarAEquipe` em `lib/ai/decisao/pedidos.ts` → `aiHandoffFromSentimentHandler` em `workers/ai-handoff-from-sentiment.handler.ts`): pessoal não entra no caminho e não cria item de revisão;
   - webhook externo (`automationRulesHandler` → `executeCallWebhook`: evento de pessoal não casa com regra);

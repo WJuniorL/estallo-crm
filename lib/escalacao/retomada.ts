@@ -221,9 +221,10 @@ export async function devolverAtendimentoAoAgente(
   }
 
   // (4) Sinal durável de fim do episódio. AWAITED, não fire-and-forget, pela
-  // mesma razão que a rota original documentava: é o ÚNICO produtor do sinal que
-  // retoma um follow-up pausado por passagem a humano (lib/followup/reactivity.ts).
-  // Perder aqui órfã o enrollment para sempre.
+  // mesma razão que a rota original documentava: é o ÚNICO produtor do sinal.
+  // Ele retomava o follow-up pausado por passagem a humano (motor removido). No motor
+  // de Automações a passagem a humano CANCELA a execução (`cancelar_com_humano`, lib/automation/politica.ts)
+  // em vez de pausá-la; o sinal segue sendo emitido para quem mais o consome.
   const { error: emitErr } = await supabase.rpc("emit_event", {
     p_event_type: "ai.handoff_resolved",
     p_entity_kind: "conversation",

@@ -583,7 +583,7 @@ roteamento e o handoff intencional do próprio agente não têm essa semântica.
 A fronteira de execução verifica o lease antes de efeitos e novamente após
 consultas assíncronas nos caminhos de reserva, alteração de card e envio.
 `approved_reply`, `transactional_delivery` e `operator_turn` seguem suas próprias
-autoridades. O follow-up em execução recebe no `event_log` um fato terminal de
+autoridades. O follow-up em execução (retorno agendado pela IA; o motor de Follow-up por fluxo foi removido em 18/12/2026) recebe no `event_log` um fato terminal de
 revogação com seu job e conversa, na mesma transação de Assumir. A guarda de
 lease (inclusive o envio inline) lê esse fato; devolver não o remove. A
 `fn_autonomous_turn_revoked`, exclusiva do servidor, mantém o predicado único por

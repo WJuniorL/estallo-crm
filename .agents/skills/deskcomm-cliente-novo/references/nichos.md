@@ -2,7 +2,7 @@
 
 Cada pacote traz: funil (as etapas que o onboarding já oferece, com o passo do agente), vocabulário,
 esqueleto de prompt preenchido, agentes e intenções do roteador (quando vale ter mais de um),
-follow-ups, perguntas de FAQ para pedir à pessoa, itens de memória, capacidades e promessas, e o
+automações, perguntas de FAQ para pedir à pessoa, itens de memória, capacidades e promessas, e o
 roteiro de teste. **Nada aqui é regra de negócio do cliente** — preço, prazo, política e horário
 vêm da triagem e dos documentos. Onde está entre chaves, preencha; onde não couber, corte.
 
@@ -58,12 +58,11 @@ Curto, uma pergunta por vez, sem termos técnicos. Emoji: não.
 consulta", "tem horário amanhã?") → Recepção; *procedimento estético/orçamento* ("quanto custa o
 botox", "quero fazer clareamento") → Comercial; fallback = Recepção; grudado = sim.
 
-**Follow-ups**: não monte à mão — em *IA › Follow-ups* clique **Começar de um modelo** e instale
-os quatro de clínica (consulta, exame, cirurgia, falta), que já trazem os prazos e os textos
-escritos. Quantas mensagens cada um manda e por quanto tempo acompanha está no próprio cartão
-da galeria — calculado do fluxo, então não envelhece. Instale só os que o cliente vai usar: clínica que não opera não precisa do de cirurgia.
-Depois de instalar, **publique** e ligue cada um no agente (campo *follow-ups que arma*) — sem
-isso o gatilho automático não dispara. Lembrete de consulta é a agenda, não follow-up.
+**Automações**: não monte à mão — em *IA › Automações › Templates*, categoria **Clínica**, use os
+modelos prontos (reagendar quem faltou, acompanhar depois do atendimento, parabéns no aniversário,
+avisar quando o lead parar na etapa). **Usar template** abre o editor preenchido e nada é salvo
+antes de salvar: escolha o canal, leia os textos na voz da clínica e **ative**. Instale só os que
+o cliente vai usar. Não há passo de ligar no agente. Lembrete de consulta é a agenda, não automação.
 
 **FAQ para pedir**: convênios aceitos; preço de consulta particular; como funciona o retorno;
 preparo para exames; endereço, estacionamento, horário; política de cancelamento; formas de
@@ -94,7 +93,7 @@ financiamento, não negocia valor de imóvel de terceiro, chama corretor para pr
 
 **Agentes e roteador**: "Locação" e "Vendas" no mesmo número é comum — intenções por *alugar*
 ("quero alugar", "tem apartamento para locar") e *comprar* ("financiar", "comprar", "MCMV");
-*proprietário quer anunciar* → humano. **Follow-ups**: silêncio 48 h em "Sei o que oferecer";
+*proprietário quer anunciar* → humano. **Automações**: silêncio 48 h em "Sei o que oferecer";
 depois da visita, 24 h: "o que achou?". **FAQ**: taxas e comissão; documentos para alugar;
 fiador/seguro-fiança; prazos; regiões atendidas. **Memória**: regiões, horário de visitas, quem
 atende cada região. **Teste**: "procuro 2 quartos até 400 mil na zona sul", "quero alugar", "tenho
@@ -116,7 +115,7 @@ compõe o preço); urgência (o que é possível). Limites: não fecha valor, n�
 chama uma pessoa para orçamento e visita técnica.
 
 **Roteador**: geralmente um agente só; com "Comercial" e "Suporte/pós-venda", intenção *problema
-com serviço já contratado* → Suporte. **Follow-ups**: 3 dias após "Orçamento enviado" sem
+com serviço já contratado* → Suporte. **Automações**: 3 dias após "Orçamento enviado" sem
 resposta: "ficou alguma dúvida?"; 7 dias: última tentativa e registrar motivo. **FAQ**: o que está
 incluso; prazo médio; garantia; pagamento; área de atendimento. **Memória**: serviços que não
 fazem; região; prazo padrão de orçamento. **Promessas**: desconto máximo; parcelas. **Teste**:
@@ -140,7 +139,7 @@ que está escrito). Limites: não promete resultado, não altera condições, ch
 negociação especial e suporte de aluno.
 
 **Roteador**: "Vendas" e "Suporte ao aluno" no mesmo número — intenção *já sou aluno* ("não
-consigo acessar", "meu login") → Suporte. **Follow-ups**: silêncio 24 h em "Quer entrar" (link +
+consigo acessar", "meu login") → Suporte. **Automações**: silêncio 24 h em "Quer entrar" (link +
 uma dúvida a mais?); 3 dias; fim de turma/lote como gatilho manual. **FAQ**: conteúdo e carga
 horária; certificado; acesso e prazo; garantia; formas de pagamento; suporte. **Memória**: datas
 de turma, bônus vigentes, política de reembolso. **Promessas**: desconto máximo; parcelas
@@ -163,7 +162,7 @@ de entrega por região; "tem desconto?" (tabela). Limites: não confirma estoque
 altera preço, chama uma pessoa para troca aprovada e problema com pedido pago.
 
 **Roteador**: "Vendas" e "Pós-venda" — intenção *pedido já feito* ("cadê meu pedido", "quero
-trocar") → Pós-venda. **Follow-ups**: "Aguardando pagamento" há 2 h: lembrete com o link; 24 h:
+trocar") → Pós-venda. **Automações**: "Aguardando pagamento" há 2 h: lembrete com o link; 24 h:
 última; "Escolhendo o produto" em silêncio 24 h: "ficou alguma dúvida sobre o {produto}?". **FAQ**:
 frete e prazo; troca/devolução; formas de pagamento; horário e endereço da loja física. **Memória**:
 prazo de despacho, transportadoras, regiões sem entrega. **Promessas**: desconto máximo; frete
@@ -261,7 +260,7 @@ processual) pode virar alerta automático pelo gatilho de campo de data do funil
 **Agentes e roteador**: um agente resolve a maioria dos escritórios (uma área de atuação). Com
 mais de uma área (ex. trabalhista e cível), use o **Roteador de Intenção** — cada área um agente,
 prompt e tipo de atendimento padrão próprios; senão o mesmo agente tenta cobrir áreas que
-não conhece direito. **Follow-ups**: silêncio 24 h em "Entendendo o caso"; no-show de consulta
+não conhece direito. **Automações**: silêncio 24 h em "Entendendo o caso"; no-show de consulta
 agendada. **FAQ para pedir**: áreas que atendem de fato; se cobram pela consulta inicial e
 quanto; documentos que a pessoa deve levar; como funciona o processo, em linhas gerais; forma de
 cobrança (fixo x êxito), se aplicável. **Memória**: áreas que NÃO atendem; horário de
@@ -284,7 +283,7 @@ texto final antes de publicar; o CRM não valida conteúdo jurídico.
 
 **Funil "Clientes"**: Novo contato → Já respondi → Entendendo a necessidade → Proposta enviada →
 Negociando → Fechou → Não fechou. Use o esqueleto de `prompt-do-agente.md`, o roteador só se houver
-dois papéis claros, follow-up de silêncio 24 h/72 h, FAQ com as 10 perguntas mais frequentes que a
+dois papéis claros, automação de silêncio 24 h/72 h, FAQ com as 10 perguntas mais frequentes que a
 pessoa listar, memória com horário, região e o que não fazem.
 
 ---

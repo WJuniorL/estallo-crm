@@ -2,7 +2,7 @@
   "schema_version": 1,
   "diagram_type": "fluxo",
   "meta": {
-    "titulo": "Modelos prontos de follow-up (clínica)",
+    "titulo": "[HISTÓRICO — motor removido em 18/12/2026] Modelos prontos de follow-up (clínica)",
     "pergunta": "Como uma clínica recém-instalada passa a ter follow-up sem desenhar um grafo?",
     "resumo": "O catálogo é dado do produto. A galeria manda só o id do modelo; a rota valida o grafo do catálogo e grava um ponteiro RASCUNHO com o gatilho armado. Publicar e armar no agente continuam sendo atos de gente — e quando o segundo não acontece, quem denuncia é o cron `followup-sem-agente`, que abre um aviso na Central e o FECHA sozinho quando o vínculo aparece."
   },

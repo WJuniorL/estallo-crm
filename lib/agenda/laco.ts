@@ -88,7 +88,7 @@ export function atividadeDaTransicao(
  * `completed` e `no_show` (#1612) saem AQUI, da TRANSIÇÃO — e não de
  * `appointment.outcome_confirmed`, que continua existindo e continua sendo
  * consumido só pelo acompanhamento de presença
- * (`lib/followup/gatilho-presenca.handler.ts`).
+ * (hoje a confirmação de presença roda em `lib/automation/rotinas-do-minuto.ts`).
  *
  * Medido em `fn_appointment_change` (baseline): o RPC emite
  * `appointment.outcome_confirmed` SOMENTE quando `a.status='no_show'` — nunca

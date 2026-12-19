@@ -420,7 +420,7 @@ export async function sincronizaEstagioDoAgente(
   //
   // `crm_lead_activities` conta a história na timeline do card: é para humano.
   // `event_log` é o que ACIONA quem reage — `lib/automation/engine.handler.ts`
-  // (regras do tenant) e `lib/followup/gatilho-etapa.ts` consomem
+  // (regras do tenant — o único motor de automação) consome
   // `lead.stage_changed`, e as três rotas HTTP de movimento
   // (`leads/[id]/move`, `moveLeadHandler`, `leads/bulk`) sempre o emitiram.
   //

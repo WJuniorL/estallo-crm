@@ -154,7 +154,7 @@ superfície boa e cobrança de completude.
 | # | pergunta | resposta |
 |---|---|---|
 | 1 | quem me alimenta? | ingest do WAHA (`lib/waha/`), na primeira inbound |
-| 2 | quem eu alimento? | kanban, timeline do lead, Operador (spec 16), motor de follow-up, Radar de Risco |
+| 2 | quem eu alimento? | kanban, timeline do lead, Operador (spec 16), Automações (`lib/automation/`), Radar de Risco |
 | 3 | que registro emito? | `crm_lead_activities` (nascimento e cada movimentação, com evidência) |
 | 4 | onde apareço na tela? | card no kanban + linha na timeline do contato |
 | 5 | por qual porta? | `/app/kanban` (já registrada) |

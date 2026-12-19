@@ -87,6 +87,13 @@ const TELAS = ["/app/inbox", "/app/kanban", "/app/contacts", "/app/metrics", "/a
  */
 const DADO_DO_TENANT = new Set([
   "Entregue", // crm_stages.name, do seed de e2e
+  // Funil que toda organização nova recebe (migration 0758): nome em crm_pipelines.name e
+  // etapas em crm_stages.name. O produto os mostra como foram cadastrados.
+  "Funil de vendas", // crm_pipelines.name
+  "Novo lead", // crm_stages.name
+  "Qualificado", // crm_stages.name
+  "Proposta enviada", // crm_stages.name
+  "Ganho", // crm_stages.name
 ]);
 
 const CHAVES_QUE_MUDAM = new Set(

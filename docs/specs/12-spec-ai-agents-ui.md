@@ -204,9 +204,9 @@ Na edição da versão, a seção **Follow-up** expõe controles independentes:
   campo ausente em versões antigas é mostrado como habilitado. Desligá-lo oculta
   a criação pontual pelo Conversador e Operador, sem retirar consulta ou
   cancelamento de retornos existentes.
-- `enabled` e `flow_pointer_ids`: continuam controlando somente os fluxos
-  automáticos publicados. O controle de callbacks não desmarca esses campos nem
-  apaga a seleção de fluxos.
+- `enabled` e `flow_pointer_ids`: campos dormentes do motor de Follow-up (removido em
+  18/12/2026). Não há mais seletor de fluxos na tela do agente; o valor gravado em
+  versões antigas é preservado, e nada o lê.
 
 O PATCH envia somente a propriedade alterada dentro de `followup`; o servidor
 preserva as demais propriedades da versão.

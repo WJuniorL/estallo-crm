@@ -1,5 +1,8 @@
 # CRM Automações — Fluxos visuais
 
+> ⚠️ **HISTÓRICO — descreve o motor de Follow-up, que foi REMOVIDO em 18/12/2026** (tabelas `followup_*`, `lib/followup/`, `/app/ai/followups`). Hoje há **um motor só, as Regras** (`lib/automation/`, `/app/automations`); o contrato vigente é [`docs/specs/automacoes-crm.md`](../../../docs/specs/automacoes-crm.md). Leia como história.
+
+
 **Slug:** `crm-automacao-fluxos`
 **Status:** Draft (aguardando aprovação)
 **Data:** 2026-08-22

@@ -24,13 +24,13 @@ reescrevem por cima.
 **Regra de precedência quando dois docs discordam:**
 `CLAUDE.md` (doutrina) > `docs/specs/` (contrato técnico) > `docs/prd/` (intenção) >
 `HANDOFF-*.md` (estado de sessão) > README. Se achou divergência, corrija a fonte
-de menor precedência e registre. Para identidade visual, consultar sempre o [Design System Estallo](design-system/README.md); decisões visuais históricas do upstream foram substituídas.
+de menor precedência e registre. **Documento sobre um motor removido não tem precedência nenhuma sobre o código:** tudo que fala de `lib/followup/`, tabelas `followup_*`, fluxograma de follow-up, `crm_enroll_followup_flow` ou da rota `/app/ai/followups` é histórico — para automação vale [`specs/automacoes-crm.md`](specs/automacoes-crm.md). Para identidade visual, consultar sempre o [Design System Estallo](design-system/README.md); decisões visuais históricas do upstream foram substituídas.
 
 ---
 
 ## 1. Comece por aqui
 
-Plano de evolução em discussão: [Automações do CRM — implementação por fases e homologação local](superpowers/plans/2026-10-18-automacoes-crm.md). O documento descreve trabalho futuro; não representa funcionalidades já entregues.
+**Automações — o motor único (em produção desde 17/12/2026):** o contrato vigente é [`specs/automacoes-crm.md`](specs/automacoes-crm.md). Existe **um** motor (Regras, `lib/automation/`); o motor de Follow-up (fluxograma, tabelas `followup_*`) foi removido em 18/12/2026. O [plano por fases de 18/10/2026](superpowers/plans/2026-10-18-automacoes-crm.md) e os handoffs de follow-up são **histórico**: não descrevem o que roda.
 
 | Doc                                                               | Para quê                                                                                                                                                                                                                             |
 | ----------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
@@ -77,6 +77,7 @@ Detalham schema SQL e payloads exatos. **Consulte antes de modelar qualquer cois
 | [`specs/11`](specs/11-spec-mcp-server-internal.md)                         | MCP server interno + catálogo de tools                                                                                                    |
 | [`specs/12`](specs/12-spec-ai-agents-ui.md)                                | UI dos AI Agents                                                                                                                          |
 | [`specs/13`](specs/13-spec-governanca-atendimento.md)                      | Governança de atendimento (épico G1–G6)                                                                                                   |
+| [`specs/automacoes-crm`](specs/automacoes-crm.md) | **Automações — o motor único (Regras)**: gatilhos, ações, execução durável, API, telas. O motor de Follow-up foi removido; este é o contrato vigente |
 | [`specs/23`](specs/23-spec-departamentos-e-permissoes.md) | Departamentos e permissões individuais: visibilidade por módulo, excluir/exportar, canais e funis (migration 0751) |
 | [`specs/14`](specs/14-contrato-governanca-agentes-externos.md)             | Contrato para agentes de IA externos                                                                                                      |
 | [`specs/15`](specs/15-spec-casos-humanos.md)                               | Casos humanos (IA delega a humano)                                                                                                        |
@@ -112,7 +113,7 @@ Detalham schema SQL e payloads exatos. **Consulte antes de modelar qualquer cois
 | [`research/architecture-diagrams.md`](research/architecture-diagrams.md)                                                     | Diagramas de arquitetura                                                                                                                                                                                                                   |
 | [`research/extensoes/`](research/extensoes/README.md)                                                                        | Plataforma de extensões — arquitetura aprovada, bancada concluída e primeira integração provada em tela; acompanha PROG-021                                                                                                                |
 | [`research/reference-synthesis.md`](research/reference-synthesis.md)                                                         | Arquitetura herdada da referência WAHA                                                                                                                                                                                                     |
-| [`research/followup-reference-mining.md`](research/followup-reference-mining.md)                                             | Pesquisa do motor de follow-up                                                                                                                                                                                                             |
+| [`research/followup-reference-mining.md`](research/followup-reference-mining.md)                                             | Pesquisa do motor de follow-up (**histórico**: motor removido, ver [`specs/automacoes-crm.md`](specs/automacoes-crm.md))                                                                                                                                                                                                             |
 | [`threat-model.md`](threat-model.md)                                                                                         | **Superfície de ataque real do self-host**                                                                                                                                                                                                 |
 | [`alertas-de-seguranca-triados.md`](alertas-de-seguranca-triados.md)                                                         | Razão de cada alerta **descartado** no painel do GitHub, e o que a varredura por classe achou que o scanner não vê                                                                                                                         |
 

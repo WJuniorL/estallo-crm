@@ -32,7 +32,7 @@
    via hoje sem mudança no produto.
 3. **Alternativa por MCP** (sem SQL): um token `dsk_…` criado em Configurações › Tokens de API com
    o escopo `mcp:read` apenas (sem `role:*`) dá acesso a listas prontas — fila de atendimento,
-   leads em risco, casos, follow-ups, propostas de melhoria. Serve para um retrato, não para as
+   leads em risco, casos, automações, propostas de melhoria. Serve para um retrato, não para as
    análises de funil e custo. Atenção: as ações de leitura de contato e conversa do MCP **devolvem
    dado pessoal** — não as use para análise.
 

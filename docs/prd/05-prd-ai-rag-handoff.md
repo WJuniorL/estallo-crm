@@ -332,7 +332,9 @@ A decidir em `docs/specs/05-spec-ai-rag-handoff.md`:
 
 ---
 
-## Anexo — Sistema de Follow-up Inteligente (2026-07)
+## Anexo — Sistema de Follow-up Inteligente (2026-07) — HISTÓRICO
+
+> ⚠️ **Este anexo descreve um motor que foi REMOVIDO** (tabelas `followup_*`, `lib/followup/`, cron `followup-flow-worker`, tela `/app/ai/followups`): ele foi absorvido pelas Regras em 18/12/2026 (migration 0752). **O contrato vigente é [`docs/specs/automacoes-crm.md`](../specs/automacoes-crm.md).** Os retornos agendados pela IA ("te chamo dia 30") continuam, em `lib/retornos/`. Leia o que segue como história, não como estado.
 
 > Contrato detalhado: `docs/superpowers/specs/2026-07-21-followup-system-design.md`.
 > Pesquisa de referência (odysseus/hermes/openclaw + autópsia TomikCRM): `docs/research/followup-reference-mining.md`.

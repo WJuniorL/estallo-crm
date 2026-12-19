@@ -1,5 +1,8 @@
 # A ponte entre agendamento, follow-up e Radar
 
+> ⚠️ **HISTÓRICO — descreve o motor de Follow-up, que foi REMOVIDO em 18/12/2026** (tabelas `followup_*`, `lib/followup/`, tela `/app/ai/followups`; migration 0752). Hoje existe **um motor só de automação, as Regras** (`lib/automation/`, `/app/automations`). O contrato vigente é [`docs/specs/automacoes-crm.md`](../specs/automacoes-crm.md). A ponte de agendamento hoje roda pelo `automation-worker` (rotinas do minuto: confirmação de presença).
+
+
 Contrato implementado na Task6 da comunidade 360, migration 0224. A auditoria CAL-W0-PONTE de 2026-08-30 apontava uma régua sem consumidores; este documento agora descreve o enxerto executável. Histórico e medições anteriores permanecem no Git.
 
 ## Presença e tempo

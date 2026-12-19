@@ -91,6 +91,9 @@ export type InboxKind =
   // esse vínculo os produtores saem por `pointers_armados = 0` em silêncio —
   // `active` na tela, morto no motor. Quem abre e quem FECHA é o mesmo cron
   // (`followup-sem-agente`): o aviso some sozinho quando o vínculo aparece.
+  // ⚠️ SEM EMISSOR desde 18/12/2026: o motor de Follow-up foi removido (migration 0752) e a
+  // regra ativa dispara sozinha, sem "armar" em agente. O valor fica só porque pode haver
+  // aviso antigo no banco. Ver docs/specs/automacoes-crm.md.
   | 'followup_sem_agente'
   // (migration 0500) Pedido para falar com uma pessoa ou para parar de receber
   // mensagens percebido na conversa, com "Avisar a equipe". Um por conversa e

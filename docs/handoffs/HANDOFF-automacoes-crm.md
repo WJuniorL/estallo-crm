@@ -1,5 +1,8 @@
 # Automações do CRM — progresso de implementação
 
+> ⚠️ **HISTÓRICO — descreve o motor de Follow-up, que foi REMOVIDO em 18/12/2026** (tabelas `followup_*`, `lib/followup/`, tela `/app/ai/followups`; migration 0752). Hoje existe **um motor só de automação, as Regras** (`lib/automation/`, `/app/automations`). O contrato vigente é [`docs/specs/automacoes-crm.md`](../specs/automacoes-crm.md). Leia como história, não como estado.
+
+
 Objetivo: executar integralmente o [plano aprovado](../superpowers/plans/2026-10-18-automacoes-crm.md), sem deploy. As fases 0 e 8 são preparação e homologação; as sete fases de implementação são 1–7. Nenhuma etapa pode ser considerada concluída apenas por testes unitários quando exigir banco ou prova pela tela.
 
 **Estado atual:** fases 0/1 validadas nos recortes locais registrados; fase 2 em andamento. O Docker já está funcionando. Os registros abaixo são cronológicos: os bloqueios antigos de Docker foram superados, conforme as seções finais. Não há histórico/canvas de execução, variáveis, recuperação ou portabilidade entregues ainda.

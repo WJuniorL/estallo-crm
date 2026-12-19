@@ -1,5 +1,8 @@
 # HANDOFF — Follow-up Vivo
 
+> ⚠️ **HISTÓRICO — descreve o motor de Follow-up, que foi REMOVIDO em 18/12/2026** (tabelas `followup_*`, `lib/followup/`, tela `/app/ai/followups`; migration 0752). Hoje existe **um motor só de automação, as Regras** (`lib/automation/`, `/app/automations`). O contrato vigente é [`docs/specs/automacoes-crm.md`](../specs/automacoes-crm.md). Leia como história, não como estado.
+
+
 > Documento vivo da missão "otimizar o sistema de follow-ups". Atualizado a **cada
 > avanço, interrupção, bug encontrado, bug corrigido e pendência**. Quem retoma
 > esta missão lê este arquivo primeiro e não precisa de mais nada.

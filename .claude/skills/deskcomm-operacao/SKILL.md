@@ -27,7 +27,7 @@ para uma skill especializada quando a pergunta deixar de ser operação cotidian
 
 - Instalar, atualizar, VPS, domínio, Supabase, WhatsApp quebrado ou recuperação:
   `deskcomm-instalar`.
-- Montar o CRM para um cliente/nicho, configurar agentes, roteadores, follow-ups e conhecimento:
+- Montar o CRM para um cliente/nicho, configurar agentes, roteadores, automações e conhecimento:
   `deskcomm-cliente-novo`.
 - O agente responde errado, escala demais ou não usa ferramentas:
   `deskcomm-prompt`.

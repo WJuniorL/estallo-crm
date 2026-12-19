@@ -328,6 +328,18 @@ ou qualquer arquivo à mão. Se exigir, não entra: vira issue com plano de
 migração e vai para uma major.
 ---
 
+## Automações — UM motor só (DOUTRINA, desde 18/12/2026)
+
+Contrato completo em [`docs/specs/automacoes-crm.md`](docs/specs/automacoes-crm.md). O que importa antes de mexer:
+
+1. **Existe um motor de automação: as Regras** (`lib/automation/`, tabelas `automation_rules`, `automation_rule_runs`, `automation_run_steps`, tela `/app/automations`, cron `automation-worker` 1×/min). O antigo motor de **Follow-up** (`lib/followup/`, `followup_flow_*`, `followup_enrollments`, `/app/ai/followups`) **foi removido por inteiro** (migration 0752). Não recriar, não citar como existente, não escrever consulta nem código contra essas tabelas — `tests/unit/motor-de-followup-nao-volta.test.ts` reprova o retorno. `/app/ai/followups/*` só redireciona (308) para `/app/automations`.
+2. **Gatilhos e ações têm fonte única** em `lib/schemas/webhooks.ts` (`ENTIDADE_ESPERADA_POR_GATILHO`, `acoesFixas`, `acoesDeEspera`). Gatilho ou ação nova entra ali e no executor (`lib/automation/run-executor.ts`); a lista nunca é copiada à mão em outro lugar.
+3. **Regra com espera é execução durável** (`wait`, `wait_for_reply`): o run guarda o snapshot das ações, reserva o passo antes do efeito e **nunca reenvia** um passo que ficou no meio. Uma execução viva por contato.
+4. **O nome "follow-up" ainda existe em três lugares que NÃO são o motor:** os *retornos agendados pela IA* (`lib/retornos/`, `cron_jobs` com `job_kind='followup_turn'`, ferramentas `crm_schedule_followup`/`crm_cancel_followup`/`crm_list_followups`), os *templates* de regra e campos dormentes do schema do agente. **Fluxos de atendimento** (`/app/ai/atendimento`, `lib/roteiros/`, `service_scripts*`) também não são automação.
+5. O agente inicia uma regra com `crm_start_automation` (substituiu `crm_enroll_followup_flow`); o Otis cria e edita regras (nascem desligadas, com confirmação).
+
+---
+
 ## Como rodar local
 
 ```bash
@@ -532,7 +544,7 @@ apagar a variável `EXECUTOR_PROPRIO` — os jobs novos voltam na hora para o Gi
 a regra é recusada com 422 e uma regra comum no mesmo formato é aceita) — a integração em lote da
 triagem (`triagem/TRIAGEM.md` §3-quinquies) é o que cumpre esse papel.
 
-Ao mexer em schema, RLS, RBAC, atribuição, escopo, roteamento, follow-up, webhooks ou automações: rode `pnpm test:db` **localmente** antes de abrir PR. É o único caminho que exercita o `baseline.sql` que o self-hoster realmente aplica.
+Ao mexer em schema, RLS, RBAC, atribuição, escopo, roteamento, automações (Regras), retornos agendados, webhooks: rode `pnpm test:db` **localmente** antes de abrir PR. É o único caminho que exercita o `baseline.sql` que o self-hoster realmente aplica.
 
 ---
 
@@ -684,7 +696,7 @@ naquele clone — no Claude Code a skill GLOBAL vence a do projeto com o mesmo n
 
 - `deskcomm-instalar` — instalar, atualizar ou consertar a instalação numa VPS
 - `deskcomm-operacao` — usar o CRM no dia a dia, encontrar telas, fluxos e configurações pela interface
-- `deskcomm-cliente-novo` — configurar o CRM para um cliente ou nicho (agentes, roteadores, follow-ups, conhecimento)
+- `deskcomm-cliente-novo` — configurar o CRM para um cliente ou nicho (agentes, roteadores, automações, conhecimento)
 - `deskcomm-metricas` — desempenho, conversão, custo de IA, funil, relatório
 - `deskcomm-prompt` — afinar o prompt de um agente que não performa
 - `deskcomm-contribuir` — o espelho da triagem, antes do PR; fica quieto para o mantenedor

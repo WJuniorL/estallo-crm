@@ -40,12 +40,12 @@ Desconto sobre seis ou doze mensalidades, arredondado para baixo em reais inteir
 | Conexões                  |         3 |           10 |           50 |
 | Pipelines / etapas        |     5 / 8 |      20 / 15 | ilimitado / 25 |
 | Leads                     |     5 mil |      100 mil |      500 mil |
-| Automações do CRM         |         8 |           20 |           80 |
+| Automações (regras)       |         8 |           20 |           80 |
 | Webhooks de entrada       |         3 |           15 |           80 |
 | API REST (token `dsk_`)  |       não |          sim |          sim |
 | Teto de IA por mês        |   US$ 10  |      US$ 25  |      US$ 60  |
 
-Sem MCP como recurso comercial. Todos os limites são aplicados no banco (gatilhos `trg_trava_*_do_plano`, migration 0718) e a API por `fn_plano_libera_api`. Fonte dos valores: `lib/planos/catalogo.ts`; quem grava as nove linhas em `cobranca_planos` é `scripts/cobranca-planos-estallo.ts`. Depois disso vale o banco, editável em /admin/cobranca › Planos.
+Sem MCP como recurso comercial. Todos os limites são aplicados no banco (gatilhos `trg_trava_*_do_plano`, migration 0718) e a API por `fn_plano_libera_api`. O limite de automações conta as linhas de `automation_rules` (o motor único, ver [`specs/automacoes-crm.md`](specs/automacoes-crm.md); migration 0749). Fonte dos valores: `lib/planos/catalogo.ts`; quem grava as nove linhas em `cobranca_planos` é `scripts/cobranca-planos-estallo.ts`. Depois disso vale o banco, editável em /admin/cobranca › Planos.
 
 Para ativar: ligar o módulo em /admin/sistema, conectar a chave restrita da Stripe em /admin/cobranca › Conexão, rodar o script dos planos. Empresas que já existem ficam isentas (sem plano, sem limite) até o dono atribuir um plano a cada uma. Quem se cadastra começa o teste grátis no Profissional mensal.
 

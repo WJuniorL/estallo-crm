@@ -54,13 +54,13 @@ o "por quê" está ao lado para você explicar quando a pessoa hesitar. Registre
 | Quem atende quando não dá para saber? | agente de fallback |
 | O cliente fica com o mesmo agente na conversa? | modo "grudado" (sticky) |
 
-## 7. Os follow-ups
+## 7. As automações de retomada
 
 | pergunta | por quê |
 |---|---|
-| O que fazer quando o cliente some no meio (após quanto tempo, quantas vezes, com que mensagem)? | gatilho por silêncio + esperas + mensagens; no máximo o que o número aguenta |
-| Situações próprias do nicho: faltou à consulta, abandonou o pagamento, não respondeu o orçamento | gatilhos de no-show, mudança de etapa, caso aberto |
-| O que **para** o follow-up (respondeu, pediu humano, pediu para parar) | política de handoff e cancelamento por resposta |
+| O que fazer quando o cliente some no meio (após quanto tempo, quantas vezes, com que mensagem)? | regra com gatilho de conversa parada (`conversation.silent_for`) + esperas + mensagens; no máximo o que o número aguenta |
+| Situações próprias do nicho: faltou à consulta, abandonou o pagamento, não respondeu o orçamento | gatilhos de no-show, mudança de etapa, lead parado na etapa |
+| O que **para** a automação (respondeu, pediu humano, pediu para parar) | opções *cancelar ao responder* e *cancelar com humano* da regra; opt-out bloqueia por si |
 
 ## 8. Conhecimento
 

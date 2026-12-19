@@ -45,7 +45,7 @@ A linha diz **qual** variável falta. Corrija o `.env` e `docker compose -f dock
 **"Quase lá — falta o app responder"** no fim da instalação: mesma coisa, corrija e suba; não rode
 `down -v`.
 
-**Automações e follow-ups nunca disparam.** O cron que puxa a fila não está instalado (instalação
+**Automações nunca disparam.** O cron que puxa a fila não está instalado (instalação
 muito antiga ou `crontab` removido). `crontab -l | grep event-log-drain` deve mostrar uma linha; se
 não, `bash vps-setup-kit/update.sh` reinstala. Teste na mão:
 `source .env && curl -s -H "Authorization: Bearer ${INTERNAL_SECRET}" "${NEXT_PUBLIC_APP_URL}/api/v1/cron/event-log-drain"`

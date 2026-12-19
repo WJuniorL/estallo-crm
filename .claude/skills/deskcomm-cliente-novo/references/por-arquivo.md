@@ -4,7 +4,7 @@
 
 - A chave de API (`dsk_…`, tela Configurações › Tokens de API) vale **só** na porta do MCP
   (`/api/mcp`). O MCP tem ações de operação (leads, mensagens, agenda, casos, memória), **nenhuma**
-  de configuração: não cria agente, versão, roteador, follow-up, fonte de conhecimento nem
+  de configuração: não cria agente, versão, roteador, automação, fonte de conhecimento nem
   credencial.
 - Todas as rotas de configuração (`/api/v1/ai/**`, `/api/v1/pipelines/**`) exigem **sessão de admin
   por cookie** — a mesma que a tela usa — e recusam sessão sem o segundo fator quando a pessoa tem

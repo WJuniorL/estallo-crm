@@ -1,5 +1,8 @@
 # FV-W1-FILA — o dossiê do follow-up e a intervenção humana
 
+> ⚠️ **HISTÓRICO — descreve o motor de Follow-up, que foi REMOVIDO em 18/12/2026** (tabelas `followup_*`, `lib/followup/`, tela `/app/ai/followups`; migration 0752). Hoje existe **um motor só de automação, as Regras** (`lib/automation/`, `/app/automations`). O contrato vigente é [`docs/specs/automacoes-crm.md`](../specs/automacoes-crm.md). Leia como história, não como estado.
+
+
 **Branch:** `fv/fila` · **Base:** `4f89a0da` · **4 commits** · **Migration:** 0145
 
 ---

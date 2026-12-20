@@ -647,6 +647,37 @@ describe("send_whatsapp_message — gatilhos de aniversário e de agenda (#2326)
     expect(encontradas[0]!.contact_id).toBe(CONTACT_ID);
   });
 
+  it("11. conversation.silent_for (conversa parada) sem origem: emit_event carimba e a ação envia, e login não forja o evento", async () => {
+    vi.setSystemTime(new Date("2026-07-17T13:00:00Z"));
+    await ensureConversation(admin, GOV_ORG, CONTACT_ID, SESSION_ID);
+
+    const eventoId = emitirSemOrigem("conversation.silent_for", "contact", CONTACT_ID, { minutos: 60 });
+    expect(
+      lastLine(sql(`select payload->'service_origin'->>'kind' from public.event_log where id = '${eventoId}';`)),
+    ).toBe("command");
+
+    const executor = getAction("send_whatsapp_message")!;
+    const result = await executor.execute(
+      baseCtx({
+        event: { id: eventoId } as unknown as EventRow,
+        context: { contact: { id: CONTACT_ID, is_blocked: false, phone_number: "+5511999990001", name: "Ana" } },
+      }),
+      { channel_session_id: SESSION_ID, template: "Ainda posso ajudar, {{contact.name}}?" },
+    );
+    // O defeito era `failed` com `service_boundary_stale` em todo envio da regra.
+    expect(result.status).toBe("postponed");
+    expect(result.detail?.reason).toBe("waha_not_configured");
+
+    // Quem tem login não emite o tipo: só o cron (sem sessão) o emite.
+    expect(() =>
+      sql(`
+        select set_config('request.jwt.claims', '{"sub":"00000000-0000-4000-8000-0000000000aa","role":"authenticated"}', false);
+        set role authenticated;
+        select public.emit_event('conversation.silent_for','contact','${CONTACT_ID}','{}'::jsonb,'{}'::jsonb,'${GOV_ORG}');
+      `),
+    ).toThrow(/reserved_message_received/);
+  });
+
   it("10. os seis appointment.* resolvem a fronteira de origem (sem service_event_origin_unsupported)", async () => {
     vi.setSystemTime(new Date("2026-07-17T13:00:00Z"));
     await ensureConversation(admin, GOV_ORG, CONTACT_ID, SESSION_ID);

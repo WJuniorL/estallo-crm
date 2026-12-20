@@ -34,6 +34,10 @@
  * (`#1c1a16` → `#26333d`) e o do texto secundário (`#7d786c` → `#647480`). Nenhum
  * caractere de texto mudou: a regravação aplicou o mapeamento medido sobre o diff, e o diff
  * com as cores neutralizadas era vazio. O botão do e-mail segue `#2f6f4e`.
+ *
+ * Quinta exceção deliberada (troca de paleta do DS v2.3): as mesmas três fixtures foram
+ * regravadas só na COR — `#26333d` → `#161627` (tinta) e `#647480` → `#626276` (texto
+ * secundário), os neutros da nova régua. Nenhum caractere de texto mudou.
  */
 import { readFileSync } from "node:fs";
 import { join } from "node:path";

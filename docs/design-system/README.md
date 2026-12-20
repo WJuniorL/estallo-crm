@@ -1,10 +1,10 @@
 # Design System Estallo — padrão do Estallo CRM
 
-**Status: vigente. Revisão: 14/10/2026.** O Design System da Estallo é a única referência visual do produto. Vale para todas as telas novas e próximos redesenhos; não existe um padrão diferente para módulos internos.
+**Status: vigente. Revisão: 20/12/2026 (troca de paleta e logo).** O Design System da Estallo é a única referência visual do produto. Vale para todas as telas novas e próximos redesenhos; não existe um padrão diferente para módulos internos.
 
 ## Origem e precedência
 
-A referência fornecida pelo proprietário é o **Estallo Brand System v1.0**, no arquivo `C:\Projetos Claude\estallo\Design System\Estallo Brand System.dc.html`, com os assets da mesma pasta. Seus fundamentos estão registrados neste conjunto de documentos para que o desenvolvimento não dependa dessa pasta local.
+A referência fornecida pelo proprietário é o **Estallo Design System** (`Estallo-Design-System_CORRETO-atualizado.html`, seções "Paleta de cor" e "Tokens e tema") e o kit de logos em SVG. Seus fundamentos estão registrados neste conjunto de documentos para que o desenvolvimento não dependa dessa pasta local.
 
 Este conjunto aplica o Brand System ao CRM, sob a doutrina de `CLAUDE.md`. Specs, planos, handoffs e exemplos antigos não podem restaurar escolhas visuais herdadas. Seus contratos técnicos, permissões e jornadas continuam válidos dentro de seu escopo.
 
@@ -12,11 +12,12 @@ Este conjunto aplica o Brand System ao CRM, sob a doutrina de `CLAUDE.md`. Specs
 
 - Marca fixa Estallo CRM com símbolo e logotipo oficiais. A empresa ativa é contexto da conta, sem substituir a identidade da plataforma.
 - Sora para títulos, Manrope para leitura e controles, JetBrains Mono para dados técnicos.
-- Estallo Blue para ação, Estallo Green para resultado e Ink para texto e navegação. Temas claro e escuro com contraste verificado.
-- No tema escuro, o fundo de ações azuis é `#085A7F`; azul claro não recebe texto branco. Texto sobre o Estallo Blue (botão primário, chip de ação, item ativo) é **sempre branco**, nos dois temas (`--color-accent-fg: #ffffff` em `app/globals.css`). Decisão do dono em 2026-10-14: texto escuro sobre azul tinha razão de contraste maior, mas leitura pior aos olhos — a escolha é deliberada, não descuido.
-- A regra vale para **qualquer fundo azul**, não só o token (decisão do dono em 2026-10-15): cor de etiqueta, cor de etapa do funil, `hover`/`focus`/selecionado em `bg-accent`/`bg-primary`. Fundo sólido azul sempre leva `text-accent-foreground` (ou `text-white`) junto; cor dinâmica passa por `frenteSobreCor()` em `lib/branding/contraste.ts`, que devolve branco para azul e a régua de contraste para as demais cores. A exceção são os tons **pastel** (accent-50…200, `bg-accent-soft`): neles o texto segue escuro. Não usar `hover:bg-accent` como realce neutro (idioma do shadcn): para realce neutro, `bg-surface-elevated`.
+- Obsidiana `#01000F`, Lima `#ACFA04` e Verde funcional `#435F00`. Verde funcional para ação (botões, balões enviados, item selecionado); Obsidiana para texto e fundo escuro; temas claro e escuro com contraste verificado. Valores, papéis e a lista dos degraus derivados: [02 — Paleta](02-palette-estallo.md).
+- **O Lima é discreto**: só em detalhe pequeno (sublinhado de 2px de aba, barra lateral, foco e texto de realce no tema escuro). Nunca em botão, balão de chat, fundo grande ou contorno de elemento, e nunca como texto ou elemento relevante no tema claro (1,28:1 sobre branco). Token: `--color-signal`.
+- Texto sobre fundo de ação (`--color-accent-fg`) é **sempre branco**, nos dois temas. A regra vale para qualquer fundo de ação, não só o token: cor dinâmica de etiqueta ou de etapa passa por `frenteSobreCor()` em `lib/branding/contraste.ts`. Nos tons pastel (`accent-50…200`, `bg-accent-soft`) o texto segue escuro. Não usar `hover:bg-accent` como realce neutro: para isso, `bg-surface-elevated`.
+- Logo: use os SVGs de `public/assets/marca/` como vieram. Fundo claro usa as versões de barras em verde funcional e palavra em Obsidiana; fundo escuro usa as de barras Lima. Nunca a versão Lima sobre branco. Não recolorir, girar, deformar nem refazer a palavra.
 - Layout claro, hierarquia consistente, respiro e densidade adequada ao atendimento.
-- Gradiente azul → verde e grafismos de marca são permitidos em composição, sem prejudicar leitura ou operação.
+- Gradientes e grafismos de marca são permitidos em composição, só com as cores da paleta e sem prejudicar leitura ou operação.
 - Componentes compartilhados, tokens semânticos e acessibilidade; nenhuma tela cria uma identidade própria.
 
 ## Documentos

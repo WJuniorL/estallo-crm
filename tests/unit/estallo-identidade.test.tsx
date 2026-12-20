@@ -35,11 +35,9 @@ describe("identidade fixa do SaaS", () => {
         ? REGUA_DO_PRODUTO.rampaDoProduto[GRAUS.findIndex((g) => String(g) === m[1])]!
         : undefined;
     };
-    const fgEscuro = "#101820"; // --color-neutral-950 no escuro (globals.css)
-    const fg = tema === "claro" ? "#ffffff" : fgEscuro;
-    expect(ref("action-fg")).toBe(
-      tema === "claro" ? "var(--color-accent-fg)" : "var(--color-neutral-950)",
-    );
+    const fgEscuro = "#01000f"; // --color-neutral-950 no escuro (globals.css)
+    const fg = "#ffffff"; // texto sobre fundo de ação é branco nos dois temas (DS)
+    expect(ref("action-fg")).toBe("var(--color-accent-fg)");
     for (const variant of ["default", "primary"] as const) {
       const classes = buttonVariants({ variant });
       expect(classes).toContain("text-(--ui-action-fg)");
@@ -50,7 +48,7 @@ describe("identidade fixa do SaaS", () => {
       }
     }
     // Destrutivo: `--color-error` muda por tema (globals.css), então o texto também muda.
-    const erro = tema === "claro" ? "#bc3038" : "#ff8e95";
+    const erro = tema === "claro" ? "#a72b36" : "#ffaab1";
     const textoDoErro = tema === "claro" ? "#ffffff" : fgEscuro;
     expect(ref("action-danger-fg")).toBe(tema === "claro" ? "#ffffff" : "var(--color-neutral-950)");
     expect(razaoDeContraste(erro, textoDoErro)).toBeGreaterThanOrEqual(4.5);

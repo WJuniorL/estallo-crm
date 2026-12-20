@@ -2,24 +2,24 @@
 import type { Regua } from "./contraste";
 export const REGUA_DO_PRODUTO: Regua = {
   rampaDoProduto: [
-    "#e7f5fc",
-    "#d9effa",
-    "#b3e0f3",
-    "#8fd9f5",
-    "#54bce8",
-    "#1099d3",
-    "#0b6e9a",
-    "#095a7f",
-    "#084866",
-    "#07384f",
-    "#051e2b",
+    "#f6ffe3",
+    "#ebebf4",
+    "#dfff99",
+    "#c4ff45",
+    "#b8fc24",
+    "#acfa04",
+    "#82b902",
+    "#587800",
+    "#435f00",
+    "#314700",
+    "#1d2b00",
   ],
   claro: {
     nome: "claro",
     base: [
       {
         chave: "--color-bg",
-        hex: "#f8fafb",
+        hex: "#f5f5fa",
       },
       {
         chave: "--color-surface",
@@ -27,7 +27,7 @@ export const REGUA_DO_PRODUTO: Regua = {
       },
       {
         chave: "--color-surface-elevated",
-        hex: "#f1f4f6",
+        hex: "#ebebf4",
       },
     ],
     tingidas: [
@@ -46,7 +46,7 @@ export const REGUA_DO_PRODUTO: Regua = {
         tipo: "componente",
         fonte: {
           tipo: "grau",
-          indice: 6,
+          indice: 8,
           alfa: 1,
         },
         contra: null,
@@ -58,14 +58,14 @@ export const REGUA_DO_PRODUTO: Regua = {
           tipo: "frenteCalculada",
           sobre: {
             tipo: "grau",
-            indice: 6,
+            indice: 8,
             alfa: 1,
           },
         },
         contra: [
           {
             tipo: "grau",
-            indice: 6,
+            indice: 8,
             alfa: 1,
           },
         ],
@@ -75,7 +75,7 @@ export const REGUA_DO_PRODUTO: Regua = {
         tipo: "componente",
         fonte: {
           tipo: "grau",
-          indice: 7,
+          indice: 9,
           alfa: 1,
         },
         contra: null,
@@ -85,7 +85,7 @@ export const REGUA_DO_PRODUTO: Regua = {
         tipo: "componente",
         fonte: {
           tipo: "grau",
-          indice: 6,
+          indice: 8,
           alfa: 1,
         },
         contra: null,
@@ -111,7 +111,7 @@ export const REGUA_DO_PRODUTO: Regua = {
         tipo: "componente",
         fonte: {
           tipo: "grau",
-          indice: 6,
+          indice: 8,
           alfa: 1,
         },
         contra: null,
@@ -120,37 +120,37 @@ export const REGUA_DO_PRODUTO: Regua = {
     semanticas: [
       {
         nome: "success",
-        hex: "#087653",
+        hex: "#216b40",
       },
       {
         nome: "warning",
-        hex: "#895800",
+        hex: "#92500b",
       },
       {
         nome: "error",
-        hex: "#bc3038",
+        hex: "#a72b36",
       },
       {
         nome: "info",
-        hex: "#0b6e9a",
+        hex: "#315b78",
       },
     ],
     neutros: [
-      "#f8fafb",
-      "#f1f4f6",
-      "#e2e7eb",
-      "#c4cdd4",
-      "#92a0ab",
-      "#647480",
-      "#536573",
-      "#3e4e5a",
-      "#34424e",
-      "#26333d",
-      "#17232c",
+      "#f5f5fa",
+      "#ebebf4",
+      "#dddde7",
+      "#bdbdd0",
+      "#818199",
+      "#626276",
+      "#57576c",
+      "#3f3f55",
+      "#2b2b40",
+      "#161627",
+      "#01000f",
     ],
     indices: {
-      accent: 6,
-      hover: 7,
+      accent: 8,
+      hover: 9,
       soft: 1,
     },
     alfaDoSoft: 1,
@@ -160,15 +160,15 @@ export const REGUA_DO_PRODUTO: Regua = {
     base: [
       {
         chave: "--color-bg",
-        hex: "#17232c",
+        hex: "#01000f",
       },
       {
         chave: "--color-surface",
-        hex: "#26333d",
+        hex: "#111022",
       },
       {
         chave: "--color-surface-elevated",
-        hex: "#34424e",
+        hex: "#1b1b31",
       },
     ],
     tingidas: [
@@ -176,7 +176,7 @@ export const REGUA_DO_PRODUTO: Regua = {
         chave: "--color-accent-soft",
         fonte: {
           tipo: "literal",
-          hex: "#54bce8",
+          hex: "#a7acdd",
           alfa: 0.16,
         },
       },
@@ -226,7 +226,7 @@ export const REGUA_DO_PRODUTO: Regua = {
         tipo: "componente",
         fonte: {
           tipo: "grau",
-          indice: 4,
+          indice: 5,
           alfa: 1,
         },
         contra: null,
@@ -252,7 +252,7 @@ export const REGUA_DO_PRODUTO: Regua = {
         tipo: "componente",
         fonte: {
           tipo: "grau",
-          indice: 4,
+          indice: 5,
           alfa: 1,
         },
         contra: null,
@@ -261,33 +261,33 @@ export const REGUA_DO_PRODUTO: Regua = {
     semanticas: [
       {
         nome: "success",
-        hex: "#52d6a6",
+        hex: "#a4dfb4",
       },
       {
         nome: "warning",
-        hex: "#f7c46c",
+        hex: "#ffd091",
       },
       {
         nome: "error",
-        hex: "#ff8e95",
+        hex: "#ffaab1",
       },
       {
         nome: "info",
-        hex: "#8fd9f5",
+        hex: "#aed3f0",
       },
     ],
     neutros: [
-      "#f8fafb",
-      "#f1f4f6",
-      "#c4cdd4",
-      "#92a0ab",
-      "#647480",
-      "#536573",
-      "#3e4e5a",
-      "#34424e",
-      "#26333d",
-      "#17232c",
-      "#101820",
+      "#f5f5fa",
+      "#ebebf4",
+      "#c5c5d7",
+      "#adadc5",
+      "#9494ad",
+      "#626276",
+      "#36364e",
+      "#1b1b31",
+      "#111022",
+      "#01000f",
+      "#000000",
     ],
     indices: {
       accent: 7,

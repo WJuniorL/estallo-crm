@@ -4,8 +4,8 @@
  * copiado nas medidas, pesos e espaçamentos. As CORES não são copiadas em hex:
  * cada uma sai do token do Design System mais próximo (`app/globals.css`), e por
  * isso o desenho acompanha o tema escuro e a cor de marca da instalação.
- *   #0b6e9a accent · #095a7f accent-hover · #e7f5fc accent-50 (claro) ·
- *   #e2e7eb border · #f8fafb bg · #26333d text · #647480 text-subtle.
+ *   accent (#435f00 claro, #587800 escuro) · accent-hover · accent-soft ·
+ *   border · bg · text · text-subtle.
  *
  * Fica de fora, de propósito: o menu lateral do sistema, o cabeçalho do sistema
  * e o conteúdo da ficha do lead — só a lista, os filtros e o chat mudam.
@@ -19,9 +19,9 @@
   --ibx-blue: var(--color-accent);
   --ibx-blue-hover: var(--color-accent-hover);
   --ibx-blue-text: var(--color-accent-text, var(--color-accent));
-  --ibx-pale: var(--color-accent-50);
-  --ibx-pale-strong: var(--color-accent-100);
-  --ibx-pale-line: var(--color-accent-200);
+  --ibx-pale: var(--color-accent-soft);
+  --ibx-pale-strong: color-mix(in srgb, var(--color-accent-soft) 70%, var(--color-border));
+  --ibx-pale-line: var(--color-border);
   --ibx-ink: var(--color-text);
   --ibx-muted: var(--color-text-subtle);
   --ibx-line: var(--color-border);
@@ -34,8 +34,8 @@
 }
 [data-theme="dark"] .ibx {
   --ibx-pale: var(--color-accent-soft);
-  --ibx-pale-strong: color-mix(in srgb, var(--color-accent) 26%, transparent);
-  --ibx-pale-line: color-mix(in srgb, var(--color-accent) 40%, transparent);
+  --ibx-pale-strong: color-mix(in srgb, var(--color-text) 12%, transparent);
+  --ibx-pale-line: color-mix(in srgb, var(--color-text) 20%, transparent);
 }
 
 .ibx-icon {
@@ -411,7 +411,7 @@
   background: color-mix(in srgb, var(--ibx-pale) 40%, transparent);
 }
 .ibx-conversation.ibx-selected {
-  border-left-color: var(--ibx-blue);
+  border-left-color: var(--color-signal);
   background: var(--ibx-pale);
 }
 .ibx-open-conversation {
@@ -426,7 +426,7 @@
   color: inherit;
 }
 .ibx-open-conversation:focus-visible {
-  outline: 2px solid var(--color-accent-500);
+  outline: 2px solid var(--ring);
   outline-offset: -2px;
 }
 .ibx-avatar {
@@ -624,8 +624,8 @@
   background: var(--color-popover);
   color: var(--color-popover-foreground);
   box-shadow:
-    0 12px 40px rgb(30 75 107 / 0.13),
-    0 2px 7px rgb(30 75 107 / 0.03);
+    0 12px 40px rgb(1 0 15 / 0.13),
+    0 2px 7px rgb(1 0 15 / 0.03);
 }
 .ibx-menu {
   padding: 6px;
@@ -1009,7 +1009,7 @@
   color: var(--ui-message-incoming-fg);
   font-size: 15px;
   line-height: 1.65;
-  box-shadow: 0 1px 1px rgb(24 60 83 / 0.02);
+  box-shadow: 0 1px 1px rgb(1 0 15 / 0.02);
 }
 .ibx-bubble.ibx-outgoing {
   border-radius: 12px 2px 12px 12px;
@@ -1090,7 +1090,7 @@
   color: color-mix(in srgb, var(--ui-message-incoming-meta) 78%, var(--color-text));
 }
 .ibx-quoted-message {
-  border-left: 2px solid var(--color-accent-300);
+  border-left: 2px solid rgb(255 255 255 / 0.6);
   background: rgb(255 255 255 / 0.09);
   padding: 5px 8px;
   margin: 0 0 7px;
@@ -1161,7 +1161,7 @@
   border-radius: 10px;
 }
 .ibx-input-box:focus-within {
-  border-color: var(--color-accent-300);
+  border-color: var(--ring);
   box-shadow: 0 0 0 2px var(--ibx-pale);
 }
 .ibx-input-box textarea {
@@ -1411,8 +1411,8 @@
 /* A cor de ação é escura; texto e ícones de orientação usam azul claro legível. */
 [data-theme="dark"] .ibx {
   --ibx-muted: var(--color-text-muted);
-  --ibx-pale: #203e50;
-  --ibx-pale-strong: #284b60;
+  --ibx-pale: #292940;
+  --ibx-pale-strong: #36364e;
 }
 [data-theme="dark"] .ibx :is(.ibx-category, .ibx-brand-mark, .ibx-filter-chip, .ibx-text-button) {
   color: var(--color-accent-text);
@@ -1493,5 +1493,5 @@
   color: var(--ibx-blue-text);
 }
 .ibx-outgoing .ibx-ack-read {
-  color: #8fe3ff;
+  color: #a4dfb4;
 }

@@ -193,7 +193,7 @@ export function DetalheDaCampanha({ id }: { id: string }) {
           </div>
           <div className="h-2 w-full overflow-hidden rounded-full bg-surface-elevated">
             <div
-              className="h-full bg-accent-500"
+              className="h-full bg-accent"
               style={{ width: `${Math.round(m.progresso * 100)}%` }}
               role="progressbar"
               aria-valuenow={Math.round(m.progresso * 100)}

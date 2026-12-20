@@ -481,7 +481,7 @@ export function PainelDeMarcacao({
             className={cn(
               "h-11 w-full rounded-sm border border-dashed border-border text-sm text-text-muted transition-colors duration-fast ease-out lg:h-9",
               "hover:border-accent hover:text-text",
-              "focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent-500",
+              "focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring",
             )}
           >
             {t("Outro horário")}
@@ -826,7 +826,7 @@ export function PainelDeMarcacao({
                 onClick={() => { setDia(d); setHorario(null); }}
                 className={cn(
                   "flex h-9 items-center justify-center rounded-sm text-sm tabular-nums transition-colors duration-fast ease-out",
-                  "focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent-500",
+                  "focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring",
                   !isSameMonth(d, mes) && "text-text-subtle",
                   disponivel && !escolhido && "bg-accent-soft text-text hover:bg-accent dark:hover:bg-accent-800 hover:text-accent-foreground",
                   soEncaixe && !escolhido && "text-text hover:bg-accent-soft",
@@ -1005,7 +1005,7 @@ export function PainelDeMarcacao({
                   // Alvo de toque generoso: quem marca consulta faz isso no
                   // celular, com o cliente esperando na frente.
                   "h-11 shrink-0 rounded-sm border text-sm tabular-nums transition-colors duration-fast ease-out",
-                  "focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent-500",
+                  "focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring",
                   horario?.instante === h.instante
                     ? "border-accent bg-accent dark:bg-accent-700 font-semibold text-accent-foreground"
                     : "border-border bg-surface text-text hover:border-accent hover:bg-accent-soft",

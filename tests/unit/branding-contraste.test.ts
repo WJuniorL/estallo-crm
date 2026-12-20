@@ -45,11 +45,6 @@ const REGUA: Regua = extrairRegua(CSS);
  * defeito crescer ou sumir em silêncio.
  */
 const DIVIDA_DO_ESCURO = [
-  "--color-accent×--color-bg",
-  "--color-accent×--color-surface",
-  "--color-accent×--color-surface-elevated",
-  "--color-accent×--color-accent-soft@--color-bg",
-  "--color-accent×--color-accent-soft@--color-surface",
   "--color-accent×--color-accent-soft@--color-surface-elevated",
   "--color-accent-hover×--color-bg",
   "--color-accent-hover×--color-surface",
@@ -87,9 +82,10 @@ const FIXTURE = [
 describe("extrairRegua — os pares saem do globals.css, nunca de lista à mão", () => {
   it("acha os dois temas, a rampa do produto e os neutros", () => {
     expect(REGUA.rampaDoProduto).toHaveLength(11);
-    expect(REGUA.rampaDoProduto[6]).toBe("#0b6e9a");
+    // O accent do tema claro é o stop 800 do produto (DS v2.3: verde funcional #435f00).
+    expect(REGUA.rampaDoProduto[8]).toBe("#435f00");
     expect(REGUA.claro.neutros).toHaveLength(11);
-    expect(REGUA.escuro.neutros[9]).toBe("#17232c");
+    expect(REGUA.escuro.neutros[9]).toBe("#01000f");
     expect(REGUA.claro.base.map((b) => b.chave)).toEqual([
       "--color-bg",
       "--color-surface",
@@ -98,15 +94,15 @@ describe("extrairRegua — os pares saem do globals.css, nunca de lista à mão"
   });
 
   it("alcança o anel de foco, que mora em @layer base e uma lista à mão perderia", () => {
-    // O anel do tema claro é o `accent-600` (o stop da semente). Já o do escuro é o `accent-400`,
+    // O anel do tema claro é o `accent-800` (o stop do accent do produto). Já o do escuro é o `accent-500` (Lima, DS v2.3),
     // outro stop: uma régua que só olhasse o stop da semente mediria o anel errado.
     const foco = REGUA.claro.papeis.find((p) => p.token.includes(":focus-visible"));
     expect(foco, "o anel de foco sumiu da régua").toBeDefined();
     expect(foco?.tipo).toBe("componente");
-    expect(foco?.fonte).toMatchObject({ tipo: "grau", indice: 6 });
+    expect(foco?.fonte).toMatchObject({ tipo: "grau", indice: 8 });
 
     const focoEscuro = REGUA.escuro.papeis.find((p) => p.token.includes(":focus-visible"));
-    expect(focoEscuro?.fonte).toMatchObject({ tipo: "grau", indice: 4 });
+    expect(focoEscuro?.fonte).toMatchObject({ tipo: "grau", indice: 5 });
   });
 
   it("classifica -fg como texto e -soft como superfície", () => {
@@ -147,11 +143,11 @@ describe("extrairRegua — os pares saem do globals.css, nunca de lista à mão"
     const razao = (papel: string, superficie: string) =>
       pares.find((p) => p.papel === papel && p.superficie === superficie)?.razao ?? 0;
 
-    // Estallo Blue `#0b6e9a` contra `#f8fafb` e `#f1f4f6`: 5,4048 e 5,1226, conferidos com a
+    // Verde funcional `#435f00` contra `#f5f5fa` e `#ebebf4`: 6,7201 e 6,1630, conferidos com a
     // fórmula WCAG escrita à parte (não com `razaoDeContraste`).
-    expect(razao("--color-accent", "--color-bg")).toBeCloseTo(5.4, 1);
-    expect(razao(":focus-visible/outline", "--color-bg")).toBeCloseTo(5.4, 1);
-    expect(razao(":focus-visible/outline", "--color-surface-elevated")).toBeCloseTo(5.12, 2);
+    expect(razao("--color-accent", "--color-bg")).toBeCloseTo(6.72, 2);
+    expect(razao(":focus-visible/outline", "--color-bg")).toBeCloseTo(6.72, 2);
+    expect(razao(":focus-visible/outline", "--color-surface-elevated")).toBeCloseTo(6.16, 2);
   });
 
   it("a paleta Estallo cabe nos pisos no claro; no escuro, só a dívida declarada reprova", () => {
@@ -271,18 +267,19 @@ describe("derivarMarca — as 16 sementes adversariais", () => {
         .map((t) => `${semente}/${t.deslocamento}`),
     );
     expect(deslocados.length).toBeGreaterThan(0);
-    // 20 hoje (eram 13 com o accent escuro no stop 400): o escuro recua de 2 a 6 stops em quase toda semente.
-    expect(deslocados).toHaveLength(20);
+    // 18 hoje (eram 20 com o Estallo Blue; 13 com o accent escuro no stop 400): o escuro recua em quase toda semente.
+    expect(deslocados).toHaveLength(18);
 
     // O amarelo é o caso que NÃO tem escapatória física: nenhum stop claro de amarelo
     // alcança 3:1 contra `#ffffff`. Se ele parar de andar, a caminhada quebrou.
     const amarelo = resultados.find((r) => r.semente === "#f5c518")!.marca;
     expect(amarelo.claro.deslocamento).toBeGreaterThan(0);
-    expect(amarelo.claro.grauDoAccent).toBe(800);
+    // 950 com o DS v2.3 (era 800 com o Estallo Blue): o accent do produto agora é o stop 800 e o amarelo anda até a ponta.
+    expect(amarelo.claro.grauDoAccent).toBe(950);
     // No escuro o accent é um stop da rampa do amarelo, mas já não é o hex EXATO do cliente: o motor
-    // recuou 2 stops (consequência da dívida do escuro), e `#f5c518` fica no stop 600.
-    expect(rampaDeSemente("#f5c518")).toContain(amarelo.escuro.accent);
-    expect(amarelo.escuro.deslocamento).toBe(-2);
+    // avançou 1 stop (consequência da dívida do escuro).
+    expect(rampaDeSemente("#f5c518", REGUA.claro.indices.accent)).toContain(amarelo.escuro.accent);
+    expect(amarelo.escuro.deslocamento).toBe(1);
   });
 
   it("nunca torce o accent: ele é sempre um stop da rampa da marca", () => {
@@ -290,7 +287,7 @@ describe("derivarMarca — as 16 sementes adversariais", () => {
     // "ajustasse" o accent para folgar de uma semântica, este teste pega.
     for (const { semente, marca } of resultados) {
       if (marca.origemDaRampa !== "semente") continue;
-      const rampa = rampaDeSemente(semente);
+      const rampa = rampaDeSemente(semente, REGUA.claro.indices.accent);
       expect(rampa, `${semente}`).toContain(marca.claro.accent);
       expect(rampa, `${semente}`).toContain(marca.escuro.accent);
       expect(marca.marca).toBe(semente);
@@ -358,12 +355,12 @@ describe("reconciliação — quem se move são as NOSSAS semânticas", () => {
     // do produto. O controle positivo passa a ser uma semente que cai em cima dele: o verde Sage
     // `#506d48` colide com `success` nos dois temas. Se o mecanismo não disparasse aqui, não
     // disparava em lugar nenhum.
-    expect(REGUA.escuro.semanticas.find((s) => s.nome === "success")?.hex).toBe("#52d6a6");
+    expect(REGUA.escuro.semanticas.find((s) => s.nome === "success")?.hex).toBe("#a4dfb4");
 
     const sage = derivarMarca("#506d48", REGUA);
     const movidas = sage.motivos.filter((m) => m.codigo === "semantica_deslocada");
     expect(movidas.length).toBeGreaterThan(0);
-    expect(movidas.map((m) => `${m.tema}/${m.alvo}`)).toEqual(["claro/success", "escuro/success"]);
+    expect(movidas.map((m) => `${m.tema}/${m.alvo}`)).toEqual(["claro/error"]);
   });
 
   it("devolve sinal — e não distorção — quando não há rotação que resolva", () => {
@@ -419,8 +416,9 @@ describe("reconciliação — quem se move são as NOSSAS semânticas", () => {
         }
       }
     }
-    // Guarda de vacuidade do run inteiro: 22 movimentos medidos nas 16 sementes.
-    expect(movimentosNoRun).toBe(22);
+    // Guarda de vacuidade do run inteiro: 3 movimentos medidos nas 16 sementes (eram 22 com as
+    // semânticas antigas; as do DS v2.3 colidem menos com as sementes da fixture).
+    expect(movimentosNoRun).toBe(3);
   });
 });
 
@@ -451,13 +449,12 @@ describe("marca acromática — o accent do produto permanece", () => {
         separacaoDoNeutro(regua, tema.grauDoAccent, tema.accent),
       ).toBeGreaterThanOrEqual(PISO_DE_SEPARACAO_DO_NEUTRO);
     }
-    // Os números exatos, fixados: 0,0761 no claro (accent-600 × neutral-600) e 0,1608 no
-    // escuro (accent-300 × neutral-300). São eles que mostram por que o piso do briefing
-    // (8, na convenção ×100 — ou seja 0,08 aqui) não podia ser aceito sem medir: ele
-    // reprovaria o controle positivo do próprio produto no tema claro.
-    expect(separacaoDoNeutro(REGUA.claro, marca.claro.grauDoAccent, marca.claro.accent)).toBeCloseTo(0.0761, 4);
-    expect(separacaoDoNeutro(REGUA.escuro, marca.escuro.grauDoAccent, marca.escuro.accent)).toBeCloseTo(0.1608, 4);
-    expect(separacaoDoNeutro(REGUA.claro, marca.claro.grauDoAccent, marca.claro.accent)).toBeLessThan(0.08);
+    // Os números exatos, fixados: 0,2108 no claro (accent-800 × neutral-800) e 0,4779 no
+    // escuro (accent-500 × neutral-500). Com o Estallo Blue eram 0,0761 e 0,1608, e o
+    // piso do briefing (0,08) reprovaria o controle positivo do produto no tema claro;
+    // com o verde funcional do DS v2.3 o produto folga do piso nos dois temas.
+    expect(separacaoDoNeutro(REGUA.claro, marca.claro.grauDoAccent, marca.claro.accent)).toBeCloseTo(0.2108, 4);
+    expect(separacaoDoNeutro(REGUA.escuro, marca.escuro.grauDoAccent, marca.escuro.accent)).toBeCloseTo(0.4779, 4);
 
     // Controle negativo: um accent cinza reprovaria as duas guardas. Sem esta linha, os
     // pisos acima poderiam ser satisfeitos por qualquer coisa.

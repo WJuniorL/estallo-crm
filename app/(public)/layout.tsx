@@ -65,7 +65,7 @@ export default async function PublicLayout({ children }: { children: React.React
           <aside className="estallo-navigation hidden flex-col justify-between gap-12 p-10 md:flex">
             <LogotipoDoProduto nome={marca.nome} className="h-12 w-auto self-start" />
             <div>
-              <p className="mb-4 text-xs font-semibold tracking-widest text-[#8fd9f5] uppercase">
+              <p className="mb-4 text-xs font-semibold tracking-widest text-[#acfa04] uppercase">
                 {t("Sua operação, conectada")}
               </p>
               <h1 className="es-page-title">
@@ -73,13 +73,13 @@ export default async function PublicLayout({ children }: { children: React.React
                 <br />
                 {t("Mais clareza para crescer.")}
               </h1>
-              <p className="mt-5 text-sm leading-relaxed text-[#c4cdd4]">
+              <p className="mt-5 text-sm leading-relaxed text-[#c5c5d7]">
                 {t(
                   "Atendimento, clientes e próximos passos no mesmo lugar. Sua equipe trabalha com contexto, e cada conversa continua.",
                 )}
               </p>
             </div>
-            <p className="text-xs text-[#c4cdd4]">
+            <p className="text-xs text-[#c5c5d7]">
               {t("Tecnologia de empresa grande, no tamanho da sua.")}
             </p>
           </aside>

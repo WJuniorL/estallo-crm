@@ -38,7 +38,7 @@ export function TabNav({ basePath, tabs }: TabNavProps) {
               tab.disabled
                 ? "cursor-not-allowed text-muted-foreground border-transparent"
                 : isActive
-                  ? "border-foreground text-foreground"
+                  ? "border-signal text-foreground"
                   : "border-transparent text-muted-foreground hover:text-foreground hover:border-muted-foreground/40",
             ]
               .filter(Boolean)

@@ -278,7 +278,7 @@ describe("o que a derivação move e o CSS ainda não emite", () => {
     // O par com rótulo: a derivação DIZ que girou `--color-success`; se o CSS
     // não a emite, o log precisa dizer isso também — senão o motivo descreve um
     // movimento que a tela não faz.
-    const cor = corDe("#22c55e");
+    const cor = corDe("#506d48");
     const movidas = (cor.derivada?.motivos ?? []).filter(
       (m) => m.codigo === "semantica_deslocada",
     );

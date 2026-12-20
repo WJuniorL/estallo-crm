@@ -264,7 +264,7 @@ export default async function ConversoesPage({
             aria-current={aba === chave ? "page" : undefined}
             className={
               aba === chave
-                ? "-mb-px border-b-2 border-primary px-3 py-2 text-sm font-medium"
+                ? "-mb-px border-b-2 border-signal px-3 py-2 text-sm font-medium"
                 : "px-3 py-2 text-sm text-muted-foreground hover:text-foreground"
             }
           >

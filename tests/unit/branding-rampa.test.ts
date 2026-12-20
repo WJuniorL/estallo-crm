@@ -135,8 +135,9 @@ describe("rampaDeSemente — catraca de calibração contra o design system", ()
     const doCss = stopsSageDoCss();
     expect(doCss).toHaveLength(11);
     expect(new Set(doCss).size).toBe(11);
-    // O stop 600 é o accent do produto: hoje o Estallo Blue.
-    expect(doCss[K]).toBe("#0b6e9a");
+    // O accent do produto (tema claro) é o stop 800: hoje o verde funcional do DS v2.3.
+    // O stop 600 (K) deixou de ser o accent; ele é um degrau derivado que só preenche lacuna.
+    expect(doCss[8]).toBe("#435f00");
   });
 
   it("reproduz os 11 stops Sage históricos a partir de #506d48 com Δ ≤ 2/255 por canal", () => {

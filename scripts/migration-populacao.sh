@@ -50,6 +50,15 @@
 # guard NÃO faz, declarado").
 
 # ─────────────────────────────────────────────────────────────────────────────
+# O PRODUTO deste repositório é o fork da Estallo: ele numera as próprias
+# migrations. O DeskcommCRM, de onde o código veio, numera por conta própria — o
+# 0747 dele e o daqui são migrations diferentes —, então medir contra ele barra
+# número livre e manda renumerar para o teto dele.
+POP_PRODUTO_SLUG="wjuniorl/estallo-crm"
+POP_PRODUTO_REPO="WJuniorL/estallo-crm"
+POP_ORIGEM_SLUG="melgarafael/deskcommcrm"
+
+# ─────────────────────────────────────────────────────────────────────────────
 # pop_slug_de <url> — "dono/repo" em minúsculas, sem esquema/host e sem ".git".
 # A URL vem CRUA de `git config --get remote.<n>.url`: `git remote get-url` já
 # aplica o insteadOf, e o insteadOf é justamente o que faz um fork parecer o
@@ -85,7 +94,7 @@ pop_main_do_produto() {
     # exato — `*/x` exige a barra — e isso devolvia vazio num clone cujo remoto
     # do produto estava certinho.
     case "$slug" in
-      melgarafael/deskcommcrm | */melgarafael/deskcommcrm)
+      "$POP_PRODUTO_SLUG" | */"$POP_PRODUTO_SLUG")
         printf '%s/main\n' "$r"; return 0 ;;
     esac
   done
@@ -101,8 +110,8 @@ pop_repo_do_produto() {
     [ -n "$url" ] || continue
     slug="$(pop_slug_de "$url")"
     case "$slug" in
-      melgarafael/deskcommcrm | */melgarafael/deskcommcrm)
-        printf 'melgarafael/DeskcommCRM\n'; return 0 ;;
+      "$POP_PRODUTO_SLUG" | */"$POP_PRODUTO_SLUG")
+        printf '%s\n' "$POP_PRODUTO_REPO"; return 0 ;;
     esac
   done
   return 1
@@ -119,6 +128,20 @@ pop_tem_remoto_de_github() {
     esac
   done
   return 1
+}
+
+# ─────────────────────────────────────────────────────────────────────────────
+# pop_sem_a_origem — filtro de stdin (uma ref por linha): tira as refs dos remotos
+# que apontam para o projeto de ORIGEM, que tem numeração própria.
+pop_sem_a_origem() {
+  local r fora=""
+  for r in $(git remote 2>/dev/null); do
+    case "$(pop_slug_de "$(git config --get "remote.$r.url" 2>/dev/null || true)")" in
+      "$POP_ORIGEM_SLUG" | */"$POP_ORIGEM_SLUG") fora="$fora refs/remotes/$r/" ;;
+    esac
+  done
+  awk -v fora="$fora" 'BEGIN { n = split(fora, p, " ") }
+    { for (i = 1; i <= n; i++) if (index($0, p[i]) == 1) next; print }'
 }
 
 # ─────────────────────────────────────────────────────────────────────────────
@@ -149,7 +172,8 @@ pop_refs_de_outrem() {
   git for-each-ref --format='%(objectname) %(refname)' refs/heads refs/remotes 2>/dev/null \
     | awk -v b="$bc" -v h="$hc" '
         $1 != b && $1 != h && $2 !~ /\/HEAD$/ \
-          && $2 !~ /^refs\/remotes\/(.+\/)?pr\/[0-9]+$/ { print $2 }'
+          && $2 !~ /^refs\/remotes\/(.+\/)?pr\/[0-9]+$/ { print $2 }' \
+    | pop_sem_a_origem
   [ -n "$base" ] || return 0
   git rev-parse -q --verify "${base}^{commit}" >/dev/null 2>&1 && printf '%s\n' "$base"
   return 0
@@ -271,7 +295,7 @@ pop_dica_proximo_livre() { # $1 = o NNNN em colisão, $2 = base, $3 = populaçã
 pop_aviso_populacao() { # $1 = "base" ou vazio; $2 = nome da base
   local base="${1:-}" nome="${2:-origin/main}"
   if [ -z "$base" ]; then
-    printf 'NÃO MEDIDO: a main do PRODUTO (remoto que aponta para melgarafael/DeskcommCRM) não está neste clone.\n'
+    printf 'NÃO MEDIDO: a main do PRODUTO (remoto que aponta para WJuniorL/estallo-crm) não está neste clone.\n'
   fi
   printf 'PRs ABERTOS (inclusive de fork) NÃO foram medidos aqui: hook e pré-voo não vão à rede.\n'
   printf '  Para medir também os PRs abertos: pnpm checar:colisao-de-migration (roda depois do commit).\n'

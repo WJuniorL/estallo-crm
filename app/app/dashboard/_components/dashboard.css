@@ -23,7 +23,7 @@
   --d-borda-forte: var(--color-border-strong);
   --d-primario-texto: #ffffff;
   --d-primario-hover: var(--color-accent-hover);
-  --d-link-hover: var(--color-accent-900);
+  --d-link-hover: var(--color-accent-text);
   --d-selecao-borda: var(--color-accent-700);
   --d-selecao-fundo: var(--color-accent-soft);
   --d-chave: #ffffff;
@@ -50,8 +50,8 @@
   --d-a2-fundo: #fff2dc;
   --d-a2-texto: #92500b;
   --d-origem-fundo: var(--color-accent-soft);
-  --d-origem-texto: var(--color-accent);
-  --d-chip-texto: var(--color-accent-900);
+  --d-origem-texto: var(--color-accent-text);
+  --d-chip-texto: var(--color-accent-text);
   --d-chip-fundo: var(--color-accent-soft);
   --d-chip-borda: var(--color-accent-700);
   --d-flutuante-borda: var(--color-neutral-300);
@@ -63,7 +63,7 @@
   --d-opcao-ativa-fundo: var(--color-accent-soft);
   --d-cortina: #01000f80;
   --d-janela-borda: var(--color-neutral-300);
-  --d-formula-texto: var(--color-accent-800);
+  --d-formula-texto: var(--color-accent-text);
   --d-formula-fundo: var(--color-surface-elevated);
   --d-aviso-fundo: #e4f2e7;
   --d-aviso-borda: color-mix(in srgb, #216b40 40%, #e4f2e7);
@@ -189,7 +189,7 @@
     opacity: 0.45;
   }
   a {
-    color: var(--d-blue);
+    color: var(--color-accent-text);
     text-decoration: none;
   }
   h1,
@@ -316,7 +316,7 @@
   .btn.primary {
     background: var(--d-blue);
     color: var(--d-primario-texto);
-    border-color: var(--d-blue);
+    border-color: var(--color-accent-text);
     font-weight: 650;
   }
   .btn.primary:hover {
@@ -338,7 +338,7 @@
   .btn.text-btn {
     border: 0;
     background: transparent;
-    color: var(--d-blue);
+    color: var(--color-accent-text);
     padding: 4px 0;
     min-height: 30px;
   }
@@ -377,8 +377,8 @@
     height: 18px;
   }
   .tab[aria-selected="true"] {
-    color: var(--d-blue);
-    border-bottom-color: var(--d-blue);
+    color: var(--color-accent-text);
+    border-bottom-color: var(--color-accent-text);
   }
   .tab:hover {
     color: var(--color-text);
@@ -905,7 +905,7 @@
     border-radius: var(--radius-md);
   }
   .stage-button:hover .stage-label {
-    color: var(--d-blue);
+    color: var(--color-accent-text);
   }
   .stage-button + .stage-button {
     margin-top: 4px;
@@ -1224,7 +1224,7 @@
   .pop-option .icon {
     width: 18px;
     height: 18px;
-    color: var(--d-blue);
+    color: var(--color-accent-text);
   }
   .pop-option:hover,
   .pop-option.highlight {
@@ -1532,7 +1532,7 @@
     padding: 0;
   }
   .card-button:hover .subtle {
-    color: var(--d-blue);
+    color: var(--color-accent-text);
   }
   .credit-context {
     display: flex;

@@ -4,7 +4,7 @@
  *
  * A pergunta é sempre a mesma: **"algum lugar já USA ou RESERVOU este número?"**
  * — e a resposta honesta é sobre a main do PRODUTO (o remoto que aponta para
- * `melgarafael/DeskcommCRM`, com qualquer nome) mais os PRs ABERTOS, inclusive
+ * `WJuniorL/estallo-crm`, com qualquer nome) mais os PRs ABERTOS, inclusive
  * de fork. Oito lugares respondiam sobre recortes menores, e a revisão mediu
  * cada um: a main de um fork em vez da do produto, só branches locais sem os
  * PRs abertos, cabeças já buscadas de PRs FECHADOS, o DISCO em vez da main
@@ -44,9 +44,9 @@ import { afterAll, beforeAll, describe, expect, it } from "vitest";
 const RAIZ = path.resolve(__dirname, "../..");
 const BIBLIOTECA = path.join(RAIZ, "scripts/migration-populacao.sh");
 /** A URL que a biblioteca reconhece como o repositório PRINCIPAL. */
-const URL_PRODUTO = "https://github.com/melgarafael/DeskcommCRM.git";
+const URL_PRODUTO = "https://github.com/WJuniorL/estallo-crm.git";
 /** O repositório do produto, como o `gh` o nomeia (`--repo`). */
-const REPO_PRODUTO = "melgarafael/DeskcommCRM";
+const REPO_PRODUTO = "WJuniorL/estallo-crm";
 
 /**
  * Onde a biblioteca mora e quem a consome — cada consumidor é um dos oito
@@ -318,7 +318,7 @@ describe("a main medida é a do PRODUTO, com qualquer nome de remoto", () => {
       encoding: "utf8",
     }).trim();
     expect(getUrl, "o insteadOf parou de valer: o caso não mede o que diz medir").toContain(
-      "melgarafael/DeskcommCRM",
+      "WJuniorL/estallo-crm",
     );
     // O remoto do PRODUTO é reconhecido, e não se confunde com o `fork` (cuja
     // URL crua é a do webtecnica, mesmo com o insteadOf apontando para cá).
@@ -479,7 +479,7 @@ describe("o que fica de fora é declarado, com o comando que cobre", () => {
   it("sem a main do produto, o aviso diz isso em vez de calar", () => {
     const r = bashComBiblioteca(RAIZ, "pop_aviso_populacao");
     expect(r.stdout).toContain("NÃO MEDIDO");
-    expect(r.stdout).toContain("melgarafael/DeskcommCRM");
+    expect(r.stdout).toContain("WJuniorL/estallo-crm");
   });
 
   it("o script de CI (#1269) segue sendo quem mede os PRs abertos, e declara o limite dele", () => {

@@ -732,6 +732,19 @@ export interface ExportPayload {
     updated_at: string | null;
   }>;
   /**
+   * Pesquisa de NPS (migration 0760): a nota e o MOTIVO que o titular escreveu.
+   * O motivo é substituído por "(anonimizado)" quando o contato é anonimizado
+   * (`trg_redigir_nps_ao_anonimizar`); o que se apaga a pedido dele é o que se
+   * entrega a pedido dele. Org + contato.
+   */
+  nps_pesquisas?: Array<{
+    id: string;
+    nota: number | null;
+    motivo: string | null;
+    respondida_em: string | null;
+    created_at: string | null;
+  }>;
+  /**
    * Registro de execução da IA (#1957): de `ai_agent_runs.tool_calls` (jsonb)
    * saem só o nome e os argumentos de cada ferramenta — nome do titular e
    * trechos do que escreveu. O `result` e o texto do passo ficam de fora
@@ -1724,6 +1737,7 @@ export async function collectExportData(args: CollectArgs): Promise<ExportPayloa
   // `ai_agent_runs.tool_calls` saem os argumentos, não o resultado das
   // ferramentas, que pode trazer dado de outras pessoas (`toolCallsParaOTitular`).
   const lead_notes: NonNullable<ExportPayload["lead_notes"]> = [];
+  const nps_pesquisas: NonNullable<ExportPayload["nps_pesquisas"]> = [];
   const ai_agent_runs: NonNullable<ExportPayload["ai_agent_runs"]> = [];
   const lead_state: NonNullable<ExportPayload["lead_state"]> = [];
   if (contactId) {
@@ -1755,6 +1769,17 @@ export async function collectExportData(args: CollectArgs): Promise<ExportPayloa
         .range(de, ate),
     )) {
       lead_notes.push(nota as NonNullable<ExportPayload["lead_notes"]>[number]);
+    }
+    for (const p of await lePaginado((de, ate) =>
+      admin
+        .from("nps_pesquisas")
+        .select("id, nota, motivo, respondida_em, created_at")
+        .eq("organization_id", organizationId)
+        .eq("contact_id", contactId)
+        .order("id")
+        .range(de, ate),
+    )) {
+      nps_pesquisas.push(p as NonNullable<ExportPayload["nps_pesquisas"]>[number]);
     }
     for (const run of await lePaginado((de, ate) =>
       admin
@@ -2161,6 +2186,8 @@ export async function collectExportData(args: CollectArgs): Promise<ExportPayloa
     scheduled_messages,
     contact_field_proposals,
     lead_notes,
+    // Só quando há pesquisa: sem ela o data.json continua o mesmo.
+    ...(nps_pesquisas.length > 0 && { nps_pesquisas }),
     ai_agent_runs,
     lead_state,
     b2b,

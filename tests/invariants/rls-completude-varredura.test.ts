@@ -75,6 +75,8 @@ interface Excecao {
  * linhas da OUTRA organização, não uma leitura como superusuário.
  */
 const PROVA_PROPRIA: readonly Excecao[] = [
+  { tabela: "nps_configuracoes", razao: "tests/invariants/nps-pos-atendimento.test.ts — tabela exclusiva do servidor: anon e authenticated sem SELECT no catálogo (has_table_privilege), e o resumo de uma organização não enxerga a outra. Migration 0760." },
+  { tabela: "nps_pesquisas", razao: "tests/invariants/nps-pos-atendimento.test.ts — tabela exclusiva do servidor: anon e authenticated sem SELECT no catálogo, fn_nps_resumo da organização A devolve 0 para a B, e a anonimização apaga o motivo. Migration 0760." },
   { tabela: "departments", razao: "tests/invariants/permissoes-departamentos.test.ts — JWT de duas organizações: membro lê os departamentos da própria (controle positivo) e 0 da outra nos dois sentidos; só o admin escreve; FK composta impede apontar para departamento de outra organização." },
   { tabela: "atendimento_episodios", razao: "tests/invariants/dashboard-tres-abas.test.ts — dois gestores por JWT: cada um lê só os episódios da própria organização, nos dois sentidos; atendente no modo só os seus não vê a conversa do colega; authenticated não escreve e anon não lê." },
   { tabela: "presence_sessions", razao: "tests/invariants/presenca-sessoes.test.ts — JWT de dois tenants: cada um lê só as próprias sessões (controle positivo 1, cross-org 0 nos dois sentidos); nenhum papel do PostgREST tem INSERT/UPDATE/DELETE/TRUNCATE — quem escreve é o gatilho." },

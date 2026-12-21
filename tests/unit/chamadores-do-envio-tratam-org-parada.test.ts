@@ -19,6 +19,8 @@ const TRATA = "trata";
 const CHAMADORES: Record<string, string> = {
   "app/api/v1/cron/agenda-reminder/route.ts": TRATA, // tests/unit/lembrete-pula-org-parada.test.ts
   "app/api/v1/cron/scheduled-messages/route.ts": TRATA, // OrgNaoOperanteError devolve a agendada a pending; a varredura pula org parada
+  "lib/nps/enviar.ts":
+    "propaga o 403 ao chamador: o cron nps-pesquisas (OrgNaoOperanteError vira falhou/pula) e o handler da resposta (o carimbo já gravado impede reenvio); lib/nps/nps.test.ts",
   "lib/campanhas/rodada.ts": TRATA, // registrarExcecaoDoEnvio, tests/unit/suspensao-nao-dispara-campanha.test.ts
   "lib/prospecting/worker.ts": TRATA, // tests/unit/prospecting-worker.test.ts
   "lib/agent-engine/edge/crm/send-message.ts":

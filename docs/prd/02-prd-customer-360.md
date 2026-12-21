@@ -47,7 +47,7 @@ Esta camada também define o **vocabulary** — como cada tenant chama seu "lead
 - Captura de conversas WhatsApp que populam timeline → Sub-PRD 03
 - Pipeline UI Kanban (drag-drop, board) → Sub-PRD 04
 - IA que lê o Customer 360 pra contextualizar resposta → Sub-PRD 05
-- Analytics, segmentação avançada, NPS automatizado → pós-MVP
+- Analytics, segmentação avançada → pós-MVP (o NPS pós-atendimento já foi entregue: [docs/features/nps.md](../features/nps.md))
 
 ---
 
@@ -351,7 +351,7 @@ Customer 360° é considerado **MVP-completo** quando:
 - Full-text search com ranking semântico (pós-MVP)
 - Segmentos salvos / smart lists (pós-MVP)
 - Programa de fidelidade integrado nativo (pós-MVP)
-- NPS automatizado pós-conversa (Sub-PRD 05 cobre o trigger; cálculo agregado é pós-MVP)
+- NPS automatizado pós-conversa — **entregue** como módulo opcional (Análise › NPS, migration 0760): ver [docs/features/nps.md](../features/nps.md)
 - Calculadora de LTV em tempo real (computado por trigger no MVP, mas dashboard analytics é pós-MVP)
 
 ---

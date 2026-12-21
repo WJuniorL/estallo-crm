@@ -141,12 +141,11 @@ export async function archiveAgentAction(id: string): Promise<ActionResult> {
   const admin = createAdminClient();
   const { data: existing } = await admin
     .from("ai_agents")
-    .select("id, kind, is_default, archived_at, name")
+    .select("id, kind, archived_at, name")
     .eq("id", id)
     .eq("organization_id", activeOrg.orgId)
     .maybeSingle();
   if (!existing) return { ok: false, error: "not_found" };
-  if (existing.is_default) return { ok: false, error: "cannot_archive_default" };
 
   /**
    * Arquivar carimba a data e tira do ar — nos DOIS kinds.
@@ -165,6 +164,10 @@ export async function archiveAgentAction(id: string): Promise<ActionResult> {
     updated_at: new Date().toISOString(),
     archived_at: new Date().toISOString(),
     published_version_id: null,
+    // Solta a vaga de padrão: `ai_agents_one_default_per_org` é índice único parcial
+    // em (organization_id) where is_default, e o agente apagado seguiria ocupando-a —
+    // o onboarding não conseguiria criar outro padrão. Organização sem agente é válida.
+    is_default: false,
     // `ai_agents_name_unique (organization_id, name)`: sem soltar o nome, quem apaga
     // o agente "Vendas" nunca mais consegue criar outro "Vendas".
     name: `${String(existing.name ?? "").slice(0, 90)} (apagado ${id.slice(0, 8)})`,

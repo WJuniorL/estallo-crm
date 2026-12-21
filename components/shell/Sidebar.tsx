@@ -193,7 +193,7 @@ export function SidebarContent({ onNavigate }: { onNavigate?: () => void }) {
             )}
           {naCentral.length > 0 && (
             <>
-              <li aria-hidden className="mx-1.5 mt-auto h-px shrink-0 bg-white/15" />
+              <li aria-hidden className="mx-1.5 h-px shrink-0 bg-white/15" />
               <ItemDoMenu
                 href={CENTRAL_HREF}
                 rotulo={t("Configurações")}
@@ -238,7 +238,7 @@ function ItemDoMenu({
   canto?: ReactNode;
 }) {
   return (
-    <li className="flex min-h-11 max-h-[5.25rem] flex-1 items-center">
+    <li className="flex min-h-11 flex-1 items-center">
       <Link
         href={href}
         title={titulo}

@@ -783,6 +783,19 @@ export const NAV_CATALOG = [
     sidebar: true,
   },
   {
+    // O NPS pós-atendimento: resultado no topo e configuração embaixo, numa tela só
+    // (migration 0760). Fora do menu lateral pelo mesmo motivo de Desempenho: o menu
+    // está no teto da dobra. `manager`: o motivo que o cliente escreve é texto dele
+    // ligado a uma conversa, e a tabela é só do servidor.
+    href: "/app/analise/nps",
+    label: "NPS",
+    description: "A nota que os clientes dão ao atendimento e a pesquisa enviada depois que a conversa fecha.",
+    icon: "Smiley",
+    group: "analise",
+    section: "Os números do período",
+    minRole: "manager",
+  },
+  {
     // Observabilidade, não configuração: por isso não fica junto dos agentes.
     href: "/app/ai/evolution",
     label: "Evolução da IA",

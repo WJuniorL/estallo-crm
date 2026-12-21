@@ -27,6 +27,7 @@ import { ensureHandlersRegistered } from "@/lib/event-log/register-handlers";
 import { pinoReintentoHandler } from "@/lib/channels/zernio/pino-reintento.handler";
 import { automationRulesHandler } from "@/lib/automation/engine.handler";
 import { campanhaRespostaHandler } from "@/lib/campanhas/resposta.handler";
+import { npsRespostaHandler } from "@/lib/nps/resposta.handler";
 import { cobrancaSinalHandler } from "@/lib/cobranca/sinal.handler";
 import { recargaSinalHandler } from "@/lib/otis/recarga.handler";
 import { trocaPagaSinalHandler } from "@/lib/cobranca/troca-paga.handler";
@@ -82,6 +83,8 @@ const PULA: EventHandler[] = [
   pinoReintentoHandler,
   // O assistente Otis chama o modelo: custa dinheiro.
   assistenteOtisHandler,
+  // A resposta do NPS pede o motivo e agradece ao cliente: sai mensagem, org parada não fala.
+  npsRespostaHandler,
 ];
 
 const PREFIXO_DE_TESTE = "teste-org-parada";

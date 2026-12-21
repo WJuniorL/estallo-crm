@@ -3537,3 +3537,30 @@ Spec: `tests/e2e/departamentos-permissoes.spec.ts`. Evidência: `evidence/depart
 - Um ajuste individual vence o departamento; "Restaurar do departamento" o desfaz.
 - Tema claro, escuro e celular a 390 px.
 - No banco: `tests/invariants/permissoes-departamentos.test.ts` e `permissoes-varredura.test.ts` (organização sem departamento igual a antes, canal, funil, papel como teto, isolamento entre organizações, paridade TypeScript × SQL).
+
+## J45 — NPS pós-atendimento: ligar, perguntar, receber a nota sem reabrir a conversa `[P1]` (2026-12-21)
+
+Spec: `tests/e2e/nps-pos-atendimento.spec.ts`. Evidência: `evidence/nps/01-hub-de-analise-com-a-porta.png`, `02-nps-desligado.png`, `03-nps-configurado.png`, `04-nps-salvo.png`, `05-inbox-antes-de-fechar.png`, `06-inbox-depois-de-fechar.png`, `07-central-aviso-de-nota-baixa.png`, `08-inbox-pergunta-reabriu-a-conversa.png`, `09-nps-resultado.png`. Regra: `docs/features/nps.md`.
+
+Ambiente: banco fresco do `baseline.sql` (Postgres 15, CLI 2.117.0), `next build` + `next start`, cliente escrevendo pelo webhook real de produção (`/api/v1/webhooks/waha/<token>`) e um receiver HTTP no lugar do WAHA, que registra o que o app mandou entregar. Redis ausente (cai no contador em memória, como numa instalação nova).
+
+- O gerente acha o NPS no hub de Análise, vê o estado vazio, liga a pesquisa, ajusta atraso e prazo, e salva.
+- A equipe responde e fecha a conversa (o cliente A, pela tela da inbox, que passa a mostrar "Fechada").
+- Passado o atraso de 1 minuto (esperado de verdade, sem adiantar o relógio), o cron pergunta aos quatro clientes, e **nenhuma conversa reabre com o envio**. Um segundo disparo do cron não repete a pergunta.
+- **A** responde "3": a conversa segue fechada, nenhum `message.received` é emitido, o motivo é pedido; depois do motivo, o agradecimento sai e a nota baixa aparece na Central de avisos.
+- **B** pergunta "Quanto é o iphone 14?": não é nota, a pesquisa expira (`outra_mensagem`) e a conversa reabre para a equipe.
+- **C** responde "10, porque vocês são muito simpáticos": nota 10 e motivo na mesma frase, agradecimento, sem reabrir e sem aviso de detrator.
+- **D** não responde: com o prazo vencido sai **uma** mensagem de encerramento (e só uma); uma nota tardia ("8") vira mensagem comum e reabre.
+- Análise › NPS mostra NPS, nota média, respondidas, promotores/neutros/detratores, o resumo por atendente e os motivos.
+
+**Controle da prova:** com o gatilho `trg_nps_captura_resposta` desligado, a spec reprova no passo do cliente A ("a nota não pode reabrir a conversa"); religado, passa.
+
+### Achados da prova (cada um corrigido na causa)
+
+- Os rótulos dos campos da configuração não estavam ligados aos campos (`Label` sem `htmlFor`): leitor de tela não anunciava "Enviar depois de (minutos)" no campo, e `getByLabel` não achava. Cada `Campo` agora aponta para o seu `id`.
+- A descrição da tela lia "a pesquisa que a pergunta depois que a conversa fecha". Reescrita: "e a pesquisa enviada depois que a conversa fecha".
+- O resumo por atendente mostrava "NPS 0 · 6.5 · 2" sem dizer o que eram os dois últimos números. Agora "NPS 0 · média 6.5 · 2 respostas".
+
+### Não coberto por esta prova
+
+Canal Meta/Zernio (o gatilho de captura é do banco e vale para os três, mas a spec dirige só o WAHA), tema escuro e celular, e o WAHA real (o receiver prova o que o app pediu, não a entrega no aparelho).

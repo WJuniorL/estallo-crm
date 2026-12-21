@@ -122,6 +122,13 @@ no push, no Otis e no menu. O papel continua sendo o teto e o administrador vê 
 escopo: matriz criar/editar, permissão por etapa ou campo, distribuição por departamento.
 Risco residual: tokens `dsk_` e MCP são da organização e não recebem recorte por pessoa.
 
+### NPS pós-atendimento — ENTREGUE em 2026-12-20 (migration 0760, opcional e desligado por padrão)
+
+A pesquisa de 0 a 10 depois que a conversa fecha, configurada e lida em Análise › NPS (gerente
+ou acima). A resposta é capturada no banco antes da reabertura e não acorda a IA. Ver
+[docs/features/nps.md](features/nps.md). Pendências declaradas: retenção automática do motivo,
+modelo aprovado para canais Meta fora da janela de 24h, card no Dashboard e consulta pelo Otis.
+
 ---
 
 ## 3. O que está incompleto — por épico

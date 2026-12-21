@@ -156,6 +156,18 @@ export async function aplicarEfeitosPosEntrada(
   }
 
   await aplicarOptOut(admin, entrada);
+  // A nota (ou o motivo) que o cliente deu à pesquisa de NPS já foi tratada pelo
+  // banco (`trg_nps_captura_resposta`, migration 0760), que marcou a mensagem em
+  // `metadata.nps` e deixou a conversa fechada. Nada nasce dela: sem demanda,
+  // sem campanha, sem despacho do agente — senão o "9" do cliente acordaria a IA
+  // num atendimento que acabou. O STOP, que vem antes, continua valendo.
+  if (await ehRespostaDeNps(admin, entrada)) {
+    logger.info("[pos-entrada] efeitos pulados: resposta à pesquisa de NPS", {
+      organizationId: entrada.organizationId,
+      origem: entrada.origem,
+    });
+    return;
+  }
   // Contato pessoal (spec 21, etapa 6): a mensagem já está gravada, com o
   // carimbo de não-lida que o ingest gravou — mas NADA nasce dela: sem negócio,
   // sem campanha, sem follow-up, sem IA (fila e resposta). O STOP continua na
@@ -181,6 +193,25 @@ export async function aplicarEfeitosPosEntrada(
   // O dreno do event_log vem DEPOIS do despacho: nenhum handler dele decide se
   // o agente fala, e cada evento drenado aqui atrasava o pedido do turno.
   await drenarEventosDoInbound(admin, sinal);
+}
+
+/** A mensagem foi marcada pelo banco como resposta à pesquisa de NPS? */
+async function ehRespostaDeNps(admin: Admin, entrada: EntradaDeMensagem): Promise<boolean> {
+  // Falha ABERTA: se a leitura cair, a mensagem segue o fluxo normal. Perder a
+  // demanda e o despacho do agente de um cliente é pior que tratar uma nota como
+  // mensagem comum (a conversa já está fechada pelo banco).
+  try {
+    const { data } = await admin
+      .from("messages")
+      .select("metadata")
+      .eq("id", entrada.messageId)
+      .eq("organization_id", entrada.organizationId)
+      .maybeSingle();
+    const metadata = (data?.metadata ?? null) as Record<string, unknown> | null;
+    return metadata?.nps != null;
+  } catch {
+    return false;
+  }
 }
 
 /**

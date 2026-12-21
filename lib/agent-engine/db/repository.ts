@@ -26,6 +26,8 @@ export type { InboxRefKind } from '@/lib/ai/inbox-destino';
  * kind numa migration adiciona aqui na mesma mudança.
  */
 export type InboxKind =
+  // (migration 0760) um cliente deu nota baixa na pesquisa de NPS; o motivo, se houver, está na conversa.
+  | 'nps_detrator'
   | 'case_stale'
   | 'canal_mudo_sem_numero'
   // (migration 0589, issue #2389) A pausa de uma conexão era silenciosa para

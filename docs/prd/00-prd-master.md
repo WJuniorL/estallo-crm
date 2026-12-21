@@ -251,7 +251,7 @@ Interface `EcommercePlatformAdapter` define `fetchOrders`, `fetchCustomers`, `su
 |---|---|---|---|
 | **Taxa de resolução por IA** | % de conversas que terminam sem handoff humano | 50–60% | Contador de conversas com `handoff_triggered=false` / total resolvidas |
 | **Tempo médio até primeira resposta** | Minutos entre mensagem do cliente e primeira resposta (humano ou IA) | <30s pra IA; <5min pra humano | Diff entre `messages.created_at` (inbound) e próxima outbound |
-| **NPS pós-atendimento** | Nota 0–10 do cliente final ao final da conversa resolvida | ≥75 (% promotores) | Mensagem automática de NPS após `conversation.status='resolved'` |
+| **NPS pós-atendimento** | Nota 0–10 do cliente final ao final da conversa resolvida | ≥75 (% promotores) | Mensagem automática de NPS após o fechamento da conversa (`closed`; `resolved` é o legado) — implementado em [docs/features/nps.md](../features/nps.md) |
 | **Custo médio por atendimento** | R$ por conversa resolvida (IA + humano + infra) | <R$ 3,00 | Custo total mensal / número de conversas resolvidas |
 | **Taxa de banimento WAHA** | % de números banidos por mês | 0% | Alertas em ≥1 incidente; pós-mortem obrigatório |
 | **Tempo de resposta a data_request LGPD** | Dias úteis entre webhook recebido e export entregue | ≤7 dias | Diff entre `webhook.received_at` e `export.delivered_at` |

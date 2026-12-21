@@ -13,6 +13,7 @@ import { lgpdExportHandler } from "@/workers/lgpd-export-worker.handler";
 import { lgpdRedactHandler } from "@/workers/lgpd-redact-worker.handler";
 import { automationRulesHandler } from "@/lib/automation/engine.handler";
 import { campanhaRespostaHandler } from "@/lib/campanhas/resposta.handler";
+import { npsRespostaHandler } from "@/lib/nps/resposta.handler";
 import { casoNaCentralHandler } from "@/lib/escalacao/caso-na-central.handler";
 import { mediaPersistHandler } from "@/workers/media-persist-worker.handler";
 import { mediaDeriveHandler } from "@/workers/media-derive-worker.handler";
@@ -40,6 +41,8 @@ export function ensureHandlersRegistered(): void {
   // banco, sem rede de terceiro, e não pode ficar atrás de um consumidor que
   // pode estourar.
   registerHandler(campanhaRespostaHandler);
+  // A resposta do cliente à pesquisa de NPS: pede o motivo, agradece e abre o aviso de nota baixa.
+  registerHandler(npsRespostaHandler);
   registerHandler(aiResponseHandler);
   registerHandler(aiSentimentHandler);
   registerHandler(aiHandoffFromSentimentHandler);

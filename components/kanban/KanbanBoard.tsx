@@ -439,7 +439,7 @@ export function KanbanBoard({
           fora da tela pede rolar o quadro antes. Rolagem lateral própria no
           arraste só se isso pesar no uso. */}
       <div
-        className="flex min-h-0 flex-1 overflow-x-auto overflow-y-hidden px-4 pb-1 [scrollbar-color:var(--color-neutral-400)_var(--color-surface-elevated)]"
+        className="flex min-h-0 flex-1 overflow-x-auto overflow-y-hidden px-4 pb-1 md:pb-10 [scrollbar-color:var(--color-neutral-400)_var(--color-surface-elevated)]"
         data-quadro-do-funil
       >
         <div className="flex h-full w-max gap-3.5">

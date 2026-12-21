@@ -1,0 +1,178 @@
+{
+  "1920x1080-light": {
+    "cabecalhoAltura": 42,
+    "paginaRolaNaHorizontal": false,
+    "quadroRolaNaHorizontal": true,
+    "molduras_no_mesmo_topo": false,
+    "colunaLargura": 322,
+    "cardRadius": "14px",
+    "barraDaEtapa": false,
+    "tituloDoCard": "15px",
+    "avatarDoCard": 34
+  },
+  "1440x900-light": {
+    "cabecalhoAltura": 42,
+    "paginaRolaNaHorizontal": false,
+    "quadroRolaNaHorizontal": true,
+    "molduras_no_mesmo_topo": false,
+    "colunaLargura": 322,
+    "cardRadius": "14px",
+    "barraDaEtapa": false,
+    "tituloDoCard": "15px",
+    "avatarDoCard": 34
+  },
+  "1366x768-light": {
+    "cabecalhoAltura": 42,
+    "paginaRolaNaHorizontal": false,
+    "quadroRolaNaHorizontal": true,
+    "molduras_no_mesmo_topo": false,
+    "colunaLargura": 322,
+    "cardRadius": "14px",
+    "barraDaEtapa": false,
+    "tituloDoCard": "15px",
+    "avatarDoCard": 34
+  },
+  "1280x720-light": {
+    "cabecalhoAltura": 42,
+    "paginaRolaNaHorizontal": false,
+    "quadroRolaNaHorizontal": true,
+    "molduras_no_mesmo_topo": false,
+    "colunaLargura": 322,
+    "cardRadius": "14px",
+    "barraDaEtapa": false,
+    "tituloDoCard": "15px",
+    "avatarDoCard": 34
+  },
+  "1024x600-light": {
+    "cabecalhoAltura": 42,
+    "paginaRolaNaHorizontal": false,
+    "quadroRolaNaHorizontal": true,
+    "molduras_no_mesmo_topo": false,
+    "colunaLargura": 322,
+    "cardRadius": "14px",
+    "barraDaEtapa": false,
+    "tituloDoCard": "15px",
+    "avatarDoCard": 34
+  },
+  "768x1024-light": {
+    "cabecalhoAltura": 106,
+    "paginaRolaNaHorizontal": false,
+    "quadroRolaNaHorizontal": true,
+    "molduras_no_mesmo_topo": false,
+    "colunaLargura": 322,
+    "cardRadius": "14px",
+    "barraDaEtapa": false,
+    "tituloDoCard": "15px",
+    "avatarDoCard": 34
+  },
+  "390x844-light": {
+    "cabecalhoAltura": 158,
+    "paginaRolaNaHorizontal": false,
+    "quadroRolaNaHorizontal": true,
+    "molduras_no_mesmo_topo": false,
+    "colunaLargura": 322,
+    "cardRadius": "14px",
+    "barraDaEtapa": false,
+    "tituloDoCard": "15px",
+    "avatarDoCard": 34
+  },
+  "360x800-light": {
+    "cabecalhoAltura": 158,
+    "paginaRolaNaHorizontal": false,
+    "quadroRolaNaHorizontal": true,
+    "molduras_no_mesmo_topo": false,
+    "colunaLargura": 306,
+    "cardRadius": "14px",
+    "barraDaEtapa": false,
+    "tituloDoCard": "15px",
+    "avatarDoCard": 34
+  },
+  "1920x1080-dark": {
+    "cabecalhoAltura": 42,
+    "paginaRolaNaHorizontal": false,
+    "quadroRolaNaHorizontal": true,
+    "molduras_no_mesmo_topo": false,
+    "colunaLargura": 322,
+    "cardRadius": "14px",
+    "barraDaEtapa": false,
+    "tituloDoCard": "15px",
+    "avatarDoCard": 34
+  },
+  "1440x900-dark": {
+    "cabecalhoAltura": 42,
+    "paginaRolaNaHorizontal": false,
+    "quadroRolaNaHorizontal": true,
+    "molduras_no_mesmo_topo": false,
+    "colunaLargura": 322,
+    "cardRadius": "14px",
+    "barraDaEtapa": false,
+    "tituloDoCard": "15px",
+    "avatarDoCard": 34
+  },
+  "1366x768-dark": {
+    "cabecalhoAltura": 42,
+    "paginaRolaNaHorizontal": false,
+    "quadroRolaNaHorizontal": true,
+    "molduras_no_mesmo_topo": false,
+    "colunaLargura": 322,
+    "cardRadius": "14px",
+    "barraDaEtapa": false,
+    "tituloDoCard": "15px",
+    "avatarDoCard": 34
+  },
+  "1280x720-dark": {
+    "cabecalhoAltura": 42,
+    "paginaRolaNaHorizontal": false,
+    "quadroRolaNaHorizontal": true,
+    "molduras_no_mesmo_topo": false,
+    "colunaLargura": 322,
+    "cardRadius": "14px",
+    "barraDaEtapa": false,
+    "tituloDoCard": "15px",
+    "avatarDoCard": 34
+  },
+  "1024x600-dark": {
+    "cabecalhoAltura": 42,
+    "paginaRolaNaHorizontal": false,
+    "quadroRolaNaHorizontal": true,
+    "molduras_no_mesmo_topo": false,
+    "colunaLargura": 322,
+    "cardRadius": "14px",
+    "barraDaEtapa": false,
+    "tituloDoCard": "15px",
+    "avatarDoCard": 34
+  },
+  "768x1024-dark": {
+    "cabecalhoAltura": 106,
+    "paginaRolaNaHorizontal": false,
+    "quadroRolaNaHorizontal": true,
+    "molduras_no_mesmo_topo": false,
+    "colunaLargura": 322,
+    "cardRadius": "14px",
+    "barraDaEtapa": false,
+    "tituloDoCard": "15px",
+    "avatarDoCard": 34
+  },
+  "390x844-dark": {
+    "cabecalhoAltura": 158,
+    "paginaRolaNaHorizontal": false,
+    "quadroRolaNaHorizontal": true,
+    "molduras_no_mesmo_topo": false,
+    "colunaLargura": 322,
+    "cardRadius": "14px",
+    "barraDaEtapa": false,
+    "tituloDoCard": "15px",
+    "avatarDoCard": 34
+  },
+  "360x800-dark": {
+    "cabecalhoAltura": 158,
+    "paginaRolaNaHorizontal": false,
+    "quadroRolaNaHorizontal": true,
+    "molduras_no_mesmo_topo": false,
+    "colunaLargura": 306,
+    "cardRadius": "14px",
+    "barraDaEtapa": false,
+    "tituloDoCard": "15px",
+    "avatarDoCard": 34
+  }
+}

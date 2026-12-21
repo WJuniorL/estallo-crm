@@ -42,7 +42,7 @@ Este conjunto aplica o Brand System ao CRM, sob a doutrina de `CLAUDE.md`. Specs
 | [19 — Diálogo, gaveta, menu, balão, dica e abas](19-sobreposicoes-e-abas.md) | Sobreposições e abas                                 |
 | [20 — Selects nos formulários](20-selects-nos-formularios.md)                | Combobox como select de formulário                   |
 | [21 — Card e Tabela](21-card-e-tabela.md)                                    | Card, KPI e tabela                                   |
-| [22 — Card do funil](22-card-do-funil.md)                                    | Borda da etapa, pendência e piso de 12px             |
+| [22 — Card do funil](22-card-do-funil.md)                                    | Cabeçalho, coluna, card e lista do funil (v14)       |
 | [24 — Piso tipográfico e estados](24-piso-tipografico-e-estados.md)          | Piso de 12px e contraste das cores de estado         |
 | [25 — Dashboard como padrão](25-dashboard-como-padrao.md)                    | O visual do dashboard nos componentes compartilhados |
 | [23 — Notificações, Inbox e composer](23-notificacoes-e-inbox.md)            | Sino, Central, toasts, bolhas e composer             |

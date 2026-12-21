@@ -1270,6 +1270,12 @@ export const DICIONARIO: Traducoes = {
   "Revisar recuperação": { es: "Revisar recuperación" },
 
   "Abrir conversa": { es: "Abrir conversación" },
+  "Sem conexão em tempo real. O quadro continua verificando e atualiza quando a conexão voltar.": {
+    es: "Sin conexión en tiempo real. El tablero sigue verificando y se actualiza cuando vuelva la conexión.",
+  },
+  "Mais opções do funil": { es: "Más opciones del embudo" },
+  "Sem opções para o seu papel": { es: "Sin opciones para su rol" },
+  "Ordenar": { es: "Ordenar" },
   "sem telefone": { es: "sin teléfono" },
   "Sem telefone no contato: cadastre um telefone para abrir a conversa.": {
     es: "Sin teléfono en el contacto: agrega un teléfono para abrir la conversación.",

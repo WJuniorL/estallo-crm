@@ -2,17 +2,10 @@
 import { Button } from "@/components/ui/button";
 import { ListChecks, Plus } from "@/lib/ui/icons";
 import { Droppable } from "@hello-pangea/dnd";
-import {
-  memo,
-  useCallback,
-  useEffect,
-  useLayoutEffect,
-  useRef,
-  useState,
-} from "react";
+import { memo, useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
 import { useT } from "@/hooks/i18n/useT";
 import { cn } from "@/lib/utils";
-import { estiloDoChip } from "@/lib/tags/cor-da-etiqueta";
+import { normalizarCorDeEtiqueta } from "@/lib/tags/cor-da-etiqueta";
 import type { Lead } from "@/lib/types/leads";
 import type { Stage } from "@/lib/kanban/types";
 import { intervaloDaColuna } from "@/lib/kanban/selecao";
@@ -170,7 +163,7 @@ export const StageColumn = memo(function StageColumn({
         anuncia, e `snap-center` para a rolagem nela. Do `md` para cima, 320px
         (era 360): em tela pequena cabia uma etapa e meia.
       */
-      className="flex h-full min-h-0 w-[85vw] max-w-[320px] shrink-0 snap-center flex-col md:w-[320px]"
+      className="flex h-full min-h-0 w-[85vw] max-w-[322px] shrink-0 snap-center flex-col md:w-[322px]"
       data-etapa-do-quadro={stage.id}
     >
       {/*
@@ -183,39 +176,50 @@ export const StageColumn = memo(function StageColumn({
         O texto da pílula sai de `estiloDoChip`, a mesma régua das etiquetas:
         preto ou branco pelo contraste com a cor, nunca branco fixo.
       */}
-      <div className="shrink-0 bg-background pb-2" data-cabecalho-da-etapa>
+      <div className="shrink-0 pb-2.5" data-cabecalho-da-etapa>
         <div className="group/etapa flex items-center gap-2 px-0.5 pt-0.5">
-          {/* "Selecionar a etapa inteira": fica no cabeçalho porque é ali que a
-              etapa é um objeto. Indeterminado quando a seleção é parcial. */}
-          <input
-            type="checkbox"
-            checked={todosSelecionados}
-            ref={(el) => {
-              if (el) el.indeterminate = selecionadosAqui > 0 && !todosSelecionados;
-            }}
-            disabled={idsVisiveis.length === 0}
-            onChange={alternarEtapa}
-            aria-label={
-              todosSelecionados
-                ? `${t("Desmarcar todos em")} ${stage.name}`
-                : `${t("Selecionar todos em")} ${stage.name}`
-            }
-            className={cn(
-              "h-4 w-4 shrink-0 cursor-pointer accent-accent transition-opacity",
-              "focus:opacity-100 disabled:cursor-default",
-              // No toque o hover nunca acontece (ver KanbanCard).
-              selecionadosAqui > 0
-                ? "opacity-100"
-                : "opacity-0 group-hover/etapa:opacity-100 pointer-coarse:opacity-100",
-            )}
-          />
-          <h2
-            className={cn(
-              "flex min-w-0 max-w-[70%] items-center rounded-full border px-3 py-1 text-sm font-semibold",
-              !estiloDoChip(stage.color) && "border-border bg-surface-elevated text-text",
-            )}
-            style={estiloDoChip(stage.color)}
-          >
+          {/* A bolinha com a cor da etapa (Configurações › Funis) é o único uso dessa
+              cor. Ao passar o mouse, ou com seleção na etapa, ela cede lugar à caixa
+              "selecionar a etapa inteira" (indeterminada quando parcial) — mesmo
+              espaço, então o cabeçalho não anda. */}
+          <span className="relative flex size-4 shrink-0 items-center justify-center">
+            <span
+              aria-hidden
+              data-cor-da-etapa
+              className={cn(
+                "size-2.5 rounded-full transition-opacity",
+                selecionadosAqui > 0
+                  ? "opacity-0"
+                  : "group-hover/etapa:opacity-0 pointer-coarse:opacity-0",
+              )}
+              style={{
+                backgroundColor:
+                  normalizarCorDeEtiqueta(stage.color) ?? "var(--color-border-strong)",
+              }}
+            />
+            <input
+              type="checkbox"
+              checked={todosSelecionados}
+              ref={(el) => {
+                if (el) el.indeterminate = selecionadosAqui > 0 && !todosSelecionados;
+              }}
+              disabled={idsVisiveis.length === 0}
+              onChange={alternarEtapa}
+              aria-label={
+                todosSelecionados
+                  ? `${t("Desmarcar todos em")} ${stage.name}`
+                  : `${t("Selecionar todos em")} ${stage.name}`
+              }
+              className={cn(
+                "absolute inset-0 size-4 cursor-pointer accent-accent transition-opacity",
+                "focus:opacity-100 disabled:cursor-default",
+                selecionadosAqui > 0
+                  ? "opacity-100"
+                  : "opacity-0 group-hover/etapa:opacity-100 pointer-coarse:opacity-100",
+              )}
+            />
+          </span>
+          <h2 className="flex min-w-0 flex-1 items-center text-sm font-bold text-text">
             {podeRenomear && onRenomear ? (
               // `key` pelo nome: remonta (e descarta o rascunho) quando o nome
               // GRAVADO muda — mesmo contrato de `NomeDaEtapa` em Configurações.
@@ -224,96 +228,106 @@ export const StageColumn = memo(function StageColumn({
               <span className="truncate">{stage.name}</span>
             )}
           </h2>
-          <span className="ml-auto flex min-w-0 flex-col items-end text-right leading-tight tabular-nums">
-            {temTotal && (
-              <span className="truncate text-xs font-semibold text-text">
-                {formatSomaPorMoeda(totais, formatValorDoNegocio, { primeira })}
-              </span>
-            )}
-            <span className="text-[12px] text-text-muted">
-              ({selecionadosAqui > 0 ? `${selecionadosAqui}/${leads.length}` : leads.length})
-            </span>
+          <span
+            className="shrink-0 rounded-full bg-surface-elevated px-2 py-0.5 text-xs font-semibold text-text-muted tabular-nums"
+            aria-label={`${leads.length} ${t("leads")}`}
+          >
+            {selecionadosAqui > 0 ? `${selecionadosAqui}/${leads.length}` : leads.length}
           </span>
+          {onAddLead && (
+            <button
+              type="button"
+              onClick={() => onAddLead(stage.id)}
+              aria-label={`${t("Adicionar lead")}: ${stage.name}`}
+              title={t("Adicionar lead")}
+              className="inline-flex size-7 shrink-0 items-center justify-center rounded-full text-text-muted hover:bg-surface-elevated hover:text-text"
+            >
+              <Plus size={16} aria-hidden />
+            </button>
+          )}
         </div>
+        {/* A linha do total existe sempre (min-h), para as molduras de todas as etapas começarem na mesma altura. */}
+        <p className="mt-0.5 h-5 truncate pl-[1.625rem] leading-5 text-xs font-semibold text-text-muted tabular-nums">
+          {temTotal ? formatSomaPorMoeda(totais, formatValorDoNegocio, { primeira }) : null}
+        </p>
       </div>
 
       {/* A MOLDURA da etapa — neutra; a cor mora no título. */}
-      <div className="flex min-h-0 flex-1 flex-col overflow-hidden rounded-2xl border border-border bg-background">
-      <Droppable droppableId={stage.id} type="LEAD">
-        {(provided, snapshot) => (
-          <div
-            ref={(el) => {
-              provided.innerRef(el);
-              rolagem.current = el;
-            }}
-            {...provided.droppableProps}
-            // A área de soltar É a rolagem da etapa: o dnd a reconhece como o
-            // contêiner rolável do Droppable e a rola sozinho no arraste.
-            // `*:shrink-0`: o card tem `overflow-hidden`, e item flex com
-            // overflow encolhe até zero numa coluna de altura fixa — os cards
-            // se espremiam em vez de a etapa rolar (21/11/2026).
-            // `overscroll-y-contain`, só no eixo vertical: o gesto LATERAL do
-            // touchpad sobre a etapa tem de seguir para o quadro (com
-            // `overscroll-contain` ele morria na etapa).
-            data-rolagem-da-etapa
-            className={cn(
-              "flex min-h-0 flex-1 flex-col gap-2.5 overflow-y-auto overscroll-y-contain p-2 transition-colors *:shrink-0",
-              snapshot.isDraggingOver && "bg-accent/5",
-            )}
-          >
-            {visiveis.map((lead, idx) => (
-              <KanbanCard
-                key={lead.id}
-                lead={lead}
-                stageName={stage.name}
-                stageColor={stage.color}
-                etapaDePerda={stage.is_lost}
-                ownerNames={ownerNames}
-                coolingIds={coolingIds}
-                reactivations={reactivations}
-                canonicalTags={canonicalTags}
-                index={idx}
-                pipelineId={pipelineId}
-                isSelected={selectedLeadIds?.has(lead.id) ?? false}
-                isSelecting={selecionando}
-                pulseCount={pulses?.get(lead.id) ?? 0}
-                onSelect={aoSelecionar}
-                onOpen={onOpen}
-              />
-            ))}
-            {provided.placeholder}
-            {temMais && (
-              <div
-                ref={fimDaLista}
-                className="flex h-8 items-center justify-center text-xs text-text-muted"
-                data-testid="coluna-carrega-mais"
-              >
-                {t("Carregando…")}
-              </div>
-            )}
-            {leads.length === 0 && !snapshot.isDraggingOver && (
-              <div className="flex min-h-64 flex-1 flex-col items-center justify-center px-4 py-8 text-center">
-                <span className="mb-4 flex size-14 items-center justify-center rounded-2xl bg-accent-soft text-accent-text">
-                  <ListChecks size={28} aria-hidden />
-                </span>
-                <p className="text-base font-bold text-text">{t("Nenhum lead nesta etapa")}</p>
-                <p className="mt-2 max-w-60 text-sm leading-relaxed text-text-muted">
-                  {t("Quando um lead avançar para esta etapa, ele aparecerá aqui.")}
-                </p>
-                {onAddLead && (
-                  <Button
-                    className="mt-5 rounded-lg px-4 shadow-md"
-                    onClick={() => onAddLead(stage.id)}
-                  >
-                    <Plus size={16} aria-hidden />
-                    {t("Adicionar lead")}
-                  </Button>
-                )}
-              </div>
-            )}
-          </div>
-        )}
-      </Droppable>
+      <div className="flex min-h-0 flex-1 flex-col overflow-hidden rounded-[18px] border border-border bg-transparent">
+        <Droppable droppableId={stage.id} type="LEAD">
+          {(provided, snapshot) => (
+            <div
+              ref={(el) => {
+                provided.innerRef(el);
+                rolagem.current = el;
+              }}
+              {...provided.droppableProps}
+              // A área de soltar É a rolagem da etapa: o dnd a reconhece como o
+              // contêiner rolável do Droppable e a rola sozinho no arraste.
+              // `*:shrink-0`: o card tem `overflow-hidden`, e item flex com
+              // overflow encolhe até zero numa coluna de altura fixa — os cards
+              // se espremiam em vez de a etapa rolar (21/11/2026).
+              // `overscroll-y-contain`, só no eixo vertical: o gesto LATERAL do
+              // touchpad sobre a etapa tem de seguir para o quadro (com
+              // `overscroll-contain` ele morria na etapa).
+              data-rolagem-da-etapa
+              className={cn(
+                "flex min-h-0 flex-1 flex-col gap-2.5 overflow-y-auto overscroll-y-contain p-2.5 transition-colors *:shrink-0",
+                snapshot.isDraggingOver && "bg-accent/5",
+              )}
+            >
+              {visiveis.map((lead, idx) => (
+                <KanbanCard
+                  key={lead.id}
+                  lead={lead}
+                  stageName={stage.name}
+                  etapaDePerda={stage.is_lost}
+                  ownerNames={ownerNames}
+                  coolingIds={coolingIds}
+                  reactivations={reactivations}
+                  canonicalTags={canonicalTags}
+                  index={idx}
+                  pipelineId={pipelineId}
+                  isSelected={selectedLeadIds?.has(lead.id) ?? false}
+                  isSelecting={selecionando}
+                  pulseCount={pulses?.get(lead.id) ?? 0}
+                  onSelect={aoSelecionar}
+                  onOpen={onOpen}
+                />
+              ))}
+              {provided.placeholder}
+              {temMais && (
+                <div
+                  ref={fimDaLista}
+                  className="flex h-8 items-center justify-center text-xs text-text-muted"
+                  data-testid="coluna-carrega-mais"
+                >
+                  {t("Carregando…")}
+                </div>
+              )}
+              {leads.length === 0 && !snapshot.isDraggingOver && (
+                <div className="flex min-h-64 flex-1 flex-col items-center justify-center px-4 py-8 text-center">
+                  <span className="mb-4 flex size-14 items-center justify-center rounded-2xl bg-accent-soft text-accent-text">
+                    <ListChecks size={28} aria-hidden />
+                  </span>
+                  <p className="text-base font-bold text-text">{t("Nenhum lead nesta etapa")}</p>
+                  <p className="mt-2 max-w-60 text-sm leading-relaxed text-text-muted">
+                    {t("Quando um lead avançar para esta etapa, ele aparecerá aqui.")}
+                  </p>
+                  {onAddLead && (
+                    <Button
+                      className="mt-5 rounded-lg px-4 shadow-md"
+                      onClick={() => onAddLead(stage.id)}
+                    >
+                      <Plus size={16} aria-hidden />
+                      {t("Adicionar lead")}
+                    </Button>
+                  )}
+                </div>
+              )}
+            </div>
+          )}
+        </Droppable>
       </div>
     </div>
   );
@@ -369,11 +383,10 @@ function NomeDaEtapaNoQuadro({
           e.currentTarget.blur();
         }
       }}
-      // O campo herda a cor da pílula (texto escolhido pelo contraste) e se
-      // mede pelo próprio nome (`size` + `field-sizing`), para a pílula
-      // abraçar o título em vez de esticar.
+      // O campo herda a cor do título e se mede pelo próprio nome
+      // (`size` + `field-sizing`).
       size={Math.max(rascunho.length, 3)}
-      className="min-w-0 max-w-full truncate rounded-sm bg-transparent px-0.5 text-[inherit] font-semibold text-inherit outline-hidden [field-sizing:content] hover:bg-black/10 focus:bg-black/10"
+      className="[field-sizing:content] max-w-full min-w-0 truncate rounded-sm bg-transparent px-0.5 font-bold text-[inherit] text-inherit outline-hidden hover:bg-surface-elevated focus:bg-surface-elevated"
     />
   );
 }

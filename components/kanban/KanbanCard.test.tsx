@@ -49,29 +49,44 @@ function montar(props: Partial<Parameters<typeof KanbanCard>[0]> & { lead: Lead 
   );
 }
 
-describe("KanbanCard — borda da etapa e pendência (DS v2)", () => {
-  it("a borda esquerda tem 4px e usa a cor cadastrada na etapa", () => {
-    const { container } = montar({ lead: lead(), stageColor: "#84CC16" });
-    const barra = container.querySelector<HTMLElement>("[data-stage-bar]")!;
-    expect(barra.className).toContain("w-1");
-    expect(barra.style.backgroundColor).toBe("rgb(132, 204, 22)");
+describe("KanbanCard — estrutura do v14 e pendência (DS v2.4)", () => {
+  it("não desenha barra nem borda colorida da etapa", () => {
+    const { container } = montar({ lead: lead() });
+    expect(container.querySelector("[data-stage-bar]")).toBeNull();
   });
 
-  it("etapa sem cor cai na borda neutra, nunca em transparente", () => {
-    const { container } = montar({ lead: lead(), stageColor: null });
-    expect(container.querySelector<HTMLElement>("[data-stage-bar]")!.style.backgroundColor).toBe(
-      "var(--color-border-strong)",
-    );
-  });
-
-  it("a pendência do agente não muda a borda: tinge a faixa de ação", () => {
+  it('rodapé: "Responsável · Nome" em texto, sem avatar do responsável', () => {
     const { container } = montar({
-      lead: lead({ next_action: { label: "Enviar proposta", seq: 1, proposed_at: "2026-12-18T10:00:00Z" } }),
-      stageColor: "#84cc16",
+      lead: lead({ owner_user_id: "u1", owner_kind: "user" }),
+      ownerNames: new Map([["u1", "Ana Souza"]]),
     });
-    expect(container.querySelector<HTMLElement>("[data-stage-bar]")!.style.backgroundColor).toBe(
-      "rgb(132, 204, 22)",
-    );
+    expect(container).toHaveTextContent("Responsável · Ana Souza");
+    expect(container.querySelectorAll("[data-slot='avatar']").length).toBeLessThanOrEqual(1);
+  });
+
+  it("sem responsável, o rodapé diz isso", () => {
+    const { container } = montar({ lead: lead() });
+    expect(container).toHaveTextContent("Sem responsável");
+  });
+
+  it("o botão de conversa só existe quando há conversa de WhatsApp", () => {
+    const sem = montar({ lead: lead() });
+    expect(sem.queryByLabelText("Abrir conversa")).toBeNull();
+    sem.unmount();
+    const com = montar({
+      lead: lead({
+        conversa: { id: "c1", channel: "whatsapp", preview: "oi", unread: 0 } as Lead["conversa"],
+      }),
+    });
+    expect(com.getByLabelText("Abrir conversa")).toBeInTheDocument();
+  });
+
+  it("a pendência do agente tinge a faixa de ação", () => {
+    const { container } = montar({
+      lead: lead({
+        next_action: { label: "Enviar proposta", seq: 1, proposed_at: "2026-12-18T10:00:00Z" },
+      }),
+    });
     const faixa = container.querySelector<HTMLElement>("[data-pendencia]")!;
     expect(faixa.dataset.pendencia).toBe("accent");
     expect(faixa.className).toContain("bg-accent-soft");
@@ -81,7 +96,6 @@ describe("KanbanCard — borda da etapa e pendência (DS v2)", () => {
   it("negócio esfriando tinge a faixa de aviso, com texto", () => {
     const { container } = montar({
       lead: lead(),
-      stageColor: "#84cc16",
       coolingIds: new Set(["l1"]),
     });
     const faixa = container.querySelector<HTMLElement>("[data-pendencia]")!;
@@ -91,7 +105,7 @@ describe("KanbanCard — borda da etapa e pendência (DS v2)", () => {
   });
 
   it("sem pendência, a faixa não é tingida", () => {
-    const { container } = montar({ lead: lead(), stageColor: "#84cc16" });
+    const { container } = montar({ lead: lead() });
     expect(container.querySelector("[data-pendencia]")).toBeNull();
   });
 });

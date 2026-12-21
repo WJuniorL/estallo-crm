@@ -36,9 +36,16 @@ export function MenuDeOrdenacao({
   return (
     <DropdownMenu>
       <DropdownMenuTrigger asChild>
-        <Button variant="outline" size="sm" data-testid="botao-ordenacao">
-          <ArrowsDownUp size={14} className="mr-1.5" aria-hidden />
-          {t(ROTULO_DA_ORDENACAO[ordem])}
+        <Button
+          variant="outline"
+          size="sm"
+          data-testid="botao-ordenacao"
+          className="lg:h-10"
+          aria-label={`${t("Ordenar")}: ${t(ROTULO_DA_ORDENACAO[ordem])}`}
+          title={`${t("Ordenar")}: ${t(ROTULO_DA_ORDENACAO[ordem])}`}
+        >
+          <ArrowsDownUp size={16} aria-hidden />
+          <span className="hidden xl:inline">{t(ROTULO_DA_ORDENACAO[ordem])}</span>
         </Button>
       </DropdownMenuTrigger>
       <DropdownMenuContent align="start" className="min-w-56">

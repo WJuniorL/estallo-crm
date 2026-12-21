@@ -108,7 +108,7 @@ export function SidebarContent({ onNavigate }: { onNavigate?: () => void }) {
       <div className="flex h-14 shrink-0 items-center overflow-hidden border-b px-4">
         <span className="menu-so-fechado w-10 justify-center">
           {marcaDoProduto ? (
-            <SimboloDoProduto nome={nome} className="h-8 w-8" />
+            <SimboloDoProduto nome={nome} className="h-[max(2rem,3.3dvh)] w-[max(2rem,3.3dvh)]" />
           ) : (
             // Spread e não `[0]`: nome começando com emoji ou acento composto
             // quebraria no meio do code point.

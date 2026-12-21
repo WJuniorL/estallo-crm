@@ -239,7 +239,7 @@
 
   /* Estallo v2.3 — sinal (Lima) e tokens novos. O Lima NUNCA carrega informação
      sozinho (1,28:1 sobre branco): só detalhe pequeno ao lado de texto. */
-  --color-signal: #acfa04;
+  --color-signal: #435f00;
   --color-disabled: #626276;
   --color-disabled-bg: #e9e9f0;
   --color-chart-1: #535a85;
@@ -359,7 +359,7 @@
 
   /* Estallo v2.3 — sinal (Lima) e tokens novos. O Lima NUNCA carrega informação
      sozinho (1,28:1 sobre branco): só detalhe pequeno ao lado de texto. */
-  --color-signal: #acfa04;
+  --color-signal: #435f00;
   --color-disabled: #626276;
   --color-disabled-bg: #e9e9f0;
   --color-chart-1: #535a85;
@@ -1592,6 +1592,7 @@ h4 {
 }
 .estallo-navigation,
 [data-estallo-navigation] {
+  --color-signal: #acfa04;
   --color-interaction-border: rgba(172, 250, 4, 0.6);
   --ui-control-border-hover: var(--color-interaction-border);
   --ui-focus-complement: transparent;

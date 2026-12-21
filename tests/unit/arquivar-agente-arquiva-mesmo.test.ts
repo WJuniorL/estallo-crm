@@ -38,6 +38,7 @@ vi.mock("@/lib/audit", () => ({ audit: vi.fn() }));
 
 const ORG = "22222222-2222-4222-8222-222222222222";
 const AGENTE = "11111111-1111-4111-8111-111111111111";
+const NOME = "Vendas";
 
 let updatePayload: Record<string, unknown> | null = null;
 
@@ -48,7 +49,7 @@ function adminStub(agente: { kind: string; is_default: boolean; archived_at: str
   };
   const chainSelect: Record<string, unknown> = {
     eq: () => chainSelect,
-    maybeSingle: async () => ({ data: { id: AGENTE, ...agente }, error: null }),
+    maybeSingle: async () => ({ data: { id: AGENTE, name: NOME, ...agente }, error: null }),
   };
   return {
     from: () => ({
@@ -114,5 +115,14 @@ describe("archiveAgentAction", () => {
     const res = await archiveAgentAction(AGENTE);
     expect(res.ok).toBe(false);
     expect(updatePayload, "gravou mesmo recusando").toBeNull();
+  });
+
+  it("solta o nome único da organização ao apagar", async () => {
+    vi.mocked(createAdminClient).mockReturnValue(
+      adminStub({ kind: "mcp_agent", is_default: false, archived_at: null }) as never,
+    );
+    const { archiveAgentAction } = await import("@/app/app/ai/agents/_actions");
+    await archiveAgentAction(AGENTE);
+    expect(updatePayload?.name).toBe("Vendas (apagado 11111111)");
   });
 });

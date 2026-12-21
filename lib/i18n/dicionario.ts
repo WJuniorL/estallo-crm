@@ -1853,6 +1853,12 @@ export const DICIONARIO: Traducoes = {
   "Agent reativado.": { es: "Agente reanudado." },
   "Agent pausado.": { es: "Agente pausado." },
   "Agent arquivado.": { es: "Agente archivado." },
+  "Agent apagado.": { es: "Agente eliminado." },
+  "Apagar agente": { es: "Eliminar agente" },
+  "Confirme para apagar": { es: "Confirma para eliminar" },
+  "Última confirmação: o agente será apagado agora.": { es: "Última confirmación: el agente se eliminará ahora." },
+  "O agente deixa de responder e some da lista. Não é possível desfazer pela tela. O histórico de execuções e custos fica guardado para auditoria.": { es: "El agente deja de responder y desaparece de la lista. No se puede deshacer desde la pantalla. El historial de ejecuciones y costos se conserva para auditoría." },
+  "O agent padrão da organização não pode ser apagado.": { es: "El agente predeterminado de la organización no se puede eliminar." },
   Falha: { es: "Error" },
   "Erro ao executar ação.": { es: "Error al ejecutar la acción." },
   "O agent padrão da organização não pode ser arquivado.": {

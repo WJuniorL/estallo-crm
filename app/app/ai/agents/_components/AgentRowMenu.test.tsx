@@ -26,7 +26,7 @@ import { toast } from "sonner";
 import { archiveAgentAction } from "../_actions";
 import { AgentRowMenu } from "./AgentRowMenu";
 
-const FRASE = "O agent padrão da organização não pode ser arquivado.";
+const FRASE = "O agent padrão da organização não pode ser apagado.";
 
 function agente(isDefault: boolean): AgentRow {
   return {
@@ -51,16 +51,16 @@ async function abreMenu(isDefault: boolean) {
   const user = userEvent.setup({ delay: null });
   render(<AgentRowMenu agent={agente(isDefault)} />);
   await user.click(screen.getByRole("button", { name: "Menu de ações" }));
-  return { user, arquivar: await screen.findByRole("menuitem", { name: "Arquivar" }) };
+  return { user, arquivar: await screen.findByRole("menuitem", { name: "Apagar" }) };
 }
 
-describe("AgentRowMenu — o agente padrão não se arquiva", () => {
+describe("AgentRowMenu — o agente padrão não se apaga", () => {
   beforeEach(() => {
     vi.mocked(toast.error).mockClear();
     vi.mocked(archiveAgentAction).mockReset();
   });
 
-  it("desabilita Arquivar para o padrão e diz por quê, com hover possível", async () => {
+  it("desabilita Apagar para o padrão e diz por quê, com hover possível", async () => {
     const { arquivar } = await abreMenu(true);
 
     expect(arquivar).toHaveAttribute("aria-disabled", "true");
@@ -69,7 +69,7 @@ describe("AgentRowMenu — o agente padrão não se arquiva", () => {
     expect(arquivar.className).not.toContain("data-[disabled]:pointer-events-none");
   });
 
-  it("não desabilita Arquivar para agente comum", async () => {
+  it("não desabilita Apagar para agente comum", async () => {
     const { arquivar } = await abreMenu(false);
 
     expect(arquivar).not.toHaveAttribute("aria-disabled");
@@ -81,9 +81,34 @@ describe("AgentRowMenu — o agente padrão não se arquiva", () => {
     const { user, arquivar } = await abreMenu(false);
 
     await user.click(arquivar);
-    await user.click(await screen.findByRole("button", { name: "Arquivar" }));
+    await user.click(await screen.findByRole("button", { name: "Continuar" }));
+    await user.click(await screen.findByRole("button", { name: "Apagar agente" }));
 
     await vi.waitFor(() => expect(toast.error).toHaveBeenCalledTimes(1));
     expect(toast.error).toHaveBeenCalledWith(FRASE);
+  });
+});
+
+describe("AgentRowMenu — apagar pede duas confirmações", () => {
+  beforeEach(() => vi.mocked(archiveAgentAction).mockReset());
+
+  it("só apaga depois do aviso E do botão final", async () => {
+    vi.mocked(archiveAgentAction).mockResolvedValue({ ok: true });
+    const { user, arquivar } = await abreMenu(false);
+    await user.click(arquivar);
+
+    // 1ª confirmação: o botão final ainda nem existe e nada foi apagado.
+    expect(screen.queryByRole("button", { name: "Apagar agente" })).toBeNull();
+    expect(archiveAgentAction).not.toHaveBeenCalled();
+    await user.click(await screen.findByRole("button", { name: "Continuar" }));
+
+    // 2ª confirmação: ainda nada apagado até o clique final.
+    const apagar = await screen.findByRole("button", { name: "Apagar agente" });
+    expect(archiveAgentAction).not.toHaveBeenCalled();
+
+    await user.click(apagar);
+    await vi.waitFor(() =>
+      expect(archiveAgentAction).toHaveBeenCalledWith("00000000-0000-4000-8000-000000000001"),
+    );
   });
 });

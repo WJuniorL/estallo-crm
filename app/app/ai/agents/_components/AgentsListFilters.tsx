@@ -17,8 +17,6 @@ interface Props {
   onStatusChange: (s: StatusFilter) => void;
   query: string;
   onQueryChange: (q: string) => void;
-  showArchived: boolean;
-  onShowArchivedChange: (v: boolean) => void;
 }
 
 export function AgentsListFilters({
@@ -26,8 +24,6 @@ export function AgentsListFilters({
   onStatusChange,
   query,
   onQueryChange,
-  showArchived,
-  onShowArchivedChange,
 }: Props) {
   const t = useT();
   return (
@@ -47,18 +43,8 @@ export function AgentsListFilters({
           <SelectItem value="all">{t("Todos")}</SelectItem>
           <SelectItem value="published">{t("Publicado")}</SelectItem>
           <SelectItem value="paused">{t("Pausado")}</SelectItem>
-          <SelectItem value="archived">{t("Arquivado")}</SelectItem>
         </SelectContent>
       </Select>
-      <label className="flex items-center gap-2 text-xs text-muted-foreground">
-        <input
-          type="checkbox"
-          checked={showArchived}
-          onChange={(e) => onShowArchivedChange(e.target.checked)}
-          className="size-4"
-        />
-        {t("Incluir arquivados")}
-      </label>
     </div>
   );
 }

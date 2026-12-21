@@ -126,6 +126,12 @@ export async function unpauseAgentAction(id: string): Promise<ActionResult> {
   return { ok: true };
 }
 
+/**
+ * "Apagar" agente na tela. É exclusão lógica: `ai_agent_runs` referencia o
+ * agente com `ON DELETE RESTRICT`, então um DELETE de verdade falharia para todo
+ * agente que já atendeu — e o histórico de execuções e custo precisa ficar. Por
+ * isso mantém o nome `archive*` e a auditoria `ai_agent.archived`.
+ */
 export async function archiveAgentAction(id: string): Promise<ActionResult> {
   if (!UUID_RX.test(id)) return { ok: false, error: "invalid_request" };
   const guard = await ensureAdmin();
@@ -135,7 +141,7 @@ export async function archiveAgentAction(id: string): Promise<ActionResult> {
   const admin = createAdminClient();
   const { data: existing } = await admin
     .from("ai_agents")
-    .select("id, kind, is_default, archived_at")
+    .select("id, kind, is_default, archived_at, name")
     .eq("id", id)
     .eq("organization_id", activeOrg.orgId)
     .maybeSingle();
@@ -159,6 +165,9 @@ export async function archiveAgentAction(id: string): Promise<ActionResult> {
     updated_at: new Date().toISOString(),
     archived_at: new Date().toISOString(),
     published_version_id: null,
+    // `ai_agents_name_unique (organization_id, name)`: sem soltar o nome, quem apaga
+    // o agente "Vendas" nunca mais consegue criar outro "Vendas".
+    name: `${String(existing.name ?? "").slice(0, 90)} (apagado ${id.slice(0, 8)})`,
   };
   if (existing.kind !== "mcp_agent") updates.is_active = false;
 

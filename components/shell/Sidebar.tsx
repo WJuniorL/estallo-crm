@@ -24,6 +24,7 @@ const ORDEM = [
   "/app/automations",
   "/app/ai/agents",
   "/app/connections",
+  "/app/campaigns",
 ];
 /** Fecha a lista, abaixo de Configurações. */
 const ULTIMO = "/app/dashboard";

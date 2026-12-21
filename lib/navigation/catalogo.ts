@@ -357,6 +357,7 @@ export const NAV_CATALOG = [
     description: "Fale com uma lista de contatos que você escolhe, no ritmo do número.",
     icon: "Megaphone",
     group: "crm",
+    sidebar: true,
   },
   {
     href: "/app/companies",

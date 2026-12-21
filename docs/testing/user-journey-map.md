@@ -3540,7 +3540,7 @@ Spec: `tests/e2e/departamentos-permissoes.spec.ts`. Evidência: `evidence/depart
 
 ## J45 — NPS pós-atendimento: ligar, perguntar, receber a nota sem reabrir a conversa `[P1]` (2026-12-21)
 
-Spec: `tests/e2e/nps-pos-atendimento.spec.ts`. Evidência: `evidence/nps/01-hub-de-analise-com-a-porta.png`, `02-nps-desligado.png`, `03-nps-configurado.png`, `04-nps-salvo.png`, `05-inbox-antes-de-fechar.png`, `06-inbox-depois-de-fechar.png`, `07-central-aviso-de-nota-baixa.png`, `08-inbox-pergunta-reabriu-a-conversa.png`, `09-nps-resultado.png`. Regra: `docs/features/nps.md`.
+Spec: `tests/e2e/nps-pos-atendimento.spec.ts`. Evidência: `evidence/nps/01-hub-de-analise-com-a-porta.png`, `evidence/nps/02-nps-desligado.png`, `evidence/nps/03-nps-configurado.png`, `evidence/nps/04-nps-salvo.png`, `evidence/nps/05-inbox-antes-de-fechar.png`, `evidence/nps/06-inbox-depois-de-fechar.png`, `evidence/nps/07-central-aviso-de-nota-baixa.png`, `evidence/nps/08-inbox-pergunta-reabriu-a-conversa.png`, `evidence/nps/09-nps-resultado.png`. Regra: `docs/features/nps.md`.
 
 Ambiente: banco fresco do `baseline.sql` (Postgres 15, CLI 2.117.0), `next build` + `next start`, cliente escrevendo pelo webhook real de produção (`/api/v1/webhooks/waha/<token>`) e um receiver HTTP no lugar do WAHA, que registra o que o app mandou entregar. Redis ausente (cai no contador em memória, como numa instalação nova).
 

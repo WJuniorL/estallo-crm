@@ -2186,7 +2186,8 @@ export async function collectExportData(args: CollectArgs): Promise<ExportPayloa
     scheduled_messages,
     contact_field_proposals,
     lead_notes,
-    nps_pesquisas,
+    // Só quando há pesquisa: sem ela o data.json continua o mesmo.
+    ...(nps_pesquisas.length > 0 && { nps_pesquisas }),
     ai_agent_runs,
     lead_state,
     b2b,
@@ -2370,7 +2371,6 @@ function emptyPayload(
     channel_session_groups: [],
     group_messages_authored: [],
     lead_notes: [],
-    nps_pesquisas: [],
     ai_agent_runs: [],
     lead_state: [],
   };

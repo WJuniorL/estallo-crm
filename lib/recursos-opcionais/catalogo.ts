@@ -210,17 +210,6 @@ const DO_SERVIDOR: RecursoOpcional[] = [
     ler: peloServidor("email"),
   },
   {
-    id: "google_agenda",
-    nome: "Google Agenda",
-    oQueFaz: "Cada pessoa conecta a própria agenda do Google na Agenda.",
-    nivel: "servidor",
-    padrao: "desligado",
-    quemDecide: "dono_do_servidor",
-    href: "/admin/google",
-    comoLigar: "Cadastre o app do Google na tela Google Agenda.",
-    ler: peloServidor("google_agenda"),
-  },
-  {
     id: "meta",
     nome: "API Oficial da Meta",
     oQueFaz: "Permite conectar números pela API oficial do WhatsApp.",
@@ -431,27 +420,6 @@ const DA_EMPRESA: RecursoOpcional[] = [
     href: "/app/settings/conversoes",
   },
   {
-    id: "cliente_pela_agenda",
-    nome: "Quem tem horário marcado vira cliente",
-    oQueFaz: "O contato com agendamento ganha a marca de cliente sozinho.",
-    nivel: "organizacao",
-    padrao: "desligado",
-    quemDecide: "admin",
-    href: "/app/settings/tenant/agenda",
-    ler: peloSettings((s) => objeto(s.crm)?.cliente_pela_agenda === true),
-  },
-  {
-    id: "colegas_mexem_na_agenda",
-    nome: "Atendentes podem mexer na agenda dos colegas",
-    oQueFaz: "Qualquer atendente marca e remarca na agenda de outro.",
-    nivel: "organizacao",
-    padrao: "ligado",
-    quemDecide: "manager",
-    href: "/app/settings/tenant/agenda",
-    // Mesma régua do banco (`fn_colegas_podem_mexer_na_agenda`): só o `false` explícito desliga.
-    ler: peloSettings((s) => s.colegas_podem_mexer_na_agenda !== false),
-  },
-  {
     id: "aviso_no_whatsapp",
     nome: "Receber avisos no WhatsApp",
     oQueFaz: "Os avisos da Central chegam num número de WhatsApp da equipe.",
@@ -560,25 +528,6 @@ const DA_EMPRESA: RecursoOpcional[] = [
       f.settings === null || f.modulos === null
         ? "nao_lido"
         : capacidadesLigadas(f.settings, f.modulos).includes("propostas")
-          ? "ligado"
-          : "desligado",
-  },
-  {
-    id: "agenda_da_empresa",
-    nome: "Agenda",
-    oQueFaz:
-      "Compromissos, horários livres e agendamento pelo agente de IA. Desligada, some do menu e o agente não marca horários.",
-    nivel: "organizacao",
-    padrao: "desligado",
-    quemDecide: "admin",
-    // A chave mora NA PRÓPRIA linha (`ChaveDaAgenda`, em /app/settings/recursos):
-    // sem tela de assunto para onde levar, não há "Ajustar".
-    href: null,
-    capacidade: "agenda",
-    ler: (f) =>
-      f.settings === null || f.modulos === null
-        ? "nao_lido"
-        : capacidadesLigadas(f.settings, f.modulos).includes("agenda")
           ? "ligado"
           : "desligado",
   },

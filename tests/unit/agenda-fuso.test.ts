@@ -37,7 +37,7 @@ import {
   instanteDe,
   offsetEmMinutos,
   partesNoFuso,
-} from "@/lib/agenda/fuso";
+} from "@/lib/tempo/fuso";
 
 describe("partesNoFuso — instante → hora de parede", () => {
   it("lê a hora local de um instante UTC", () => {

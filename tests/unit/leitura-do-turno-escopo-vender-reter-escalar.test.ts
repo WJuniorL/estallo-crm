@@ -4,7 +4,7 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
  * AS LEITURAS DOS PACOTES VENDER, RETER E ESCALAR SEGUEM O CONTATO DO TURNO.
  *
  * Mesma regra de `leitura-do-turno-escopo-restante.test.ts` (#2184), agora nas
- * leituras de negócio, agenda, retorno, radar e casos humanos:
+ * leituras de negócio, retorno, radar e casos humanos:
  *
  * - LISTA: o contato do turno vai NA CONSULTA, antes do limite — filtrar a
  *   página depois esconderia o próprio cliente; o pedido explícito de outro
@@ -26,10 +26,6 @@ vi.mock("@/lib/audit", () => ({
   isServiceRoleConfigured: () => false,
 }));
 vi.mock("@/lib/mcp/audit", () => ({ auditMcpToolCall: vi.fn().mockResolvedValue(undefined) }));
-vi.mock("@/lib/agenda/consulta", async (original) => ({
-  ...(await original<typeof import("@/lib/agenda/consulta")>()),
-  listaAgendamentos: vi.fn(),
-}));
 vi.mock("@/lib/retornos/retorno-crm", async (original) => ({
   ...(await original<typeof import("@/lib/retornos/retorno-crm")>()),
   listaRetornosNoCrm: vi.fn(),
@@ -43,7 +39,6 @@ vi.mock("@/lib/escalacao/continuidade", () => ({
   }),
 }));
 
-const { listaAgendamentos } = await import("@/lib/agenda/consulta");
 const { listaRetornosNoCrm } = await import("@/lib/retornos/retorno-crm");
 const { pickToolsFromMcp } = await import("@/lib/ai/runtime/tools");
 
@@ -129,8 +124,6 @@ async function executar(nome: string, args: Record<string, unknown>, contatoDoTu
   const ator = { type: "ai_agent", id: "ag-1", role: "ai_operator" };
   const ferramentas = pickToolsFromMcp({
     toolIds: [nome],
-    // A Agenda é capacidade da empresa (padrão desligada): aqui ela está ligada.
-    capacidadesLigadas: ["agenda"],
     auth: {
       organizationId: ORG,
       role: "ai_operator",
@@ -179,9 +172,6 @@ const negocio = (id: string, contato: string | null, over: Linha = {}): Linha =>
 });
 
 beforeEach(() => {
-  vi.mocked(listaAgendamentos)
-    .mockReset()
-    .mockResolvedValue({ ok: true, agendamentos: [], proximo: null } as never);
   vi.mocked(listaRetornosNoCrm)
     .mockReset()
     .mockResolvedValue({ ok: true, alvo: { contactId: DA_CONVERSA, leadId: null }, retornos: [] } as never);
@@ -241,50 +231,6 @@ describe("crm_get_lead: uma recusa só para outro cliente e para inexistente", (
     supabase = bancoFalso(tabelas());
     const r = await executar("crm_get_lead", { lead_id: NEGOCIO_DE_B });
     expect((r.lead as Linha).id).toBe(NEGOCIO_DE_B);
-  });
-});
-
-describe("crm_list_appointments: a agenda, no turno, é a do contato da conversa", () => {
-  const tabelas = () => ({
-    crm_leads: [negocio(NEGOCIO_DE_B, DE_OUTRO_CLIENTE), negocio(NEGOCIO_DO_TURNO, DA_CONVERSA)],
-  });
-  const PERIODO = { de: "2026-10-01T00:00:00-03:00", ate: "2026-10-08T00:00:00-03:00" };
-
-  it("⭐ o período da organização inteira vira o período do contato do turno", async () => {
-    supabase = bancoFalso(tabelas());
-    await executar("crm_list_appointments", PERIODO, DA_CONVERSA);
-    expect(vi.mocked(listaAgendamentos).mock.calls[0]![2]).toMatchObject({ contactId: DA_CONVERSA });
-  });
-
-  it("⭐ contact_id de outro cliente é recusado e a agenda não é lida", async () => {
-    supabase = bancoFalso(tabelas());
-    const r = await executar("crm_list_appointments", { contact_id: DE_OUTRO_CLIENTE }, DA_CONVERSA);
-    expect(recusa(r)).toEqual({ permitido: false, motivo: "fora_da_conversa" });
-    expect(listaAgendamentos).not.toHaveBeenCalled();
-  });
-
-  it("⭐ lead_id de outro cliente e lead_id inexistente: a MESMA recusa", async () => {
-    supabase = bancoFalso(tabelas());
-    const deOutro = await executar("crm_list_appointments", { lead_id: NEGOCIO_DE_B }, DA_CONVERSA);
-    const inexistente = await executar("crm_list_appointments", { lead_id: INEXISTENTE }, DA_CONVERSA);
-    expect(recusa(deOutro)).toEqual({ permitido: false, motivo: "fora_da_conversa" });
-    expect(JSON.stringify(inexistente)).toBe(JSON.stringify(deOutro));
-    expect(listaAgendamentos).not.toHaveBeenCalled();
-  });
-
-  it("o lead do contato do turno lista, dentro do contato", async () => {
-    supabase = bancoFalso(tabelas());
-    await executar("crm_list_appointments", { lead_id: NEGOCIO_DO_TURNO }, DA_CONVERSA);
-    expect(vi.mocked(listaAgendamentos).mock.calls[0]![2]).toMatchObject({
-      contactId: DA_CONVERSA,
-      leadId: NEGOCIO_DO_TURNO,
-    });
-  });
-
-  it("CONTROLE: sem turno, o período cobre a organização", async () => {
-    supabase = bancoFalso(tabelas());
-    await executar("crm_list_appointments", PERIODO);
-    expect(vi.mocked(listaAgendamentos).mock.calls[0]![2]).toMatchObject({ contactId: null });
   });
 });
 

@@ -546,7 +546,11 @@ export function RuleEditor({ open, onOpenChange, rule, modo = "painel", modelo =
       label: t(ACTION_LABELS[actionType]),
       sinonimos: SINONIMOS_DE_ACAO[actionType],
     }));
-  const opcoesDeGatilho = TRIGGER_EVENTS.map((ev) => ({
+  // Gatilhos de compromisso não têm mais quem os dispare; o vocabulário fica para
+  // regras antigas continuarem legíveis.
+  const opcoesDeGatilho = TRIGGER_EVENTS.filter(
+    (ev) => !ev.startsWith("appointment.") || ev === triggerEvent,
+  ).map((ev) => ({
     value: ev,
     label: t(TRIGGER_LABELS[ev]),
     sinonimos: SINONIMOS_DE_GATILHO[ev],
@@ -813,20 +817,6 @@ export function RuleEditor({ open, onOpenChange, rule, modo = "painel", modelo =
               </div>
             ) : null}
           </div>
-
-          <label className="flex items-center gap-2 text-sm">
-            <input
-              type="checkbox"
-              checked={configDoTempo.proteger_pela_agenda}
-              onChange={(e) =>
-                setConfigDoTempo((prev) => ({
-                  ...prev,
-                  proteger_pela_agenda: e.target.checked,
-                }))
-              }
-            />
-            {t("Não gerar lembrete quando o cliente tiver compromisso marcado")}
-          </label>
         </div>
       ) : null}
 

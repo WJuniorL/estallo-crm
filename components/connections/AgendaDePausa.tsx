@@ -14,7 +14,7 @@
  *
  * O operador diz "das 23h às 2h" no fuso DA ORGANIZAÇÃO (o `fuso` vem do GET,
  * lido do banco — não do navegador). A conversão para instante acontece aqui,
- * com `instanteDe` de `lib/agenda/fuso`, que resolve a hora que não existe nem
+ * com `instanteDe` de `lib/tempo/fuso`, que resolve a hora que não existe nem
  * que repete na virada do horário de verão (critério 7): a janela atravessa a
  * virada e o cron compara instantes, sem saber o que é fuso.
  *
@@ -50,7 +50,7 @@ import {
 } from "@/components/ui/select";
 import { apiClient } from "@/lib/api/client";
 import { ApiError } from "@/lib/api/types";
-import { instanteDe } from "@/lib/agenda/fuso";
+import { instanteDe } from "@/lib/tempo/fuso";
 import { nomeDoCanal } from "@/lib/channels/estado";
 import { useT } from "@/hooks/i18n/useT";
 import { useTagDeIdioma } from "@/hooks/i18n/useLocaleDeData";

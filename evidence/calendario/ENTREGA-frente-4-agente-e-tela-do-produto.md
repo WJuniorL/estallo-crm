@@ -1,7 +1,7 @@
 # ENTREGA — Frente 4 · O agente marca, e o compromisso aparece na tela do cliente
 
-prova-em-tela: tests/e2e/agente-marca-consulta.spec.ts
-prova-em-tela: tests/e2e/agenda-tela-do-produto.spec.ts
+Prova em tela da época (spec removida com a Agenda em 12/2026): tests/e2e/agente-marca-consulta.spec.ts
+Prova em tela da época (spec removida com a Agenda em 12/2026): tests/e2e/agenda-tela-do-produto.spec.ts
 
 > Este registro nasce de uma execução, não de uma leitura. Tudo abaixo saiu de
 > rodar as specs contra um Postgres aplicado do `baseline.sql` (stack isolado,

@@ -8,7 +8,7 @@
  * Postgres function (defense in depth).
  */
 import { z } from "zod";
-import { ehToolIdRemoto } from "@/lib/mcp/servidor-externo/ids";
+import { toolIdAceito } from "@/lib/mcp/servidor-externo/ids";
 import { VALID_TOOL_IDS } from "@/lib/mcp/tools/catalog";
 import { TETO_TOOLS_POR_AGENTE } from "@/lib/mcp/tools/selecao-por-pacote";
 
@@ -115,7 +115,7 @@ const versionShapeSchema = z
       .refine(
         (ids) =>
           ids.every((id) =>
-            ehToolIdRemoto(id) || (VALID_TOOL_IDS as readonly string[]).includes(id),
+            toolIdAceito(id, new Set(VALID_TOOL_IDS)),
           ),
         { message: "tool_id_invalid" },
       ),
@@ -193,7 +193,7 @@ const versionShapeSchema = z
       .refine(
         (ids) =>
           ids.every((id) =>
-            ehToolIdRemoto(id) || (VALID_TOOL_IDS as readonly string[]).includes(id),
+            toolIdAceito(id, new Set(VALID_TOOL_IDS)),
           ),
         { message: "tool_id_invalid" },
       ),

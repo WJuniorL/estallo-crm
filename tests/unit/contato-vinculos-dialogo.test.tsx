@@ -9,7 +9,7 @@
  *     contagem da exclusão, escopada pela organização de quem chama — o
  *     compromisso de outra organização não aparece nem como 0 para ficha
  *     alheia (404);
- *  2. o diálogo mostra a frase nomeando o vínculo, com o link para a Agenda,
+ *  2. o diálogo mostra a frase nomeando o vínculo, com a saída pela anonimização,
  *     e continua sem aviso nenhum quando não há vínculo — caso em que a
  *     exclusão segue e sai.
  */
@@ -223,20 +223,16 @@ async function abrirExclusao() {
 }
 
 describe("diálogo 'Excluir contato?' — o aviso antes do clique", () => {
-  it("com compromisso: nomeia o vínculo e leva para a Agenda", async () => {
+  it("com compromisso: nomeia o vínculo e aponta a anonimização", async () => {
     getMock.mockResolvedValue({ data: { por_tabela: { calendar_appointments: 1 } } });
 
     await abrirExclusao();
 
     expect(
       await screen.findByText(
-        "Este contato tem 1 compromisso na Agenda. Cancele ou apague o compromisso antes de excluir.",
+        "Este contato tem 1 compromisso registrado e não pode ser excluído. Para remover os dados pessoais, abra a ficha e use Anonimizar contato.",
       ),
     ).toBeInTheDocument();
-    expect(screen.getByRole("link", { name: "Abrir Agenda" })).toHaveAttribute(
-      "href",
-      "/app/agenda",
-    );
     expect(getMock).toHaveBeenCalledWith(`/api/v1/contacts/${CONTATO}/vinculos`);
   });
 

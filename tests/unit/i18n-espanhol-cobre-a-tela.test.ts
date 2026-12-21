@@ -101,7 +101,6 @@ const PASTAS_IGNORADAS = new Set(["api", "node_modules"]);
  */
 const FORA_DO_PRODUTO: Record<string, string> = {
   "app/design": "vitrine do design system: rota noindex, sem porta na navegação",
-  "app/vitrine-agenda": "vitrine do kit visual da Agenda: dado de mentira, noindex",
 };
 
 /**
@@ -956,32 +955,6 @@ const DADO_DO_OPERADOR_CONGELADO: { arquivo: string; expressao: string; motivo: 
       "passo de p.comoFunciona, texto de produto do módulo de onboarding iterado na linha 128",
   },
   {
-    arquivo: "components/agenda/AgendaInterativa.tsx",
-    expressao: "razao",
-    motivo:
-      "razão do bloqueio de agenda (razaoDoBloco), a mesma família que lib/i18n/dicionario.ts já declara " +
-      "à mão desde o PR #773",
-  },
-  {
-    arquivo: "components/agenda/DetalheDoCompromisso.tsx",
-    expressao: "label",
-    motivo: "par do array as const dos status de decisão, declarado nas linhas 300-302",
-  },
-  {
-    arquivo: "components/agenda/estados.tsx",
-    expressao: "motivo",
-    motivo:
-      "prop motivo do estado de erro da agenda: mensagem vinda da camada de dados, exibida como texto de tela " +
-      "(linha 107)",
-  },
-  {
-    arquivo: "components/agenda/PainelDeMarcacao.tsx",
-    expressao: "tipo",
-    motivo:
-      "tipo do compromisso cadastrado pelo operador — é EXATAMENTE o defeito do #600 (08257eed, " +
-      '"Retorno" virando "Seguimiento"); o conserto por literal em cada ramo segue pendente',
-  },
-  {
     arquivo: "components/branding/CampoDeLogo.tsx",
     expressao: "origemDoHerdado",
     motivo:
@@ -1296,13 +1269,6 @@ const COMO_CONSERTAR_DE_RUNTIME =
  */
 const CHAVE_DE_RUNTIME_CONGELADA: { arquivo: string; expressao: string; motivo: string }[] = [
   {
-    arquivo: "app/api/v1/agenda/horarios-livres/route.ts",
-    expressao: "`O período não pode passar de ${MAXIMO_DE_DIAS} dias.`",
-    motivo:
-      "erro de validação de rota: o número é a constante MAXIMO_DE_DIAS, mas a frase é montada em runtime " +
-      "e não pode ser chave de dicionário; virar literal com placeholder é decisão de escopo (issue #603)",
-  },
-  {
     arquivo: "app/api/v1/proposals/[id]/send/route.ts",
     expressao: "`Item sem preço definido: ${semPreco.join(\", \")}. Defina o preço antes de enviar.`",
     motivo:
@@ -1499,7 +1465,7 @@ describe("chave construída em runtime: t() não recebe o que o código não esc
     expect(
       varredura.sitios.filter((s) => s.forma === "template").length,
       "template com interpolação deixou de ser forma de runtime",
-    ).toBeGreaterThanOrEqual(3);
+    ).toBeGreaterThanOrEqual(2);
   });
 
   it("nenhuma chave construída em runtime passa por t() fora da dívida congelada", () => {

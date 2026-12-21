@@ -30,7 +30,7 @@
  *
  * O `starts_at`/`ends_at` do banco é timestamptz: instante absoluto. A tela é
  * que monta o instante a partir da hora de parede no fuso DA ORGANIZAÇÃO
- * (`instanteDe`, lib/agenda/fuso) — assim a janela atravessa a virada de
+ * (`instanteDe`, lib/tempo/fuso) — assim a janela atravessa a virada de
  * horário de verão sem "um a mais" nem "um a menos" (critério 7). Aqui dentro só
  * há comparação de instantes, e trocar os dois nunca dá nada.
  */

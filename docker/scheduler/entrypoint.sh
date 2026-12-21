@@ -73,19 +73,6 @@ CRONS="
 # paralelo.
 * * * * *|25|api/v1/cron/channel-pause-scheduler
 */10 * * * *|60|api/v1/cron/contact-avatars
-*/10 * * * *|60|api/v1/cron/agenda-google-refresh
-*/15 * * * *|90|api/v1/cron/agenda-google-sync
-# A IDA. Cadência mais curta que a volta de propósito: quem marcou pela tela
-# espera ver o compromisso no celular dele em minutos, e a ida é barata (só
-# manda o que mudou). A volta é cara — varre calendário inteiro — e por isso
-# roda a cada 15.
-*/5 * * * *|60|api/v1/cron/agenda-google-push
-# O LEMBRETE. A cada 5 minutos porque a antecedência é escolhida pelo dono no
-# tipo de agendamento; uma varredura mais lenta transformaria avisar 30 minutos
-# antes em avisar entre 30 e 45 minutos antes. Barato: só olha compromisso
-# confirmado, futuro e ainda não avisado.
-*/5 * * * *|45|api/v1/cron/agenda-reminder
-*/15 * * * *|45|api/v1/cron/agenda-expira-pendentes
 */15 * * * *|60|api/v1/cron/risk-watcher
 # O CASO PARADO. De hora em hora, e não a cada 5 minutos: o prazo é de 24h, e
 # uma varredura mais frequente só gastaria consulta para descobrir o mesmo nada.

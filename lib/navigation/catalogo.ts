@@ -145,7 +145,7 @@ export const CENTRAL: readonly AbaDaCentral[] = [
       {
         titulo: "Rotina da equipe",
         icon: "ListChecks",
-        hrefs: ["/app/tasks", "/app/tasks/planos", "/app/settings/tenant/agenda", "/app/templates"],
+        hrefs: ["/app/tasks", "/app/tasks/planos", "/app/templates"],
       },
       {
         titulo: "Personalização",
@@ -255,27 +255,6 @@ export const NAV_CATALOG = [
     // Quantas conversas a IA passou para a equipe e esperam uma pessoa (aba Fila).
     contador: "fila",
     sidebar: true,
-  },
-  {
-    // Entra em "atendimento", e não em "organizacao", porque a Agenda é onde o
-    // dia acontece e não onde ele se configura: quem atende abre isto de manhã
-    // junto com o Inbox. Os TIPOS de agendamento — que são configuração de
-    // verdade — foram para Configurações, como este comentário previa: ver
-    // `/app/settings/tenant/agenda` no grupo "organizacao".
-    //
-    // ⚠️ ESTA FRASE ESTAVA VENCIDA: dizia "a disponibilidade ainda não tem tela",
-    // e tem — é a aba "Atendimento" de `/app/team`, com editor de fuso e janelas
-    // (`app/app/team/_components/AttendantsClient.tsx`). Ela chegou a custar uma
-    // investigação inteira: quem leu isto aqui concluiu que faltava construir a
-    // tela, quando o que faltava era o CAMINHO até ela. O aviso da Agenda agora
-    // aponta para `/app/team?aba=atendimento`.
-    href: "/app/agenda",
-    label: "Agenda",
-    description: "O que está marcado, com quem, e quem atende — seu e da equipe.",
-    icon: "CalendarBlank",
-    group: "atendimento",
-    // Liga/desliga em /app/settings/recursos (padrão: desligada).
-    capacidade: "agenda",
   },
   {
     // Estallo: mora em Atendimento (pedido do dono) — o contato é quem está do
@@ -433,22 +412,6 @@ export const NAV_CATALOG = [
     icon: "FileText",
     group: "crm",
     capacidade: "propostas",
-  },
-  {
-    // A promessa que o comentário da Agenda fazia desde que ela nasceu. Aqui se
-    // decide O QUE se pode marcar, quanto dura e quem atende — e é isto que a
-    // tela de marcar e o agente de IA oferecem ao cliente.
-    //
-    // Nasceu porque a `calendar_event_types` tinha dez categorias no CHECK,
-    // duração, buffers e antecedência mínima, e NÃO havia como criar ou editar
-    // um tipo por lugar nenhum: a organização recebia três semeados e ficava com
-    // eles para sempre.
-    href: "/app/settings/tenant/agenda",
-    label: "Tipos de agendamento",
-    description: "O que se pode marcar, quanto dura, onde acontece e quem atende.",
-    icon: "CalendarBlank",
-    group: "organizacao",
-    capacidade: "agenda",
   },
   {
     href: "/app/settings/tenant/proposals",

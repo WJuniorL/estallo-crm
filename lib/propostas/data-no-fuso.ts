@@ -1,6 +1,6 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
 
-import { partesNoFuso } from "@/lib/agenda/fuso";
+import { partesNoFuso } from "@/lib/tempo/fuso";
 import { fusoUtilizavel } from "@/lib/tempo/fusos";
 
 const doisDigitos = (n: number): string => String(n).padStart(2, "0");

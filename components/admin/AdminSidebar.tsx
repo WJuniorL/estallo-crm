@@ -55,7 +55,6 @@ const NAV_ITEMS: NavItem[] = [
   { href: "/admin/marca", label: "Marca", icon: Palette },
   // A porta da tela do app OAuth do Google — mesma razão da de cima: é
   // configuração da INSTALAÇÃO, e /admin tem navegação própria.
-  { href: "/admin/google", label: "Google Agenda", icon: CalendarBlank },
   // A porta da tela do App da Meta (chave secreta e token de verificação do
   // webhook) — mesma razão da de cima: é da INSTALAÇÃO. O rótulo é o da aba de
   // Conexões, para quem vem de lá reconhecer o mesmo nome.

@@ -3,7 +3,7 @@
  *
  * As leituras já seguem essa regra, cada uma no seu handler (issues #2158,
  * #2178, #2184; PRs #2271, #2274, #2276). As escritas recebem o alvo por campos de nomes diferentes
- * (`contact_id`, `conversation_id`, `appointment_id`, `followup_id`,
+ * (`contact_id`, `conversation_id`, `followup_id`,
  * `case_id`, `target_id`), e um handler de escrita filtra só por
  * `organization_id`, porque ele serve também a rota HTTP e o integrador, onde a
  * organização inteira é o alcance certo. Por isso a regra mora na ponte
@@ -36,8 +36,6 @@ export type DonoDoCampo =
   | "contato"
   /** `conversations.contact_id`. */
   | "conversa"
-  /** `calendar_appointments.contact_id`. */
-  | "compromisso"
   /** `cron_jobs.contact_id` (retorno: `kind='at'`, `job_kind='followup_turn'`). */
   | "retorno"
   /** `agent_cases.conversation_id` → `conversations.contact_id`. */
@@ -50,14 +48,6 @@ export type DonoDoCampo =
   | "configuracao";
 
 export const ESCOPO_DAS_ESCRITAS: Readonly<Record<string, Readonly<Record<string, DonoDoCampo>>>> = {
-  // ---- agenda ----
-  crm_book_appointment: { contact_id: "contato", owner_user_id: "configuracao" },
-  crm_find_and_book_appointment: { contact_id: "contato", owner_user_id: "configuracao" },
-  crm_reschedule_appointment: { appointment_id: "compromisso" },
-  crm_cancel_appointment: { appointment_id: "compromisso" },
-  crm_confirm_appointment: { appointment_id: "compromisso" },
-  crm_set_appointment_outcome: { appointment_id: "compromisso" },
-
   // ---- contato e conversa ----
   crm_propose_contact_field: { contact_id: "contato" },
   crm_create_conversation_draft: { conversation_id: "conversa" },
@@ -150,8 +140,6 @@ async function campoEhDoContato(
       return id.toLowerCase() === contato.toLowerCase();
     case "conversa":
       return existeDoContato(supabase, "conversations", organizationId, contato, id);
-    case "compromisso":
-      return existeDoContato(supabase, "calendar_appointments", organizationId, contato, id);
     case "retorno":
       return existeDoContato(supabase, "cron_jobs", organizationId, contato, id, {
         kind: "at",

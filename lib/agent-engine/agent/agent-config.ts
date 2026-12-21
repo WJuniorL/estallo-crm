@@ -18,6 +18,7 @@ import type pg from 'pg';
 import { lerJanelaDeAtendimento, type JanelaDeAtendimento } from './janela-de-atendimento';
 import { lerTextoDoAvisoForaDoHorario } from './aviso-fora-do-horario';
 import { logger } from '@/lib/logger';
+import { semRemovidas } from '@/lib/mcp/servidor-externo/ids';
 
 export interface PublishedAgentConfig {
   operationMode?: 'automatic' | 'assisted';
@@ -240,7 +241,7 @@ function mapAgentConfigRow(r: Row): PublishedAgentConfig {
     multimodalInput: r.multimodal_input,
     casesEnabled: r.cases_enabled,
     followup: r.followup,
-    toolIds: r.tool_ids ?? [],
+    toolIds: semRemovidas(r.tool_ids ?? []),
     // `?? []` cobre o clone sem a 0181: sem a coluna, o agente cai no ponteiro
     // legado abaixo em vez de ficar sem material nenhum.
     knowledgeSourceIds: r.knowledge_source_ids ?? [],
@@ -254,7 +255,7 @@ function mapAgentConfigRow(r: Row): PublishedAgentConfig {
     operatorEnabled: r.operator_enabled ?? false,
     // `?? []` cobre o clone sem a 0112: sem coluna, o papel roda sem mão em vez
     // de herdar a lista do Conversador — a direção segura é agir de menos.
-    operatorToolIds: r.operator_tool_ids ?? [],
+    operatorToolIds: semRemovidas(r.operator_tool_ids ?? []),
     // `?? []` = NENHUM funil. O clone que ainda não aplicou a 0125 nasce
     // fechado — a direção segura é agir de menos (mesma decisão da linha acima).
     pipelineIds: r.pipeline_ids ?? [],

@@ -57,12 +57,15 @@ const AUTORIDADE = [
 ];
 
 /**
- * Um único ponteiro morto conhecido, e ele é HONESTO: o runbook cita o script e,
+ * Ponteiros mortos conhecidos. O primeiro é HONESTO: o runbook cita o script e,
  * na mesma frase, declara que ele ainda não existe. Congelado com justificativa
  * em vez de silenciado — se um dia o script nascer, esta entrada sai.
  */
 const PONTEIROS_MORTOS_ACEITOS = new Set([
   "docs/runbooks/ai-credentials-rotation.md::scripts/rotate-ai-cred-aes-key.ts",
+  // Lições de triagem que citam arquivos da Agenda, removida em 12/2026: o relato é do passado.
+  "triagem/TRIAGEM.md::tests/unit/ocupacao-do-google-nao-expoe-titulo.test.ts",
+  "triagem/TRIAGEM.md::components/agenda/GradeDaAgenda.tsx",
 ]);
 
 /**

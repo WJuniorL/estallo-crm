@@ -2,7 +2,8 @@ import fs from "node:fs";
 import path from "node:path";
 import { describe, expect, it } from "vitest";
 
-import { PROVEDORES_DE_AGENDA } from "@/lib/agenda/tipos";
+/** Valores do CHECK de `calendar_connections.provider`; a tabela ficou, o código da Agenda saiu. */
+const PROVEDORES_DE_AGENDA = ["google_calendar"] as const;
 
 /**
  * VARREDURA: consulta não filtra por um valor que a coluna PROÍBE existir.

@@ -254,12 +254,6 @@ const MARCA_CONGELADA: Record<string, EntradaDeMarca> = {
       "X-Client-Id enviado ao processo WaCalls (spec 18) — identifica o worker como o operador dono da conexão SSE nos logs e na lógica de exclusividade de chamada dele. Não é texto de interface e nunca chega ao usuário",
     marcas: ["deskcomm-worker"],
   },
-  "lib/agenda/google/evento.ts": {
-    categoria: "PROTOCOLO",
-    motivo:
-      "sufixo do `iCalUID` e prefixo das `extendedProperties` que GRAVAMOS dentro do Google Calendar do cliente. É por essa string que reconhecemos, meses depois, quais eventos daquela agenda vieram do CRM — e é o que impede o laço de eco. Trocar pela marca do revendedor faz todo evento já criado deixar de ser reconhecido, e o sintoma é compromisso fantasma ocupando horário, sem erro nenhum",
-    marcas: ["deskcomm", "deskcomm.app"],
-  },
 
   // ─── INFRA — cookie/storage/contêiner. Renomear desloga ou perde estado. ───
   "app/layout.tsx": {
@@ -844,11 +838,6 @@ const HOSTS_DECLARADOS: Record<string, EntradaDeHost> = {
     motivo:
       "endpoint oficial da Google Data Manager API: recebe conversões e consulta o processamento na conta autorizada pela própria organização. O destino pertence ao fornecedor e não à instalação do CRM.",
   },
-  "meet.googleapis.com": {
-    categoria: "FORNECEDOR",
-    motivo:
-      "endpoint oficial da Google Meet REST API (`POST /v2/spaces`, em `lib/agenda/google/transport.ts`): é o DESTINO do request que cria a sala de reunião com acesso aberto (#2063), com o token da própria organização. Diferente de `meet.google.com` — que é o LINK de convite, e por isso entra como PLATAFORMA em CONFERÊNCIA —, este é host que o produto BUSCA: trocar pelo domínio do revendedor faria a chamada não chegar a lugar nenhum, e a sala nunca seria criada.",
-  },
   // ── localização compartilhada: o link que abre o pino do cliente ──
   "maps.google.com": {
     categoria: "PLATAFORMA",
@@ -923,7 +912,7 @@ const HOSTS_DECLARADOS: Record<string, EntradaDeHost> = {
   "www.googleapis.com": {
     categoria: "FORNECEDOR",
     motivo:
-      "endpoint das APIs do Google que a agenda usa (calendar/v3, oauth2/v4, userinfo). O projeto é do cliente; o domínio é do fornecedor.",
+      "endpoint das APIs do Google (calendar/v3 das salas de reunião já criadas, oauth2/v4, userinfo). O projeto é do cliente; o domínio é do fornecedor.",
   },
   "oauth2.googleapis.com": {
     categoria: "FORNECEDOR",
@@ -1019,11 +1008,6 @@ const HOSTS_DECLARADOS: Record<string, EntradaDeHost> = {
     motivo:
       "a origem citada como EXEMPLO da URL da videochamada — na mensagem de erro do Zod de lib/env.ts (JITSI_SERVER_URL fora de http(s) desliga a feature), no comoLigar do catálogo de recursos opcionais e na tradução espanhola do mesmo texto. Não é destino de chamada: o produto nunca fala com `meet.jit.si`; quem chega lá é o operador e o contato, na aba que o link abre, pelo navegador deles — e o valor real é o do `.env` de cada instalação (em runtime, não queimado no build). Fica AMOSTRA porque chega à TELA, que é a razão de a régua exigir declaração em vez de silêncio.",
   },
-  "000000000000-xxxxxxxx.apps.googleusercontent.com": {
-    categoria: "AMOSTRA",
-    motivo:
-      "placeholder do campo de client id do Google: exibe o FORMATO do identificador (e o host que ele carrega) para quem vai criar a credencial no console.",
-  },
   // ── entrada conferida e identificador de fio ─────────────────────────────
   "meet.google.com": {
     categoria: "PLATAFORMA",
@@ -1035,11 +1019,6 @@ const HOSTS_DECLARADOS: Record<string, EntradaDeHost> = {
     categoria: "AUTORIDADE",
     motivo:
       "site oficial da Comissão Nacional de Proteção de Dados, a autoridade de controlo portuguesa (`autoridadeDeSupervisao` do perfil PT em lib/legal/perfil-do-pais.ts). Sai impresso no relatório de acesso do titular, alínea f) do art. 15.º, n.º 1 (#2354). O código nunca chama o host — quem o visita é o titular que vai reclamar —, e trocá-lo pelo domínio do revendedor mandaria a reclamação para quem é reclamado.",
-  },
-  "deskcomm.app": {
-    categoria: "PROTOCOLO",
-    motivo:
-      "sufixo do iCalUID gravado no Google Calendar do cliente (lib/agenda/google/evento.ts). Identificador de fio que reconhecemos meses depois — já congelado como PROTOCOLO pela catraca de marca.",
   },
 };
 
@@ -1185,7 +1164,6 @@ describe("catraca de host de terceiro no código que embarca", () => {
       "Categoria fechada ganhou host novo. Se o código FALA com ele, é FORNECEDOR; se não, " +
         "o crescimento tem de ser uma decisão escrita aqui — não mais uma linha na lista.",
     ).toEqual([
-      "000000000000-xxxxxxxx.apps.googleusercontent.com",
       "aistudio.google.com",
       // Decisão escrita: painel de chaves da Requesty, o mesmo caso dos outros
       // CONSOLE (o link "Onde pegar a chave" da tela de Credenciais).
@@ -1195,7 +1173,6 @@ describe("catraca de host de terceiro no código que embarca", () => {
       // Codex), e quem fala com o host é FORNECEDOR — a categoria fechada
       // perde o host no mesmo diff em que a lista de call sites o ganha.
       "console.anthropic.com",
-      "deskcomm.app",
       // Link que abre o pino que o CLIENTE mandou (`lib/messaging/localizacao.ts`).
       // Mesma natureza do `wa.me` abaixo: o produto não fala com o host, quem
       // abre é o celular do atendente. Crescimento escrito, como a regra pede.

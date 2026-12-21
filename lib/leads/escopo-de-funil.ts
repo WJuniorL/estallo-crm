@@ -78,54 +78,13 @@ export const ALVO_DE_FUNIL: Record<string, AlvoDeFunil> = {
   crm_retomar_lead: "funil_vem_do_lead",
 
   // ---- tocam o lead de lado: RETORNO INTERNO, não estado do card ----
-  // ⚠️ Este comentário dizia "agenda", e a palavra passou a apontar para a coisa
-  // errada quando o produto ganhou agenda de verdade (compromisso com hora marcada,
-  // `calendar_appointments`). Retorno é decisão nossa de voltar a falar e não ocupa o
-  // tempo de ninguém; compromisso é combinado com o cliente e reserva a agenda de um
-  // atendente. As duas famílias de ferramenta se espelham nos verbos (schedule/cancel/
-  // list), então o vocabulário aqui tem de separar o que o nome não separa.
   crm_schedule_followup: "funil_vem_do_lead",
   crm_cancel_followup: "funil_vem_do_lead",
   // Inscrever num fluxo é da mesma família (retorno interno, não estado do
-  // card), mas recebe `contact_id` OBRIGATÓRIO e nenhum `lead_id` — como a
-  // agenda. Por isso `funil_vem_do_contato` e não `funil_vem_do_lead`: o
+  // card), mas recebe `contact_id` OBRIGATÓRIO e nenhum `lead_id`. Por isso `funil_vem_do_contato` e não `funil_vem_do_lead`: o
   // segundo procuraria um argumento que nunca vem, cairia no ramo "sem lead" e
-  // liberaria sempre, com aparência de escopado. É o teatro que o comentário
-  // das ferramentas de agenda, logo abaixo, descreve.
+  // liberaria sempre, com aparência de escopado.
   crm_start_automation: "funil_vem_do_contato",
-
-  // ---- agenda: DECLARADAS `sem_funil`, e a declaração é o ponto ----
-  //
-  // As três operam por `contact_id` (marcar) ou `appointment_id` (remarcar e
-  // cancelar). NENHUMA recebe `lead_id`. Classificá-las `funil_vem_do_lead` seria
-  // TEATRO: o gate procuraria um argumento que nunca vem, cairia no ramo de
-  // "sem lead" e liberaria 100% das vezes — com aparência de escopado. Quem lesse
-  // a tabela concluiria "está protegido" e estaria errado.
-  //
-  // `sem_funil` e `funil_vem_do_lead`-que-nunca-resolve têm comportamento IDÊNTICO
-  // e legibilidade oposta. Declarar o que não protege é o uso correto deste valor,
-  // que existe — nas palavras do próprio tipo — "porque 'não se aplica' e 'ninguém
-  // decidiu' precisam ser distinguíveis".
-  //
-  // Quem limita estas três é o RBAC (agent+ escreve compromisso) e o risco
-  // `critico` do cancelar, que não entra por pacote. O alvo `funil_vem_do_contato`
-  // (DECISÃO 27) fecharia `crm_book_appointment` de verdade, porque ali o
-  // `contact_id` é OBRIGATÓRIO — entra em seguida, com resolvedor próprio.
-  // DECISÃO 27: `contact_id` é OBRIGATÓRIO aqui, então o alvo resolve de verdade —
-  // diferente de remarcar e cancelar, que operam por `appointment_id` e continuam
-  // `sem_funil` declarado enquanto não houver resolvedor por agendamento.
-  crm_book_appointment: "funil_vem_do_contato",
-  // Consulta E marca numa chamada só (issue #831): o `contact_id` é OBRIGATÓRIO
-  // como no marcar puro (DECISÃO 27), então o alvo resolve de verdade.
-  crm_find_and_book_appointment: "funil_vem_do_contato",
-  crm_reschedule_appointment: "sem_funil",
-  crm_cancel_appointment: "sem_funil",
-  // Mesmo argumento das duas acima, e pela mesma razão: operam por
-  // `appointment_id` e nunca recebem `lead_id`. Classificá-las
-  // `funil_vem_do_lead` seria teatro — o gate procuraria um argumento que não
-  // vem e liberaria 100% das vezes, com aparência de escopado.
-  crm_confirm_appointment: "sem_funil",
-  crm_set_appointment_outcome: "sem_funil",
 
   // ---- não têm funil, e isso é declarado ----
   crm_send_whatsapp_message: "sem_funil",

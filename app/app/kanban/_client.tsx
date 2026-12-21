@@ -701,29 +701,11 @@ export function FunisClient({
 
       {gavetaDeArquivados}
 
-      {/*
-        SEMPRE visível, e não só quando não há funil de clientes marcado: a regra
-        de roteamento é invisível por natureza — ninguém descobre, olhando o
-        quadro, por que um card nasceu num funil e não no outro. Dizer o que
-        acontece nos DOIS estados é o caminho visível de falha do invariante 6,
-        e custa uma linha de texto em vez de uma consulta.
-
-        Com a regra desligada, o rodapé é a PORTA para ela: diz onde se liga.
-      */}
-      {clientesLigado ? (
+      {clientesLigado && (
         <p className="mt-4 text-xs text-muted-foreground" data-testid="funis-rodape-clientes">
           {t(
             "Quem já tem atendimento marcado entra pelo funil de clientes. Sem um funil marcado, entra pelo padrão.",
           )}
-        </p>
-      ) : (
-        <p className="mt-4 text-xs text-muted-foreground" data-testid="funis-rodape-clientes">
-          {t(
-            "Para separar quem já é cliente, ligue “Clientes pela agenda” em Configurações › Tipos de agendamento. Enquanto estiver desligado, todo contato novo entra pelo funil padrão.",
-          )}{" "}
-          <Link href="/app/settings/tenant/agenda" className="underline" data-testid="funis-rodape-ligar">
-            {t("Abrir Tipos de agendamento")}
-          </Link>
         </p>
       )}
     </div>

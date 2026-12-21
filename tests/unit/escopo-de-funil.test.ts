@@ -215,12 +215,12 @@ describe("a chamada de ferramenta", () => {
   });
 
   it("`funil_vem_do_contato` COM lead aberto escopa de verdade", async () => {
-    // O alvo existe para `crm_book_appointment`, que tem `contact_id` obrigatório e
+    // O alvo existe para `crm_start_automation`, que tem `contact_id` obrigatório e
     // nenhum `lead_id`. Sem ele, ela só poderia ser `sem_funil` — e o escopo não
     // valeria para ela em caso nenhum.
     const v = await podeChamarFerramenta({
       ...base,
-      ferramenta: "crm_book_appointment",
+      ferramenta: "crm_start_automation",
       argumentos: { contact_id: "c0a7aaaa-0000-4000-8000-000000000001" },
       resolveLeadDoContato: async () => ({ tipo: "lead", leadId: "1ead-x" }),
       resolvePipelineDoLead: resolveFixo(FUNIL_B),
@@ -237,7 +237,7 @@ describe("a chamada de ferramenta", () => {
     // sem lead É O PACIENTE NOVO.
     const v = await podeChamarFerramenta({
       ...base,
-      ferramenta: "crm_book_appointment",
+      ferramenta: "crm_start_automation",
       argumentos: { contact_id: "c0a7aaaa-0000-4000-8000-000000000002" },
       resolveLeadDoContato: async () => ({ tipo: "sem_lead" }),
     });
@@ -252,7 +252,7 @@ describe("a chamada de ferramenta", () => {
     // único bug visível para o cliente final".
     const v = await podeChamarFerramenta({
       ...base,
-      ferramenta: "crm_book_appointment",
+      ferramenta: "crm_start_automation",
       argumentos: { contact_id: "c0a7aaaa-0000-4000-8000-000000000003" },
       resolveLeadDoContato: async () => ({ tipo: "ambiguo", quantos: 2 }),
     });
@@ -269,7 +269,7 @@ describe("a chamada de ferramenta", () => {
     // porque o caminho feliz continuaria funcionando.
     const v = await podeChamarFerramenta({
       ...base,
-      ferramenta: "crm_book_appointment",
+      ferramenta: "crm_start_automation",
       argumentos: { contact_id: "c0a7aaaa-0000-4000-8000-000000000004" },
     });
     expect(v.permitido).toBe(false);

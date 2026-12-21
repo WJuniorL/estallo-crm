@@ -6,7 +6,7 @@
  * Duas regras: ausência é `null`, nunca 0 ("Sem base" na tela), e valor em outra
  * moeda nunca soma (quem decide é o SQL, com a moeda que a tela pede).
  */
-import { diaLocalISO } from "@/lib/agenda/fuso";
+import { diaLocalISO } from "@/lib/tempo/fuso";
 import { instanteDaParede } from "@/lib/tempo/inicio-do-dia";
 
 const DIA_MS = 86_400_000;

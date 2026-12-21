@@ -38,7 +38,6 @@ import {
   invalidarModoDeCadastro,
   modoDeCadastro,
 } from "@/lib/auth/politica-de-cadastro";
-import { configuracaoDoGoogle, invalidarCredencialDoGoogle } from "@/lib/agenda/google/config";
 import { appDaMeta, invalidarAppDaMeta } from "@/lib/channels/meta/app";
 
 /** O banco: uma linha por tabela (`platform_config` por `chave`). `null` = sem linha. */
@@ -158,15 +157,6 @@ const MEMOS: Memo[] = [
     ler: modoDeCadastro,
     invalidar: invalidarModoDeCadastro,
     esperado: "so_convite",
-  },
-  {
-    nome: "credencial do Google Agenda (lib/agenda/google/config.ts)",
-    tabela: "platform_google_oauth",
-    antes: null,
-    depois: { client_id: "id-gravado-pela-tela", client_secret_encrypted: "c1" },
-    ler: async () => (await configuracaoDoGoogle("https://crm.exemplo.com"))?.clientId ?? null,
-    invalidar: invalidarCredencialDoGoogle,
-    esperado: "id-gravado-pela-tela",
   },
   {
     nome: "app da Meta (lib/channels/meta/app.ts)",

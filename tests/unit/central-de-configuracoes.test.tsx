@@ -54,14 +54,11 @@ function abrir(
 
 const porta = (href: string) => document.querySelector(`a[href="${href}"]`);
 
-/** Saem do CRM no PR seguinte; até lá não têm porta no menu nem na central. */
-const DE_SAIDA = ["/app/radar", "/app/agenda"];
-
 describe("central de Configurações", () => {
   it("todo destino do catálogo mora no menu ou em um cartão daqui", () => {
     const nosCartoes = CENTRAL.flatMap((a) => a.cartoes.flatMap((c) => c.hrefs));
     const semLugar = (NAV_CATALOG as readonly NavMetadata[])
-      .filter((d) => !d.sidebar && !nosCartoes.includes(d.href) && !DE_SAIDA.includes(d.href))
+      .filter((d) => !d.sidebar && !nosCartoes.includes(d.href))
       .map((d) => d.href);
     expect(semLugar).toEqual([]);
   });

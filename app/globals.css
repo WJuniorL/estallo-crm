@@ -390,7 +390,9 @@
   --color-accent-900: #314700;
   --color-accent-950: #1d2b00;
   --color-accent: var(--color-accent-700);
-  --color-accent-text: #acfa04;
+  /* Lima é só detalhe (barra do item ativo, sublinhado, sinal): texto e ícone
+     de realce no escuro são neutros — decisão do dono, 2026-12-21. */
+  --color-accent-text: var(--color-text);
   /* Estallo: texto BRANCO sobre o azul em qualquer tema (decisão do dono, 2026-10-14 — legibilidade percebida acima da razão de contraste). */
   --color-accent-fg: #ffffff;
   --color-accent-soft: rgba(167, 172, 221, 0.16);
@@ -448,7 +450,7 @@
   --destructive-foreground: #ffffff;
   --border: var(--color-border);
   --input: var(--color-border);
-  --ring: var(--color-accent-500);
+  --ring: var(--color-text-muted);
   /* ---- Agenda · cor de pessoa (tema escuro) ----------------------------
    * Mais claras e menos saturadas que as do claro: sobre `#17232c` a versão
    * escura de cada matiz sumiria. Mesma ordem, mesmos nomes.
@@ -873,7 +875,7 @@
     border-radius: var(--radius-sm);
   }
   [data-theme="dark"] :focus-visible {
-    outline-color: var(--color-accent-500);
+    outline-color: var(--ring);
   }
 
   /* Modo de alto contraste do sistema (Windows High Contrast / forced-colors).
@@ -1574,15 +1576,16 @@ h4 {
   --color-accent-hover: #435f00;
   --color-accent-fg: #ffffff;
   --color-accent-soft: rgba(167, 172, 221, 0.16);
-  --ring: #acfa04;
-  --color-bg: #111022;
-  --color-surface: #111022;
+  --ring: #c5c5d7;
+  --color-accent-text: #f5f5fa;
+  --color-bg: #01000f;
+  --color-surface: #01000f;
   --color-surface-elevated: #1b1b31;
   --muted-foreground: #c5c5d7;
   --foreground: #f5f5fa;
   --border: #36364e;
-  --background: #111022;
-  background: #111022;
+  --background: #01000f;
+  background: #01000f;
   color: #f5f5fa;
   color-scheme: dark;
 }
@@ -1655,7 +1658,7 @@ h4 {
   color: #f5f5fa;
 }
 .nav-item[aria-current="page"] {
-  background: #587800;
+  background: #292940;
   color: #ffffff;
   font-weight: 650;
 }

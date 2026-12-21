@@ -65,7 +65,7 @@ export default async function PublicLayout({ children }: { children: React.React
           <aside className="estallo-navigation hidden flex-col justify-between gap-12 p-10 md:flex">
             <LogotipoDoProduto nome={marca.nome} className="h-12 w-auto self-start" />
             <div>
-              <p className="mb-4 text-xs font-semibold tracking-widest text-[#acfa04] uppercase">
+              <p className="mb-4 text-xs font-semibold tracking-widest text-[#c5c5d7] uppercase">
                 {t("Sua operação, conectada")}
               </p>
               <h1 className="es-page-title">

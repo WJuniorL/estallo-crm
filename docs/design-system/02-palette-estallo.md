@@ -4,13 +4,17 @@ Origem: `Estallo-Design-System_CORRETO-atualizado.html`, seções "Paleta de cor
 
 ## Cores da marca
 
-| Cor oficial     | Hex       | Papel                                                                                            |
-| --------------- | --------- | ------------------------------------------------------------------------------------------------ |
-| Obsidiana       | `#01000F` | Fundo do tema escuro, texto no claro e palavra do logotipo em fundo claro                        |
-| Lima            | `#ACFA04` | **Discreto.** Detalhe pequeno: sublinhado de 2px, barra lateral, foco no escuro, texto no escuro |
-| Verde funcional | `#435F00` | Ação: botões, balões enviados, item selecionado (tema claro)                                     |
+| Cor oficial     | Hex       | Papel                                                                          |
+| --------------- | --------- | ------------------------------------------------------------------------------ |
+| Obsidiana       | `#01000F` | Fundo do tema escuro, texto no claro e palavra do logotipo em fundo claro      |
+| Lima            | `#ACFA04` | **Discreto.** Detalhe pequeno: sublinhado de aba e barra lateral do item ativo |
+| Verde funcional | `#435F00` | Ação: botões e balões enviados (tema claro)                                    |
 
-Regras do Lima: nunca em botão, balão de chat, fundo grande ou contorno de elemento; nunca como texto ou elemento relevante no tema claro (contraste de 1,28:1 sobre branco). O token é `--color-signal`.
+Regras do Lima: só em detalhe pequeno (sublinhado, barra lateral) e no símbolo da marca. Nunca em texto, ícone, contorno (foco incluído), botão, balão de chat ou fundo, nos dois temas. O token é `--color-signal`.
+
+O menu lateral é Obsidiana nos dois temas; o item ativo é neutro (`#292940`) com a barra Lima.
+
+**Decisão do dono (21/12/2026), que se sobrepõe ao DS:** no tema escuro, `accent-text` e `ring` são neutros (o DS os definia como Lima).
 
 ## Rampa de ação (`--color-accent-*`)
 
@@ -44,9 +48,9 @@ Os degraus derivados só preenchem lacunas da rampa de 11 degraus que `extrairRe
 | `border-strong`      | `#818199`                   | `#9494AD`                                                    |
 | `accent`             | `#435F00` (800)             | `#587800` (700)                                              |
 | `accent-hover`       | `#314700` (900)             | `#435F00` (800)                                              |
-| `accent-text`        | `#435F00`                   | `#ACFA04`                                                    |
+| `accent-text`        | `#435F00`                   | `#F5F5FA` (decisão do dono)                                  |
 | `accent-soft`        | `#EBEBF4`                   | `rgba(167, 172, 221, 0.16)` (≙ `#292940` sobre a superfície) |
-| `ring` (foco)        | `#435F00`                   | `#ACFA04`                                                    |
+| `ring` (foco)        | `#435F00`                   | `#C5C5D7` (decisão do dono)                                  |
 | `success`            | `#216B40` / fundo `#E4F2E7` | `#A4DFB4` / `#1D4432`                                        |
 | `warning`            | `#92500B` / fundo `#FFF2DC` | `#FFD091` / `#503A23`                                        |
 | `error`              | `#A72B36` / fundo `#FCE9EA` | `#FFAAB1` / `#512D39`                                        |

@@ -94,15 +94,23 @@ describe("extrairRegua — os pares saem do globals.css, nunca de lista à mão"
   });
 
   it("alcança o anel de foco, que mora em @layer base e uma lista à mão perderia", () => {
-    // O anel do tema claro é o `accent-800` (o stop do accent do produto). Já o do escuro é o `accent-500` (Lima, DS v2.3),
-    // outro stop: uma régua que só olhasse o stop da semente mediria o anel errado.
+    // O anel do tema claro é o `accent-800` (o stop do accent do produto). O do escuro é neutro
+    // (Lima só em detalhe): sai da conta da rampa e o contraste dele é conferido logo abaixo.
     const foco = REGUA.claro.papeis.find((p) => p.token.includes(":focus-visible"));
     expect(foco, "o anel de foco sumiu da régua").toBeDefined();
     expect(foco?.tipo).toBe("componente");
     expect(foco?.fonte).toMatchObject({ tipo: "grau", indice: 8 });
 
     const focoEscuro = REGUA.escuro.papeis.find((p) => p.token.includes(":focus-visible"));
-    expect(focoEscuro?.fonte).toMatchObject({ tipo: "grau", indice: 5 });
+    expect(focoEscuro).toBeUndefined();
+    // `--ring` do escuro aponta para `--color-text-muted`; o valor é o do bloco escuro.
+    const escuro = CSS.slice(CSS.indexOf('[data-theme="dark"] {'));
+    expect(escuro).toContain("--ring: var(--color-text-muted);");
+    const ring = /--color-text-muted: (#[0-9a-f]{6});/.exec(escuro)?.[1];
+    expect(ring, "cor do anel de foco escuro").toBeDefined();
+    for (const base of REGUA.escuro.base) {
+      expect(razaoDeContraste(ring!, base.hex), base.chave).toBeGreaterThanOrEqual(PISOS.componente);
+    }
   });
 
   it("classifica -fg como texto e -soft como superfície", () => {
@@ -127,7 +135,7 @@ describe("extrairRegua — os pares saem do globals.css, nunca de lista à mão"
       "::selection/color",
       ":focus-visible/outline",
     ]);
-    expect(REGUA.escuro.papeis).toHaveLength(6);
+    expect(REGUA.escuro.papeis).toHaveLength(4);
 
     expect(superficiesDoTema(REGUA.claro, REGUA.rampaDoProduto, 0)).toHaveLength(4);
     // 6 no escuro e não 4: o `-soft` translúcido compõe sobre CADA base, e as três
@@ -135,7 +143,7 @@ describe("extrairRegua — os pares saem do globals.css, nunca de lista à mão"
     expect(superficiesDoTema(REGUA.escuro, REGUA.rampaDoProduto, 0)).toHaveLength(6);
 
     expect(medirPares(REGUA.claro, REGUA.rampaDoProduto, 0)).toHaveLength(18);
-    expect(medirPares(REGUA.escuro, REGUA.rampaDoProduto, 0)).toHaveLength(26);
+    expect(medirPares(REGUA.escuro, REGUA.rampaDoProduto, 0)).toHaveLength(14);
   });
 
   it("reproduz as razões medidas à mão no design system", () => {
@@ -238,7 +246,7 @@ describe("derivarMarca — as 16 sementes adversariais", () => {
       for (const tema of [marca.claro, marca.escuro] as const) {
         // Guarda de vacuidade POR SEMENTE: um `pares: []` faria o filtro abaixo devolver
         // lista vazia e o teste passar sem ter medido nada.
-        expect(tema.pares.length, `${semente}: nenhum par medido`).toBeGreaterThanOrEqual(18);
+        expect(tema.pares.length, `${semente}: nenhum par medido`).toBeGreaterThanOrEqual(14);
         // CONSEQUÊNCIA da dívida do tema escuro (ver DIVIDA_DO_ESCURO): o accent escuro do produto é
         // o stop 700, então o motor precisa recuar de 2 a 6 stops para o accent da marca cumprir o
         // piso de componente, e a regra de seleção do escuro (`accent-700` com texto `accent-50`)

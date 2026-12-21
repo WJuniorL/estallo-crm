@@ -60,7 +60,7 @@ const SEMENTES = [
 ] as const;
 
 /** Quantos pares cada tema tem no globals.css de hoje — o piso da vacuidade. */
-const PARES_DE_HOJE = { claro: 18, escuro: 26 } as const;
+const PARES_DE_HOJE = { claro: 18, escuro: 14 } as const;
 
 /**
  * DÍVIDA DECLARADA (07/11/2026): a seleção de texto no tema escuro do Estallo pinta `accent-50` sobre
@@ -273,18 +273,19 @@ describe("o que o produto pinta — todo par, toda semente", () => {
   });
 
   it("a instrumentação vê os papéis frágeis — inclusive o de stop fixo por tema", () => {
-    // O anel de foco usa stop FIXO por tema (500 no claro, 400 no escuro,
-    // globals.css:376 e :381) e não passa por token nenhum — é exatamente a
-    // categoria que a régua alcança e que a emissão deixava para trás. Se ele
-    // sumir do conjunto medido, os pares acima ficam verdes sem cobri-lo.
+    // O anel de foco do claro usa stop FIXO da rampa e não passa por token nenhum — é
+    // exatamente a categoria que a régua alcança e que a emissão deixava para trás. No
+    // escuro o anel é neutro e a marca não o move.
     const pintados = pintadosDaSemente("#506d48");
     for (const { nome } of TEMAS) {
       const papeis = new Set(pintados[nome].map((p) => p.papel));
-      expect(
-        [...papeis].some((p) => p.includes(":focus-visible")),
-        nome,
-      ).toBe(true);
-      expect([...papeis], nome).toContain("--ring");
+      if (nome === "claro") {
+        expect(
+          [...papeis].some((p) => p.includes(":focus-visible")),
+          nome,
+        ).toBe(true);
+        expect([...papeis], nome).toContain("--ring");
+      }
       expect(papeis.size, nome).toBe(REGUA[nome].papeis.length);
     }
     expect(pintados.claro).toHaveLength(PARES_DE_HOJE.claro);
@@ -371,7 +372,8 @@ describe("o bloco emitido não pode contradizer o globals.css", () => {
 
 describe("controle positivo — o produto sem marca não pode se mexer", () => {
   it("a identidade Estallo mantém foco legível sem precisar injetar uma marca", () => {
-    for (const tema of [REGUA.claro, REGUA.escuro]) {
+    // Só o claro: o anel escuro é neutro, conferido em branding-contraste.test.ts.
+    for (const tema of [REGUA.claro]) {
       const papel = tema.papeis.find(
         (p) => p.token === ":focus-visible/outline" || p.token.includes("outline-color"),
       );
@@ -398,7 +400,7 @@ describe("controle positivo — o produto sem marca não pode se mexer", () => {
 });
 
 describe("a navy #0f172a — o defeito que a prova em tela achou", () => {
-  it("os quatro números do anel de foco, agora acima do piso", () => {
+  it("o anel de foco do claro fica acima do piso", () => {
     // ANTES (medido no browser, servidor de dev na 3111): claro 10,77 e 10,22;
     // escuro 2,86 e 2,37 — os dois de baixo abaixo do piso 3,0, porque o anel
     // pintava `--color-accent-400: #545f77`, o stop CRU. O tema escuro anda -1,
@@ -406,10 +408,6 @@ describe("a navy #0f172a — o defeito que a prova em tela achou", () => {
     const p = pintadosDaSemente("#0f172a");
     expect(foco(p.claro, "--color-bg")).toBeGreaterThanOrEqual(PISOS.componente);
     expect(foco(p.claro, "--color-surface-elevated")).toBeGreaterThanOrEqual(PISOS.componente);
-    expect(foco(p.escuro, "--color-bg")).toBeGreaterThanOrEqual(PISOS.componente);
-    expect(foco(p.escuro, "--color-surface-elevated")).toBeGreaterThanOrEqual(PISOS.componente);
-    for (const superficie of ["--color-bg", "--color-surface-elevated"] as const) {
-      expect(foco(p.escuro, superficie), superficie).toBeGreaterThanOrEqual(PISOS.componente);
-    }
+    // No escuro o anel é neutro: a marca não o emite, então não há o que medir aqui.
   });
 });

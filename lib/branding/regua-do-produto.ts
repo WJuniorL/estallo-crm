@@ -222,16 +222,6 @@ export const REGUA_DO_PRODUTO: Regua = {
         contra: null,
       },
       {
-        token: "--ring",
-        tipo: "componente",
-        fonte: {
-          tipo: "grau",
-          indice: 5,
-          alfa: 1,
-        },
-        contra: null,
-      },
-      {
         token: '[data-theme="dark"] ::selection/color',
         tipo: "texto",
         fonte: {
@@ -246,16 +236,6 @@ export const REGUA_DO_PRODUTO: Regua = {
             alfa: 1,
           },
         ],
-      },
-      {
-        token: '[data-theme="dark"] :focus-visible/outline-color',
-        tipo: "componente",
-        fonte: {
-          tipo: "grau",
-          indice: 5,
-          alfa: 1,
-        },
-        contra: null,
       },
     ],
     semanticas: [

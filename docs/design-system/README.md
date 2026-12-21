@@ -12,8 +12,9 @@ Este conjunto aplica o Brand System ao CRM, sob a doutrina de `CLAUDE.md`. Specs
 
 - Marca fixa Estallo CRM com símbolo e logotipo oficiais. A empresa ativa é contexto da conta, sem substituir a identidade da plataforma.
 - Sora para títulos, Manrope para leitura e controles, JetBrains Mono para dados técnicos.
-- Obsidiana `#01000F`, Lima `#ACFA04` e Verde funcional `#435F00`. Verde funcional para ação (botões, balões enviados, item selecionado); Obsidiana para texto e fundo escuro; temas claro e escuro com contraste verificado. Valores, papéis e a lista dos degraus derivados: [02 — Paleta](02-palette-estallo.md).
-- **O Lima é discreto**: só em detalhe pequeno (sublinhado de 2px de aba, barra lateral, foco e texto de realce no tema escuro). Nunca em botão, balão de chat, fundo grande ou contorno de elemento, e nunca como texto ou elemento relevante no tema claro (1,28:1 sobre branco). Token: `--color-signal`.
+- Obsidiana `#01000F`, Lima `#ACFA04` e Verde funcional `#435F00`. Verde funcional para ação (botões, balões enviados); Obsidiana para texto e fundo escuro; temas claro e escuro com contraste verificado. Valores, papéis e a lista dos degraus derivados: [02 — Paleta](02-palette-estallo.md).
+- **O Lima é discreto**: só em detalhe pequeno (sublinhado de aba, barra lateral do item ativo) e no símbolo da marca. Nunca em texto, ícone, contorno (foco incluído), botão, balão de chat ou fundo, nos dois temas. Token: `--color-signal`.
+- Menu lateral Obsidiana nos dois temas; item ativo neutro (`#292940`) com barra Lima.
 - Texto sobre fundo de ação (`--color-accent-fg`) é **sempre branco**, nos dois temas. A regra vale para qualquer fundo de ação, não só o token: cor dinâmica de etiqueta ou de etapa passa por `frenteSobreCor()` em `lib/branding/contraste.ts`. Nos tons pastel (`accent-50…200`, `bg-accent-soft`) o texto segue escuro. Não usar `hover:bg-accent` como realce neutro: para isso, `bg-surface-elevated`.
 - Logo: use os SVGs de `public/assets/marca/` como vieram. Fundo claro usa as versões de barras em verde funcional e palavra em Obsidiana; fundo escuro usa as de barras Lima. Nunca a versão Lima sobre branco. Não recolorir, girar, deformar nem refazer a palavra.
 - Layout claro, hierarquia consistente, respiro e densidade adequada ao atendimento.

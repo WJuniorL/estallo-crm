@@ -1157,7 +1157,6 @@ jobs:
         rbac-roles.spec.ts
         relatorio-de-atividades.spec.ts
         reset-password-mfa.spec.ts
-        risk-radar.spec.ts
         signup-journey.spec.ts
         smoke.spec.ts
         system-update.spec.ts

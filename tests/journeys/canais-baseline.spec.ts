@@ -161,12 +161,5 @@ test.describe("jornada WAHA — baseline do seam de canais", () => {
     await opcao.click();
     await page.waitForTimeout(3_000);
     await shot(page, "06-followup.png");
-
-    await page.goto("/app/radar");
-    await expect(page.getByRole("heading", { name: /radar/i }).first()).toBeVisible({
-      timeout: 30_000,
-    });
-    await page.waitForTimeout(3_000);
-    await shot(page, "07-radar.png");
   });
 });

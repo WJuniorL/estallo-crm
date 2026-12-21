@@ -69,16 +69,6 @@ const CURADORIA: {
     ],
   },
   {
-    href: "/app/radar",
-    comoChamar: "O que está esfriando",
-    porQue: "Quem esfriou e ainda está aberto, para você agir antes de perder.",
-    comoFunciona: [
-      "Ele observa há quanto tempo cada lead em aberto não tem resposta",
-      "Os que estão esfriando sobem para o topo desta lista",
-      "Você decide quem merece um empurrão seu, em vez de descobrir tarde demais",
-    ],
-  },
-  {
     href: "/app/ai/inbox",
     comoChamar: "Quando ele pede ajuda",
     porQue: "Quando ele trava em algo que só uma pessoa resolve, o pedido aparece aqui.",

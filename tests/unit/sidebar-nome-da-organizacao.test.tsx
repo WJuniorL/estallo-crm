@@ -25,7 +25,6 @@ import { MarcaDaInstalacaoProvider } from "@/lib/branding/contexto";
  */
 
 vi.mock("next/navigation", () => ({ usePathname: () => "/app/inbox" }));
-vi.mock("@/app/actions/shell/toggleSidebar", () => ({ toggleSidebar: vi.fn() }));
 vi.mock("@/hooks/i18n/useT", () => ({ useT: () => (chave: string) => chave }));
 // Os dois buscam estado do servidor e não têm nada a ver com o nome da marca.
 vi.mock("@/components/connections/ConnectionHealthDot", () => ({
@@ -49,7 +48,7 @@ vi.mock("@/components/shell/VersionFooter", () => ({ VersionFooter: () => null }
  * marca": deste lado da fronteira é exatamente o que o layout raiz faz.
  *
  * `logoUrl: null` no padrão porque com logo a barra mostra a imagem NO LUGAR do
- * texto — os três primeiros casos, que medem nome, não mediriam nada.
+ * texto — os casos que medem nome, não mediriam nada.
  */
 const marcaDaInstalacao: Branding = {
   name: "Sistema do Revendedor",
@@ -58,10 +57,10 @@ const marcaDaInstalacao: Branding = {
 };
 
 /** A barra como o layout raiz a monta: dentro do provedor da marca. */
-function renderSidebar(props: { collapsed: boolean }) {
+function renderSidebar() {
   return render(
     <MarcaDaInstalacaoProvider marca={marcaDaInstalacao}>
-      <Sidebar collapsed={props.collapsed} />
+      <Sidebar />
     </MarcaDaInstalacaoProvider>,
   );
 }
@@ -85,25 +84,22 @@ vi.mock("@/hooks/auth/AuthProvider", () => ({
 }));
 
 describe("marca da organização não substitui a plataforma", () => {
-  it.each([false, true])(
-    "nome e logo da organização são ignorados com menu recolhido=%s",
-    (collapsed) => {
-      contexto = {
-        user: usuario,
-        activeOrg: {
-          ...org,
-          marca: { nome: "Marca antiga", logoUrl: "https://example.test/antiga.svg" },
-        },
-      };
-      renderSidebar({ collapsed });
-      expect(screen.queryByText("Marca antiga")).toBeNull();
-      expect(document.querySelector('img[src="https://example.test/antiga.svg"]')).toBeNull();
-      if (!collapsed) expect(screen.getByText("Sistema do Revendedor")).toBeTruthy();
-    },
-  );
+  it("nome e logo da organização são ignorados", () => {
+    contexto = {
+      user: usuario,
+      activeOrg: {
+        ...org,
+        marca: { nome: "Marca antiga", logoUrl: "https://example.test/antiga.svg" },
+      },
+    };
+    renderSidebar();
+    expect(screen.queryByText("Marca antiga")).toBeNull();
+    expect(document.querySelector('img[src="https://example.test/antiga.svg"]')).toBeNull();
+    expect(screen.getByText("Sistema do Revendedor")).toBeTruthy();
+  });
   it("a fonte de identidade recebida do layout permanece igual entre organizações", () => {
     contexto = { user: usuario, activeOrg: org };
-    renderSidebar({ collapsed: false });
+    renderSidebar();
     expect(screen.getByText("Sistema do Revendedor")).toBeTruthy();
   });
 });

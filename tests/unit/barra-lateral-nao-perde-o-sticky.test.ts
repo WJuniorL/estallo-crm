@@ -64,7 +64,7 @@ describe("a rede contra scroll horizontal não pode matar o sticky", () => {
       join(__dirname, "..", "..", "components", "shell", "Sidebar.tsx"),
       "utf8",
     );
-    expect(sidebar).toContain("sticky top-0");
+    expect(sidebar).toMatch(/className="[^"]*\bsticky top-\[/);
     expect(sidebar).not.toMatch(/className=\{?[^}]*"fixed /);
   });
 });

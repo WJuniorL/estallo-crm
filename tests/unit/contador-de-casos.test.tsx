@@ -12,7 +12,7 @@ const casos: { status: string }[] = [];
 vi.mock("@/hooks/ai/useCases", () => ({ useCases: () => ({ data: { cases: casos, open_count: casos.length } }) }));
 
 import { ContadorDeCasos } from "@/components/shell/ContadorDeCasos";
-import { sidebarGroups } from "@/lib/navigation/registry";
+import { central } from "@/lib/navigation/registry";
 
 describe("contador de casos no menu", () => {
   it("conta só os que esperam uma pessoa", () => {
@@ -27,8 +27,11 @@ describe("contador de casos no menu", () => {
     expect(container.innerHTML).toBe("");
   });
 
-  it("Casos está no menu da IA com o contador declarado", () => {
-    const ia = sidebarGroups(true, null).find((g) => g.group.id === "ia");
-    expect(ia?.items.find((i) => i.href === "/app/ai/cases")?.contador).toBe("casos");
+  it("Casos declara o contador, que a central de Configurações desenha", () => {
+    const casosNaCentral = central(true, null)
+      .find((a) => a.id === "ia")
+      ?.cartoes.flatMap((c) => c.itens)
+      .find((i) => i.href === "/app/ai/cases");
+    expect(casosNaCentral?.contador).toBe("casos");
   });
 });

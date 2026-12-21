@@ -1609,106 +1609,116 @@ h4 {
 [data-estallo-navigation] :focus-visible {
   outline-color: var(--ring);
 }
-/* Menu lateral "02 · Com presença" (escolha do dono, 2026-10-14): item ativo em
-   azul com filete claro à esquerda. Prévia:
-   ~/.estallo-crm/previews/sidebar-estallo/previas.html. Em 2026-10-15 o dono
-   reduziu o suporte de 36px para 24px (desenho de 16px) e o rótulo para 13px,
-   na proporção do corpo do produto (14px).Em 2026-10-16 o suporte subiu para 28×28px
-   (desenho de 19px), a pedido do dono. */
+/* Menu principal (protótipo do dono, 2026-12-21): trilho de 72px que abre a
+   240px por cima do conteúdo, com os mesmos itens na gaveta do celular. O item
+   ativo é `#292940` com a barra Lima; o resto é neutro. */
 .nav-item {
   position: relative;
   display: flex;
   align-items: center;
-  gap: 0.625rem;
-  min-height: 2.5rem;
-  padding: 0.25rem 0.5rem;
-  border-radius: 0.5rem;
-  border: 1px solid transparent;
-  color: #ebebf4;
+  gap: 1rem;
+  width: 100%;
+  height: 100%;
+  max-height: 3.25rem;
+  padding: 0.25rem 15px;
+  border-radius: 0.625rem;
+  color: #cecde0;
   font-size: 0.9375rem;
-  font-weight: 500;
+  font-weight: 650;
+  white-space: nowrap;
   transition:
     background-color var(--duration-fast, 150ms),
     color var(--duration-fast, 150ms);
 }
-.nav-item:hover {
-  background: rgb(255 255 255 / 0.03);
-  color: #ffffff;
-}
-.nav-item-icone {
-  position: relative;
-  display: flex;
+.nav-item > svg {
   flex-shrink: 0;
-  align-items: center;
-  justify-content: center;
-  width: 1.75rem;
-  height: 1.75rem;
-  border-radius: 0.4375rem;
-  border: 1px solid rgb(255 255 255 / 0.04);
-  background: #1b1b31;
-  color: #c5c5d7;
-  transition:
-    background-color var(--duration-fast, 150ms),
-    border-color var(--duration-fast, 150ms),
-    color var(--duration-fast, 150ms);
 }
-.nav-item:not([aria-current="page"]):hover .nav-item-icone {
-  background: #292940;
-  border-color: rgb(197 197 215 / 0.3);
-  color: #f5f5fa;
-}
+.nav-item:hover,
 .nav-item[aria-current="page"] {
   background: #292940;
-  color: #ffffff;
-  font-weight: 650;
-}
-.nav-item[aria-current="page"] .nav-item-icone {
-  background: rgb(255 255 255 / 0.09);
-  border-color: rgb(255 255 255 / 0.12);
   color: #ffffff;
 }
 .nav-item[aria-current="page"]::before {
   content: "";
   position: absolute;
-  left: -1px;
+  left: 0;
   width: 3px;
-  height: 1.25rem;
-  border-radius: 3px;
+  height: 52%;
+  border-radius: 4px;
   background: var(--color-signal);
 }
-/* O número do funil fixado, no canto do suporte, com o menu recolhido. */
+/* O número do funil fixado, no canto do ícone, com o trilho fechado. */
 .nav-item-numero {
   position: absolute;
-  top: -0.375rem;
-  right: -0.375rem;
-  display: flex;
+  top: 0.25rem;
+  right: 0.25rem;
   align-items: center;
   justify-content: center;
   min-width: 0.875rem;
   height: 0.875rem;
   padding: 0 0.2rem;
   border-radius: 999px;
-  border: 1px solid #111022;
   background: #587800;
   color: #ffffff;
   font-size: 0.625rem;
   font-weight: 800;
   line-height: 1;
 }
-.nav-grupo {
-  display: flex;
-  width: 100%;
-  align-items: center;
-  justify-content: space-between;
-  min-height: 2rem;
-  padding: 0 0.5rem;
-  border-radius: 0.5rem;
-  color: #c5c5d7;
-  font-size: 0.75rem;
-  font-weight: 700;
+
+/* Abrir e fechar é só troca de variáveis, herdadas pelos filhos. Fora do trilho
+   (na gaveta) elas não existem, e o valor de reserva é o estado aberto. */
+.menu-so-fechado {
+  display: var(--menu-so-fechado, none);
 }
-.nav-grupo:hover {
-  color: #ffffff;
+.menu-so-aberto {
+  display: var(--menu-so-aberto, flex);
+}
+.menu-rotulo {
+  opacity: var(--menu-rotulo, 1);
+  transition: opacity 120ms var(--menu-atraso, 0ms);
+}
+.menu-canto {
+  position: var(--menu-canto, static);
+  top: 2px;
+  right: 4px;
+}
+.menu-trilho {
+  --menu-largura: 72px;
+  --menu-sombra: none;
+  --menu-so-fechado: flex;
+  --menu-so-aberto: none;
+  --menu-rotulo: 0;
+  --menu-canto: absolute;
+}
+/* Mouse: com atraso, para quem só atravessa a tela não abrir o menu. */
+@media (hover: hover) {
+  .menu-trilho:hover {
+    --menu-atraso: 190ms;
+    --menu-largura: 240px;
+    --menu-sombra: 10px 0 32px rgb(1 0 15 / 0.18);
+    --menu-so-fechado: none;
+    --menu-so-aberto: flex;
+    --menu-rotulo: 1;
+    --menu-canto: static;
+  }
+}
+/* Teclado: abre na hora. */
+.menu-trilho:has(:focus-visible) {
+  --menu-atraso: 0ms;
+  --menu-largura: 240px;
+  --menu-sombra: 10px 0 32px rgb(1 0 15 / 0.18);
+  --menu-so-fechado: none;
+  --menu-so-aberto: flex;
+  --menu-rotulo: 1;
+  --menu-canto: static;
+}
+.menu-trilho-painel {
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: var(--menu-largura);
+  box-shadow: var(--menu-sombra);
+  overflow: hidden;
+  transition: width 180ms var(--ease-out) var(--menu-atraso, 0ms);
 }
 
 /* Painel lateral do lead (dossiê) e trilho de etapas — prévia

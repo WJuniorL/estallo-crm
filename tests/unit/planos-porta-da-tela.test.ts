@@ -18,7 +18,7 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { NextRequest } from "next/server";
 
-import { hubSections, searchable } from "@/lib/navigation/registry";
+import { central, searchable } from "@/lib/navigation/registry";
 
 vi.mock("@/lib/auth/require-role", () => ({ requireRole: vi.fn() }));
 vi.mock("@/lib/impersonate/support", () => ({ requireSupportWrite: vi.fn(async () => null) }));
@@ -84,7 +84,7 @@ beforeEach(() => {
 });
 
 describe("a tela Tarefas › Planos aparece no menu", () => {
-  it("está no registro e nas projeções do hub do CRM e do ⌘K", () => {
+  it("está no registro e nas projeções da central de Configurações e do ⌘K", () => {
     const HREF = "/app/tasks/planos";
 
     const noBuscador = searchable(false, "manager");
@@ -93,11 +93,12 @@ describe("a tela Tarefas › Planos aparece no menu", () => {
       "sem a entrada em lib/navigation/catalogo.ts o registry deriva nada",
     ).toContain(HREF);
 
-    const secoes = hubSections("crm", false, "manager");
-    const destino = secoes.flatMap((s) => s.items).find((d) => d.href === HREF);
-    expect(destino, "destino ausente do hub do CRM").toBeDefined();
-    expect(destino!.section).toBe("O dia a dia da venda");
-    // É cadastro, não uso diário: cabe no hub, não ganha um pixel de sidebar.
+    const rotina = central(false, "manager")
+      .find((a) => a.id === "crm")
+      ?.cartoes.find((c) => c.titulo === "Rotina da equipe");
+    const destino = rotina?.itens.find((d) => d.href === HREF);
+    expect(destino, "destino ausente da aba CRM de Configurações").toBeDefined();
+    // É cadastro, não uso diário: cabe na central, não ganha um pixel de menu.
     expect(destino!.sidebar).toBeUndefined();
   });
 });

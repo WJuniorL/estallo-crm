@@ -1689,6 +1689,21 @@ export const DICIONARIO: Traducoes = {
     es: "Cómo le fue al negocio en el período y el historial para cuando alguien pregunte por qué.",
   },
 
+  // ─── Central de Configurações (abas e cartões) ───
+  "Minha conta": { es: "Mi cuenta" },
+  "Rotina da equipe": { es: "Rutina del equipo" },
+  "Personalização": { es: "Personalización" },
+  "Agentes e regras": { es: "Agentes y reglas" },
+  "Conhecimento e ações": { es: "Conocimiento y acciones" },
+  "Acompanhamento": { es: "Seguimiento" },
+  "Comunicação": { es: "Comunicación" },
+  "Resultados": { es: "Resultados" },
+  "Inteligência Artificial": { es: "Inteligencia Artificial" },
+  "Menu": { es: "Menú" },
+  "Buscar configurações": { es: "Buscar configuraciones" },
+  "Nenhuma configuração encontrada.": { es: "No se encontró ninguna configuración." },
+  "Limpar busca": { es: "Limpiar búsqueda" },
+  "Gerencie sua conta, sua equipe e os recursos do CRM.": { es: "Gestione su cuenta, su equipo y los recursos del CRM." },
   // ─── Hub de Configurações (NavHub: seções, rótulos e descrições das cards) ───
   "Sua conta": { es: "Tu cuenta" },
   "Sua empresa": { es: "Tu empresa" },

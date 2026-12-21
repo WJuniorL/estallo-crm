@@ -1,15 +1,11 @@
 /**
- * Sidebar agrupado por objetivo. O que estes testes protegem:
- *
- *  - a hierarquia existe (o usuário reclamou de 17 itens no mesmo peso visual);
- *  - Funis é alcançável sem passar por Configurações — o achado que originou tudo;
- *  - agrupar não criou cabeçalho órfão (grupo cujos filhos a permissão filtrou);
- *  - colapsado não renderiza título nenhum: 6 rótulos em 64px seria ilegível.
+ * O menu principal (protótipo do dono): itens soltos, sem grupos, iguais no
+ * trilho do computador e na gaveta do celular.
  *
  * A regra de quem-vê-o-quê é do registro e está coberta em
  * `navegacao-registry.test.ts`; aqui é a superfície.
  */
-import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import { cleanup, render, screen } from "@testing-library/react";
 
 import { Sidebar } from "@/components/shell/Sidebar";
@@ -24,8 +20,9 @@ vi.mock("@/hooks/auth/AuthProvider", () => ({
   useAuth: () => authRef,
   usePermission: () => false,
 }));
+const rota = { caminho: "/app/inbox" };
 vi.mock("next/navigation", () => ({
-  usePathname: () => "/app/inbox",
+  usePathname: () => rota.caminho,
 }));
 vi.mock("@/components/connections/ConnectionHealthDot", () => ({
   ConnectionHealthDot: () => null,
@@ -43,9 +40,6 @@ vi.mock("@/components/shell/ContadorDaFila", () => ({
     <span data-testid="marcador-fila" data-compacto={String(compacto)} />
   ),
 }));
-vi.mock("@/app/actions/shell/toggleSidebar", () => ({
-  toggleSidebar: vi.fn(),
-}));
 // Busca a versão via react-query; sem QueryClientProvider ele lança, e o
 // rodapé de versão não é o que estes testes examinam.
 vi.mock("@/components/shell/VersionFooter", () => ({
@@ -57,150 +51,73 @@ function comoPapel(role: ActiveOrg["role"]) {
   authRef.activeOrg = { orgId: "org-1", name: "Org", role };
 }
 
-afterEach(cleanup);
-// Estes casos olham o INVENTÁRIO do menu: tudo aberto, como quem já expandiu
-// os grupos. O padrão fechado (IA, Canais, Análise) tem caso próprio no fim.
-beforeEach(() => window.localStorage.setItem("sidebar-grupos-fechados", "[]"));
+afterEach(() => {
+  cleanup();
+  rota.caminho = "/app/inbox";
+});
 
-describe("Sidebar agrupado", () => {
-  it("renderiza os títulos de grupo na ordem de uso", () => {
+const itens = () => screen.getAllByRole("link").map((a) => a.getAttribute("href"));
+
+describe("menu principal", () => {
+  it("é a lista do protótipo, nesta ordem, sem título de grupo", () => {
     comoPapel("admin");
-    render(<Sidebar collapsed={false} />);
-    const titulos = screen
-      .getAllByRole("heading")
-      .map((el) => el.textContent?.trim())
-      .filter(Boolean);
-    // Organização não tem título aqui: seu hub (Configurações) vive no rodapé
-    // fixo, fora da área que rola — medido, ele caía fora da dobra até em 1080px.
-    expect(titulos).toEqual(["Atendimento", "CRM", "Agente de IA", "Canais", "Análise"]);
-  });
-
-  it("leva às Etapas do funil pelo CRM, e não por Configurações", () => {
-    comoPapel("admin");
-    render(<Sidebar collapsed={false} />);
-    // ⚠️ O CAMINHO MUDOU, A PROPRIEDADE NÃO. Etapas do funil saiu do menu para
-    // dentro do hub do CRM quando Tarefas virou o quinto destino do grupo e o
-    // menu passou a rolar. A porta continua sendo CRM — "Central CRM" leva
-    // a `/app/crm`, e é lá que a tela aparece —, nunca Configurações, que é o
-    // enterro que originou toda esta reorganização.
-    //
-    // O que este teste prende é a porta EXISTIR no grupo certo do sidebar; que
-    // ela desemboca na tela é o e2e `navegacao.spec.ts` que percorre, clicando.
-    const hub = screen.getByRole("link", { name: /Central CRM/ });
-    expect(hub).toHaveAttribute("href", "/app/crm");
-    expect(screen.queryByRole("link", { name: "Etapas do funil" })).toBeNull();
-  });
-
-  it("o número de Casos mora no item de Casos, e o da Fila no item de Inbox", () => {
-    comoPapel("admin");
-    render(<Sidebar collapsed={false} />);
-    const casos = screen.getAllByTestId("marcador-casos");
-    const fila = screen.getAllByTestId("marcador-fila");
-    expect(casos).toHaveLength(1);
-    expect(fila).toHaveLength(1);
-    expect(casos[0]!.closest("a")).toHaveAttribute("href", "/app/ai/cases");
-    expect(fila[0]!.closest("a")).toHaveAttribute("href", "/app/inbox");
-    // Roteadores saiu do menu para Casos caber (a folga era menos de uma linha).
-    expect(screen.queryByRole("link", { name: "Roteadores" })).toBeNull();
-    cleanup();
-    // Recolhido, o contador vira ponto — é o componente que decide, com esta dica.
-    // (Casos é do grupo IA, que não aparece no rail recolhido do Estallo.)
-    render(<Sidebar collapsed />);
-    expect(screen.getByTestId("marcador-fila")).toHaveAttribute("data-compacto", "true");
-    expect(screen.queryByTestId("marcador-casos")).toBeNull();
-  });
-
-  it("e os dois itens de funil não disputam o mesmo nome", () => {
-    comoPapel("admin");
-    render(<Sidebar collapsed={false} />);
-    expect(screen.getByRole("link", { name: "Funis" })).toHaveAttribute("href", "/app/kanban");
-  });
-
-  it("desenterra Audit Log — e Nuvemshop ficou de fora, por escolha", () => {
-    comoPapel("admin");
-    render(<Sidebar collapsed={false} />);
-    // ⚠️ O CAMINHO MUDOU, A PROPRIEDADE NÃO. O que esta linha sempre prendeu é
-    // que Audit Log deixou de existir só como card enterrado em Configurações.
-    // Quando Atividades (PR #583) virou o quinto destino do grupo Análise e o
-    // menu passou a rolar em 900px, a resposta foi o hub do grupo — como o
-    // comentário de densidade do `Sidebar.tsx` já mandava. Audit Log foi para
-    // dentro dele: a porta agora é "Central de dados", nunca Configurações.
-    //
-    // Que a porta desemboca na tela é o e2e `navegacao.spec.ts` que percorre,
-    // clicando; aqui prende-se que ela EXISTE, no grupo certo do sidebar.
-    //
-    // Canal oficial não está aqui de propósito: virou aba de Conexões no PR
-    // #105, e Conexões é a porta.
-    const hubAnalise = screen.getByRole("link", { name: /Central de dados/ });
-    expect(hubAnalise).toHaveAttribute("href", "/app/analise");
-    expect(screen.queryByRole("link", { name: /Audit Log/ })).toBeNull();
-
-    // NUVEMSHOP SAIU, e esta linha é a reversão explícita de uma decisão que
-    // este mesmo teste travava: a integração tinha sido "desenterrada" para o
-    // menu justamente por não ter link nenhum. O dono do produto pediu para
-    // ocultá-la — não usa a integração —, então o que era garantia virou o
-    // contrário, e fica dito aqui para ninguém "consertar" de volta sem saber.
-    //
-    // Some do MENU, não do produto: a rota e a página seguem de pé e o ⌘K
-    // continua achando (`searchable()` filtra por papel, nunca por `sidebar`).
-    expect(screen.queryByRole("link", { name: /Nuvemshop/ })).toBeNull();
-  });
-
-  it("Configurações fica no rodapé, nunca dependendo de scroll", () => {
-    comoPapel("admin");
-    render(<Sidebar collapsed={false} />);
-    const config = screen.getByRole("link", { name: /Configurações/ });
-    expect(config).toHaveAttribute("href", "/app/settings");
-    // Fora da <nav> que rola.
-    const nav = screen.getByRole("navigation", { name: "Navegação principal" });
-    expect(nav.contains(config)).toBe(false);
-  });
-
-  it("não deixa cabeçalho órfão quando a permissão esvazia o grupo", () => {
-    // CANAIS é todo manager+/admin. Um agent não pode ver o título sozinho.
-    comoPapel("agent");
-    render(<Sidebar collapsed={false} />);
-    const titulos = screen.getAllByRole("heading").map((el) => el.textContent?.trim());
-    expect(titulos).not.toContain("Canais");
-    expect(titulos).toContain("Atendimento");
-  });
-
-  it("oferece o hub dos grupos que têm um", () => {
-    comoPapel("admin");
-    render(<Sidebar collapsed={false} />);
-    expect(screen.getByRole("link", { name: /Central IA/ })).toHaveAttribute("href", "/app/ai");
-  });
-
-  it("colapsado esconde os títulos mas mantém os links", () => {
-    comoPapel("admin");
-    render(<Sidebar collapsed />);
+    render(<Sidebar />);
+    expect(itens()).toEqual([
+      "/app/inbox",
+      "/app/contacts",
+      "/app/kanban",
+      "/app/tasks",
+      "/app/automations",
+      "/app/ai/agents",
+      "/app/connections",
+      "/app/settings",
+      "/app/dashboard",
+    ]);
     expect(screen.queryAllByRole("heading")).toHaveLength(0);
-    expect(screen.getByRole("link", { name: /Inbox/ })).toBeTruthy();
   });
 
-  it("sem preferência salva, IA, Canais e Análise começam fechados", () => {
-    window.localStorage.removeItem("sidebar-grupos-fechados");
+  it("o papel tira itens, e Configurações continua para todo membro", () => {
+    comoPapel("viewer");
+    render(<Sidebar />);
+    expect(itens()).toEqual([
+      "/app/inbox",
+      "/app/contacts",
+      "/app/kanban",
+      "/app/tasks",
+      "/app/settings",
+    ]);
+  });
+
+  it("o contador da fila mora no item do Inbox", () => {
     comoPapel("admin");
-    render(<Sidebar collapsed={false} />);
-    for (const grupo of ["Agente de IA", "Canais", "Análise"]) {
-      expect(screen.getByRole("button", { name: new RegExp(grupo) })).toHaveAttribute("aria-expanded", "false");
+    render(<Sidebar />);
+    expect(screen.getByTestId("marcador-fila").closest("a")).toHaveAttribute("href", "/app/inbox");
+  });
+
+  it("todo item tem nome acessível mesmo com o trilho fechado", () => {
+    comoPapel("admin");
+    render(<Sidebar />);
+    for (const nome of ["Inbox", "Funis", "Configurações", "Dashboard"]) {
+      expect(screen.getByRole("link", { name: new RegExp(nome) })).toBeTruthy();
     }
-    expect(screen.getByRole("button", { name: /Atendimento/ })).toHaveAttribute("aria-expanded", "true");
   });
 
-  it("recolhido, só mostra Atendimento e CRM", () => {
+  it("marca a rota atual, e tela da central acende Configurações", () => {
     comoPapel("admin");
-    render(<Sidebar collapsed />);
-    expect(screen.getByRole("link", { name: /Inbox/ })).toBeTruthy();
-    expect(screen.getByRole("link", { name: /Funis/ })).toBeTruthy();
-    expect(screen.queryByRole("link", { name: /Central IA/ })).toBeNull();
-  });
+    render(<Sidebar />);
+    const atual = () =>
+      screen.getAllByRole("link").filter((a) => a.getAttribute("aria-current") === "page");
+    expect(atual().map((a) => a.getAttribute("href"))).toEqual(["/app/inbox"]);
+    cleanup();
 
-  it("marca a rota atual com aria-current", () => {
-    comoPapel("admin");
-    render(<Sidebar collapsed={false} />);
-    expect(screen.getByRole("link", { name: /Inbox/ })).toHaveAttribute("aria-current", "page");
-    // "Kanban" saiu da interface; o item da mesma URL agora se chama "Funis".
-    expect(screen.getByRole("link", { name: "Funis" })).not.toHaveAttribute("aria-current");
+    rota.caminho = "/app/ai/memory";
+    render(<Sidebar />);
+    expect(atual().map((a) => a.getAttribute("href"))).toEqual(["/app/settings"]);
+    cleanup();
+
+    // Subtela de um item do menu acende o item, não Configurações.
+    rota.caminho = "/app/tasks/planos";
+    render(<Sidebar />);
+    expect(atual().map((a) => a.getAttribute("href"))).toEqual(["/app/tasks"]);
   });
 });

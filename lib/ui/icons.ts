@@ -8,6 +8,13 @@
  */
 
 export {
+  // central de Configurações
+  SlidersHorizontal,
+  Toolbox,
+  GraduationCap,
+  Binoculars,
+  ShareNetwork,
+  Database,
   // navigation (inbox icon = Tray in Phosphor)
   Tray as Inbox,
   ListChecks,

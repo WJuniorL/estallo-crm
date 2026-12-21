@@ -50,28 +50,16 @@ export const BARRA_INFERIOR: PecaDoRodape = {
 };
 
 /**
- * A ordem de preferência das abas — e por que ela é uma lista, não um filtro.
- *
- * Barra de abas de celular cabe quatro destinos mais o "Mais". Quais quatro não
- * é derivável do catálogo: `sidebar: true` marca 21 destinos como "uso diário",
- * o que é verdade no laptop e não resolve a escolha aqui. Então a preferência é
- * declarada, e o primeiro que a organização PUDER ver ganha a vaga.
- *
- * A escolha segue quem usa o produto no celular: alguém atendendo fora da mesa.
- * Inbox é a conversa; Funis é onde o negócio anda; Agenda é o compromisso de
- * hoje; Desempenho é o número que se confere no caminho. A lista tem sobra
- * depois dessas quatro porque toda uma dessas portas pode estar fechada — o
- * plano da empresa pode não incluir Análise, a organização pode não ter ligado
- * a Agenda —, e uma barra com um buraco no meio é pior que uma barra com outra
- * aba. Contatos e Casos entram nessa ordem como reserva.
+ * A ordem de preferência das abas. Barra de celular cabe quatro destinos mais o
+ * "Mais": os primeiros desta lista que a pessoa PODE ver ganham a vaga. A escolha
+ * segue quem atende fora da mesa; o Dashboard é a reserva.
  */
 const PREFERIDAS = [
   "/app/inbox",
   "/app/kanban",
-  "/app/agenda",
-  "/app/metrics",
+  "/app/tasks",
   "/app/contacts",
-  "/app/ai/cases",
+  "/app/dashboard",
 ] as const;
 
 const VAGAS = 4;

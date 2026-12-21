@@ -22,8 +22,6 @@ import { describe, expect, it } from "vitest";
 
 import {
   NAV_CATALOG,
-  NAV_GROUPS,
-  sobeAoMenuLateral,
   type NavMetadata,
 } from "@/lib/navigation/catalogo";
 import { ondeOModuloAparece } from "@/lib/navigation/onde-o-modulo-aparece";
@@ -113,10 +111,10 @@ describe("módulo ligado acende a porta mesmo no preset simplificada", () => {
  * procurar o que não existe.
  */
 describe("ondeOModuloAparece: a tela pode dizer o que ligar vai mudar", () => {
-  it("módulo com porta devolve o caminho E o grupo do menu", () => {
+  it("módulo com porta devolve o caminho até ela", () => {
     const onde = ondeOModuloAparece("crm_b2b");
     expect(onde.map((p) => p.href)).toEqual(["/app/companies", "/app/people", "/app/imports"]);
-    expect(onde.every((p) => p.grupo === "CRM")).toBe(true);
+    expect(onde.every((p) => p.grupo === "Configurações" && p.hub === "CRM")).toBe(true);
     expect(onde[0]!.label).toBe("Empresas");
   });
 
@@ -125,18 +123,6 @@ describe("ondeOModuloAparece: a tela pode dizer o que ligar vai mudar", () => {
     // deixa a tela dizer isso. Inventar uma porta mandaria o operador procurar
     // no lugar errado.
     expect(ondeOModuloAparece("cobranca")).toEqual([]);
-  });
-
-  it("o grupo vem do CATÁLOGO do menu, não de uma segunda lista escrita à mão", () => {
-    // Nome de grupo OU rótulo do hub dele — as duas únicas palavras que o menu
-    // chega a escrever. Uma segunda lista à mão divergiria na primeira tela que
-    // mudasse de grupo, e o teste não veria.
-    const noMenu = NAV_GROUPS.flatMap((g) => [g.label, g.hub?.label]).filter(Boolean);
-    for (const modulo of MODULOS_OPCIONAIS) {
-      for (const porta of ondeOModuloAparece(modulo)) {
-        expect(noMenu).toContain(porta.grupo);
-      }
-    }
   });
 
   it("⭐ TODO módulo responde a pergunta: ou tem porta no CRM, ou declara onde aparece", () => {
@@ -158,61 +144,29 @@ describe("ondeOModuloAparece: a tela pode dizer o que ligar vai mudar", () => {
   });
 });
 
-describe("o grupo é o que está NA TELA, não o rótulo do modelo de dados", () => {
-  /**
-   * ⚠️ O CAMINHO PRECISA DO PASSO DO HUB, e esta é a decisão do dono do produto (opção B).
-   *
-   * As nove portas de módulo têm `sidebar` ausente no catálogo, e isso significa "só no hub"
-   * (`NavMetadata.sidebar`: "Ausente = só no hub"). O filtro do menu lateral é
-   * `d.sidebar || (!group.hub && settings?.destinos)` — então elas NÃO aparecem no menu diário:
-   * só dentro de "Central CRM".
-   *
-   * Era essa a causa do relato "liguei e não aparece no CRM": a pessoa ligou, olhou o menu
-   * lateral, e a porta está um clique adentro. E o meu texto dizia "CRM › Empresas", que sugere
-   * menu lateral — ou seja, ele mandava procurar no lugar errado.
-   *
-   * A decisão foi manter a porta no hub (o menu foi medido em 15 itens com folga 0 a 1280×900, e
-   * o hub existe para não reabrir essa corrida) e fazer o texto dizer o caminho de verdade.
-   */
-  it("⭐ porta que mora no hub declara o passo do hub", () => {
-    const onde = ondeOModuloAparece("crm_b2b");
-    expect(onde[0]!.grupo).toBe("CRM");
-    expect(onde[0]!.hub).toBe("Central CRM");
-    expect(onde[0]!.label).toBe("Empresas");
+/**
+ * O caminho escrito é o que está NA TELA: nenhuma porta de módulo é item do menu,
+ * então o primeiro passo é "Configurações" e o do meio é a aba.
+ */
+describe("o caminho é o que está na tela", () => {
+  it("⭐ porta de módulo passa por Configurações e pela aba", () => {
+    expect(ondeOModuloAparece("crm_b2b")[0]).toMatchObject({
+      grupo: "Configurações",
+      hub: "CRM",
+      label: "Empresas",
+    });
+    expect(ondeOModuloAparece("banco_externo")[0]).toMatchObject({
+      grupo: "Configurações",
+      hub: "Geral",
+      label: "Dados externos",
+    });
+    expect(ondeOModuloAparece("fluxos_atendimento")[0]!.hub).toBe("Inteligência Artificial");
   });
 
-  it("⭐ grupo do RODAPÉ não ganha passo extra: o rodapé já É o hub", () => {
-    // O `Sidebar` desenha o grupo do rodapé mostrando SÓ o hub dele, então "Configurações" é o
-    // primeiro passo e não há um segundo. Dizer "Configurações › Configurações › Dados externos"
-    // seria inventar um clique que não existe.
-    const onde = ondeOModuloAparece("banco_externo");
-    expect(onde[0]!.grupo).toBe("Configurações");
-    expect(onde[0]!.hub).toBeUndefined();
-    expect(onde[0]!.label).toBe("Dados externos");
-  });
-
-  it("toda porta de módulo é de hub hoje — se alguma subir ao menu, este caso avisa", () => {
-    // Controle de vivacidade com dente: se um dia uma porta de módulo ganhar `sidebar: true`, ela
-    // deixa de precisar do passo do hub e este caso fica vermelho, forçando a revisão do texto.
-    const comHub = MODULOS_OPCIONAIS.flatMap((m) => ondeOModuloAparece(m)).filter((p) => p.hub);
-    const semHub = MODULOS_OPCIONAIS.flatMap((m) => ondeOModuloAparece(m)).filter((p) => !p.hub);
-    // As de `organizacao` (rodapé) não têm `hub`; todas as outras têm.
-    expect(comHub.length).toBeGreaterThan(0);
-    expect(semHub.every((p) => p.grupo === "Configurações")).toBe(true);
-  });
-
-  it("⭐ grupo do rodapé: diz 'Configurações', que é o que o menu escreve", () => {
-    // `banco_externo` e `propostas` moram no grupo `organizacao`, e esse grupo é
-    // `GRUPO_NO_RODAPE`: o Sidebar o desenha mostrando só o hub ("Configurações").
-    // A palavra "Organização" não aparece na tela — mandar procurar por ela é
-    // instrução errada com ar de certeza.
-    expect(ondeOModuloAparece("banco_externo")[0]!.grupo).toBe("Configurações");
-    expect(ondeOModuloAparece("propostas")[0]!.grupo).toBe("Configurações");
-  });
-
-  it("os outros grupos seguem pelo próprio rótulo (controle)", () => {
-    expect(ondeOModuloAparece("crm_b2b")[0]!.grupo).toBe("CRM");
-    expect(ondeOModuloAparece("fluxos_atendimento")[0]!.grupo).toBe("Agente de IA");
+  it("toda porta de módulo diz a aba — se alguma subir ao menu, este caso avisa", () => {
+    const portas = MODULOS_OPCIONAIS.flatMap((m) => ondeOModuloAparece(m));
+    expect(portas.length).toBeGreaterThan(0);
+    expect(portas.filter((p) => !p.hub)).toEqual([]);
   });
 });
 
@@ -357,23 +311,14 @@ describe("nenhum caminho de menu é escrito à mão", () => {
     expect(MODULOS_NA_TELA.filter((m) => m.foraDoMenu).length).toBeGreaterThan(0);
   });
 
-  it("⭐ todo grupo com porta de módulo TEM hub — é o que valida reduzir o filtro a `sidebar`", () => {
-    // `sidebarGroups` filtra por `d.sidebar || (!group.hub && settings?.destinos)`. O segundo termo
-    // depende de `settings`, que esta função não recebe — mas ele só vale para grupo SEM hub. Se
-    // um dia uma porta de módulo cair num grupo sem hub, a redução deixa de valer e este caso
-    // avisa, em vez de o caminho passar a mentir em silêncio.
-    const semHub = MODULOS_OPCIONAIS.flatMap((m) =>
-      NAV_CATALOG.filter((d) => (d as { modulo?: string }).modulo === m),
-    ).filter((d) => !NAV_GROUPS.find((g) => g.id === d.group)?.hub);
-    expect(semHub.map((d) => d.href)).toEqual([]);
-  });
+
 });
 
 /**
- * As DUAS FRESTAS que um cético apontou como não-bloqueantes, e que eu preferi fechar: guarda com
+ * A FRESTA que um cético apontou como não-bloqueante, e que eu preferi fechar: guarda com
  * fresta é guarda que dá falsa segurança exatamente onde ninguém vai olhar de novo.
  */
-describe("as frestas das guardas de caminho e da regra do menu", () => {
+describe("a fresta da guarda de caminho", () => {
   it("⭐ nenhum texto da tela de módulos tem caminho de menu escrito à mão", () => {
     // A guarda anterior lia só `foraDoMenu`, e a `descricao` de `propostas` traz
     // "Configurações › Propostas" escrito. Mesmo defeito, outro campo — é a classe que importa.
@@ -388,23 +333,4 @@ describe("as frestas das guardas de caminho e da regra do menu", () => {
     expect(MODULOS_NA_TELA.filter((m) => m.foraDoMenu).length).toBeGreaterThan(0);
   });
 
-  it("⭐ grupo SEM hub: a porta sobe ao menu quando a empresa escreveu lista à mão", () => {
-    // O termo `(!grupo?.hub && temEscolhaExplicita)` de `sobeAoMenuLateral` não tinha caso: a
-    // sabotagem `return !!d.sidebar` deixava tudo verde. Ele existe porque grupo sem hub não tem
-    // "Ver tudo" para hospedar a porta — ali ela sobe quando a empresa personalizou.
-    const semHub = NAV_CATALOG.find(
-      (d) => !NAV_GROUPS.find((g) => g.id === d.group)?.hub && !(d as { sidebar?: boolean }).sidebar,
-    );
-    expect(semHub).toBeDefined();
-    expect(sobeAoMenuLateral(semHub!, true)).toBe(true);
-    expect(sobeAoMenuLateral(semHub!, false)).toBe(false);
-  });
-
-  it("grupo COM hub ignora a escolha explícita — quem decide é só o `sidebar` (controle)", () => {
-    const comHub = NAV_CATALOG.find(
-      (d) => !!NAV_GROUPS.find((g) => g.id === d.group)?.hub && !(d as { sidebar?: boolean }).sidebar,
-    );
-    expect(comHub).toBeDefined();
-    expect(sobeAoMenuLateral(comHub!, true)).toBe(false);
-  });
 });

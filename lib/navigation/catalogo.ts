@@ -9,9 +9,8 @@ import type { CapacidadeDaOrganizacao } from "@/lib/organizacao/capacidades";
  * no Sidebar, `LINKS` no hub de Configurações e `TABS` na área de IA. Sete telas
  * só eram alcançáveis por dentro da própria seção e uma não tinha link nenhum.
  *
- * Sidebar, hubs e a paleta ⌘K são PROJEÇÕES puras deste array — nenhum deles
- * decide o que existe, só desenha o que sai daqui. Tela nova aparece nos três
- * sem editar três arquivos, e `tests/unit/navegacao-completude.test.ts` reprova
+ * Menu lateral, central de Configurações e paleta ⌘K são PROJEÇÕES puras deste
+ * array. Tela nova entra aqui e em um cartão de `CENTRAL` (ou no menu), e `tests/unit/navegacao-completude.test.ts` reprova
  * o CI se uma rota nascer fora daqui.
  *
  * Doutrina: docs/doctrine/sistema-vivo.md — "por qual porta se chega até mim?"
@@ -22,27 +21,18 @@ export type NavGroupId = "atendimento" | "crm" | "ia" | "canais" | "analise" | "
 export interface NavGroup {
   id: NavGroupId;
   label: string;
-  /**
-   * Hub do grupo, quando ele tem telas demais para caber no sidebar.
-   * O rótulo é declarado junto do href porque não é derivável: "Central IA"
-   * é útil, "Ver tudo em Organização" seria gratuito quando a tela já se chama
-   * Configurações e o usuário a conhece por esse nome.
-   */
-  hub?: { href: string; label: string };
 }
 
 export interface NavMetadata {
   href: string;
   label: string;
-  /** Aparece no card do hub e é texto buscável no ⌘K. Nunca vazio. */
+  /** Aparece na central de Configurações e é texto buscável no ⌘K. Nunca vazio. */
   description: string;
   icon: string;
   group: NavGroupId;
-  /** Obrigatória em grupo com hub — é o agrupamento por jornada dentro dele. */
-  section?: string;
   /** Ausente = viewer. Ver a regra de escolha abaixo. */
   minRole?: Role;
-  /** Ausente = só no hub. `true` = uso diário, sobe para o sidebar. */
+  /** `true` = item do menu principal; ausente = mora na central de Configurações. */
   sidebar?: boolean;
   healthDot?: boolean;
   /**
@@ -54,80 +44,183 @@ export interface NavMetadata {
   contador?: "casos" | "fila";
   /**
    * A porta de um MÓDULO OPCIONAL da instalação (`lib/instalacao/modulos.ts`).
-   * Com o módulo desligado ela some do menu, do hub e do ⌘K — para todo papel.
+   * Com o módulo desligado ela some do menu, da central e do ⌘K — para todo papel.
    * É apresentação, como o resto deste arquivo: quem recusa é a tela e a rota.
    */
   modulo?: ModuloOpcional;
   /**
    * A porta de uma CAPACIDADE que a organização liga para si
-   * (`lib/organizacao/capacidades.ts`). Desligada, some do menu, do hub e do
+   * (`lib/organizacao/capacidades.ts`). Desligada, some do menu, da central e do
    * ⌘K. Apresentação, como `modulo`: quem recusa é a tela e a rota.
    */
   capacidade?: CapacidadeDaOrganizacao;
 }
 
-/**
- * Grupos por OBJETIVO, na ordem de uso: o que se abre toda hora primeiro, o que
- * se ajusta uma vez por mês por último.
- *
- * "Análise" e não "Observabilidade": quem instala isto numa VPS é dono de PME,
- * não engenheiro. E configurar o sistema (grupo IA) é atividade diferente de
- * observar o sistema funcionando (grupo Análise) — por isso Evolução da IA mora
- * aqui, e não junto dos agentes.
- *
- * Hub só onde o grupo passa de 4 telas. Abaixo disso ele cabe inteiro no
- * sidebar, e um hub de 3 itens seria só um clique a mais para chegar onde já
- * dava para chegar.
- *
- * O CRM cruzou essa linha com a tela de Tarefas (PR #546), e o hub dele é a
- * cobrança de uma promessa escrita: o comentário de densidade do `Sidebar.tsx`
- * dizia, desde a vez em que Produtos estourou a dobra por uma linha, que
- * "quando o quinto destino de CRM aparecer, é hub que se cria, não mais 4px que
- * se raspa". Tarefas foi o quinto. Raspar de novo devolveria 13px e adiaria a
- * mesma conversa para a sexta tela.
- */
+/** Grupos por OBJETIVO, na ordem de uso. Agrupam a busca ⌘K e as áreas da empresa. */
 export const NAV_GROUPS: NavGroup[] = [
   { id: "atendimento", label: "Atendimento" },
-  { id: "crm", label: "CRM", hub: { href: "/app/crm", label: "Central CRM" } },
-  { id: "ia", label: "Agente de IA", hub: { href: "/app/ai", label: "Central IA" } },
+  { id: "crm", label: "CRM" },
+  { id: "ia", label: "Agente de IA" },
   { id: "canais", label: "Canais" },
-  { id: "analise", label: "Análise", hub: { href: "/app/analise", label: "Central de dados" } },
+  { id: "analise", label: "Análise" },
+  { id: "organizacao", label: "Organização" },
+];
+
+/** A central de Configurações: porta fixa do menu, com tudo o que não mora nele. */
+export const CENTRAL_HREF = "/app/settings";
+
+export interface CartaoDaCentral {
+  titulo: string;
+  icon: string;
+  hrefs: readonly string[];
+}
+export interface AbaDaCentral {
+  id: "geral" | "crm" | "ia" | "canais" | "dados";
+  label: string;
+  icon: string;
+  cartoes: readonly CartaoDaCentral[];
+}
+
+/**
+ * A composição da central (protótipo do dono). Todo destino do catálogo mora no
+ * menu (`sidebar: true`) ou em um cartão daqui — cobrado por
+ * `tests/unit/central-de-configuracoes.test.tsx`. Papel, módulo e capacidade
+ * continuam decidindo o que cada pessoa vê; cartão e aba vazios somem.
+ */
+export const CENTRAL: readonly AbaDaCentral[] = [
   {
-    id: "organizacao",
-    label: "Organização",
-    hub: { href: "/app/settings", label: "Configurações" },
+    id: "geral",
+    label: "Geral",
+    icon: "SlidersHorizontal",
+    cartoes: [
+      {
+        titulo: "Empresa",
+        icon: "Buildings",
+        hrefs: [
+          "/app/settings/tenant",
+          "/app/team",
+          "/app/team/departments",
+          "/app/settings/atendimento",
+          "/app/settings/billing",
+        ],
+      },
+      {
+        titulo: "Minha conta",
+        icon: "UserCircle",
+        hrefs: ["/app/settings/profile", "/app/settings/security", "/app/settings/notifications"],
+      },
+      {
+        titulo: "Dados e acesso",
+        icon: "ShieldCheck",
+        hrefs: [
+          "/app/lgpd/requests",
+          "/app/settings/api-tokens",
+          "/app/integracao-dados",
+          "/app/settings/recursos",
+          "/app/settings/marca",
+        ],
+      },
+    ],
+  },
+  {
+    id: "crm",
+    label: "CRM",
+    icon: "Kanban",
+    cartoes: [
+      {
+        titulo: "Vendas",
+        icon: "Megaphone",
+        hrefs: [
+          "/app/prospecting",
+          "/app/kanban",
+          "/app/campaigns",
+          "/app/calls",
+          "/app/proposals",
+          "/app/settings/tenant/proposals/modelos",
+          "/app/companies",
+          "/app/people",
+          "/app/imports",
+        ],
+      },
+      {
+        titulo: "Rotina da equipe",
+        icon: "ListChecks",
+        hrefs: ["/app/tasks", "/app/tasks/planos", "/app/settings/tenant/agenda", "/app/templates"],
+      },
+      {
+        titulo: "Personalização",
+        icon: "Toolbox",
+        hrefs: [
+          "/app/settings/tenant/pipelines",
+          "/app/crm/campos",
+          "/app/crm/tags",
+          "/app/products",
+          "/app/settings/tenant/proposals",
+        ],
+      },
+    ],
+  },
+  {
+    id: "ia",
+    label: "Inteligência Artificial",
+    icon: "Robot",
+    cartoes: [
+      {
+        titulo: "Agentes e regras",
+        icon: "Robot",
+        hrefs: [
+          "/app/ai/agents",
+          "/app/automations",
+          "/app/ai/routers",
+          "/app/ai/atendimento",
+          "/app/settings/automacoes",
+          "/app/ai/usage",
+        ],
+      },
+      {
+        titulo: "Conhecimento e ações",
+        icon: "GraduationCap",
+        hrefs: ["/app/ai/knowledge/sources", "/app/ai/memory", "/app/ai/skills", "/app/ai/proposals"],
+      },
+      {
+        titulo: "Acompanhamento",
+        icon: "Binoculars",
+        hrefs: ["/app/ai/cases", "/app/ai/inbox", "/app/ai/cases/avisos", "/app/ai/runs"],
+      },
+    ],
+  },
+  {
+    id: "canais",
+    label: "Canais",
+    icon: "Plugs",
+    cartoes: [
+      { titulo: "Comunicação", icon: "Plugs", hrefs: ["/app/connections", "/app/settings/voip-trunk"] },
+      {
+        titulo: "Integrações",
+        icon: "ShareNetwork",
+        hrefs: ["/app/webhooks", "/app/settings/conversoes", "/app/integrations/nuvemshop"],
+      },
+    ],
+  },
+  {
+    id: "dados",
+    label: "Central de dados",
+    icon: "Database",
+    cartoes: [
+      { titulo: "Resultados", icon: "Gauge", hrefs: ["/app/dashboard", "/app/metrics"] },
+      { titulo: "Campanhas", icon: "Megaphone", hrefs: ["/app/ads/meta", "/app/settings/meta-ads"] },
+      {
+        titulo: "Histórico",
+        icon: "ClockCounterClockwise",
+        hrefs: ["/app/activities", "/app/ai/evolution", "/app/audit"],
+      },
+    ],
   },
 ];
 
-/**
- * Grupo cujo hub vive no RODAPÉ fixo do sidebar, fora da área que rola.
- *
- * Medido em tela (1280×768, o notebook comum): com todos os grupos na área
- * rolável, o conteúdo dava 1019px contra 663px visíveis — Configurações ficava
- * fora da dobra em TODAS as alturas testadas, inclusive 1080px. É o item que
- * mais se procura quando não se acha algo; deixá-lo dependendo de scroll
- * recriaria, em outra forma, o problema que esta reorganização veio resolver.
- */
-export const GRUPO_NO_RODAPE: NavGroupId = "organizacao";
-
-/**
- * A PORTA SOBE AO MENU LATERAL? — a regra, num lugar só.
- *
- * `sidebarGroups` (`lib/navigation/registry.ts`) e o texto de "onde o módulo aparece"
- * (`lib/navigation/onde-o-modulo-aparece.ts`) precisam concordar: se o primeiro desenha a porta no
- * menu e o segundo anuncia o passo do hub, o produto mente para quem liga o módulo. A condição
- * estava ESCRITA NOS DOIS — copiada —, e cópia de regra diverge sem avisar.
- *
- * `temEscolhaExplicita` é "a empresa escreveu lista de áreas à mão". Ele só importa para grupo SEM
- * hub: ali não há "Ver tudo" para hospedar a porta, então ela sobe ao menu quando a empresa
- * personalizou. Com hub, quem decide é só o `sidebar` do destino.
- */
-export function sobeAoMenuLateral(
-  d: Pick<NavMetadata, "sidebar" | "group">,
-  temEscolhaExplicita: boolean,
-): boolean {
-  const grupo = NAV_GROUPS.find((g) => g.id === d.group);
-  return !!d.sidebar || (!grupo?.hub && temEscolhaExplicita);
+/** Em qual aba da central uma tela mora (o "passo do meio" do caminho até ela). */
+export function abaDaTela(href: string): AbaDaCentral | undefined {
+  return CENTRAL.find((aba) => aba.cartoes.some((c) => c.hrefs.includes(href)));
 }
 
 /**
@@ -145,25 +238,12 @@ export function sobeAoMenuLateral(
  */
 export const NAV_CATALOG = [
   {
-    // SEM `sidebar: true`, e a razão não tem nada a ver com a qualidade desta
-    // tela: o menu lateral está no limite medido. Com ela, seriam 20 portas, e
-    // `tests/e2e/navegacao.spec.ts` reprova ("em 900px o menu inteiro tem de
-    // caber sem scroll" · Received: true). O comentário daquela spec já
-    // antecipava o número: "Trocar '17 itens sem hierarquia' por '20 itens que
-    // não cabem' seria recriar o problema em outra forma."
-    //
-    // A porta NÃO sumiu: ela vive no hub do grupo CRM ("Central CRM") e no
-    // ⌘K — o mesmo caminho das outras entradas do grupo.
-    // CONDIÇÃO QUE ENCERRA ESTA EXCEÇÃO: quando o menu couber mais uma porta
-    // (ver doc 47), este item volta ao sidebar — é o primeiro da fila, porque
-    // saiu por falta de espaço e não por decisão de produto.
     href: "/app/prospecting",
     label: "Prospecção",
     description: "Busque empresas e conduza abordagens graduais com IA.",
     icon: "Funnel",
     group: "crm",
     minRole: "admin",
-    section: "O dia a dia da venda",
   },
   // ---- Atendimento — onde o operador passa o dia ----
   {
@@ -172,9 +252,9 @@ export const NAV_CATALOG = [
     description: "As conversas de WhatsApp, com você e a IA atendendo lado a lado.",
     icon: "Inbox",
     group: "atendimento",
-    sidebar: true,
     // Quantas conversas a IA passou para a equipe e esperam uma pessoa (aba Fila).
     contador: "fila",
+    sidebar: true,
   },
   {
     href: "/app/radar",
@@ -183,7 +263,6 @@ export const NAV_CATALOG = [
     description: "Quem esfriou e ainda está aberto — o que corre risco de morrer sem resposta.",
     icon: "ClockCountdown",
     group: "atendimento",
-    sidebar: true,
   },
   {
     // Entra em "atendimento", e não em "organizacao", porque a Agenda é onde o
@@ -203,7 +282,6 @@ export const NAV_CATALOG = [
     description: "O que está marcado, com quem, e quem atende — seu e da equipe.",
     icon: "CalendarBlank",
     group: "atendimento",
-    sidebar: true,
     // Liga/desliga em /app/settings/recursos (padrão: desligada).
     capacidade: "agenda",
   },
@@ -226,9 +304,7 @@ export const NAV_CATALOG = [
     label: "Respostas rápidas",
     description: "Scripts salvos para responder mais rápido, seus ou da equipe.",
     icon: "FileText",
-    // Estallo: mora no hub do CRM (/app/crm), não no menu lateral.
     group: "crm",
-    section: "Preparar a venda",
   },
   {
     // Estallo: o cadastro central de campos (lead e contato), com visibilidade
@@ -238,7 +314,6 @@ export const NAV_CATALOG = [
     description: "Os dados extras do lead e do contato — onde aparecem e quando são obrigatórios.",
     icon: "ListChecks",
     group: "crm",
-    section: "Preparar a venda",
     minRole: "admin",
   },
   {
@@ -250,7 +325,6 @@ export const NAV_CATALOG = [
     description: "As etiquetas de lead e de contato: nome, cor e onde estão em uso.",
     icon: "Tag",
     group: "crm",
-    section: "Preparar a venda",
     minRole: "manager",
   },
 
@@ -271,7 +345,6 @@ export const NAV_CATALOG = [
     description: "Seus funis de venda — clique em um para abrir o quadro de clientes.",
     icon: "Kanban",
     group: "crm",
-    section: "O dia a dia da venda",
     sidebar: true,
   },
   {
@@ -284,10 +357,6 @@ export const NAV_CATALOG = [
     description: "Fale com uma lista de contatos que você escolhe, no ritmo do número.",
     icon: "Megaphone",
     group: "crm",
-    section: "O dia a dia da venda",
-    // SÓ NO HUB, como as demais telas de preparação: o quinto item do sidebar do
-    // CRM já fez o menu rolar 13px em 900px (e2e `navegacao.spec.ts`), e a
-    // campanha é montada de vez em quando, não aberta todo dia.
   },
   {
     href: "/app/companies",
@@ -295,9 +364,6 @@ export const NAV_CATALOG = [
     description: "Cadastro B2B — razão social, CNPJ e decisores.",
     icon: "Buildings",
     group: "crm",
-    section: "O dia a dia da venda",
-    // SEM sidebar: o CRM já tem Funis/Contatos/Tarefas no menu diário; este trio
-    // mora no hub "Central CRM" para não reabrir a corrida por pixel.
     minRole: "viewer",
     // Módulo opcional da instalação, desligado por padrão (doc 68, #1621).
     modulo: "crm_b2b",
@@ -308,7 +374,6 @@ export const NAV_CATALOG = [
     description: "Decisores e contatos ligados a empresas, com vários telefones.",
     icon: "UserCircle",
     group: "crm",
-    section: "O dia a dia da venda",
     minRole: "viewer",
     // Módulo opcional da instalação, desligado por padrão (doc 68, #1621).
     modulo: "crm_b2b",
@@ -324,54 +389,24 @@ export const NAV_CATALOG = [
     description: "O que ficou combinado, com prazo — e o que já venceu sem ninguém fazer.",
     icon: "ListChecks",
     group: "crm",
-    section: "O dia a dia da venda",
     sidebar: true,
   },
   {
-    // A porta dos planos de tarefa (#1752): montar a sequência UMA vez e o
-    // `apply_task_plan` aplicá-la a cada negócio. Fica no MESMO hub de Tarefas,
-    // mas SEM `sidebar` pelo critério já usado em Empresas/Pessoas: é
-    // CADASTRO, não uso diário — quem monta um plano abre esta tela poucas
-    // vezes, e o menu de 900px (`tests/e2e/navegacao.spec.ts`) não ganha mais
-    // um pixel por isso.
     href: "/app/tasks/planos",
     label: "Planos de tarefa",
     description: "Sequências reutilizáveis de tarefas — montar uma vez e aplicar a cada lead.",
     icon: "FlowArrow",
     group: "crm",
-    section: "O dia a dia da venda",
   },
   {
     // Módulo VoIP (migration 0347). No grupo do CRM pelo mesmo critério de
     // Tarefas: quem atende confere ligações perdidas e transcrições no dia a
     // dia, não como revisão deliberada.
-    //
-    // ─── SEM `sidebar`, e a razão não é gosto: a telefonia é MÓDULO OPCIONAL ───
-    //
-    // O dono decidiu (doc 27) que a telefonia por SIP entra desligada por
-    // padrão — quem não liga não tem os contêineres, não tem tronco e não tem
-    // ligação nenhuma para ver. Pôr a porta no sidebar de TODA instalação
-    // custaria a todas elas um item que quase nenhuma usa, e o preço é medido:
-    // `tests/e2e/navegacao.spec.ts` exige que, em 900px, o menu caiba inteiro
-    // sem rolagem, e o vigésimo item o faz rolar.
-    //
-    // O ideal seria mostrá-la SÓ para quem ligou o módulo, e isso hoje não é
-    // possível: "telefonia ligada" é um profile do docker compose (servidor),
-    // não um estado que o aplicativo conheça — o shell não consulta nada de
-    // telefonia, e os dois sinais de banco possíveis (linha em
-    // `voip_trunk_settings`, ou `phone_numbers` ativo) custariam uma consulta
-    // em todo render. Está desenhado na issue do `sidebarSe`.
-    //
-    // A porta NÃO sumiu: ela vive no hub do grupo CRM ("Central CRM") e no
-    // ⌘K, que é o mesmo caminho das outras dez entradas de "organizacao".
-    // CONDIÇÃO QUE ENCERRA ESTA EXCEÇÃO: no dia em que o app souber que o
-    // módulo está ligado, o item volta ao sidebar para quem ligou.
     href: "/app/calls",
     label: "Chamadas",
     description: "Histórico de ligações (voz por IA) com transcrição.",
     icon: "Phone",
     group: "crm",
-    section: "O dia a dia da venda",
     minRole: "manager",
   },
   {
@@ -383,24 +418,11 @@ export const NAV_CATALOG = [
     // Fica no grupo do CRM, e não em Configurações, porque o catálogo é insumo
     // de VENDA: ele existe para o agente responder preço na conversa.
     //
-    // ⚠️ ESTA FRASE DIZIA "consultar preço é trabalho de quem ATENDE, todo dia",
-    // e era o argumento para o `sidebar: true`. Ela se contradizia com a própria
-    // descrição do destino, uma linha abaixo: quem responde o preço é o
-    // atendente de IA, dentro do Inbox. O humano não abre esta tela para
-    // vender — abre para cadastrar o que vende.
     href: "/app/products",
     label: "Produtos",
     description: "O catálogo da loja, com o preço que o atendente de IA responde.",
     icon: "Storefront",
     group: "crm",
-    section: "Preparar a venda",
-    // SEM `sidebar`: mora atrás de "Central CRM".
-    //
-    // O critério é QUEM CONSOME a tela, e a descrição acima já o entrega: o
-    // preço quem responde é o atendente de IA, dentro da conversa. Esta tela é
-    // onde o catálogo se CADASTRA — trabalho de quando entra produto novo ou
-    // muda preço, não de toda manhã. Quem atende não a abre para vender; abre o
-    // Inbox e o funil, que continuam no menu.
   },
   {
     href: "/app/imports",
@@ -408,7 +430,6 @@ export const NAV_CATALOG = [
     description: "Lotes CSV/XLSX de empresas, pessoas e telefones.",
     icon: "FileText",
     group: "crm",
-    section: "Preparar a venda",
     minRole: "manager",
     // Módulo opcional da instalação, desligado por padrão (doc 68, #1621).
     modulo: "crm_b2b",
@@ -419,7 +440,6 @@ export const NAV_CATALOG = [
     description: "Rascunhe, revise e envie propostas comerciais — do orçamento ao aceite.",
     icon: "FileText",
     group: "crm",
-    section: "Fechar a venda",
     capacidade: "propostas",
   },
   {
@@ -436,14 +456,6 @@ export const NAV_CATALOG = [
     description: "O que se pode marcar, quanto dura, onde acontece e quem atende.",
     icon: "CalendarBlank",
     group: "organizacao",
-    // "Sua empresa", junto de Atendimento e Empresa: é configuração do NEGÓCIO,
-    // não da conta de quem está logado. O gate `navegacao-registry` cobra a
-    // seção em todo grupo que tem hub, e sem ela o destino não aparece no hub.
-    section: "Sua empresa",
-    // SEM `sidebar`, como as outras DEZ entradas de "organizacao": este grupo
-    // tem hub, e se chega às telas dele por "Configurações". Eu tinha posto
-    // `sidebar: true` e a cerca reprovou dizendo "a tela existe e não tem porta
-    // na navegação" — a porta existia, era outra.
     capacidade: "agenda",
   },
   {
@@ -452,13 +464,10 @@ export const NAV_CATALOG = [
     description: "Configure a validade padrão e condições para propostas comerciais.",
     icon: "FileText",
     group: "organizacao",
-    section: "Sua empresa",
     minRole: "manager",
     // Doc 79: é aqui que a EMPRESA liga — então a porta depende só da chave da
     // INSTALAÇÃO (a capacidade da empresa ainda está desligada quando se chega).
     modulo: "propostas",
-    // SEM `sidebar`: mora atrás de "Configurações", como as demais telas de
-    // settings/tenant que não são de acompanhamento diário.
   },
   {
     href: "/app/settings/tenant/proposals/modelos",
@@ -467,10 +476,8 @@ export const NAV_CATALOG = [
       "Personalize os modelos da plataforma ou crie os da sua empresa, inclusive a partir de uma proposta que você já usa.",
     icon: "FileText",
     group: "organizacao",
-    section: "Sua empresa",
     minRole: "manager",
     capacidade: "propostas",
-    // SEM `sidebar`, como a tela-mãe de Propostas: chega-se por Configurações.
   },
   {
     // Estava enterrado em Configurações e ninguém sabia que existia — o achado
@@ -486,18 +493,7 @@ export const NAV_CATALOG = [
     description: "As colunas de cada funil, o vocabulário do negócio e os motivos de perda.",
     icon: "Funnel",
     group: "crm",
-    section: "Preparar a venda",
     minRole: "manager",
-    // SEM `sidebar`: mora atrás de "Central CRM".
-    //
-    // ⚠️ O ACHADO ORIGINAL NÃO FOI DESFEITO. Ele era "esta tela está enterrada
-    // em CONFIGURAÇÕES e ninguém sabe que existe" — o problema era o GRUPO
-    // errado, não a profundidade. Ela continua sendo CRM: aparece no hub do
-    // CRM, no ⌘K, e o caminho é "CRM › Central CRM", nunca mais
-    // "Configurações". O que muda é a frequência: desenhar as colunas do funil
-    // e escrever os motivos de perda é trabalho de montagem, feito uma vez e
-    // revisitado por `manager` de vez em quando — enquanto Funis, Contatos e
-    // Tarefas se abrem todo dia. É esse o corte que decide quem fica no menu.
   },
 
   // ---- Agente de IA — montar, ensinar, acompanhar ----
@@ -507,7 +503,6 @@ export const NAV_CATALOG = [
     description: "Quem atende por você: instruções, ferramentas e publicação.",
     icon: "Robot",
     group: "ia",
-    section: "Montar o agente",
     minRole: "manager",
     sidebar: true,
   },
@@ -519,7 +514,6 @@ export const NAV_CATALOG = [
     description: "Regras que agem sozinhas: quando algo acontece, se uma condição valer, o sistema faz — e espera, se precisar.",
     icon: "FlowArrow",
     group: "ia",
-    section: "Montar o agente",
     minRole: "manager",
     sidebar: true,
   },
@@ -527,17 +521,12 @@ export const NAV_CATALOG = [
     // Os roteiros de atendimento (#1130, de @vgamkt): perguntas que a IA conduz
     // durante a conversa. MÓDULO OPCIONAL da instalação, desligado por padrão
     // (doc 64): a porta só existe onde quem administra o servidor o ligou.
-    //
-    // SEM `sidebar`, pela decisão (d) do doc 48: o menu lateral encheu e ficou
-    // configurável por empresa — o padrão não cresce; a porta mora no hub de IA
-    // e na busca, e quem usa pode pô-la no menu dela.
     href: "/app/ai/atendimento",
     label: "Fluxos de atendimento",
     description:
       "Perguntas que a IA conduz durante a conversa, com as respostas guardadas na ficha do cliente.",
     icon: "ListChecks",
     group: "ia",
-    section: "Montar o agente",
     minRole: "manager",
     modulo: "fluxos_atendimento",
   },
@@ -547,11 +536,7 @@ export const NAV_CATALOG = [
     description: "Qual agente pega qual conversa, e quando o humano assume.",
     icon: "Signpost",
     group: "ia",
-    section: "Montar o agente",
     minRole: "manager",
-    // Saiu do sidebar para dar lugar a Casos: roteador se configura poucas
-    // vezes, e o caso pede resposta no mesmo dia. A troca é um-por-um porque o
-    // menu inteiro tem de caber em 900px (e2e `navegacao.spec.ts`).
   },
   {
     href: "/app/ai/knowledge/sources",
@@ -559,7 +544,6 @@ export const NAV_CATALOG = [
     description: "Os materiais que o agente consulta antes de responder sobre o seu negócio.",
     icon: "BookOpen",
     group: "ia",
-    section: "Ensinar o agente",
     minRole: "manager",
   },
   {
@@ -568,7 +552,6 @@ export const NAV_CATALOG = [
     description: "O que o agente já aprendeu sobre a sua operação e reaproveita.",
     icon: "Brain",
     group: "ia",
-    section: "Ensinar o agente",
     minRole: "manager",
   },
   {
@@ -577,7 +560,6 @@ export const NAV_CATALOG = [
     description: "As ações que o agente pode executar sozinho durante o atendimento.",
     icon: "PuzzlePiece",
     group: "ia",
-    section: "Ensinar o agente",
     minRole: "manager",
   },
   {
@@ -586,12 +568,7 @@ export const NAV_CATALOG = [
     description: "Os atendimentos que o agente conduziu, do início ao desfecho.",
     icon: "ClipboardText",
     group: "ia",
-    section: "Acompanhar o agente",
     minRole: "agent",
-    // Uso diário: a IA abre caso quando precisa de uma pessoa e segue
-    // atendendo enquanto espera. Escondido no hub, o caso só era visto por quem
-    // fosse procurar — medido numa loja que vende pelo WhatsApp.
-    sidebar: true,
     contador: "casos",
   },
   {
@@ -601,7 +578,6 @@ export const NAV_CATALOG = [
     description: "O que a IA encontrou e precisa de uma decisão sua.",
     icon: "Flag",
     group: "ia",
-    section: "Acompanhar o agente",
   },
   {
     // "Aviso no WhatsApp", NUNCA "Avisos": a vizinha de cima chama-se "Alertas"
@@ -614,13 +590,9 @@ export const NAV_CATALOG = [
     description: "Receber no WhatsApp quando o assistente abrir um caso.",
     icon: "PaperPlaneTilt",
     group: "ia",
-    section: "Acompanhar o agente",
     // `admin` porque escolhe um número conectado e manda dado de cliente para um
     // celular — o mesmo gate da rota e da RLS de `config_aviso_de_caso`.
     minRole: "admin",
-    // SEM `sidebar`: o grupo IA já tem treze telas e o e2e de navegação exige
-    // que o menu inteiro caiba em 900px de altura. Configurar isto é tarefa de
-    // poucas vezes; o caminho é o hub "Central IA".
   },
   {
     // Órfã: nenhum lugar do app linkava para cá. O flywheel gerava propostas de
@@ -631,7 +603,6 @@ export const NAV_CATALOG = [
     description: "Melhorias que a IA sugere para si mesma, esperando sua decisão.",
     icon: "Lightbulb",
     group: "ia",
-    section: "Acompanhar o agente",
   },
   {
     // A tela de Uso responde "quanto gastei". Esta responde a pergunta que não
@@ -643,10 +614,7 @@ export const NAV_CATALOG = [
     description: "O que a IA fez — e, quando falhou, o que aconteceu e o que fazer.",
     icon: "ListChecks",
     group: "ia",
-    section: "Acompanhar o agente",
     minRole: "manager",
-    // Idem: fora da sidebar para o menu não passar da dobra. Quem vem para cá
-    // está diagnosticando, e chega pelo hub ou pelo link do aviso na Central.
   },
   {
     href: "/app/ai/usage",
@@ -654,7 +622,6 @@ export const NAV_CATALOG = [
     description: "Quanto a IA consumiu e qual é o teto de gasto do mês.",
     icon: "Gauge",
     group: "ia",
-    section: "Acompanhar o agente",
     minRole: "manager",
   },
 
@@ -671,8 +638,8 @@ export const NAV_CATALOG = [
     icon: "PlugsConnected",
     group: "canais",
     minRole: "admin",
-    sidebar: true,
     healthDot: true,
+    sidebar: true,
   },
   {
     // Não tinha link nenhum no app inteiro: só se chegava digitando a URL.
@@ -684,19 +651,6 @@ export const NAV_CATALOG = [
     // A página não filtra por papel, mas as Server Actions de conectar e
     // desconectar exigem admin — mostrar a um viewer seria oferecer botão morto.
     minRole: "admin",
-    // SEM `sidebar`: fora do menu lateral por decisão do dono do produto — a
-    // integração não é usada nesta instalação e ocupava uma linha de "Canais"
-    // toda vez que alguém abria o app.
-    //
-    // Continua sendo DESTINO, e é por isso que a linha some em vez do bloco
-    // inteiro: `searchable()` (abaixo) filtra só por papel, então a tela segue
-    // no ⌘K; a rota, a página e as Server Actions ficam intactas; e
-    // `tests/unit/navegacao-completude.test.ts` continua vendo uma porta para
-    // `/app/integrations/nuvemshop` — apagar a entrada exigiria justificá-la na
-    // allowlist de "rota sem porta", que é coisa de rota morta, e esta não está.
-    //
-    // ⚠️ O grupo "canais" não tem hub, então o ⌘K passa a ser a ÚNICA porta
-    // navegável. Para voltar a mostrá-la, basta devolver `sidebar: true`.
   },
   {
     href: "/app/webhooks",
@@ -705,28 +659,9 @@ export const NAV_CATALOG = [
     icon: "WebhooksLogo",
     group: "canais",
     minRole: "manager",
-    sidebar: true,
   },
 
   // ---- Análise — olhar o sistema funcionando ----
-  //
-  // ── QUEM FICA NO MENU, E POR QUÊ ─────────────────────────────────────────
-  //
-  // A régua é a FREQUÊNCIA de quem opera vendas por WhatsApp, não a importância
-  // da tela. As três de cima entram na rotina — o dono abre Desempenho para
-  // saber como vai o mês, Meta Ads para saber quanto custou trazer quem chegou,
-  // e Atividades para saber se a equipe (e a IA) trabalhou no período. São
-  // perguntas que se refazem toda semana, e um menu é para o que se refaz.
-  //
-  // As duas de baixo são visita DELIBERADA: "Evolução da IA" é revisão do
-  // agente, coisa de quando se senta para ensiná-lo — e quem senta para isso já
-  // vai ao grupo de IA; "Audit Log" é forense, aberto quando algo deu errado e
-  // se precisa saber quem mexeu. Nenhuma das duas se abre de passagem, e é
-  // justamente disso que o hub é feito: quem vai lá vai de propósito.
-  //
-  // Sair do menu não é sair do produto — o hub `/app/analise` é INVENTÁRIO e
-  // lista as cinco (`hubSections`), então as duas continuam a um clique, com a
-  // frase que explica para que servem. O ⌘K também as acha por nome.
   {
     // Três abas: Visão geral (vendas e carteira), Inteligência artificial (manager+)
     // e Atendimento. As contas são das funções `fn_dashboard_*` (migration 0746).
@@ -736,7 +671,6 @@ export const NAV_CATALOG = [
     description: "Vendas, inteligência artificial e atendimento numa só visão, com comparação ao período anterior.",
     icon: "Gauge",
     group: "analise",
-    section: "Os números do período",
     sidebar: true,
   },
   {
@@ -746,10 +680,6 @@ export const NAV_CATALOG = [
     description: "Funil e performance por atendente nos últimos 30 dias.",
     icon: "ChartBar",
     group: "analise",
-    section: "Os números do período",
-    // Saiu do menu lateral quando o Dashboard entrou: o menu está no teto da
-    // dobra (tests/unit/interface-por-empresa.test.ts) e o Dashboard cobre a
-    // pergunta do dia a dia. Segue no hub de Análise e no ⌘K.
   },
   {
     // Logo abaixo de Desempenho porque responde a metade da MESMA pergunta: lá
@@ -760,12 +690,10 @@ export const NAV_CATALOG = [
     description: "Quanto custou cada resultado das campanhas que trazem gente para cá.",
     icon: "Megaphone",
     group: "analise",
-    section: "Os números do período",
     // `manager`, e não o `viewer` de Desempenho: aqui não há recorte por
     // pessoa — orçamento e criativo são da empresa inteira. Mesmo grau dos
     // outros dois vizinhos do grupo.
     minRole: "manager",
-    sidebar: true,
   },
   {
     // Irmã de "Desempenho", não a mesma coisa: lá é DESFECHO (funil agora,
@@ -779,8 +707,6 @@ export const NAV_CATALOG = [
       "Relatório do que a equipe e os agentes fizeram no período: quanto, quem e de que tipo.",
     icon: "ClockCounterClockwise",
     group: "analise",
-    section: "Os números do período",
-    sidebar: true,
   },
   {
     // Observabilidade, não configuração: por isso não fica junto dos agentes.
@@ -789,7 +715,6 @@ export const NAV_CATALOG = [
     description: "Se o agente está melhorando, onde ele erra e o que falta ensinar.",
     icon: "ChartLineUp",
     group: "analise",
-    section: "O histórico que se consulta",
     minRole: "manager",
   },
   {
@@ -798,7 +723,6 @@ export const NAV_CATALOG = [
     description: "Quem fez o quê, quando — o histórico que não se apaga.",
     icon: "ClockCounterClockwise",
     group: "analise",
-    section: "O histórico que se consulta",
     minRole: "manager",
   },
 
@@ -809,7 +733,6 @@ export const NAV_CATALOG = [
     description: "Seu nome, idioma, fuso horário e avatar.",
     icon: "UserCircle",
     group: "organizacao",
-    section: "Sua conta",
   },
   {
     href: "/app/settings/security",
@@ -817,7 +740,6 @@ export const NAV_CATALOG = [
     description: "Verificação em duas etapas, códigos de recuperação e sessões.",
     icon: "ShieldCheck",
     group: "organizacao",
-    section: "Sua conta",
   },
   {
     href: "/app/settings/notifications",
@@ -825,7 +747,6 @@ export const NAV_CATALOG = [
     description: "Por onde e sobre o quê você quer ser avisado.",
     icon: "Bell",
     group: "organizacao",
-    section: "Sua conta",
   },
   {
     href: "/app/team",
@@ -834,7 +755,6 @@ export const NAV_CATALOG = [
     description: "Quem trabalha aqui, com qual papel e quanta conversa cada um aguenta.",
     icon: "UsersThree",
     group: "organizacao",
-    section: "Sua empresa",
   },
   {
     // Spec 23: departamentos e permissões. Só administrador configura.
@@ -844,7 +764,6 @@ export const NAV_CATALOG = [
     description: "Grupos da equipe e o que cada um vê: módulos, canais, funis, excluir e exportar.",
     icon: "UsersThree",
     group: "organizacao",
-    section: "Sua empresa",
   },
   {
     // A porta que faltava (issue #144): rodízio de atendimento e restrição de
@@ -855,7 +774,6 @@ export const NAV_CATALOG = [
     description: "Quem recebe cada cliente novo, e o que cada atendente enxerga.",
     icon: "UsersThree",
     group: "organizacao",
-    section: "Sua empresa",
     minRole: "manager",
   },
   {
@@ -870,7 +788,6 @@ export const NAV_CATALOG = [
       "O freio único do passo em que a IA escolhe entre as opções de uma regra, para a empresa inteira.",
     icon: "FlowArrow",
     group: "ia",
-    section: "Montar o agente",
     minRole: "manager",
   },
   {
@@ -882,7 +799,6 @@ export const NAV_CATALOG = [
     description: "Tudo o que se liga e desliga, se está ligado e onde se ajusta.",
     icon: "ListChecks",
     group: "organizacao",
-    section: "Sua empresa",
     // `manager`: o gerente decide metade das chaves da lista. Atendente e
     // leitor não ajustam nenhuma, e a tela redireciona os dois para /403.
     minRole: "manager",
@@ -893,7 +809,6 @@ export const NAV_CATALOG = [
     description: "Dados da empresa, retenção de dados e encarregado de LGPD.",
     icon: "Buildings",
     group: "organizacao",
-    section: "Sua empresa",
     minRole: "admin",
   },
   {
@@ -908,7 +823,6 @@ export const NAV_CATALOG = [
       "Devolver ao anúncio as vendas que ele trouxe, e marcar a origem de quem chega pelo site.",
     icon: "ChartLineUp",
     group: "organizacao",
-    section: "Sua empresa",
     // `admin` pelo mesmo critério das vizinhas: o token grava na conta de
     // anúncios da empresa, e quem o troca decide para onde vai o dinheiro de
     // mídia. Um `manager` ficaria acima de billing na mesma prancheta.
@@ -927,7 +841,6 @@ export const NAV_CATALOG = [
     description: "Conectar a conta de anúncios para ler o desempenho das campanhas.",
     icon: "Megaphone",
     group: "organizacao",
-    section: "Sua empresa",
     // `admin` pelo mesmo critério da vizinha, mesmo o token sendo só de
     // leitura: ele expõe orçamento e performance da conta inteira, e quem
     // apenas LÊ a tela (`manager`) não precisa poder trocar a credencial.
@@ -939,14 +852,10 @@ export const NAV_CATALOG = [
     description: "A identidade visual da plataforma e os dados da sua empresa.",
     icon: "Palette",
     group: "organizacao",
-    section: "Sua empresa",
     // `admin` pelo mesmo motivo da linha de cima: o que se edita ali é
     // identidade da empresa, e dá-lo a `manager` o colocaria abaixo de billing e
     // de API tokens na mesma prancheta.
     minRole: "admin",
-    // SEM `sidebar`: fica só no hub. Trocar a marca é tarefa de uma vez, e
-    // agrupar o menu já o fez crescer — duas telas a mais estouraram a dobra em
-    // 900px, medido pelo e2e `navegacao.spec.ts`.
   },
   {
     href: "/app/settings/billing",
@@ -956,9 +865,7 @@ export const NAV_CATALOG = [
     description: "Conheça os planos demonstrativos; contratação disponível em breve.",
     icon: "Receipt",
     group: "organizacao",
-    section: "Sua empresa",
     minRole: "admin",
-    sidebar: true,
   },
   {
     href: "/app/lgpd/requests",
@@ -966,7 +873,6 @@ export const NAV_CATALOG = [
     description: "Pedidos de exportação e exclusão de dados feitos por clientes.",
     icon: "ScalesSimple",
     group: "organizacao",
-    section: "Dados e acesso",
     minRole: "admin",
   },
   {
@@ -975,7 +881,6 @@ export const NAV_CATALOG = [
     description: "Chaves para outro sistema conversar com o seu CRM.",
     icon: "Lock",
     group: "organizacao",
-    section: "Dados e acesso",
     minRole: "admin",
   },
   {
@@ -984,7 +889,6 @@ export const NAV_CATALOG = [
     description: "Credenciais do provedor SIP para chamadas de voz por IA.",
     icon: "Phone",
     group: "organizacao",
-    section: "Dados e acesso",
     minRole: "admin",
   },
   {
@@ -1000,10 +904,6 @@ export const NAV_CATALOG = [
       "Conecte um banco de dados de outro sistema para o agente consultar em tempo real.",
     icon: "PlugsConnected",
     group: "organizacao",
-    section: "Dados e acesso",
-    // SEM `sidebar`: o menu de Organização já estourou a dobra uma vez e hub é
-    // onde se agrupa por uso. Configurar fonte de dados é tarefa de uma vez.
-    //
     // Módulo opcional da instalação, desligado por padrão (doc 37): a porta só
     // existe onde quem administra o servidor o ligou, em `/admin/sistema`.
     modulo: "banco_externo",

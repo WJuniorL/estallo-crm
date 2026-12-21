@@ -353,7 +353,7 @@ export function ProdutosClient({
           value={busca}
           onChange={(e) => setBusca(e.target.value)}
           placeholder={t("Buscar por nome ou código")}
-          className="h-9 w-full max-w-sm rounded-md border px-3 text-sm"
+          className="borda-interacao h-9 w-full max-w-sm rounded-md border px-3 text-sm"
           data-testid="busca-produto"
         />
         <Select value={categoria || TODAS} onValueChange={filtrarCategoria}>
@@ -465,7 +465,7 @@ export function ProdutosClient({
               <input
                 value={rascunho.codigo}
                 onChange={(e) => setRascunho({ ...rascunho, codigo: e.target.value })}
-                className="mt-1 h-9 w-full rounded-md border px-3"
+                className="borda-interacao mt-1 h-9 w-full rounded-md border px-3"
                 data-testid="produto-codigo"
               />
             </label>
@@ -474,7 +474,7 @@ export function ProdutosClient({
               <input
                 value={rascunho.nome}
                 onChange={(e) => setRascunho({ ...rascunho, nome: e.target.value })}
-                className="mt-1 h-9 w-full rounded-md border px-3"
+                className="borda-interacao mt-1 h-9 w-full rounded-md border px-3"
                 data-testid="produto-nome"
               />
             </label>
@@ -513,7 +513,7 @@ export function ProdutosClient({
               <input
                 value={rascunho.quantidade}
                 onChange={(e) => setRascunho({ ...rascunho, quantidade: e.target.value })}
-                className="mt-1 h-9 w-32 rounded-md border px-3"
+                className="borda-interacao mt-1 h-9 w-32 rounded-md border px-3"
               />
             </label>
           ) : (

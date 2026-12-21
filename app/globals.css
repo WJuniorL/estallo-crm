@@ -35,6 +35,10 @@
    ───────────────────────────────────────────────────────────────────────── */
 
 :root {
+  /* Borda de interação (hover e foco): verde funcional no claro, Lima no escuro,
+     sempre 1px sólido. Regra e exceções em docs/design-system/. */
+  --color-interaction-border: rgba(67, 95, 0, 0.6);
+  --interaction-border-width: 1px;
   /* Surfaces (light) */
   --color-bg: #f5f5fa;
   --color-surface: #ffffff;
@@ -276,6 +280,7 @@
    (lib/branding/css.ts), que só ganha consumidor com a tela de marca.
    ───────────────────────────────────────────────────────────────────────── */
 [data-theme="light"] {
+  --color-interaction-border: rgba(67, 95, 0, 0.6);
   --color-bg: #f5f5fa;
   --color-surface: #ffffff;
   --color-surface-elevated: #ebebf4;
@@ -362,6 +367,7 @@
 }
 
 [data-theme="dark"] {
+  --color-interaction-border: rgba(172, 250, 4, 0.6);
   /* Surfaces (dark — drawn) */
   --color-bg: #01000f;
   --color-surface: #111022;
@@ -644,6 +650,24 @@
 
 /* `duration-*` não tem espaço de tema no v4 (o `transitionDuration` do v3 não
    tem equivalente em `@theme`), então o apelido vira utilitário explícito. */
+/* Campo escrito à mão com borda própria: mesma resposta de `components/ui/input.tsx`.
+   O `select` não tem cursor de texto, então no claro ganha o contorno neutro. */
+@utility borda-interacao {
+  transition: border-color var(--duration-fast) ease-out;
+  @media (hover: hover) {
+    &:enabled:not([aria-invalid="true"]):hover {
+      border-color: var(--color-interaction-border);
+    }
+  }
+  &:focus-visible:not([aria-invalid="true"]) {
+    border-color: var(--color-interaction-border);
+    outline: 2px solid transparent;
+  }
+  &:is(select):focus-visible {
+    outline: var(--interaction-border-width) solid var(--ui-focus-complement);
+    outline-offset: 2px;
+  }
+}
 @utility duration-fast {
   transition-duration: var(--duration-fast);
 }
@@ -1568,6 +1592,9 @@ h4 {
 }
 .estallo-navigation,
 [data-estallo-navigation] {
+  --color-interaction-border: rgba(172, 250, 4, 0.6);
+  --ui-control-border-hover: var(--color-interaction-border);
+  --ui-focus-complement: transparent;
   --color-text: #f5f5fa;
   --color-text-muted: #c5c5d7;
   --color-text-subtle: #adadc5;

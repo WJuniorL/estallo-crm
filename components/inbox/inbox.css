@@ -259,9 +259,9 @@
   border-radius: 8px;
   color: var(--ibx-muted);
 }
+.ibx-search:hover,
 .ibx-search:focus-within {
-  outline: 2px solid var(--ibx-pale-line);
-  border-color: var(--ibx-pale-line);
+  border-color: var(--color-interaction-border);
 }
 .ibx-search .ibx-icon {
   width: 16px;
@@ -309,6 +309,10 @@
   border-color: var(--ibx-pale-line);
   background: var(--ibx-pale);
   color: var(--ibx-blue-text);
+}
+.ibx-filter-button:hover,
+.ibx-filter-button:focus-visible {
+  border-color: var(--color-interaction-border);
 }
 .ibx-filter-count {
   display: grid;
@@ -911,7 +915,7 @@
 .ibx-secondary:hover:not(:disabled) {
   background: color-mix(in srgb, var(--ibx-pale) 50%, var(--ibx-panel));
   color: var(--ibx-blue-text);
-  border-color: var(--ibx-pale-line);
+  border-color: var(--color-interaction-border);
 }
 .ibx-icon-button {
   width: 33px;
@@ -1160,9 +1164,9 @@
   background: var(--ibx-field);
   border-radius: 10px;
 }
+.ibx-input-box:hover,
 .ibx-input-box:focus-within {
-  border-color: var(--ring);
-  box-shadow: 0 0 0 2px var(--ibx-pale);
+  border-color: var(--color-interaction-border);
 }
 .ibx-input-box textarea {
   align-self: center;

@@ -10,7 +10,7 @@ Origem: `Estallo-Design-System_CORRETO-atualizado.html`, seções "Paleta de cor
 | Lima            | `#ACFA04` | **Discreto.** Detalhe pequeno: sublinhado de aba e barra lateral do item ativo |
 | Verde funcional | `#435F00` | Ação: botões e balões enviados (tema claro)                                    |
 
-Regras do Lima: só em detalhe pequeno (sublinhado, barra lateral) e no símbolo da marca. Nunca em texto, ícone, contorno (foco incluído), botão, balão de chat ou fundo, nos dois temas. O token é `--color-signal`.
+Regras do Lima: só em detalhe pequeno (sublinhado, barra lateral) e no símbolo da marca. Nunca em texto, ícone, contorno (foco incluído), botão, balão de chat ou fundo, nos dois temas. O token é `--color-signal`. Exceção: a borda de interação sobre superfície escura ([26](26-bordas-de-interacao.md)).
 
 O menu lateral é Obsidiana nos dois temas; o item ativo é neutro (`#292940`) com a barra Lima.
 

@@ -302,7 +302,16 @@
   }
   .btn:hover {
     background: var(--color-surface-elevated);
-    border-color: var(--d-borda-forte);
+    border-color: var(--color-interaction-border);
+  }
+  .btn:focus-visible,
+  .date-inputs input:focus-visible {
+    border-color: var(--color-interaction-border);
+    outline: var(--interaction-border-width) solid var(--ui-focus-complement);
+    outline-offset: 2px;
+  }
+  .date-inputs input:hover {
+    border-color: var(--color-interaction-border);
   }
   .btn.primary {
     background: var(--d-blue);

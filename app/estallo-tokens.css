@@ -92,7 +92,9 @@
   --ui-message-incoming-border: var(--color-border);
   /* Papéis do dashboard (Lote 10): o visual do dashboard virou o padrão do produto. */
   --ui-control-border-strong: var(--color-neutral-500);
-  --ui-control-border-hover: var(--color-border-strong);
+  --ui-control-border-hover: var(--color-interaction-border);
+  /* Contorno neutro que completa o foco por teclado onde a borda a 60% não basta (claro). */
+  --ui-focus-complement: var(--color-text-muted);
   --ui-field-bg: var(--color-bg);
   --ui-overlay-bg: #ffffff;
   --ui-overlay-border: var(--color-neutral-300);
@@ -184,7 +186,9 @@
   --ui-message-incoming-border: var(--color-border);
   /* Papéis do dashboard (Lote 10): o visual do dashboard virou o padrão do produto. */
   --ui-control-border-strong: var(--color-neutral-500);
-  --ui-control-border-hover: var(--color-border-strong);
+  --ui-control-border-hover: var(--color-interaction-border);
+  /* Contorno neutro que completa o foco por teclado onde a borda a 60% não basta (claro). */
+  --ui-focus-complement: var(--color-text-muted);
   --ui-field-bg: var(--color-bg);
   --ui-overlay-bg: #ffffff;
   --ui-overlay-border: var(--color-neutral-300);
@@ -276,7 +280,9 @@
   --ui-message-incoming-border: var(--color-border);
   /* Papéis do dashboard (Lote 10): o visual do dashboard virou o padrão do produto. */
   --ui-control-border-strong: var(--color-neutral-300);
-  --ui-control-border-hover: var(--color-border-strong);
+  --ui-control-border-hover: var(--color-interaction-border);
+  /* Contorno neutro que completa o foco por teclado onde a borda a 60% não basta (claro). */
+  --ui-focus-complement: transparent;
   --ui-field-bg: var(--color-bg);
   --ui-overlay-bg: var(--color-surface-elevated);
   --ui-overlay-border: var(--color-border);

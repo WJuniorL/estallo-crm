@@ -405,7 +405,7 @@ export function MessageBubble({
                 }
               }}
               maxLength={4096}
-              className="block max-h-[50vh] min-h-20 w-full resize-y rounded-md border border-border bg-background p-2 leading-snug text-foreground [field-sizing:content]"
+              className="borda-interacao block max-h-[50vh] min-h-20 w-full resize-y rounded-md border border-border bg-background p-2 leading-snug text-foreground [field-sizing:content]"
             />
             <div className="flex justify-end gap-2">
               {/* Dentro da bolha enviada o fundo JÁ É o azul de ação: o `ghost`

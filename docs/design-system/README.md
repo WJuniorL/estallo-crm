@@ -13,7 +13,8 @@ Este conjunto aplica o Brand System ao CRM, sob a doutrina de `CLAUDE.md`. Specs
 - Marca fixa Estallo CRM com símbolo e logotipo oficiais. A empresa ativa é contexto da conta, sem substituir a identidade da plataforma.
 - Sora para títulos, Manrope para leitura e controles, JetBrains Mono para dados técnicos.
 - Obsidiana `#01000F`, Lima `#ACFA04` e Verde funcional `#435F00`. Verde funcional para ação (botões, balões enviados); Obsidiana para texto e fundo escuro; temas claro e escuro com contraste verificado. Valores, papéis e a lista dos degraus derivados: [02 — Paleta](02-palette-estallo.md).
-- **O Lima é discreto**: só em detalhe pequeno (sublinhado de aba, barra lateral do item ativo) e no símbolo da marca. Nunca em texto, ícone, contorno (foco incluído), botão, balão de chat ou fundo, nos dois temas. Token: `--color-signal`.
+- **O Lima é discreto**: só em detalhe pequeno (sublinhado de aba, barra lateral do item ativo) e no símbolo da marca. Nunca em texto, ícone, botão, balão de chat ou fundo, nos dois temas; em contorno, só como borda de interação sobre superfície escura. Token: `--color-signal`.
+- **Borda de interação**: hover e foco de quem já tem contorno usam 1px a 60%, verde funcional no claro e Lima no escuro. Não criar contorno onde não havia. [26 — Bordas de interação](26-bordas-de-interacao.md).
 - Menu lateral Obsidiana nos dois temas; item ativo neutro (`#292940`) com barra Lima.
 - Texto sobre fundo de ação (`--color-accent-fg`) é **sempre branco**, nos dois temas. A regra vale para qualquer fundo de ação, não só o token: cor dinâmica de etiqueta ou de etapa passa por `frenteSobreCor()` em `lib/branding/contraste.ts`. Nos tons pastel (`accent-50…200`, `bg-accent-soft`) o texto segue escuro. Não usar `hover:bg-accent` como realce neutro: para isso, `bg-surface-elevated`.
 - Logo: use os SVGs de `public/assets/marca/` como vieram. Fundo claro usa as versões de barras em verde funcional e palavra em Obsidiana; fundo escuro usa as de barras Lima. Nunca a versão Lima sobre branco. Não recolorir, girar, deformar nem refazer a palavra.
@@ -45,6 +46,7 @@ Este conjunto aplica o Brand System ao CRM, sob a doutrina de `CLAUDE.md`. Specs
 | [24 — Piso tipográfico e estados](24-piso-tipografico-e-estados.md)          | Piso de 12px e contraste das cores de estado         |
 | [25 — Dashboard como padrão](25-dashboard-como-padrao.md)                    | O visual do dashboard nos componentes compartilhados |
 | [23 — Notificações, Inbox e composer](23-notificacoes-e-inbox.md)            | Sino, Central, toasts, bolhas e composer             |
+| [26 — Bordas de interação](26-bordas-de-interacao.md)                       | Hover e foco: onde há e onde não há borda            |
 | [Fluxos de tela](screen-flow/README.md)                                      | Jornadas, estados e acessibilidade                   |
 
 ## Implementação e escopo atual

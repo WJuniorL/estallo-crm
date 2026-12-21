@@ -138,7 +138,7 @@ export function LeadDossier({
             <Button
               size="sm"
               variant="outline"
-              className="h-7 shrink-0 border-border-strong bg-transparent px-2 text-xs hover:border-accent hover:bg-transparent hover:text-accent-text"
+              className="h-7 shrink-0 border-border-strong bg-transparent px-2 text-xs hover:bg-transparent hover:text-accent-text"
               onClick={() => setMoverAberto(true)}
               data-testid="dossie-mover-de-funil"
             >

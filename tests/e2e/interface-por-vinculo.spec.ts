@@ -96,13 +96,13 @@ test("interface por membro atualiza ao vivo, preserva formulário e convite apli
     await member.goto("/app/settings/profile");
     await member.getByLabel("Nome completo").fill("Rascunho não salvo");
     await login(other, emails[2]!);
-    await expect(nav(member).getByRole("link", { name: "Radar", exact: true })).toBeVisible();
+    await expect(nav(member).getByRole("link", { name: "Dashboard", exact: true })).toBeVisible();
     const framesBefore = realtime.length;
     await customize(page, emails[1]!);
     // Evento real precisa chegar; polling não pode aprovar a observação em tempo real.
     await expect.poll(() => realtime.length, { timeout: 15_000 }).toBeGreaterThan(framesBefore);
-    await expect(nav(member).getByRole("link", { name: "Radar", exact: true })).toHaveCount(0);
-    await expect(nav(other).getByRole("link", { name: "Radar", exact: true })).toBeVisible();
+    await expect(nav(member).getByRole("link", { name: "Dashboard", exact: true })).toHaveCount(0);
+    await expect(nav(other).getByRole("link", { name: "Dashboard", exact: true })).toBeVisible();
     await expect(member.getByLabel("Nome completo")).toHaveValue("Rascunho não salvo");
     expect(member.url()).toContain("/app/settings/profile");
     await expect(member.getByTestId("alerts-bell")).toHaveCount(0);
@@ -115,14 +115,17 @@ test("interface por membro atualiza ao vivo, preserva formulário e convite apli
       ).status(),
     ).toBe(403);
     // Área oculta autorizada continua disponível diretamente.
-    await member.goto("/app/radar");
-    await expect(member.getByRole("heading", { name: /Radar/ }).first()).toBeVisible();
+    await member.goto("/app/activities");
+    await expect(member.getByRole("heading", { name: "Atividades", level: 1 })).toBeVisible();
     await member.goto("/app/settings/profile");
     await customize(page, emails[1]!, "Produtos");
     await expect(nav(member).getByRole("link", { name: "Inbox", exact: true })).toHaveCount(0);
     await member.goto("/app");
     await member.waitForURL("**/app/products");
-    await nav(member).getByRole("link", { name: "Central CRM" }).click();
+    await nav(member).getByRole("link", { name: "Configurações", exact: true }).click();
+    await member.waitForURL(/\/app\/settings/);
+    await member.mouse.move(800, 400);
+    await member.getByRole("tab", { name: "CRM" }).click();
     await expect(member.getByRole("link", { name: /Produtos/ }).last()).toBeVisible();
     await expect(member.getByRole("link", { name: /Contatos/ })).toHaveCount(0);
     await member.keyboard.press("ControlOrMeta+k");
@@ -133,7 +136,9 @@ test("interface por membro atualiza ao vivo, preserva formulário e convite apli
     await member.screenshot({ path: `${evidence}/interface-hub-only.png` });
     await member.setViewportSize({ width: 390, height: 844 });
     await member.getByRole("button", { name: "Abrir navegação" }).click();
-    await expect(member.getByRole("link", { name: "Central CRM" }).last()).toBeVisible();
+    await expect(
+      member.getByRole("link", { name: "Configurações", exact: true }).last(),
+    ).toBeVisible();
     expect(
       await member.evaluate(
         () => document.body.scrollWidth <= document.documentElement.clientWidth + 1,

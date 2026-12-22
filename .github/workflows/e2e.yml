@@ -1129,6 +1129,7 @@ jobs:
       # com elas ainda na fila (medido na rodada do PR #1: 32 de 43 rodaram). Vêm para cá, em paralelo, para entrar
       # no gate em vez de sumir no corte.
       SPECS_PARTE_8: >-
+        config-do-funil.spec.ts
         queue-assign.spec.ts
         rbac-roles.spec.ts
         relatorio-de-atividades.spec.ts

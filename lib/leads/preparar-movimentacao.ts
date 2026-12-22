@@ -116,6 +116,7 @@ export function prepararMovimentacaoDeLead(input: {
       return { ok: false, status: 422, codigo: refusal.codigo, mensagem: refusal.mensagem };
   }
   const loss = decideMotivoDaPerda({
+    settingsDoFunil: settings,
     etapaDeDestino: etapa,
     motivo: input.lost_reason,
     motivoAtual: lead.lost_reason ?? null,

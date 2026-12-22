@@ -118,6 +118,13 @@ interface Cenario {
   rpcError?: { message: string } | null;
   /** O `crm_pipelines.settings` que a régua de campos obrigatórios lê (#1536). */
   funil?: Resposta;
+  /** A regra de `crm_agent_stage_rules` do momento (entre funis) — ausente = só o hint vale. */
+  regra?: Resposta;
+  /** A etapa de DESTINO da regra (lida por id). */
+  destEtapa?: Resposta;
+  /** O que `fn_agent_copiar_lead` devolve. */
+  copia?: Resposta;
+  destEtapaId?: string;
 }
 
 const ORG = "org-1";
@@ -158,9 +165,11 @@ function fakeAdmin(c: Cenario, rpcs: ChamadaRpc[] = []) {
   return {
     rpc(fn: string, args: Record<string, unknown>) {
       rpcs.push({ fn, args });
+      if (fn === "fn_agent_copiar_lead") return Promise.resolve(c.copia ?? { data: null, error: null });
       return Promise.resolve({ data: null, error: c.rpcError ?? null });
     },
     from(tabela: string) {
+      const eqs: Record<string, unknown> = {};
       const b = {
         _update: false,
         _select: false,
@@ -172,12 +181,19 @@ function fakeAdmin(c: Cenario, rpcs: ChamadaRpc[] = []) {
           b._update = true;
           return b;
         },
-        eq: () => b,
+        eq: (col: string, val: unknown) => {
+          eqs[col] = val;
+          return b;
+        },
         maybeSingle: () =>
           Promise.resolve(
-            tabela === "crm_pipelines"
-              ? (c.funil ?? { data: { name: "Funil" }, error: null })
-              : { data: { name: "Primeiro contato" }, error: null },
+            tabela === "crm_agent_stage_rules"
+              ? (c.regra ?? { data: null, error: null })
+              : tabela === "crm_pipelines"
+                ? (c.funil ?? { data: { name: "Funil" }, error: null })
+                : tabela === "crm_stages" && c.destEtapa && eqs.id === c.destEtapaId
+                  ? c.destEtapa
+                  : { data: { name: "Primeiro contato" }, error: null },
           ),
         then(onF: (v: unknown) => unknown, onR?: (e: unknown) => unknown) {
           const r = b._update
@@ -401,5 +417,122 @@ describe("o assistente move pela MESMA régua dos outros caminhos (#1536)", () =
     );
     expect(r.ok ? null : r.reason).toBe("campos_obrigatorios");
     expect(r.ok ? null : r.detail).toContain("Concorrente");
+  });
+});
+
+/* ────────────────────────────────────────────────────────────────────────── */
+
+/**
+ * AS REGRAS ENTRE FUNIS (Configurações › Funis › Movimentação do agente, migration 0761).
+ *
+ * Mover dentro do mesmo funil segue sendo o hint (testes acima); mover para OUTRO
+ * funil e copiar moram em `crm_agent_stage_rules`. A regra de linha tem prioridade
+ * e as réguas do funil de DESTINO (motivo da perda, campos) valem como nos outros
+ * caminhos — quem recusa não escreve nada.
+ */
+describe("sincronizaEstagioDoAgente — regras entre funis", () => {
+  beforeEach(() => vi.mocked(emitLeadActivity).mockClear());
+  const DEST_FUNIL = "pipe-2";
+  const DEST_ETAPA = "dest-stage";
+  const etapaDestino = (over: Record<string, unknown> = {}) => ({
+    data: { id: DEST_ETAPA, name: "Pós-venda", pipeline_id: DEST_FUNIL, is_archived: false, is_won: false, is_lost: false, ...over },
+    error: null,
+  });
+  const funilDestino = (over: Record<string, unknown> = {}) => ({
+    data: { id: DEST_FUNIL, name: "Pós-venda", is_archived: false, settings: {}, ...over },
+    error: null,
+  });
+  const regra = (acao: "move" | "copy"): Resposta => ({
+    data: { acao, dest_pipeline_id: DEST_FUNIL, dest_stage_id: DEST_ETAPA },
+    error: null,
+  });
+  const base = (over: Partial<Cenario> = {}) =>
+    cenario({ regra: regra("move"), destEtapa: etapaDestino(), destEtapaId: DEST_ETAPA, funil: funilDestino(), ...over });
+
+  it("mover para outro funil: o card troca de funil e etapa, com atividade e evento", async () => {
+    const { r, eventos } = await sincronizaObservando(base());
+    expect(r).toMatchObject({ moveu: true, motivo: "movido", stageName: "Pós-venda" });
+    expect(vi.mocked(emitLeadActivity)).toHaveBeenCalledTimes(1);
+    expect(eventos[0]!.args).toMatchObject({
+      p_event_type: "lead.stage_changed",
+      p_payload: { pipeline_id: DEST_FUNIL, from_pipeline_id: "pipe-1", to_stage_id: DEST_ETAPA },
+    });
+  });
+
+  it("a regra de linha vence o hint do mesmo momento (o salvamento da tela garante que não coexistem)", async () => {
+    const { r } = await sincronizaObservando(base());
+    expect(r.stageName).toBe("Pós-venda"); // e não "Proposta enviada" (hint negotiating)
+  });
+
+  it("destino arquivado: não move, e diz que o destino saiu do ar", async () => {
+    const r = await sincroniza(base({ destEtapa: etapaDestino({ is_archived: true }) }));
+    expect(r).toMatchObject({ moveu: false, motivo: "destino_indisponivel" });
+    expect(vi.mocked(emitLeadActivity)).not.toHaveBeenCalled();
+  });
+
+  it("destino de perda com motivo exigido: não move (o agente não inventa motivo)", async () => {
+    const r = await sincroniza(base({ destEtapa: etapaDestino({ is_lost: true }) }));
+    expect(r).toMatchObject({ moveu: false, motivo: "perda_sem_motivo" });
+  });
+
+  it("destino de perda num funil que NÃO exige motivo: move", async () => {
+    const r = await sincroniza(
+      base({ destEtapa: etapaDestino({ is_lost: true }), funil: funilDestino({ settings: { lost_reason_required: false } }) }),
+    );
+    expect(r).toMatchObject({ moveu: true, motivo: "movido" });
+  });
+
+  it("trava otimista: humano moveu o card antes — não atropela nem emite nada", async () => {
+    const { r, eventos } = await sincronizaObservando(base({ update: { data: [], error: null } }));
+    expect(r.motivo).toBe("conflito_humano");
+    expect(eventos).toHaveLength(0);
+  });
+
+  it("copiar: chama a função idempotente do banco e o original não é movido", async () => {
+    const rpcs: ChamadaRpc[] = [];
+    const r = await sincronizaEstagioDoAgente(
+      fakeAdmin(
+        base({ regra: regra("copy"), copia: { data: { copiado: true, lead_id: "novo-lead", stage_name: "Pós-venda" }, error: null } }),
+        rpcs,
+      ),
+      { organizationId: ORG, contactId: CONTATO, passo: "negotiating" },
+    );
+    expect(r).toMatchObject({ moveu: true, motivo: "copiado", leadId: "novo-lead" });
+    const chamada = rpcs.find((x) => x.fn === "fn_agent_copiar_lead")!;
+    expect(chamada.args).toMatchObject({ p_org: ORG, p_lead: "lead-1", p_momento: "negotiating", p_dest_stage: DEST_ETAPA });
+    expect(String(chamada.args.p_event_key)).toContain("lead-1:negotiating:");
+    expect(vi.mocked(emitLeadActivity)).not.toHaveBeenCalled(); // o banco já gravou as duas atividades
+  });
+
+  it("copiar, reentrega do mesmo evento: não duplica e não é falha", async () => {
+    const r = await sincroniza(
+      base({ regra: regra("copy"), copia: { data: { copiado: false, motivo: "ja_executado", lead_id: "novo-lead" }, error: null } }),
+    );
+    expect(r).toMatchObject({ moveu: false, motivo: "ja_executado" });
+  });
+
+  it("copiar uma cópia: recusa (evita ciclo A→B→A)", async () => {
+    const r = await sincroniza(
+      base({ regra: regra("copy"), copia: { data: { copiado: false, motivo: "copia_de_copia" }, error: null } }),
+    );
+    expect(r).toMatchObject({ moveu: false, motivo: "copia_de_copia" });
+  });
+
+  it("erro do banco ao ler a regra é indisponibilidade — nunca 'sem_mapeamento'", async () => {
+    const r = await sincroniza(cenario({ regra: { data: null, error: { message: "fetch failed" } } }));
+    expect(r.motivo).toBe("indisponivel");
+  });
+
+  it("o espelho trata reentrega como sucesso e destino indisponível como incidente", async () => {
+    const espelho = (motivo: string) =>
+      mirrorLeadStageToCrm(
+        {} as never,
+        { supabase: {} as never } as never,
+        { tenantId: "org", leadId: "contato", toStage: "negotiating" as never },
+        { sync: (async () => ({ moveu: false, motivo })) as never },
+      );
+    expect((await espelho("ja_executado")).ok).toBe(true);
+    const r = await espelho("destino_indisponivel");
+    expect(r.ok ? null : r.reason).toBe("crm_error");
   });
 });

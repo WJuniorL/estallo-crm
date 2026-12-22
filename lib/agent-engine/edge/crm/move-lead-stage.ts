@@ -259,7 +259,7 @@ export async function mirrorLeadStageToCrm(
       ...(input.pipelineIds !== undefined ? { escopoDeFunis: input.pipelineIds } : {}),
     });
 
-    if (r.moveu || r.motivo === 'ja_esta_la') return { ok: true };
+    if (r.moveu || r.motivo === 'ja_esta_la' || r.motivo === 'ja_executado') return { ok: true };
 
     // Cada motivo vira o rótulo que DIZ A VERDADE sobre ele. Os três primeiros
     // são configuração/estado normal (warn-only, sem inbox); `conflito_humano`
@@ -287,6 +287,15 @@ export async function mirrorLeadStageToCrm(
       campos_obrigatorios: {
         reason: 'campos_obrigatorios',
         detail: 'a etapa de destino exige campos que o negócio não tem preenchidos',
+      },
+      // Regras entre funis (Configurações › Funis › Movimentação do agente).
+      copia_de_copia: {
+        reason: 'not_configured',
+        detail: 'o negócio já é cópia de outro — a regra não copia cópia',
+      },
+      destino_indisponivel: {
+        reason: 'crm_error',
+        detail: 'a regra do agente aponta para uma etapa ou funil que não está mais ativo',
       },
       ambiguo: {
         reason: 'not_configured',

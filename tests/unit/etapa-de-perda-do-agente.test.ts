@@ -155,7 +155,7 @@ describe("o lead reaberto que conserva o motivo antigo (#917)", () => {
         const b: Record<string, unknown> = {};
         b.select = () => b;
         b.eq = () => b;
-        b.maybeSingle = async () => ({ data: { name: "Avaliação" }, error: null });
+        b.maybeSingle = async () => ({ data: tabela === "crm_agent_stage_rules" ? null : { name: "Avaliação" }, error: null });
         b.update = () => {
           escritas.push(`update ${tabela}`);
           return b;

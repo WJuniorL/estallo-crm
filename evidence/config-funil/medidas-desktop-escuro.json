@@ -1,0 +1,29 @@
+{
+  "rolagemLateral": 0,
+  "abas": [
+    {
+      "id": "aba-etapas",
+      "w": 83,
+      "cor": "rgb(245, 245, 250)",
+      "fonte": "manrope, \"manrope Fallback\", u"
+    },
+    {
+      "id": "aba-movimentacao",
+      "w": 212,
+      "cor": "rgb(197, 197, 215)",
+      "fonte": "manrope, \"manrope Fallback\", u"
+    },
+    {
+      "id": "aba-ganho-perda",
+      "w": 136,
+      "cor": "rgb(197, 197, 215)",
+      "fonte": "manrope, \"manrope Fallback\", u"
+    },
+    {
+      "id": "aba-campos",
+      "w": 146,
+      "cor": "rgb(197, 197, 215)",
+      "fonte": "manrope, \"manrope Fallback\", u"
+    }
+  ]
+}

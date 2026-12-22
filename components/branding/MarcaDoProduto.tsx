@@ -11,8 +11,8 @@ type Props = { readonly nome: string; readonly className?: string; readonly deco
  */
 export const CLASSES_DE_COR = {
   simbolo: "marca-principal fill-[#435f00] dark:fill-[#acfa04]",
-  raio: "marca-raio fill-[#435f00] dark:fill-[#435f00]",
-  nome: "marca-nome fill-[#435f00] dark:fill-[#ffffff]",
+  raio: "marca-raio fill-[#acfa04] dark:fill-[#435f00]",
+  nome: "marca-nome fill-[#01000f] dark:fill-[#ffffff]",
   sufixo: "marca-sufixo fill-[#57576c] dark:fill-[#c5c5d7]",
 } as const;
 

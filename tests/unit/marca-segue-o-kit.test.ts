@@ -30,7 +30,7 @@ function divergencia(a: Buffer, b: Buffer): number {
   return diferentes / (a.length / 4);
 }
 
-const fill = (papel: string, c: typeof CORES_DA_MARCA.escuro) =>
+const fill = (papel: string, c: (typeof CORES_DA_MARCA)["escuro" | "claro"]) =>
   papel === "principal" ? c.simbolo : papel === "raio" ? c.raio : c.nome;
 
 describe("a marca do aplicativo segue o kit refinado", () => {
@@ -40,6 +40,21 @@ describe("a marca do aplicativo segue o kit refinado", () => {
       .join("")}</g></svg>`;
     const kit = fs.readFileSync(path.join(KIT, "SIMBOLO/17-estallo-simbolo-colorido.svg"), "utf8");
     expect(divergencia(await pixels(meu, LADO, LADO), await pixels(kit, LADO, LADO))).toBeLessThan(
+      0.002,
+    );
+  });
+
+  it("logotipo (oliva e lima · texto noturno) coincide com 27-estallo-horizontal-oliva-lima.svg", async () => {
+    const meu = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${LOGOTIPO.viewBox}"><g transform="${LOGOTIPO.transformSimbolo}">${SIMBOLO.paths
+      .map((p) => `<path d="${p.d}" fill="${fill(p.papel, CORES_DA_MARCA.claro)}"/>`)
+      .join("")}</g><g transform="${LOGOTIPO.transformNome}" fill-rule="evenodd">${LOGOTIPO.paths
+      .map((p) => `<path d="${p.d}" fill="${CORES_DA_MARCA.claro.nome}"/>`)
+      .join("")}</g></svg>`;
+    const kit = fs.readFileSync(
+      path.join(KIT, "HORIZONTAL/27-estallo-horizontal-oliva-lima.svg"),
+      "utf8",
+    );
+    expect(divergencia(await pixels(meu, 1185, 335), await pixels(kit, 1185, 335))).toBeLessThan(
       0.002,
     );
   });
@@ -74,17 +89,19 @@ describe("a marca do aplicativo segue o kit refinado", () => {
       fs.readFileSync(path.join(process.cwd(), "public/assets/marca", nome), "utf8");
     const kit = (rel: string) => fs.readFileSync(path.join(KIT, rel), "utf8");
     expect(servido("horizontal-fundo-claro.svg")).toBe(
-      kit("HORIZONTAL/08-estallo-horizontal-monocromatica-oliva.svg"),
+      kit("HORIZONTAL/27-estallo-horizontal-oliva-lima.svg"),
     );
     expect(servido("horizontal-fundo-escuro.svg")).toBe(
       kit("HORIZONTAL/02-estallo-horizontal-colorida-texto-branco.svg"),
     );
-    expect(servido("simbolo-fundo-claro.svg")).toBe(kit("SIMBOLO/22-estallo-simbolo-oliva.svg"));
+    expect(servido("simbolo-fundo-claro.svg")).toBe(
+      kit("SIMBOLO/29-estallo-simbolo-oliva-lima.svg"),
+    );
     expect(servido("simbolo-fundo-escuro.svg")).toBe(
       kit("SIMBOLO/17-estallo-simbolo-colorido.svg"),
     );
     expect(servido("vertical-fundo-claro.svg")).toBe(
-      kit("VERTICAL/16-estallo-vertical-monocromatica-oliva.svg"),
+      kit("VERTICAL/28-estallo-vertical-oliva-lima.svg"),
     );
     expect(servido("vertical-fundo-escuro.svg")).toBe(
       kit("VERTICAL/10-estallo-vertical-colorida-texto-branco.svg"),

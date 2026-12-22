@@ -74,8 +74,8 @@ export const LOGOTIPO = {
 } as const;
 
 export const CORES_DA_MARCA = {
-  // Fundo claro: monocromática oliva do kit (Lima nunca sobre branco — contraste).
-  claro: { simbolo: "#435f00", raio: "#435f00", nome: "#435f00", sufixo: "#57576c" },
+  // Fundo claro: oliva e lima do kit (27/28/29): barras oliva, traço diagonal lima, palavra noturna.
+  claro: { simbolo: "#435f00", raio: "#acfa04", nome: "#01000f", sufixo: "#57576c" },
   // Fundo escuro: colorida · texto branco do kit.
   escuro: { simbolo: "#acfa04", raio: "#435f00", nome: "#ffffff", sufixo: "#c5c5d7" },
 } as const;

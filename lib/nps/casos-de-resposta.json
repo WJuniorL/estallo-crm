@@ -1,0 +1,20 @@
+[
+  { "texto": "10", "nota": 10, "resto": "" },
+  { "texto": "0", "nota": 0, "resto": "" },
+  { "texto": "9", "nota": 9, "resto": "" },
+  { "texto": "nota 9", "nota": 9, "resto": "" },
+  { "texto": "dou 10!", "nota": 10, "resto": "" },
+  { "texto": "  8  ", "nota": 8, "resto": "" },
+  { "texto": "10, porque vocês são muito simpáticos", "nota": 10, "resto": "porque vocês são muito simpáticos" },
+  { "texto": "3 - demorou demais", "nota": 3, "resto": "demorou demais" },
+  { "texto": "foi 7 pra mim", "nota": 7, "resto": "pra mim" },
+  { "texto": "quero o iphone 8", "nota": 8, "resto": "" },
+  { "texto": "11", "nota": null, "resto": null },
+  { "texto": "010", "nota": null, "resto": null },
+  { "texto": "8,5", "nota": null, "resto": null },
+  { "texto": "10, iphone 14", "nota": null, "resto": null },
+  { "texto": "Quanto é o iphone 14?", "nota": null, "resto": null },
+  { "texto": "10, e quanto é o iphone 14?", "nota": null, "resto": null },
+  { "texto": "oi", "nota": null, "resto": null },
+  { "texto": "", "nota": null, "resto": null }
+]

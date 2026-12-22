@@ -73,6 +73,10 @@ CRONS="
 # paralelo.
 * * * * *|25|api/v1/cron/channel-pause-scheduler
 */10 * * * *|60|api/v1/cron/contact-avatars
+# A PESQUISA DE NPS. A cada minuto porque o atraso depois do fechamento é de minutos
+# (padrão 15) e a expiração é por prazo: uma varredura lenta atrasaria a pergunta e a
+# mensagem de encerramento. Barato: sem NPS ligado, a consulta não devolve linha.
+* * * * *|60|api/v1/cron/nps-pesquisas
 */15 * * * *|60|api/v1/cron/risk-watcher
 # O CASO PARADO. De hora em hora, e não a cada 5 minutos: o prazo é de 24h, e
 # uma varredura mais frequente só gastaria consulta para descobrir o mesmo nada.

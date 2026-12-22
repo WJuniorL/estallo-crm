@@ -595,8 +595,9 @@ Processo padrão (siga sempre):
 
    ```bash
    # A POPULAÇÃO da pergunta: main do PRODUTO (o remoto que aponta para
-   # melgarafael/DeskcommCRM, com qualquer nome) + TODO PR ABERTO, inclusive de
-   # fork. O `ls` abaixo mede o DISCO, que responde uma pergunta menor.
+   # WJuniorL/estallo-crm, com qualquer nome; o DeskcommCRM numera por conta
+   # própria e não entra) + TODO PR ABERTO, inclusive de fork. O `ls` abaixo
+   # mede o DISCO, que responde uma pergunta menor.
    pnpm checar:colisao-de-migration   # declara o que mediu e o que não mediu
    ```
 

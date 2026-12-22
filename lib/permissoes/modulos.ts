@@ -26,7 +26,7 @@ export const MODULO_DO_RESOURCE: Record<string, Recurso | null> = {
   webhook_sources: "automacoes",
 
   metrics: "relatorios", reports: "relatorios", ai_usage: "relatorios", ai_operator_metrics: "relatorios",
-  ads_insights: "relatorios",
+  ads_insights: "relatorios", nps: "relatorios",
 
   settings_routing: "configuracoes", settings_tags: "configuracoes", settings_sons: "configuracoes",
   custom_field_definitions: "configuracoes", channel_sessions: "configuracoes", channel_schedules: "configuracoes",

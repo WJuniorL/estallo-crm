@@ -82,6 +82,7 @@ export const POLITICAS_DE_AVISO = {
   // pausa, que é o único clique que devolve o canal ao ar. E o aviso fecha
   // sozinho quando isso acontecer.
   canal_pausado: { refs: ["channel_session"], orientacao: "Se este canal precisar voltar a operar, retome a pausa em Conexões — este aviso se resolve sozinho quando a pausa for desfeita." },
+  nps_detrator: { refs: ["conversation"], orientacao: "Leia o motivo na conversa e decida se vale um contato de retorno com o cliente." },
   promise_unfulfilled: { refs: ["conversation"], orientacao: "Confira o compromisso descrito e defina quem fica responsável." },
   contact_proposal_expired: { refs: ["organization"], orientacao: "A sugestão venceu. Se a informação ainda for relevante, confirme com o cliente antes de editar sua ficha." },
   conhecimento_nao_indexado: { refs: ["ai_knowledge_source"], orientacao: "Peça ao gestor para conferir o material e o motivo da falha na base de conhecimento." },

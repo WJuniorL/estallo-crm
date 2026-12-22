@@ -38,6 +38,7 @@ vi.mock("@/lib/audit", () => ({ audit: vi.fn() }));
 
 const ORG = "22222222-2222-4222-8222-222222222222";
 const AGENTE = "11111111-1111-4111-8111-111111111111";
+const NOME = "Vendas";
 
 let updatePayload: Record<string, unknown> | null = null;
 
@@ -48,7 +49,7 @@ function adminStub(agente: { kind: string; is_default: boolean; archived_at: str
   };
   const chainSelect: Record<string, unknown> = {
     eq: () => chainSelect,
-    maybeSingle: async () => ({ data: { id: AGENTE, ...agente }, error: null }),
+    maybeSingle: async () => ({ data: { id: AGENTE, name: NOME, ...agente }, error: null }),
   };
   return {
     from: () => ({
@@ -106,13 +107,26 @@ describe("archiveAgentAction", () => {
     expect(updatePayload).toHaveProperty("published_version_id", null);
   });
 
-  it("recusa arquivar o agente padrão, em qualquer kind", async () => {
+  it("apaga o agente padrão e solta a vaga de padrão da organização", async () => {
     vi.mocked(createAdminClient).mockReturnValue(
-      adminStub({ kind: "rag_bot", is_default: true, archived_at: null }) as never,
+      adminStub({ kind: "mcp_agent", is_default: true, archived_at: null }) as never,
     );
     const { archiveAgentAction } = await import("@/app/app/ai/agents/_actions");
     const res = await archiveAgentAction(AGENTE);
-    expect(res.ok).toBe(false);
-    expect(updatePayload, "gravou mesmo recusando").toBeNull();
+    expect(res.ok, JSON.stringify(res)).toBe(true);
+    expect(updatePayload?.archived_at).toEqual(expect.any(String));
+    expect(
+      updatePayload,
+      "sem is_default=false o apagado segue ocupando o índice único e o onboarding não cria outro padrão",
+    ).toHaveProperty("is_default", false);
+  });
+
+  it("solta o nome único da organização ao apagar", async () => {
+    vi.mocked(createAdminClient).mockReturnValue(
+      adminStub({ kind: "mcp_agent", is_default: false, archived_at: null }) as never,
+    );
+    const { archiveAgentAction } = await import("@/app/app/ai/agents/_actions");
+    await archiveAgentAction(AGENTE);
+    expect(updatePayload?.name).toBe("Vendas (apagado 11111111)");
   });
 });

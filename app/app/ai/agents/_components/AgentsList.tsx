@@ -22,20 +22,19 @@ export function AgentsList({ initialData, canWrite }: Props) {
   const { data, isLoading } = useAgentsList({ initialData });
   const [status, setStatus] = useState<StatusFilter>("all");
   const [query, setQuery] = useState("");
-  const [showArchived, setShowArchived] = useState(false);
 
-  const agents = data ?? [];
+  // Agente apagado (archived_at carimbado) não aparece em lugar nenhum da lista.
+  const agents = (data ?? []).filter((a) => !a.archived_at);
 
   const filtered = useMemo(() => {
     const q = query.trim().toLowerCase();
     return agents.filter((a) => {
       const s = deriveAgentStatus(a);
-      if (!showArchived && s === "archived") return false;
       if (status !== "all" && s !== status) return false;
       if (q && !a.name.toLowerCase().includes(q)) return false;
       return true;
     });
-  }, [agents, status, query, showArchived]);
+  }, [agents, status, query]);
 
   if (!isLoading && agents.length === 0) {
     return (
@@ -66,8 +65,6 @@ export function AgentsList({ initialData, canWrite }: Props) {
           onStatusChange={setStatus}
           query={query}
           onQueryChange={setQuery}
-          showArchived={showArchived}
-          onShowArchivedChange={setShowArchived}
         />
         {canWrite && (
           <Link href="/app/ai/agents/new">

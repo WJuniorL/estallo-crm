@@ -252,6 +252,11 @@ const DECISOES: Record<string, Decisao> = {
     caminho: "gatilho",
     razao: "DÍVIDA PARCIAL QUITADA na 0494 (#1964): headline/body são texto livre do agente SOBRE a pessoa (e embedding é derivado dele). A virada de is_anonymized redige os dois (→ `(anonimizado)`, `embedding` → null) pelo gatilho fn_redigir_conversas_ao_anonimizar — a mesma porta da 0391 e a mesma régua que a app usava em lib/lgpd/cascata.ts passo 5. O irmão (lgpd-cascata-alcanca-quem-guarda-pessoa) mantém a entrada na dívida porque o instrumento dele só lê fn_lgpd_cascade_redact_contact + trg_reply_redact, não este gatilho — a dívida lá sai no dia em que aquele instrumento derivar também os gatilhos de contacts, no desenho da 0391.",
   },
+  nps_pesquisas: {
+    decidida: "redigir",
+    caminho: "gatilho",
+    razao: "0760: a nota (0–10) fica — não identifica ninguém —, mas o motivo é texto do cliente. A virada de is_anonymized, pelo gatilho fn_redigir_nps_do_contato_anonimizado (trg_redigir_nps_ao_anonimizar), troca o motivo por '(anonimizado)'; provado em tests/invariants/nps-pos-atendimento.test.ts.",
+  },
   lead_state: {
     decidida: "redigir",
     caminho: "gatilho",

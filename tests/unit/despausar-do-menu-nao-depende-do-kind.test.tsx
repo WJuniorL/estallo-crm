@@ -196,7 +196,7 @@ describe("menu do agente — Despausar na lista (issue #1141)", () => {
     const user = await abrirMenu({ archived_at: "2026-09-01T00:00:00Z" });
 
     const pausarItem = await screen.findByRole("menuitem", { name: "Pausar" });
-    const arquivarItem = await screen.findByRole("menuitem", { name: "Arquivar" });
+    const arquivarItem = await screen.findByRole("menuitem", { name: "Apagar" });
     expect(estaBloqueado(pausarItem)).toBe(true);
     expect(estaBloqueado(arquivarItem)).toBe(true);
 

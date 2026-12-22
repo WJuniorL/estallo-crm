@@ -1140,6 +1140,9 @@ export const AUDIT_ACTIONS = [
   "department.updated",
   "department.deleted",
   "team.permissions_updated",
+  // NPS pós-atendimento (0760): a rodada do cron que enviou pesquisa e a mudança de configuração.
+  "nps.pesquisa_enviada",
+  "nps.config_atualizada",
 ] as const;
 
 /** Um código de auditoria. Derivado de `AUDIT_ACTIONS` — não redigite a lista. */

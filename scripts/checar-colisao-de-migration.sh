@@ -122,6 +122,11 @@ nao_medido() {
   exit 2
 }
 
+# O projeto de ORIGEM numera por conta própria: as refs dele saem da conta.
+# shellcheck source=/dev/null
+. scripts/migration-populacao.sh 2>/dev/null || true
+declare -F pop_sem_a_origem >/dev/null 2>&1 || pop_sem_a_origem() { cat; }
+
 # ── a base é o REMOTO (complemento-do-ci.md §1), nunca uma cópia velha ─────────────
 if [ "${BASE#origin/}" != "$BASE" ]; then
   remoto="${BASE#origin/}"
@@ -177,7 +182,7 @@ refs_de_outrem() { # $@ = padrões de ref
       --format='%(objectname) %(refname)' "$@" 2>/dev/null \
     | awk -v b="$base_commit" -v h="$head_commit" '
         $2 != "refs/remotes/origin/HEAD" && $2 !~ /^refs\/remotes\/[^\/]+\/pr\/[0-9]+$/ \
-          && $1 != b && $1 != h { print $2 }' || true
+          && $1 != b && $1 != h { print $2 }' | pop_sem_a_origem || true
 }
 todos_refs="$(refs_de_outrem refs/heads refs/remotes)"
 

@@ -22,7 +22,7 @@ import {
   AlertDialogHeader,
   AlertDialogTitle,
 } from "@/components/ui/alert-dialog";
-import { DotsThree, PencilSimple, Copy, Pause, Play, Archive } from "@/lib/ui/icons";
+import { DotsThree, PencilSimple, Copy, Pause, Play, Trash } from "@/lib/ui/icons";
 import { useT } from "@/hooks/i18n/useT";
 import { deriveAgentStatus } from "./AgentStatusBadge";
 import type { AgentRow } from "@/hooks/ai/useAgent";
@@ -44,11 +44,12 @@ export function AgentRowMenu({ agent }: Props) {
   const [isPending, startTransition] = useTransition();
   const [renameOpen, setRenameOpen] = useState(false);
   const [archiveOpen, setArchiveOpen] = useState(false);
+  // Apagar pede duas confirmações em sequência: 1) o aviso; 2) o botão final.
+  const [passo, setPasso] = useState<1 | 2>(1);
 
   const status = deriveAgentStatus(agent);
   const isPaused = status === "paused" || status === "draft";
   const isArchived = status === "archived";
-  const isDefault = agent.is_default;
 
   const run = (label: string, action: () => Promise<{ ok: boolean; error?: string; message?: string }>) => {
     startTransition(async () => {
@@ -58,11 +59,7 @@ export function AgentRowMenu({ agent }: Props) {
           toast.success(label);
           router.refresh();
         } else {
-          const message =
-            res.error === "cannot_archive_default"
-              ? t("O agent padrão da organização não pode ser arquivado.")
-              : res.message ?? `${t("Falha")}: ${res.error ?? "unknown"}`;
-          toast.error(message);
+          toast.error(res.message ?? `${t("Falha")}: ${res.error ?? "unknown"}`);
         }
       } catch {
         toast.error(t("Erro ao executar ação."));
@@ -122,22 +119,15 @@ export function AgentRowMenu({ agent }: Props) {
           )}
           <DropdownMenuSeparator />
           <DropdownMenuItem
-            disabled={isArchived || isDefault}
-            title={
-              isDefault
-                ? t("O agent padrão da organização não pode ser arquivado.")
-                : undefined
-            }
+            disabled={isArchived}
             onSelect={(e) => {
               e.preventDefault();
+              setPasso(1);
               setArchiveOpen(true);
             }}
-            // O item desabilitado herda `pointer-events-none`, e sem hover o
-            // `title` acima nunca aparece. O Radix já recusa selecionar item
-            // desabilitado, então devolver o ponteiro não reabre o clique.
-            className="text-destructive focus:text-destructive data-[disabled]:pointer-events-auto"
+            className="text-destructive focus:text-destructive"
           >
-            <Archive size={14} aria-hidden className="mr-2" /> {t("Arquivar")}
+            <Trash size={14} aria-hidden className="mr-2" /> {t("Apagar")}
           </DropdownMenuItem>
         </DropdownMenuContent>
       </DropdownMenu>
@@ -150,26 +140,46 @@ export function AgentRowMenu({ agent }: Props) {
 
       <AlertDialog open={archiveOpen} onOpenChange={setArchiveOpen}>
         <AlertDialogContent>
-          <AlertDialogHeader>
-            <AlertDialogTitle>
-              {t("Arquivar")} &ldquo;{agent.name}&rdquo;?
-            </AlertDialogTitle>
-            <AlertDialogDescription>
-              {t(
-                "O agente deixa de responder aos gatilhos e some das listas ativas. As versões publicadas ficam guardadas para auditoria. Por enquanto, não é possível desarquivar pela tela.",
-              )}
-            </AlertDialogDescription>
-          </AlertDialogHeader>
-          <AlertDialogFooter>
-            <AlertDialogCancel>{t("Cancelar")}</AlertDialogCancel>
-            <AlertDialogAction
-              onClick={() =>
-                run(t("Agent arquivado."), () => archiveAgentAction(agent.id))
-              }
-            >
-              {t("Arquivar")}
-            </AlertDialogAction>
-          </AlertDialogFooter>
+          {passo === 1 ? (
+            <>
+              <AlertDialogHeader>
+                <AlertDialogTitle>
+                  {t("Apagar")} &ldquo;{agent.name}&rdquo;?
+                </AlertDialogTitle>
+                <AlertDialogDescription>
+                  {t(
+                    "O agente deixa de responder e some da lista. Não é possível desfazer pela tela. O histórico de execuções e custos fica guardado para auditoria.",
+                  )}
+                </AlertDialogDescription>
+              </AlertDialogHeader>
+              <AlertDialogFooter>
+                <AlertDialogCancel>{t("Cancelar")}</AlertDialogCancel>
+                <Button variant="destructive" onClick={() => setPasso(2)}>
+                  {t("Continuar")}
+                </Button>
+              </AlertDialogFooter>
+            </>
+          ) : (
+            <>
+              <AlertDialogHeader>
+                <AlertDialogTitle>{t("Confirme para apagar")}</AlertDialogTitle>
+                <AlertDialogDescription>
+                  {t("Última confirmação: o agente será apagado agora.")} <strong>{agent.name}</strong>
+                </AlertDialogDescription>
+              </AlertDialogHeader>
+              <AlertDialogFooter>
+                <AlertDialogCancel>{t("Cancelar")}</AlertDialogCancel>
+                <AlertDialogAction
+                  className="bg-destructive text-destructive-foreground hover:bg-destructive/90"
+                  onClick={() =>
+                    run(t("Agent apagado."), () => archiveAgentAction(agent.id))
+                  }
+                >
+                  {t("Apagar agente")}
+                </AlertDialogAction>
+              </AlertDialogFooter>
+            </>
+          )}
         </AlertDialogContent>
       </AlertDialog>
     </>

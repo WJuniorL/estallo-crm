@@ -262,7 +262,7 @@ export default async function AppLayout({ children }: { children: React.ReactNod
             <FaixasDoTopo>
               <ImpersonateBanner impersonating={impersonating} />
               <ConexaoCaidaBanner caidas={conexoesCaidas} />
-              <ReavaliaConexoes ativa={conexoesCaidas.length > 0} />
+              <ReavaliaConexoes />
               {faixa !== null && <FaixaDaCobranca faixa={faixa} fuso={orgFuso} />}
               {semCoins && activeOrg && <FaixaSemCoins admin={roleAtLeast(activeOrg.role, "admin")} />}
               <ModalPlanoExpirado somenteLeitura={somenteLeitura} />

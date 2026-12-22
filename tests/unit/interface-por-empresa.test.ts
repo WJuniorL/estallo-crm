@@ -177,11 +177,11 @@ describe("a organização não consegue se trancar do lado de fora", () => {
 });
 
 describe("o que a escolha da empresa faz com o menu (issue #1341)", () => {
-  it("sem escolha, o menu inteiro: 8 itens (mais Configurações)", () => {
-    expect(itensNoMenuLateral(INTERFACE_COMPLETA)).toBe(8);
+  it("sem escolha, o menu inteiro: 9 itens (mais Configurações)", () => {
+    expect(itensNoMenuLateral(INTERFACE_COMPLETA)).toBe(9);
     // `undefined` é o caminho de quem não tem escolha nenhuma gravada
-    expect(itensNoMenuLateral(undefined)).toBe(8);
-    expect(itensNoMenuLateral(combinarInterfaces(completa, completa))).toBe(8);
+    expect(itensNoMenuLateral(undefined)).toBe(9);
+    expect(itensNoMenuLateral(combinarInterfaces(completa, completa))).toBe(9);
   });
 
   it("preset simplificado: 5 itens", () => {

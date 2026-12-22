@@ -80,6 +80,7 @@ describe("sidebarGroups", () => {
       [
         "/app/ai/agents",
         "/app/automations",
+        "/app/campaigns",
         "/app/connections",
         "/app/contacts",
         "/app/dashboard",

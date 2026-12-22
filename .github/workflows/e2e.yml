@@ -1123,6 +1123,7 @@ jobs:
       SPECS_PARTE_7: >-
         contatos-em-massa.spec.ts
         dashboard-tres-abas.spec.ts
+        pendencias-do-chat.spec.ts
 
       # PARTE_8 (2026-11-08): as onze specs que a PARTE_1 NÃO CHEGOU A RODAR — o job era cortado aos 28 minutos
       # com elas ainda na fila (medido na rodada do PR #1: 32 de 43 rodaram). Vêm para cá, em paralelo, para entrar

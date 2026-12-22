@@ -75,6 +75,7 @@ describe("menu principal", () => {
       "/app/automations",
       "/app/ai/agents",
       "/app/connections",
+      "/app/campaigns",
       "/app/settings",
       "/app/dashboard",
     ]);

@@ -1,0 +1,102 @@
+ESTALLO — KIT COMPLETO DA IDENTIDADE REFINADA
+
+CONTEÚDO
+29 variações da marca: 9 horizontais, 9 verticais, 7 símbolos isolados e 4 versões somente com o nome. As variações 27 a 29 (oliva e lima) foram acrescentadas depois das 26 do kit original.
+Cada variação possui SVG, PNG em alta resolução e PNG para uso digital.
+Todos os arquivos de marca têm fundo transparente. Os fundos aparecem somente na prancha de apresentação.
+
+PASTAS
+SVG — 29 arquivos vetoriais independentes de fonte, organizados por composição.
+PNG_ALTA — 29 arquivos transparentes em alta resolução.
+PNG_WEB — 29 arquivos transparentes em dimensões menores para uso digital.
+MATRIZES — símbolo e lettering originais do kit, em SVG.
+
+DIMENSÕES DOS PNGs
+Horizontal: alta 4800 × 1357 px; web 1600 × 452 px.
+Vertical: alta 3600 × 2800 px; web 1200 × 933 px.
+Símbolo: alta 3200 × 3200 px; web 1024 × 1024 px.
+Lettering: alta 4800 × 1652 px; web 1600 × 551 px.
+
+PALETA RGB
+Noturno: #01000F — RGB 1, 0, 15
+Lima: #ACFA04 — RGB 172, 250, 4
+Oliva: #435F00 — RGB 67, 95, 0
+Branco: #FFFFFF — RGB 255, 255, 255 (versões negativas).
+
+CONSISTÊNCIA
+O símbolo refinado foi consolidado em uma única matriz geométrica, preservando os seis elementos e a composição aprovada.
+Todas as versões reutilizam exatamente os mesmos contornos do símbolo e do lettering. Somente a composição, a escala e as cores variam.
+Os SVGs contêm formas vetoriais reais e o lettering em contornos; não há PNG incorporado nem dependência de fonte instalada.
+
+COMO ESCOLHER
+Fundos claros: use a oliva e lima (27, 28 e 29), a colorida com texto escuro, a monocromática noturna ou a monocromática oliva. A oliva e lima é a usada no CRM e nos sites da Estallo.
+Fundos escuros: use a colorida com texto branco/lima, a reversa ou a monocromática branca/lima.
+Fundos lima: use a monocromática noturna.
+Para edição e ampliação, prefira SVG. Para aplicativos que pedem imagem, use PNG_ALTA ou PNG_WEB.
+As versões brancas são visualizadas adequadamente sobre fundo escuro.
+Mantenha a proporção ao redimensionar.
+
+ÍNDICE DAS 29 VARIAÇÕES
+01 — Horizontal — Colorida · texto escuro
+     01-estallo-horizontal-colorida-texto-escuro.svg / .png
+02 — Horizontal — Colorida · texto branco
+     02-estallo-horizontal-colorida-texto-branco.svg / .png
+03 — Horizontal — Colorida · texto lima
+     03-estallo-horizontal-colorida-texto-lima.svg / .png
+04 — Horizontal — Reversa · branco e lima
+     04-estallo-horizontal-reversa-branco-lima.svg / .png
+05 — Horizontal — Monocromática · noturna
+     05-estallo-horizontal-monocromatica-noturna.svg / .png
+06 — Horizontal — Monocromática · branca
+     06-estallo-horizontal-monocromatica-branca.svg / .png
+07 — Horizontal — Monocromática · lima
+     07-estallo-horizontal-monocromatica-lima.svg / .png
+08 — Horizontal — Monocromática · oliva
+     08-estallo-horizontal-monocromatica-oliva.svg / .png
+09 — Vertical — Colorida · texto escuro
+     09-estallo-vertical-colorida-texto-escuro.svg / .png
+10 — Vertical — Colorida · texto branco
+     10-estallo-vertical-colorida-texto-branco.svg / .png
+11 — Vertical — Colorida · texto lima
+     11-estallo-vertical-colorida-texto-lima.svg / .png
+12 — Vertical — Reversa · branco e lima
+     12-estallo-vertical-reversa-branco-lima.svg / .png
+13 — Vertical — Monocromática · noturna
+     13-estallo-vertical-monocromatica-noturna.svg / .png
+14 — Vertical — Monocromática · branca
+     14-estallo-vertical-monocromatica-branca.svg / .png
+15 — Vertical — Monocromática · lima
+     15-estallo-vertical-monocromatica-lima.svg / .png
+16 — Vertical — Monocromática · oliva
+     16-estallo-vertical-monocromatica-oliva.svg / .png
+17 — Simbolo — Colorido
+     17-estallo-simbolo-colorido.svg / .png
+18 — Simbolo — Reverso · branco e oliva
+     18-estallo-simbolo-reverso.svg / .png
+19 — Simbolo — Noturno
+     19-estallo-simbolo-noturno.svg / .png
+20 — Simbolo — Branco
+     20-estallo-simbolo-branco.svg / .png
+21 — Simbolo — Lima
+     21-estallo-simbolo-lima.svg / .png
+22 — Simbolo — Oliva
+     22-estallo-simbolo-oliva.svg / .png
+23 — Lettering — Noturno
+     23-estallo-lettering-noturno.svg / .png
+24 — Lettering — Branco
+     24-estallo-lettering-branco.svg / .png
+25 — Lettering — Lima
+     25-estallo-lettering-lima.svg / .png
+26 — Lettering — Oliva
+     26-estallo-lettering-oliva.svg / .png
+27 — Horizontal — Oliva e lima · texto noturno
+     Barras em oliva #435F00, traço diagonal em lima #ACFA04, palavra em noturno #01000F. Para fundos claros.
+     27-estallo-horizontal-oliva-lima.svg / .png
+28 — Vertical — Oliva e lima · texto noturno
+     28-estallo-vertical-oliva-lima.svg / .png
+29 — Simbolo — Oliva e lima
+     29-estallo-simbolo-oliva-lima.svg / .png
+
+As variações 27 a 29 são a 01, a 09 e a 17 com as cores oliva e lima trocadas entre si; a geometria é a mesma.
+A numeração e o nome de cada variação se repetem nas três pastas de formatos.
+A prancha ESTALLO_PREVIA_26_VARIACOES.png permite conferir as 26 primeiras combinações; a ESTALLO_PREVIA_VARIACOES_27_A_29.png mostra as três novas sobre fundo claro.

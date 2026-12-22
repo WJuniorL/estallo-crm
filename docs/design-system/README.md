@@ -4,7 +4,7 @@
 
 ## Origem e precedência
 
-A referência fornecida pelo proprietário é o **Estallo Design System** (`Estallo-Design-System_CORRETO-atualizado.html`, seções "Paleta de cor" e "Tokens e tema") e o kit de logos em SVG. Seus fundamentos estão registrados neste conjunto de documentos para que o desenvolvimento não dependa dessa pasta local.
+A referência fornecida pelo proprietário é o **Estallo Design System** (`Estallo-Design-System_CORRETO-atualizado.html`, seções "Paleta de cor" e "Tokens e tema") e o kit **ESTALLO · Identidade refinada** (26 variações de logo, em `docs/brand/kit/`). Seus fundamentos estão registrados neste conjunto de documentos para que o desenvolvimento não dependa dessa pasta local.
 
 Este conjunto aplica o Brand System ao CRM, sob a doutrina de `CLAUDE.md`. Specs, planos, handoffs e exemplos antigos não podem restaurar escolhas visuais herdadas. Seus contratos técnicos, permissões e jornadas continuam válidos dentro de seu escopo.
 
@@ -17,7 +17,7 @@ Este conjunto aplica o Brand System ao CRM, sob a doutrina de `CLAUDE.md`. Specs
 - **Borda de interação**: hover e foco de quem já tem contorno usam 1px a 60%, verde funcional no claro e Lima no escuro. Não criar contorno onde não havia. [26 — Bordas de interação](26-bordas-de-interacao.md).
 - Menu lateral Obsidiana nos dois temas; item ativo neutro (`#292940`) com barra Lima.
 - Texto sobre fundo de ação (`--color-accent-fg`) é **sempre branco**, nos dois temas. A regra vale para qualquer fundo de ação, não só o token: cor dinâmica de etiqueta ou de etapa passa por `frenteSobreCor()` em `lib/branding/contraste.ts`. Nos tons pastel (`accent-50…200`, `bg-accent-soft`) o texto segue escuro. Não usar `hover:bg-accent` como realce neutro: para isso, `bg-surface-elevated`.
-- Logo: use os SVGs de `public/assets/marca/` como vieram. Fundo claro usa as versões de barras em verde funcional e palavra em Obsidiana; fundo escuro usa as de barras Lima. Nunca a versão Lima sobre branco. Não recolorir, girar, deformar nem refazer a palavra.
+- Logo: use os SVGs de `public/assets/marca/` como vieram (são cópias do kit refinado, em `docs/brand/kit/`). Fundo claro usa a **oliva e lima** (27/28/29: barras `#435F00`, traço diagonal `#ACFA04`, palavra `#01000F`); fundo escuro usa a **colorida · texto branco** (barras Lima, raio oliva, palavra branca). Nunca a versão Lima nem a colorida de barras Lima sobre branco. Não recolorir, girar, deformar nem refazer a palavra. O descritor "CRM" é texto ao lado do logotipo, nunca desenhado no SVG.
 - Layout claro, hierarquia consistente, respiro e densidade adequada ao atendimento.
 - Gradientes e grafismos de marca são permitidos em composição, só com as cores da paleta e sem prejudicar leitura ou operação.
 - Componentes compartilhados, tokens semânticos e acessibilidade; nenhuma tela cria uma identidade própria.
@@ -46,7 +46,7 @@ Este conjunto aplica o Brand System ao CRM, sob a doutrina de `CLAUDE.md`. Specs
 | [24 — Piso tipográfico e estados](24-piso-tipografico-e-estados.md)          | Piso de 12px e contraste das cores de estado         |
 | [25 — Dashboard como padrão](25-dashboard-como-padrao.md)                    | O visual do dashboard nos componentes compartilhados |
 | [23 — Notificações, Inbox e composer](23-notificacoes-e-inbox.md)            | Sino, Central, toasts, bolhas e composer             |
-| [26 — Bordas de interação](26-bordas-de-interacao.md)                       | Hover e foco: onde há e onde não há borda            |
+| [26 — Bordas de interação](26-bordas-de-interacao.md)                        | Hover e foco: onde há e onde não há borda            |
 | [Fluxos de tela](screen-flow/README.md)                                      | Jornadas, estados e acessibilidade                   |
 
 ## Implementação e escopo atual

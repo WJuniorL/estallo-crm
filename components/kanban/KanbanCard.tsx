@@ -18,7 +18,6 @@ import { KanbanCardActions } from "./KanbanCardActions";
 import { NextActionSlot } from "./NextActionSlot";
 import { ReactivationSlot } from "./ReactivationSlot";
 import { ConversaSlot } from "./ConversaSlot";
-import { ScoreSlot } from "./ScoreSlot";
 import { ContatoNoCard } from "./ContatoNoCard";
 import { TarefasNoCard } from "./TarefasNoCard";
 import { MotivoDaPerdaNoCard } from "./MotivoDaPerdaNoCard";
@@ -321,14 +320,6 @@ export const KanbanCard = memo(function KanbanCard({
               // -fg é a variante de TEXTO do token (o -warning puro dá 3.7:1 em
               // 12px); a cor cheia fica na borda de estado, que é gráfica.
               <span className="truncate text-warning-fg">{state.slot.label}</span>
-            )}
-            {state.slot.type === "meter" && (
-              <ScoreSlot
-                probability={state.slot.probability}
-                band={state.slot.band}
-                reason={state.slot.reason}
-                factors={state.slot.factors}
-              />
             )}
           </div>
 

@@ -20,4 +20,6 @@ Componentes: `components/ui/{dialog,alert-dialog,sheet,dropdown-menu,popover,too
 
 Passam de "pílula" (fundo `muted`, aba ativa elevada) para **abas sublinhadas** (`.es-tabs`): fila com filete, aba ativa com 2px `--ui-action-bg` e texto `--ui-link` em peso 600. Altura mínima de 44px abaixo de `lg`; no desktop a altura é a natural (~41px), sem mínimo, para não vencer a altura própria das pílulas do Inbox. A fila continua rolando na horizontal sem barra vertical.
 
+**A troca de aba é imediata**: estado local, com a URL acompanhando por `history.replaceState`. Nunca `router.push` ou `router.replace` no `onValueChange`. Aba que carrega dados leva esqueleto no corpo. Regra completa em [27 — Carregamento](27-carregamento.md).
+
 Vigiado por `components/ui/sobreposicoes-v2.test.tsx` (contrato funcional).

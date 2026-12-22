@@ -1,5 +1,5 @@
 "use client";
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState, useTransition } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useQueryClient } from "@tanstack/react-query";
@@ -14,6 +14,7 @@ import { chaveDaConfig, useConfigDoFunil, useSalvarConfig } from "@/hooks/pipeli
 import { apiClient } from "@/lib/api/client";
 import { ApiError } from "@/lib/api/types";
 import { normalizar } from "@/lib/busca/busca-tolerante";
+import { EsqueletoDoPainelDoFunil } from "./_esqueleto";
 import { montarPayload } from "./_estado";
 import {
   Archive,
@@ -21,6 +22,7 @@ import {
   CaretDown,
   CaretRight,
   Check,
+  CircleNotch,
   FlowArrow,
   Flag,
   Kanban,
@@ -79,6 +81,9 @@ export function TelaDeConfiguracaoDoFunil({
   const t = useT();
   const router = useRouter();
   const qc = useQueryClient();
+  // Navegar para Campos é uma ida ao servidor: o botão mostra que está abrindo.
+  const [abrindoCampos, iniciarAbertura] = useTransition();
+  const abrirCampos = () => iniciarAbertura(() => router.push("/app/crm/campos"));
 
   const [funilId, setFunilId] = useState<string | null>(funilInicialId);
   const [aba, setAba] = useState<AbaDaConfig>(abaInicial);
@@ -337,7 +342,10 @@ export function TelaDeConfiguracaoDoFunil({
               <button type="button" className="underline underline-offset-2" onClick={() => void leitura.refetch()}>{t("Tentar de novo")}</button>
             </div>
           ) : !ctx ? (
-            <div className="rounded-[14px] border border-border bg-surface p-6 text-sm text-text-muted" data-testid="config-carregando">{t("Carregando o funil…")}</div>
+            <div role="status" aria-busy="true" data-testid="config-carregando">
+              <span className="sr-only">{t("Carregando o funil…")}</span>
+              <EsqueletoDoPainelDoFunil />
+            </div>
           ) : (
             <>
               <TabsContent value="etapas" className={cn("mt-0 flex min-h-0 flex-1 flex-col", aba !== "etapas" && "hidden")}>
@@ -359,10 +367,12 @@ export function TelaDeConfiguracaoDoFunil({
                     variant="secondary"
                     className="mt-4"
                     data-testid="abrir-campos"
-                    onClick={() => (dirty ? setPendente({ tipo: "campos" }) : router.push("/app/crm/campos"))}
+                    disabled={abrindoCampos}
+                    aria-busy={abrindoCampos}
+                    onClick={() => (dirty ? setPendente({ tipo: "campos" }) : abrirCampos())}
                   >
-                    {t("Abrir Campos personalizados")}
-                    <ArrowSquareOut size={18} aria-hidden />
+                    {abrindoCampos ? t("Abrindo…") : t("Abrir Campos personalizados")}
+                    {abrindoCampos ? <CircleNotch size={18} className="animate-spin" aria-hidden /> : <ArrowSquareOut size={18} aria-hidden />}
                   </Button>
                 </div>
               </TabsContent>
@@ -467,7 +477,7 @@ export function TelaDeConfiguracaoDoFunil({
                 const alvo = pendente;
                 setPendente(null);
                 if (alvo?.tipo === "funil") irParaFunil(alvo.id);
-                else router.push("/app/crm/campos");
+                else abrirCampos();
               }}
             >
               {pendente?.tipo === "funil" ? t("Descartar e trocar") : t("Descartar e abrir")}
@@ -482,7 +492,7 @@ export function TelaDeConfiguracaoDoFunil({
                 }
                 setPendente(null);
                 if (alvo?.tipo === "funil") irParaFunil(alvo.id);
-                else router.push("/app/crm/campos");
+                else abrirCampos();
               }}
             >
               {pendente?.tipo === "funil" ? t("Salvar e trocar") : t("Salvar e abrir")}

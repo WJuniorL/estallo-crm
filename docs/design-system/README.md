@@ -15,6 +15,7 @@ Este conjunto aplica o Brand System ao CRM, sob a doutrina de `CLAUDE.md`. Specs
 - Obsidiana `#01000F`, Lima `#ACFA04` e Verde funcional `#435F00`. Verde funcional para ação (botões, balões enviados); Obsidiana para texto e fundo escuro; temas claro e escuro com contraste verificado. Valores, papéis e a lista dos degraus derivados: [02 — Paleta](02-palette-estallo.md).
 - **O Lima é discreto**: só em detalhe pequeno (sublinhado de aba, barra lateral do item ativo) e no símbolo da marca. Nunca em texto, ícone, botão, balão de chat ou fundo, nos dois temas; em contorno, só como borda de interação sobre superfície escura. Token: `--color-signal`.
 - **Borda de interação**: hover e foco de quem já tem contorno usam 1px a 60%, verde funcional no claro e Lima no escuro. Não criar contorno onde não havia. [26 — Bordas de interação](26-bordas-de-interacao.md).
+- **Carregamento**: toda página, aba e ação nova mostra que está respondendo. Página com `loading.tsx` e esqueleto no formato dela, aba trocada na hora (sem ir ao servidor), botão que navega ou grava fica ocupado. [27 — Carregamento](27-carregamento.md).
 - Menu lateral Obsidiana nos dois temas; item ativo neutro (`#292940`) com barra Lima.
 - Texto sobre fundo de ação (`--color-accent-fg`) é **sempre branco**, nos dois temas. A regra vale para qualquer fundo de ação, não só o token: cor dinâmica de etiqueta ou de etapa passa por `frenteSobreCor()` em `lib/branding/contraste.ts`. Nos tons pastel (`accent-50…200`, `bg-accent-soft`) o texto segue escuro. Não usar `hover:bg-accent` como realce neutro: para isso, `bg-surface-elevated`.
 - Logo: use os SVGs de `public/assets/marca/` como vieram (são cópias do kit refinado, em `docs/brand/kit/`). Fundo claro usa a **oliva e lima** (27/28/29: barras `#435F00`, traço diagonal `#ACFA04`, palavra `#01000F`); fundo escuro usa a **colorida · texto branco** (barras Lima, raio oliva, palavra branca). Nunca a versão Lima nem a colorida de barras Lima sobre branco. Não recolorir, girar, deformar nem refazer a palavra. O descritor "CRM" é texto ao lado do logotipo, nunca desenhado no SVG.
@@ -47,6 +48,7 @@ Este conjunto aplica o Brand System ao CRM, sob a doutrina de `CLAUDE.md`. Specs
 | [25 — Dashboard como padrão](25-dashboard-como-padrao.md)                    | O visual do dashboard nos componentes compartilhados |
 | [23 — Notificações, Inbox e composer](23-notificacoes-e-inbox.md)            | Sino, Central, toasts, bolhas e composer             |
 | [26 — Bordas de interação](26-bordas-de-interacao.md)                        | Hover e foco: onde há e onde não há borda            |
+| [27 — Carregamento](27-carregamento.md)                                      | Esqueleto, aba imediata e botão ocupado              |
 | [Fluxos de tela](screen-flow/README.md)                                      | Jornadas, estados e acessibilidade                   |
 
 ## Implementação e escopo atual

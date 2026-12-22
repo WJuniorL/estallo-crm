@@ -1,8 +1,10 @@
 /**
- * Geometria da marca Estallo — extraída dos SVGs oficiais do kit (Estallo v2.3),
- * sem alteração: `horizontal-fundo-claro.svg` e `simbolo-fundo-claro.svg` (cópias
- * em `public/assets/marca/`). O símbolo e o lettering são contornos geométricos
- * independentes de fonte; o desenho não se recolore nem se refaz — só as CORES
+ * Geometria da marca Estallo — identidade refinada (kit "ESTALLO · Identidade refinada"),
+ * extraída das matrizes oficiais `estallo-simbolo-mestre.svg` e `estallo-lettering-mestre.svg`
+ * (cópias do kit em `docs/brand/kit/`; as composições servidas pelo aplicativo estão em
+ * `public/assets/marca/`). O símbolo são cinco formas e o raio diagonal; os retângulos
+ * arredondados da matriz estão aqui como caminhos, sem alterar medida nenhuma. O lettering é
+ * contorno independente de fonte. O desenho não se recolore nem se refaz — só as CORES
  * mudam por tema (`CORES_DA_MARCA`).
  *
  * Papéis de cor: `principal` = barras, gancho e cotovelo; `raio` = o raio diagonal;
@@ -13,27 +15,27 @@ export const SIMBOLO = {
   transform: "translate(24 26) scale(1)",
   paths: [
     {
-      d: "M 34 64 H 125 A 19 19 0 0 1 144 83 V 83 A 19 19 0 0 1 125 102 H 34 A 19 19 0 0 1 15 83 V 83 A 19 19 0 0 1 34 64 Z",
+      d: "M 29.25 63.25 L 128.75 63.25 A 15 15 0 0 1 143.75 78.25 L 143.75 86.5 A 15 15 0 0 1 128.75 101.5 L 29.25 101.5 A 15 15 0 0 1 14.25 86.5 L 14.25 78.25 A 15 15 0 0 1 29.25 63.25 Z",
       papel: "principal",
     },
     {
-      d: "M 19 122 H 128 A 19 19 0 0 1 147 141 V 141 A 19 19 0 0 1 128 160 H 19 A 19 19 0 0 1 0 141 V 141 A 19 19 0 0 1 19 122 Z",
+      d: "M 15 121.5 L 132 121.5 A 15 15 0 0 1 147 136.5 L 147 145 A 15 15 0 0 1 132 160 L 15 160 A 15 15 0 0 1 0 145 L 0 136.5 A 15 15 0 0 1 15 121.5 Z",
       papel: "principal",
     },
     {
-      d: "M 176 0 H 176 A 19 19 0 0 1 195 19 V 69 A 19 19 0 0 1 176 88 H 176 A 19 19 0 0 1 157 69 V 19 A 19 19 0 0 1 176 0 Z",
+      d: "M 173.25 0 L 179 0 A 16 16 0 0 1 195 16 L 195 71.75 A 16 16 0 0 1 179 87.75 L 173.25 87.75 A 16 16 0 0 1 157.25 71.75 L 157.25 16 A 16 16 0 0 1 173.25 0 Z",
       papel: "principal",
     },
     {
-      d: "M 19 181 H 100 A 48.5 48.5 0 0 1 100 278 H 89 A 19 19 0 0 1 89 240 H 100 A 10.5 10.5 0 0 0 100 219 H 19 A 19 19 0 0 1 19 181 Z",
+      d: "M 15 181 H 99 A 49 49 0 0 1 99 279 H 83 A 16 16 0 0 1 67 263 V 257 A 16 16 0 0 1 83 241 H 99 A 11 11 0 0 0 99 219 H 15 A 15 15 0 0 1 0 204 V 196 A 15 15 0 0 1 15 181 Z",
       papel: "principal",
     },
     {
-      d: "M 191 145 H 264 A 19 19 0 0 1 264 183 H 201 V 260 A 19 19 0 0 1 163 260 V 173 A 28 28 0 0 1 191 145 Z",
+      d: "M 192 145 H 267.5 A 15.5 15.5 0 0 1 283 160.5 V 167.5 A 15.5 15.5 0 0 1 267.5 183 H 208.5 A 10 10 0 0 0 198.5 193 V 263.5 A 15.5 15.5 0 0 1 183 279 H 177 A 15.5 15.5 0 0 1 161.5 263.5 V 175.5 A 30.5 30.5 0 0 1 192 145 Z",
       papel: "principal",
     },
     {
-      d: "M 201.8603 95.2763 L 248.8603 50.2763 A 19 19 0 0 1 275.1397 77.7237 L 228.1397 122.7237 A 19 19 0 0 1 201.8603 95.2763 Z",
+      d: "M 201.5633 95.7563 L 249.0397 49.9088 A 18.5 18.5 0 0 1 275.1987 50.3654 L 275.8933 51.0848 A 18.5 18.5 0 0 1 275.4367 77.2437 L 227.9603 123.0912 A 18.5 18.5 0 0 1 201.8013 122.6346 L 201.1067 121.9152 A 18.5 18.5 0 0 1 201.5633 95.7563 Z",
       papel: "raio",
     },
   ],
@@ -72,6 +74,8 @@ export const LOGOTIPO = {
 } as const;
 
 export const CORES_DA_MARCA = {
-  claro: { simbolo: "#435f00", raio: "#01000f", nome: "#01000f", sufixo: "#57576c" },
+  // Fundo claro: monocromática oliva do kit (Lima nunca sobre branco — contraste).
+  claro: { simbolo: "#435f00", raio: "#435f00", nome: "#435f00", sufixo: "#57576c" },
+  // Fundo escuro: colorida · texto branco do kit.
   escuro: { simbolo: "#acfa04", raio: "#435f00", nome: "#ffffff", sufixo: "#c5c5d7" },
 } as const;

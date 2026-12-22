@@ -4,15 +4,15 @@ import { cn } from "@/lib/utils";
 type Props = { readonly nome: string; readonly className?: string; readonly decorativo?: boolean };
 
 /**
- * Cores do desenho por tema (fundo claro / fundo escuro), do kit Estallo v2.3.
+ * Cores do desenho por tema (fundo claro / fundo escuro), do kit Estallo (identidade refinada).
  * O Tailwind só gera utilitário para hex LITERAL no fonte, então os valores se
  * repetem aqui; `tests/unit/marca-do-produto.test.tsx` confere contra
  * `CORES_DA_MARCA`. Barras em Lima só aparecem sobre fundo escuro.
  */
 export const CLASSES_DE_COR = {
   simbolo: "marca-principal fill-[#435f00] dark:fill-[#acfa04]",
-  raio: "marca-raio fill-[#01000f] dark:fill-[#435f00]",
-  nome: "marca-nome fill-[#01000f] dark:fill-[#ffffff]",
+  raio: "marca-raio fill-[#435f00] dark:fill-[#435f00]",
+  nome: "marca-nome fill-[#435f00] dark:fill-[#ffffff]",
   sufixo: "marca-sufixo fill-[#57576c] dark:fill-[#c5c5d7]",
 } as const;
 

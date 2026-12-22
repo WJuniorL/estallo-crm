@@ -52,6 +52,14 @@ function vocabularioUnico(): string[] | undefined {
 vi.mock("@/hooks/contacts/useContactTagVocabulary", () => ({
   useContactTagVocabulary: () => ({ data: vocabularioUnico() }),
 }));
+vi.mock("@/hooks/inbox/useAssignableMembers", () => ({
+  useAssignableMembers: () => ({
+    data: [
+      { user_id: "11111111-1111-4111-8111-111111111111", role: "agent", full_name: "Ana Atendente" },
+      { user_id: "22222222-2222-4222-8222-222222222222", role: "manager", full_name: "Caio Gerente" },
+    ],
+  }),
+}));
 vi.mock("@/hooks/inbox/useConversationCounts", () => ({
   useConversationCounts: () => ({ data: { em_espera: 3, mine: 2, pendentes: 4, all: 5 } }),
 }));
@@ -119,6 +127,67 @@ describe("visibleInboxTabs (lógica pura de visões)", () => {
     const tabs = visibleInboxTabs("manager", "own_and_unassigned");
     expect(tabs).toEqual(expect.arrayContaining(["all", "pending", "waiting", "open", "closed"]));
     expect(tabs).not.toContain("mine");
+  });
+});
+
+describe("InboxFilters — filtro por responsável (manager+)", () => {
+  it("agent e viewer não veem o campo Responsável", () => {
+    for (const role of ["agent", "viewer"] as const) {
+      setOrg(role, "all");
+      const { unmount } = render(<InboxFilters value={VALUE} onChange={() => {}} />);
+      abrirFiltros();
+      expect(screen.queryByLabelText("Filtrar por responsável")).not.toBeInTheDocument();
+      unmount();
+    }
+  });
+
+  it("manager e admin escolhem um responsável, que só vale no Aplicar e vira chip", () => {
+    for (const role of ["manager", "admin"] as const) {
+      setOrg(role, "all");
+      const onChange = vi.fn();
+      const { unmount } = render(<InboxFilters value={VALUE} onChange={onChange} />);
+      abrirFiltros();
+      fireEvent.click(screen.getByLabelText("Filtrar por responsável"));
+      fireEvent.click(screen.getByRole("option", { name: "Ana Atendente" }));
+      expect(onChange).not.toHaveBeenCalled();
+      fireEvent.click(screen.getByRole("button", { name: "Aplicar filtros" }));
+      expect(onChange).toHaveBeenCalledWith(
+        expect.objectContaining({ responsavel: "11111111-1111-4111-8111-111111111111", onlyMine: false }),
+      );
+      unmount();
+    }
+  });
+
+  it("o filtro ativo aparece como chip com o nome e sai pelo X", () => {
+    setOrg("manager", "all");
+    const onChange = vi.fn();
+    render(
+      <InboxFilters
+        value={{ ...VALUE, responsavel: "22222222-2222-4222-8222-222222222222" }}
+        onChange={onChange}
+      />,
+    );
+    fireEvent.click(screen.getByRole("button", { name: "Remover filtro: Caio Gerente" }));
+    expect(onChange).toHaveBeenCalledWith(expect.objectContaining({ responsavel: undefined }));
+  });
+});
+
+describe("InboxFilters — indicador de rolagem das categorias", () => {
+  it("só aparece quando a faixa rola de lado, e acompanha a posição", () => {
+    setOrg("manager", "all");
+    const { rerender } = render(<InboxFilters value={VALUE} onChange={() => {}} />);
+    // jsdom não tem layout: a faixa cabe (0 de overflow) e não há indicador.
+    expect(screen.queryByTestId("rolagem-das-categorias")).not.toBeInTheDocument();
+
+    const list = screen.getByRole("tablist");
+    Object.defineProperty(list, "clientWidth", { configurable: true, value: 200 });
+    Object.defineProperty(list, "scrollWidth", { configurable: true, value: 400 });
+    list.scrollLeft = 100;
+    fireEvent.scroll(list);
+    const barra = screen.getByTestId("rolagem-das-categorias");
+    expect(barra).toHaveAttribute("aria-hidden", "true");
+    expect(barra.firstElementChild).toHaveStyle({ width: "50%", left: "25%" });
+    rerender(<InboxFilters value={VALUE} onChange={() => {}} />);
   });
 });
 

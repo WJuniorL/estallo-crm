@@ -35,6 +35,11 @@ vi.mock("@/components/shell/ContadorDeCasos", () => ({
     <span data-testid="marcador-casos" data-compacto={String(compacto)} />
   ),
 }));
+vi.mock("@/components/shell/ContadorDeTarefas", () => ({
+  ContadorDeTarefas: ({ compacto }: { compacto: boolean }) => (
+    <span data-testid="contador-tarefas" data-compacto={String(compacto)} />
+  ),
+}));
 vi.mock("@/components/shell/ContadorDaFila", () => ({
   ContadorDaFila: ({ compacto }: { compacto: boolean }) => (
     <span data-testid="marcador-fila" data-compacto={String(compacto)} />
@@ -93,6 +98,12 @@ describe("menu principal", () => {
     comoPapel("admin");
     render(<Sidebar />);
     expect(screen.getByTestId("marcador-fila").closest("a")).toHaveAttribute("href", "/app/inbox");
+  });
+
+  it("o sinal de tarefa atrasada mora no item de Tarefas", () => {
+    comoPapel("admin");
+    render(<Sidebar />);
+    expect(screen.getByTestId("contador-tarefas").closest("a")).toHaveAttribute("href", "/app/tasks");
   });
 
   it("todo item tem nome acessível mesmo com o trilho fechado", () => {

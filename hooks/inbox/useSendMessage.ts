@@ -27,6 +27,8 @@ interface SendArgs {
   /** A mensagem citada — id da NOSSA linha; o handler traduz para o do canal. */
   reply_to_message_id?: string;
   metadata?: Record<string, unknown>;
+  /** "Tentar novamente": o id da mensagem que falhou. Vira a chave de idempotência. */
+  retry_of_message_id?: string;
 }
 
 interface MessagesPage {
@@ -44,7 +46,11 @@ export function useSendMessage() {
     // acabou de agir (`useMutationState`), sem passar callback pelo composer.
     mutationKey: CHAVE_DO_ENVIO,
     mutationFn: async (input: SendArgs) =>
-      apiClient.post<{ data: Message }>("/api/v1/messages", input),
+      // A chave é o id da falha: dois cliques (ou duas abas) no mesmo "Tentar novamente"
+      // devolvem o mesmo recibo, sem enviar duas vezes.
+      apiClient.post<{ data: Message }>("/api/v1/messages", input, {
+        ...(input.retry_of_message_id ? { idempotencyKey: input.retry_of_message_id } : {}),
+      }),
     onMutate: async (args) => {
       // A prévia da lista acompanha o envio na hora, antes do servidor responder
       // (a mesma régua de prévia que o banco grava). O tique sai como "na fila":

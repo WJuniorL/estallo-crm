@@ -6,6 +6,7 @@ import type { ReactNode } from "react";
 import { LogotipoDoProduto, SimboloDoProduto } from "@/components/branding/MarcaDoProduto";
 import { ConnectionHealthDot } from "@/components/connections/ConnectionHealthDot";
 import { ContadorDaFila } from "@/components/shell/ContadorDaFila";
+import { ContadorDeTarefas } from "@/components/shell/ContadorDeTarefas";
 import { useAuth } from "@/hooks/auth/AuthProvider";
 import { useT } from "@/hooks/i18n/useT";
 import { useFunisFixados } from "@/hooks/kanban/useFunisFixados";
@@ -95,6 +96,8 @@ export function SidebarContent({ onNavigate }: { onNavigate?: () => void }) {
             <ConnectionHealthDot />
           ) : item.contador === "fila" ? (
             <ContadorDaFila compacto={false} />
+          ) : item.contador === "tarefas" ? (
+            <ContadorDeTarefas compacto={false} />
           ) : null
         }
       />

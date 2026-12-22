@@ -16,6 +16,8 @@ import { loadAuthUser } from "@/lib/auth/server";
 import { logger } from "@/lib/logger";
 import { orgAtivaDaApi } from "@/lib/auth/require-role";
 import { traduzir } from "@/lib/i18n/dicionario";
+import { z } from "zod";
+import { podeFiltrarPorResponsavel } from "@/lib/inbox/filtro-de-responsavel";
 import { CONVERSATION_TERMINAL_STATUSES } from "@/lib/schemas";
 import { orgTemAutomatico } from "@/lib/ai/agents/org-tem-automatico";
 import { comandosDaFila } from "@/lib/inbox/comando-da-conversa";
@@ -104,7 +106,21 @@ export async function GET(req: NextRequest): Promise<Response> {
   const soNaoLidas = contagemSoNaoLidas(sp);
   // O filtro "Minhas" (ao lado de "Não lidos") recorta TODAS as abas, então
   // recorta todos os badges — mesma razão dos outros auxiliares.
-  const soMinhas = sp.get("assigned_to") === "me";
+  const responsavelPedido = sp.get("assigned_to");
+  // Contagem por OUTRO responsável: o mesmo corte de papel da lista.
+  if (
+    !podeFiltrarPorResponsavel(
+      responsavelPedido,
+      user.id,
+      activeOrg.role,
+      authUser?.is_platform_admin,
+    )
+  ) {
+    return fail("forbidden_role", traduzir("Filtrar por outro responsável exige perfil de gerente.", authUser?.idioma ?? "pt-BR"), 403, { requestId });
+  }
+  const soMinhas = responsavelPedido === "me";
+  // Só um uuid vira filtro; qualquer outro texto (ex.: unassigned) segue ignorado, como antes.
+  const idResponsavel = z.string().uuid().safeParse(responsavelPedido).success ? responsavelPedido : null;
   // ⚠️ O badge conta o MESMO que a lista mostra, então o marcador é lido com
   // `getAll` e o `modo` viaja junto (#1274). Ler com `get` aqui deixaria o badge
   // de um filtro de duas etiquetas contando uma só — e a aba diria "Fila 3"
@@ -138,6 +154,7 @@ export async function GET(req: NextRequest): Promise<Response> {
     if (pessoais.length > 0) q = q.not("contact_id", "in", `(${pessoais.join(",")})`);
     if (soNaoLidas) q = q.gt("unread_count_for_assignee", 0);
     if (soMinhas) q = q.eq("assigned_to_user_id", user.id);
+    if (idResponsavel) q = q.eq("assigned_to_user_id", idResponsavel);
     return q;
   };
 

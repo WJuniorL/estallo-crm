@@ -19,6 +19,8 @@ import { usePassagensDaConversa } from "@/hooks/inbox/usePassagensDaConversa";
 import { useClaimConversation } from "@/hooks/inbox/useClaimConversation";
 import { useDeleteNote } from "@/hooks/inbox/useDeleteNote";
 import { useAlterarMensagem } from "@/hooks/inbox/useAlterarMensagem";
+import { useSendMessage } from "@/hooks/inbox/useSendMessage";
+import { mensagemPodeSerReenviada } from "@/lib/messaging/tentar-de-novo";
 import { useAssignableMembers } from "@/hooks/inbox/useAssignableMembers";
 import { useTeamMembers } from "@/hooks/team/useTeamMembers";
 import { useDebugToggle } from "@/hooks/ai/useDebugToggle";
@@ -64,6 +66,24 @@ export type ThreadItem =
   | { kind: "passagem"; ts: string; data: CartaoDaPassagem };
 
 /** Intercala mensagens, notas e passagens por timestamp asc (puro, sem I/O — testado em thread-merge.test.ts). */
+/** O envio que repete o que falhou: o mesmo conteúdo, ligado à falha por `retry_of_message_id`. */
+function argsDoReenvio(m: Message) {
+  const contato = m.type === "contact" ? (m.metadata as Record<string, unknown>) : null;
+  return {
+    conversation_id: m.conversation_id,
+    type: m.type,
+    ...(m.body ? { body: m.body } : {}),
+    ...(m.media_url ? { media_url: m.media_url } : {}),
+    ...(m.media_mime ? { media_mime: m.media_mime } : {}),
+    ...(m.media_storage_path ? { media_storage_path: m.media_storage_path } : {}),
+    ...(m.media_size_bytes ? { media_size_bytes: m.media_size_bytes } : {}),
+    ...(m.reply_to_message_id ? { reply_to_message_id: m.reply_to_message_id } : {}),
+    ...(contato?.shared_contact_id ? { metadata: { shared_contact_id: contato.shared_contact_id } }
+      : contato?.shared_contact ? { metadata: { shared_contact: contato.shared_contact } } : {}),
+    retry_of_message_id: m.id,
+  };
+}
+
 export function mergeThreadItems(
   messages: Message[],
   notes: Note[],
@@ -135,6 +155,7 @@ export function ChatThread({
   const currentUser = useUser();
   const deleteNote = useDeleteNote(conversationId ?? "");
   const { editar, apagar, ocultar, restaurar } = useAlterarMensagem(conversationId);
+  const reenviar = useSendMessage();
   const canManage = activeOrg != null && ROLE_RANK[activeOrg.role] >= ROLE_RANK.manager;
   /**
    * O NOME de quem enviou cada mensagem (`sent_by_user_id`), no lugar do
@@ -160,6 +181,15 @@ export function ChatThread({
   const messages: Message[] = useMemo(
     () => q.data?.pages.flatMap((p) => p.data) ?? [],
     [q.data],
+  );
+
+  // As falhas que já têm substituta no fio: o botão delas dá lugar ao aviso.
+  const reenviadas = useMemo(
+    () =>
+      new Set(
+        messages.flatMap((m) => (typeof m.metadata?.retry_of === "string" ? [m.metadata.retry_of] : [])),
+      ),
+    [messages],
   );
 
   /**
@@ -559,6 +589,10 @@ export function ChatThread({
                     : undefined}
                   onRestaurar={canManage && item.data.direction === "inbound"
                     ? () => restaurar.mutateAsync(item.data.id).then(() => undefined)
+                    : undefined}
+                  reenviada={reenviadas.has(item.data.id)}
+                  onTentarNovamente={conversationId && podeLerEquipe && mensagemPodeSerReenviada(item.data) && !reenviadas.has(item.data.id)
+                    ? () => reenviar.mutateAsync(argsDoReenvio(item.data)).then(() => undefined)
                     : undefined}
                 />
                 </Fragment>

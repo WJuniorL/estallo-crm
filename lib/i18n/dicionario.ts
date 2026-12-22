@@ -15882,6 +15882,18 @@ export const DICIONARIO: Traducoes = {
   "Para mudar o período da assinatura, fale com a Estallo.": {
     es: "Para cambiar el período de la suscripción, hable con Estallo.",
   },
+  "Filtrar por responsável": { es: "Filtrar por responsable" },
+  "Todos os responsáveis": { es: "Todos los responsables" },
+  "Filtrar por outro responsável exige perfil de gerente.": {
+    es: "Filtrar por otro responsable requiere perfil de gerente.",
+  },
+  "Reenviada": { es: "Reenviada" },
+  "Reenviando…": { es: "Reenviando…" },
+  "Esta mensagem não pode ser reenviada: ela já foi reenviada ou pode ter sido entregue.": {
+    es: "Este mensaje no se puede reenviar: ya fue reenviado o pudo haber sido entregado.",
+  },
+  "1 tarefa atrasada": { es: "1 tarea atrasada" },
+  "tarefas atrasadas": { es: "tareas atrasadas" },
 };
 
 /**

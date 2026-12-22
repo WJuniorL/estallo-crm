@@ -4,7 +4,7 @@ import { FormatacaoWhatsApp } from "@/lib/mensagens/formatacao-whatsapp";
 import { useLocaleDeData } from "@/hooks/i18n/useLocaleDeData";
 import { format } from "date-fns";
 import { useT } from "@/hooks/i18n/useT";
-import { ArrowBendDoubleUpRight, ArrowBendUpLeft, ArrowBendUpRight, CaretDown, PencilSimple, Robot, Trash, WarningOctagon } from "@/lib/ui/icons";
+import { ArrowsClockwise, ArrowBendDoubleUpRight, ArrowBendUpLeft, ArrowBendUpRight, CaretDown, PencilSimple, Robot, Trash, WarningOctagon } from "@/lib/ui/icons";
 import { AckIndicator } from "@/components/inbox/AckIndicator";
 import { CartaoDeAnuncio, anuncioDaMensagem } from "@/components/inbox/media/CartaoDeAnuncio";
 import { useEffect, useRef, useState } from "react";
@@ -56,6 +56,10 @@ interface Props {
   onApagar?: () => Promise<void>;
   onOcultar?: () => Promise<void>;
   onRestaurar?: () => Promise<void>;
+  /** Mensagem que falhou e PODE ser reenviada: mostra "Tentar novamente". */
+  onTentarNovamente?: () => Promise<void>;
+  /** Falhou e já foi reenviada: troca o botão por um aviso, sem oferecer outro envio. */
+  reenviada?: boolean;
 }
 
 export function MessageBubble({
@@ -70,12 +74,15 @@ export function MessageBubble({
   onApagar,
   onOcultar,
   onRestaurar,
+  onTentarNovamente,
+  reenviada = false,
 }: Props) {
   const [editando, setEditando] = useState(false);
   const [texto, setTexto] = useState(message.body ?? "");
   const [apagando, setApagando] = useState(false);
   const [ocultando, setOcultando] = useState(false);
   const [ocupado, setOcupado] = useState(false);
+  const [reenviando, setReenviando] = useState(false);
   const salvandoEdicao = useRef(false);
   const editorRef = useRef<HTMLDivElement | null>(null);
   /**
@@ -505,6 +512,26 @@ export function MessageBubble({
                 </TooltipContent>
               </Tooltip>
             </TooltipProvider>
+          )}
+          {isFailed && reenviada && <span className="opacity-80">{t("Reenviada")}</span>}
+          {isFailed && !reenviada && onTentarNovamente && (
+            <button
+              type="button"
+              disabled={reenviando}
+              onClick={async () => {
+                setReenviando(true);
+                try {
+                  await onTentarNovamente();
+                } catch {
+                  // O toast de erro já saiu do hook de envio; o botão volta para outra tentativa.
+                } finally {
+                  setReenviando(false);
+                }
+              }}
+              className="ml-1 inline-flex items-center gap-0.5 rounded-md font-semibold text-current underline underline-offset-2 hover:no-underline focus-visible:outline-2 focus-visible:outline-current disabled:opacity-60"
+            >
+              <ArrowsClockwise size={10} aria-hidden /> {reenviando ? t("Reenviando…") : t("Tentar novamente")}
+            </button>
           )}
         </div>
       </div>

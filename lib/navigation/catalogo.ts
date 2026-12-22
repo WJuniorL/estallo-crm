@@ -39,9 +39,10 @@ export interface NavMetadata {
    * Contador de pendências ao lado do rótulo. `casos`: casos em que a IA espera
    * uma pessoa (`awaiting_human`) — quem desenha é `ContadorDeCasos`. `fila`:
    * conversas que esperam uma pessoa (a aba Fila do Inbox) — `ContadorDaFila`.
+   * `tarefas`: tarefas atrasadas do usuário — `ContadorDeTarefas`.
    * Zero não desenha nada: número que nunca some ensina a ignorar o número.
    */
-  contador?: "casos" | "fila";
+  contador?: "casos" | "fila" | "tarefas";
   /**
    * A porta de um MÓDULO OPCIONAL da instalação (`lib/instalacao/modulos.ts`).
    * Com o módulo desligado ela some do menu, da central e do ⌘K — para todo papel.
@@ -362,6 +363,7 @@ export const NAV_CATALOG = [
     icon: "ListChecks",
     group: "crm",
     sidebar: true,
+    contador: "tarefas",
   },
   {
     href: "/app/tasks/planos",

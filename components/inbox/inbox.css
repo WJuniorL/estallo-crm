@@ -192,6 +192,26 @@
 .ibx-categories::-webkit-scrollbar {
   display: none;
 }
+/* A barra de rolagem fina sob as categorias: trilha neutra, indicador arredondado.
+ * Só indica — a rolagem em si é da faixa (toque, roda, trackpad). */
+.ibx-categories-scroll {
+  position: absolute;
+  left: 3px;
+  right: 3px;
+  bottom: 1px;
+  height: 3px;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--ibx-line) 70%, transparent);
+  pointer-events: none;
+}
+.ibx-categories-scroll > span {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--ibx-muted) 55%, transparent);
+  transition: left 80ms linear;
+}
 .ibx-category {
   display: inline-flex;
   flex-direction: row;

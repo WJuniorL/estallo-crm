@@ -31,10 +31,6 @@ O kit lista também a _colorida · texto escuro_ (01/09) para fundo claro. O pro
 
 ## Materiais herdados
 
-Os arquivos `deskcomm-*`, o card `og-card.html` e a imagem de social preview do upstream foram **removidos** desta pasta: eram da identidade DeskcommCRM, não da Estallo. Ainda não há imagem de social preview da Estallo.
+Os arquivos `deskcomm-*`, o card `og-card.html` e a imagem de social preview do upstream foram **removidos** desta pasta, assim como as capturas antigas de `evidence/marca/`: eram da identidade DeskcommCRM, não da Estallo. Ainda não há imagem de social preview da Estallo.
 
 O histórico MIT e a atribuição DeskcommCRM são preservados. Isso não autoriza restaurar a identidade visual do upstream no produto.
-
-## Evidências históricas do upstream
-
-As capturas em `evidence/marca/` registram a implementação anterior à identidade Estallo e preservam o lastro histórico do repositório. Não representam o padrão visual atual nem devem orientar novos componentes.

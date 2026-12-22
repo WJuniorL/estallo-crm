@@ -93,11 +93,11 @@ afterAll(async () => {
 });
 
 describe("o lote para uma etapa de PERDA", () => {
-  it("SEM motivo, o banco recusa o lote inteiro — 23514, a CHECK", async () => {
+  it("SEM motivo, o banco recusa o lote inteiro — 22023, o gatilho (a CHECK saiu na 0761)", async () => {
     const ids = await doisNegociosAbertos();
     await expect(moverEmLote(ids, etapaDePerda, null)).rejects.toMatchObject({
-      code: "23514",
-      constraint: "crm_leads_lost_reason_required",
+      code: "22023",
+      message: expect.stringContaining("lost_reason_required"),
     });
 
     // E a transação única cumpriu a promessa: NENHUM dos dois se moveu.

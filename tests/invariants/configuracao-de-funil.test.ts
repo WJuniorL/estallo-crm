@@ -158,14 +158,27 @@ describe("0761 · RLS das tabelas novas", () => {
     ).toMatch(/^23505:/);
   });
 
-  it("a trilha de execuções é só leitura para o usuário (ninguém forja idempotência)", () => {
+  it("viewer não apaga nem altera a regra — a escrita é por comando, gerente+", () => {
+    sql(`insert into auth.users (id, email) values ('0761aaaa-1111-4000-8000-000000000003', 'cf-viewer@invariant.test') on conflict (id) do nothing;
+         insert into public.user_organizations (user_id, organization_id, role, accepted_at)
+           values ('0761aaaa-1111-4000-8000-000000000003', '${ORG_A}', 'viewer', now()) on conflict do nothing;`);
+    expect(writeCountAs('0761aaaa-1111-4000-8000-000000000003', `delete from public.crm_agent_stage_rules where organization_id = '${ORG_A}'`)).toBe(0);
+    expect(writeCountAs('0761aaaa-1111-4000-8000-000000000003', `update public.crm_agent_stage_rules set acao = 'move' where organization_id = '${ORG_A}'`)).toBe(0);
+    expect(countAs(USER_A, `select count(*) from public.crm_agent_stage_rules where organization_id = '${ORG_A}';`)).toBe(1);
+  });
+
+  it("a trilha de execuções é só do servidor: nem lida nem escrita pela sessão", () => {
     expect(
+      um(`select has_table_privilege('authenticated', 'public.crm_agent_rule_executions', 'select')
+              or has_table_privilege('anon', 'public.crm_agent_rule_executions', 'select')`),
+    ).toBe('f');
+    expect(() =>
       writeCountAs(
         USER_A,
         `insert into public.crm_agent_rule_executions (organization_id, source_lead_id, momento, acao, event_key)
            values ('${ORG_A}', gen_random_uuid(), 'new', 'copy', 'k')`,
       ),
-    ).toBe(0);
+    ).toThrow(/permission denied/);
   });
 
   it("as funções de escrita não estão expostas à anon/authenticated (cópia é só do servidor)", () => {
@@ -351,5 +364,41 @@ describe("0761 · fn_agent_copiar_lead", () => {
     } finally {
       um(`update public.crm_stages set is_archived = false where id = '${S.pos}';`);
     }
+  });
+});
+
+describe("0762 · motivos de perda padrão", () => {
+  const novo = (id: string, slug: string, settings?: string) =>
+    um(`insert into public.crm_pipelines (id, organization_id, name, slug${settings ? ", settings" : ""})
+          values ('${id}', '${ORG_A}', '${slug}', '${slug}'${settings ? `, '${settings}'::jsonb` : ""})
+          on conflict (id) do nothing;
+        select settings::text from public.crm_pipelines where id = '${id}'`).split("\n").pop()!;
+
+  it("funil novo nasce exigindo motivo e com 6 motivos genéricos, sem repetir os canônicos", () => {
+    const s = JSON.parse(novo("0762aaaa-2222-4000-8000-000000000001", "cf-padrao"));
+    expect(s.lost_reason_required).toBe(true);
+    expect(s.lost_reasons).toHaveLength(6);
+    expect(s.lost_reasons.every((m: { label: string; categoria: string }) => m.label && m.categoria)).toBe(true);
+    expect(s.lost_reasons.map((m: { label: string }) => m.label)).not.toContain("Preço");
+  });
+
+  it("quem já manda a própria lista e o booleano explícito (false) não é tocado", () => {
+    const s = JSON.parse(
+      novo("0762aaaa-2222-4000-8000-000000000002", "cf-proprio", '{"lost_reasons":["Só este"],"lost_reason_required":false}'),
+    );
+    expect(s.lost_reasons).toEqual(["Só este"]);
+    expect(s.lost_reason_required).toBe(false);
+  });
+
+  it("lista vazia explícita num funil novo também recebe a lista genérica", () => {
+    const s = JSON.parse(novo("0762aaaa-2222-4000-8000-000000000003", "cf-vazio", '{"lost_reasons":[]}'));
+    expect(s.lost_reasons).toHaveLength(6);
+  });
+
+  it("a função do gatilho não é alcançável por anon/authenticated", () => {
+    expect(
+      um(`select has_function_privilege('anon', 'public.fn_pipeline_motivos_de_perda_padrao()', 'execute')
+              or has_function_privilege('authenticated', 'public.fn_pipeline_motivos_de_perda_padrao()', 'execute')`),
+    ).toBe("f");
   });
 });

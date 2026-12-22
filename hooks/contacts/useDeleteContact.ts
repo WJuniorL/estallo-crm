@@ -9,7 +9,7 @@ import { idiomaAtual } from "@/lib/i18n/IdiomaProvider";
 
 /**
  * A pré-checagem do handler põe `{ vinculos, por_tabela }` em `error.details`
- * (issue #1925). Com um compromisso na Agenda barrando, a frase diz O QUE barrou
+ * (issue #1925). Com um compromisso registrado barrando, a frase diz O QUE barrou
  * e O QUE fazer; qualquer outro caso devolve null e cai no texto genérico.
  * A frase sai de chave fixa do dicionário (a de `vinculos` vem do servidor em
  * pt-BR e não se traduz).
@@ -22,8 +22,8 @@ export function mensagemDeBloqueioPorVinculo(
   const n = porTabela?.calendar_appointments;
   if (typeof n !== "number" || n < 1) return null;
   return n === 1
-    ? t("Este contato tem 1 compromisso na Agenda. Cancele ou apague o compromisso antes de excluir.")
-    : t("Este contato tem {n} compromissos na Agenda. Cancele ou apague os compromissos antes de excluir.").replace(
+    ? t("Este contato tem 1 compromisso registrado e não pode ser excluído. Para remover os dados pessoais, abra a ficha e use Anonimizar contato.")
+    : t("Este contato tem {n} compromissos registrados e não pode ser excluído. Para remover os dados pessoais, abra a ficha e use Anonimizar contato.").replace(
         "{n}",
         String(n),
       );
@@ -33,14 +33,7 @@ function toastDeBloqueioPorVinculo(err: ApiError): boolean {
   const t = (s: string) => traduzir(s, idiomaAtual());
   const mensagem = mensagemDeBloqueioPorVinculo(err.details, t);
   if (!mensagem) return false;
-  toast.error(mensagem, {
-    action: {
-      label: t("Abrir Agenda"),
-      onClick: () => {
-        window.location.href = "/app/agenda";
-      },
-    },
-  });
+  toast.error(mensagem);
   return true;
 }
 

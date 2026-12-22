@@ -5,7 +5,7 @@ import type { UseQueryResult } from "@tanstack/react-query";
 import type { ReactNode } from "react";
 
 import { useT } from "@/hooks/i18n/useT";
-import { diaLocalISO } from "@/lib/agenda/fuso";
+import { diaLocalISO } from "@/lib/tempo/fuso";
 import type { Aba } from "@/lib/metrics/dashboard";
 
 import { useComparacao, useDashboard, useFormato } from "./contexto";

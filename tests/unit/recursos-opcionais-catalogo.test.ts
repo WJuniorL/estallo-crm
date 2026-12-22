@@ -144,15 +144,11 @@ describe("o estado nunca lança e nunca inventa 'desligado'", () => {
       settings: {
         routing: { conversation_stays_with_attendant: true, handoff_return_after_minutes: 30 },
         security: { mfa_required: true },
-        colegas_podem_mexer_na_agenda: false,
       },
     };
     expect(estadoDoRecurso(acha("conversa_fica_com_quem_atendeu"), ligadas)).toBe("ligado");
     expect(estadoDoRecurso(acha("ia_volta_sozinha"), ligadas)).toBe("ligado");
     expect(estadoDoRecurso(acha("mfa_obrigatorio"), ligadas)).toBe("ligado");
-    // Ausente = ligada; só o `false` explícito desliga (régua do banco).
-    expect(estadoDoRecurso(acha("colegas_mexem_na_agenda"), ligadas)).toBe("desligado");
-    expect(estadoDoRecurso(acha("colegas_mexem_na_agenda"), vazio)).toBe("ligado");
     expect(estadoDoRecurso(acha("conversa_fica_com_quem_atendeu"), vazio)).toBe("desligado");
   });
 

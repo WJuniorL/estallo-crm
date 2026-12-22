@@ -33,7 +33,7 @@ import { randomUUID } from "node:crypto";
 
 import type { NextRequest } from "next/server";
 
-import { partesNoFuso } from "@/lib/agenda/fuso";
+import { partesNoFuso } from "@/lib/tempo/fuso";
 import { ok, fail } from "@/lib/api/wrappers";
 import { audit } from "@/lib/audit";
 import { logger } from "@/lib/logger";

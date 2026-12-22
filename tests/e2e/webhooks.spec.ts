@@ -22,6 +22,7 @@ import * as fs from "node:fs";
 import * as path from "node:path";
 
 import { test, expect, type Page, type Locator } from "./helpers/test";
+import { abrirConfiguracoes } from "./helpers/configuracoes";
 import { carregarEnvLocal } from "../../scripts/lib/env-de-teste";
 
 // Segue o dev server do harness (playwright.config webServer) — nunca hardcodar
@@ -124,13 +125,10 @@ test.describe("webhooks & automações — fluxo completo", () => {
     let pipelineId: string | undefined;
 
     try {
-      // --- Step 1: login como manager; sidebar mostra "Webhooks" ---
+      // --- Step 1: login como manager; Configurações › Canais mostra "Webhooks" ---
       await login(page, creds.users.manager!.email);
-      // No Estallo os grupos Agente de IA, Canais e Análise começam FECHADOS (padrão do menu): abre o de Canais.
-      const grupoCanais = page.getByRole("button", { name: "Canais", exact: true });
-      if ((await grupoCanais.getAttribute("aria-expanded")) === "false") await grupoCanais.click();
-      await expect(page.getByRole("link", { name: "Webhooks" })).toBeVisible();
-      await page.getByRole("link", { name: "Webhooks" }).click();
+      await abrirConfiguracoes(page, "Canais");
+      await page.locator('a[href="/app/webhooks"]').click();
       await page.waitForURL(/\/app\/webhooks/);
 
       // --- Step 2: aba "Receber dados" — criar fonte ---
@@ -355,7 +353,9 @@ test.describe("webhooks & automações — fluxo completo", () => {
       const agentPage = await agentContext.newPage();
       try {
         await login(agentPage, creds.users.agent!.email);
-        await expect(agentPage.getByRole("link", { name: "Webhooks" })).toHaveCount(0);
+        await agentPage.goto(`${APP_URL}/app/settings?aba=canais`);
+        await expect(agentPage.getByRole("heading", { name: "Configurações" })).toBeVisible();
+        await expect(agentPage.locator('a[href="/app/webhooks"]')).toHaveCount(0);
         await agentPage.goto(`${APP_URL}/app/webhooks`);
         await agentPage.waitForURL(/\/app\/inbox/);
         expect(agentPage.url()).toMatch(/\/app\/inbox/);

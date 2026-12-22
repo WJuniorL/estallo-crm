@@ -16,7 +16,6 @@
  */
 import { redirect } from "next/navigation";
 
-import { ChaveDaAgenda } from "@/components/recursos-opcionais/ChaveDaAgenda";
 import { LinhaDoRecurso } from "@/components/recursos-opcionais/LinhaDoRecurso";
 import { requireAuth, resolveActiveOrg } from "@/lib/auth/server";
 import { ROLE_RANK, type Role } from "@/lib/auth/types";
@@ -75,11 +74,7 @@ export default async function RecursosOpcionaisPage() {
         rotuloDoEstado={rotulo}
         ajustar={!semModulo(r) && r.href && podeAbrir(r) ? r.href : null}
         idioma={idioma}
-      >
-        {r.id === "agenda_da_empresa" && podeAbrir(r) && estado !== "nao_lido" ? (
-          <ChaveDaAgenda ligada={estado === "ligado"} />
-        ) : null}
-      </LinhaDoRecurso>
+      />
     );
   };
 

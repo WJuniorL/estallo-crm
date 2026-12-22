@@ -74,16 +74,16 @@ describe("mensagemDeBloqueioPorVinculo", () => {
 
   it("singular com 1 compromisso", () => {
     expect(mensagemDeBloqueioPorVinculo({ por_tabela: { calendar_appointments: 1 } }, pt)).toBe(
-      "Este contato tem 1 compromisso na Agenda. Cancele ou apague o compromisso antes de excluir.",
+      "Este contato tem 1 compromisso registrado e não pode ser excluído. Para remover os dados pessoais, abra a ficha e use Anonimizar contato.",
     );
   });
 
   it("plural com o número, e em espanhol sai em espanhol", () => {
     expect(mensagemDeBloqueioPorVinculo({ por_tabela: { calendar_appointments: 3 } }, pt)).toBe(
-      "Este contato tem 3 compromissos na Agenda. Cancele ou apague os compromissos antes de excluir.",
+      "Este contato tem 3 compromissos registrados e não pode ser excluído. Para remover os dados pessoais, abra a ficha e use Anonimizar contato.",
     );
     expect(mensagemDeBloqueioPorVinculo({ por_tabela: { calendar_appointments: 3 } }, es)).toBe(
-      "Este contacto tiene 3 citas en la Agenda. Cancela o elimina las citas antes de eliminar el contacto.",
+      "Este contacto tiene 3 citas registradas y no se puede eliminar. Para quitar los datos personales, abre la ficha y usa Anonimizar contacto.",
     );
   });
 

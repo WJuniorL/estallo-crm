@@ -1,33 +1,71 @@
 # 02 — Paleta Estallo
 
-Origem: Estallo Brand System v1.0, conforme [README](README.md). As cores da marca não são substituídas por preferências da organização.
+Origem: `Estallo-Design-System_CORRETO-atualizado.html`, seções "Paleta de cor" e "Tokens e tema", conforme [README](README.md). As cores da marca não são substituídas por preferências da organização. Troca de paleta e logo: dezembro de 2026; só cor e logo mudaram, sem alterar fonte, espaçamento, raio, layout ou comportamento.
 
-| Cor oficial   | Hex       | Papel                                |
-| ------------- | --------- | ------------------------------------ |
-| Estallo Blue  | `#1099D3` | Ação e destaque primário             |
-| Estallo Green | `#10BA84` | Crescimento e resultado positivo     |
-| Estallo Ink   | `#26333D` | Texto, títulos e navegação           |
-| Deep Blue     | `#0B6E9A` | Variação escura do azul              |
-| Deep Green    | `#0C8A62` | Variação escura do verde             |
-| Slate         | `#3E4E5A` | Texto secundário e superfície escura |
-| Sky           | `#E7F5FC` | Realce azul suave                    |
-| Mint          | `#E5F8F1` | Realce verde suave                   |
-| Cloud         | `#F1F4F6` | Superfície neutra                    |
+## Cores da marca
 
-Neutros complementares: `#34424E`, `#6B7A86`, `#92A0AB`, `#C4CDD4`, `#E2E7EB` e `#F8FAFB`. Feedback de marca: verde para sucesso, azul para informação, `#F5A623` para atenção e `#E5484D` para erro.
+| Cor oficial     | Hex       | Papel                                                                          |
+| --------------- | --------- | ------------------------------------------------------------------------------ |
+| Obsidiana       | `#01000F` | Fundo do tema escuro, texto no claro e palavra do logotipo em fundo claro      |
+| Lima            | `#ACFA04` | **Discreto.** Detalhe pequeno: sublinhado de aba e barra lateral do item ativo |
+| Verde funcional | `#435F00` | Ação: botões e balões enviados (tema claro)                                    |
+
+Regras do Lima: só em detalhe pequeno (sublinhado, barra lateral) e no símbolo da marca. Nunca em texto, ícone, contorno (foco incluído), botão, balão de chat ou fundo, nos dois temas. O token é `--color-signal`. Exceção: a borda de interação sobre superfície escura ([26](26-bordas-de-interacao.md)).
+
+O menu lateral é Obsidiana nos dois temas; o item ativo é neutro (`#292940`) com a barra Lima.
+
+**Decisão do dono (21/12/2026), que se sobrepõe ao DS:** no tema escuro, `accent-text` e `ring` são neutros (o DS os definia como Lima).
+
+## Rampa de ação (`--color-accent-*`)
+
+| Degrau | Hex       | Origem                                       |
+| ------ | --------- | -------------------------------------------- |
+| 50     | `#F6FFE3` | **Derivado** (preenche lacuna)               |
+| 100    | `#EBEBF4` | **Derivado**: é o `accent-soft` neutro do DS |
+| 200    | `#DFFF99` | **Derivado**                                 |
+| 300    | `#C4FF45` | DS                                           |
+| 400    | `#B8FC24` | **Derivado**                                 |
+| 500    | `#ACFA04` | DS (Lima)                                    |
+| 600    | `#82B902` | **Derivado**                                 |
+| 700    | `#587800` | DS (ação no escuro)                          |
+| 800    | `#435F00` | DS (Verde funcional, ação no claro)          |
+| 900    | `#314700` | DS (hover no claro)                          |
+| 950    | `#1D2B00` | **Derivado**                                 |
+
+Os degraus derivados só preenchem lacunas da rampa de 11 degraus que `extrairRegua()` exige. Nenhum deles altera a aparência de algo que use um degrau definido no DS.
+
+## Papéis nos dois temas (todos do DS, salvo indicação)
+
+| Papel                | Claro                       | Escuro                                                       |
+| -------------------- | --------------------------- | ------------------------------------------------------------ |
+| `bg`                 | `#F5F5FA`                   | `#01000F`                                                    |
+| `surface`            | `#FFFFFF`                   | `#111022`                                                    |
+| `surface-elevated`   | `#EBEBF4`                   | `#1B1B31`                                                    |
+| `text`               | `#161627`                   | `#F5F5FA`                                                    |
+| `text-muted`         | `#57576C`                   | `#C5C5D7`                                                    |
+| `text-subtle`        | `#626276`                   | `#ADADC5`                                                    |
+| `border`             | `#DDDDE7`                   | `#36364E`                                                    |
+| `border-strong`      | `#818199`                   | `#9494AD`                                                    |
+| `accent`             | `#435F00` (800)             | `#587800` (700)                                              |
+| `accent-hover`       | `#314700` (900)             | `#435F00` (800)                                              |
+| `accent-text`        | `#435F00`                   | `#F5F5FA` (decisão do dono)                                  |
+| `accent-soft`        | `#EBEBF4`                   | `rgba(167, 172, 221, 0.16)` (≙ `#292940` sobre a superfície) |
+| `ring` (foco)        | `#435F00`                   | `#C5C5D7` (decisão do dono)                                  |
+| `success`            | `#216B40` / fundo `#E4F2E7` | `#A4DFB4` / `#1D4432`                                        |
+| `warning`            | `#92500B` / fundo `#FFF2DC` | `#FFD091` / `#503A23`                                        |
+| `error`              | `#A72B36` / fundo `#FCE9EA` | `#FFAAB1` / `#512D39`                                        |
+| `info`               | `#315B78` / fundo `#E6EDF3` | `#AED3F0` / `#203747`                                        |
+| `disabled`           | `#626276` / `#E9E9F0`       | `#BDBDD0` / `#323247`                                        |
+| `chart-1`, `chart-2` | `#535A85`, `#587800`        | `#ACAFCF`, `#587800`                                         |
+
+Neutros (`--color-neutral-*`) ancorados nesses papéis. **Do DS:** 50, 100, 200, 400, 500, 600 e 900 no claro; 50, 100, 200, 300, 400, 600, 700, 800 e 900 no escuro. **Derivados:** 300, 700 e 800 no claro (`#BDBDD0`, `#3F3F55`, `#2B2B40`) e 500 e 950 no escuro (`#626276`, `#000000`).
 
 ## Tokens operacionais e contraste
 
-Componentes consomem tokens semânticos de `app/globals.css`, não hex literais. A assinatura visual utiliza as cores originais; texto, foco e controles podem usar variações mais escuras para atingir contraste. No tema claro atual, `--color-accent` usa `#0B6E9A` e `--color-success` usa `#087653`. Isso não redefine a cor do logotipo.
+Componentes consomem tokens semânticos de `app/globals.css`, não hex literais. Verde funcional `#435F00` sobre branco: 7,30:1; sobre `#F5F5FA`: 6,72:1; sobre `#EBEBF4`: 6,16:1. O tema escuro tem tokens próprios; não inverter cores automaticamente. Verificar ao menos 4,5:1 para texto normal e 3:1 para texto grande e elementos gráficos relevantes. Texto sobre fundo de ação (`--color-accent-fg`) é sempre branco, nos dois temas.
 
-O tema escuro tem tokens próprios; não inverter cores automaticamente. Verificar ao menos 4,5:1 para texto normal e 3:1 para texto grande e elementos gráficos de interface relevantes. Nenhum número de contraste de documentos antigos constitui prova da paleta atual.
-
-No tema escuro, superfícies azuis sólidas com texto ou ícone branco usam `accent-700` (`#095A7F`), conforme o modelo 02 aprovado pelo proprietário em 15/10/2026. O hover usa `accent-800` (`#084866`). Isso vale para balões enviados, botões primários, opções selecionadas, badges e itens de menu realçados. O branco tem contraste de 7,55:1 e 9,86:1 nesses fundos, respectivamente. Nome do remetente, horário e duração do áudio permanecem brancos, sem transparência. Os tokens claros `accent`/`primary` continuam disponíveis para links, foco e indicadores; não usá-los como fundo sólido com branco no tema escuro. O tema claro mantém suas cores atuais.
-
-Combinar cor com rótulo, ícone ou forma para indicar estados. Verde comunica resultado e azul comunica ação.
+Combinar cor com rótulo, ícone ou forma para indicar estados. Verde funcional comunica ação; o Lima só marca.
 
 ## Gradientes e composição
 
-O Brand System permite gradiente Blue → Green a 135°, orbs de luz e grafismos de fluxo em composição de marca. São opcionais para apresentação, acesso e marketing; preservar leitura e foco nas telas operacionais. A antiga proibição absoluta de gradientes não se aplica.
-
-No tema escuro, fundos de ações azuis e balões enviados usam `#085A7F` (`accent-700`), com texto branco. O azul claro `#54BCE8` permanece na rampa para detalhes gráficos, sem servir de fundo para texto branco. Links e ícones azuis sobre superfícies escuras usam `--color-accent-text`, separado do fundo das ações.
+Gradientes e grafismos de marca são opcionais em apresentação e acesso, nunca nas telas operacionais, e usam apenas as cores desta paleta.

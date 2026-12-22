@@ -1,0 +1,15 @@
+light
+contatos-busca: padrão {"borda":"rgb(221, 221, 231)","largura":"1px","contorno":"nenhum","sombra":"nenhuma","tamanho":"288x36"}
+contatos-busca: hover  {"borda":"rgba(67, 95, 0, 0.6)","largura":"1px","contorno":"nenhum","sombra":"nenhuma","tamanho":"288x36"}
+contatos-busca: foco   {"borda":"rgba(67, 95, 0, 0.6)","largura":"1px","contorno":"nenhum","sombra":"nenhuma","tamanho":"288x36"}
+contatos-filtros: padrão {"borda":"rgb(221, 221, 231)","largura":"1px","contorno":"nenhum","sombra":"nenhuma","tamanho":"96x36"}
+contatos-filtros: hover  {"borda":"rgba(67, 95, 0, 0.6)","largura":"1px","contorno":"nenhum","sombra":"nenhuma","tamanho":"96x36"}
+contatos-filtros: foco   {"borda":"rgba(67, 95, 0, 0.6)","largura":"1px","contorno":"1px rgb(87, 87, 108)","sombra":"nenhuma","tamanho":"96x36"}
+organizacao-campo: padrão {"borda":"rgb(221, 221, 231)","largura":"1px","contorno":"nenhum","sombra":"nenhuma","tamanho":"303x40"}
+organizacao-campo: hover  {"borda":"rgba(67, 95, 0, 0.6)","largura":"1px","contorno":"nenhum","sombra":"nenhuma","tamanho":"303x40"}
+organizacao-campo: foco   {"borda":"rgba(67, 95, 0, 0.6)","largura":"1px","contorno":"nenhum","sombra":"nenhuma","tamanho":"303x40"}
+organizacao-select: padrão {"borda":"rgb(221, 221, 231)","largura":"1px","contorno":"nenhum","sombra":"nenhuma","tamanho":"303x40"}
+organizacao-select: hover  {"borda":"rgba(67, 95, 0, 0.6)","largura":"1px","contorno":"nenhum","sombra":"nenhuma","tamanho":"303x40"}
+organizacao-select: foco   {"borda":"rgba(67, 95, 0, 0.6)","largura":"1px","contorno":"1px rgb(87, 87, 108)","sombra":"nenhuma","tamanho":"303x40"}
+inbox-busca: foco {"borda":"rgba(67, 95, 0, 0.6)","largura":"1px","contorno":"nenhum","sombra":"nenhuma","tamanho":"214x39"}
+menu (não elegível): {"borda":"rgb(54, 54, 78)","largura":"0px","contorno":"nenhum","sombra":"nenhuma","tamanho":"219x52"}

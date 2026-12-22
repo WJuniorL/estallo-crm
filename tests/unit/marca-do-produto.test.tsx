@@ -1,7 +1,7 @@
 import fs from "node:fs";
 import path from "node:path";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { cleanup, render, screen } from "@testing-library/react";
+import { cleanup, render, screen, within } from "@testing-library/react";
 
 import { Sidebar } from "@/components/shell/Sidebar";
 import {
@@ -24,7 +24,6 @@ import { CORES_DA_MARCA } from "@/lib/branding/desenho";
  */
 
 vi.mock("next/navigation", () => ({ usePathname: () => "/app/inbox" }));
-vi.mock("@/app/actions/shell/toggleSidebar", () => ({ toggleSidebar: vi.fn() }));
 vi.mock("@/hooks/i18n/useT", () => ({ useT: () => (chave: string) => chave }));
 vi.mock("@/components/connections/ConnectionHealthDot", () => ({
   ConnectionHealthDot: () => null,
@@ -32,6 +31,7 @@ vi.mock("@/components/connections/ConnectionHealthDot", () => ({
 // O contador de casos lê a fila pelo React Query; aqui não há provider, e o
 // número não é o objeto destes casos (o dele mora em contador-de-casos.test.tsx).
 vi.mock("@/components/shell/ContadorDeCasos", () => ({ ContadorDeCasos: () => null }));
+vi.mock("@/components/shell/ContadorDeTarefas", () => ({ ContadorDeTarefas: () => null }));
 vi.mock("@/components/shell/ContadorDaFila", () => ({ ContadorDaFila: () => null }));
 vi.mock("@/components/shell/VersionFooter", () => ({ VersionFooter: () => null }));
 
@@ -51,13 +51,17 @@ vi.mock("@/hooks/auth/AuthProvider", () => ({ useAuth: () => contexto }));
 
 const PADRAO: Branding = { name: DEFAULT_APP_NAME, logoUrl: null, initial: "E" };
 
-function renderSidebar(marca: Branding, collapsed: boolean) {
+// As duas versões da marca (trilho fechado e aberto) estão no DOM; o CSS mostra uma.
+function renderSidebar(marca: Branding) {
   return render(
     <MarcaDaInstalacaoProvider marca={marca}>
-      <Sidebar collapsed={collapsed} />
+      <Sidebar />
     </MarcaDaInstalacaoProvider>,
   );
 }
+
+const aberto = () => within(document.querySelector<HTMLElement>(".menu-so-aberto")!);
+const fechado = () => within(document.querySelector<HTMLElement>(".menu-so-fechado")!);
 
 afterEach(() => {
   cleanup();
@@ -82,38 +86,39 @@ describe("marcaEhADoProduto", () => {
 
 describe("o desenho na barra lateral", () => {
   it("aberta e sem marca própria, mostra o logotipo do produto (SVG, não <img>)", () => {
-    renderSidebar(PADRAO, false);
-    const logotipo = screen.getByRole("img", { name: DEFAULT_APP_NAME });
+    renderSidebar(PADRAO);
+    const logotipo = aberto().getByRole("img", { name: DEFAULT_APP_NAME });
     expect(logotipo.tagName.toLowerCase()).toBe("svg");
     // O e2e `marca-logo.spec.ts` lê "barra sem <img>" como "sem logo do
     // revendedor"; um <img> do produto aqui faria a spec medir a coisa errada.
     expect(document.querySelector("img")).toBeNull();
     // Nem o nome em texto: o logotipo já o escreve.
-    expect(screen.getByText(DEFAULT_APP_NAME)).toBeTruthy();
+    expect(aberto().getByText(DEFAULT_APP_NAME)).toBeTruthy();
   });
 
-  it("recolhida, mostra só o símbolo — e não a inicial em texto", () => {
-    renderSidebar(PADRAO, true);
-    expect(screen.getByRole("img", { name: DEFAULT_APP_NAME }).tagName.toLowerCase()).toBe("svg");
+  it("fechada, mostra só o símbolo — e não a inicial em texto", () => {
+    renderSidebar(PADRAO);
+    expect(fechado().getByRole("img", { name: DEFAULT_APP_NAME }).tagName.toLowerCase()).toBe("svg");
     expect(screen.queryByText("D")).toBeNull();
   });
 
   it("com nome da instalação, segue em texto — o desenho do produto não vaza", () => {
-    renderSidebar({ name: "Sistema do Revendedor", logoUrl: null, initial: "S" }, false);
-    expect(screen.getByText("Sistema do Revendedor")).toBeTruthy();
+    renderSidebar({ name: "Sistema do Revendedor", logoUrl: null, initial: "S" });
+    expect(aberto().getByText("Sistema do Revendedor")).toBeTruthy();
+    expect(fechado().getByText("S")).toBeTruthy();
     expect(document.querySelector("svg[role=img]")).toBeNull();
   });
 
   it("com marca legada da organização, a identidade do produto permanece", () => {
     contexto = { user: usuario, activeOrg: { ...org, marca: { nome: "Loja da Ana" } } };
-    renderSidebar(PADRAO, false);
+    renderSidebar(PADRAO);
     expect(screen.queryByText("Loja da Ana")).toBeNull();
-    expect(screen.getByRole("img", { name: DEFAULT_APP_NAME })).toBeTruthy();
+    expect(aberto().getByRole("img", { name: DEFAULT_APP_NAME })).toBeTruthy();
   });
 
   it("com logo da instalação, a imagem vence o desenho", () => {
-    renderSidebar({ ...PADRAO, logoUrl: "https://cdn.exemplo.test/logo.png" }, false);
-    expect(screen.getByRole("img").tagName.toLowerCase()).toBe("img");
+    renderSidebar({ ...PADRAO, logoUrl: "https://cdn.exemplo.test/logo.png" });
+    expect(aberto().getByRole("img").tagName.toLowerCase()).toBe("img");
   });
 });
 

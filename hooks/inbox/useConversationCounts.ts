@@ -46,6 +46,8 @@ export interface FiltrosDaContagem {
   channel_session_id?: string;
   /** O filtro "Minhas", ao lado de "Não lidos": recorta todas as abas. */
   soMinhas?: boolean;
+  /** Manager+: só as de OUTRO responsável (uuid). A rota recusa o papel que não pode. */
+  responsavel?: string;
 }
 
 /**
@@ -67,6 +69,7 @@ export function useConversationCounts(
   if (filtros.tagMode === "ou") qs.set("modo", "ou");
   if (filtros.channel_session_id) qs.set("channel_session_id", filtros.channel_session_id);
   if (filtros.soMinhas) qs.set("assigned_to", "me");
+  else if (filtros.responsavel) qs.set("assigned_to", filtros.responsavel);
   const sufixo = qs.toString();
 
   return useQuery({

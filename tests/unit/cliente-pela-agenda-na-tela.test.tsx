@@ -185,16 +185,13 @@ describe("funil de clientes na tela de Funis", () => {
     { id: "f2", name: "Clientes", slug: "clientes", description: null, position: 2, is_default: false, is_client_pipeline: true },
   ];
 
-  it("desligada: sem botão, sem selo 'Clientes', e o rodapé aponta onde ligar", () => {
+  it("desligada: sem botão, sem selo 'Clientes', nem rodapé", () => {
     render(comQuery(<FunisClient funis={FUNIS} arquivados={[]} podeGerenciar podeImportar />));
     expect(screen.queryByTestId("clientes-f1")).toBeNull();
     expect(screen.queryByTestId("clientes-f2")).toBeNull();
     // "Clientes" é também o NOME do funil f2: o selo é o SEGUNDO texto igual.
     expect(screen.getAllByText("Clientes")).toHaveLength(1);
-    expect(screen.getByTestId("funis-rodape-clientes")).toHaveTextContent(
-      "Para separar quem já é cliente, ligue “Clientes pela agenda” em Configurações › Tipos de agendamento.",
-    );
-    expect(screen.getByTestId("funis-rodape-ligar")).toHaveAttribute("href", "/app/settings/tenant/agenda");
+    expect(screen.queryByTestId("funis-rodape-clientes")).toBeNull();
   });
 
   it("ligada: botão em cada funil, selo no marcado, e o rodapé do roteamento", () => {

@@ -83,7 +83,7 @@ export function EdicaoDoProduto({ produto, aoFechar }: { produto: Produto; aoFec
           <input
             value={rascunho.codigo}
             onChange={(e) => setRascunho({ ...rascunho, codigo: e.target.value })}
-            className="mt-1 h-9 w-full rounded-md border px-3"
+            className="borda-interacao mt-1 h-9 w-full rounded-md border px-3"
             disabled={desabilitado}
             data-testid="edicao-codigo"
           />
@@ -93,7 +93,7 @@ export function EdicaoDoProduto({ produto, aoFechar }: { produto: Produto; aoFec
           <input
             value={rascunho.nome}
             onChange={(e) => setRascunho({ ...rascunho, nome: e.target.value })}
-            className="mt-1 h-9 w-full rounded-md border px-3"
+            className="borda-interacao mt-1 h-9 w-full rounded-md border px-3"
             disabled={desabilitado}
             data-testid="edicao-nome"
           />
@@ -104,7 +104,7 @@ export function EdicaoDoProduto({ produto, aoFechar }: { produto: Produto; aoFec
             value={rascunho.descricao}
             onChange={(e) => setRascunho({ ...rascunho, descricao: e.target.value })}
             rows={3}
-            className="mt-1 w-full rounded-md border px-3 py-2 text-sm"
+            className="borda-interacao mt-1 w-full rounded-md border px-3 py-2 text-sm"
             disabled={desabilitado}
             data-testid="edicao-descricao"
           />
@@ -147,7 +147,7 @@ export function EdicaoDoProduto({ produto, aoFechar }: { produto: Produto; aoFec
           <input
             value={rascunho.quantidade}
             onChange={(e) => setRascunho({ ...rascunho, quantidade: e.target.value })}
-            className="mt-1 h-9 w-32 rounded-md border px-3"
+            className="borda-interacao mt-1 h-9 w-32 rounded-md border px-3"
             disabled={desabilitado}
             data-testid="edicao-quantidade"
           />

@@ -911,7 +911,7 @@ export function derivarMarca(semente: string, regua: Regua): Marca {
   const marca = normalizarHex(semente);
   const { C } = hexParaOklch(marca);
   const acromatica = C < LIMIAR_ACROMATICO;
-  const rampa = acromatica ? regua.rampaDoProduto : rampaDeSemente(marca);
+  const rampa = acromatica ? regua.rampaDoProduto : rampaDeSemente(marca, regua.claro.indices.accent);
 
   const claro = derivarTema(regua.claro, rampa);
   const escuro = derivarTema(regua.escuro, rampa);

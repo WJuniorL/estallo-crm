@@ -111,6 +111,9 @@ test.beforeAll(async () => {
     organization_id: orgId, pipeline_id: funilId, name: "Pedido confirmado", slug: "pedido-confirmado", position: 2,
   });
   etapaEnviado = await inserir("crm_stages", { organization_id: orgId, pipeline_id: funilId, name: "Enviado", slug: "enviado", position: 3 });
+  // A tela nova exige uma etapa de ganho e uma de perda para salvar o funil.
+  await inserir("crm_stages", { organization_id: orgId, pipeline_id: funilId, name: "Pago", slug: "pago", position: 4, is_won: true });
+  await inserir("crm_stages", { organization_id: orgId, pipeline_id: funilId, name: "Cancelado", slug: "cancelado", position: 5, is_lost: true });
   const contato = await inserir("contacts", {
     organization_id: orgId, display_name: CLIENTE, phone_number: `+55119${String(Date.now()).slice(-8)}`,
   });
@@ -130,21 +133,30 @@ test("a etapa marcada avisa a equipe na Central; a vizinha, sem a marca, não", 
   await entrar(page);
 
   // ---- 1. a chave, pela tela ----
-  await page.goto("/app/settings/tenant/pipelines");
+  await page.goto(`/app/settings/tenant/pipelines?funil=${funilId}`); // a org nasce com um funil padrão: escolhe o do teste
+  // A tela nova mostra UMA etapa por vez no editor: escolhe a etapa na lista.
+  const abrirEtapa = async (id: string) => {
+    await page.getByTestId(`etapa-${id}`).getByRole("button").first().click();
+    await expect(page.getByTestId(`editor-${id}`)).toBeVisible({ timeout: ESPERA });
+  };
+  await abrirEtapa(etapaConfirmado);
   const chave = page.getByTestId(`avisar-${etapaConfirmado}`);
   await expect(chave).toBeVisible({ timeout: ESPERA });
   await expect(chave, "vem desligada").toHaveAttribute("aria-checked", "false");
-  await expect(page.getByTestId(`avisar-${etapaEnviado}`)).toHaveAttribute("aria-checked", "false");
-  await expect(page.getByTestId(`etapa-${etapaConfirmado}`)).toContainText(
-    "Avisar a equipe na Central quando um lead entrar aqui",
-  );
+  await expect(page.getByTestId(`editor-${etapaConfirmado}`)).toContainText("Avisar a equipe na Central");
   await chave.click();
   await expect(chave).toHaveAttribute("aria-checked", "true", { timeout: ESPERA });
+  // Nada é gravado até «Salvar alterações».
+  await page.getByTestId("salvar-alteracoes").click();
+  await expect(page.getByTestId("salvar-alteracoes")).toHaveText("Salvar alterações", { timeout: ESPERA });
+  await expect(page.getByTestId("pendencias")).toHaveText("", { timeout: ESPERA }); // salvou: nada pendente
   await page.screenshot({ path: path.join(EVIDENCIA, "01-chave-ligada-na-etapa.png"), fullPage: true });
 
-  // A chave ficou gravada: recarregar a tela mostra a mesma coisa.
+  // A chave ficou gravada: recarregar a tela mostra a mesma coisa; a vizinha segue desligada.
   await page.reload();
+  await abrirEtapa(etapaConfirmado);
   await expect(page.getByTestId(`avisar-${etapaConfirmado}`)).toHaveAttribute("aria-checked", "true", { timeout: ESPERA });
+  await abrirEtapa(etapaEnviado);
   await expect(page.getByTestId(`avisar-${etapaEnviado}`)).toHaveAttribute("aria-checked", "false");
 
   // ---- 2. o negócio entra na etapa marcada ----

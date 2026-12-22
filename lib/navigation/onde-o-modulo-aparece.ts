@@ -26,23 +26,16 @@
  */
 import type { ModuloOpcional } from "@/lib/instalacao/modulos";
 
-import {
-  GRUPO_NO_RODAPE,
-  NAV_CATALOG,
-  NAV_GROUPS,
-  sobeAoMenuLateral,
-  type NavMetadata,
-} from "./catalogo";
+import { abaDaTela, NAV_CATALOG, type NavMetadata } from "./catalogo";
 
 export interface PortaDoModulo {
   href: string;
   /** Rótulo da porta, como o menu a escreve. */
   label: string;
-  /** Primeiro passo: o GRUPO do menu ("CRM", "Agente de IA", "Configurações"…). */
+  /** Primeiro passo, como se lê na tela: "Menu" ou "Configurações". */
   grupo: string;
   /**
-   * Passo DO MEIO, quando a porta não sobe ao menu lateral e só se alcança pelo hub do grupo
-   * ("Central CRM"). Ausente = o grupo leva direto à porta.
+   * Passo DO MEIO: a aba da central de Configurações ("CRM", "Canais"…).
    *
    * Os campos são separados, e não um array de passos, por causa da catraca do espanhol: ela
    * resolve `t(porta.campo)` sobre o parâmetro de iteração e NÃO resolve `t(passo)` sobre elemento
@@ -51,21 +44,6 @@ export interface PortaDoModulo {
    */
   hub?: string;
 }
-
-/**
- * O nome do grupo COMO O OPERADOR O LÊ no menu — e isso não é sempre
- * `group.label`.
- *
- * `GRUPO_NO_RODAPE` (`organizacao`) é a exceção medida: o `Sidebar` o desenha no
- * rodapé fixo mostrando só o `hub` dele, então na tela está escrito
- * "Configurações" e o rótulo "Organização" não aparece em lugar nenhum. Mandar
- * procurar em "Organização" seria o mesmo defeito que este arquivo conserta, um
- * nível acima: instrução tirada do modelo de dados em vez do que está na tela —
- * e uma instrução errada com ar de certeza gasta mais tempo que o silêncio.
- */
-const GRUPO: ReadonlyMap<string, string> = new Map(
-  NAV_GROUPS.map((g) => [g.id, (g.id === GRUPO_NO_RODAPE && g.hub?.label) || g.label]),
-);
 
 /**
  * Todas as portas do menu que este módulo acende, na ordem do menu. Vazio = o
@@ -90,33 +68,13 @@ export function caminhoDaPorta(href: string): PortaDoModulo | null {
 }
 
 function caminhoDe(d: NavMetadata): PortaDoModulo {
-  {
-      const grupo = NAV_GROUPS.find((g) => g.id === d.group);
-      /**
-       * ⚠️ O PASSO DO HUB. `sidebar` ausente significa "só no hub"
-       * (`NavMetadata.sidebar`), e o filtro do menu lateral é
-       * `d.sidebar || (!group.hub && settings?.destinos)` — então porta de módulo não aparece no
-       * menu diário, só dentro de "Central CRM". Era exatamente essa a causa do relato
-       * "liguei e não aparece no CRM", e o texto anterior ("CRM › Empresas") mandava procurar no
-       * menu lateral, onde ela não está.
-       *
-       * O grupo do RODAPÉ é a exceção: o `Sidebar` o desenha mostrando só o hub dele, então
-       * "Configurações" já é o primeiro passo e não há um segundo — anunciar
-       * "Configurações › Configurações › Dados externos" inventaria um clique.
-       */
-      const noRodape = d.group === GRUPO_NO_RODAPE;
-      // LÊ a regra do menu lateral (`sobeAoMenuLateral`), em vez de copiar a condição dela — era
-      // cópia antes, e cópia de regra diverge sem avisar. `false` em `temEscolhaExplicita` porque
-      // esta função não conhece a empresa: para porta de módulo a resposta não muda, e um caso de
-      // teste garante que todo grupo com porta de módulo TEM hub (que é o que torna isso válido).
-      const precisaDoHub = !sobeAoMenuLateral(d, false) && !!grupo?.hub && !noRodape;
-      return {
-        href: d.href,
-        label: d.label,
-        grupo: GRUPO.get(d.group) ?? d.group,
-        ...(precisaDoHub ? { hub: grupo!.hub!.label } : {}),
-      };
-  }
+  const aba = d.sidebar ? undefined : abaDaTela(d.href);
+  return {
+    href: d.href,
+    label: d.label,
+    grupo: d.sidebar ? "Menu" : "Configurações",
+    ...(aba ? { hub: aba.label } : {}),
+  };
 }
 
 export function ondeOModuloAparece(modulo: ModuloOpcional): PortaDoModulo[] {

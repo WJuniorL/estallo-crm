@@ -1,0 +1,131 @@
+{
+  "01-login-light": {
+    "lima": [
+      "fill: <path class=\"marca-principal fill-[#435f00] dark:fill-[#acfa04]\"> 18x5",
+      "fill: <path class=\"marca-principal fill-[#435f00] dark:fill-[#acfa04]\"> 21x5",
+      "fill: <path class=\"marca-principal fill-[#435f00] dark:fill-[#acfa04]\"> 5x13",
+      "fill: <path class=\"marca-principal fill-[#435f00] dark:fill-[#acfa04]\"> 21x14",
+      "fill: <path class=\"marca-principal fill-[#435f00] dark:fill-[#acfa04]\"> 17x19"
+    ],
+    "amostras": [
+      null,
+      null,
+      null
+    ]
+  },
+  "02-cadastro-light": {
+    "lima": [
+      "fill: <path class=\"marca-principal fill-[#435f00] dark:fill-[#acfa04]\"> 18x5",
+      "fill: <path class=\"marca-principal fill-[#435f00] dark:fill-[#acfa04]\"> 21x5",
+      "fill: <path class=\"marca-principal fill-[#435f00] dark:fill-[#acfa04]\"> 5x13",
+      "fill: <path class=\"marca-principal fill-[#435f00] dark:fill-[#acfa04]\"> 21x14",
+      "fill: <path class=\"marca-principal fill-[#435f00] dark:fill-[#acfa04]\"> 17x19"
+    ],
+    "amostras": [
+      null,
+      null,
+      null
+    ]
+  },
+  "03-onboarding-light": {
+    "lima": [
+      "fill: <path class=\"marca-principal fill-[#435f00] dark:fill-[#acfa04]\"> 12x4",
+      "fill: <path class=\"marca-principal fill-[#435f00] dark:fill-[#acfa04]\"> 14x4",
+      "fill: <path class=\"marca-principal fill-[#435f00] dark:fill-[#acfa04]\"> 4x8",
+      "fill: <path class=\"marca-principal fill-[#435f00] dark:fill-[#acfa04]\"> 14x9",
+      "fill: <path class=\"marca-principal fill-[#435f00] dark:fill-[#acfa04]\"> 11x13"
+    ],
+    "amostras": [
+      null,
+      null,
+      null
+    ]
+  },
+  "04-inbox-lista-light": {
+    "lima": [
+      "fill: <path class=\"marca-principal fill-[#435f00] dark:fill-[#acfa04]\"> 12x4",
+      "fill: <path class=\"marca-principal fill-[#435f00] dark:fill-[#acfa04]\"> 14x4",
+      "fill: <path class=\"marca-principal fill-[#435f00] dark:fill-[#acfa04]\"> 4x8",
+      "fill: <path class=\"marca-principal fill-[#435f00] dark:fill-[#acfa04]\"> 14x9",
+      "fill: <path class=\"marca-principal fill-[#435f00] dark:fill-[#acfa04]\"> 11x13"
+    ],
+    "amostras": [
+      null,
+      null,
+      null
+    ]
+  },
+  "05-inbox-conversa-light": {
+    "lima": [
+      "fill: <path class=\"marca-principal fill-[#435f00] dark:fill-[#acfa04]\"> 12x4",
+      "fill: <path class=\"marca-principal fill-[#435f00] dark:fill-[#acfa04]\"> 14x4",
+      "fill: <path class=\"marca-principal fill-[#435f00] dark:fill-[#acfa04]\"> 4x8",
+      "fill: <path class=\"marca-principal fill-[#435f00] dark:fill-[#acfa04]\"> 14x9",
+      "fill: <path class=\"marca-principal fill-[#435f00] dark:fill-[#acfa04]\"> 11x13",
+      "borda: <div class=\"ibx-conversation ibx-selected\"> 295x94"
+    ],
+    "amostras": [
+      null,
+      {
+        "sel": ".ibx-bubble.ibx-outgoing",
+        "bg": "rgb(67, 95, 0)",
+        "cor": "rgb(255, 255, 255)"
+      },
+      {
+        "sel": ".ibx-bubble:not(.ibx-outgoing)",
+        "bg": "rgb(235, 235, 244)",
+        "cor": "rgb(22, 22, 39)"
+      }
+    ]
+  },
+  "06-funil-light": {
+    "lima": [
+      "fill: <path class=\"marca-principal fill-[#435f00] dark:fill-[#acfa04]\"> 12x4",
+      "fill: <path class=\"marca-principal fill-[#435f00] dark:fill-[#acfa04]\"> 14x4",
+      "fill: <path class=\"marca-principal fill-[#435f00] dark:fill-[#acfa04]\"> 4x8",
+      "fill: <path class=\"marca-principal fill-[#435f00] dark:fill-[#acfa04]\"> 14x9",
+      "fill: <path class=\"marca-principal fill-[#435f00] dark:fill-[#acfa04]\"> 11x13"
+    ],
+    "amostras": [
+      null,
+      null,
+      null
+    ]
+  },
+  "07-configuracoes-light": {
+    "lima": [
+      "fill: <path class=\"marca-principal fill-[#435f00] dark:fill-[#acfa04]\"> 12x4",
+      "fill: <path class=\"marca-principal fill-[#435f00] dark:fill-[#acfa04]\"> 14x4",
+      "fill: <path class=\"marca-principal fill-[#435f00] dark:fill-[#acfa04]\"> 4x8",
+      "fill: <path class=\"marca-principal fill-[#435f00] dark:fill-[#acfa04]\"> 14x9",
+      "fill: <path class=\"marca-principal fill-[#435f00] dark:fill-[#acfa04]\"> 11x13"
+    ],
+    "amostras": [
+      null,
+      null,
+      null
+    ]
+  },
+  "08-dashboard-light": {
+    "lima": [
+      "fill: <path class=\"marca-principal fill-[#435f00] dark:fill-[#acfa04]\"> 12x4",
+      "fill: <path class=\"marca-principal fill-[#435f00] dark:fill-[#acfa04]\"> 14x4",
+      "fill: <path class=\"marca-principal fill-[#435f00] dark:fill-[#acfa04]\"> 4x8",
+      "fill: <path class=\"marca-principal fill-[#435f00] dark:fill-[#acfa04]\"> 14x9",
+      "fill: <path class=\"marca-principal fill-[#435f00] dark:fill-[#acfa04]\"> 11x13"
+    ],
+    "amostras": [
+      null,
+      null,
+      null
+    ]
+  },
+  "09-email-confirmacao-light": {
+    "lima": [],
+    "amostras": [
+      null,
+      null,
+      null
+    ]
+  }
+}

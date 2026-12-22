@@ -62,18 +62,6 @@ export const BIBLIOTECA_DE_MODELOS: ModeloDaBiblioteca[] = [
     },
   },
   {
-    id: "lembrete-de-agendamento",
-    titulo: "Lembrete de agendamento",
-    categoria: "Atendimento",
-    descricao: "Envie uma mensagem quando um horário for marcado, antes de uma reunião, avaliação ou consulta.",
-    destaque: true,
-    modelo: {
-      name: "Lembrete de agendamento",
-      trigger_event: "appointment.created",
-      actions: [msg("Olá, {{contact.name}}! Passando para lembrar do seu agendamento.")],
-    },
-  },
-  {
     id: "tarefa-ao-mudar-de-etapa",
     titulo: "Tarefa ao mudar de etapa",
     categoria: "Produtividade",
@@ -111,35 +99,6 @@ export const BIBLIOTECA_DE_MODELOS: ModeloDaBiblioteca[] = [
         msg("Olá, {{contact.name}}! Recebemos o seu contato e já vamos te atender."),
         { type: "wait_for_reply", config: { timeout_minutes: 60 } },
         { ...tarefa("Chamar {{contact.name}}: não respondeu às boas-vindas", 0), only_if: naoRespondeu },
-      ],
-    },
-  },
-  {
-    id: "clinica-reagendar-faltas",
-    titulo: "Reagendar quem faltou",
-    categoria: "Clínica",
-    descricao: "Quando alguém faltar, ofereça novo horário e avise a equipe se não houver resposta em dois dias.",
-    modelo: {
-      name: "Reagendar quem faltou",
-      trigger_event: "appointment.no_show",
-      actions: [
-        msg("Olá, {{contact.name}}! Sentimos sua falta hoje. Quer escolher um novo horário?"),
-        { type: "wait_for_reply", config: { timeout_minutes: 2880 } },
-        { ...tarefa("Ligar para {{contact.name}} e reagendar", 0), only_if: naoRespondeu },
-      ],
-    },
-  },
-  {
-    id: "clinica-retorno-pos-atendimento",
-    titulo: "Acompanhar depois do atendimento",
-    categoria: "Clínica",
-    descricao: "No dia seguinte ao atendimento, pergunte como a pessoa está se sentindo.",
-    modelo: {
-      name: "Acompanhar depois do atendimento",
-      trigger_event: "appointment.completed",
-      actions: [
-        { type: "wait", config: { minutes: 1440 } },
-        msg("Olá, {{contact.name}}! Como você está se sentindo depois do atendimento de ontem?"),
       ],
     },
   },

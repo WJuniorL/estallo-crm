@@ -25,8 +25,6 @@ const POLITICA = "app/legal/privacy/page.tsx";
 
 /** Cada escopo conhecido → o rótulo que a política precisa conter por causa dele. */
 const ESCOPOS_DECLARADOS: Record<string, string> = {
-  "calendar.events": "Google Agenda:",
-  "calendar.readonly": "Google Agenda:",
   adwords: "Google Ads:",
   datamanager: "Google Ads:",
 };
@@ -50,7 +48,7 @@ describe("a política de privacidade cobre os acessos ao Google", () => {
 
   it("a varredura achou os escopos que o produto pede (controle contra zero vacuoso)", () => {
     expect([...pedidos.keys()].sort()).toEqual(
-      expect.arrayContaining(["adwords", "calendar.events", "calendar.readonly", "datamanager"]),
+      expect.arrayContaining(["adwords", "datamanager"]),
     );
   });
 

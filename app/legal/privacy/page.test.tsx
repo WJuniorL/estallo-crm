@@ -36,9 +36,7 @@ describe("/legal/privacy — seção dos dados do Google", () => {
     const texto = container.textContent ?? "";
 
     expect(container.querySelector("#dados-do-google")).not.toBeNull();
-    expect(texto).toContain("9. Dados do Google (Agenda e Google Ads)");
-    expect(texto).toContain("Google Agenda:");
-    expect(texto).toContain("O sistema não lê e-mails");
+    expect(texto).toContain("9. Dados do Google (Google Ads)");
     // Estallo: o produto não usa o Google Meet — a política não o declara.
     expect(texto).not.toContain("Google Meet:");
     expect(texto).toContain("Google Ads:");
@@ -47,7 +45,7 @@ describe("/legal/privacy — seção dos dados do Google", () => {
     expect(texto).toContain("não são usados para treinar modelos de inteligência artificial");
     expect(texto).toContain("Política de Dados de Usuário dos Serviços de API do Google");
     expect(texto).toContain("requisitos de Uso Limitado");
-    expect(texto).toContain("Agenda → Desconectar");
+    expect(texto).toContain("não pede mais acesso à Google Agenda");
 
     const revogar = container.querySelector('a[href="https://myaccount.google.com/permissions"]');
     expect(revogar).not.toBeNull();

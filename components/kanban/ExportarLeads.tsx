@@ -14,7 +14,8 @@ import { DownloadSimple } from "@/lib/ui/icons";
  * (`ids`); sem filtro, o funil inteiro. A planilha tem os cabeçalhos do
  * importador: ajustar e voltar pelo "Importar" funciona.
  */
-export function ExportarLeads({ pipelineId, ids }: { pipelineId: string; ids?: string[] }) {
+/** O gesto de exportar sem o botão: o cabeçalho do funil o usa no menu "⋯", o botão abaixo, onde há espaço. */
+export function useExportarLeads(pipelineId: string, ids?: string[]) {
   const t = useT();
   const [exportando, setExportando] = useState(false);
 
@@ -49,6 +50,12 @@ export function ExportarLeads({ pipelineId, ids }: { pipelineId: string; ids?: s
     }
   }
 
+  return { exportando, exportar };
+}
+
+export function ExportarLeads({ pipelineId, ids }: { pipelineId: string; ids?: string[] }) {
+  const t = useT();
+  const { exportando, exportar } = useExportarLeads(pipelineId, ids);
   return (
     <Button
       variant="outline"

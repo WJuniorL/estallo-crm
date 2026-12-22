@@ -3538,6 +3538,16 @@ Spec: `tests/e2e/departamentos-permissoes.spec.ts`. Evidência: `evidence/depart
 - Tema claro, escuro e celular a 390 px.
 - No banco: `tests/invariants/permissoes-departamentos.test.ts` e `permissoes-varredura.test.ts` (organização sem departamento igual a antes, canal, funil, papel como teto, isolamento entre organizações, paridade TypeScript × SQL).
 
+## J-config-funil — Configurações › Funis: tela nova, um funil por vez `[P1]` (2026-12-21)
+
+Spec: `tests/e2e/config-do-funil.spec.ts`. Evidência: `evidence/config-funil/`. Banco: `tests/invariants/configuracao-de-funil.test.ts` (RLS de `crm_agent_stage_rules`, `fn_pipeline_apply_config` tudo-ou-nada, `fn_agent_copiar_lead` idempotente). Regras do agente: `tests/unit/agent-stage-sync.test.ts`.
+
+- O rascunho só vira dado em «Salvar alterações»; «Descartar» volta ao salvo; o banco não muda antes disso.
+- Arquivar etapa com leads pede o funil e a etapa de destino, mostra a contagem real e só habilita depois de escolher; o salvamento move os leads e arquiva numa transação.
+- Movimentação do agente: «Copiar lead» para outro funil grava a regra; a cópia leva produtos e valor e não se repete na reentrega do mesmo evento.
+- Ganho e perda: o administrador liga/desliga a exigência de motivo da perda por funil; o gerente abre a tela mas só consulta vocabulário e motivos.
+- Claro, escuro e celular a 390 px, sem rolagem lateral.
+
 ## J45 — NPS pós-atendimento: ligar, perguntar, receber a nota sem reabrir a conversa `[P1]` (2026-12-21)
 
 Spec: `tests/e2e/nps-pos-atendimento.spec.ts`. Evidência: `evidence/nps/01-hub-de-analise-com-a-porta.png`, `evidence/nps/02-nps-desligado.png`, `evidence/nps/03-nps-configurado.png`, `evidence/nps/04-nps-salvo.png`, `evidence/nps/05-inbox-antes-de-fechar.png`, `evidence/nps/06-inbox-depois-de-fechar.png`, `evidence/nps/07-central-aviso-de-nota-baixa.png`, `evidence/nps/08-inbox-pergunta-reabriu-a-conversa.png`, `evidence/nps/09-nps-resultado.png`. Regra: `docs/features/nps.md`.

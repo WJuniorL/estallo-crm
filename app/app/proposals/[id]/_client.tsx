@@ -427,7 +427,7 @@ export function ProposalEditorClient({ id, podeEditar, podeRevisar = false }: { 
     <div className="mx-auto w-full max-w-5xl space-y-4 p-6">
       <header>
         <input
-          className="text-2xl font-semibold w-full border rounded-md px-2 py-1"
+          className="borda-interacao text-2xl font-semibold w-full border rounded-md px-2 py-1"
           value={proposta.titulo}
           disabled={!editavel}
           onChange={(e) => setProposta((p) => p && { ...p, titulo: e.target.value })}
@@ -452,7 +452,7 @@ export function ProposalEditorClient({ id, podeEditar, podeRevisar = false }: { 
       <div className="space-y-2">
         <label className="block text-sm font-medium">{t("Condições")}</label>
         <textarea
-          className="w-full rounded-md border p-2 text-sm disabled:bg-muted"
+          className="borda-interacao w-full rounded-md border p-2 text-sm disabled:bg-muted"
           value={proposta.condicoes ?? ""}
           disabled={!editavel}
           onChange={(e) => setProposta((p) => p && { ...p, condicoes: e.target.value || null })}
@@ -465,7 +465,7 @@ export function ProposalEditorClient({ id, podeEditar, podeRevisar = false }: { 
         <label className="block text-sm font-medium">{t("Válido até")}</label>
         <input
           type="date"
-          className="w-full rounded-md border p-2 text-sm disabled:bg-muted"
+          className="borda-interacao w-full rounded-md border p-2 text-sm disabled:bg-muted"
           value={proposta.valid_until ?? ""}
           disabled={!editavel}
           onChange={(e) => setProposta((p) => p && { ...p, valid_until: e.target.value || null })}
@@ -481,7 +481,7 @@ export function ProposalEditorClient({ id, podeEditar, podeRevisar = false }: { 
             min="1"
             max="365"
             step="1"
-            className="w-full rounded-md border p-2 text-sm disabled:bg-muted"
+            className="borda-interacao w-full rounded-md border p-2 text-sm disabled:bg-muted"
             value={proposta.prazo_dias_uteis ?? ""}
             disabled={!editavel}
             onChange={(e) =>
@@ -495,7 +495,7 @@ export function ProposalEditorClient({ id, podeEditar, podeRevisar = false }: { 
             id="forma-de-pagamento"
             type="text"
             maxLength={500}
-            className="w-full rounded-md border p-2 text-sm disabled:bg-muted"
+            className="borda-interacao w-full rounded-md border p-2 text-sm disabled:bg-muted"
             value={proposta.pagamento ?? ""}
             disabled={!editavel}
             onChange={(e) => setProposta((p) => p && { ...p, pagamento: e.target.value || null })}
@@ -572,7 +572,7 @@ export function ProposalEditorClient({ id, podeEditar, podeRevisar = false }: { 
                 <tr key={it.id ?? idx}>
                   <td className="p-3">
                     <input
-                      className="w-full border rounded-md px-2 py-1 text-sm disabled:bg-muted"
+                      className="borda-interacao w-full border rounded-md px-2 py-1 text-sm disabled:bg-muted"
                       value={it.descricao}
                       disabled={!editavel}
                       onChange={(e) => atualizarItem(idx, { descricao: e.target.value })}
@@ -582,7 +582,7 @@ export function ProposalEditorClient({ id, podeEditar, podeRevisar = false }: { 
                   <td className="p-3">
                     <input
                       type="number"
-                      className="w-full border rounded-md px-2 py-1 text-sm text-right disabled:bg-muted"
+                      className="borda-interacao w-full border rounded-md px-2 py-1 text-sm text-right disabled:bg-muted"
                       value={it.quantidade}
                       disabled={!editavel}
                       onChange={(e) => atualizarItem(idx, { quantidade: Number(e.target.value) || 0 })}
@@ -651,7 +651,7 @@ export function ProposalEditorClient({ id, podeEditar, podeRevisar = false }: { 
           <div className="flex-1">
             <input
               type="text"
-              className="w-full rounded-md border px-3 py-2 text-sm"
+              className="borda-interacao w-full rounded-md border px-3 py-2 text-sm"
               placeholder={t("Buscar produto no catálogo…")}
               value={buscaProdutos}
               onChange={(e) => {

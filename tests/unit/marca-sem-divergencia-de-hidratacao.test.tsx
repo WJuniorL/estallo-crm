@@ -55,7 +55,6 @@ import type { ActiveOrg, AuthUser } from "@/lib/auth/types";
 import { MarcaDaInstalacaoProvider } from "@/lib/branding/contexto";
 
 vi.mock("next/navigation", () => ({ usePathname: () => "/app/ai/agents" }));
-vi.mock("@/app/actions/shell/toggleSidebar", () => ({ toggleSidebar: vi.fn() }));
 vi.mock("@/hooks/i18n/useT", () => ({ useT: () => (chave: string) => chave }));
 // Buscam estado do servidor e não falam de marca — fora do que se mede aqui.
 vi.mock("@/components/connections/ConnectionHealthDot", () => ({
@@ -64,6 +63,7 @@ vi.mock("@/components/connections/ConnectionHealthDot", () => ({
 // O contador de casos lê a fila pelo React Query; aqui não há provider, e o
 // número não é o objeto destes casos (o dele mora em contador-de-casos.test.tsx).
 vi.mock("@/components/shell/ContadorDeCasos", () => ({ ContadorDeCasos: () => null }));
+vi.mock("@/components/shell/ContadorDeTarefas", () => ({ ContadorDeTarefas: () => null }));
 vi.mock("@/components/shell/ContadorDaFila", () => ({ ContadorDaFila: () => null }));
 vi.mock("@/components/shell/VersionFooter", () => ({ VersionFooter: () => null }));
 
@@ -127,8 +127,8 @@ afterEach(() => {
 
 describe("a marca não diverge entre o SSR e a hidratação", () => {
   it("a barra lateral renderiza IGUAL com e sem a marca no ambiente do navegador", () => {
-    const noServidor = renderComAmbiente(undefined, <Sidebar collapsed={false} />);
-    const noNavegador = renderComAmbiente(PUBLIC_ENV_DO_NAVEGADOR, <Sidebar collapsed={false} />);
+    const noServidor = renderComAmbiente(undefined, <Sidebar />);
+    const noNavegador = renderComAmbiente(PUBLIC_ENV_DO_NAVEGADOR, <Sidebar />);
 
     expect(
       noServidor,
@@ -154,7 +154,7 @@ describe("a marca não diverge entre o SSR e a hidratação", () => {
     // Sem este caso, os dois de cima passariam num componente que nunca mostra
     // logo nenhum — dois vazios são iguais. O que se afirma aqui é que a marca
     // do contexto ALCANÇA a tela: o `<img>` do banco está no HTML dos dois lados.
-    const noServidor = renderComAmbiente(undefined, <Sidebar collapsed={false} />);
+    const noServidor = renderComAmbiente(undefined, <Sidebar />);
 
     expect(noServidor).toContain(`src="${MARCA_DO_BANCO.logoUrl}"`);
     expect(noServidor).toContain(`alt="${MARCA_DO_BANCO.name}"`);

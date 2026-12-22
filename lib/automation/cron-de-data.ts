@@ -16,7 +16,7 @@
  * (`lib/auth/cron-auth.ts`), que já é a fonte do resto dos crons — o segredo
  * duplicado neste arquivo concordaria com ele só até a primeira mudança.
  */
-import { partesNoFuso } from "@/lib/agenda/fuso";
+import { partesNoFuso } from "@/lib/tempo/fuso";
 
 /** Fuso de quem não declarou o seu — o mesmo padrão do resto do produto. */
 export const FUSO_PADRAO = "America/Sao_Paulo";

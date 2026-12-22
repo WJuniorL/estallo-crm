@@ -22,7 +22,6 @@ import { useT } from "@/hooks/i18n/useT";
 import { telaFechada } from "@/lib/permissoes/modulos";
 
 interface AppShellProps {
-  sidebarCollapsed: boolean;
   /**
    * A pessoa pode atender (agent+)? Vem do papel resolvido no layout, e não de
    * uma consulta desta casca.
@@ -36,7 +35,7 @@ interface AppShellProps {
   children: ReactNode;
 }
 
-export function AppShell({ sidebarCollapsed, podeAtender, semCoins = false, children }: AppShellProps) {
+export function AppShell({ podeAtender, semCoins = false, children }: AppShellProps) {
   useInboundMessageAlerts();
   useInboundCallAlerts();
   useCrmAlerts();
@@ -86,7 +85,7 @@ export function AppShell({ sidebarCollapsed, podeAtender, semCoins = false, chil
     <div className="flex min-h-[calc(100dvh-var(--faixas-topo,0px))] w-full bg-background">
       <BarraDeProgressoNavegacao />
       <div className="hidden md:block">
-        <Sidebar collapsed={sidebarCollapsed} />
+        <Sidebar />
       </div>
       {/*
         `min-w-0` é o que permite a coluna de conteúdo ENCOLHER. Um flex item

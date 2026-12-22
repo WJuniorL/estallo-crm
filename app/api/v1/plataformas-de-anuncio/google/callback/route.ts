@@ -26,7 +26,7 @@ import { NextResponse, type NextRequest } from "next/server";
 import { audit } from "@/lib/audit";
 import { env } from "@/lib/env";
 import { logger } from "@/lib/logger";
-import { NOME_DO_VINCULO, vinculoConfere } from "@/lib/agenda/google/vinculo";
+import { NOME_DO_VINCULO, vinculoConfere } from "@/lib/plataformas-de-anuncio/google/vinculo";
 import { supportCallbackWriteAllowed } from "@/lib/impersonate/support";
 import { CAMINHO_DO_CALLBACK, configuracaoDoGoogleAds } from "@/lib/plataformas-de-anuncio/google/config";
 import { verificarEstado } from "@/lib/plataformas-de-anuncio/google/estado";

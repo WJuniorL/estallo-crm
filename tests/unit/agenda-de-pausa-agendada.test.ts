@@ -38,7 +38,7 @@
  *     nem fala, e a cerca `cron-respeita-org-operante` exige o filtro real.
  *
  * E a borda do critério 7: a janela é montada a partir da HORA DE PAREDE no
- * fuso DA ORGANIZAÇÃO (lib/agenda/fuso), atravessando a virada de horário de
+ * fuso DA ORGANIZAÇÃO (lib/tempo/fuso), atravessando a virada de horário de
  * verão de São Paulo (2018-11-04) — o instante final tem de ser o daquele fuso,
  * e NUNCA o de ler a mesma hora como UTC (asserção de DESIGUALDADE explícita).
  */
@@ -62,7 +62,7 @@ import {
   canalElegivelParaPausa,
   canalElegivelParaRetomada,
 } from "@/lib/channels/agenda-de-pausa";
-import { instanteDe } from "@/lib/agenda/fuso";
+import { instanteDe } from "@/lib/tempo/fuso";
 import { aplicarAgendas, GET } from "@/app/api/v1/cron/channel-pause-scheduler/route";
 
 const ORG = "11111111-1111-4111-8111-111111111111";

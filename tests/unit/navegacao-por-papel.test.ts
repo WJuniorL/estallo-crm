@@ -15,7 +15,7 @@ describe("telas por papel", () => {
   });
 
   it("o somente leitura não vê o que as rotas recusam a ele", () => {
-    for (const href of ["/app/templates", "/app/radar", "/app/dashboard", "/app/metrics", "/app/ai/inbox", "/app/ai/proposals"]) {
+    for (const href of ["/app/templates", "/app/dashboard", "/app/metrics", "/app/ai/inbox", "/app/ai/proposals"]) {
       expect(veem("viewer")).not.toContain(href);
       expect(veem("agent")).toContain(href);
     }

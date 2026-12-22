@@ -26,7 +26,7 @@ function leitor(rows = [ID], falha = false, pipelineVisible = true) {
   return { client, queries };
 }
 describe("destinos da Central", () => {
-  it("aviso Meet abre só compromisso visível ao agente e mantém os vetos do resolvedor", async () => {
+  it("aviso Meet abre Contatos só com compromisso visível ao agente e mantém os vetos do resolvedor", async () => {
     for (const [role, rows, failure, state] of [
       ["agent", [ID], false, "disponivel"],
       ["viewer", [ID], false, "sem_permissao"],
@@ -36,7 +36,7 @@ describe("destinos da Central", () => {
       const l = leitor([...rows], failure);
       const [item] = await resolverDestinosDosAvisos(l.client, ORG, role, [aviso("other", "appointment")]);
       expect(item?.destination.estado).toBe(state);
-      if (state === "disponivel") expect(item?.destination).toMatchObject({ href: `/app/agenda?compromisso=${ID}`, rotulo: "Abrir compromisso" });
+      if (state === "disponivel") expect(item?.destination).toMatchObject({ href: "/app/contacts", rotulo: "Abrir Contatos" });
       else expect(item?.destination).not.toHaveProperty("href");
       expect(l.queries).toEqual(role === "viewer" ? [] : [{ table: "calendar_appointments", org: ORG, ids: [ID] }]);
     }
@@ -50,7 +50,7 @@ describe("destinos da Central", () => {
     ["handoff", "conversation", `/app/inbox/${ID}`], ["job_dead", "conversation", `/app/inbox/${ID}`],
     ["handoff", "contact", `/app/contacts/${ID}`], ["other", "lead", `/app/pipelines/${PIPELINE}?lead=${ID}`],
     ["qr_rescan", "channel_session", "/app/connections"], ["conhecimento_nao_indexado", "ai_knowledge_source", "/app/ai/knowledge/sources"],
-    ["other", "agenda_reminder_sender", "/app/settings/tenant/agenda"],
+    ["other", "agenda_reminder_sender", "/app/connections"],
     // O caso aberto na Central, na hora (`lib/escalacao/caso-na-central.handler.ts`).
     ["other", "agent_case", `/app/ai/cases?caso=${ID}`],
   ])("%s/%s abre somente contexto real", async (kind, ref, href) => {

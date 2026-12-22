@@ -126,7 +126,7 @@ export function ListaDoFunil({ pipelineId, pipeline, stages, leads, selectedIds,
 
   return (
     <div className="min-h-0 flex-1 space-y-3 overflow-y-auto" data-testid="lista-do-funil">
-      <Card className="overflow-hidden">
+      <Card className="overflow-clip">
         <Table className="table-fixed min-w-[1040px]">
           <colgroup>
             <col className="w-12" />
@@ -138,7 +138,7 @@ export function ListaDoFunil({ pipelineId, pipeline, stages, leads, selectedIds,
             <col className="w-44" />
             <col className="w-36" />
           </colgroup>
-          <TableHeader>
+          <TableHeader className="[&_th]:sticky [&_th]:top-0 [&_th]:z-10 [&_th]:bg-surface">
             <TableRow>
               <TableHead className="w-12">
                 <input

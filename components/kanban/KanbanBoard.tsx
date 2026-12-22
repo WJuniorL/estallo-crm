@@ -75,18 +75,23 @@ function groupLeadsByStage(
   return map;
 }
 
-function BoardSkeleton() {
+export function BoardSkeleton() {
+  const t = useT();
   return (
-    <div className="flex min-h-0 flex-1 gap-3 overflow-x-auto p-4">
-      {[0, 1, 2].map((c) => (
-        <div
-          key={c}
-          className="bg-surface-muted/40 flex w-80 shrink-0 flex-col gap-2 rounded-lg border border-border p-3"
-        >
-          <Skeleton className="h-5 w-32" />
-          {[0, 1, 2, 3].map((i) => (
-            <Skeleton key={i} className="h-24 w-full animate-pulse" />
-          ))}
+    <div
+      className="flex min-h-0 flex-1 gap-3.5 overflow-x-auto px-4 pb-4"
+      role="status"
+      aria-label={t("Carregando…")}
+      data-testid="quadro-carregando"
+    >
+      {[0, 1, 2, 3].map((c) => (
+        <div key={c} className="flex h-full w-[322px] shrink-0 flex-col gap-2.5">
+          <Skeleton className="h-6 w-40" />
+          <div className="flex min-h-0 flex-1 flex-col gap-2.5 rounded-[18px] border border-border p-2.5">
+            {[0, 1, 2].map((i) => (
+              <Skeleton key={i} className="h-28 w-full rounded-[14px]" />
+            ))}
+          </div>
         </div>
       ))}
     </div>
@@ -184,7 +189,7 @@ export function KanbanBoard({
     () => new Map((members ?? []).map((m) => [m.user_id, m.full_name])),
     [members],
   );
-  // Esfriando vem do MESMO radar que alimenta /app/radar — o board não
+  // Esfriando vem do motor de risco de `lib/leads/risk-radar` — o board não
   // reclassifica nada (contrato §3.3). `em_voo` fica de fora: a IA já prometeu
   // voltar, então não há decisão pendente para o humano.
   const { data: atRisk } = useAtRiskLeads();
@@ -434,10 +439,10 @@ export function KanbanBoard({
           fora da tela pede rolar o quadro antes. Rolagem lateral própria no
           arraste só se isso pesar no uso. */}
       <div
-        className="flex min-h-0 flex-1 overflow-x-auto overflow-y-hidden px-4 pb-4"
+        className="flex min-h-0 flex-1 overflow-x-auto overflow-y-hidden px-4 pb-1 md:pb-10 [scrollbar-color:var(--color-neutral-400)_var(--color-surface-elevated)]"
         data-quadro-do-funil
       >
-        <div className="flex h-full w-max gap-3">
+        <div className="flex h-full w-max gap-3.5">
           {data.stages.map((stage) => (
             <StageColumn
               key={stage.id}

@@ -54,9 +54,9 @@ describe("CommandPalette", () => {
   it("busca também na descrição, não só no rótulo", async () => {
     const user = userEvent.setup();
     abrir();
-    // Ninguém procura "Radar" por esse nome; procura pelo problema que resolve.
-    await user.type(screen.getByRole("combobox"), "esfriou");
-    expect(screen.getByRole("option", { name: /Radar/ })).toBeTruthy();
+    // Ninguém procura "Conexões" quando quer o número oficial; procura por "oficial".
+    await user.type(screen.getByRole("combobox"), "oficial");
+    expect(screen.getByRole("option", { name: /Conexões/ })).toBeTruthy();
   });
 
   it("o texto de apoio do item destacado usa a cor de frente do destaque, não o cinza", async () => {

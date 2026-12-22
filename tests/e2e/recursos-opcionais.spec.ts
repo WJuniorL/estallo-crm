@@ -130,7 +130,6 @@ test("liga um módulo, a tela diz onde ele aparece, e a porta está lá no CRM",
   await afirmarDonoDoServidor(lerCreds().users.dono!.email);
   await loginComoDono(page, lerCreds());
 
-  const PORTA = "Empresas";
   const chave = page.getByRole("switch", { name: "Empresas e pessoas (venda para empresas)" });
 
   await test.step("a tela diz onde o módulo vai aparecer ANTES de ligar", async () => {
@@ -144,9 +143,9 @@ test("liga um módulo, a tela diz onde ele aparece, e a porta está lá no CRM",
     await esperarModuloNoBanco(false);
     // A frase é o conserto: sem ela o operador liga e não sabe para onde olhar.
     //
-    // ⚠️ O CAMINHO INCLUI O PASSO DO HUB ("Central CRM"), e é isso que a opção B entrega. Este
+    // ⚠️ O CAMINHO INCLUI A ABA ("CRM"), que é o passo do meio. Este
     // regex já ficou velho uma vez: eu mudei o texto da tela e esqueci a spec, então ela cobrava
-    // "CRM › Empresas" e a tela dizia "CRM › Central CRM › Empresas". Teste que afirma texto
+    // "CRM › Empresas" e a tela dizia "Configurações › CRM › Empresas". Teste que afirma texto
     // de tela envelhece junto com a tela.
     //
     // ⚠️ ANCORADA NO MÓDULO, e com `^`. A primeira versão só procurava "Ao ligar,
@@ -156,7 +155,7 @@ test("liga um módulo, a tela diz onde ele aparece, e a porta está lá no CRM",
     // inclusive "Configurações › Dados externos", que é a exceção do grupo do
     // rodapé. Mas asserção que casa com quatro linhas não diz qual delas mediu.
     await expect(
-      page.getByText(/^Ao ligar, aparece no menu em: CRM › Central CRM › Empresas/),
+      page.getByText(/^Ao ligar, aparece no menu em: Configurações › CRM › Empresas/),
     ).toBeVisible();
     await page.screenshot({ path: evidencia("modulo-desligado-diz-onde.png"), fullPage: true });
   });
@@ -168,45 +167,18 @@ test("liga um módulo, a tela diz onde ele aparece, e a porta está lá no CRM",
     // `^` separa os dois estados: "Ao ligar, aparece…" CONTÉM "aparece no menu
     // em:", e sem a âncora o caso de ligado passaria com a frase de desligado.
     await expect(
-      page.getByText(/^Aparece no menu em: CRM › Central CRM › Empresas/),
+      page.getByText(/^Aparece no menu em: Configurações › CRM › Empresas/),
     ).toBeVisible();
     await page.screenshot({ path: evidencia("modulo-ligado-diz-onde.png"), fullPage: true });
   });
 
-  await test.step("⭐ a porta ESTÁ no hub do CRM (\"Central CRM\")", async () => {
-    // Navegação normal, como o operador faz. ⚠️ Este passo NÃO vigia a revalidação do layout:
-    // `page.goto` é carregamento completo, e o hub lê `modulosLigados()` a cada request — ele
-    // ficaria verde com ou sem o `revalidatePath("/app", "layout")`. O que ele mede é o recorte
-    // por módulo chegando à tela que o texto promete.
-    //
-    // ⚠️ A MEDIÇÃO É NO HUB, não no menu lateral — e isso é escolha, não desvio.
-    //
-    // A primeira versão procurava `link "Empresas"` depois de abrir
-    // `/app/companies`, e deu `element(s) not found`. Levantei duas hipóteses e
-    // DERRUBEI as duas, medindo: (a) "o dono não é membro de organização" é falso —
-    // o seed lhe dá `role: "admin"` de organização (`scripts/seed-e2e-credentials.ts`);
-    // (b) "o grupo do menu está colapsado" é falso — `gruposFechados` nasce vazio,
-    // então tudo abre por padrão (`components/shell/Sidebar.tsx`).
-    //
-    // Sem causa provada, não troco um palpite por outro: mudo de INSTRUMENTO. O que
-    // esta jornada precisa provar é "a porta passou a ser oferecida a esta empresa",
-    // e o hub do grupo é a superfície que responde exatamente isso — ele recebe o
-    // mesmo `modulosLigados` que o menu lateral (`app/app/crm/page.tsx` → `NavHub`),
-    // é caminho real de usuário ("Central CRM") e não depende de viewport, de
-    // grupo aberto nem de barra inferior. A rota segue conferida logo abaixo.
-    await page.goto("/app/crm");
+  await test.step("⭐ a porta ESTÁ na aba CRM de Configurações", async () => {
+    // Navegação normal, como o operador faz: a central recebe o mesmo
+    // `modulosLigados` que o menu. A âncora é o `href`, porque o nome acessível
+    // da linha é o título mais a descrição.
+    await page.goto("/app/settings?aba=crm");
     await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
-    // ⚠️ A ÂNCORA É O TÍTULO DO CARD, e as duas correções aqui vieram de medição.
-    //
-    // 1. `name: "Empresas"` sem `exact` casa por SUBSTRING e sem distinguir maiúsculas — e o card
-    //    "Prospecção" tem descrição "Busque EMPRESAS e conduza abordagens graduais com IA". Este
-    //    passo positivo ficava VERDE com o módulo desligado: a prova não provava nada.
-    // 2. Com `exact: true`, o `link` deixa de casar: o nome acessível do card do hub é o título
-    //    MAIS a descrição ("Empresas Cadastro B2B — razão social, CNPJ e decisores."). O que tem
-    //    nome exato é o `heading` de nível 3 dentro dele, como o snapshot da falha mostrou.
-    await expect(
-      page.getByRole("heading", { level: 3, name: PORTA, exact: true }),
-    ).toBeVisible();
+    await expect(page.locator('main a[href="/app/companies"]')).toBeVisible();
 
     // E a rota abre de verdade — o gate do layout (`notFound()` com o módulo
     // desligado) não a está barrando.
@@ -222,10 +194,8 @@ test("liga um módulo, a tela diz onde ele aparece, e a porta está lá no CRM",
     await expect(chave).toHaveAttribute("aria-checked", "false");
     await esperarModuloNoBanco(false);
 
-    await page.goto("/app/crm");
-    // A mesma âncora do passo positivo, para os dois lados usarem a mesma régua. O `Received: 1`
-    // da rodada anterior era o card "Prospecção" casando por substring — foi ele que me fez
-    // perseguir três hipóteses erradas sobre revalidação e corrida de estado.
-    await expect(page.getByRole("heading", { level: 3, name: PORTA, exact: true })).toHaveCount(0);
+    await page.goto("/app/settings?aba=crm");
+    await expect(page.locator('main a[href="/app/tasks"]')).toBeVisible();
+    await expect(page.locator('main a[href="/app/companies"]')).toHaveCount(0);
   });
 });

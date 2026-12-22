@@ -80,6 +80,24 @@ const EXTENSOES = [".ts", ".tsx", ".sql", ".md", ".sh", ".yml", ".yaml", ".json"
  * reprovando.
  */
 const REMOVIDOS_DE_PROPOSITO = new Set([
+  // A tela da Agenda saiu do produto (12/2026); as migrations aplicadas e o MANIFEST ainda a citam.
+  "app/api/v1/agenda/agendamentos/_handler.ts",
+  "app/api/v1/agenda/agendamentos/route.ts",
+  "app/api/v1/cron/agenda-google-sync/route.ts",
+  "app/api/v1/cron/agenda-reminder/route.test.ts",
+  "app/api/v1/cron/agenda-reminder/route.ts",
+  "app/app/agenda/_client.tsx",
+  "app/app/agenda/page.tsx",
+  "components/agenda/paleta.ts",
+  "lib/agenda/aviso-do-compromisso-lembrete.test.ts",
+  "lib/agenda/google/estado.ts",
+  "lib/agenda/google/evento.ts",
+  "tests/api/agenda-cancelar-agenda-do-colega.test.ts",
+  "tests/e2e/agenda-ocupacao-do-google-na-grade.spec.ts",
+  "tests/invariants/cliente-nasce-do-agendamento.test.ts",
+  "tests/invariants/reenviar-o-link-e-acao-propria.test.ts",
+  "tests/unit/agenda-dos-colegas-e-opcao-da-org.test.ts",
+  "tests/unit/ocupacao-do-google-nao-expoe-titulo.test.ts",
   // Motor de Follow-up removido (unificação das automações, 17/12/2026): as migrations aplicadas e o MANIFEST ainda os citam.
   "lib/followup/agent-followup-gate.ts",
   "lib/followup/reactivity.ts",

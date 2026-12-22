@@ -183,13 +183,12 @@ describe("os caminhos de envio passam pelo proxy", () => {
     expect(isPublicPath("/api/v1/conversations/abc-123/media")).toBe(true);
   });
 
-  it("libera as rotas de configuração de IA/follow-up/agenda (issue #1875)", () => {
+  it("libera as rotas de configuração de IA/follow-up (issue #1875)", () => {
     expect(isPublicPath("/api/v1/ai/agents")).toBe(true);
     expect(
       isPublicPath("/api/v1/ai/agents/11111111-1111-4111-8111-111111111111/versions"),
     ).toBe(true);
     expect(isPublicPath("/api/v1/prospecting")).toBe(true);
-    expect(isPublicPath("/api/v1/agenda/tipos")).toBe(true);
   });
 
   it("libera versão, publicação e teste do agente (issue #2052)", () => {
@@ -215,8 +214,6 @@ describe("os caminhos de envio passam pelo proxy", () => {
     // prospecting: só a raiz; os irmãos de /agents (chat, prepare, session) seguem só-sessão.
     expect(isPublicPath("/api/v1/prospecting/agents")).toBe(false);
     expect(isPublicPath("/api/v1/prospecting/agents/chat")).toBe(false);
-    // agenda/tipos: o irmão /reativar segue só-sessão.
-    expect(isPublicPath("/api/v1/agenda/tipos/reativar")).toBe(false);
   });
 
   it("não dá carona a sub-paths que não têm suporte a Bearer", () => {

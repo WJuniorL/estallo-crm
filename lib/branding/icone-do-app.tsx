@@ -81,13 +81,19 @@ export async function gerarIconeDoApp(
             width={Math.round(lado * 0.78)}
             height={Math.round(lado * 0.78)}
           >
-            {SIMBOLO.paths.map((traco, indice) => (
-              <path
-                key={indice}
-                d={traco.d}
-                fill={traco.papel === "verde" ? "#10ba84" : CORES_DA_MARCA.claro.simbolo}
-              />
-            ))}
+            <g transform={SIMBOLO.transform}>
+              {SIMBOLO.paths.map((traco, indice) => (
+                <path
+                  key={indice}
+                  d={traco.d}
+                  fill={
+                    traco.papel === "raio"
+                      ? CORES_DA_MARCA.claro.raio
+                      : CORES_DA_MARCA.claro.simbolo
+                  }
+                />
+              ))}
+            </g>
           </svg>
         ) : (
           (letraDoIcone(marca.nome) ?? "")

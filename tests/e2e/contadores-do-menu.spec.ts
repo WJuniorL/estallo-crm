@@ -1,8 +1,8 @@
 /**
  * OS CONTADORES DO MENU — a prova pela tela (DoD 12).
  *
- * O que muda para quem opera: "Casos" sobe para o menu da IA com o número de
- * casos em que a IA espera uma PESSOA, e "Inbox" ganha o número de conversas
+ * O que muda para quem opera: a linha "Casos", em Configurações, mostra o
+ * número de casos em que a IA espera uma PESSOA, e "Inbox", no menu, leva o número de conversas
  * que esperam uma pessoa (a aba Fila). Medido numa loja que vende pelo
  * WhatsApp: a IA abriu um caso e passou duas conversas para a equipe numa
  * manhã, e o dono só soube abrindo cada tela e procurando.
@@ -18,8 +18,7 @@
  *   4. O selo mora DENTRO do item e não quebra a linha (a altura do item é a do
  *      vizinho sem selo) — medido por `getBoundingClientRect`, nunca a olho.
  *
- * Que o menu inteiro continua cabendo em 900px com "Casos" no lugar de
- * "Roteadores" é o `navegacao.spec.ts` que mede.
+ * Que o menu inteiro cabe em 900px é o `navegacao.spec.ts` que mede.
  *
  * Semeia o PRÓPRIO estado pelo service role (canal, contato, conversa escalada
  * e caso) e apaga tudo no fim: a organização de teste é compartilhada, e uma
@@ -148,8 +147,6 @@ async function abrirCasos(page: Page, casoVisivel: boolean): Promise<void> {
   let ultimo = "";
   for (let tentativa = 1; tentativa <= 3; tentativa++) {
     await page.goto("/app/ai/cases");
-    const grupoDaIA = sidebar(page).getByRole("button", { name: "Agente de IA", exact: true });
-    if ((await grupoDaIA.getAttribute("aria-expanded")) === "false") await grupoDaIA.click();
     try {
       // "Abertos (N)" só aparece com a lista CARREGADA — antes disso, contar
       // itens mediria o esqueleto.
@@ -169,26 +166,6 @@ async function abrirCasos(page: Page, casoVisivel: boolean): Promise<void> {
 function gravarMedidas(nome: string, medidas: Record<string, unknown>): void {
   fs.mkdirSync(EVIDENCIA, { recursive: true });
   fs.writeFileSync(path.join(EVIDENCIA, `${nome}.json`), `${JSON.stringify(medidas, null, 2)}\n`);
-}
-
-/**
- * A folga do menu em 1280×900: distância entre o fim do último grupo e o fim da
- * caixa de conteúdo da `<nav>`. O `scrollHeight` não a revela (é grampeado no
- * `clientHeight` quando cabe) — a régua é a de `docs/testing/user-journey-map.md`,
- * "O menu inteiro cabe na dobra de um notebook?". Informativa: quem REPROVA o
- * menu que rola é `navegacao.spec.ts`.
- */
-async function folgaDoMenu(page: Page): Promise<number> {
-  return page.evaluate(() => {
-    const nav = document.querySelector('nav[aria-label="Navegação principal"]')!;
-    const cs = getComputedStyle(nav);
-    const fimDaCaixa =
-      nav.getBoundingClientRect().bottom -
-      parseFloat(cs.paddingBottom) -
-      parseFloat(cs.borderBottomWidth);
-    const filhos = [...nav.children].map((c) => c.getBoundingClientRect().bottom);
-    return Math.round(fimDaCaixa - Math.max(...filhos));
-  });
 }
 
 /** Medida por ferramenta: o selo dentro do item, sem quebrar a linha. */
@@ -238,7 +215,13 @@ test.describe("contadores do menu", () => {
     // Antes do caso: o número (se houver) é o da lista.
     await abrirCasos(page, false);
     const antes = await casosEsperandoNaTela(page);
-    const seloDeCasos = itemDoMenu(page, "/app/ai/cases").getByTestId("contador-de-casos");
+    const linha = page.locator('a[href="/app/ai/cases"]');
+    const seloDeCasos = linha.getByTestId("contador-de-casos");
+    const abrirAbaDeIA = async () => {
+      await page.goto("/app/settings?aba=ia");
+      await expect(linha).toBeVisible();
+    };
+    await abrirAbaDeIA();
     if (antes === 0) await expect(seloDeCasos, "zero não desenha nada").toHaveCount(0);
     else await expect(seloDeCasos).toHaveText(String(antes), { timeout: ESPERA });
 
@@ -248,24 +231,10 @@ test.describe("contadores do menu", () => {
     await abrirCasos(page, true);
     const comOCaso = await casosEsperandoNaTela(page);
     expect(comOCaso, "o caso semeado entra na lista como esperando uma pessoa").toBe(antes + 1);
+    await abrirAbaDeIA();
     await expect(seloDeCasos).toHaveText(String(comOCaso), { timeout: ESPERA });
 
-    const m = await medirSelo(page, "/app/ai/cases", "contador-de-casos", "/app/ai/agents");
-    expect(m.dentro, "o selo precisa morar dentro do item de Casos").toBe(true);
-    expect(m.alturaDoItem, "o selo não pode quebrar a linha do item").toBe(m.alturaDoVizinho);
-    expect(m.fundo, "o selo precisa ter fundo próprio para ser lido").not.toBe("rgba(0, 0, 0, 0)");
     await captura(page, "01-casos-com-contador");
-    gravarMedidas("medidas-casos", {
-      viewport: "1280x900",
-      casos_esperando_antes: antes,
-      casos_esperando_com_o_caso: comOCaso,
-      selo: m,
-      folga_do_menu_px: await folgaDoMenu(page),
-      menu_rola: await page.evaluate(() => {
-        const nav = document.querySelector('nav[aria-label="Navegação principal"]')!;
-        return nav.scrollHeight > Math.round(nav.getBoundingClientRect().height) + 1;
-      }),
-    });
 
     // O caso fecha: o número desce junto com a lista.
     const { error } = await admin
@@ -277,6 +246,7 @@ test.describe("contadores do menu", () => {
     await abrirCasos(page, false);
     const depois = await casosEsperandoNaTela(page);
     expect(depois).toBe(antes);
+    await abrirAbaDeIA();
     if (depois === 0)
       await expect(seloDeCasos, "zero não desenha nada").toHaveCount(0, { timeout: ESPERA });
     else await expect(seloDeCasos).toHaveText(String(depois), { timeout: ESPERA });
@@ -302,7 +272,7 @@ test.describe("contadores do menu", () => {
     const seloDaFila = itemDoMenu(page, "/app/inbox").getByTestId("contador-da-fila");
     await expect(seloDaFila).toHaveText(String(naAba), { timeout: ESPERA });
 
-    const m = await medirSelo(page, "/app/inbox", "contador-da-fila", "/app/radar");
+    const m = await medirSelo(page, "/app/inbox", "contador-da-fila", "/app/contacts");
     expect(m.dentro, "o selo precisa morar dentro do item de Inbox").toBe(true);
     expect(m.alturaDoItem, "o selo não pode quebrar a linha do item").toBe(m.alturaDoVizinho);
     await captura(page, "03-inbox-com-contador-da-fila");

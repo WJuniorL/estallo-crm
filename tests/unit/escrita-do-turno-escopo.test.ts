@@ -31,8 +31,6 @@ const NEGOCIO_DO_TURNO = "33333333-3333-4333-8333-333333333333";
 const NEGOCIO_DE_B = "44444444-4444-4444-8444-444444444444";
 const CONVERSA_DO_TURNO = "aaaaaaaa-1111-4111-8111-111111111111";
 const CONVERSA_DE_B = "aaaaaaaa-2222-4222-8222-222222222222";
-const COMPROMISSO_DO_TURNO = "cccccccc-1111-4111-8111-111111111111";
-const COMPROMISSO_DE_B = "cccccccc-2222-4222-8222-222222222222";
 const RETORNO_DO_TURNO = "dddddddd-1111-4111-8111-111111111111";
 const RETORNO_DE_B = "dddddddd-2222-4222-8222-222222222222";
 const CASO_DO_TURNO = "bbbbbbbb-1111-4111-8111-111111111111";
@@ -44,10 +42,6 @@ const TABELAS: Record<string, Linha[]> = {
   conversations: [
     { id: CONVERSA_DE_B, organization_id: ORG, contact_id: DE_B },
     { id: CONVERSA_DO_TURNO, organization_id: ORG, contact_id: DO_TURNO },
-  ],
-  calendar_appointments: [
-    { id: COMPROMISSO_DE_B, organization_id: ORG, contact_id: DE_B },
-    { id: COMPROMISSO_DO_TURNO, organization_id: ORG, contact_id: DO_TURNO },
   ],
   cron_jobs: [
     { id: RETORNO_DE_B, organization_id: ORG, contact_id: DE_B, kind: "at", job_kind: "followup_turn" },
@@ -116,15 +110,12 @@ afterEach(() => vi.restoreAllMocks());
 
 /** Ferramenta → como montar os args com um alvo, e os alvos do turno e de B. */
 const CASOS: Array<{ nome: string; args: (alvo: string) => Linha; doTurno: string; deB: string }> = [
-  ...["crm_book_appointment", "crm_find_and_book_appointment", "crm_propose_contact_field", "crm_schedule_followup"].map(
+  ...["crm_propose_contact_field", "crm_schedule_followup"].map(
     (nome) => ({ nome, args: (a: string) => ({ contact_id: a }), doTurno: DO_TURNO, deB: DE_B }),
   ),
   { nome: "crm_start_automation", args: (a) => ({ contact_id: a, automation_id: FUNIL }), doTurno: DO_TURNO, deB: DE_B },
   { nome: "crm_create_lead", args: (a) => ({ contact_id: a, pipeline_id: FUNIL }), doTurno: DO_TURNO, deB: DE_B },
   { nome: "crm_update_lead", args: (a) => ({ lead_id: NEGOCIO_DO_TURNO, contact_id: a }), doTurno: DO_TURNO, deB: DE_B },
-  ...["crm_reschedule_appointment", "crm_cancel_appointment", "crm_confirm_appointment", "crm_set_appointment_outcome"].map(
-    (nome) => ({ nome, args: (a: string) => ({ appointment_id: a }), doTurno: COMPROMISSO_DO_TURNO, deB: COMPROMISSO_DE_B }),
-  ),
   ...[
     "crm_create_conversation_draft",
     "crm_assign_conversation",
@@ -193,7 +184,7 @@ describe("toda escrita montável no turno tem o dono de cada identificador decla
 
 describe("forma do valor num campo declarado", () => {
   it("lista no lugar do id é recusada, não pulada", async () => {
-    const lista = await executar("crm_book_appointment", { contact_id: [DE_B] }, DO_TURNO);
+    const lista = await executar("crm_propose_contact_field", { contact_id: [DE_B] }, DO_TURNO);
     expect(lista.r).toMatchObject({ permitido: false, motivo: "fora_da_conversa" });
     expect(lista.chamou).toBe(false);
   });
@@ -201,7 +192,7 @@ describe("forma do valor num campo declarado", () => {
   it("campo ausente ou nulo não é conferido", async () => {
     const sem = { from: () => { throw new Error("nada a conferir"); } };
     for (const args of [{ contact_id: null }, {}]) {
-      expect(await escritaCabeNoTurno(sem as never, ORG, DO_TURNO, "crm_book_appointment", args)).toEqual({
+      expect(await escritaCabeNoTurno(sem as never, ORG, DO_TURNO, "crm_propose_contact_field", args)).toEqual({
         permitido: true,
       });
     }

@@ -3,7 +3,7 @@ import path from "node:path";
 
 import { describe, expect, it } from "vitest";
 
-import { NAV_DESTINATIONS, NAV_GROUPS } from "@/lib/navigation/registry";
+import { CENTRAL_HREF, NAV_DESTINATIONS } from "@/lib/navigation/registry";
 
 /**
  * O teste que impede a bagunça de voltar.
@@ -32,6 +32,9 @@ const BASE = path.join(RAIZ, "app", "app");
  */
 const NAV_ALLOWLIST: Record<string, string> = {
   "/app": "redirect para /app/inbox — não é tela, é o ponto de entrada",
+  "/app/crm": "redirect para a aba CRM de Configurações; mantido por links salvos",
+  "/app/ai": "redirect para a aba de IA de Configurações; mantido por links salvos",
+  "/app/analise": "redirect para a aba Central de dados de Configurações; mantido por links salvos",
   "/app/automations/new":
     "sub-fluxo de criar automação, alcançado pelo botão dentro da lista de Automações",
   "/app/ai/agents/new":
@@ -69,7 +72,7 @@ function rotasNoDisco(dir: string, prefixo = "/app"): string[] {
 
 const ROTAS = rotasNoDisco(BASE).sort();
 const NO_REGISTRO = new Set(NAV_DESTINATIONS.map((d) => d.href));
-const HUBS = NAV_GROUPS.flatMap((g) => (g.hub ? [g.hub.href] : []));
+const HUBS: string[] = [CENTRAL_HREF];
 
 describe("completude da navegação", () => {
   it("encontrou as rotas do app — se isto zerar, o resto do arquivo não prova nada", () => {

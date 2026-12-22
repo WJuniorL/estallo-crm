@@ -14,8 +14,8 @@ export const PUBLIC_PATHS: RegExp[] = [
   // onde o cookie de sessão (`sameSite: "strict"`) não viaja por definição.
   // Sem esta linha o `proxy` responde 307 para `/login` antes de a rota
   // existir, e o fluxo NUNCA completa: mesma classe medida na v1.8.0, em
-  // produção, com o callback da agenda (`GET /api/v1/agenda/google/callback`
-  // → 401 `unauthenticated`).
+  // produção, com a volta de um consentimento OAuth
+  // (401 `unauthenticated`).
   //
   // A identidade NÃO vem da sessão: vem do `code` que o GoTrue assinou, trocado
   // por sessão DENTRO da rota (`exchangeCodeForSession`), que só fecha se o
@@ -57,19 +57,17 @@ export const PUBLIC_PATHS: RegExp[] = [
   /^\/api\/v1\/system\/relogio\/tick$/,
   // VOLTAS DE CONSENTIMENTO OAuth. O provedor devolve o NAVEGADOR para cá, e
   // essa navegação vem de outro site — o cookie de sessão é `sameSite: "strict"`
-  // e, por definição, não viaja nela. Sem estas duas linhas o `proxy` responde
-  // 401 antes de a rota existir, e o fluxo NUNCA completa: medido na v1.8.0, em
-  // produção, `GET /api/v1/agenda/google/callback` → 401 `unauthenticated`.
+  // e, por definição, não viaja nela. Sem estas linhas o `proxy` responde
+  // 401 antes de a rota existir, e o fluxo NUNCA completa.
   //
   // A identidade não vem da sessão e sim do `state` assinado (HMAC de
   // `INTERNAL_SECRET`), com nonce de uso único; no caso do Google, somado a um
-  // cookie de vínculo `SameSite=Lax` (`lib/agenda/google/vinculo.ts`) que prova
+  // cookie de vínculo `SameSite=Lax` (`lib/plataformas-de-anuncio/google/vinculo.ts`) que prova
   // que o navegador que volta é o que saiu. Mesma natureza de
   // `/api/v1/system/relogio/tick`, logo acima: a auth mora DENTRO da rota.
   //
-  // Ancorados com `$` de propósito — `/^\/api\/v1\/agenda\/google\// deixaria
+  // Ancorados com `$` de propósito — um prefixo sem âncora deixaria
   // qualquer sub-path futuro nascer público de carona.
-  /^\/api\/v1\/agenda\/google\/callback$/,
   // Volta do consentimento do Google Ads. Mesma natureza das duas linhas
   // acima: a identidade vem do `state` assinado
   // (`lib/plataformas-de-anuncio/google/estado.ts`), não da sessão — quem
@@ -108,13 +106,6 @@ export const PUBLIC_PATHS: RegExp[] = [
   // `reactivations`) que `[^/]+$` alcançaria por engano, tornando-os "públicos"
   // (proxy não decide) quando nenhum deles tem suporte a Bearer.
   /^\/api\/v1\/leads\/[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i,
-  // MARCAR/REMARCAR/CANCELAR COMPROMISSO SERVER-TO-SERVER. Mesma dualidade dos
-  // dois de cima: sessão OU Bearer `dsk_…`, resolvidos por `lib/api/auth-dual.ts`
-  // DENTRO da rota (`app/api/v1/agenda/agendamentos/route.ts`, função
-  // `despachar`). `GET` (listar) segue só-sessão — este path cobre os quatro
-  // verbos porque o proxy filtra por PATH, não por método; quem decide o
-  // método é a própria rota, como sempre foi.
-  /^\/api\/v1\/agenda\/agendamentos$/,
   /^\/api\/v1\/conversations\/open-with-contact$/,
   // CRIAÇÃO DE RASCUNHO SUGERIDO SERVER-TO-SERVER (issue #1611). Mesma
   // dualidade da linha acima: sessão OU Bearer `dsk_…` com escopo `mcp:write`,
@@ -126,7 +117,7 @@ export const PUBLIC_PATHS: RegExp[] = [
   // cartão de fidelidade (a única das automações que não é texto) não teria
   // como sair depois do corte de gateway.
   /^\/api\/v1\/conversations\/[^/]+\/media$/,
-  // CONFIGURAÇÃO DE IA, FOLLOW-UP E AGENDA SERVER-TO-SERVER (issue #1875).
+  // CONFIGURAÇÃO DE IA E FOLLOW-UP SERVER-TO-SERVER (issue #1875).
   // Mesma dualidade das linhas acima: sessão OU Bearer `dsk_…`, resolvidos por
   // `lib/api/auth-dual.ts` DENTRO de cada rota (a org sai da linha do token e
   // nunca do body). Quem automatiza a instalação (configuração como código) não
@@ -139,7 +130,6 @@ export const PUBLIC_PATHS: RegExp[] = [
   /^\/api\/v1\/ai\/agents$/,
   /^\/api\/v1\/ai\/agents\/[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}\/versions$/i,
   /^\/api\/v1\/prospecting$/,
-  /^\/api\/v1\/agenda\/tipos$/,
   // VERSÃO, PUBLICAÇÃO E TESTE DO AGENTE SERVER-TO-SERVER (issue #2052).
   // Mesma dualidade das linhas acima: sessão OU Bearer `dsk_…`, resolvidos por
   // `lib/api/auth-dual.ts` DENTRO de cada rota (a org sai da linha do token e

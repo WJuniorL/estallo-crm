@@ -30,7 +30,8 @@ import { type ModoDeEtiqueta, marcadoresEscolhidos } from "@/lib/inbox/marcador-
 import { useAuth } from "@/hooks/auth/AuthProvider";
 import { useContactTagVocabulary } from "@/hooks/contacts/useContactTagVocabulary";
 import { useConversationCounts } from "@/hooks/inbox/useConversationCounts";
-import type { Role, VisibilityMode } from "@/lib/auth/types";
+import { roleAtLeast, type Role, type VisibilityMode } from "@/lib/auth/types";
+import { CampoResponsavel, useNomeDoResponsavel } from "@/components/inbox/FiltroDeResponsavel";
 
 export type InboxTab = "all" | "pending" | "waiting" | "open" | "closed";
 
@@ -74,6 +75,8 @@ export interface InboxFiltersValue {
   onlyGroups?: boolean;
   /** "Minhas": só as atribuídas a mim, em qualquer aba (`assigned_to=me`). */
   onlyMine?: boolean;
+  /** Manager+: só as conversas deste responsável (id do membro). */
+  responsavel?: string;
 }
 
 interface Props {
@@ -86,6 +89,7 @@ interface Props {
 /** O rascunho do popover "Filtrar conversas": só vale no "Aplicar filtros". */
 interface RascunhoDosFiltros {
   onlyMine: boolean;
+  responsavel?: string;
   onlyUnread: boolean;
   onlyGroups: boolean;
   channel_session_id?: string;
@@ -99,14 +103,34 @@ export function InboxFilters({ value, onChange, onAbrirAtalhos }: Props) {
   const [ajudaAberta, setAjudaAberta] = useState(false);
   const [searchInput, setSearchInput] = useState(value.search);
   const tabsListRef = useRef<HTMLDivElement>(null);
-  const [moreTabs, setMoreTabs] = useState({ left: false, right: false });
+  const [moreTabs, setMoreTabs] = useState<{
+    left: boolean;
+    right: boolean;
+    /** O indicador de rolagem, em % da trilha; null = a faixa cabe e não rola. */
+    thumb: { largura: number; inicio: number } | null;
+  }>({ left: false, right: false, thumb: null });
   const updateMoreTabs = useCallback(() => {
     const list = tabsListRef.current;
     if (!list) return;
     const maxScroll = Math.max(0, list.scrollWidth - list.clientWidth);
-    const next = { left: list.scrollLeft > 1, right: list.scrollLeft < maxScroll - 1 };
+    const next = {
+      left: list.scrollLeft > 1,
+      right: list.scrollLeft < maxScroll - 1,
+      thumb:
+        maxScroll > 1
+          ? {
+              largura: Math.round((list.clientWidth / list.scrollWidth) * 1000) / 10,
+              inicio: Math.round((list.scrollLeft / list.scrollWidth) * 1000) / 10,
+            }
+          : null,
+    };
     setMoreTabs((previous) =>
-      previous.left === next.left && previous.right === next.right ? previous : next,
+      previous.left === next.left &&
+      previous.right === next.right &&
+      previous.thumb?.largura === next.thumb?.largura &&
+      previous.thumb?.inicio === next.thumb?.inicio
+        ? previous
+        : next,
     );
   }, []);
   useEffect(() => {
@@ -196,7 +220,10 @@ export function InboxFilters({ value, onChange, onAbrirAtalhos }: Props) {
     tagMode: value.tagMode,
     channel_session_id: value.channel_session_id,
     soMinhas: value.onlyMine,
+    responsavel: value.responsavel,
   });
+  // Filtrar por responsável é de gerente para cima; a rota recusa o resto.
+  const podeFiltrarResponsavel = roleAtLeast(activeOrg?.role, "manager");
 
   const tabs = activeOrg
     ? visibleInboxTabs(activeOrg.role, activeOrg.visibility_mode)
@@ -359,6 +386,7 @@ export function InboxFilters({ value, onChange, onAbrirAtalhos }: Props) {
   const [filtrosAbertos, setFiltrosAbertos] = useState(false);
   const rascunhoDeAgora = (): RascunhoDosFiltros => ({
     onlyMine: value.onlyMine ?? false,
+    responsavel: value.responsavel,
     onlyUnread: value.onlyUnread,
     onlyGroups: value.onlyGroups ?? false,
     channel_session_id: value.channel_session_id,
@@ -376,6 +404,7 @@ export function InboxFilters({ value, onChange, onAbrirAtalhos }: Props) {
     onChange({
       ...value,
       onlyMine: rascunho.onlyMine,
+      responsavel: rascunho.onlyMine ? undefined : rascunho.responsavel,
       onlyUnread: rascunho.onlyUnread,
       onlyGroups: rascunho.onlyGroups,
       channel_session_id: rascunho.channel_session_id,
@@ -392,6 +421,7 @@ export function InboxFilters({ value, onChange, onAbrirAtalhos }: Props) {
     }));
   const filtrosAtivos =
     (value.onlyMine ? 1 : 0) +
+    (value.responsavel ? 1 : 0) +
     (value.onlyUnread ? 1 : 0) +
     (value.onlyGroups ? 1 : 0) +
     (value.channel_session_id ? 1 : 0) +
@@ -500,6 +530,15 @@ export function InboxFilters({ value, onChange, onAbrirAtalhos }: Props) {
               );
             })}
           </TabsList>
+          {/* Indicador discreto de que a faixa rola de lado: só existe quando
+              há overflow, e acompanha a posição. Não é controle (sem clique). */}
+          {moreTabs.thumb && (
+            <div className="ibx-categories-scroll" aria-hidden data-testid="rolagem-das-categorias">
+              <span
+                style={{ width: `${moreTabs.thumb.largura}%`, left: `${moreTabs.thumb.inicio}%` }}
+              />
+            </div>
+          )}
         </Tabs>
         {/* Quando a faixa rola (coluna estreita, zoom alto), as setas levam à
             vizinha escondida — só a do lado em que há aba fora da vista. */}
@@ -578,7 +617,13 @@ export function InboxFilters({ value, onChange, onAbrirAtalhos }: Props) {
                     <input
                       type="checkbox"
                       checked={rascunho.onlyMine}
-                      onChange={(e) => setRascunho((r) => ({ ...r, onlyMine: e.target.checked }))}
+                      onChange={(e) =>
+                        setRascunho((r) => ({
+                          ...r,
+                          onlyMine: e.target.checked,
+                          responsavel: e.target.checked ? undefined : r.responsavel,
+                        }))
+                      }
                     />
                     <span>
                       <User className="ibx-icon" aria-hidden />
@@ -608,6 +653,19 @@ export function InboxFilters({ value, onChange, onAbrirAtalhos }: Props) {
                     </span>
                   </label>
                 </div>
+                {podeFiltrarResponsavel && (
+                  <CampoResponsavel
+                    value={rascunho.responsavel}
+                    onChange={(responsavel) =>
+                      setRascunho((r) => ({
+                        ...r,
+                        responsavel,
+                        // Um responsável escolhido substitui "Minhas".
+                        onlyMine: responsavel ? false : r.onlyMine,
+                      }))
+                    }
+                  />
+                )}
                 {showChannelSwitch && (
                   <div className="ibx-filter-field">
                     <label htmlFor="ibx-filtro-numero">{t("Canais")}</label>
@@ -732,6 +790,12 @@ export function InboxFilters({ value, onChange, onAbrirAtalhos }: Props) {
                 onRemover={() => onChange({ ...value, onlyMine: false })}
               />
             )}
+            {value.responsavel && (
+              <ChipDoResponsavel
+                id={value.responsavel}
+                onRemover={() => onChange({ ...value, responsavel: undefined })}
+              />
+            )}
             {value.onlyUnread && (
               <ChipDoFiltro
                 rotulo={t("Não lidos")}
@@ -795,6 +859,11 @@ export function InboxFilters({ value, onChange, onAbrirAtalhos }: Props) {
       </Dialog>
     </>
   );
+}
+
+// Componente à parte: o hook dos membros só roda quando há responsável filtrado.
+function ChipDoResponsavel({ id, onRemover }: { id: string; onRemover: () => void }) {
+  return <ChipDoFiltro rotulo={useNomeDoResponsavel(id)} onRemover={onRemover} />;
 }
 
 function ChipDoFiltro({ rotulo, onRemover }: { rotulo: string; onRemover: () => void }) {

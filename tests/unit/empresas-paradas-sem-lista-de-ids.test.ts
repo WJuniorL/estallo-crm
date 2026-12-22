@@ -26,7 +26,6 @@ const RAIZ = join(__dirname, "..", "..");
 const CHAMADORES = [
   "lib/campanhas/rodada.ts",
   "lib/prospecting/worker.ts",
-  "app/api/v1/cron/agenda-reminder/route.ts",
   "app/api/v1/cron/kb-conversations-batch/route.ts",
 ] as const;
 
@@ -44,7 +43,6 @@ const FILTRO_NO_BANCO = /\.eq\("organizations\.status",\s*STATUS_OPERANTE\)/;
 const EXIGIDO: Record<(typeof CHAMADORES)[number], RegExp[]> = {
   "lib/campanhas/rodada.ts": [EMBED_INNER, FILTRO_NO_BANCO, /\behOperante\(/],
   "lib/prospecting/worker.ts": [/fn_org_operante\(/],
-  "app/api/v1/cron/agenda-reminder/route.ts": [EMBED_INNER, FILTRO_NO_BANCO, /\behOperante\(/],
   "app/api/v1/cron/kb-conversations-batch/route.ts": [EMBED_INNER, FILTRO_NO_BANCO, /\behOperante\(/],
 };
 

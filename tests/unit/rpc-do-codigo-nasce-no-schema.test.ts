@@ -488,10 +488,8 @@ describe("todo `.rpc(\"nome\")` do código nasce no schema versionado", () => {
     expect(schema.nomes.has("fn_admin_ai_budget_warning_count")).toBe(false);
 
     // `/* */` — a menção existe no arquivo, em bloco, e também não pode contar.
-    const bloco = ler("app/api/v1/agenda/google/callback/route.ts");
-    expect(bloco).toContain("fn_encrypt_oauth");
-    const semBloco = projetar(bloco).codigo;
-    expect(semBloco).not.toContain("fn_encrypt_oauth");
+    const bloco = "/* chama fn_encrypt_oauth */\nconst a = 1;\n";
+    expect(projetar(bloco).codigo).not.toContain("fn_encrypt_oauth");
   });
 
   it("armadilha (2): identificador citado (`\"public\".\"fn_x\"`) segue sendo exercitado", () => {

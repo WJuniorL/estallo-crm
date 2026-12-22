@@ -40,10 +40,10 @@ const Input = React.forwardRef<HTMLInputElement, React.ComponentProps<"input">>(
           "text-base text-text placeholder:text-(--ui-placeholder) md:text-[length:var(--ui-text-body)]",
           "transition-[border-color,background-color] duration-fast ease-out",
           "enabled:hover:border-(--ui-control-border-hover)",
-          "focus-visible:border-(--ui-focus) focus-visible:ring-1 focus-visible:ring-(--ui-focus) focus-visible:outline-hidden",
+          "focus-visible:border-(--color-interaction-border) focus-visible:outline-hidden",
           "file:border-0 file:bg-transparent file:text-sm file:font-medium file:text-text",
           "disabled:cursor-not-allowed disabled:border-(--ui-disabled-border) disabled:bg-(--ui-disabled-bg) disabled:text-(--ui-disabled-fg)",
-          "aria-[invalid=true]:border-(--ui-danger-border) aria-[invalid=true]:focus-visible:ring-(--ui-danger-border) aria-[invalid=true]:enabled:hover:border-(--ui-danger-border)",
+          "aria-[invalid=true]:border-(--ui-danger-border) aria-[invalid=true]:focus-visible:border-(--ui-danger-border) aria-[invalid=true]:enabled:hover:border-(--ui-danger-border)",
           className,
         )}
         ref={ref}

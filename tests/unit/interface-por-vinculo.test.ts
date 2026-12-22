@@ -7,7 +7,7 @@ import {
   interfaceTemDestino,
   lerInterface,
 } from "@/lib/navigation/interface";
-import { sidebarGroups, searchable, hubSections } from "@/lib/navigation/registry";
+import { central, sidebarGroups, searchable } from "@/lib/navigation/registry";
 import { signInviteToken, verifyInviteToken } from "@/lib/auth/invite-token";
 const complete = { preset: "completa" } as const;
 const simplified = { preset: "simplificada" } as const;
@@ -26,7 +26,6 @@ describe("interface por vínculo é apresentação", () => {
     expect(hrefs(simplified)).toEqual(
       expect.arrayContaining([
         "/app/inbox",
-        "/app/agenda",
         "/app/contacts",
         "/app/kanban",
         "/app/tasks",
@@ -39,14 +38,12 @@ describe("interface por vínculo é apresentação", () => {
   });
   it("granular hub-only tem porta, home e busca úteis, sem grupos vazios", () => {
     const settings = interfaceSettingsSchema.parse(granular);
-    expect(sidebarGroups(false, "admin", settings).map((g) => g.group.id)).toEqual([
-      "crm",
-      "organizacao",
-    ]);
+    // Produtos não é item do menu: a porta é a aba CRM de Configurações.
+    expect(sidebarGroups(false, "admin", settings)).toEqual([]);
     expect(
-      hubSections("crm", false, "admin", settings)
-        .flatMap((s) => s.items)
-        .map((d) => d.href),
+      central(false, "admin", settings)
+        .find((a) => a.id === "crm")
+        ?.cartoes.flatMap((c) => c.itens.map((d) => d.href)),
     ).toEqual(["/app/products"]);
     expect(searchable(false, "admin", settings).map((d) => d.href)).toContain("/app/products");
     expect(homeDaInterface(settings, false, "admin")).toBe("/app/products");

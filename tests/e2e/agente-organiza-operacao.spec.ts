@@ -225,6 +225,8 @@ test.describe("o agente organiza a operação e a tela conta quem foi", () => {
       // O nome mora num campo editável (clique para renomear), então `toContainText`
       // olharia rótulo e placeholder e nunca veria o nome. O valor do input é o
       // que o dono da clínica lê na coluna.
+      // A tela de configuração mostra uma etapa por vez no editor: abre a da lista.
+      await linhaDaEtapa.getByRole("button").first().click();
       await expect(page.getByTestId(`nome-${stageId}`)).toHaveValue(ETAPA);
       // O selo é o ponto: sem ele, o dono da clínica vê uma coluna nova no quadro
       // e não tem como saber de onde ela veio.

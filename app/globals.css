@@ -35,64 +35,68 @@
    ───────────────────────────────────────────────────────────────────────── */
 
 :root {
+  /* Borda de interação (hover e foco): verde funcional no claro, Lima no escuro,
+     sempre 1px sólido. Regra e exceções em docs/design-system/. */
+  --color-interaction-border: rgba(67, 95, 0, 0.6);
+  --interaction-border-width: 1px;
   /* Surfaces (light) */
-  --color-bg: #f8fafb;
+  --color-bg: #f5f5fa;
   --color-surface: #ffffff;
-  --color-surface-elevated: #f1f4f6;
-  --color-overlay: rgba(38, 51, 61, 0.42);
+  --color-surface-elevated: #ebebf4;
+  --color-overlay: rgba(1, 0, 15, 0.58);
 
   /* Text (light) */
-  --color-text: #26333d;
-  --color-text-muted: #536573;
-  --color-text-subtle: #647480;
+  --color-text: #161627;
+  --color-text-muted: #57576c;
+  --color-text-subtle: #626276;
 
   /* Borders (light) */
-  --color-border: #e2e7eb;
-  --color-border-strong: #c4cdd4;
+  --color-border: #dddde7;
+  --color-border-strong: #818199;
 
   /* Accent — Estallo Blue (11 stops) */
-  --color-accent-50: #e7f5fc;
-  --color-accent-100: #d9effa;
-  --color-accent-200: #b3e0f3;
-  --color-accent-300: #8fd9f5;
-  --color-accent-400: #54bce8;
-  --color-accent-500: #1099d3;
-  --color-accent-600: #0b6e9a;
-  --color-accent-700: #095a7f;
-  --color-accent-800: #084866;
-  --color-accent-900: #07384f;
-  --color-accent-950: #051e2b;
-  --color-accent: var(--color-accent-600);
+  --color-accent-50: #f6ffe3;
+  --color-accent-100: #ebebf4;
+  --color-accent-200: #dfff99;
+  --color-accent-300: #c4ff45;
+  --color-accent-400: #b8fc24;
+  --color-accent-500: #acfa04;
+  --color-accent-600: #82b902;
+  --color-accent-700: #587800;
+  --color-accent-800: #435f00;
+  --color-accent-900: #314700;
+  --color-accent-950: #1d2b00;
+  --color-accent: var(--color-accent-800);
   --color-accent-fg: #ffffff;
-  --color-accent-text: var(--color-accent);
+  --color-accent-text: #01000f;
   --color-accent-soft: var(--color-accent-100);
-  --color-accent-hover: var(--color-accent-700);
+  --color-accent-hover: var(--color-accent-900);
 
   /* Neutrals — Estallo Ink (11 stops, light) */
-  --color-neutral-50: #f8fafb;
-  --color-neutral-100: #f1f4f6;
-  --color-neutral-200: #e2e7eb;
-  --color-neutral-300: #c4cdd4;
-  --color-neutral-400: #92a0ab;
-  --color-neutral-500: #647480;
-  --color-neutral-600: #536573;
-  --color-neutral-700: #3e4e5a;
-  --color-neutral-800: #34424e;
-  --color-neutral-900: #26333d;
-  --color-neutral-950: #17232c;
+  --color-neutral-50: #f5f5fa;
+  --color-neutral-100: #ebebf4;
+  --color-neutral-200: #dddde7;
+  --color-neutral-300: #bdbdd0;
+  --color-neutral-400: #818199;
+  --color-neutral-500: #626276;
+  --color-neutral-600: #57576c;
+  --color-neutral-700: #3f3f55;
+  --color-neutral-800: #2b2b40;
+  --color-neutral-900: #161627;
+  --color-neutral-950: #01000f;
 
   /* States (light) */
-  --color-success: #087653;
-  --color-success-bg: rgba(90, 138, 95, 0.12);
+  --color-success: #216b40;
+  --color-success-bg: #e4f2e7;
   --color-success-fg: #41673f;
-  --color-warning: #895800;
-  --color-warning-bg: rgba(176, 122, 43, 0.12);
+  --color-warning: #92500b;
+  --color-warning-bg: #fff2dc;
   --color-warning-fg: #875a1a;
-  --color-error: #bc3038;
-  --color-error-bg: rgba(169, 74, 60, 0.12);
+  --color-error: #a72b36;
+  --color-error-bg: #fce9ea;
   --color-error-fg: #8a3a2e;
-  --color-info: #0b6e9a;
-  --color-info-bg: rgba(74, 122, 147, 0.12);
+  --color-info: #315b78;
+  --color-info-bg: #e6edf3;
   --color-info-fg: #355d72;
 
   /* Spacing (4-base) */
@@ -120,11 +124,11 @@
   --radius-full: 9999px;
 
   /* Shadows — desaturated, neutral-based */
-  --shadow-xs: 0 1px 2px 0 rgba(20, 18, 14, 0.04);
-  --shadow-sm: 0 1px 2px 0 rgba(20, 18, 14, 0.05), 0 1px 1px 0 rgba(20, 18, 14, 0.03);
-  --shadow-md: 0 4px 12px -2px rgba(20, 18, 14, 0.06), 0 2px 4px -1px rgba(20, 18, 14, 0.04);
-  --shadow-lg: 0 12px 32px -6px rgba(20, 18, 14, 0.1), 0 4px 12px -2px rgba(20, 18, 14, 0.06);
-  --shadow-xl: 0 24px 48px -12px rgba(20, 18, 14, 0.16), 0 8px 16px -4px rgba(20, 18, 14, 0.08);
+  --shadow-xs: 0 1px 2px 0 rgba(1, 0, 15, 0.05);
+  --shadow-sm: 0 1px 2px 0 rgba(1, 0, 15, 0.06), 0 1px 1px 0 rgba(1, 0, 15, 0.04);
+  --shadow-md: 0 4px 12px -2px rgba(1, 0, 15, 0.08), 0 2px 4px -1px rgba(1, 0, 15, 0.05);
+  --shadow-lg: 0 12px 32px -6px rgba(1, 0, 15, 0.12), 0 4px 12px -2px rgba(1, 0, 15, 0.07);
+  --shadow-xl: 0 24px 48px -12px rgba(1, 0, 15, 0.18), 0 8px 16px -4px rgba(1, 0, 15, 0.09);
 
   /* Density — Aerada */
   --density-row: 56px;
@@ -179,7 +183,7 @@
   --destructive-foreground: #ffffff;
   --border: var(--color-border);
   --input: var(--color-border);
-  --ring: var(--color-accent-600);
+  --ring: var(--color-accent-800);
   --radius: var(--radius-md);
   /* ---- Agenda · cor de pessoa (8 trilhas) ------------------------------
    * Quem é o dono do compromisso é o eixo visual da grade, e a accent NÃO
@@ -195,7 +199,7 @@
    *
    *     versão anterior (azul x petróleo) : 0.0507   <- indistinguíveis
    *     Okabe-Ito, a referência (n=7)     : 0.1558
-   *     esta versão, pior par             : 0.1162
+   *     esta versão, pior par             : 0.1192
    *
    * A régua é a distância OKLab entre os pares, e ela vem da própria
    * referência em vez de um número inventado. Não alcançamos os 0.1558 dela
@@ -232,6 +236,14 @@
   --agenda-pessoa-6: #608bda; /* índigo */
   --agenda-pessoa-7: #7b5bad; /* violeta */
   --agenda-pessoa-8: #cc77b1; /* framboesa */
+
+  /* Estallo v2.3 — sinal (Lima) e tokens novos. O Lima NUNCA carrega informação
+     sozinho (1,28:1 sobre branco): só detalhe pequeno ao lado de texto. */
+  --color-signal: #435f00;
+  --color-disabled: #626276;
+  --color-disabled-bg: #e9e9f0;
+  --color-chart-1: #535a85;
+  --color-chart-2: #587800;
 }
 
 /* ─────────────────────────────────────────────────────────────────────────
@@ -268,48 +280,49 @@
    (lib/branding/css.ts), que só ganha consumidor com a tela de marca.
    ───────────────────────────────────────────────────────────────────────── */
 [data-theme="light"] {
-  --color-bg: #f8fafb;
+  --color-interaction-border: rgba(67, 95, 0, 0.6);
+  --color-bg: #f5f5fa;
   --color-surface: #ffffff;
-  --color-surface-elevated: #f1f4f6;
-  --color-overlay: rgba(38, 51, 61, 0.42);
-  --color-text: #26333d;
-  --color-text-muted: #536573;
-  --color-text-subtle: #647480;
-  --color-border: #e2e7eb;
-  --color-border-strong: #c4cdd4;
-  --color-accent: var(--color-accent-600);
+  --color-surface-elevated: #ebebf4;
+  --color-overlay: rgba(1, 0, 15, 0.58);
+  --color-text: #161627;
+  --color-text-muted: #57576c;
+  --color-text-subtle: #626276;
+  --color-border: #dddde7;
+  --color-border-strong: #818199;
+  --color-accent: var(--color-accent-800);
   --color-accent-fg: #ffffff;
-  --color-accent-text: var(--color-accent);
+  --color-accent-text: #01000f;
   --color-accent-soft: var(--color-accent-100);
-  --color-accent-hover: var(--color-accent-700);
-  --color-neutral-50: #f8fafb;
-  --color-neutral-100: #f1f4f6;
-  --color-neutral-200: #e2e7eb;
-  --color-neutral-300: #c4cdd4;
-  --color-neutral-400: #92a0ab;
-  --color-neutral-500: #647480;
-  --color-neutral-600: #536573;
-  --color-neutral-700: #3e4e5a;
-  --color-neutral-800: #34424e;
-  --color-neutral-900: #26333d;
-  --color-neutral-950: #17232c;
-  --color-success: #087653;
-  --color-success-bg: rgba(90, 138, 95, 0.12);
+  --color-accent-hover: var(--color-accent-900);
+  --color-neutral-50: #f5f5fa;
+  --color-neutral-100: #ebebf4;
+  --color-neutral-200: #dddde7;
+  --color-neutral-300: #bdbdd0;
+  --color-neutral-400: #818199;
+  --color-neutral-500: #626276;
+  --color-neutral-600: #57576c;
+  --color-neutral-700: #3f3f55;
+  --color-neutral-800: #2b2b40;
+  --color-neutral-900: #161627;
+  --color-neutral-950: #01000f;
+  --color-success: #216b40;
+  --color-success-bg: #e4f2e7;
   --color-success-fg: #41673f;
-  --color-warning: #895800;
-  --color-warning-bg: rgba(176, 122, 43, 0.12);
+  --color-warning: #92500b;
+  --color-warning-bg: #fff2dc;
   --color-warning-fg: #875a1a;
-  --color-error: #bc3038;
-  --color-error-bg: rgba(169, 74, 60, 0.12);
+  --color-error: #a72b36;
+  --color-error-bg: #fce9ea;
   --color-error-fg: #8a3a2e;
-  --color-info: #0b6e9a;
-  --color-info-bg: rgba(74, 122, 147, 0.12);
+  --color-info: #315b78;
+  --color-info-bg: #e6edf3;
   --color-info-fg: #355d72;
-  --shadow-xs: 0 1px 2px 0 rgba(20, 18, 14, 0.04);
-  --shadow-sm: 0 1px 2px 0 rgba(20, 18, 14, 0.05), 0 1px 1px 0 rgba(20, 18, 14, 0.03);
-  --shadow-md: 0 4px 12px -2px rgba(20, 18, 14, 0.06), 0 2px 4px -1px rgba(20, 18, 14, 0.04);
-  --shadow-lg: 0 12px 32px -6px rgba(20, 18, 14, 0.1), 0 4px 12px -2px rgba(20, 18, 14, 0.06);
-  --shadow-xl: 0 24px 48px -12px rgba(20, 18, 14, 0.16), 0 8px 16px -4px rgba(20, 18, 14, 0.08);
+  --shadow-xs: 0 1px 2px 0 rgba(1, 0, 15, 0.05);
+  --shadow-sm: 0 1px 2px 0 rgba(1, 0, 15, 0.06), 0 1px 1px 0 rgba(1, 0, 15, 0.04);
+  --shadow-md: 0 4px 12px -2px rgba(1, 0, 15, 0.08), 0 2px 4px -1px rgba(1, 0, 15, 0.05);
+  --shadow-lg: 0 12px 32px -6px rgba(1, 0, 15, 0.12), 0 4px 12px -2px rgba(1, 0, 15, 0.07);
+  --shadow-xl: 0 24px 48px -12px rgba(1, 0, 15, 0.18), 0 8px 16px -4px rgba(1, 0, 15, 0.09);
   --background: var(--color-bg);
   --foreground: var(--color-text);
   --card: var(--color-surface);
@@ -327,7 +340,7 @@
   --destructive-foreground: #ffffff;
   --border: var(--color-border);
   --input: var(--color-border);
-  --ring: var(--color-accent-600);
+  --ring: var(--color-accent-800);
   /* ---- Agenda · cor de pessoa (espelho do :root) -----------------------
    * Espelhado aqui porque o tema escuro sobrescreve estas oito chaves, e
    * `tests/unit/branding-tema-claro-escopavel.test.ts` exige que este bloco
@@ -343,68 +356,79 @@
   --agenda-pessoa-6: #608bda; /* índigo */
   --agenda-pessoa-7: #7b5bad; /* violeta */
   --agenda-pessoa-8: #cc77b1; /* framboesa */
+
+  /* Estallo v2.3 — sinal (Lima) e tokens novos. O Lima NUNCA carrega informação
+     sozinho (1,28:1 sobre branco): só detalhe pequeno ao lado de texto. */
+  --color-signal: #435f00;
+  --color-disabled: #626276;
+  --color-disabled-bg: #e9e9f0;
+  --color-chart-1: #535a85;
+  --color-chart-2: #587800;
 }
 
 [data-theme="dark"] {
+  --color-interaction-border: rgba(172, 250, 4, 0.6);
   /* Surfaces (dark — drawn) */
-  --color-bg: #17232c;
-  --color-surface: #26333d;
-  --color-surface-elevated: #34424e;
-  --color-overlay: rgba(0, 0, 0, 0.55);
+  --color-bg: #01000f;
+  --color-surface: #111022;
+  --color-surface-elevated: #1b1b31;
+  --color-overlay: rgba(0, 0, 0, 0.65);
 
   /* Text (dark) */
-  --color-text: #f8fafb;
-  --color-text-muted: #c4cdd4;
-  --color-text-subtle: #aebdc8;
+  --color-text: #f5f5fa;
+  --color-text-muted: #c5c5d7;
+  --color-text-subtle: #adadc5;
 
   /* Borders (dark) */
-  --color-border: #3e4e5a;
-  --color-border-strong: #536573;
+  --color-border: #36364e;
+  --color-border-strong: #9494ad;
 
   /* Accent stays same hex stops; default shifts up for dark contrast */
-  --color-accent-50: #e7f5fc;
-  --color-accent-100: #d9effa;
-  --color-accent-200: #b3e0f3;
-  --color-accent-300: #8fd9f5;
-  --color-accent-400: #54bce8;
-  --color-accent-500: #1099d3;
-  --color-accent-600: #0b6e9a;
-  --color-accent-700: #085a7f;
-  --color-accent-800: #084866;
-  --color-accent-900: #07384f;
-  --color-accent-950: #051e2b;
+  --color-accent-50: #f6ffe3;
+  --color-accent-100: #ebebf4;
+  --color-accent-200: #dfff99;
+  --color-accent-300: #c4ff45;
+  --color-accent-400: #b8fc24;
+  --color-accent-500: #acfa04;
+  --color-accent-600: #82b902;
+  --color-accent-700: #587800;
+  --color-accent-800: #435f00;
+  --color-accent-900: #314700;
+  --color-accent-950: #1d2b00;
   --color-accent: var(--color-accent-700);
-  --color-accent-text: #8fd9f5;
+  /* Lima é só detalhe (barra do item ativo, sublinhado, sinal): texto e ícone
+     de realce no escuro são neutros — decisão do dono, 2026-12-21. */
+  --color-accent-text: var(--color-text);
   /* Estallo: texto BRANCO sobre o azul em qualquer tema (decisão do dono, 2026-10-14 — legibilidade percebida acima da razão de contraste). */
   --color-accent-fg: #ffffff;
-  --color-accent-soft: rgba(84, 188, 232, 0.16);
+  --color-accent-soft: rgba(167, 172, 221, 0.16);
   --color-accent-hover: var(--color-accent-800);
 
   /* Neutrals — Estallo Ink (11 stops, dark) */
-  --color-neutral-50: #f8fafb;
-  --color-neutral-100: #f1f4f6;
-  --color-neutral-200: #c4cdd4;
-  --color-neutral-300: #92a0ab;
-  --color-neutral-400: #647480;
-  --color-neutral-500: #536573;
-  --color-neutral-600: #3e4e5a;
-  --color-neutral-700: #34424e;
-  --color-neutral-800: #26333d;
-  --color-neutral-900: #17232c;
-  --color-neutral-950: #101820;
+  --color-neutral-50: #f5f5fa;
+  --color-neutral-100: #ebebf4;
+  --color-neutral-200: #c5c5d7;
+  --color-neutral-300: #adadc5;
+  --color-neutral-400: #9494ad;
+  --color-neutral-500: #626276;
+  --color-neutral-600: #36364e;
+  --color-neutral-700: #1b1b31;
+  --color-neutral-800: #111022;
+  --color-neutral-900: #01000f;
+  --color-neutral-950: #000000;
 
   /* States (dark) */
-  --color-success: #52d6a6;
-  --color-success-bg: rgba(82, 214, 166, 0.18);
-  --color-success-fg: #8fd9f5;
-  --color-warning: #f7c46c;
-  --color-warning-bg: rgba(208, 148, 85, 0.18);
+  --color-success: #a4dfb4;
+  --color-success-bg: #1d4432;
+  --color-success-fg: #a4dfb4;
+  --color-warning: #ffd091;
+  --color-warning-bg: #503a23;
   --color-warning-fg: #e0ad77;
-  --color-error: #ff8e95;
-  --color-error-bg: rgba(200, 114, 99, 0.18);
+  --color-error: #ffaab1;
+  --color-error-bg: #512d39;
   --color-error-fg: #e3a193;
-  --color-info: #8fd9f5;
-  --color-info-bg: rgba(125, 169, 191, 0.18);
+  --color-info: #aed3f0;
+  --color-info-bg: #203747;
   --color-info-fg: #9bbfd2;
 
   /* Shadows — heavier in dark */
@@ -432,7 +456,7 @@
   --destructive-foreground: #ffffff;
   --border: var(--color-border);
   --input: var(--color-border);
-  --ring: var(--color-accent-400);
+  --ring: var(--color-text-muted);
   /* ---- Agenda · cor de pessoa (tema escuro) ----------------------------
    * Mais claras e menos saturadas que as do claro: sobre `#17232c` a versão
    * escura de cada matiz sumiria. Mesma ordem, mesmos nomes.
@@ -445,6 +469,13 @@
   --agenda-pessoa-6: #6c97e7;
   --agenda-pessoa-7: #be9ef6;
   --agenda-pessoa-8: #cc77b1;
+
+  /* Estallo v2.3 — sinal (Lima) e tokens novos. */
+  --color-signal: #acfa04;
+  --color-disabled: #bdbdd0;
+  --color-disabled-bg: #323247;
+  --color-chart-1: #acafcf;
+  --color-chart-2: #587800;
 }
 
 /* ─────────────────────────────────────────────────────────────────────────
@@ -488,12 +519,12 @@
   --color-text-muted: var(--color-text-muted);
   --color-text-subtle: var(--color-text-subtle);
 
-  /* Accent — Estallo Blue */
+  /* Accent — verde funcional (DS v2.3) */
   --color-accent: var(--color-accent);
   --color-accent-foreground: var(--color-accent-fg);
   --color-accent-soft: var(--color-accent-soft);
-  /* Texto azul legível nos dois temas (no escuro, #8fd9f5): use `text-accent-text`,
-     nunca `text-accent` — no escuro o `accent` é o azul de FUNDO (#085a7f) e some
+  /* Texto legível nos dois temas (no escuro, Lima #acfa04): use `text-accent-text`,
+     nunca `text-accent` — no escuro o `accent` é o verde de FUNDO (#587800) e some
      sobre o painel e sobre o `accent-soft` do hover. */
   --color-accent-text: var(--color-accent-text);
   --color-accent-hover: var(--color-accent-hover);
@@ -508,6 +539,12 @@
   --color-accent-800: var(--color-accent-800);
   --color-accent-900: var(--color-accent-900);
   --color-accent-950: var(--color-accent-950);
+  /* Sinal (Lima) e tokens novos do DS v2.3 */
+  --color-signal: var(--color-signal);
+  --color-disabled: var(--color-disabled);
+  --color-disabled-bg: var(--color-disabled-bg);
+  --color-chart-1: var(--color-chart-1);
+  --color-chart-2: var(--color-chart-2);
 
   /* Neutrals — Estallo Ink */
   --color-neutral-50: var(--color-neutral-50);
@@ -613,6 +650,24 @@
 
 /* `duration-*` não tem espaço de tema no v4 (o `transitionDuration` do v3 não
    tem equivalente em `@theme`), então o apelido vira utilitário explícito. */
+/* Campo escrito à mão com borda própria: mesma resposta de `components/ui/input.tsx`.
+   O `select` não tem cursor de texto, então no claro ganha o contorno neutro. */
+@utility borda-interacao {
+  transition: border-color var(--duration-fast) ease-out;
+  @media (hover: hover) {
+    &:enabled:not([aria-invalid="true"]):hover {
+      border-color: var(--color-interaction-border);
+    }
+  }
+  &:focus-visible:not([aria-invalid="true"]) {
+    border-color: var(--color-interaction-border);
+    outline: 2px solid transparent;
+  }
+  &:is(select):focus-visible {
+    outline: var(--interaction-border-width) solid var(--ui-focus-complement);
+    outline-offset: 2px;
+  }
+}
 @utility duration-fast {
   transition-duration: var(--duration-fast);
 }
@@ -837,14 +892,14 @@
     color: var(--color-accent-50);
   }
 
-  /* Focus ring: Sage 500/400, 2px with offset */
+  /* Focus ring: verde funcional no claro, Lima no escuro (DS v2.3), 2px com offset */
   :focus-visible {
-    outline: 2px solid var(--color-accent-600);
+    outline: 2px solid var(--color-accent-800);
     outline-offset: 2px;
     border-radius: var(--radius-sm);
   }
   [data-theme="dark"] :focus-visible {
-    outline-color: var(--color-accent-400);
+    outline-color: var(--ring);
   }
 
   /* Modo de alto contraste do sistema (Windows High Contrast / forced-colors).
@@ -1526,8 +1581,8 @@
 
 /* Identidade da plataforma: fundos operacionais sóbrios e navegação Ink. */
 :root {
-  --color-brand: #1099d3;
-  --color-brand-green: #10ba84;
+  --color-brand: #435f00;
+  --color-brand-green: #587800;
 }
 h1,
 h2,
@@ -1537,142 +1592,163 @@ h4 {
 }
 .estallo-navigation,
 [data-estallo-navigation] {
-  --color-text: #f8fafb;
-  --color-text-muted: #c4cdd4;
-  --color-text-subtle: #a7b4bf;
-  --color-border: #3e4e5a;
-  --color-accent: #0b6e9a;
-  --color-accent-hover: #095a7f;
+  --color-signal: #acfa04;
+  --color-interaction-border: rgba(172, 250, 4, 0.6);
+  --ui-control-border-hover: var(--color-interaction-border);
+  --ui-focus-complement: transparent;
+  --color-text: #f5f5fa;
+  --color-text-muted: #c5c5d7;
+  --color-text-subtle: #adadc5;
+  --color-border: #36364e;
+  --color-accent: #587800;
+  --color-accent-hover: #435f00;
   --color-accent-fg: #ffffff;
-  --color-accent-soft: #34424e;
-  --ring: #54bce8;
-  --color-bg: #26333d;
-  --color-surface: #26333d;
-  --color-surface-elevated: #34424e;
-  --muted-foreground: #c4cdd4;
-  --foreground: #f8fafb;
-  --border: #3e4e5a;
-  --background: #26333d;
-  background: #26333d;
-  color: #f8fafb;
+  --color-accent-soft: rgba(167, 172, 221, 0.16);
+  --ring: #c5c5d7;
+  --color-accent-text: #f5f5fa;
+  --color-bg: #01000f;
+  --color-surface: #01000f;
+  --color-surface-elevated: #1b1b31;
+  --muted-foreground: #c5c5d7;
+  --foreground: #f5f5fa;
+  --border: #36364e;
+  --background: #01000f;
+  background: #01000f;
+  color: #f5f5fa;
   color-scheme: dark;
 }
 .estallo-navigation .marca-nome,
 [data-estallo-navigation] .marca-nome {
-  fill: #f8fafb;
+  fill: #f5f5fa;
 }
 .estallo-navigation .marca-sufixo,
 [data-estallo-navigation] .marca-sufixo {
-  fill: #c4cdd4;
+  fill: #c5c5d7;
 }
-.estallo-navigation .marca-azul,
-[data-estallo-navigation] .marca-azul {
-  fill: #54bce8;
+.estallo-navigation .marca-principal,
+[data-estallo-navigation] .marca-principal {
+  fill: #acfa04;
+}
+.estallo-navigation .marca-raio,
+[data-estallo-navigation] .marca-raio {
+  fill: #435f00;
 }
 .estallo-navigation :focus-visible,
 [data-estallo-navigation] :focus-visible {
   outline-color: var(--ring);
 }
-/* Menu lateral "02 · Com presença" (escolha do dono, 2026-10-14): item ativo em
-   azul com filete claro à esquerda. Prévia:
-   ~/.estallo-crm/previews/sidebar-estallo/previas.html. Em 2026-10-15 o dono
-   reduziu o suporte de 36px para 24px (desenho de 16px) e o rótulo para 13px,
-   na proporção do corpo do produto (14px).Em 2026-10-16 o suporte subiu para 28×28px
-   (desenho de 19px), a pedido do dono. */
+/* Menu principal (protótipo do dono, 2026-12-21): trilho de 72px que abre a
+   240px por cima do conteúdo, com os mesmos itens na gaveta do celular. O item
+   ativo é `#292940` com a barra Lima; o resto é neutro. */
 .nav-item {
   position: relative;
   display: flex;
   align-items: center;
-  gap: 0.625rem;
-  min-height: 2.5rem;
-  padding: 0.25rem 0.5rem;
-  border-radius: 0.5rem;
-  border: 1px solid transparent;
-  color: #dce4ea;
+  gap: 1rem;
+  width: 100%;
+  height: 100%;
+  max-height: max(3.25rem, 5.8dvh);
+  padding: 0.25rem calc((52px - max(22px, 2.45dvh)) / 2);
+  border-radius: 0.625rem;
+  color: #cecde0;
   font-size: 0.9375rem;
-  font-weight: 500;
-  transition:
-    background-color var(--duration-fast, 150ms),
-    color var(--duration-fast, 150ms);
-}
-.nav-item:hover {
-  background: rgb(255 255 255 / 0.03);
-  color: #ffffff;
-}
-.nav-item-icone {
-  position: relative;
-  display: flex;
-  flex-shrink: 0;
-  align-items: center;
-  justify-content: center;
-  width: 1.75rem;
-  height: 1.75rem;
-  border-radius: 0.4375rem;
-  border: 1px solid rgb(255 255 255 / 0.04);
-  background: #34424e;
-  color: #a7daf0;
-  transition:
-    background-color var(--duration-fast, 150ms),
-    border-color var(--duration-fast, 150ms),
-    color var(--duration-fast, 150ms);
-}
-.nav-item:not([aria-current="page"]):hover .nav-item-icone {
-  background: #3e4e5a;
-  border-color: rgb(84 188 232 / 0.3);
-  color: #bcebff;
-}
-.nav-item[aria-current="page"] {
-  background: #0b6e9a;
-  color: #ffffff;
   font-weight: 650;
+  white-space: nowrap;
+  transition:
+    background-color var(--duration-fast, 150ms),
+    color var(--duration-fast, 150ms);
 }
-.nav-item[aria-current="page"] .nav-item-icone {
-  background: rgb(255 255 255 / 0.09);
-  border-color: rgb(255 255 255 / 0.12);
+.nav-item > svg {
+  width: max(22px, 2.45dvh);
+  height: max(22px, 2.45dvh);
+  flex-shrink: 0;
+}
+.nav-item:hover,
+.nav-item[aria-current="page"] {
+  background: #292940;
   color: #ffffff;
 }
 .nav-item[aria-current="page"]::before {
   content: "";
   position: absolute;
-  left: -1px;
+  left: 0;
   width: 3px;
-  height: 1.25rem;
-  border-radius: 3px;
-  background: #8fd9f5;
+  height: 52%;
+  border-radius: 4px;
+  background: var(--color-signal);
 }
-/* O número do funil fixado, no canto do suporte, com o menu recolhido. */
+/* O número do funil fixado, no canto do ícone, com o trilho fechado. */
 .nav-item-numero {
   position: absolute;
-  top: -0.375rem;
-  right: -0.375rem;
-  display: flex;
+  top: 0.25rem;
+  right: 0.25rem;
   align-items: center;
   justify-content: center;
   min-width: 0.875rem;
   height: 0.875rem;
   padding: 0 0.2rem;
   border-radius: 999px;
-  border: 1px solid #26333d;
-  background: #1099d3;
+  background: #587800;
   color: #ffffff;
   font-size: 0.625rem;
   font-weight: 800;
   line-height: 1;
 }
-.nav-grupo {
-  display: flex;
-  width: 100%;
-  align-items: center;
-  justify-content: space-between;
-  min-height: 2rem;
-  padding: 0 0.5rem;
-  border-radius: 0.5rem;
-  color: #c4cdd4;
-  font-size: 0.75rem;
-  font-weight: 700;
+
+/* Abrir e fechar é só troca de variáveis, herdadas pelos filhos. Fora do trilho
+   (na gaveta) elas não existem, e o valor de reserva é o estado aberto. */
+.menu-so-fechado {
+  display: var(--menu-so-fechado, none);
 }
-.nav-grupo:hover {
-  color: #ffffff;
+.menu-so-aberto {
+  display: var(--menu-so-aberto, flex);
+}
+.menu-rotulo {
+  opacity: var(--menu-rotulo, 1);
+  transition: opacity 120ms var(--menu-atraso, 0ms);
+}
+.menu-canto {
+  position: var(--menu-canto, static);
+  top: 2px;
+  right: 4px;
+}
+.menu-trilho {
+  --menu-largura: 72px;
+  --menu-sombra: none;
+  --menu-so-fechado: flex;
+  --menu-so-aberto: none;
+  --menu-rotulo: 0;
+  --menu-canto: absolute;
+}
+/* Mouse: com atraso, para quem só atravessa a tela não abrir o menu. */
+@media (hover: hover) {
+  .menu-trilho:hover {
+    --menu-atraso: 190ms;
+    --menu-largura: 240px;
+    --menu-sombra: 10px 0 32px rgb(1 0 15 / 0.18);
+    --menu-so-fechado: none;
+    --menu-so-aberto: flex;
+    --menu-rotulo: 1;
+    --menu-canto: static;
+  }
+}
+/* Teclado: abre na hora. */
+.menu-trilho:has(:focus-visible) {
+  --menu-atraso: 0ms;
+  --menu-largura: 240px;
+  --menu-sombra: 10px 0 32px rgb(1 0 15 / 0.18);
+  --menu-so-fechado: none;
+  --menu-so-aberto: flex;
+  --menu-rotulo: 1;
+  --menu-canto: static;
+}
+.menu-trilho-painel {
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: var(--menu-largura);
+  box-shadow: var(--menu-sombra);
+  overflow: hidden;
+  transition: width 180ms var(--ease-out) var(--menu-atraso, 0ms);
 }
 
 /* Painel lateral do lead (dossiê) e trilho de etapas — prévia

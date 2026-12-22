@@ -223,6 +223,13 @@
     outline: var(--ui-focus-width) solid var(--ui-focus);
     outline-offset: var(--ui-focus-offset);
   }
+  :is(.es-input, .es-textarea, .es-select):not([aria-invalid="true"]):is(
+      :focus-visible,
+      [data-state="focus"]
+    ) {
+    border-color: var(--color-interaction-border);
+    outline-color: transparent;
+  }
   .es-button:is(:disabled, [aria-disabled="true"]) {
     background: var(--ui-disabled-bg);
     color: var(--ui-disabled-fg);
@@ -1612,8 +1619,8 @@
     background: var(--color-surface);
   }
   .es-composer:focus-within {
-    outline: var(--ui-focus-width) solid var(--ui-focus);
-    outline-offset: var(--ui-focus-offset);
+    border-color: var(--color-interaction-border);
+    outline: 2px solid transparent;
   }
   .es-composer .es-textarea {
     flex: 1;
@@ -1691,7 +1698,7 @@
     :is(.es-input, .es-textarea, .es-select):not(:disabled):not([aria-disabled="true"]):not(
         [aria-invalid="true"]
       ):hover {
-      border-color: var(--ui-focus);
+      border-color: var(--ui-control-border-hover);
     }
     .es-tab:not(:disabled):not([aria-disabled="true"]):hover {
       color: var(--ui-link);

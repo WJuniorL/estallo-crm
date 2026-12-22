@@ -185,7 +185,7 @@ export async function GET(_req: NextRequest): Promise<Response> {
   return ok(
     {
       // O fuso vem do BANCO, não do navegador: a tela monta o instante com ele
-      // (lib/agenda/fuso) e o servidor guarda instante absoluto.
+      // (lib/tempo/fuso) e o servidor guarda instante absoluto.
       fuso: (org.data as { timezone: string } | null)?.timezone ?? "America/Sao_Paulo",
       agendas: (agenda.data ?? []) as AgendaLinha[],
     },

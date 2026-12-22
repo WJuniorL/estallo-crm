@@ -1,0 +1,176 @@
+{
+  "01-menu-fechado-light": {
+    "menu": 72,
+    "conteudoComecaEm": 72,
+    "topo": "oklab(0.971562 0.00190288 -0.00634646 / 0.95)",
+    "rolagemHorizontal": 0,
+    "lima": []
+  },
+  "02-menu-aberto-light": {
+    "menu": 240,
+    "conteudoComecaEm": 72,
+    "topo": "oklab(0.971562 0.00190288 -0.00634646 / 0.95)",
+    "rolagemHorizontal": 0,
+    "lima": []
+  },
+  "03-config-geral-light": {
+    "menu": 72,
+    "conteudoComecaEm": 72,
+    "topo": "oklab(0.971562 0.00190288 -0.00634646 / 0.95)",
+    "rolagemHorizontal": 0,
+    "lima": [
+      "button Geral"
+    ]
+  },
+  "04-config-crm-light": {
+    "menu": 72,
+    "conteudoComecaEm": 72,
+    "topo": "oklab(0.971562 0.00190288 -0.00634646 / 0.95)",
+    "rolagemHorizontal": 0,
+    "lima": [
+      "button CRM"
+    ]
+  },
+  "05-config-ia-light": {
+    "menu": 72,
+    "conteudoComecaEm": 72,
+    "topo": "oklab(0.971562 0.00190288 -0.00634646 / 0.95)",
+    "rolagemHorizontal": 0,
+    "lima": [
+      "button Inteligência Artificial"
+    ]
+  },
+  "06-config-busca-light": {
+    "menu": 72,
+    "conteudoComecaEm": 72,
+    "topo": "oklab(0.971562 0.00190288 -0.00634646 / 0.95)",
+    "rolagemHorizontal": 0,
+    "lima": []
+  },
+  "07-menu-pelo-teclado-light": {
+    "menu": 240,
+    "conteudoComecaEm": 72,
+    "topo": "oklab(0.971562 0.00190288 -0.00634646 / 0.95)",
+    "rolagemHorizontal": 0,
+    "lima": []
+  },
+  "08-celular-inbox-light": {
+    "menu": 0,
+    "conteudoComecaEm": 0,
+    "topo": "oklab(0.971562 0.00190288 -0.00634646 / 0.95)",
+    "rolagemHorizontal": 0,
+    "lima": []
+  },
+  "09-celular-gaveta-light": {
+    "menu": 0,
+    "conteudoComecaEm": 0,
+    "topo": "oklab(0.971562 0.00190288 -0.00634646 / 0.95)",
+    "rolagemHorizontal": 0,
+    "lima": []
+  },
+  "10-celular-config-light": {
+    "menu": 0,
+    "conteudoComecaEm": 0,
+    "topo": "oklab(0.971562 0.00190288 -0.00634646 / 0.95)",
+    "rolagemHorizontal": 0,
+    "lima": [
+      "button Geral"
+    ]
+  },
+  "01-menu-fechado-dark": {
+    "menu": 72,
+    "conteudoComecaEm": 72,
+    "topo": "rgb(1, 0, 15)",
+    "rolagemHorizontal": 0,
+    "lima": []
+  },
+  "02-menu-aberto-dark": {
+    "menu": 240,
+    "conteudoComecaEm": 72,
+    "topo": "rgb(1, 0, 15)",
+    "rolagemHorizontal": 0,
+    "lima": []
+  },
+  "03-config-geral-dark": {
+    "menu": 72,
+    "conteudoComecaEm": 72,
+    "topo": "rgb(1, 0, 15)",
+    "rolagemHorizontal": 0,
+    "lima": [
+      "button Geral"
+    ]
+  },
+  "04-config-crm-dark": {
+    "menu": 72,
+    "conteudoComecaEm": 72,
+    "topo": "rgb(1, 0, 15)",
+    "rolagemHorizontal": 0,
+    "lima": [
+      "button CRM"
+    ]
+  },
+  "05-config-ia-dark": {
+    "menu": 72,
+    "conteudoComecaEm": 72,
+    "topo": "rgb(1, 0, 15)",
+    "rolagemHorizontal": 0,
+    "lima": [
+      "button Inteligência Artificial"
+    ]
+  },
+  "06-config-busca-dark": {
+    "menu": 72,
+    "conteudoComecaEm": 72,
+    "topo": "rgb(1, 0, 15)",
+    "rolagemHorizontal": 0,
+    "lima": []
+  },
+  "07-menu-pelo-teclado-dark": {
+    "menu": 240,
+    "conteudoComecaEm": 72,
+    "topo": "rgb(1, 0, 15)",
+    "rolagemHorizontal": 0,
+    "lima": []
+  },
+  "08-celular-inbox-dark": {
+    "menu": 0,
+    "conteudoComecaEm": 0,
+    "topo": "rgb(1, 0, 15)",
+    "rolagemHorizontal": 0,
+    "lima": []
+  },
+  "09-celular-gaveta-dark": {
+    "menu": 0,
+    "conteudoComecaEm": 0,
+    "topo": "rgb(1, 0, 15)",
+    "rolagemHorizontal": 0,
+    "lima": []
+  },
+  "10-celular-config-dark": {
+    "menu": 0,
+    "conteudoComecaEm": 0,
+    "topo": "rgb(1, 0, 15)",
+    "rolagemHorizontal": 0,
+    "lima": [
+      "button Geral"
+    ]
+  },
+  "11-tablet-config": {
+    "menu": 72,
+    "conteudoComecaEm": 72,
+    "topo": "oklab(0.971562 0.00190288 -0.00634646 / 0.95)",
+    "rolagemHorizontal": 0,
+    "lima": [
+      "button CRM"
+    ]
+  },
+  "12-tela-baixa": {
+    "menu": 72,
+    "conteudoComecaEm": 72,
+    "topo": "oklab(0.971562 0.00190288 -0.00634646 / 0.95)",
+    "rolagemHorizontal": 0,
+    "lima": [
+      "button CRM"
+    ]
+  }
+}

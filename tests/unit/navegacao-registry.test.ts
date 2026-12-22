@@ -1,11 +1,10 @@
 import { describe, expect, it } from "vitest";
 
-import type { ModuloOpcional } from "@/lib/instalacao/modulos";
 import {
   NAV_DESTINATIONS,
   NAV_GROUPS,
+  abaDaTela,
   canSee,
-  hubSections,
   searchable,
   sidebarGroups,
 } from "@/lib/navigation/registry";
@@ -46,14 +45,6 @@ describe("integridade do registro", () => {
     const semTexto = NAV_DESTINATIONS.filter((d) => d.description.trim() === "").map((d) => d.href);
     expect(semTexto).toEqual([]);
   });
-
-  it("todo destino de um grupo com hub declara sua seção", () => {
-    const comHub = new Set(NAV_GROUPS.filter((g) => g.hub).map((g) => g.id));
-    const semSecao = NAV_DESTINATIONS.filter((d) => comHub.has(d.group) && !d.section).map(
-      (d) => d.href,
-    );
-    expect(semSecao).toEqual([]);
-  });
 });
 
 describe("canSee", () => {
@@ -82,60 +73,27 @@ describe("sidebarGroups", () => {
     expect(ordem).toEqual(esperada);
   });
 
-  it("só inclui destino marcado como sidebar", () => {
+  it("o menu é a lista fechada do protótipo; o resto mora em Configurações", () => {
+    // Lista EXATA: `toContain` deixaria um item novo entrar calado no menu.
     const hrefs = sidebarGroups(true, null).flatMap((g) => g.items.map((i) => i.href));
-    // Conhecimento existe no registro, mas é do hub — não do sidebar.
-    expect(hrefs).not.toContain("/app/ai/knowledge/sources");
-    expect(hrefs).toContain("/app/ai/agents");
+    expect([...hrefs].sort()).toEqual(
+      [
+        "/app/ai/agents",
+        "/app/automations",
+        "/app/campaigns",
+        "/app/connections",
+        "/app/contacts",
+        "/app/dashboard",
+        "/app/inbox",
+        "/app/kanban",
+        "/app/tasks",
+      ].sort(),
+    );
   });
 
-  it("Etapas do funil é CRM, não Configurações — o achado que originou esta mudança", () => {
-    // ⚠️ ESTA ASSERÇÃO MUDOU DE SUPERFÍCIE, e a propriedade guardada é a mesma.
-    // Ela cobrava presença no SIDEBAR, que era só o jeito de a tela deixar de
-    // ser "um card perdido em Configurações". Com o hub do CRM (`/app/crm`),
-    // ela mora atrás de "Central CRM" — continua sendo CRM, continua fora
-    // de Configurações, e o caminho tem um clique a mais porque desenhar as
-    // colunas do funil é trabalho de montagem, não de todo dia.
-    //
-    // O que NÃO pode voltar é o destino trocar de grupo: é isso que a primeira
-    // asserção prende, e ela não depende de onde o item é desenhado.
+  it("Etapas do funil é CRM, não conta nem empresa", () => {
     expect(dest("/app/settings/tenant/pipelines").group).toBe("crm");
-    const hub = hubSections("crm", true, null).flatMap((s) => s.items.map((i) => i.href));
-    expect(hub).toContain("/app/settings/tenant/pipelines");
-  });
-
-  it("o CRM tem hub, e o sidebar dele fica só com o uso diário", () => {
-    // A decisão que devolveu a dobra em 900px (e2e `navegacao.spec.ts`): quando
-    // Tarefas virou o quinto destino de CRM, o menu passou a rolar por 13px.
-    // O conserto foi o hub — o desenho que o grupo IA já usava —, não mais
-    // densidade raspada do `Sidebar.tsx`.
-    //
-    // A lista é EXATA de propósito. `toContain` deixaria um sexto item entrar
-    // calado no sidebar e reabrir a mesma corrida por pixel.
-    //
-    // `/app/prospecting` NÃO está aqui, e a ausência é decisão, não esquecimento:
-    // a tela existe e é alcançável pelo hub e pelo ⌘K, mas o menu já está no
-    // limite — com ela seriam 20 portas e o e2e reprova por scroll em 900px. A
-    // razão e a condição que encerram a exceção estão ao lado do item, em
-    // `lib/navigation/catalogo.ts`.
-    const crm = sidebarGroups(true, null).find((g) => g.group.id === "crm");
-    expect(crm?.items.map((i) => i.href)).toEqual([
-      "/app/kanban",
-      // Estallo: Contatos mora em Atendimento (pedido do dono, 2026-10-14).
-      "/app/tasks",
-      // "/app/calls" (telefonia por SIP) NÃO entra aqui, e a ausência é a
-      // decisão: o módulo é OPCIONAL e nasce desligado (doc 27), então a porta
-      // no sidebar custaria um item a TODA instalação — e o vigésimo item é o
-      // que faz o menu rolar em 900px, que é a corrida por pixel que este
-      // teste existe para vigiar. A tela vive no hub do grupo e no ⌘K. Volta
-      // para cá no dia em que o app souber que o módulo está ligado (hoje isso
-      // é profile do compose, não estado que o aplicativo conheça).
-    ]);
-    // E continua alcançável: o hub é a porta dela.
-    expect(
-      hubSections("crm", true, null).flatMap((s) => s.items.map((i) => i.href)),
-    ).toContain("/app/calls");
-    expect(NAV_GROUPS.find((g) => g.id === "crm")?.hub?.href).toBe("/app/crm");
+    expect(abaDaTela("/app/settings/tenant/pipelines")?.id).toBe("crm");
   });
 
   it("omite o grupo inteiro quando o papel não vê nenhum item dele", () => {
@@ -143,126 +101,6 @@ describe("sidebarGroups", () => {
     const ids = sidebarGroups(AGENT.platform, AGENT.role).map((g) => g.group.id);
     expect(ids).not.toContain("canais");
     expect(ids).toContain("atendimento");
-  });
-
-  it("a ordem dentro do grupo de IA é a do uso real: agentes, automações, follow-ups, casos", () => {
-    // Provedores e Execuções NÃO entram aqui, e a razão é medida: pô-las na
-    // sidebar estourou a dobra em 900px (e2e `navegacao.spec.ts`). Elas seguem
-    // o padrão das outras nove telas do grupo — alcançáveis pelo hub "Ver tudo
-    // em IA", que é o desenho existente para tela de configuração.
-    const ia = sidebarGroups(true, null).find((g) => g.group.id === "ia");
-    // Casos entrou no lugar de Roteadores, um por um: roteador se configura
-    // poucas vezes; caso pede resposta no mesmo dia.
-    expect(ia?.items.map((i) => i.href)).toEqual([
-      "/app/ai/agents",
-      "/app/automations",
-      "/app/ai/cases",
-    ]);
-  });
-});
-
-describe("hubSections", () => {
-  it("o hub do CRM é inventário: as telas do grupo, nas duas seções", () => {
-    // As seções são a régua do sidebar escrita por extenso — o que se abre todo
-    // dia contra o que se define uma vez. Lista EXATA: `toContain` deixaria uma
-    // tela nova entrar sem que ninguém decidisse de que lado dela ela cai.
-    const secoes = hubSections("crm", true, null);
-    expect(secoes.map((s) => s.section)).toEqual(["O dia a dia da venda", "Preparar a venda", "Fechar a venda"]);
-    expect(secoes.flatMap((s) => s.items.map((i) => i.href))).toEqual([
-      "/app/prospecting",
-      "/app/kanban",
-      "/app/campaigns",
-      "/app/companies",
-      "/app/people",
-      "/app/tasks",
-      // #1752: os planos caem embaixo de Tarefas, NA MESMA seção — um plano é
-      // rotina do dia, não preparação nem fechamento. `sidebar: false` deixa o
-      // menu do dia a dia com os 20 itens de sempre; a porta é o hub e o ⌘K.
-      "/app/tasks/planos",
-      "/app/calls",
-      // Estallo: Respostas rápidas saiu do menu lateral e mora aqui.
-      "/app/templates",
-      "/app/crm/campos",
-      // 0659: Tags saiu de Configurações e mora no CRM.
-      "/app/crm/tags",
-      "/app/products",
-      "/app/imports",
-      "/app/settings/tenant/pipelines",
-      "/app/proposals",
-    ]);
-  });
-
-  it("empresas, pessoas e importação só existem com o módulo crm_b2b ligado (doc 68)", () => {
-    const B2B = ["/app/companies", "/app/people", "/app/imports"];
-    const hrefs = (modulos: readonly ModuloOpcional[]) =>
-      hubSections("crm", true, null, undefined, modulos).flatMap((s) => s.items.map((i) => i.href));
-    expect(hrefs([]).filter((h) => B2B.includes(h))).toEqual([]);
-    expect(hrefs(["crm_b2b"]).filter((h) => B2B.includes(h))).toEqual(B2B);
-  });
-
-  it("agrupa a IA nas três etapas da jornada, na ordem", () => {
-    const secoes = hubSections("ia", true, null).map((s) => s.section);
-    expect(secoes).toEqual(["Montar o agente", "Ensinar o agente", "Acompanhar o agente"]);
-  });
-
-  it("o hub mostra também o que já está no sidebar — é inventário, não sobra", () => {
-    const hrefs = hubSections("ia", true, null).flatMap((s) => s.items.map((i) => i.href));
-    expect(hrefs).toContain("/app/ai/agents");
-    expect(hrefs).toContain("/app/ai/knowledge/sources");
-  });
-
-  it("não vaza destino acima do papel", () => {
-    const hrefs = hubSections("organizacao", VIEWER.platform, VIEWER.role).flatMap((s) =>
-      s.items.map((i) => i.href),
-    );
-    expect(hrefs).not.toContain("/app/settings/api-tokens");
-    expect(hrefs).toContain("/app/settings/profile");
-  });
-
-  it("some com a seção que ficou vazia pela permissão", () => {
-    /**
-     * Esta asserção era `expect(secoes).not.toContain("Dados e acesso")`, e o
-     * que a fazia passar era um ACIDENTE do catálogo: por um tempo, os dois
-     * destinos daquela seção eram `admin`. Quando "Dados externos" entrou nela
-     * SEM `minRole` — o banco externo é lido por qualquer autenticado, decisão
-     * do dono no #1130 —, a seção passou a existir para o `viewer` e o teste
-     * ficou vermelho. Ele não pegou defeito nenhum: reprovou o CATÁLOGO por uma
-     * mudança que a projeção tratou certo.
-     *
-     * A propriedade não é sobre uma seção nomeada; é sobre TODA seção, em todo
-     * grupo, para todo papel. Escrita assim, ela não envelhece quando alguém
-     * acrescenta, move ou reclassifica um destino.
-     */
-    for (const grupo of NAV_GROUPS) {
-      for (const quem of [VIEWER, AGENT, MANAGER, ADMIN]) {
-        for (const s of hubSections(grupo.id, quem.platform, quem.role)) {
-          expect(
-            s.items.length,
-            `${grupo.id} / "${s.section}" veio vazia para ${quem.role}`,
-          ).toBeGreaterThan(0);
-        }
-      }
-    }
-
-    /**
-     * E a testemunha de que a projeção está mesmo sendo exercitada: precisa
-     * existir ALGUMA seção que o admin vê e o viewer não. Sem isto, o laço
-     * acima seguiria verde num catálogo onde nada é gateado — verde por
-     * ausência de caso, que se lê igual a verde por acerto. A seção sai do
-     * catálogo, nunca escrita à mão.
-     */
-    const secoesDe = (quem: typeof VIEWER | typeof ADMIN) =>
-      new Set(
-        NAV_GROUPS.flatMap((g) =>
-          hubSections(g.id, quem.platform, quem.role).map((s) => `${g.id}/${s.section}`),
-        ),
-      );
-    const doViewer = secoesDe(VIEWER);
-    const somemParaOViewer = [...secoesDe(ADMIN)].filter((s) => !doViewer.has(s));
-    expect(
-      somemParaOViewer.length,
-      "nenhuma seção some para o viewer — a projeção por papel deixou de ser exercitada",
-    ).toBeGreaterThan(0);
   });
 });
 

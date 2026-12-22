@@ -111,6 +111,12 @@ export const sendMessageSchema = z
      * linha do token e o membership, no banco.
      */
     on_behalf_of_user_id: z.string().uuid().optional(),
+    /**
+     * "Tentar novamente": o id da mensagem NOSSA que falhou e esta substitui. O
+     * handler confere que ela pode mesmo ser reenviada (`mensagemPodeSerReenviada`)
+     * e que ninguém a reenviou antes — é a trava contra enviar em dobro.
+     */
+    retry_of_message_id: z.string().uuid().optional(),
   })
   .refine(
     (d) => {

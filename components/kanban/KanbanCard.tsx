@@ -2,8 +2,7 @@
 import Link from "next/link";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { ChipDeEtiqueta } from "@/components/tags/ChipDeEtiqueta";
-import { CalendarBlank } from "@/lib/ui/icons";
-import { IconeWhatsapp } from "@/components/chat-suspenso/IconeWhatsapp";
+import { ChatCircle, Clock, User } from "@/lib/ui/icons";
 import { useChatSuspenso } from "@/components/chat-suspenso/ChatSuspensoContext";
 import { Draggable } from "@hello-pangea/dnd";
 import { memo, useMemo, useRef, type MouseEvent } from "react";
@@ -12,7 +11,6 @@ import { opcoesDaTimeline } from "@/hooks/leads/useLeadTimeline";
 import { opcoesDosProdutosDoNegocio } from "@/hooks/leads/useProdutosDoNegocio";
 import { useT } from "@/hooks/i18n/useT";
 import { cn } from "@/lib/utils";
-import { normalizarCorDeEtiqueta } from "@/lib/tags/cor-da-etiqueta";
 import { formatValorDoNegocio, MOEDA_PADRAO } from "@/lib/money";
 import type { Lead } from "@/lib/types/leads";
 import { buildCardInput, resolveCardState, stageAgeLabel } from "@/lib/kanban/card-state";
@@ -21,7 +19,6 @@ import { NextActionSlot } from "./NextActionSlot";
 import { ReactivationSlot } from "./ReactivationSlot";
 import { ConversaSlot } from "./ConversaSlot";
 import { ScoreSlot } from "./ScoreSlot";
-import { OwnerBadge } from "./OwnerBadge";
 import { ContatoNoCard } from "./ContatoNoCard";
 import { TarefasNoCard } from "./TarefasNoCard";
 import { MotivoDaPerdaNoCard } from "./MotivoDaPerdaNoCard";
@@ -33,8 +30,6 @@ interface KanbanCardProps {
   /** A linha do lead. O que o card MOSTRA sai dela por `buildCardInput`. */
   lead: Lead;
   stageName: string;
-  /** Cor cadastrada na etapa (hex). É a origem única da borda esquerda do card. */
-  stageColor?: string | null;
   ownerNames?: Map<string, string | null>;
   coolingIds?: Set<string>;
   reactivations?: Map<string, { proposalId: string; expiresAt: string }>;
@@ -74,11 +69,20 @@ function formatValor(cents: number | null, currency: string | null): string | nu
   return formatValorDoNegocio(cents, currency ?? MOEDA_PADRAO, { semCentavos: true });
 }
 
+const CLASSE_DO_CHAT =
+  "inline-flex size-7 shrink-0 items-center justify-center rounded-full text-accent-text hover:bg-surface-elevated";
+
+/** Iniciais do lead (primeira + última palavra) para o avatar sem foto. */
+function iniciaisDe(nome: string): string {
+  const p = nome.trim().split(/\s+/).filter(Boolean);
+  if (p.length === 0) return "?";
+  return (p[0]![0]! + (p.length > 1 ? p[p.length - 1]![0]! : "")).toUpperCase();
+}
+
 /** Card do funil: identidade, etiquetas, valor, conversa e responsável sempre à vista. */
 export const KanbanCard = memo(function KanbanCard({
   lead,
   stageName,
-  stageColor,
   ownerNames,
   coolingIds,
   reactivations,
@@ -104,7 +108,10 @@ export const KanbanCard = memo(function KanbanCard({
   );
   const value = formatValor(card.valueCents, card.currency);
   const state = resolveCardState(card, t);
-  const age = stageAgeLabel(card.hoursInStage, t);
+  const age = state.showStageAge ? stageAgeLabel(card.hoursInStage, t) : null;
+  const responsavel = card.owner.name
+    ? `${t("Responsável")} · ${card.owner.name}${card.owner.kind === "ai" && card.owner.agentVersion != null ? ` · v${card.owner.agentVersion}` : ""}`
+    : t("Sem responsável");
 
   // Clique ABRE o dossiê; ctrl/cmd+clique SELECIONA; shift+clique estende até a
   // âncora. "Clicar abre" é a convenção mais forte, e seleção múltipla é recurso
@@ -179,9 +186,8 @@ export const KanbanCard = memo(function KanbanCard({
           // O título nativo também permite ler etiquetas truncadas.
           title={card.tags.length > 0 ? `Tags: ${card.tags.join(", ")}` : undefined}
           className={cn(
-            "group relative overflow-hidden rounded-2xl border border-border/70 bg-surface",
-            "p-3 shadow-md transition-[border-color,box-shadow]",
-            "hover:border-border-strong",
+            "group relative overflow-hidden rounded-[14px] border border-border bg-surface",
+            "px-4 pt-3.5 pb-2 shadow-xs transition-shadow",
             snapshot.isDragging && "rotate-1 shadow-md ring-1 ring-accent/40",
             isSelected && "ring-2 ring-accent",
           )}
@@ -200,19 +206,9 @@ export const KanbanCard = memo(function KanbanCard({
               className="card-pulse pointer-events-none absolute inset-0"
             />
           )}
-          {/* A borda esquerda é a COR DA ETAPA (DS v2): a mesma do cabeçalho da
-              coluna, resolvida pela etapa atual — ao mover o card ela troca junto.
-              A ação pendente saiu daqui e vive na faixa ③ (fundo tingido). */}
-          <span
-            aria-hidden
-            data-stage-bar
-            style={{ backgroundColor: normalizarCorDeEtiqueta(stageColor) ?? "var(--color-border-strong)" }}
-            className="absolute inset-y-0 left-0 w-1"
-          />
-
           <div className="flex items-start gap-2.5">
             <div className="relative shrink-0">
-              <Avatar className="size-9">
+              <Avatar className="size-[34px]">
                 {lead.contact_has_avatar && lead.contact_id && (
                   <AvatarImage
                     src={`/api/v1/contacts/${lead.contact_id}/avatar`}
@@ -220,8 +216,8 @@ export const KanbanCard = memo(function KanbanCard({
                     className="object-cover"
                   />
                 )}
-                <AvatarFallback className="bg-accent-soft text-sm font-semibold text-accent-text">
-                  {(lead.contact_name || card.title).trim().slice(0, 1).toUpperCase() || "?"}
+                <AvatarFallback className="bg-surface-elevated text-xs font-bold text-text">
+                  {iniciaisDe(lead.contact_name || card.title)}
                 </AvatarFallback>
               </Avatar>
               <input
@@ -245,30 +241,18 @@ export const KanbanCard = memo(function KanbanCard({
               />
             </div>
             <div className="min-w-0 flex-1">
-              <h3 className="line-clamp-2 text-sm leading-5 font-bold text-text">
+              <h3 className="line-clamp-2 text-[15px] leading-5 font-extrabold text-text">
                 <button
                   type="button"
                   onClick={(e) => {
                     e.stopPropagation();
                     decidirClique(e);
                   }}
-                  className="text-left hover:underline"
+                  className="text-left"
                 >
                   {card.title}
                 </button>
               </h3>
-              {card.tags.length > 0 && (
-                <div className="mt-1.5 flex flex-wrap gap-1.5" aria-label={t("Tags do lead")}>
-                  {card.tags.map((tag) => (
-                    <ChipDeEtiqueta
-                      key={tag}
-                      tag={tag}
-                      entidade="lead"
-                      className="max-w-full truncate rounded-full px-2 py-0.5 text-xs"
-                    />
-                  ))}
-                </div>
-              )}
             </div>
             <KanbanCardActions
               lead={lead}
@@ -277,15 +261,27 @@ export const KanbanCard = memo(function KanbanCard({
             />
           </div>
 
-          {/* Valor em destaque; ausência de valor continua explícita. */}
-          <p
-            className={cn(
-              "mt-2 text-base font-bold tabular-nums",
-              value ? "text-text" : "text-text-muted",
-            )}
-          >
-            {value ?? "—"}
-          </p>
+          {/* Informação comercial à esquerda (etiquetas) e valor à direita; a linha
+              some quando não há nenhum dos dois, sem deixar vão. */}
+          {(card.tags.length > 0 || value) && (
+            <div className="mt-2.5 flex items-start justify-between gap-3">
+              <div className="flex min-w-0 flex-wrap gap-1.5" aria-label={t("Tags do lead")}>
+                {card.tags.map((tag) => (
+                  <ChipDeEtiqueta
+                    key={tag}
+                    tag={tag}
+                    entidade="lead"
+                    className="max-w-full truncate rounded-full px-2 py-0.5 text-xs"
+                  />
+                ))}
+              </div>
+              {value && (
+                <p className="ml-auto shrink-0 text-base font-extrabold text-text tabular-nums">
+                  {value}
+                </p>
+              )}
+            </div>
+          )}
 
           {/* ③ a linha do agente — um slot, três estados, nunca três blocos. */}
           <div
@@ -349,54 +345,56 @@ export const KanbanCard = memo(function KanbanCard({
               negócio não tem nada disso, como a conversa acima. */}
           <ContatoNoCard lead={lead} />
 
-          {/* ④ dono (+ selo de tarefas) · ⑤ tempo no estágio */}
-          <div className="mt-2 flex min-h-8 items-center justify-between gap-2 border-t border-border/60 pt-2">
+          {/* Rodapé: quem responde (texto, sem avatar) · tempo na etapa · conversa. */}
+          <div className="mt-2.5 flex min-h-8 items-center justify-between gap-2 border-t border-border pt-1.5">
             <div className="flex min-w-0 items-center gap-2">
-              <OwnerBadge
-                ownerKind={card.owner.kind}
-                ownerName={card.owner.name}
-                agentVersion={card.owner.agentVersion}
-              />
+              <span
+                className="inline-flex min-w-0 items-center gap-1 text-xs text-text-muted"
+                title={responsavel}
+              >
+                <User size={13} className="shrink-0" aria-hidden />
+                <span className="truncate">{responsavel}</span>
+              </span>
               <TarefasNoCard tarefas={lead.tarefas} />
             </div>
-            <span
-              className="ml-auto inline-flex min-w-0 items-center gap-1 rounded-full bg-surface-elevated px-2 py-1 text-xs text-text-muted"
-              title={`${age ?? ""} ${t("em")} ${card.stageName}`}
-            >
-              <CalendarBlank size={13} className="shrink-0" aria-hidden />
-              <span className="truncate">
-                {state.showStageAge && age
-                  ? `${age} ${t("em")} ${card.stageName}`
-                  : `${t("em")} ${card.stageName}`}
-              </span>
-            </span>
-            {lead.conversa?.channel === "whatsapp" &&
-              (chatSuspenso ? (
-                // Abre a conversa no CHAT SUSPENSO, sem sair do funil. Fora da
-                // casca (teste de componente, tela pública) cai no link de antes.
-                <button
-                  type="button"
-                  onClick={(e) => {
-                    e.stopPropagation();
-                    chatSuspenso.abrir(lead.conversa!.id);
-                  }}
-                  className="inline-flex size-7 shrink-0 items-center justify-center rounded-full bg-success-bg text-success-fg hover:bg-success-bg/70"
-                  aria-label={t("Abrir WhatsApp")}
-                  title={t("Conversar sem sair do funil")}
+            <div className="flex shrink-0 items-center gap-1.5">
+              {age && (
+                <span
+                  className="inline-flex items-center gap-1 text-xs text-text-muted"
+                  title={`${age} ${t("em")} ${card.stageName}`}
                 >
-                  <IconeWhatsapp size={18} />
-                </button>
-              ) : (
-                <Link
-                  href={`/app/inbox?id=${lead.conversa.id}`}
-                  onClick={(e) => e.stopPropagation()}
-                  className="inline-flex size-7 shrink-0 items-center justify-center rounded-full bg-success-bg text-success-fg hover:bg-success-bg/70"
-                  aria-label={t("Abrir WhatsApp")}
-                  title={t("Abrir esta conversa no Inbox")}
-                >
-                  <IconeWhatsapp size={18} />
-                </Link>
-              ))}
+                  <Clock size={13} className="shrink-0" aria-hidden />
+                  {age}
+                </span>
+              )}
+              {lead.conversa?.channel === "whatsapp" &&
+                (chatSuspenso ? (
+                  // Abre a conversa no CHAT SUSPENSO, sem sair do funil. Fora da
+                  // casca (teste de componente, tela pública) cai no link de antes.
+                  <button
+                    type="button"
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      chatSuspenso.abrir(lead.conversa!.id);
+                    }}
+                    className={CLASSE_DO_CHAT}
+                    aria-label={t("Abrir conversa")}
+                    title={t("Conversar sem sair do funil")}
+                  >
+                    <ChatCircle size={18} aria-hidden />
+                  </button>
+                ) : (
+                  <Link
+                    href={`/app/inbox?id=${lead.conversa.id}`}
+                    onClick={(e) => e.stopPropagation()}
+                    className={CLASSE_DO_CHAT}
+                    aria-label={t("Abrir conversa")}
+                    title={t("Abrir esta conversa no Inbox")}
+                  >
+                    <ChatCircle size={18} aria-hidden />
+                  </Link>
+                ))}
+            </div>
           </div>
           <MotivoDaPerdaNoCard etapaDePerda={etapaDePerda} motivo={lead.lost_reason} />
         </div>

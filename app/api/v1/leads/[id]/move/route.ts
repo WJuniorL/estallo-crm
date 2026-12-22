@@ -196,6 +196,7 @@ export async function POST(
   // exige o motivo. Decidido ANTES do update, porque depois dele o que existe é a
   // linha recusada — e a recusa do Postgres chegava ao board como 500.
   const veredito = decideMotivoDaPerda({
+    settingsDoFunil: settings,
     etapaDeDestino: stage,
     motivo: input.lost_reason,
     motivoAtual: (lead as { lost_reason?: string | null }).lost_reason ?? null,

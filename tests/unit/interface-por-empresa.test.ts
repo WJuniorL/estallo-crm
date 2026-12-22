@@ -31,7 +31,7 @@ import {
   lerInterface,
   type InterfaceSettings,
 } from "@/lib/navigation/interface";
-import { GRUPO_NO_RODAPE, sidebarGroups } from "@/lib/navigation/registry";
+import { sidebarGroups } from "@/lib/navigation/registry";
 
 const completa = { preset: "completa" } as const;
 const simplificada = { preset: "simplificada" } as const;
@@ -39,14 +39,12 @@ const simplificada = { preset: "simplificada" } as const;
 const hrefs = (settings: unknown, role: "agent" | "admin" = "admin") =>
   destinosDaInterface(settings, false, role).map((d) => d.href);
 
-/**
- * Os itens do MENU LATERAL — o mesmo recorte que o instrumento de tela mede:
- * só os grupos que aparecem na dobra, sem o grupo do rodapé.
- */
+/** Os itens do menu lateral, sem contar "Configurações", que é fixo. */
 const itensNoMenuLateral = (settings: unknown, role: "agent" | "admin" = "admin") =>
-  sidebarGroups(false, role, settings as InterfaceSettings | undefined)
-    .filter((grupo) => grupo.group.id !== GRUPO_NO_RODAPE)
-    .reduce((total, grupo) => total + grupo.items.length, 0);
+  sidebarGroups(false, role, settings as InterfaceSettings | undefined).reduce(
+    (total, grupo) => total + grupo.items.length,
+    0,
+  );
 
 const essenciais = (role: "agent" | "admin" = "admin") =>
   NAV_CATALOG.filter((d) => essencial(d, role)).map((d) => d.href);
@@ -178,39 +176,22 @@ describe("a organização não consegue se trancar do lado de fora", () => {
   });
 });
 
-describe("medição da folga (pergunta de aceite da issue #1341)", () => {
-  /**
-   * Baseline: a configuração de HOJE — nenhuma escolha, nem da empresa nem do
-   * vínculo. O issue publicou 15; o Estallo tirou "Respostas rápidas" do menu
-   * (mora no hub do CRM), e ganhou "Automações", que absorveu o "Follow-up" (removido); são 14 — medido pelo módulo que alimenta o menu.
-   */
-  it("hoje: 14 itens no menu lateral (o teto da dobra a 1280x900 é 15)", () => {
-    expect(itensNoMenuLateral(INTERFACE_COMPLETA)).toBe(14);
+describe("o que a escolha da empresa faz com o menu (issue #1341)", () => {
+  it("sem escolha, o menu inteiro: 9 itens (mais Configurações)", () => {
+    expect(itensNoMenuLateral(INTERFACE_COMPLETA)).toBe(9);
     // `undefined` é o caminho de quem não tem escolha nenhuma gravada
-    expect(itensNoMenuLateral(undefined)).toBe(14);
+    expect(itensNoMenuLateral(undefined)).toBe(9);
+    expect(itensNoMenuLateral(combinarInterfaces(completa, completa))).toBe(9);
   });
 
-  /**
-   * Depois: a folga deixa de ser um número único e passa a ser escolhida.
-   * A escolha da empresa é interseção, então o menu só ENCOLHE — a mudança não
-   * tem como empurrar o instrumento de tela para o vermelho.
-   */
-  it("configuração COMPLETA (ninguém escolheu): 14 itens — igual a hoje", () => {
-    expect(itensNoMenuLateral(combinarInterfaces(completa, completa))).toBe(14);
+  it("preset simplificado: 5 itens", () => {
+    expect(itensNoMenuLateral(combinarInterfaces(simplificada, completa))).toBe(5);
   });
 
-  it("configuração SIMPLIFICADA (empresa escolhe o preset): 6 itens, folga 9", () => {
-    const itens = itensNoMenuLateral(combinarInterfaces(simplificada, completa));
-    expect(itens).toBe(6);
-    expect(15 - itens).toBe(9);
-  });
-
-  it("configuração MÍNIMA (empresa escolhe 1 porta): 1 item, folga 14", () => {
+  it("empresa escolhe 1 porta: 1 item", () => {
     const minima = combinarInterfaces({ preset: "completa", destinos: ["/app/inbox"] }, completa);
     expect(interfaceTemDestino(minima, "admin")).toBe(true); // a guarda exige ≥1 porta
-    const itens = itensNoMenuLateral(minima);
-    expect(itens).toBe(1);
-    expect(15 - itens).toBe(14);
+    expect(itensNoMenuLateral(minima)).toBe(1);
   });
 
   it("nenhuma escolha da empresa pode AUMENTAR o menu (é interseção, não soma)", () => {
@@ -222,7 +203,7 @@ describe("medição da folga (pergunta de aceite da issue #1341)", () => {
     ];
     for (const daEmpresa of casos) {
       for (const doVinculo of [completa, simplificada, undefined]) {
-        expect(itensNoMenuLateral(combinarInterfaces(daEmpresa, doVinculo))).toBeLessThanOrEqual(15);
+        expect(itensNoMenuLateral(combinarInterfaces(daEmpresa, doVinculo))).toBeLessThanOrEqual(8);
       }
     }
   });

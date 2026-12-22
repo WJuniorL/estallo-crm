@@ -507,7 +507,7 @@ export function JanelaFechadaAviso({
                 placeholder={ehMidia(slot) ? "https://…" : ""}
                 className={cn(
                   "h-9 rounded-md border border-input bg-background px-2 text-sm",
-                  "focus:ring-1 focus:ring-ring focus:outline-hidden",
+                  "borda-interacao",
                 )}
               />
               {ehMidia(slot) && atual?.savedValues !== undefined && (

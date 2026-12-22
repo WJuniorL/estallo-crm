@@ -1,10 +1,10 @@
 # Design System Estallo — padrão do Estallo CRM
 
-**Status: vigente. Revisão: 14/10/2026.** O Design System da Estallo é a única referência visual do produto. Vale para todas as telas novas e próximos redesenhos; não existe um padrão diferente para módulos internos.
+**Status: vigente. Revisão: 20/12/2026 (troca de paleta e logo).** O Design System da Estallo é a única referência visual do produto. Vale para todas as telas novas e próximos redesenhos; não existe um padrão diferente para módulos internos.
 
 ## Origem e precedência
 
-A referência fornecida pelo proprietário é o **Estallo Brand System v1.0**, no arquivo `C:\Projetos Claude\estallo\Design System\Estallo Brand System.dc.html`, com os assets da mesma pasta. Seus fundamentos estão registrados neste conjunto de documentos para que o desenvolvimento não dependa dessa pasta local.
+A referência fornecida pelo proprietário é o **Estallo Design System** (`Estallo-Design-System_CORRETO-atualizado.html`, seções "Paleta de cor" e "Tokens e tema") e o kit **ESTALLO · Identidade refinada** (26 variações de logo, em `docs/brand/kit/`). Seus fundamentos estão registrados neste conjunto de documentos para que o desenvolvimento não dependa dessa pasta local.
 
 Este conjunto aplica o Brand System ao CRM, sob a doutrina de `CLAUDE.md`. Specs, planos, handoffs e exemplos antigos não podem restaurar escolhas visuais herdadas. Seus contratos técnicos, permissões e jornadas continuam válidos dentro de seu escopo.
 
@@ -12,11 +12,14 @@ Este conjunto aplica o Brand System ao CRM, sob a doutrina de `CLAUDE.md`. Specs
 
 - Marca fixa Estallo CRM com símbolo e logotipo oficiais. A empresa ativa é contexto da conta, sem substituir a identidade da plataforma.
 - Sora para títulos, Manrope para leitura e controles, JetBrains Mono para dados técnicos.
-- Estallo Blue para ação, Estallo Green para resultado e Ink para texto e navegação. Temas claro e escuro com contraste verificado.
-- No tema escuro, o fundo de ações azuis é `#085A7F`; azul claro não recebe texto branco. Texto sobre o Estallo Blue (botão primário, chip de ação, item ativo) é **sempre branco**, nos dois temas (`--color-accent-fg: #ffffff` em `app/globals.css`). Decisão do dono em 2026-10-14: texto escuro sobre azul tinha razão de contraste maior, mas leitura pior aos olhos — a escolha é deliberada, não descuido.
-- A regra vale para **qualquer fundo azul**, não só o token (decisão do dono em 2026-10-15): cor de etiqueta, cor de etapa do funil, `hover`/`focus`/selecionado em `bg-accent`/`bg-primary`. Fundo sólido azul sempre leva `text-accent-foreground` (ou `text-white`) junto; cor dinâmica passa por `frenteSobreCor()` em `lib/branding/contraste.ts`, que devolve branco para azul e a régua de contraste para as demais cores. A exceção são os tons **pastel** (accent-50…200, `bg-accent-soft`): neles o texto segue escuro. Não usar `hover:bg-accent` como realce neutro (idioma do shadcn): para realce neutro, `bg-surface-elevated`.
+- Obsidiana `#01000F`, Lima `#ACFA04` e Verde funcional `#435F00`. Verde funcional para ação (botões, balões enviados); Obsidiana para texto e fundo escuro; temas claro e escuro com contraste verificado. Valores, papéis e a lista dos degraus derivados: [02 — Paleta](02-palette-estallo.md).
+- **O Lima é discreto**: só em detalhe pequeno (sublinhado de aba, barra lateral do item ativo) e no símbolo da marca. Nunca em texto, ícone, botão, balão de chat ou fundo, nos dois temas; em contorno, só como borda de interação sobre superfície escura. Token: `--color-signal`.
+- **Borda de interação**: hover e foco de quem já tem contorno usam 1px a 60%, verde funcional no claro e Lima no escuro. Não criar contorno onde não havia. [26 — Bordas de interação](26-bordas-de-interacao.md).
+- Menu lateral Obsidiana nos dois temas; item ativo neutro (`#292940`) com barra Lima.
+- Texto sobre fundo de ação (`--color-accent-fg`) é **sempre branco**, nos dois temas. A regra vale para qualquer fundo de ação, não só o token: cor dinâmica de etiqueta ou de etapa passa por `frenteSobreCor()` em `lib/branding/contraste.ts`. Nos tons pastel (`accent-50…200`, `bg-accent-soft`) o texto segue escuro. Não usar `hover:bg-accent` como realce neutro: para isso, `bg-surface-elevated`.
+- Logo: use os SVGs de `public/assets/marca/` como vieram (são cópias do kit refinado, em `docs/brand/kit/`). Fundo claro usa a **oliva e lima** (27/28/29: barras `#435F00`, traço diagonal `#ACFA04`, palavra `#01000F`); fundo escuro usa a **colorida · texto branco** (barras Lima, raio oliva, palavra branca). Nunca a versão Lima nem a colorida de barras Lima sobre branco. Não recolorir, girar, deformar nem refazer a palavra. O descritor "CRM" é texto ao lado do logotipo, nunca desenhado no SVG.
 - Layout claro, hierarquia consistente, respiro e densidade adequada ao atendimento.
-- Gradiente azul → verde e grafismos de marca são permitidos em composição, sem prejudicar leitura ou operação.
+- Gradientes e grafismos de marca são permitidos em composição, só com as cores da paleta e sem prejudicar leitura ou operação.
 - Componentes compartilhados, tokens semânticos e acessibilidade; nenhuma tela cria uma identidade própria.
 
 ## Documentos
@@ -39,10 +42,11 @@ Este conjunto aplica o Brand System ao CRM, sob a doutrina de `CLAUDE.md`. Specs
 | [19 — Diálogo, gaveta, menu, balão, dica e abas](19-sobreposicoes-e-abas.md) | Sobreposições e abas                                 |
 | [20 — Selects nos formulários](20-selects-nos-formularios.md)                | Combobox como select de formulário                   |
 | [21 — Card e Tabela](21-card-e-tabela.md)                                    | Card, KPI e tabela                                   |
-| [22 — Card do funil](22-card-do-funil.md)                                    | Borda da etapa, pendência e piso de 12px             |
+| [22 — Card do funil](22-card-do-funil.md)                                    | Cabeçalho, coluna, card e lista do funil (v14)       |
 | [24 — Piso tipográfico e estados](24-piso-tipografico-e-estados.md)          | Piso de 12px e contraste das cores de estado         |
 | [25 — Dashboard como padrão](25-dashboard-como-padrao.md)                    | O visual do dashboard nos componentes compartilhados |
 | [23 — Notificações, Inbox e composer](23-notificacoes-e-inbox.md)            | Sino, Central, toasts, bolhas e composer             |
+| [26 — Bordas de interação](26-bordas-de-interacao.md)                        | Hover e foco: onde há e onde não há borda            |
 | [Fluxos de tela](screen-flow/README.md)                                      | Jornadas, estados e acessibilidade                   |
 
 ## Implementação e escopo atual

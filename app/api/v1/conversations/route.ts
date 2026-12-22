@@ -10,6 +10,7 @@ import { loadAuthUser } from "@/lib/auth/server";
 import { logger } from "@/lib/logger";
 import { orgAtivaDaApi } from "@/lib/auth/require-role";
 import { traduzir } from "@/lib/i18n/dicionario";
+import { podeFiltrarPorResponsavel } from "@/lib/inbox/filtro-de-responsavel";
 import { listConversationsQuerySchema } from "@/lib/schemas";
 import { createClient } from "@/lib/supabase/server";
 import { comNomeDoAtendente } from "@/lib/users/com-nome-do-atendente";
@@ -87,6 +88,19 @@ export async function GET(req: NextRequest): Promise<Response> {
   if (!qsParsed.success) {
     return fail("validation_failed", t("Query inválida."), 422, {
       details: qsParsed.error.flatten().fieldErrors as Record<string, unknown>,
+      requestId,
+    });
+  }
+
+  if (
+    !podeFiltrarPorResponsavel(
+      qsParsed.data.assigned_to,
+      user.id,
+      activeOrg.role,
+      authUser?.is_platform_admin,
+    )
+  ) {
+    return fail("forbidden_role", t("Filtrar por outro responsável exige perfil de gerente."), 403, {
       requestId,
     });
   }

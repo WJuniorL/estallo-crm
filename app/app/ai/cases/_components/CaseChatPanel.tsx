@@ -210,7 +210,7 @@ export function CaseChatPanel({ caseId }: { caseId: string }) {
                     // `t(s)`, não `s`: quem lê em espanhol clicaria num botão em
                     // espanhol e veria o campo preencher em português.
                     onClick={() => setPergunta(t(s))}
-                    className="rounded-sm border border-border px-3 py-1.5 text-left text-xs text-text transition-colors hover:border-accent hover:text-accent-text"
+                    className="rounded-sm border border-border px-3 py-1.5 text-left text-xs text-text transition-colors hover:border-(--color-interaction-border) hover:text-accent-text"
                   >
                     {t(s)}
                   </button>

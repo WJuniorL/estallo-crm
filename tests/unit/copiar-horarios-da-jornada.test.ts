@@ -41,7 +41,7 @@ import {
   copiarParaDiasUteis,
   podeCopiarParaDiasUteis,
   resumoDaJornada,
-} from "@/lib/agenda/editor-de-jornada";
+} from "@/lib/routing/editor-de-jornada";
 import type { ScheduleWindow } from "@/lib/schemas/routing";
 
 /** Sem provider de idioma `t` devolve a chave — português é a chave. */

@@ -233,8 +233,6 @@ export const K = 6;
 
 const L0 = ESCADA_L[0];
 const L10 = ESCADA_L[10];
-const LK = ESCADA_L[K];
-const CK = CURVA_C[K];
 
 /**
  * Reescala a escada de L em DOIS segmentos lineares, para que ela atravesse a
@@ -244,28 +242,30 @@ const CK = CURVA_C[K];
  * a ponta clara perderia a separação entre 50 e 100. Dois segmentos preservam a forma
  * relativa de cada metade e movem só a articulação.
  */
-function lightnessDoStop(indice: number, Lsemente: number): number {
+function lightnessDoStop(indice: number, Lsemente: number, k: number): number {
+  const LK = ESCADA_L[k] ?? ESCADA_L[K];
   const L = ESCADA_L[indice] ?? LK;
-  return indice <= K
+  return indice <= k
     ? L0 + (L - L0) * ((Lsemente - L0) / (LK - L0))
     : Lsemente + (L - LK) * ((L10 - Lsemente) / (L10 - LK));
 }
 
 /**
- * Deriva os 11 stops a partir do hex da marca.
+ * Deriva os 11 stops a partir do hex da marca. `k` é o índice do PAPEL de accent do tema
+ * claro (o produto o declara em `--color-accent`; o default é o K histórico).
  *
  * O stop K recebe o hex LITERAL no fim, e não o resultado da ida-e-volta por OKLab:
  * a conversão erra ±1/255 por arredondamento, e o seletor de cor mostraria ao cliente
  * uma cor que a UI não usa. Um pixel de diferença ninguém vê; a desconfiança de ver
  * `#506d48` no campo e `#516d49` na tela custa caro.
  */
-export function rampaDeSemente(semente: string): Rampa {
+export function rampaDeSemente(semente: string, k: number = K): Rampa {
   const { L: Ls, C: Cs, h } = hexParaOklch(semente);
-  const C0 = Cs / CK;
+  const C0 = Cs / (CURVA_C[k] ?? 1);
   const stops = ESCADA_L.map((_, i) =>
-    oklchParaHex({ L: lightnessDoStop(i, Ls), C: C0 * (CURVA_C[i] ?? 1), h }),
+    oklchParaHex({ L: lightnessDoStop(i, Ls, k), C: C0 * (CURVA_C[i] ?? 1), h }),
   );
-  stops[K] = normalizarHex(semente);
+  stops[k] = normalizarHex(semente);
   return stops as unknown as Rampa;
 }
 

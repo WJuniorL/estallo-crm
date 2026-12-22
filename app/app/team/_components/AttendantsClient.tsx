@@ -54,10 +54,10 @@ import {
   podeCopiarParaDiasUteis,
   resumoDaJornada,
   ROTULOS_DOS_DIAS,
-} from "@/lib/agenda/editor-de-jornada";
+} from "@/lib/routing/editor-de-jornada";
 
 /**
- * Os rótulos da semana vêm de `lib/agenda/editor-de-jornada` — a MESMA fonte do
+ * Os rótulos da semana vêm de `lib/routing/editor-de-jornada` — a MESMA fonte do
  * resumo do que foi publicado. Duas listas aqui e ali seria o segundo rótulo
  * para o mesmo dia, que é a segunda régua do mesmo número.
  */
@@ -182,7 +182,7 @@ function PresenceBadge({ attendant }: { attendant: Attendant }) {
  * defeito — a pessoa achava que preencheu a semana e só a segunda foi gravada:
  *
  *   o BOTÃO copia as faixas do dia-modelo para os outros dias úteis
- *   (`lib/agenda/editor-de-jornada`) — a semana deixa de ser digitação;
+ *   (`lib/routing/editor-de-jornada`) — a semana deixa de ser digitação;
  *
  *   o RESUMO depois de salvar mostra o que SAIU GRAVADO, lido do retorno da
  *   gravação, e o diálogo SÓ FECHA quando a pessoa pede — fechar no sucesso

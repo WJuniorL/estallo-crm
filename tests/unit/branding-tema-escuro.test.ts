@@ -52,11 +52,11 @@ const SEMENTE_ESCURA = "#d9ac62";
 /**
  * O tom que o escuro tem HOJE quando só existe a semente verde.
  *
- * Era `#8a948b` com o CSS Sage. Com a identidade Estallo o accent escuro do produto é o stop 700
- * (ver `DIVIDA_DO_ESCURO` em `branding-contraste.test.ts`), o motor recua mais stops e a semente
- * `#1c261d` cai em `#e0e3e0`. O número é fotografia do motor, não requisito de produto.
+ * Era `#8a948b` com o CSS Sage e `#e0e3e0` com o Estallo Blue. Com o DS v2.3 o accent escuro do
+ * produto é o stop 700 (ver `DIVIDA_DO_ESCURO` em `branding-contraste.test.ts`) e a semente
+ * `#1c261d` cai em `#9aaa9c`. O número é fotografia do motor, não requisito de produto.
  */
-const ESCURO_DE_HOJE = "#e0e3e0";
+const ESCURO_DE_HOJE = "#9aaa9c";
 
 /** O accent do tema escuro derivado da segunda semente, pela mesma régua. */
 const ESCURO_DA_SEGUNDA = derivarMarca(SEMENTE_ESCURA, REGUA_DO_PRODUTO).escuro.accent;
@@ -184,7 +184,6 @@ describe("o que o sistema ajustou, com as duas cores (#2482)", () => {
         expect(sigla(camada)).toEqual([
           "accent_deslocado|escuro|--color-accent",
           "accent_sem_contraste_possivel|escuro|null",
-          "semantica_deslocada|escuro|warning",
         ]);
         expect(textos(camada)).not.toMatch(/erro|sucesso/);
       });

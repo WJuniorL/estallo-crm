@@ -8,6 +8,13 @@
  */
 
 export {
+  // central de Configurações
+  SlidersHorizontal,
+  Toolbox,
+  GraduationCap,
+  Binoculars,
+  ShareNetwork,
+  Database,
   // navigation (inbox icon = Tray in Phosphor)
   Tray as Inbox,
   ListChecks,
@@ -179,4 +186,8 @@ export {
   // Dashboard de vendas: ranking, perdas e negócio parado
   // Inbox › agendar mensagem: sugestão "Amanhã de manhã"
   SunHorizon,
+  // configuração do funil (v8)
+  DotsSixVertical,
+  ListNumbers,
+  ArrowCounterClockwise,
 } from "@phosphor-icons/react/dist/ssr";

@@ -27,7 +27,7 @@ const SelectTrigger = React.forwardRef<
       // `h-9`: assim o seletor que o chamador dimensionou à mão não muda.
       //
       // `lg:` é o mesmo corte de `components/ui/button.tsx`.
-      "flex h-10 min-h-11 w-full items-center justify-between rounded-md border border-(--ui-control-border) bg-(--ui-control-bg) px-3 py-2 text-[length:var(--ui-text-body)] whitespace-nowrap text-text focus:border-(--ui-focus) focus:ring-1 focus:ring-(--ui-focus) focus:outline-hidden enabled:hover:border-(--ui-control-border-hover) disabled:cursor-not-allowed disabled:border-(--ui-disabled-border) disabled:bg-(--ui-disabled-bg) disabled:text-(--ui-disabled-fg) aria-[invalid=true]:border-(--ui-danger-border) data-[placeholder]:text-(--ui-placeholder) lg:min-h-0 [&>span]:line-clamp-1",
+      "flex h-10 min-h-11 w-full items-center justify-between rounded-md border border-(--ui-control-border) bg-(--ui-control-bg) px-3 py-2 text-[length:var(--ui-text-body)] whitespace-nowrap text-text focus:border-(--color-interaction-border) focus:outline-hidden focus-visible:outline-1 focus-visible:outline-offset-2 focus-visible:outline-solid focus-visible:outline-(color:--ui-focus-complement) enabled:hover:border-(--ui-control-border-hover) disabled:cursor-not-allowed disabled:border-(--ui-disabled-border) disabled:bg-(--ui-disabled-bg) disabled:text-(--ui-disabled-fg) aria-[invalid=true]:border-(--ui-danger-border) data-[placeholder]:text-(--ui-placeholder) lg:min-h-0 [&>span]:line-clamp-1",
       className,
     )}
     {...props}

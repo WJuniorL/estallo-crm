@@ -243,13 +243,13 @@ test("quem pula versões vê os avisos de TODAS elas, não só o da mais nova", 
   await page.screenshot({ path: "evidence/faixa-de-versoes.png" });
 });
 
-test("o dono vê a versão nova na sidebar e atualiza pela tela", async ({ page, request }) => {
+test("o dono vê a versão nova em Configurações e atualiza pela tela", async ({ page, request }) => {
   const changelog =
     "## [1.1.0] — 2026-08-02\n\n**⚠️ Requer atenção**\n\nReconecte o número depois.\n\n### Adicionado\n\n- Botão de atualizar pela tela.\n";
 
   await loginWithTotp(page, creds.users.dono!.email, creds.dono_totp!.secret);
   await heartbeat(request, { latest_version: "1.1.0", changelog });
-  await page.goto("/app/inbox");
+  await page.goto("/app/settings");
 
   const aviso = page.getByRole("link", { name: /nova versão/i });
   await expect(aviso).toBeVisible();
@@ -388,11 +388,13 @@ test("quando a atualização falha, a tela nomeia a versão certa, mostra o log 
   await detalhes.click();
   await expect(page.getByText(/o app não respondeu 'ok'/)).toBeVisible();
 
-  // O aviso da sidebar só acende porque o app sabe que está rodando a 1.0.0 —
+  // O aviso em Configurações só acende porque o app sabe que está rodando a 1.0.0 —
   // se ele tivesse acreditado no "1.1.0" que o host reportou, `update_available`
   // seria falso e o rodapé mostraria "versão 1.1.0" como instalada, que é
   // justamente a versão que quebrou.
+  await page.goto("/app/settings");
   await expect(page.getByRole("link", { name: /nova versão/i })).toBeVisible();
+  await page.goto("/app/settings/atualizacao");
 
   // Saída garantida: o botão NÃO aparece (um novo pedido faria o servidor
   // responder "já estou na 1.1.0" e reportar sucesso sem trocar imagem
@@ -523,7 +525,7 @@ test("instalação à frente da versão publicada não vira tela quebrada nem al
   await heartbeat(request, { current_version: "abc1234", latest_version: "", off_release: true });
   await loginWithTotp(page, creds.users.dono!.email, creds.dono_totp!.secret);
 
-  await page.goto("/app/inbox");
+  await page.goto("/app/settings");
   await expect(page.getByRole("link", { name: /nova versão/i })).toHaveCount(0);
   await expect(page.getByText("versão abc1234")).toBeVisible();
 
@@ -569,7 +571,7 @@ test("quem não é dono do servidor não vê o botão", async ({ page, request }
   await heartbeat(request, { current_version: "1.0.0", latest_version: "1.1.0" });
 
   await login(page, creds.users.agent!.email);
-  await page.goto("/app/inbox");
+  await page.goto("/app/settings");
   await expect(page.getByRole("link", { name: /nova versão/i })).toHaveCount(0);
 
   await page.goto("/app/settings/atualizacao");

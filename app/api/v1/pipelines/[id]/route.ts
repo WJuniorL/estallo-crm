@@ -349,6 +349,28 @@ export async function DELETE(req: NextRequest, ctx: RouteCtx): Promise<Response>
     return fail("internal_error", (err as Error).message, 500, { requestId });
   }
 
+  // Regras do agente de OUTROS funis que levam (ou copiam) cards para este: arquivar ou
+  // excluir deixaria a regra sem destino. A chave estrangeira recusaria só a exclusão, e com
+  // um 23503 cru — aqui a recusa diz onde revisar (migration 0761).
+  const { data: regrasQueApontam, error: regrasErro } = await supabase
+    .from("crm_agent_stage_rules")
+    .select("pipeline_id")
+    .eq("organization_id", orgId)
+    .eq("dest_pipeline_id", pipelineId)
+    .neq("pipeline_id", pipelineId);
+  if (regrasErro) return fail("internal_error", regrasErro.message, 500, { requestId });
+  if ((regrasQueApontam ?? []).length > 0) {
+    const nomes = [...new Set((regrasQueApontam ?? []).map((r) => r.pipeline_id as string))]
+      .map((id) => funis.find((f) => f.id === id)?.name ?? "—")
+      .join(", ");
+    return fail(
+      "unprocessable_entity",
+      `${t("Este funil é destino de regras do agente em")}: ${nomes}. ${t("Revise essas regras antes.")}`,
+      422,
+      { requestId, details: { regras_do_agente: nomes } },
+    );
+  }
+
   const veredito = definitivo
     ? podeExcluirDeVez(funis, pipelineId, deps)
     : validarArquivamento(funis, pipelineId, deps);

@@ -18,7 +18,7 @@
  */
 import type { SupabaseClient } from "@supabase/supabase-js";
 
-import { instanteDe, partesNoFuso } from "@/lib/agenda/fuso";
+import { instanteDe, partesNoFuso } from "@/lib/tempo/fuso";
 import { audit } from "@/lib/audit";
 import { logger } from "@/lib/logger";
 import { nomeDoContato } from "@/lib/contacts/rotulo-do-contato";

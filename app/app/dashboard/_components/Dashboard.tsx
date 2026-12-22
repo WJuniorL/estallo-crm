@@ -9,7 +9,7 @@ import { type ReactNode, useEffect, useMemo, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 
 import { useT } from "@/hooks/i18n/useT";
-import { diaLocalISO } from "@/lib/agenda/fuso";
+import { diaLocalISO } from "@/lib/tempo/fuso";
 import {
   type Aba,
   ABAS,

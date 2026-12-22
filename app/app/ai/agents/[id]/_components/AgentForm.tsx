@@ -30,6 +30,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
+import { semRemovidas } from "@/lib/mcp/servidor-externo/ids";
 import { TokenCounter } from "@/lib/ui/TokenCounter";
 import { Info } from "@/lib/ui/icons";
 import { useT } from "@/hooks/i18n/useT";
@@ -219,7 +220,7 @@ export function buildState(args: {
     system_prompt:
       version?.system_prompt ??
       t("Você é um atendente. Responda de forma educada e clara, em pt-BR."),
-    tool_ids: version?.tool_ids ?? [],
+    tool_ids: semRemovidas(version?.tool_ids ?? []),
     trigger_config: (version?.trigger_config as unknown as TriggerValue) ?? DEFAULT_TRIGGER,
     max_steps: version?.max_steps ?? 10,
     token_budget: version?.token_budget ?? 50_000,
@@ -245,7 +246,7 @@ export function buildState(args: {
         }
       : DEFAULT_FOLLOWUP,
     operator_enabled: version?.operator_enabled ?? false,
-    operator_tool_ids: version?.operator_tool_ids ?? [],
+    operator_tool_ids: semRemovidas(version?.operator_tool_ids ?? []),
     // `?? []` = nenhum funil. Agente novo nasce fechado, como o banco.
     pipeline_ids: version?.pipeline_ids ?? [],
     // `?? []` = nenhum material. Mesma direção segura: agir de menos.
@@ -682,7 +683,7 @@ export function AgentForm(props: Props) {
             onClick={() => setPapel(id)}
             className={
               papel === id
-                ? "border-b-2 border-foreground px-3 py-2 text-sm font-medium"
+                ? "border-b-2 border-signal px-3 py-2 text-sm font-medium"
                 : "border-b-2 border-transparent px-3 py-2 text-sm text-muted-foreground hover:text-foreground"
             }
           >

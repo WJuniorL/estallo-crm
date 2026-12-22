@@ -474,8 +474,6 @@ function CardDoNegocio({
 export function CRMSidePanel({ conversation }: Props) {
   const { user, activeOrg } = useAuth();
   const readonly = user.support?.access_mode === "support_readonly";
-  // Com a Agenda desligada na empresa (/app/crm), o atalho de marcar some.
-  const agendaLigada = activeOrg?.capacidades_ligadas?.includes("agenda") ?? false;
   const localeDaData = useLocaleDeData();
   const t = useT();
   const contact = conversation?.contacts ?? null;
@@ -660,14 +658,6 @@ export function CRMSidePanel({ conversation }: Props) {
             </div>
           )}
           <div className="flex flex-wrap gap-2 pt-1">
-            {agendaLigada && contactId && conversation ? (
-              <Link
-                className="underline"
-                href={`/app/agenda?contato=${contactId}&conversa=${conversation.id}`}
-              >
-                {t("Marcar compromisso")}
-              </Link>
-            ) : null}
             <Button
               size="sm"
               variant="outline"

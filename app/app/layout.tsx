@@ -1,6 +1,5 @@
 import { InterfaceRefresh } from "@/hooks/auth/InterfaceRefresh";
 import { redirect } from "next/navigation";
-import { cookies } from "next/headers";
 import { isMfaEnrolled, loadAuthUser, requiresMfa, resolveActiveOrg } from "@/lib/auth/server";
 import { DEFAULT_VISIBILITY_MODE, roleAtLeast, type VisibilityMode } from "@/lib/auth/types";
 import { clientePelaAgendaLigado } from "@/lib/schemas/settings";
@@ -15,6 +14,7 @@ import { capacidadesLigadas } from "@/lib/organizacao/capacidades";
 import { ehOperante, podeConsultarOrganizacao, tipoDaSuspensao } from "@/lib/organizacao/operante";
 import { ImpersonateBanner } from "@/components/app/ImpersonateBanner";
 import { ConexaoCaidaBanner } from "@/components/app/ConexaoCaidaBanner";
+import { ReavaliaConexoes } from "@/components/app/ReavaliaConexoes";
 import { FaixaDaCobranca } from "@/components/cobranca/FaixaDaCobranca";
 import { FaixaSemCoins } from "@/components/otis/FaixaSemCoins";
 import { FaixasDoTopo } from "@/components/app/FaixasDoTopo";
@@ -195,10 +195,6 @@ export default async function AppLayout({ children }: { children: React.ReactNod
     needsMfaGate = mfaRequired;
   }
 
-  // Read sidebar collapsed state SSR to avoid flash.
-  const store = await cookies();
-  const collapsed = store.get("sidebar_collapsed")?.value === "1";
-
   const impersonating = user.support
     ? {
         tenantId: user.support.organization_id,
@@ -217,7 +213,6 @@ export default async function AppLayout({ children }: { children: React.ReactNod
     <ProvedorDaOcupacaoDoRodape>
       <VoiceCallProvider>
         <AppShell
-          sidebarCollapsed={collapsed}
           podeAtender={Boolean(activeOrg && roleAtLeast(activeOrg.role, "agent"))}
           semCoins={semCoins}
         >
@@ -267,6 +262,7 @@ export default async function AppLayout({ children }: { children: React.ReactNod
             <FaixasDoTopo>
               <ImpersonateBanner impersonating={impersonating} />
               <ConexaoCaidaBanner caidas={conexoesCaidas} />
+              <ReavaliaConexoes />
               {faixa !== null && <FaixaDaCobranca faixa={faixa} fuso={orgFuso} />}
               {semCoins && activeOrg && <FaixaSemCoins admin={roleAtLeast(activeOrg.role, "admin")} />}
               <ModalPlanoExpirado somenteLeitura={somenteLeitura} />

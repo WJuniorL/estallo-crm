@@ -136,7 +136,7 @@ function Formulario({ onOpenChange, nomeDoContato, inicial, corpoInicial, salvan
                   onClick={() => escolher(q)}
                   aria-pressed={ativa}
                   className={cn(
-                    "flex items-start gap-2 rounded-lg border border-border p-2.5 text-left transition-colors hover:border-primary/60",
+                    "flex items-start gap-2 rounded-lg border border-border p-2.5 text-left transition-colors hover:border-(--color-interaction-border)",
                     ativa && "border-primary bg-accent-soft",
                   )}
                 >
@@ -160,14 +160,14 @@ function Formulario({ onOpenChange, nomeDoContato, inicial, corpoInicial, salvan
               min={format(agora, "yyyy-MM-dd")}
               onChange={(e) => setData(e.target.value)}
               aria-label={t("Data")}
-              className="h-10 rounded-md border border-input bg-background px-3 text-sm"
+              className="borda-interacao h-10 rounded-md border border-input bg-background px-3 text-sm"
             />
             <input
               type="time"
               value={hora}
               onChange={(e) => setHora(e.target.value)}
               aria-label={t("Hora")}
-              className="h-10 rounded-md border border-input bg-background px-3 text-sm"
+              className="borda-interacao h-10 rounded-md border border-input bg-background px-3 text-sm"
             />
           </div>
         </div>

@@ -18,7 +18,7 @@ export function BotaoFixarFunil({ id, nome }: { id: string; nome: string }) {
     <Button
       type="button"
       variant="ghost"
-      size="sm"
+      size="icon"
       aria-pressed={fixado}
       aria-label={`${rotulo}: ${nome}`}
       title={rotulo}
@@ -34,8 +34,7 @@ export function BotaoFixarFunil({ id, nome }: { id: string; nome: string }) {
         }
       }}
     >
-      <PushPin size={16} weight={fixado ? "fill" : "regular"} className="mr-1" aria-hidden />
-      {rotulo}
+      <PushPin size={18} weight={fixado ? "fill" : "regular"} aria-hidden />
     </Button>
   );
 }

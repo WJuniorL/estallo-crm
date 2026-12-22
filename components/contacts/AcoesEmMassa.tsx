@@ -124,7 +124,7 @@ export function AcoesEmMassa({
       const partes = [
         `${d.feitos} ${acao === "apagar" ? t("apagados") : t("atualizados")}`,
         d.sem_mudanca ? `${d.sem_mudanca} ${t("já estavam assim")}` : "",
-        d.bloqueados ? `${d.bloqueados} ${t("com compromisso na agenda, mantidos")}` : "",
+        d.bloqueados ? `${d.bloqueados} ${t("com compromisso registrado, mantidos")}` : "",
         d.falhas ? `${d.falhas} ${t("com erro")}` : "",
       ].filter(Boolean);
       (d.falhas || d.bloqueados ? toast.warning : toast.success)(partes.join(" · "));
@@ -246,7 +246,7 @@ export function AcoesEmMassa({
             </AlertDialogTitle>
             <AlertDialogDescription>
               {t(
-                "Cada contato é apagado com as conversas dele, como no apagar de um contato só. Quem tem compromisso na agenda é mantido. Não dá para desfazer.",
+                "Cada contato é apagado com as conversas dele, como no apagar de um contato só. Quem tem compromisso registrado é mantido. Não dá para desfazer.",
               )}
             </AlertDialogDescription>
           </AlertDialogHeader>

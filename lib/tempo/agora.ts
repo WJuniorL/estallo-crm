@@ -40,7 +40,7 @@
  * fuso torto degrada para o padrão e o turno segue.
  */
 
-import { partesNoFuso, diaDaSemanaLocal, offsetEmMinutos } from "@/lib/agenda/fuso";
+import { partesNoFuso, diaDaSemanaLocal, offsetEmMinutos } from "@/lib/tempo/fuso";
 import { FUSO_PADRAO, fusoValido } from "@/lib/tempo/fusos";
 
 /**

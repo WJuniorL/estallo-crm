@@ -78,7 +78,7 @@ describe("o retorno do OAuth vale uma vez", () => {
   it("Google Ads: o mesmo state na segunda volta é recusado sem trocar código", async () => {
     const { emitirEstado } = await import("@/lib/plataformas-de-anuncio/google/estado");
     const { GET } = await import("@/app/api/v1/plataformas-de-anuncio/google/callback/route");
-    const { assinarVinculo, NOME_DO_VINCULO } = await import("@/lib/agenda/google/vinculo");
+    const { assinarVinculo, NOME_DO_VINCULO } = await import("@/lib/plataformas-de-anuncio/google/vinculo");
     const nonce = randomUUID().replace(/-/g, "");
     const state = emitirEstado(
       { organizationId: randomUUID(), userId: randomUUID() },

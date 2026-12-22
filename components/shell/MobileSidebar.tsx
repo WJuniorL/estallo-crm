@@ -35,12 +35,6 @@ import { cn } from "@/lib/utils";
  * mudo é defeito que o usuário encontra antes de qualquer teste. Então o literal
  * volta para dentro do `<SheetTrigger asChild>`, onde o gate o vê, e o que varia
  * é só a aparência.
- *
- * ─── O cookie do desktop ────────────────────────────────────────────────────
- *
- * O estado "Recolher" é do sidebar desktop e persiste em cookie. No mobile a
- * navegação é uma gaveta temporária: abrir/fechar não escreve esse cookie, para
- * não trocar a preferência que a pessoa escolheu no laptop.
  */
 export function GavetaDeNavegacao({ comoAba = false }: { comoAba?: boolean }) {
   const t = useT();
@@ -81,11 +75,7 @@ export function GavetaDeNavegacao({ comoAba = false }: { comoAba?: boolean }) {
         className="flex w-72 max-w-[calc(100vw-2rem)] flex-col gap-0 p-0 sm:max-w-xs"
       >
         <SheetTitle className="sr-only">{t("Navegação principal")}</SheetTitle>
-        <SidebarContent
-          collapsed={false}
-          showCollapseControl={false}
-          onNavigate={() => setOpen(false)}
-        />
+        <SidebarContent onNavigate={() => setOpen(false)} />
       </SheetContent>
     </Sheet>
   );

@@ -430,15 +430,11 @@ export function ContactsTable({ contacts, orderBy, orderDir, onSort, selecao }: 
             {/*
               O aviso ANTES do clique (issue #1925): a recusa já nomeava o
               vínculo, mas só depois que a pessoa tentava. Mesma frase do 409
-              (plural e chave vindos do servidor), e o link vai direto para a
-              Agenda — é lá que o compromisso é cancelado.
+              (plural e chave vindos do servidor).
             */}
             {avisoDeVinculo ? (
               <span className="mt-2 block text-sm font-medium text-warning-fg">
-                {avisoDeVinculo}{" "}
-                <Link href="/app/agenda" className="underline">
-                  {t("Abrir Agenda")}
-                </Link>
+                {avisoDeVinculo}
               </span>
             ) : null}
           </AlertDialogDescription>

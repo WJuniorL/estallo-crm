@@ -134,15 +134,15 @@ async function main(): Promise<void> {
     //
     // As escolhidas ficam FORA do pacote "Atender" de propósito — se alguma
     // estivesse dentro, a união seria menor que a soma e a conta acima não valeria.
-    // Quatro são a família de agenda, que é o assunto do defeito que subiu o teto
-    // pela primeira vez; as quatro últimas são leitura pura de outros pacotes,
+    // Quatro são de retorno e de etapa (antes eram da agenda, que saiu do CRM); o teto
+    // e as quatro últimas são leitura pura de outros pacotes,
     // para a aritmética continuar estourando a cada subida.
-    "crm_find_free_slots",
-    "crm_list_appointments",
-    "crm_book_appointment",
-    "crm_reschedule_appointment",
+    "crm_list_followups",
+    "crm_list_stages",
+    "crm_schedule_followup",
+    "crm_cancel_followup",
     "crm_list_pipelines",
-    "crm_list_event_types",
+    "crm_list_team_members",
     "crm_list_human_cases",
     "crm_list_knowledge_sources",
   ];

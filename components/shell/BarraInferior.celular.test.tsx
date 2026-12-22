@@ -43,6 +43,9 @@ vi.mock("@/components/shell/ContadorDaFila", () => ({
     <span data-testid="contador-fila" data-compacto={String(compacto)} />
   ),
 }));
+vi.mock("@/components/shell/ContadorDeTarefas", () => ({
+  ContadorDeTarefas: () => <span data-testid="contador-tarefas" />,
+}));
 vi.mock("@/components/shell/ContadorDeCasos", () => ({
   ContadorDeCasos: () => <span data-testid="contador-casos" />,
 }));

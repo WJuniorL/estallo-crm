@@ -25,7 +25,7 @@ import { OwnerBadge } from "./OwnerBadge";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { camposDoFunil } from "@/lib/leads/campos-do-funil";
 import type { OrdenacaoDoFunil } from "@/lib/kanban/ordenacao";
-import { FadersHorizontal } from "@/lib/ui/icons";
+import { FadersHorizontal, MagnifyingGlass } from "@/lib/ui/icons";
 import {
   FiltroDeCamposPersonalizados,
   IntervaloDeDatas,
@@ -233,14 +233,24 @@ export function FilterBar({
   };
 
   return (
-    <div className="flex flex-wrap items-center gap-2 rounded-lg border border-border bg-surface p-2">
-      <Input
-        type="search"
-        placeholder={t("Buscar por título…")}
-        value={searchInput}
-        onChange={(e) => setSearchInput(e.target.value)}
-        className="h-9 w-full sm:w-64"
-      />
+    // Sem moldura própria: os controles moram na linha única do cabeçalho do
+    // funil (_client.tsx), que decide quando perdem o rótulo.
+    <div className="contents md:flex md:min-w-0 md:items-center md:gap-2">
+      <div className="relative min-w-0 basis-full md:basis-auto">
+        <MagnifyingGlass
+          size={16}
+          aria-hidden
+          className="pointer-events-none absolute top-1/2 left-3 -translate-y-1/2 text-text-muted"
+        />
+        <Input
+          type="search"
+          placeholder={t("Buscar por título…")}
+          aria-label={t("Buscar por título…")}
+          value={searchInput}
+          onChange={(e) => setSearchInput(e.target.value)}
+          className="h-10 w-full pl-9 md:w-36 xl:w-48 2xl:w-64"
+        />
+      </div>
 
       {/*
         TODOS OS FILTROS NUM BOTÃO SÓ. A barra crescia um gatilho por filtro e,
@@ -254,10 +264,12 @@ export function FilterBar({
             variant="outline"
             size="sm"
             data-testid="botao-filtros"
-            className={cn(ativos > 0 && "border-accent text-accent-text")}
+            aria-label={t("Filtros")}
+            title={t("Filtros")}
+            className={cn("lg:h-10", ativos > 0 && "border-accent text-accent-text")}
           >
-            <FadersHorizontal size={14} className="mr-1.5" aria-hidden />
-            {t("Filtros")}
+            <FadersHorizontal size={16} aria-hidden />
+            <span className="hidden xl:inline">{t("Filtros")}</span>
             {ativos > 0 && (
               <span
                 className="ml-1.5 inline-flex min-w-5 items-center justify-center rounded-full bg-accent px-1.5 text-[12px] font-semibold text-accent-foreground"
@@ -540,7 +552,7 @@ export function FilterBar({
       {onOrdenacao && <MenuDeOrdenacao ordem={ordenacao} onChange={onOrdenacao} />}
 
       {(filters.search || ativos > 0) && (
-        <Button variant="ghost" size="sm" onClick={limpar}>
+        <Button variant="ghost" size="sm" className="lg:h-10" onClick={limpar}>
           {t("Limpar filtros")}
         </Button>
       )}

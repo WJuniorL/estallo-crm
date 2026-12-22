@@ -72,18 +72,8 @@ function captura(page: Page, nome: string) {
   return page.screenshot({ path: path.join(EVIDENCIA, nome), fullPage: true });
 }
 
-test("o retorno marcado pelo agente aparece no Radar e na linha do tempo", async ({ page }) => {
+test("o retorno marcado pelo agente aparece na linha do tempo", async ({ page }) => {
   await login(page, creds.users.manager!.email);
-
-  await page.goto("/app/radar");
-  await expect(page.getByRole("heading", { name: "Radar de risco" })).toBeVisible();
-
-  const linha = page.locator('[data-testid="radar-item"]', { hasText: creds.retorno.lead_title });
-  await expect(linha).toBeVisible();
-  // "Em voo" é a afirmação de que a demanda NÃO está morrendo: alguém prometeu
-  // voltar. Sem o retorno, este mesmo negócio apareceria como crítico.
-  await expect(linha).toContainText(/voo/i);
-  await captura(page, "w2-retorno-no-radar.png");
 
   // A timeline do NEGÓCIO — o acontecimento tem de ser legível por quem opera,
   // não só existir em cron_jobs.

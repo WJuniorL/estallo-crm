@@ -106,31 +106,6 @@ describe('preview policy shares gates and contains side effects', () => {
   });
 });
 
-it('refreshes agenda read state for each candidate while writes stay proposals', async () => {
-  const p = preview();
-  p.contactId = 'actual-contact';
-  let called = false;
-  const ctx = { ...gate(), agenda: { active: true, ferramentas: ['crm_find_free_slots'], toolCalledThisTurn: false } };
-  const tools = applyPreviewPolicy(
-    {
-      crm_find_free_slots: definition(() => {
-        called = true;
-        return { ok: true, slots: [] };
-      }),
-      send_message: definition(vi.fn()),
-    },
-    p,
-    ctx,
-    () => [],
-    undefined,
-    () => ({ agenda: { active: true, ferramentas: ['crm_find_free_slots'], toolCalledThisTurn: called } }),
-  );
-  await execute(tools, 'send_message', { body: 'Vou verificar o horário para você.' });
-  expect(p.result.impediments.some((i) => i.code === 'agenda_stall_sem_ferramenta')).toBe(true);
-  await execute(tools, 'crm_find_free_slots');
-  await execute(tools, 'send_message', { body: 'Vou verificar o horário para você.' });
-  expect(p.result.candidates).toHaveLength(1);
-});
 it('uses only supplied in-memory sample contact in sandbox', () => {
   const context = scenarioContext([], { name: 'Maria Cenário', phone: '+5511999999999' });
   expect(context.context.contact.name).toBe('Maria Cenário');

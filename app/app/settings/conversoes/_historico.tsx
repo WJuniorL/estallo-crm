@@ -143,7 +143,7 @@ export function HistoricoDeEnvios({
             name="busca"
             defaultValue={filtros.busca}
             placeholder={t("Nome do lead")}
-            className="rounded-md border bg-background p-2 text-sm"
+            className="borda-interacao rounded-md border bg-background p-2 text-sm"
           />
         </label>
         <button

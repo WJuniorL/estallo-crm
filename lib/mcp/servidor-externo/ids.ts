@@ -77,6 +77,20 @@ export function ehToolIdRemoto(id: string): boolean {
   return lerToolIdRemoto(id) !== null;
 }
 
+/** Ferramentas da Agenda, removida em 12/2026. Versões antigas ainda as guardam: aceitas e ignoradas. */
+const REMOVIDAS: ReadonlySet<string> = new Set([
+  "crm_book_appointment",
+  "crm_cancel_appointment",
+  "crm_confirm_appointment",
+  "crm_find_and_book_appointment",
+  "crm_find_free_slots",
+  "crm_list_appointments",
+  "crm_list_event_types",
+  "crm_reschedule_appointment",
+  "crm_set_appointment_outcome",
+]);
+export const semRemovidas = (ids: readonly string[]): string[] => ids.filter((id) => !REMOVIDAS.has(id));
+
 /**
  * O predicado ÚNICO de "este id pode entrar em `tool_ids`": catálogo compilado
  * OU ferramenta remota bem formada.
@@ -87,7 +101,7 @@ export function ehToolIdRemoto(id: string): boolean {
  * a publicação recusar, com o mesmo dado na mesma tela.
  */
 export function toolIdAceito(id: string, catalogo: ReadonlySet<string>): boolean {
-  return catalogo.has(id) || ehToolIdRemoto(id);
+  return catalogo.has(id) || ehToolIdRemoto(id) || REMOVIDAS.has(id);
 }
 
 /**

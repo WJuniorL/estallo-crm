@@ -53,15 +53,23 @@ export function ImportarLeads({
   funis,
   aoImportar,
   comIcone = false,
+  aberto: abertoDeFora,
+  onAbertoChange,
 }: {
   funis: Array<Pick<FunilDaLista, "id" | "name">>;
   /** Depois de uma importação que criou leads — quem mostra o funil relê o quadro. */
   aoImportar?: () => void;
   /** No cabeçalho do funil, o botão tem ícone e rótulo curto, como o de Contatos. */
   comIcone?: boolean;
+  /** Controlado por fora (menu "⋯" do funil): sem botão próprio, só o diálogo. */
+  aberto?: boolean;
+  onAbertoChange?: (aberto: boolean) => void;
 }) {
   const t = useT();
-  const [aberto, setAberto] = useState(false);
+  const [abertoLocal, setAbertoLocal] = useState(false);
+  const controlado = abertoDeFora !== undefined;
+  const aberto = controlado ? abertoDeFora : abertoLocal;
+  const setAberto = controlado ? (v: boolean) => onAbertoChange?.(v) : setAbertoLocal;
   const [funilId, setFunilId] = useState(funis[0]?.id ?? "");
   const [enviando, setEnviando] = useState(false);
   const [resumo, setResumo] = useState<ResumoDaImportacao | null>(null);
@@ -101,10 +109,12 @@ export function ImportarLeads({
 
   return (
     <>
-      <Button variant="outline" onClick={() => setAberto(true)} data-testid="abrir-importar-leads">
-        {comIcone ? <UploadSimple size={16} weight="bold" aria-hidden /> : null}
-        {comIcone ? <span>{t("Importar")}</span> : t("Importar planilha")}
-      </Button>
+      {!controlado && (
+        <Button variant="outline" onClick={() => setAberto(true)} data-testid="abrir-importar-leads">
+          {comIcone ? <UploadSimple size={16} weight="bold" aria-hidden /> : null}
+          {comIcone ? <span>{t("Importar")}</span> : t("Importar planilha")}
+        </Button>
+      )}
 
       <Dialog open={aberto} onOpenChange={setAberto}>
         <DialogContent className="sm:max-w-lg">

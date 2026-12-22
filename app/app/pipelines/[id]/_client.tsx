@@ -20,13 +20,13 @@ function formatError(err: unknown, t: (texto: string) => string): string {
   }
   return String(err);
 }
-import { KanbanBoard } from "@/components/kanban/KanbanBoard";
+import { KanbanBoard, BoardSkeleton } from "@/components/kanban/KanbanBoard";
 import { ListaDoFunil } from "@/components/kanban/ListaDoFunil";
 import { FilterBar } from "@/components/kanban/FilterBar";
 import { BotaoFixarFunil } from "@/components/kanban/BotaoFixarFunil";
 import { useFunisFixados } from "@/hooks/kanban/useFunisFixados";
 import { BulkActionBar } from "@/components/kanban/BulkActionBar";
-import { ExportarLeads } from "@/components/kanban/ExportarLeads";
+import { useExportarLeads } from "@/components/kanban/ExportarLeads";
 import { NewLeadDialog } from "@/components/kanban/NewLeadDialog";
 import { ImportarLeads } from "@/app/app/kanban/_components/ImportarLeads";
 import { Button } from "@/components/ui/button";
@@ -38,7 +38,16 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { SegmentedControl } from "@/components/ui/segmented-control";
-import { Plus } from "@/lib/ui/icons";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuLabel,
+  DropdownMenuSeparator,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
+import { formatSomaPorMoeda, formatValorDoNegocio, MOEDA_PADRAO, somaPorMoeda } from "@/lib/money";
+import { DotsThree, DownloadSimple, Kanban, List, Plus, UploadSimple } from "@/lib/ui/icons";
 import type { LeadFilters } from "@/lib/kanban/filters";
 import { applyFilters, filtersFromParams, filtersToParams } from "@/lib/kanban/filters";
 import { ordenacaoDaUrl, type OrdenacaoDoFunil } from "@/lib/kanban/ordenacao";
@@ -127,6 +136,25 @@ export function PipelinePageClient({
     [data?.leads],
   );
   const nomeAtual = data?.pipeline.name ?? initialName;
+  // O resumo do cabeçalho conta o que está na tela (já filtrado), por moeda — a
+  // mesma régua do total da coluna.
+  const totaisDoFunil = useMemo(
+    () =>
+      somaPorMoeda(
+        filteredLeads,
+        (l) => l.value_cents,
+        (l) => l.currency ?? MOEDA_PADRAO,
+      ),
+    [filteredLeads],
+  );
+  const valorTotal = [...totaisDoFunil.values()].some((c) => c > 0)
+    ? formatSomaPorMoeda(totaisDoFunil, formatValorDoNegocio)
+    : null;
+  const [importOpen, setImportOpen] = useState(false);
+  const exportacao = useExportarLeads(
+    pipelineId,
+    filteredLeads.length !== (data?.leads.length ?? 0) ? filteredLeads.map((l) => l.id) : undefined,
+  );
   // Espelha o `requireRole("agent")` de `/api/v1/leads/import` e de `/export`.
   const podeImportarEExportar = ROLE_RANK[role] >= ROLE_RANK.agent;
   // Funil fixado no menu leva o nome de quando foi fixado; abrir o quadro o atualiza.
@@ -185,74 +213,141 @@ export function PipelinePageClient({
           limite curto) + botão na mesma linha sem quebra empurrava o botão pra
           fora da viewport em telas estreitas. De `sm:` pra cima volta a ser
           uma linha só, como sempre foi. */}
-      <header className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-        {/*
-          O TÍTULO É O SELETOR. Com um funil só, `h1` puro (nada para trocar);
-          com vários, o gatilho do `Select` veste o título e o `h1` real vai
-          para `sr-only` — botão dentro de `h1` é HTML inválido, e sem o `h1`
-          o leitor de tela perde o título da página. Trocar zera a query
-          string: filtro de um funil aplicado no outro é resultado fantasma.
-        */}
-        <h1
-          className={
-            podeTrocar ? "sr-only" : "min-w-0 truncate text-2xl font-semibold tracking-tight"
-          }
-        >
-          {nomeAtual}
-        </h1>
-        {podeTrocar && (
-          <Select
-            value={funis.some((f) => f.id === pipelineId) ? pipelineId : undefined}
-            onValueChange={(id) => {
-              if (id !== pipelineId) router.push(`/app/pipelines/${id}`);
-            }}
+      <header className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2">
+        <div className="flex min-w-0 items-center gap-2">
+          {/*
+            O TÍTULO É O SELETOR. Com um funil só, `h1` puro (nada para trocar);
+            com vários, o gatilho do `Select` veste o título e o `h1` real vai
+            para `sr-only` — botão dentro de `h1` é HTML inválido, e sem o `h1`
+            o leitor de tela perde o título da página. Trocar zera a query
+            string: filtro de um funil aplicado no outro é resultado fantasma.
+          */}
+          <h1
+            className={podeTrocar ? "sr-only" : "min-w-0 truncate text-xl font-bold tracking-tight"}
           >
-            <SelectTrigger
-              aria-label={`${t("Trocar de funil")}: ${nomeAtual}`}
-              data-testid="trocar-funil"
-              className="h-auto w-auto max-w-full min-w-0 gap-1.5 border-0 bg-transparent p-0 text-2xl font-semibold tracking-tight shadow-none focus:ring-1 focus:ring-ring sm:max-w-[60%] [&>span]:truncate"
+            {nomeAtual}
+          </h1>
+          {podeTrocar && (
+            <Select
+              value={funis.some((f) => f.id === pipelineId) ? pipelineId : undefined}
+              onValueChange={(id) => {
+                if (id !== pipelineId) router.push(`/app/pipelines/${id}`);
+              }}
             >
-              <SelectValue placeholder={nomeAtual} />
-            </SelectTrigger>
-            <SelectContent>
-              {funis.map((f) => (
-                <SelectItem key={f.id} value={f.id} data-testid={`trocar-funil-opcao-${f.id}`}>
-                  {f.name}
-                </SelectItem>
-              ))}
-            </SelectContent>
-          </Select>
-        )}
+              <SelectTrigger
+                aria-label={`${t("Trocar de funil")}: ${nomeAtual}`}
+                data-testid="trocar-funil"
+                className="h-auto w-auto max-w-full min-w-0 gap-1.5 border-0 bg-transparent p-0 text-xl font-bold tracking-tight shadow-none focus:ring-1 focus:ring-ring sm:max-w-[28rem] [&>span]:truncate"
+              >
+                <SelectValue placeholder={nomeAtual} />
+              </SelectTrigger>
+              <SelectContent>
+                {funis.map((f) => (
+                  <SelectItem key={f.id} value={f.id} data-testid={`trocar-funil-opcao-${f.id}`}>
+                    {f.name}
+                  </SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
+          )}
+          <BotaoFixarFunil id={pipelineId} nome={nomeAtual} />
+          {/* Resumo sem moldura: some abaixo de `lg` e passa para o menu "⋯". */}
+          <div
+            className="hidden items-center gap-3 border-l border-border pl-3 text-sm text-text-muted lg:flex"
+            data-testid="resumo-do-funil"
+          >
+            <span>
+              <strong className="font-bold text-text tabular-nums">{filteredLeads.length}</strong>{" "}
+              {t("leads")}
+            </span>
+            {valorTotal && (
+              <strong className="font-bold text-text tabular-nums">{valorTotal}</strong>
+            )}
+          </div>
+        </div>
         {/*
           A TERCEIRA ABA DO FUNIL (#2770), ao lado do quadro. O seletor fica no
           cabeçalho e não dentro do conteúdo: quem troca de visão está mudando
-          COMO olha o funil, e a pergunta é anterior a qualquer filtro ou card —
-          é a mesma lógica do interruptor Lista/Calendário da tela de Tarefas.
+          COMO olha o funil, e a pergunta é anterior a qualquer filtro ou card.
+          Estreitando a tela, os controles perdem o rótulo (ficam com tooltip) e
+          o resto vai para o "⋯" — nenhuma função some.
         */}
-        <div className="flex shrink-0 flex-wrap items-center justify-end gap-2">
-          <BotaoFixarFunil id={pipelineId} nome={nomeAtual} />
+        <div className="flex w-full min-w-0 flex-wrap items-center justify-end gap-2 md:w-auto md:flex-nowrap">
+          <FilterBar
+            filters={filters}
+            onChange={setFilters}
+            leads={data?.leads ?? []}
+            settings={data?.pipeline.settings}
+            ordenacao={ordenacao}
+            // A ordem é do QUADRO; na lista a ordem é a do cabeçalho das colunas.
+            onOrdenacao={visao === "quadro" ? setOrdenacao : undefined}
+          />
           <SegmentedControl
             ariaLabel={t("Visão do funil")}
             options={[
-              { value: "quadro", label: t("Quadro"), testId: "visao-quadro" },
-              { value: "lista", label: t("Lista"), testId: "visao-lista" },
+              {
+                value: "quadro",
+                label: <span className="hidden 2xl:inline">{t("Quadro")}</span>,
+                icon: <Kanban aria-hidden />,
+                ariaLabel: t("Quadro"),
+                title: t("Quadro"),
+                testId: "visao-quadro",
+              },
+              {
+                value: "lista",
+                label: <span className="hidden 2xl:inline">{t("Lista")}</span>,
+                icon: <List aria-hidden />,
+                ariaLabel: t("Lista"),
+                title: t("Lista"),
+                testId: "visao-lista",
+              },
             ]}
             value={visao}
             onValueChange={setVisao}
           />
-          {podeImportarEExportar ? (
-            <>
-              <ImportarLeads
-                funis={[{ id: pipelineId, name: nomeAtual }]}
-                comIcone
-                aoImportar={() => void qc.invalidateQueries({ queryKey: chaveDoQuadro(pipelineId) })}
-              />
-              <ExportarLeads
-                pipelineId={pipelineId}
-                ids={filteredLeads.length !== (data?.leads.length ?? 0) ? filteredLeads.map((l) => l.id) : undefined}
-              />
-            </>
-          ) : null}
+          <DropdownMenu>
+            <DropdownMenuTrigger asChild>
+              <Button
+                variant="outline"
+                size="icon"
+                aria-label={t("Mais opções do funil")}
+                title={t("Mais opções do funil")}
+                data-testid="funil-mais-opcoes"
+              >
+                <DotsThree size={18} weight="bold" aria-hidden />
+              </Button>
+            </DropdownMenuTrigger>
+            <DropdownMenuContent align="end" className="min-w-52">
+              <DropdownMenuLabel className="flex flex-col gap-0.5 font-normal lg:hidden">
+                <span>
+                  <strong className="tabular-nums">{filteredLeads.length}</strong> {t("leads")}
+                </span>
+                {valorTotal && <strong className="tabular-nums">{valorTotal}</strong>}
+              </DropdownMenuLabel>
+              <DropdownMenuSeparator className="lg:hidden" />
+              {podeImportarEExportar ? (
+                <>
+                  <DropdownMenuItem
+                    data-testid="abrir-importar-leads"
+                    onSelect={() => setImportOpen(true)}
+                  >
+                    <UploadSimple size={16} weight="bold" aria-hidden /> {t("Importar")}
+                  </DropdownMenuItem>
+                  <DropdownMenuItem
+                    data-testid="funil-exportar"
+                    disabled={exportacao.exportando}
+                    title={t("Exporta em CSV os leads deste funil que estão na tela")}
+                    onSelect={() => void exportacao.exportar()}
+                  >
+                    <DownloadSimple size={16} weight="bold" aria-hidden />{" "}
+                    {exportacao.exportando ? t("Exportando…") : t("Exportar")}
+                  </DropdownMenuItem>
+                </>
+              ) : (
+                <DropdownMenuItem disabled>{t("Sem opções para o seu papel")}</DropdownMenuItem>
+              )}
+            </DropdownMenuContent>
+          </DropdownMenu>
           <Button
             onClick={() => {
               setNewStage(undefined);
@@ -260,11 +355,22 @@ export function PipelinePageClient({
             }}
             disabled={!data}
             className="shrink-0"
+            aria-label={t("Novo Lead")}
+            title={t("Novo Lead")}
           >
-            <Plus size={16} className="mr-2" /> {t("Novo Lead")}
+            <Plus size={16} aria-hidden />
+            <span className="hidden sm:inline">{t("Novo Lead")}</span>
           </Button>
         </div>
       </header>
+      {podeImportarEExportar && (
+        <ImportarLeads
+          funis={[{ id: pipelineId, name: nomeAtual }]}
+          aberto={importOpen}
+          onAbertoChange={setImportOpen}
+          aoImportar={() => void qc.invalidateQueries({ queryKey: chaveDoQuadro(pipelineId) })}
+        />
+      )}
       {data && (
         <NewLeadDialog
           key={`${newStage ?? "padrao"}-${newOpen}`}
@@ -278,23 +384,23 @@ export function PipelinePageClient({
           leads={data.leads}
         />
       )}
-      <FilterBar
-        filters={filters}
-        onChange={setFilters}
-        leads={data?.leads ?? []}
-        settings={data?.pipeline.settings}
-        ordenacao={ordenacao}
-        // A ordem é do QUADRO; na lista a ordem é a do cabeçalho das colunas.
-        onOrdenacao={visao === "quadro" ? setOrdenacao : undefined}
-      />
+      {(realtimeStatus === "channel_error" || realtimeStatus === "timed_out") && !error && (
+        <p
+          role="status"
+          data-testid="funil-sem-tempo-real"
+          className="rounded-lg border border-border bg-warning-bg px-3 py-1.5 text-xs text-warning-fg"
+        >
+          {t(
+            "Sem conexão em tempo real. O quadro continua verificando e atualiza quando a conexão voltar.",
+          )}
+        </p>
+      )}
       {error ? (
         <div className="rounded-md border border-destructive/30 bg-destructive/10 p-4 text-sm">
           {t("Não consegui carregar este funil:")} {formatError(error, t)}
         </div>
       ) : isLoading || !data ? (
-        <div className="flex flex-1 animate-pulse items-center justify-center text-muted-foreground">
-          {t("Carregando…")}
-        </div>
+        <BoardSkeleton />
       ) : visao === "lista" ? (
         // A MESMA lista filtrada do quadro: as duas visões olham o mesmo funil,
         // e discordar sobre quem está nele seria pior do que não ter filtro.

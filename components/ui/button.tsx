@@ -38,9 +38,9 @@ const buttonVariants = cva(
         default:
           "border border-(--ui-action-bg) bg-(--ui-action-bg) font-[650] text-(--ui-action-fg) hover:border-(--ui-action-hover) hover:bg-(--ui-action-hover) active:bg-(--ui-action-active) disabled:border-(--ui-disabled-border) disabled:bg-(--ui-disabled-bg) disabled:text-(--ui-disabled-fg)",
         secondary:
-          "border border-(--ui-control-border) bg-(--ui-control-bg) text-text hover:border-(--ui-control-border-hover) hover:bg-(--ui-hover-bg) active:bg-(--ui-active-bg) disabled:border-(--ui-disabled-border) disabled:bg-(--ui-disabled-bg) disabled:text-(--ui-disabled-fg)",
+          "focus-visible:border-(--color-interaction-border) focus-visible:outline-1 focus-visible:outline-offset-2 focus-visible:outline-(color:--ui-focus-complement) border border-(--ui-control-border) bg-(--ui-control-bg) text-text hover:border-(--ui-control-border-hover) hover:bg-(--ui-hover-bg) active:bg-(--ui-active-bg) disabled:border-(--ui-disabled-border) disabled:bg-(--ui-disabled-bg) disabled:text-(--ui-disabled-fg)",
         outline:
-          "border border-(--ui-control-border) bg-transparent text-text hover:border-(--ui-control-border-hover) hover:bg-(--ui-hover-bg) active:bg-(--ui-active-bg) disabled:border-(--ui-disabled-border) disabled:text-(--ui-disabled-fg)",
+          "focus-visible:border-(--color-interaction-border) focus-visible:outline-1 focus-visible:outline-offset-2 focus-visible:outline-(color:--ui-focus-complement) border border-(--ui-control-border) bg-transparent text-text hover:border-(--ui-control-border-hover) hover:bg-(--ui-hover-bg) active:bg-(--ui-active-bg) disabled:border-(--ui-disabled-border) disabled:text-(--ui-disabled-fg)",
         ghost:
           "border border-transparent bg-transparent text-(--ui-link) hover:bg-(--ui-hover-bg) active:bg-(--ui-active-bg) disabled:text-(--ui-disabled-fg)",
         destructive:

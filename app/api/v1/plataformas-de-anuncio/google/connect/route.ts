@@ -6,7 +6,7 @@
  * de qual ORGANIZAÇÃO é a conexão. Irmã de `app/api/v1/agenda/google/connect/route.ts`,
  * mais simples: a conexão é da organização, não da pessoa (a linha em
  * `ad_platform_connections` é `unique (organization_id, platform)`). Grava o
- * mesmo cookie de vínculo da Agenda (`lib/agenda/google/vinculo.ts`), restrito
+ * mesmo cookie de vínculo da Agenda (`lib/plataformas-de-anuncio/google/vinculo.ts`), restrito
  * ao caminho do callback daqui: na volta, ele prova que o navegador que
  * retorna é o que saiu.
  *
@@ -24,7 +24,7 @@ import { z } from "zod";
 import { authenticatedSessionId, requireSupportWrite } from "@/lib/impersonate/support";
 import { NextResponse, type NextRequest } from "next/server";
 
-import { assinarVinculo, NOME_DO_VINCULO, VALIDADE_DO_VINCULO_S } from "@/lib/agenda/google/vinculo";
+import { assinarVinculo, NOME_DO_VINCULO, VALIDADE_DO_VINCULO_S } from "@/lib/plataformas-de-anuncio/google/vinculo";
 
 import { requireRole } from "@/lib/auth/require-role";
 import { env } from "@/lib/env";

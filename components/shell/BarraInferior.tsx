@@ -5,6 +5,7 @@ import { usePathname } from "next/navigation";
 
 import { ContadorDaFila } from "@/components/shell/ContadorDaFila";
 import { ContadorDeCasos } from "@/components/shell/ContadorDeCasos";
+import { ContadorDeTarefas } from "@/components/shell/ContadorDeTarefas";
 import { BotaoOtis } from "@/components/otis/BotaoOtis";
 import { GavetaDeNavegacao } from "@/components/shell/MobileSidebar";
 import { useAuth } from "@/hooks/auth/AuthProvider";
@@ -169,6 +170,7 @@ export function BarraInferior({ semCoins = false }: { semCoins?: boolean }) {
                 */}
                 {aba.contador === "fila" && <ContadorDaFila compacto />}
                 {aba.contador === "casos" && <ContadorDeCasos compacto />}
+                {aba.contador === "tarefas" && <ContadorDeTarefas compacto />}
               </Link>
             </li>
           );

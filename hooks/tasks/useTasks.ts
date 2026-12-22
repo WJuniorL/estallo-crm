@@ -21,6 +21,8 @@ import {
  */
 const BASE = "/api/v1/tasks";
 const CHAVE = ["crm_tasks"] as const;
+/** A contagem do menu (`ContadorDeTarefas`). Chave à parte: o formato não é o da lista. */
+export const CHAVE_TAREFAS_ATRASADAS = ["tarefas-atrasadas"] as const;
 
 export interface FiltrosDeTarefa {
   status?: string;
@@ -82,6 +84,7 @@ export function useTasks(filtros: FiltrosDeTarefa = {}, opcoes: OpcoesDeTarefas 
     Promise.all([
       queryClient.invalidateQueries({ queryKey: CHAVE }),
       queryClient.invalidateQueries({ queryKey: ["board"] }),
+      queryClient.invalidateQueries({ queryKey: CHAVE_TAREFAS_ATRASADAS }),
     ]);
 
   const criar = useMutation({

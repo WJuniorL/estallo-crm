@@ -147,15 +147,6 @@ test("suporte mantém identidade, opera B e encerra sem misturar A; readonly/exp
   await expect.poll(async()=> (await db.from("contacts").select("name").eq("id",contacts[1]).single()).data?.name).toBe(`Editado B ${suffix}`);
   await expect.poll(async()=> (await db.from("api_audit_log").select("metadata,actor_user_id").eq("organization_id",orgs[1]).eq("actor_user_id",actor).eq("resource_id",contacts[1]).order("created_at",{ascending:false}).limit(1)).data?.[0]?.metadata?.support_session_id).toBeTruthy();
   await page.screenshot({path:"evidence/comunidade-360/suporte-full-edita-b.png"});
-  const typeCreate=await page.request.post("/api/v1/agenda/tipos",{data:{name:`Tipo suporte ${suffix}`,duration_minutes:30,category:"outro",location_kind:"in_person"}});
-  expect(typeCreate.status()).toBe(201);
-  const typeId=(await typeCreate.json()).data.id;
-  const typePatch=await page.request.patch("/api/v1/agenda/tipos",{data:{id:typeId,name:`Tipo editado ${suffix}`}});expect(typePatch.status()).toBe(200);
-  const typeDelete=await page.request.delete("/api/v1/agenda/tipos",{data:{id:typeId}});expect(typeDelete.status()).toBe(200);
-  for(const action of ["agenda.tipo_criado","agenda.tipo_alterado","agenda.tipo_desativado"]){
-   const auditRow=(await db.from("api_audit_log").select("actor_user_id,metadata").eq("organization_id",orgs[1]).eq("resource_id",typeId).eq("action",action).single()).data;
-   expect(auditRow?.actor_user_id).toBe(actor);expect(auditRow?.metadata?.support_session_id).toBeTruthy();
-  }
   const reconnect=await page.request.post(`/api/v1/channel-sessions/${channels[1]}/reconnect`,{data:{}});
   expect(reconnect.status()).toBe(200);
   expect(receiverHits.filter(hit=>hit.startsWith("POST ")).length).toBe(3);

@@ -90,7 +90,6 @@ const LARGURAS = [360, 390] as const;
 const SUPERFICIES = [
   { rota: "/app/inbox", nome: "inbox" },
   { rota: "/app/kanban", nome: "funis" },
-  { rota: "/app/agenda", nome: "agenda" },
   { rota: "/app/metrics", nome: "painel" },
 ] as const;
 

@@ -99,6 +99,7 @@ test.describe("navegação agrupada", () => {
       "Automações",
       "Agentes",
       "Conexões",
+      "Campanhas",
       "Configurações",
       "Dashboard",
     ]);

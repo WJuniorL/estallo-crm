@@ -2,6 +2,7 @@ import { execFileSync } from "node:child_process";
 import * as fs from "node:fs";
 import * as path from "node:path";
 
+import { abrirConfiguracoes } from "./helpers/configuracoes";
 import { expect, test, type Page } from "./helpers/test";
 
 import { generateTotp, msUntilNextTotpWindow } from "./utils/totp";
@@ -110,7 +111,7 @@ test.describe("trunk SIP — permissão e conteúdo do bloco pjsip.conf", () => 
     await entrarComoAdmin(page);
 
     // ── CHEGADA PELA NAVEGAÇÃO, não por goto (DoD 14) ──────────────────────
-    await page.goto("/app/settings");
+    await abrirConfiguracoes(page, "Canais");
     const porta = page.locator('a[href="/app/settings/voip-trunk"]').first();
     await expect(porta, "não há porta para Trunk SIP em Configurações").toBeVisible();
     await porta.click();

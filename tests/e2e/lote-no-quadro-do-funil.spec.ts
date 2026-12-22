@@ -96,7 +96,7 @@ function listaDaEtapa(page: Page, etapaId: string): Locator {
 
 /** A coluna INTEIRA (cabeçalho + lista): o pai do droppable. */
 function coluna(page: Page, etapaId: string): Locator {
-  return listaDaEtapa(page, etapaId).locator("xpath=..");
+  return listaDaEtapa(page, etapaId).locator("xpath=ancestor::*[@data-etapa-do-quadro]");
 }
 
 /** A caixa de seleção de um card, pelo título dele. */
@@ -483,13 +483,13 @@ test.describe("Quadro do funil — agir em vários cards de uma vez", () => {
    * 21/11/2026 o quadro rola só de lado e CADA ETAPA rola os próprios cards:
    * o cabeçalho é fixo e as outras etapas não se mexem.
    *
-   * 820×600 de propósito: com a barra lateral do app aberta, duas etapas de
+   * 700×600 de propósito: com a barra lateral do app aberta, duas etapas de
    * 20rem não cabem lado a lado, e a etapa de origem tem mais cards do que a
    * altura do quadro — as duas rolagens existem, e o teste diz isso antes de
    * medir (senão "a barra está à vista" passaria por não haver barra).
    */
   test.describe("o quadro cabe na tela", () => {
-    test.use({ viewport: { width: 820, height: 600 } });
+    test.use({ viewport: { width: 700, height: 600 } });
 
     test("a barra lateral fica no pé da tela e o nome da etapa não some ao rolar", async ({ page }) => {
       await login(page, creds.users.manager!.email, creds.password);
@@ -505,7 +505,7 @@ test.describe("Quadro do funil — agir em vários cards de uma vez", () => {
         quadroRolaParaBaixo: el.scrollHeight > el.clientHeight,
         paginaRola: document.documentElement.scrollHeight - document.documentElement.clientHeight,
       }));
-      expect(medida.rolaDeLado, "fixture: em 820px as duas etapas não cabem lado a lado").toBe(true);
+      expect(medida.rolaDeLado, "fixture: em 700px as duas etapas não cabem lado a lado").toBe(true);
       expect(medida.quadroRolaParaBaixo, "o quadro não rola na vertical: quem rola é a etapa").toBe(false);
       expect(
         await rolagemDaOrigem.evaluate((el) => el.scrollHeight > el.clientHeight),

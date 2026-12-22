@@ -776,4 +776,11 @@ Antes de declarar uma task pronta:
     reprova TODO corte — a vitrine vem de um PR do `deskcomm-site`, e o `curl` que diz em que
     estado ela está abre a seção. Lei: seção "A vitrine" de `versionamento.md`.
 
+19. **Página, aba ou ação nova mostra que está respondendo** (lei em
+    [`docs/design-system/27-carregamento.md`](docs/design-system/27-carregamento.md)): página que
+    busca dados no servidor traz `loading.tsx` com esqueleto no formato dela; **troca de aba é
+    imediata** (estado local, URL por `history.replaceState`, nunca `router.push`/`replace` no
+    `onValueChange`); aba que carrega dados tem esqueleto; botão que navega ou grava fica ocupado
+    ("Abrindo…", "Salvando…"). Clique sem sinal nenhum parece tela travada.
+
 Um staff engineer aprovaria? Se não, itera.

@@ -417,7 +417,8 @@ sed -n '/^## Definition of Done/,/^Um staff engineer/p' CLAUDE.md | grep -cE '^[
 Em resumo: typecheck/lint zerados, testes relevantes verdes, RLS testada se tocou tabela
 tenant-aware, `audit()` se houve mutação, Zod em todo input externo, migration + baseline +
 `-- manifest:` da tripla se mudou schema, prova visual se mudou UI, `pnpm test:shell` se tocou packaging,
-Living System Checklist respondido (lei em `docs/doctrine/sistema-vivo.md`) e mapa vivo em
+Living System Checklist respondido (lei em `docs/doctrine/sistema-vivo.md`), página/aba/ação nova com
+feedback de carregamento (`docs/design-system/27-carregamento.md`) e mapa vivo em
 `docs/architecture/` atualizado para peça nova.
 
 ## Limitações conhecidas

@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useRouter, useSearchParams } from "next/navigation";
+import { useSearchParams } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 
 import { ContadorDeCasos } from "@/components/shell/ContadorDeCasos";
@@ -28,7 +28,6 @@ const semAcento = (s: string) => s.normalize("NFD").replace(/[̀-ͯ]/g, "").toLo
 /** A central de Configurações: abas, cartões e busca sobre o registro de navegação. */
 export function CentralDeConfiguracoes(props: Props) {
   const t = useT();
-  const router = useRouter();
   const params = useSearchParams();
   const busca = useRef<HTMLInputElement>(null);
   const [termo, setTermo] = useState("");
@@ -40,7 +39,20 @@ export function CentralDeConfiguracoes(props: Props) {
     props.modulosLigados,
     props.capacidadesLigadas,
   );
-  const aba = abas.find((a) => a.id === params.get("aba"))?.id ?? abas[0]?.id ?? "";
+  // A aba ativa é estado LOCAL: trocar de aba não pode esperar o servidor. A página é
+  // `force-dynamic` (consulta o banco a cada render), então um `router.replace` fazia o
+  // clique parecer morto até a resposta chegar — sem esqueleto, sem sinal nenhum. A URL
+  // acompanha por `history.replaceState` (o Next a sincroniza com `useSearchParams`).
+  const abaDaUrl = params.get("aba");
+  const [escolhida, setEscolhida] = useState(abaDaUrl);
+  // Link de fora para outra aba (ex.: o menu) com a central já aberta: a URL manda.
+  // Ajuste durante a renderização (padrão do React), não em efeito: sem render a mais.
+  const [urlVista, setUrlVista] = useState(abaDaUrl);
+  if (urlVista !== abaDaUrl) {
+    setUrlVista(abaDaUrl);
+    setEscolhida(abaDaUrl);
+  }
+  const aba = abas.find((a) => a.id === escolhida)?.id ?? abas[0]?.id ?? "";
 
   // "/" leva à busca, como na maioria dos apps — menos quando já se está digitando.
   useEffect(() => {
@@ -102,7 +114,8 @@ export function CentralDeConfiguracoes(props: Props) {
         value={procurado ? "" : aba}
         onValueChange={(v) => {
           setTermo("");
-          router.replace(`/app/settings?aba=${v}`, { scroll: false });
+          setEscolhida(v);
+          window.history.replaceState(null, "", `/app/settings?aba=${v}`);
         }}
       >
         <TabsList className="flex w-full gap-6">

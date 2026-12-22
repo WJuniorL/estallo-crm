@@ -87,8 +87,9 @@ describe("a classe inteira: ausência de medição não vira zero nos caminhos d
   /**
    * A doutrina já existia e tinha cerca — só não alcançava a IA.
    * `lib/kanban/card-state.ts`: "null é 'sinal insuficiente' e 0 é 'calculei e
-   * deu zero' (…) quem usar `?? 0` inventa score onde não há", guardada por
-   * `tests/unit/card-score.test.ts`. Esta varredura estende a mesma regra aos
+   * deu zero' (…) quem usar `?? 0` inventa score onde não há". (O card do Kanban deixou de
+   * mostrar o medidor em 22/12/2026; a regra segue valendo para a ficha do lead.)
+   * Esta varredura estende a mesma regra aos
    * diretórios de IA, para que o PRÓXIMO sítio reprove sozinho em vez de
    * esperar alguém tropeçar nele.
    */

@@ -36,15 +36,6 @@ describe("resolveCardState — precedência estrita", () => {
     });
   });
 
-  it("com score: medidor, ainda neutro — número não é alarme", () => {
-    expect(resolveCardState({ ...base, probability: 72, band: "quente" as const })).toEqual({
-      kind: "normal",
-      border: "neutral",
-      slot: { type: "meter", probability: 72, band: "quente", reason: "", factors: [] },
-      showStageAge: true,
-    });
-  });
-
   // UM relógio por card: enquanto "tempo no estágio" e "tempo sem resposta"
   // saem os dois de last_activity_at, mostrar ambos é o mesmo número duas vezes.
   it("esfriando: o slot conta o tempo, o rodapé cala o número", () => {
@@ -53,7 +44,7 @@ describe("resolveCardState — precedência estrita", () => {
 
   it("aguardando e normal: o rodapé mantém o relógio", () => {
     expect(resolveCardState({ ...base, nextAction: { label: "Ligar" } }).showStageAge).toBe(true);
-    expect(resolveCardState({ ...base, probability: 10, band: "frio" as const }).showStageAge).toBe(true);
+    expect(resolveCardState({ ...base, hoursInStage: 10 }).showStageAge).toBe(true);
     expect(resolveCardState(base).showStageAge).toBe(true);
   });
 
@@ -65,18 +56,16 @@ describe("resolveCardState — precedência estrita", () => {
     expect(r.showStageAge).toBe(true);
   });
 
-  it("esfriando vence o score", () => {
-    const r = resolveCardState({ ...base, probability: 72, band: "quente" as const, isCooling: true, hoursInStage: 144 });
+  it("esfriando: borda de aviso e o texto do tempo parado", () => {
+    const r = resolveCardState({ ...base, isCooling: true, hoursInStage: 144 });
     expect(r.kind).toBe("cooling");
     expect(r.border).toBe("warning");
     expect(r.slot).toEqual({ type: "cooling", label: "Sem resposta há 6 dias" });
   });
 
-  it("aguardando decisão vence esfriando E score (cenário 24 do briefing)", () => {
+  it("aguardando decisão vence esfriando (cenário 24 do briefing)", () => {
     const r = resolveCardState({
       ...base,
-      probability: 72,
-      band: "quente" as const,
       isCooling: true,
       hoursInStage: 144,
       nextAction: { label: "Enviar proposta" },
@@ -89,8 +78,6 @@ describe("resolveCardState — precedência estrita", () => {
   it("nunca acumula: o slot é sempre UM", () => {
     const cheio = resolveCardState({
       ...base,
-      probability: 72,
-      band: "quente" as const,
       isCooling: true,
       nextAction: { label: "Ligar" },
     });
@@ -103,22 +90,6 @@ describe("resolveCardState — precedência estrita", () => {
     expect(resolveCardState({ ...base, nextAction: null }).kind).toBe("normal");
   });
 
-  it("probabilidade é limitada a 0-100 e arredondada", () => {
-    const acima = resolveCardState({ ...base, probability: 120.6, band: "quente" as const }).slot;
-    const abaixo = resolveCardState({ ...base, probability: -5, band: "frio" as const }).slot;
-    expect(acima).toEqual({ type: "meter", probability: 100, band: "quente", reason: "", factors: [] });
-    expect(abaixo).toEqual({ type: "meter", probability: 0, band: "frio", reason: "", factors: [] });
-  });
-
-  it("probabilidade 0 é um valor, não ausência de valor", () => {
-    expect(resolveCardState({ ...base, probability: 0, band: "frio" as const }).slot).toEqual({
-      type: "meter",
-      probability: 0,
-      band: "frio",
-      reason: "",
-      factors: [],
-    });
-  });
 });
 
 describe("rótulos de tempo", () => {
@@ -176,6 +147,12 @@ describe("buildCardInput · o relógio da etapa", () => {
   }
 
   const opts = { stageName: "Negociação", ownerNames: undefined, now: AGORA };
+
+  it("lead com score calculado não ganha medidor no card: a faixa fica oculta", () => {
+    const score = { probability: 41, band: "morno", reason: "x", factors: [{ pontos: -16, frase: "2 objeções" }] };
+    const r = resolveCardState(buildCardInput(lead({ score }), opts));
+    expect(r.slot).toEqual({ type: "idle" });
+  });
 
   // CONTROLE (a) — a coluna certa manda, mesmo com atividade bem recente.
   it("mede a etapa por stage_changed_at, e last_activity_at NÃO zera o relógio", () => {

@@ -81,6 +81,21 @@ describe("central de Configurações", () => {
     expect(screen.getByTestId("contador-de-casos")).toBeTruthy();
   });
 
+  it("trocar de aba é na hora: não vai ao servidor, só atualiza a URL", () => {
+    // A página é `force-dynamic`; com `router.replace` o clique parecia morto até a resposta chegar.
+    const url = vi.spyOn(window.history, "replaceState");
+    abrir("ia");
+    const outra = screen.getByRole("tab", { name: "Geral" });
+    expect(outra).toHaveAttribute("aria-selected", "false");
+
+    fireEvent.mouseDown(outra, { button: 0 });
+
+    expect(screen.getByRole("tab", { name: "Geral" })).toHaveAttribute("aria-selected", "true");
+    expect(url).toHaveBeenCalledWith(null, "", expect.stringMatching(/^\/app\/settings\?aba=/));
+    expect(rota.replace).not.toHaveBeenCalled();
+    url.mockRestore();
+  });
+
   it("não mostra o que o papel não vê, e some com a aba vazia", () => {
     abrir("geral", { role: "viewer" });
     expect(porta("/app/settings/profile")).not.toBeNull();

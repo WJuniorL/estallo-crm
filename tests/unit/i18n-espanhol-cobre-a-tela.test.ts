@@ -113,7 +113,7 @@ const FORA_DO_PRODUTO: Record<string, string> = {
  */
 const EM_PORTUGUES_DE_PROPOSITO: { arquivo: string; texto: string; motivo: string }[] = [
   {
-    arquivo: "app/app/settings/tenant/pipelines/_stages.tsx",
+    arquivo: "app/app/settings/tenant/pipelines/_aba-etapas.tsx",
     texto: "nenhum",
     motivo: "valor de wire do papel da etapa; o rótulo visível já sai por t(ROTULO_DO_PAPEL[p])",
   },

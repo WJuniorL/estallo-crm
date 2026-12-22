@@ -129,7 +129,18 @@ export function etapaDePerda(etapa: EtapaDeDestino | null | undefined): boolean 
  * `motivoAtual` é o `lost_reason` que o negócio JÁ tem (a rota lê a linha antes de
  * escrever; `null`/vazio = nunca teve motivo). `idioma` só muda o texto da recusa.
  */
+/**
+ * O funil exige o motivo da perda? Padrão SIM — é o comportamento que sempre
+ * existiu; só `settings.lost_reason_required === false` (Configurações › Funis ›
+ * Ganho e perda) o desliga, funil a funil.
+ */
+export function motivoDaPerdaExigido(settingsDoFunil: unknown): boolean {
+  return (settingsDoFunil as { lost_reason_required?: unknown } | null | undefined)?.lost_reason_required !== false;
+}
+
 export function decideMotivoDaPerda(input: {
+  /** Settings do funil de DESTINO; ausente = exige (comportamento histórico). */
+  settingsDoFunil?: unknown;
   etapaDeDestino: EtapaDeDestino | null | undefined;
   /** O motivo que ESTA operação mandou — o que o usuário digitou agora. */
   motivo?: string | null;
@@ -144,6 +155,7 @@ export function decideMotivoDaPerda(input: {
 
   const atual = (input.motivoAtual ?? "").trim();
   if (atual.length > 0) return { ok: true, patch: {} };
+  if (!motivoDaPerdaExigido(input.settingsDoFunil)) return { ok: true, patch: {} };
 
   return {
     ok: false,

@@ -13,6 +13,8 @@ export interface OpcaoDoCombobox extends OpcaoBuscavel {
   /** Agrupa as opções sob um título (só quando a busca está vazia). */
   grupo?: string;
   disabled?: boolean;
+  /** Cor de identificação (bolinha antes do nome) — usada nas etapas do funil. */
+  cor?: string | null;
 }
 
 interface Props {
@@ -165,7 +167,12 @@ export function Combobox({
           data-placeholder={selecionada ? undefined : ""}
           className={cn("es-select", className)}
         >
-          <span>{selecionada?.label ?? placeholder}</span>
+          <span className={selecionada?.cor ? "flex min-w-0 items-center gap-2" : undefined}>
+            {selecionada?.cor ? (
+              <i aria-hidden className="size-2.5 shrink-0 rounded-full" style={{ backgroundColor: selecionada.cor }} />
+            ) : null}
+            <span className="truncate">{selecionada?.label ?? placeholder}</span>
+          </span>
           <ChevronDown aria-hidden />
         </button>
       </PopoverTrigger>
@@ -231,7 +238,12 @@ export function Combobox({
                     className="es-option"
                   >
                     <span className="es-option-content">
-                      <span className="es-option-label">{o.label}</span>
+                      <span className="es-option-label">
+                        {o.cor ? (
+                          <i aria-hidden className="mr-2 inline-block size-2.5 rounded-full align-middle" style={{ backgroundColor: o.cor }} />
+                        ) : null}
+                        {o.label}
+                      </span>
                       {o.descricao ? (
                         <span className="es-option-description">{o.descricao}</span>
                       ) : null}

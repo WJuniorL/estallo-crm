@@ -98,6 +98,8 @@ export function resolveDestinoDoAgente(
   estagios: EstagioCandidato[],
   passo: string,
   estagioAtualId: string,
+  /** Settings do funil — `lost_reason_required: false` dispensa o motivo da perda. */
+  settingsDoFunil?: unknown,
 ): DestinoDoAgente {
   const alvo = estagios.find((e) => !e.is_archived && e.agent_stage_hint === passo);
   if (!alvo) return { move: false, motivo: "sem_mapeamento", passo };
@@ -105,7 +107,7 @@ export function resolveDestinoDoAgente(
   // A decisão é a MESMA função do arrasto e do lote (issue #917) — sem motivo e
   // SEM `motivoAtual`: o agente não manda motivo, e o que está na linha é o da
   // perda anterior de um negócio reaberto (ver `perda_sem_motivo` acima).
-  const veredito = decideMotivoDaPerda({ etapaDeDestino: alvo });
+  const veredito = decideMotivoDaPerda({ etapaDeDestino: alvo, settingsDoFunil });
   if (!veredito.ok) return { move: false, motivo: "perda_sem_motivo", passo };
   return { move: true, stageId: alvo.id, stageName: alvo.name };
 }
@@ -185,7 +187,19 @@ export interface ResultadoDaSincronizacao {
      */
     | "campos_obrigatorios"
     | "falha_de_escrita"
-    | "indisponivel";
+    | "indisponivel"
+    /**
+     * Regra de Configurações › Funis › Movimentação do agente: o momento COPIOU o
+     * lead para outro funil (`moveu: true` — o mundo mudou e quem espelha deve
+     * seguir). O original não se move.
+     */
+    | "copiado"
+    /** A cópia deste mesmo evento já foi feita — reentrega, não é falha. */
+    | "ja_executado"
+    /** A regra aponta para etapa/funil que não está mais ativo. É incidente: o funil parou. */
+    | "destino_indisponivel"
+    /** O lead já é cópia de outro: a regra não copia cópia (evita ciclo A→B→A). */
+    | "copia_de_copia";
   leadId?: string;
   stageName?: string;
   detalhe?: string;
@@ -300,10 +314,38 @@ export async function sincronizaEstagioDoAgente(
     return { moveu: false, motivo: "indisponivel", leadId: lead.id, detalhe: erroStages.message };
   }
 
+  // ── REGRA ENTRE FUNIS (Configurações › Funis › Movimentação do agente) ───────
+  //
+  // Só mover/copiar PARA OUTRO funil mora em `crm_agent_stage_rules`; mover
+  // dentro do mesmo funil segue sendo `agent_stage_hint` (abaixo), para que
+  // nenhum outro leitor do hint mude. Uma regra de linha tem prioridade: o
+  // salvamento da tela garante que o mesmo momento não tem as duas coisas.
+  const { data: regra, error: erroRegra } = await admin
+    .from("crm_agent_stage_rules")
+    .select("acao, dest_pipeline_id, dest_stage_id")
+    .eq("organization_id", input.organizationId)
+    .eq("pipeline_id", lead.pipeline_id)
+    .eq("momento", input.passo)
+    .maybeSingle();
+  if (erroRegra) {
+    return { moveu: false, motivo: "indisponivel", leadId: lead.id, detalhe: erroRegra.message };
+  }
+  if (regra) {
+    return aplicaRegraEntreFunis(admin, {
+      organizationId: input.organizationId,
+      contactId: input.contactId,
+      passo: input.passo,
+      lead,
+      regra: regra as RegraEntreFunis,
+    });
+  }
+
+  const settings = await settingsDoFunil(admin, lead.pipeline_id);
   const destino = resolveDestinoDoAgente(
     (stageRows ?? []) as EstagioCandidato[],
     input.passo,
     lead.stage_id,
+    settings,
   );
   if (!destino.move) return { moveu: false, motivo: destino.motivo, leadId: lead.id };
 
@@ -321,7 +363,6 @@ export async function sincronizaEstagioDoAgente(
   // transforma em item de inbox acionável. `settingsDoFunil` é fail-open por
   // decisão escrita em `campos-exigidos.ts`: leitura indisponível = nada exigido,
   // como em todo o resto.
-  const settings = await settingsDoFunil(admin, lead.pipeline_id);
   const etapasCandidatas = (stageRows ?? []) as Array<{
     id: string;
     is_lost?: boolean | null;
@@ -465,4 +506,235 @@ export async function sincronizaEstagioDoAgente(
   }
 
   return { moveu: true, motivo: "movido", leadId: lead.id, stageName: destino.stageName };
+}
+
+interface RegraEntreFunis {
+  acao: "move" | "copy";
+  dest_pipeline_id: string;
+  dest_stage_id: string;
+}
+
+type LeadDaRegra = {
+  id: string;
+  pipeline_id: string;
+  stage_id: string;
+  status: string;
+  custom_fields: Record<string, unknown> | null;
+  won_reason: string | null;
+};
+
+/**
+ * Executa a regra de um momento que leva o negócio a OUTRO funil: mover o card
+ * (o lead troca de funil e etapa numa escrita só) ou copiá-lo (o original fica;
+ * `fn_agent_copiar_lead` cria o novo com produtos e valor, de forma idempotente).
+ *
+ * As mesmas réguas dos outros caminhos valem aqui, contra o funil de DESTINO:
+ * motivo da perda e campos obrigatórios. Quem recusa NÃO escreve nada.
+ */
+async function aplicaRegraEntreFunis(
+  admin: SupabaseClient,
+  input: {
+    organizationId: string;
+    contactId: string;
+    passo: string;
+    lead: LeadDaRegra;
+    regra: RegraEntreFunis;
+  },
+): Promise<ResultadoDaSincronizacao> {
+  const { lead, regra } = input;
+  const { data: etapa, error: erroEtapa } = await admin
+    .from("crm_stages")
+    .select("id, name, pipeline_id, is_archived, is_won, is_lost")
+    .eq("organization_id", input.organizationId)
+    .eq("id", regra.dest_stage_id)
+    .maybeSingle();
+  if (erroEtapa) {
+    return { moveu: false, motivo: "indisponivel", leadId: lead.id, detalhe: erroEtapa.message };
+  }
+  const { data: funil, error: erroFunil } = await admin
+    .from("crm_pipelines")
+    .select("id, name, is_archived, settings")
+    .eq("organization_id", input.organizationId)
+    .eq("id", regra.dest_pipeline_id)
+    .maybeSingle();
+  if (erroFunil) {
+    return { moveu: false, motivo: "indisponivel", leadId: lead.id, detalhe: erroFunil.message };
+  }
+  const destinoEtapa = etapa as {
+    id: string;
+    name: string;
+    pipeline_id: string;
+    is_archived: boolean;
+    is_won: boolean;
+    is_lost: boolean;
+  } | null;
+  const destinoFunil = funil as { id: string; name: string; is_archived: boolean; settings: unknown } | null;
+  if (
+    !destinoEtapa ||
+    !destinoFunil ||
+    destinoEtapa.is_archived ||
+    destinoFunil.is_archived ||
+    destinoEtapa.pipeline_id !== destinoFunil.id
+  ) {
+    return {
+      moveu: false,
+      motivo: "destino_indisponivel",
+      leadId: lead.id,
+      detalhe: "a regra aponta para uma etapa ou funil que não está mais ativo",
+    };
+  }
+
+  // As réguas do funil de DESTINO — a mesma pergunta dos outros caminhos.
+  const perda = decideMotivoDaPerda({ etapaDeDestino: destinoEtapa, settingsDoFunil: destinoFunil.settings });
+  if (!perda.ok) return { moveu: false, motivo: "perda_sem_motivo", leadId: lead.id };
+  const campos = validaCamposExigidos({
+    lead: lead as unknown as Record<string, unknown>,
+    settingsDoFunil: destinoFunil.settings,
+    destino: {
+      stageId: destinoEtapa.id,
+      desfecho: destinoEtapa.is_won ? "won" : destinoEtapa.is_lost ? "lost" : null,
+    },
+  });
+  if (campos.faltando.length > 0) {
+    return {
+      moveu: false,
+      motivo: "campos_obrigatorios",
+      leadId: lead.id,
+      detalhe: recusaDeCamposObrigatorios(campos.faltando, null).mensagem,
+    };
+  }
+
+  const { data: origemEtapa } = await admin
+    .from("crm_stages")
+    .select("name")
+    .eq("id", lead.stage_id)
+    .maybeSingle();
+  const origemNome = (origemEtapa as { name: string } | null)?.name ?? null;
+  const serviceOrigin = await observeServiceOrigin(admin, input.organizationId, input.contactId);
+
+  if (regra.acao === "copy") {
+    // A chave do evento: o mesmo momento reentregue para o MESMO estado do card é
+    // o mesmo evento; um momento que volta depois de o card andar é outro.
+    const { data: lido } = await admin
+      .from("crm_leads")
+      .select("stage_changed_at")
+      .eq("id", lead.id)
+      .eq("organization_id", input.organizationId)
+      .maybeSingle();
+    const chave = `${lead.id}:${input.passo}:${(lido as { stage_changed_at?: string } | null)?.stage_changed_at ?? lead.stage_id}`;
+    const { data: r, error } = await admin.rpc("fn_agent_copiar_lead" as never, {
+      p_org: input.organizationId,
+      p_lead: lead.id,
+      p_momento: input.passo,
+      p_event_key: chave,
+      p_dest_stage: destinoEtapa.id,
+      p_correlation: null,
+    } as never);
+    if (error) {
+      const recusa = recusaDeMotivoDaPerdaPeloBanco(error);
+      if (recusa) return { moveu: false, motivo: "perda_sem_motivo", leadId: lead.id, detalhe: recusa.mensagem };
+      return { moveu: false, motivo: "falha_de_escrita", leadId: lead.id, detalhe: error.message };
+    }
+    const res = r as { copiado?: boolean; motivo?: string; lead_id?: string } | null;
+    if (!res?.copiado) {
+      const motivo = res?.motivo;
+      if (motivo === "ja_executado") return { moveu: false, motivo: "ja_executado", leadId: lead.id };
+      if (motivo === "copia_de_copia") return { moveu: false, motivo: "copia_de_copia", leadId: lead.id };
+      return {
+        moveu: false,
+        motivo: "destino_indisponivel",
+        leadId: lead.id,
+        detalhe: motivo ?? "a cópia não foi criada",
+      };
+    }
+    if (res.lead_id) {
+      const { error: erroEvento } = await admin.rpc("emit_event" as never, {
+        p_event_type: "lead.created",
+        p_entity_kind: "crm_lead",
+        p_entity_id: res.lead_id,
+        p_payload: {
+          service_origin: serviceOrigin,
+          pipeline_id: destinoFunil.id,
+          stage_id: destinoEtapa.id,
+          copiado_de: lead.id,
+        },
+        p_metadata: { actor_kind: "ai", source: "agent-stage-sync", passo_do_agente: input.passo },
+        p_organization_id: input.organizationId,
+      } as never);
+      if (erroEvento) {
+        logger.error("[agent-stage-sync] emit_event lead.created (cópia) falhou", {
+          lead_id: res.lead_id,
+          organization_id: input.organizationId,
+          error: erroEvento.message,
+        });
+      }
+    }
+    return { moveu: true, motivo: "copiado", leadId: res.lead_id ?? lead.id, stageName: destinoEtapa.name };
+  }
+
+  // MOVER para outro funil: funil e etapa na MESMA escrita, com a trava otimista
+  // pela etapa de origem (se um humano arrastou o card, a decisão dele vence).
+  const { data: atualizadas, error } = await admin
+    .from("crm_leads")
+    .update({ pipeline_id: destinoFunil.id, stage_id: destinoEtapa.id, ...perda.patch })
+    .eq("id", lead.id)
+    .eq("organization_id", input.organizationId)
+    .eq("stage_id", lead.stage_id)
+    .select("id");
+  if (error) {
+    const recusa = recusaDeMotivoDaPerdaPeloBanco(error);
+    if (recusa) return { moveu: false, motivo: "perda_sem_motivo", leadId: lead.id, detalhe: recusa.mensagem };
+    return { moveu: false, motivo: "falha_de_escrita", leadId: lead.id, detalhe: error.message };
+  }
+  if ((atualizadas ?? []).length === 0) return { moveu: false, motivo: "conflito_humano", leadId: lead.id };
+
+  const atividade = await emitLeadActivity(admin, {
+    organizationId: input.organizationId,
+    leadId: lead.id,
+    contactId: input.contactId,
+    type: "stage_changed",
+    sourceModule: "crm",
+    sourceId: lead.id,
+    actor: { type: "webhook_source", id: "agent-stage-sync" },
+    reason: stageChangeReason(origemNome, `${destinoEtapa.name} (${destinoFunil.name})`),
+    payload: {
+      passo_do_agente: input.passo,
+      de: lead.stage_id,
+      para: destinoEtapa.id,
+      de_funil: lead.pipeline_id,
+      para_funil: destinoFunil.id,
+    },
+  });
+  if (!atividade.ok) {
+    await registraFalhaDeAtividade(admin, {
+      organizationId: input.organizationId,
+      leadId: lead.id,
+      tipo: "stage_changed",
+      origem: "lib/leads/agent-stage-sync",
+      erro: atividade.error,
+    });
+  }
+  const { error: erroEvento } = await admin.rpc("emit_event" as never, {
+    p_event_type: "lead.stage_changed",
+    p_entity_kind: "crm_lead",
+    p_entity_id: lead.id,
+    p_payload: {
+      service_origin: serviceOrigin,
+      pipeline_id: destinoFunil.id,
+      from_pipeline_id: lead.pipeline_id,
+      from_stage_id: lead.stage_id,
+      to_stage_id: destinoEtapa.id,
+      status: lead.status,
+    },
+    p_metadata: { actor_kind: "ai", source: "agent-stage-sync", passo_do_agente: input.passo },
+    p_organization_id: input.organizationId,
+  } as never);
+  if (erroEvento) {
+    logger.error("[agent-stage-sync] emit_event lead.stage_changed (entre funis) falhou", {
+      lead_id: lead.id,
+      organization_id: input.organizationId,
+      error: erroEvento.message,
+    });
+  }
+  return { moveu: true, motivo: "movido", leadId: lead.id, stageName: destinoEtapa.name };
 }

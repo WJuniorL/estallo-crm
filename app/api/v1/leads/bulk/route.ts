@@ -174,7 +174,7 @@ export async function POST(req: NextRequest): Promise<Response> {
       // etapa de perda não é uma perda nova.
       const { data: etapaDeDestino, error: etapaErr } = await supabase
         .from("crm_stages")
-        .select("id, name, is_lost, is_won")
+        .select("id, name, is_lost, is_won, pipeline_id")
         .eq("id", input.params.stage_id)
         .maybeSingle();
       if (etapaErr) return fail("internal_error", etapaErr.message, 500, { requestId });
@@ -182,11 +182,16 @@ export async function POST(req: NextRequest): Promise<Response> {
         return fail("not_found", t("Stage não encontrado."), 404, { requestId });
       }
 
+      const settingsDoDestino = await settingsDoFunil(
+        supabase,
+        (etapaDeDestino as { pipeline_id?: string | null }).pipeline_id ?? null,
+      );
       const motivoDoLote = input.params.lost_reason ?? null;
       let recusaDoMotivo: { codigo: string; mensagem: string } | null = null;
       const leadsSemMotivo: string[] = [];
       for (const linha of visible) {
         const veredito = decideMotivoDaPerda({
+          settingsDoFunil: settingsDoDestino,
           etapaDeDestino,
           motivo: motivoDoLote,
           motivoAtual: linha.lost_reason ?? null,

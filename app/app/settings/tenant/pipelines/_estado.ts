@@ -231,7 +231,9 @@ export function validarRascunho(
       regra.destPipelineId === funilAtualId
         ? ativas(r).map((e) => ({ key: e.key, archived: false }))
         : etapasDoFunil(regra.destPipelineId);
-    if (!regra.destStageKey || !etapas?.some((e) => e.key === regra.destStageKey && !e.archived)) {
+    // `etapas === null`: as etapas do outro funil ainda não foram lidas (regra herdada do servidor, nunca
+    // aberta nesta sessão). Não dá para conferir aqui — e quem confere é o servidor, que recusa destino inválido.
+    if (!regra.destStageKey || (etapas && !etapas.some((e) => e.key === regra.destStageKey && !e.archived))) {
       return { aba: "movimentacao", campo: campoEtapa, mensagem: "Escolha a etapa de destino." };
     }
   }

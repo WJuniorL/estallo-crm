@@ -125,6 +125,8 @@ describe("validarRascunho", () => {
     r.regras[1] = { ...r.regras[1]!, destPipelineId: F2, destStageKey: "z" };
     expect(validarRascunho(r, () => [{ key: "z", archived: true }], F)).toMatchObject({ mensagem: "Escolha a etapa de destino." });
     expect(validarRascunho(r, () => [{ key: "z", archived: false }], F)).toBeNull();
+    // etapas do outro funil ainda não lidas (regra herdada do servidor): não reprova, o servidor confere
+    expect(validarRascunho(r, semOutrosFunis, F)).toBeNull();
   });
 
   it("destino no próprio funil usa as etapas do RASCUNHO (inclusive as novas)", () => {

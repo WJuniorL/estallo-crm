@@ -26,6 +26,7 @@ import {
 import type { ChannelProvider } from "@/lib/channels/capabilities";
 import { GruposSheet } from "./GruposSheet";
 import { PairingOptions } from "./PairingOptions";
+import { EVENTO_CONEXOES_MUDARAM } from "@/components/app/ReavaliaConexoes";
 import { ChannelAcervo } from "./ChannelAcervo";
 import { ChannelAiAccess } from "./ChannelAiAccess";
 import { ParaIntegrar } from "./ParaIntegrar";
@@ -373,6 +374,8 @@ export function ConnectionsClient({ wahaConfigured }: { wahaConfigured: boolean 
     if (qr?.novo) setNomeando({ id: qr.sessionId, nome: null, aposConectar: true });
     setQr(null);
     invalidate();
+    // O aviso de número desconectado do topo é do layout: pede para reavaliar.
+    window.dispatchEvent(new Event(EVENTO_CONEXOES_MUDARAM));
   }, [invalidate, t, qr]);
 
   return (

@@ -14,6 +14,7 @@ import { capacidadesLigadas } from "@/lib/organizacao/capacidades";
 import { ehOperante, podeConsultarOrganizacao, tipoDaSuspensao } from "@/lib/organizacao/operante";
 import { ImpersonateBanner } from "@/components/app/ImpersonateBanner";
 import { ConexaoCaidaBanner } from "@/components/app/ConexaoCaidaBanner";
+import { ReavaliaConexoes } from "@/components/app/ReavaliaConexoes";
 import { FaixaDaCobranca } from "@/components/cobranca/FaixaDaCobranca";
 import { FaixaSemCoins } from "@/components/otis/FaixaSemCoins";
 import { FaixasDoTopo } from "@/components/app/FaixasDoTopo";
@@ -261,6 +262,7 @@ export default async function AppLayout({ children }: { children: React.ReactNod
             <FaixasDoTopo>
               <ImpersonateBanner impersonating={impersonating} />
               <ConexaoCaidaBanner caidas={conexoesCaidas} />
+              <ReavaliaConexoes ativa={conexoesCaidas.length > 0} />
               {faixa !== null && <FaixaDaCobranca faixa={faixa} fuso={orgFuso} />}
               {semCoins && activeOrg && <FaixaSemCoins admin={roleAtLeast(activeOrg.role, "admin")} />}
               <ModalPlanoExpirado somenteLeitura={somenteLeitura} />

@@ -38,6 +38,8 @@ vi.mock("@/hooks/contacts/useContactTagVocabulary", () => ({
     return { data: ultimo.valor };
   },
 }));
+// Gerente e acima ganham o campo "Responsável" no popover; os membros vêm do React Query.
+vi.mock("@/hooks/inbox/useAssignableMembers", () => ({ useAssignableMembers: () => ({ data: [] }) }));
 vi.mock("@/hooks/inbox/useConversationCounts", () => ({
   useConversationCounts: () => ({ data: { fila: 3, all: 5 } }),
 }));

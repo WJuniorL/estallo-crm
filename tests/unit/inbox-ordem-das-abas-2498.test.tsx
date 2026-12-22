@@ -21,6 +21,8 @@ vi.mock("@/hooks/contacts/useContactTagVocabulary", () => ({
 }));
 // Uma contagem POR ABA, para o caso de contadores poder acusar uma troca de
 // chave: `automatico` é a da "Automático", `fila` é a da "Fila".
+// Gerente e acima ganham o campo "Responsável" no popover; os membros vêm do React Query.
+vi.mock("@/hooks/inbox/useAssignableMembers", () => ({ useAssignableMembers: () => ({ data: [] }) }));
 vi.mock("@/hooks/inbox/useConversationCounts", () => ({
   useConversationCounts: () => ({
     data: { em_aberto: 3, mine: 9, pendentes: 2, all: 5, em_espera: 7, closed: 4, archived: 1 },

@@ -194,7 +194,7 @@ export function InboxLayout({ initialSelectedId = null, rascunho = null }: Inbox
   // Desliga só os AUXILIARES e mantém a aba: a aba é onde a pessoa está, e
   // limpá-la junto a tiraria do lugar sem ela ter pedido.
   const limparFiltrosAuxiliares = useCallback(() => {
-    setFilterValue({ tab, search: "", onlyUnread: false, onlyGroups: false, onlyMine: false });
+    setFilterValue({ tab, search: "", onlyUnread: false, onlyGroups: false, onlyMine: false, responsavel: undefined });
   }, [tab, setFilterValue]);
 
   const [selectedId, setSelectedId] = useState<string | null>(initialSelectedId ?? idNaUrl);
@@ -263,7 +263,11 @@ export function InboxLayout({ initialSelectedId = null, rascunho = null }: Inbox
       tagMode: filterValue.tagMode,
       unread: filterValue.onlyUnread || undefined,
       is_group: filterValue.onlyGroups || undefined,
-      ...(filterValue.onlyMine ? { assigned_to: "me" } : {}),
+      ...(filterValue.onlyMine
+        ? { assigned_to: "me" }
+        : filterValue.responsavel
+          ? { assigned_to: filterValue.responsavel }
+          : {}),
     }),
     [
       filterValue.tab,
@@ -275,6 +279,7 @@ export function InboxLayout({ initialSelectedId = null, rascunho = null }: Inbox
       filterValue.onlyUnread,
       filterValue.onlyGroups,
       filterValue.onlyMine,
+      filterValue.responsavel,
     ],
   );
 

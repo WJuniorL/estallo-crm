@@ -426,3 +426,31 @@ describe("MessageBubble — remetente de grupo", () => {
     expect(screen.queryByText("Maria · +5521999990000")).toBeNull();
   });
 });
+
+describe("MessageBubble — Tentar novamente", () => {
+  const falhou = () => msg({ status: "failed", error_code: "send_failed", error_message: "canal recusou" });
+
+  it("mensagem que falhou mostra o botão e dispara o reenvio uma vez por clique", async () => {
+    const onTentarNovamente = vi.fn(async () => undefined);
+    render(<MessageBubble message={falhou()} onTentarNovamente={onTentarNovamente} />);
+    fireEvent.click(screen.getByRole("button", { name: /Tentar novamente/ }));
+    await waitFor(() => expect(onTentarNovamente).toHaveBeenCalledOnce());
+    await waitFor(() => expect(screen.getByRole("button", { name: /Tentar novamente/ })).toBeEnabled());
+  });
+
+  it("sem a ação (não pode reenviar), não há botão", () => {
+    render(<MessageBubble message={falhou()} />);
+    expect(screen.queryByRole("button", { name: /Tentar novamente/ })).not.toBeInTheDocument();
+  });
+
+  it("falha que já foi reenviada troca o botão por 'Reenviada'", () => {
+    render(<MessageBubble message={falhou()} onTentarNovamente={vi.fn()} reenviada />);
+    expect(screen.queryByRole("button", { name: /Tentar novamente/ })).not.toBeInTheDocument();
+    expect(screen.getByText("Reenviada")).toBeInTheDocument();
+  });
+
+  it("mensagem enviada com sucesso nunca mostra o botão", () => {
+    render(<MessageBubble message={msg({ status: "sent" })} onTentarNovamente={vi.fn()} />);
+    expect(screen.queryByRole("button", { name: /Tentar novamente/ })).not.toBeInTheDocument();
+  });
+});

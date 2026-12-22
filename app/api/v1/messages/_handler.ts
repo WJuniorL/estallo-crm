@@ -58,6 +58,7 @@ import type { ListMessagesQuery, SendMessageInput } from "@/lib/schemas";
 import { sendTemplateForSession } from "@/lib/channels/meta/send-template-for-session";
 import { emitirFalhaDeEntrega } from "@/lib/messaging/falha-de-entrega";
 import { aplicarAssinatura, configAssinatura, linhaDeAssinatura } from "@/lib/messaging/assinatura";
+import { mensagemPodeSerReenviada, type MensagemParaReenvio } from "@/lib/messaging/tentar-de-novo";
 import { nomeDoContato } from "@/lib/contacts/rotulo-do-contato";
 import { nomesDosAtendentes } from "@/lib/users/nome-do-atendente";
 import { createAdminClient } from "@/lib/supabase/admin";
@@ -843,6 +844,40 @@ export async function sendMessageHandler(
     );
   }
 
+  // ─── "Tentar novamente": só o que NÃO pode ter saído, e só uma vez ───────────
+  //
+  // A tela já esconde o botão nos outros casos, mas ela não é a barreira: duas
+  // abas, ou uma chamada direta, chegariam aqui. Confere a MESMA regra da tela
+  // (`mensagemPodeSerReenviada`) e que nenhuma outra linha já aponta para esta
+  // como substituta. A chave de idempotência da tela (o id da falha) fecha a
+  // corrida entre dois cliques; esta consulta fecha o que a chave já esqueceu (24 h).
+  if (input.retry_of_message_id) {
+    const { data: falhou } = await supabase
+      .from("messages")
+      .select("direction, status, external_id, error_code, sent_via, type")
+      .eq("organization_id", ctx.organization_id)
+      .eq("conversation_id", c.id)
+      .eq("id", input.retry_of_message_id)
+      .maybeSingle();
+    if (!falhou) {
+      throw new ApiError(404, "not_found", undefined, ctx.requestId,
+        traduzir("Mensagem não encontrada.", ctx.idioma ?? "pt-BR"));
+    }
+    const { data: jaReenviada } = await supabase
+      .from("messages")
+      .select("id")
+      .eq("organization_id", ctx.organization_id)
+      .eq("conversation_id", c.id)
+      .filter("metadata->>retry_of", "eq", input.retry_of_message_id)
+      .limit(1);
+    if (!mensagemPodeSerReenviada(falhou as MensagemParaReenvio) || (jaReenviada ?? []).length > 0) {
+      throw new ApiError(409, "message_not_retryable", undefined, ctx.requestId,
+        traduzir("Esta mensagem não pode ser reenviada: ela já foi reenviada ou pode ter sido entregue.", ctx.idioma ?? "pt-BR"));
+    }
+  }
+  // `retry_of` só existe depois da conferência acima: o do corpo é descartado.
+  const { retry_of: _retryForjado, ...metadataDoCliente } = input.metadata ?? {};
+
   const insertRow = {
     ...(ctx.internalMessageId ? { id: ctx.internalMessageId } : {}),
     organization_id: c.organization_id,
@@ -867,7 +902,8 @@ export async function sendMessageHandler(
     sent_on_behalf_of_user_id: ctx.onBehalfOf?.userId ?? null,
     sent_at: now,
     metadata: {
-      ...(input.metadata ?? {}),
+      ...metadataDoCliente,
+      ...(input.retry_of_message_id ? { retry_of: input.retry_of_message_id } : {}),
       // Diz à rota que não há conversa a assumir.
       ...(c.otis_user_id ? { otis: true } : {}),
       ...(ctx.actor.type === "ai_agent" ? { ai_actor_id: ctx.actor.id } : {}),
@@ -1437,7 +1473,13 @@ export async function sendMessageHandler(
     resourceType: "message",
     resourceId: message.id,
     requestId: ctx.requestId,
-    metadata: { ...a.metadataActor, ...emNomeDe, status: message.status, type: message.type },
+    metadata: {
+      ...a.metadataActor,
+      ...emNomeDe,
+      status: message.status,
+      type: message.type,
+      ...(input.retry_of_message_id ? { retry_of: input.retry_of_message_id } : {}),
+    },
   });
 
   // A conversa com o Otis não emite `message.sent`: nada dela vai para webhook.

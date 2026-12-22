@@ -181,7 +181,12 @@ export const CENTRAL: readonly AbaDaCentral[] = [
       {
         titulo: "Conhecimento e ações",
         icon: "GraduationCap",
-        hrefs: ["/app/ai/knowledge/sources", "/app/ai/memory", "/app/ai/skills", "/app/ai/proposals"],
+        hrefs: [
+          "/app/ai/knowledge/sources",
+          "/app/ai/memory",
+          "/app/ai/skills",
+          "/app/ai/proposals",
+        ],
       },
       {
         titulo: "Acompanhamento",
@@ -195,7 +200,11 @@ export const CENTRAL: readonly AbaDaCentral[] = [
     label: "Canais",
     icon: "Plugs",
     cartoes: [
-      { titulo: "Comunicação", icon: "Plugs", hrefs: ["/app/connections", "/app/settings/voip-trunk"] },
+      {
+        titulo: "Comunicação",
+        icon: "Plugs",
+        hrefs: ["/app/connections", "/app/settings/voip-trunk"],
+      },
       {
         titulo: "Integrações",
         icon: "ShareNetwork",
@@ -208,8 +217,16 @@ export const CENTRAL: readonly AbaDaCentral[] = [
     label: "Central de dados",
     icon: "Database",
     cartoes: [
-      { titulo: "Resultados", icon: "Gauge", hrefs: ["/app/dashboard", "/app/metrics"] },
-      { titulo: "Campanhas", icon: "Megaphone", hrefs: ["/app/ads/meta", "/app/settings/meta-ads"] },
+      {
+        titulo: "Resultados",
+        icon: "Gauge",
+        hrefs: ["/app/dashboard", "/app/metrics", "/app/analise/nps"],
+      },
+      {
+        titulo: "Campanhas",
+        icon: "Megaphone",
+        hrefs: ["/app/ads/meta", "/app/settings/meta-ads"],
+      },
       {
         titulo: "Histórico",
         icon: "ClockCounterClockwise",
@@ -469,7 +486,8 @@ export const NAV_CATALOG = [
     // Ela absorveu o antigo Follow-up; `/app/ai/followups` redireciona para cá.
     href: "/app/automations",
     label: "Automações",
-    description: "Regras que agem sozinhas: quando algo acontece, se uma condição valer, o sistema faz — e espera, se precisar.",
+    description:
+      "Regras que agem sozinhas: quando algo acontece, se uma condição valer, o sistema faz — e espera, se precisar.",
     icon: "FlowArrow",
     group: "ia",
     minRole: "manager",
@@ -626,7 +644,8 @@ export const NAV_CATALOG = [
     href: "/app/dashboard",
     minRole: "agent",
     label: "Dashboard",
-    description: "Vendas, inteligência artificial e atendimento numa só visão, com comparação ao período anterior.",
+    description:
+      "Vendas, inteligência artificial e atendimento numa só visão, com comparação ao período anterior.",
     icon: "Gauge",
     group: "analise",
     sidebar: true,
@@ -673,10 +692,10 @@ export const NAV_CATALOG = [
     // ligado a uma conversa, e a tabela é só do servidor.
     href: "/app/analise/nps",
     label: "NPS",
-    description: "A nota que os clientes dão ao atendimento e a pesquisa enviada depois que a conversa fecha.",
+    description:
+      "A nota que os clientes dão ao atendimento e a pesquisa enviada depois que a conversa fecha.",
     icon: "Smiley",
     group: "analise",
-    section: "Os números do período",
     minRole: "manager",
   },
   {

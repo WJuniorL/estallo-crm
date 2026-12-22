@@ -54,7 +54,7 @@ describe("configDoFunilSchema", () => {
   });
 
   it("regra que move/copia precisa de funil e etapa de destino", () => {
-    const rules = regras();
+    const rules: Array<Record<string, unknown>> = regras();
     rules[1] = { momento: rules[1]!.momento, acao: "move", dest_pipeline_id: U2, dest_stage_id: null };
     expect(configDoFunilSchema.safeParse(pedido({ rules })).success).toBe(false);
   });

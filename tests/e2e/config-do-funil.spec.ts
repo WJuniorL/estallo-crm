@@ -129,7 +129,7 @@ test("o rascunho só vira dado ao salvar; descartar volta ao salvo", async ({ pa
   await expect(page.getByTestId("salvar-alteracoes")).toBeDisabled();
   await expect(page.getByTestId("descartar")).toBeDisabled();
 
-  await abrirEtapa(page, etapa.novo);
+  await abrirEtapa(page, etapa.novo!);
   const nome = page.getByTestId(`nome-${etapa.novo}`);
   await nome.fill("Entrada nova");
   await expect(page.getByTestId("pendencias")).toHaveText(/Alterações pendentes/);
@@ -152,7 +152,7 @@ test("arquivar etapa com leads pede o destino deles e grava tudo numa vez", asyn
   await page.setViewportSize({ width: 1440, height: 900 });
   await entrar(page, "admin");
   await abrir(page);
-  await abrirEtapa(page, etapa.proposta);
+  await abrirEtapa(page, etapa.proposta!);
 
   await page.getByTestId(`arquivar-${etapa.proposta}`).click();
   const dialogo = page.getByTestId("saida-da-etapa");

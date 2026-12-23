@@ -62,7 +62,7 @@ export const NIVEIS_DA_ESTALLO: readonly NivelDoCatalogo[] = [
   {
     ...APRESENTACAO_DOS_NIVEIS.Essencial,
     tetos_do_agente: { max_passos_agente: 10, max_mensagens_historico: 20, max_tokens_historico: 8_000, max_trechos_base: 5 },
-    franquia_coins: 2_500,
+    franquia_coins: 5_000,
     precos: precos(24_700),
     limites: {
       max_assentos: 4, max_canais: 3, max_pipelines: 5, max_etapas_por_pipeline: 8, max_leads: 5_000,

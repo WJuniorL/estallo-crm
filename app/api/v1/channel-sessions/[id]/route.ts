@@ -20,7 +20,7 @@ import { requireSupportWrite } from "@/lib/impersonate/support";
  */
 import { assertWahaConnectionIdle, ChannelConnectionError } from "@/lib/channels/connect-waha";
 import { randomUUID } from "node:crypto";
-import type { NextRequest } from "next/server";
+import { after, type NextRequest } from "next/server";
 
 import { audit } from "@/lib/audit";
 import { ok, fail } from "@/lib/api/wrappers";
@@ -30,6 +30,7 @@ import { CHANNEL_PROVIDER_SOCIAL, CHANNEL_PROVIDER_WAHA } from "@/lib/channels/c
 import { resolverSaudeDaConexaoRemovida } from "@/lib/channels/health";
 import { sincronizarAvisoDePausa } from "@/lib/channels/central-de-pausa";
 import { desfazerWebhookDoNumero } from "@/lib/channels/meta/webhook-override";
+import { conversasSeguemONumero } from "@/lib/channels/conversas-seguem-o-numero";
 import { numeroObservadoDaSessao } from "@/lib/channels/numero-observado";
 import { apagarAssinaturaSocial } from "@/lib/channels/social/store";
 import { isChannelStatus } from "@/lib/schemas/channels";
@@ -191,6 +192,8 @@ export async function GET(
 
   let liveStatus = session.status as string;
   let phoneNumber = session.phone_number as string | null;
+  /** O número que o transporte diz atender agora — `phoneNumber` volta ao gravado se houver conflito. */
+  let numeroLido: string | null = null;
   try {
     const remote = await waha.getVerifiedSession(nomeSessao);
     liveStatus = remote?.status ?? "STOPPED";
@@ -203,6 +206,7 @@ export async function GET(
       statusAoVivo: liveStatus,
       gravado: phoneNumber,
     });
+    numeroLido = phoneNumber;
   } catch {
     return fail("connection_status_failed", "Não foi possível conferir a conexão. Tente novamente.", 502, { requestId });
   }
@@ -239,6 +243,37 @@ export async function GET(
     const { phone_number: _descartado, ...semTelefone } = patch;
     const { error: retryErr } = await gravar(semTelefone);
     if (retryErr) return fail("internal_error", retryErr.message, 500, { requestId });
+  }
+
+  // Instância nova que acaba de assumir um número que já foi de outra: as conversas
+  // seguem o número (lib/channels/conversas-seguem-o-numero.ts). Só no momento em
+  // que o canal passa a valer — status virou WORKING, o número foi gravado agora, ou
+  // o número já era de outro canal (conflito) — para não varrer as conversas da
+  // organização a cada consulta da tela. Roda DEPOIS da resposta: com dezenas de
+  // milhares de conversas são centenas de lotes, e a tela não espera por isso.
+  if (
+    liveStatus === "WORKING" &&
+    numeroLido &&
+    (phoneConflict || patch.phone_number !== undefined || patch.status === "WORKING")
+  ) {
+    const orgId = activeOrg.orgId;
+    const numero = numeroLido;
+    after(async () => {
+      try {
+        await conversasSeguemONumero(createAdminClient(), {
+          organizationId: orgId,
+          canalNovoId: id,
+          numero,
+        });
+      } catch (err) {
+        logger.warn("Falha ao levar as conversas para o canal novo", {
+          requestId,
+          channel_session_id: id,
+          organization_id: orgId,
+          erro: err instanceof Error ? err.message : String(err),
+        });
+      }
+    });
   }
 
   return ok(

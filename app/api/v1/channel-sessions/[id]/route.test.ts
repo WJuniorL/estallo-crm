@@ -23,6 +23,7 @@ import { createAdminClient } from "@/lib/supabase/admin";
 import { getWahaClient } from "@/lib/waha/client";
 import { apagarAssinaturaSocial } from "@/lib/channels/social/store";
 import { logger } from "@/lib/logger";
+import { conversasSeguemONumero } from "@/lib/channels/conversas-seguem-o-numero";
 import { decryptWebhookSecret } from "@/lib/webhooks/secrets";
 
 // `orgAtivaDaApi` REAL (sobre o `orgAtivaSemPortao` mockado): é ela que decide o 403 da org suspensa.
@@ -34,6 +35,20 @@ vi.mock("@/lib/auth/server", () => ({
   loadAuthUser: vi.fn(),
   orgAtivaSemPortao: vi.fn(),
   mfaEmDivida: vi.fn(async () => false),
+}));
+// `after` só existe dentro de uma requisição do Next: aqui ele guarda a tarefa
+// para o teste decidir se roda, e conferir o que a rota agendou.
+const depoisDaResposta = vi.hoisted(() => ({ fila: [] as Array<() => unknown> }));
+vi.mock("next/server", async (importOriginal) => ({
+  ...((await importOriginal()) as object),
+  after: (tarefa: () => unknown) => {
+    depoisDaResposta.fila.push(tarefa);
+  },
+}));
+// Mover as conversas é do módulo (coberto em tests/unit/conversas-seguem-o-numero.test.ts);
+// a rota só precisa pedir, com o número certo, na hora certa.
+vi.mock("@/lib/channels/conversas-seguem-o-numero", () => ({
+  conversasSeguemONumero: vi.fn(async () => ({ canais: 0, movidas: 0 })),
 }));
 vi.mock("@/lib/supabase/server", () => ({ createClient: vi.fn() }));
 vi.mock("@/lib/supabase/admin", () => ({ createAdminClient: vi.fn() }));
@@ -262,6 +277,7 @@ const reqGet = (qs = "", id = CANAL) =>
 
 beforeEach(() => {
   vi.clearAllMocks();
+  depoisDaResposta.fila.length = 0;
 });
 
 describe("DELETE /api/v1/channel-sessions/[id]", () => {
@@ -629,6 +645,85 @@ describe("GET /api/v1/channel-sessions/[id]", () => {
     expect(body.data.phone_number).toBeNull();
     expect(db.escritas).toHaveLength(2);
     expect(db.escritas[1]?.patch).not.toHaveProperty("phone_number");
+  });
+
+  describe("as conversas seguem o número", () => {
+    it("conflito de número com a instância velha → pede para mover, com o número que o transporte leu", async () => {
+      authOk();
+      const db = makeDb({
+        sessions: [canal({ phone_number: null })],
+        writeError: (n) => (n === 1 ? { code: "23505", message: "duplicate key" } : null),
+      });
+      wahaOk(db);
+      const { GET } = await import("./route");
+      const res = await GET(reqGet(), ctx());
+
+      // A resposta não espera pelo trabalho: ele só foi agendado.
+      expect(res.status).toBe(200);
+      expect(conversasSeguemONumero).not.toHaveBeenCalled();
+      expect(depoisDaResposta.fila).toHaveLength(1);
+
+      await depoisDaResposta.fila[0]?.();
+      // Mesmo com o telefone NÃO gravado (conflito), o número lido é o do transporte.
+      expect(conversasSeguemONumero).toHaveBeenCalledWith(expect.anything(), {
+        organizationId: ORG,
+        canalNovoId: CANAL,
+        numero: "5531999998888",
+      });
+    });
+
+    it("número gravado agora (instância velha arquivada) → pede para mover", async () => {
+      authOk();
+      const db = makeDb({ sessions: [canal({ phone_number: null })] });
+      wahaOk(db);
+      const { GET } = await import("./route");
+      await GET(reqGet(), ctx());
+
+      expect(depoisDaResposta.fila).toHaveLength(1);
+    });
+
+    it("canal que não está em WORKING nunca agenda — o número só vale com o aparelho de pé", async () => {
+      authOk();
+      const db = makeDb({ sessions: [canal({ phone_number: null })] });
+      const waha = wahaOk(db);
+      waha.getVerifiedSession.mockResolvedValue({
+        name: "org_2222_abc",
+        status: "SCAN_QR_CODE",
+        me: { id: "5531999998888@c.us" },
+      } as never);
+      const { GET } = await import("./route");
+      await GET(reqGet(), ctx());
+
+      expect(depoisDaResposta.fila).toHaveLength(0);
+    });
+
+    it("canal que já estava em WORKING e com o número gravado não repete o trabalho a cada consulta", async () => {
+      authOk();
+      const db = makeDb({ sessions: [canal({ status: "WORKING", phone_number: "5531999998888" })] });
+      wahaOk(db);
+      const { GET } = await import("./route");
+      await GET(reqGet(), ctx());
+
+      expect(depoisDaResposta.fila).toHaveLength(0);
+    });
+
+    it("falha ao mover vira aviso no log, nunca erro na resposta", async () => {
+      authOk();
+      const db = makeDb({
+        sessions: [canal({ phone_number: null })],
+        writeError: (n) => (n === 1 ? { code: "23505", message: "duplicate key" } : null),
+      });
+      wahaOk(db);
+      vi.mocked(conversasSeguemONumero).mockRejectedValueOnce(new Error("lote: boom"));
+      const warn = vi.spyOn(logger, "warn").mockImplementation(() => undefined);
+      const { GET } = await import("./route");
+      const res = await GET(reqGet(), ctx());
+      expect(res.status).toBe(200);
+
+      await expect(depoisDaResposta.fila[0]?.()).resolves.toBeUndefined();
+      expect(warn).toHaveBeenCalled();
+      warn.mockRestore();
+    });
   });
 
   it("erro de banco que NÃO é conflito de número → 500, nunca engolido", async () => {

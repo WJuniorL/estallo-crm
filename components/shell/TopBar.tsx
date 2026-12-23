@@ -2,6 +2,7 @@
 import { AlertsBell } from "./AlertsBell";
 import { AvisoDePropostaEmDestaque } from "./AvisoDePropostaEmDestaque";
 import { MobileSidebar } from "./MobileSidebar";
+import { SaldoDeCoins } from "./SaldoDeCoins";
 import { TenantSwitcher } from "./TenantSwitcher";
 import { UserMenu } from "./UserMenu";
 import { useAuth } from "@/hooks/auth/AuthProvider";
@@ -27,6 +28,7 @@ export function TopBar() {
         <SearchTrigger />
       </div>
       <div className="flex shrink-0 items-center gap-2">
+        <SaldoDeCoins />
         <AlertsBell />
         <AvisoDePropostaEmDestaque />
         <UserMenu />

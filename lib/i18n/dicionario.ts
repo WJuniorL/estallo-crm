@@ -15490,6 +15490,7 @@ export const DICIONARIO: Traducoes = {
   "Tente novamente em instantes. Se persistir, fale com a equipe Estallo.": { es: "Inténtalo de nuevo en unos instantes. Si persiste, habla con el equipo Estallo." },
   "Recarregar OC": { es: "Recargar OC" },
   "Saldo de OC": { es: "Saldo de OC" },
+  "Abrir Uso de IA": { es: "Abrir Uso de IA" },
   "OC no período": { es: "OC en el período" },
   "Cada linha é um período online, do momento em que ficou online até ficar offline.": { es: "Cada fila es un período en línea, desde que se conectó hasta que se desconectó." },
   "Nenhum período online registrado ainda.": { es: "Aún no hay períodos en línea registrados." },

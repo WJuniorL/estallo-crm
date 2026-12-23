@@ -42,7 +42,7 @@ export const MODULO_DO_RESOURCE: Record<string, Recurso | null> = {
   agenda: null, calendar_connections: null, attendant_availability: null, presence_sessions: null,
   push_subscriptions: null, interface: null, team: null, user_organizations: null, organizations: null,
   cobranca_assinaturas: null, api_tokens: null, audit: null, lgpd_requests: null, otis_conversa: null,
-  otis_proposta: null, otis_recarga: null, system_instalacao: null, system_relogio_tick: null,
+  otis_proposta: null, otis_recarga: null, otis_saldo: null, system_instalacao: null, system_relogio_tick: null,
   campaigns: null, campaign_templates: null, campaign_suppressions: null, ad_platform_connections: null,
   ad_conversion_dispatches: null, departments: null,
 };

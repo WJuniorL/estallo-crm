@@ -265,6 +265,9 @@ export const AUDIT_ACTIONS = [
   "channel.deleted",
   "channel.archived",
   "channel.history_deleted",
+  // As conversas de um canal que perdeu o número seguiram para a instância nova
+  // que o atende (lib/channels/conversas-seguem-o-numero.ts).
+  "channel.conversations_moved",
   // Contraparte de `archived`: a linha escondida voltou à vida (reconexão do
   // canal oficial, retomada do pareamento). Sem ela o histórico registra a
   // exclusão e cala sobre o canal ter voltado a receber e enviar. Emitida por

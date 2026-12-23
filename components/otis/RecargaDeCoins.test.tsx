@@ -12,9 +12,9 @@ vi.mock("@/lib/api/client", () => ({ apiClient: { post } }));
 
 afterEach(cleanup);
 
-it("o administrador vê os três pacotes e o aviso de modo de teste", () => {
+it("o administrador vê os quatro pacotes e o aviso de modo de teste", () => {
   render(<RecargaDeCoins admin disponivel teste retorno={null} />);
-  expect(screen.getAllByRole("button")).toHaveLength(3);
+  expect(screen.getAllByRole("button")).toHaveLength(4);
   expect(screen.getByText("Pagamento em modo de teste: nenhuma cobrança real é feita.")).toBeTruthy();
 });
 

@@ -5,13 +5,14 @@
  * navegador só manda o `id`.
  */
 export const PACOTES_DE_RECARGA = [
+  { id: "coins_1000", coins: 1000, precoCents: 6_900 },
   { id: "coins_2500", coins: 2500, precoCents: 14_700 },
   { id: "coins_10000", coins: 10_000, precoCents: 49_700 },
   { id: "coins_30000", coins: 30_000, precoCents: 119_700 },
 ] as const;
 
 export type PacoteDeRecarga = (typeof PACOTES_DE_RECARGA)[number];
-export const IDS_DE_PACOTE = ["coins_2500", "coins_10000", "coins_30000"] as const;
+export const IDS_DE_PACOTE = ["coins_1000", "coins_2500", "coins_10000", "coins_30000"] as const;
 
 export function pacoteDeRecarga(id: string | undefined): PacoteDeRecarga | null {
   return PACOTES_DE_RECARGA.find((p) => p.id === id) ?? null;

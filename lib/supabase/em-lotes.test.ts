@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { IDS_POR_LOTE, buscaEmLotes } from "./em-lotes";
+import { IDS_POR_LOTE, buscaEmLotes, buscaTodasAsPaginas } from "./em-lotes";
 
 const ids = (n: number) => Array.from({ length: n }, (_, i) => `id-${i}`);
 
@@ -34,5 +34,29 @@ describe("buscaEmLotes", () => {
         : { data: lote, error: null },
     );
     expect(r).toEqual({ data: [], error: { message: "fetch failed" } });
+  });
+});
+
+describe("buscaTodasAsPaginas", () => {
+  const tudo = ["a", "b", "c", "d", "e"];
+  const ate = (max: number) => async (depois: string | null) => ({
+    data: tudo.filter((x) => depois === null || x > depois).slice(0, max),
+    error: null,
+  });
+
+  it("segue até a página vazia, mesmo com páginas curtas", async () => {
+    expect(await buscaTodasAsPaginas((x: string) => x, ate(2))).toEqual({ data: tudo, error: null });
+  });
+
+  it("erro numa página vira erro do todo", async () => {
+    const r = await buscaTodasAsPaginas((x: string) => x, async (depois) =>
+      depois ? { data: null, error: { message: "fetch failed" } } : { data: ["a"], error: null },
+    );
+    expect(r).toEqual({ data: [], error: { message: "fetch failed" } });
+  });
+
+  it("consulta que ignora a chave é erro, e não laço sem fim", async () => {
+    const r = await buscaTodasAsPaginas((x: string) => x, async () => ({ data: ["a"], error: null }));
+    expect(r.error?.message).toBe("a paginação não avançou");
   });
 });

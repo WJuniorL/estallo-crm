@@ -3,8 +3,8 @@
  *
  * ─── O defeito que isto conserta ─────────────────────────────────────────────
  *
- * O editor de regras reconstruía o objeto só com o que ele desenha — `dias`,
- * `direcao` e `proteger_pela_agenda`. As chaves que o MOTOR usa para recortar a
+ * O editor de regras reconstruía o objeto só com o que ele desenha — `dias` e
+ * `direcao`. As chaves que o MOTOR usa para recortar a
  * varredura (`pipeline_id` e `stage_id`, aceitas pela API e lidas pelo cron
  * `lead-time-triggers`) sumiam no primeiro "salvar" dado pela tela: a regra
  * deixava de valer para um funil e passava a valer para a organização inteira,

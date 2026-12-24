@@ -104,7 +104,6 @@ const REGRA_DA_ETAPA: AutomationRuleRow = {
     dias: 45,
     pipeline_id: "funil-1",
     stage_id: "etapa-2",
-    proteger_pela_agenda: false,
   },
   is_active: true,
   last_run_at: null,
@@ -183,7 +182,7 @@ describe("a tela desenha o funil e a etapa do gatilho de tempo", () => {
   const SEM_FILTRO: AutomationRuleRow = {
     ...REGRA_DA_ETAPA,
     // Regra gravada pela API sem recorte: `null` nos dois.
-    trigger_config: { dias: 7, pipeline_id: null, stage_id: null, proteger_pela_agenda: false },
+    trigger_config: { dias: 7, pipeline_id: null, stage_id: null },
   };
 
   it("⭐ escolher funil e etapa pela tela grava os dois no trigger_config", async () => {
@@ -205,7 +204,7 @@ describe("a tela desenha o funil e a etapa do gatilho de tempo", () => {
     const REGRA_SILENCIO: AutomationRuleRow = {
       ...REGRA_DA_ETAPA,
       trigger_event: "lead.silent_for",
-      trigger_config: { dias: 7, direcao: "da_equipe", pipeline_id: null, proteger_pela_agenda: false },
+      trigger_config: { dias: 7, direcao: "da_equipe", pipeline_id: null },
     };
     montar(REGRA_SILENCIO);
 

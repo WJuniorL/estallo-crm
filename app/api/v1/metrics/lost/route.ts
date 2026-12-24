@@ -83,7 +83,7 @@ export async function GET(req: NextRequest): Promise<Response> {
 
   // Ordem DESCENDENTE: se o teto cortar, sobra o período mais RECENTE. O fim é
   // provado pelo `count` exato ou por página VAZIA — nunca por página curta
-  // (`lib/agenda/protecao-followup.ts`): numa instalação com `max_rows`
+  // (`lib/supabase/em-lotes.ts`): numa instalação com `max_rows`
   // menor que a página, página curta não é fim.
   const linhas: PerdaLinha[] = [];
   let totalNaJanela: number | null = null;

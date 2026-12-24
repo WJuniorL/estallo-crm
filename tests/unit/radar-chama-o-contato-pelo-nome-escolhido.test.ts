@@ -26,10 +26,6 @@ import { carregaRadarDeRisco } from "@/lib/leads/radar-de-risco";
  * o conserto.
  */
 
-vi.mock("@/lib/agenda/protecao-followup", () => ({
-  protecaoAgendaSupabase: async () => new Map(),
-}));
-
 const ORG = "org-1";
 const AGORA = new Date("2026-09-15T12:00:00.000Z");
 const HA_MUITO = "2026-08-01T12:00:00.000Z";

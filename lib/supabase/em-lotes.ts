@@ -34,3 +34,34 @@ export async function buscaEmLotes<T>(
   }
   return { data, error: null };
 }
+
+/** O teto de linhas que o PostgREST devolve por resposta (`max_rows`). */
+export const LINHAS_POR_PAGINA = 1000;
+
+/**
+ * Lê TODAS as linhas de uma consulta, página a página, pela chave.
+ *
+ * O PostgREST corta a resposta no `max_rows` sem avisar. Só página VAZIA prova
+ * que acabou: página curta também acontece numa instalação com teto menor.
+ * `pagina` recebe a última chave lida (`null` na primeira) e ordena por ela.
+ */
+export async function buscaTodasAsPaginas<T>(
+  chave: (linha: T) => string,
+  pagina: (
+    depois: string | null,
+  ) => PromiseLike<{ data: T[] | null; error: { message: string } | null }>,
+): Promise<{ data: T[]; error: { message: string } | null }> {
+  const data: T[] = [];
+  let depois: string | null = null;
+  for (;;) {
+    const r = await pagina(depois);
+    if (r.error) return { data: [], error: r.error };
+    if (!r.data?.length) return { data, error: null };
+    const ultima = chave(r.data[r.data.length - 1]!);
+    if (depois !== null && ultima <= depois) {
+      return { data: [], error: { message: "a paginação não avançou" } };
+    }
+    data.push(...r.data);
+    depois = ultima;
+  }
+}

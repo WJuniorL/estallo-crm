@@ -21,7 +21,7 @@ export const dynamic = "force-dynamic";
  * Página = `max_rows` (1000, `supabase/config.toml`): pedir mais devolve 1000
  * caladas. O fim é provado pelo `count` exato ou por página VAZIA — página
  * curta não é fim numa instalação com `max_rows` menor que a página
- * (`lib/agenda/protecao-followup.ts`).
+ * (`lib/supabase/em-lotes.ts`).
  */
 const TAMANHO_DA_PAGINA = 1000;
 const TETO_DO_EXPORT = 10_000;

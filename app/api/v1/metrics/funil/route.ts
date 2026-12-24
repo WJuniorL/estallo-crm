@@ -115,7 +115,7 @@ function lerContraMetrica(dado: unknown, motivo: string | null): unknown {
  * Lê UMA tabela paginando, até o fim ou até o teto de `PAGINAS_MAXIMAS`.
  *
  * O fim é provado pelo `count` exato da primeira página ou por página VAZIA —
- * nunca por página curta (`lib/agenda/protecao-followup.ts`): com `max_rows`
+ * nunca por página curta (`lib/supabase/em-lotes.ts`): com `max_rows`
  * menor que a página, página curta não é fim. Quando o laço esgota as páginas
  * sem provar o fim, `truncado` sai `true` e a resposta avisa.
  *

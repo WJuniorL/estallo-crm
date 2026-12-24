@@ -48,7 +48,7 @@ const TETO_DE_VARREDURA = 2000;
  * o `varreu_tudo` respondia `true` com a base inteira cortada em 1.000 linhas.
  * Numa instalação com `max_rows` MENOR que esta página, a página curta também
  * não é tratada como fim: o fim é provado pelo `count` exato ou por página
- * VAZIA (`lib/agenda/protecao-followup.ts`).
+ * VAZIA (`lib/supabase/em-lotes.ts`).
  */
 const TAMANHO_DA_PAGINA = 1000;
 

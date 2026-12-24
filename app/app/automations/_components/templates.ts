@@ -41,7 +41,7 @@ export const BIBLIOTECA_DE_MODELOS: ModeloDaBiblioteca[] = [
     modelo: {
       name: "Follow-up automático",
       trigger_event: "lead.silent_for",
-      trigger_config: { dias: 2, direcao: "do_cliente", proteger_pela_agenda: false },
+      trigger_config: { dias: 2, direcao: "do_cliente" },
       actions: [
         msg("Olá, {{contact.name}}! Tudo bem? Posso ajudar com alguma dúvida?"),
         { type: "wait_for_reply", config: { timeout_minutes: 1440 } },
@@ -121,7 +121,7 @@ export const BIBLIOTECA_DE_MODELOS: ModeloDaBiblioteca[] = [
     modelo: {
       name: "Lead parado na etapa",
       trigger_event: "lead.stage_stale",
-      trigger_config: { dias: 5, proteger_pela_agenda: true },
+      trigger_config: { dias: 5 },
       actions: [tarefa("Retomar o contato com {{contact.name}}: parado há 5 dias", 0)],
     },
   },

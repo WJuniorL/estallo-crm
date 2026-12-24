@@ -32,7 +32,6 @@ describe("a configuração dos dois gatilhos", () => {
       dias: 7,
       direcao: "da_equipe",
       pipeline_id: null,
-      proteger_pela_agenda: false,
     });
   });
 
@@ -52,11 +51,12 @@ describe("a configuração dos dois gatilhos", () => {
     // Funil em branco NÃO é linha torta: é "todos os funis" (`null`), que é o
     // que a varredura usa para não recortar.
     expect(configDaEtapaParada({ dias: 30, pipeline_id: " " })?.pipeline_id).toBeNull();
+    // Regra antiga ainda traz `proteger_pela_agenda` no banco: continua valendo,
+    // e a chave é ignorada (a Agenda saiu do produto).
     expect(configDaEtapaParada({ dias: 30, pipeline_id: "p1", proteger_pela_agenda: true })).toEqual({
       dias: 30,
       pipeline_id: "p1",
       stage_id: null,
-      proteger_pela_agenda: true,
     });
   });
 

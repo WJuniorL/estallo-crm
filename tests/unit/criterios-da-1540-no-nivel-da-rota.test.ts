@@ -18,7 +18,8 @@
  *
  *  (a) uma tarefa por episódio de silêncio — rota → evento → motor → `crm_tasks`,
  *       e a segunda rodada não cria a segunda tarefa;
- *  (b) a agenda ligada bloqueando — `proteger_pela_agenda` recusa o lembrete;
+ *  (b) regra antiga com `proteger_pela_agenda` gravado continua lembrando — a
+ *       Agenda saiu do produto e a chave é ignorada;
  *  (c) `date_field_due` rearmando quando a data muda, e NÃO rearmando no legado
  *       do event_log que foi gravado antes da #1540, sem `valor`.
  *
@@ -36,17 +37,10 @@ import type { EventRow } from "@/lib/event-log/dispatcher";
 const dubles = vi.hoisted(() => ({
   auditar: vi.fn(async () => undefined),
   adminAtual: { valor: null as unknown },
-  protecao: vi.fn(async () => new Map<string, { adiar: boolean }>()),
 }));
 
 vi.mock("@/lib/audit", () => ({ audit: dubles.auditar }));
 vi.mock("@/lib/supabase/admin", () => ({ createAdminClient: () => dubles.adminAtual.valor }));
-// Só a proteção é dublê: o resto do módulo (as outras portas) é o de verdade,
-// porque `register-all` importa as ações de mensagem, que importam ele.
-vi.mock("@/lib/agenda/protecao-followup", async (importOriginal) => ({
-  ...(await importOriginal<typeof import("@/lib/agenda/protecao-followup")>()),
-  protecaoAgendaSupabase: dubles.protecao,
-}));
 // Push de verdade gravaria em `web_push_subscriptions` no meio do teste.
 vi.mock("@/lib/notifications/web_push", async (importOriginal) => ({
   ...(await importOriginal<typeof import("@/lib/notifications/web_push")>()),
@@ -332,11 +326,9 @@ async function varrerData(quando: Date): Promise<{ status: number; data: Record<
 beforeEach(() => {
   vi.restoreAllMocks();
   dubles.auditar.mockClear();
-  dubles.protecao.mockReset();
-  dubles.protecao.mockResolvedValue(new Map());
   (env as { INTERNAL_CRON_SECRET?: string }).INTERNAL_CRON_SECRET = "segredo_do_cron";
   mundo = new MundoFalso({
-    automation_rules: [regraDe(GATILHO_SILENCIO, { dias: 7, direcao: "qualquer", pipeline_id: null, proteger_pela_agenda: false })],
+    automation_rules: [regraDe(GATILHO_SILENCIO, { dias: 7, direcao: "qualquer", pipeline_id: null })],
     organizations: [{ id: ORG, timezone: "America/Sao_Paulo" }],
     crm_leads: [],
     contacts: [],
@@ -378,7 +370,7 @@ describe("a janela de 200 dos gatilhos por tempo (item 1)", () => {
   it("⭐ etapa parada: o mesmo corte, no outro gatilho do par", async () => {
     mundo.linhas("automation_rules").length = 0;
     mundo.linhas("automation_rules").push(
-      regraDe(GATILHO_ETAPA_PARADA, { dias: 7, pipeline_id: null, stage_id: null, proteger_pela_agenda: false }),
+      regraDe(GATILHO_ETAPA_PARADA, { dias: 7, pipeline_id: null, stage_id: null }),
     );
     const agora = Date.now();
     const leads = Array.from({ length: 201 }, (_, i) => leadSilencioso(i + 1, agora));
@@ -448,23 +440,17 @@ describe("os critérios de aceite da #1540 no nível da rota (item 4)", () => {
     ).toEqual([{ type: "task_created", actor_kind: "system", lead_id: lead.id }]);
   });
 
-  it("(b) a agenda ligada bloqueia o lembrete", async () => {
-    const lead = leadSilencioso(1, Date.now());
-    mundo.linhas("crm_leads").push(lead);
+  it("(b) regra antiga com `proteger_pela_agenda` ligado continua lembrando", async () => {
+    mundo.linhas("crm_leads").push(leadSilencioso(1, Date.now()));
     mundo.linhas("automation_rules").length = 0;
     mundo.linhas("automation_rules").push(
       regraDe(GATILHO_SILENCIO, { dias: 7, direcao: "qualquer", pipeline_id: null, proteger_pela_agenda: true }),
     );
-    dubles.protecao.mockResolvedValue(new Map([[lead.contact_id as string, { adiar: true }]]));
 
     const resposta = await varrerSilencio();
 
-    expect(
-      eventosDoCron(GATILHO_SILENCIO),
-      "o lead tem compromisso marcado e mesmo assim o lembrete saiu — `proteger_pela_agenda` é opt-in e estava ligado",
-    ).toEqual([]);
-    expect(resposta.data.emitidos).toBe(0);
-    expect(resposta.data.pulados).toMatchObject({ agenda: 1 });
+    expect(eventosDoCron(GATILHO_SILENCIO)).toHaveLength(1);
+    expect(resposta.data.emitidos).toBe(1);
   });
 
   it("(c) `date_field_due` rearma quando a data muda", async () => {

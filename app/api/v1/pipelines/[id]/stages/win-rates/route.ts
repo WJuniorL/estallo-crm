@@ -182,7 +182,7 @@ export async function GET(req: NextRequest, ctx: RouteCtx): Promise<Response> {
   // onde estão os encerramentos que decidem se um negócio está fechado (mesma
   // escolha de `reports/tags`). O próximo `range` parte do que CHEGOU, não do
   // tamanho pedido, e o fim é provado pelo `count` exato ou por página VAZIA —
-  // nunca por página curta (`lib/agenda/protecao-followup.ts`): numa instalação
+  // nunca por página curta (`lib/supabase/em-lotes.ts`): numa instalação
   // com `max_rows` menor que a página, página curta não é fim.
   const linhas: AtividadeDaEtapa[] = [];
   let totalNaJanela: number | null = null;

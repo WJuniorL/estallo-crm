@@ -1,8 +1,8 @@
-import { protecaoAgendaSupabase } from "@/lib/agenda/protecao-followup";
 import type { SupabaseClient } from "@supabase/supabase-js";
 
 import { classifyRisk, resolveStageWindow, type RiskBucket } from "@/lib/leads/risk-radar";
 import { sinceDoBucket } from "@/lib/leads/risk-since";
+import { buscaEmLotes, buscaTodasAsPaginas, LINHAS_POR_PAGINA } from "@/lib/supabase/em-lotes";
 
 /**
  * A ESTREIA do estado de risco: grava o que JÁ existe, sem mentir sobre quando
@@ -105,22 +105,30 @@ async function coletaEClassifica(
   organizationId: string,
   now: Date,
 ): Promise<{ estados: EstadoCalculado[]; semRelogio: number }> {
-  const { data: leadRows, error: leadErr } = await admin
-    .from("crm_leads")
-    .select("id, stage_id, contact_id, last_activity_at, created_at")
-    .eq("organization_id", organizationId)
-    .eq("status", "open");
+  const { data: leads, error: leadErr } = await buscaTodasAsPaginas<LeadRow>(
+    (l) => l.id,
+    (depois) => {
+      const q = admin
+        .from("crm_leads")
+        .select("id, stage_id, contact_id, last_activity_at, created_at")
+        .eq("organization_id", organizationId)
+        .eq("status", "open")
+        .order("id", { ascending: true })
+        .limit(LINHAS_POR_PAGINA);
+      return depois ? q.gt("id", depois) : q;
+    },
+  );
   if (leadErr) throw new Error(`seed de risco: ${leadErr.message}`);
-  const leads = (leadRows ?? []) as LeadRow[];
 
   const stageIds = [...new Set(leads.map((l) => l.stage_id).filter(Boolean))];
   const janelaPorEstagio = new Map<string, ReturnType<typeof resolveStageWindow>>();
   if (stageIds.length > 0) {
-    const { data: stages } = await admin
+    const { data: stages, error: stagesErr } = await admin
       .from("crm_stages")
       .select("id, expected_duration_hours")
       .eq("organization_id", organizationId)
       .in("id", stageIds);
+    if (stagesErr) throw new Error(`seed de risco (etapas): ${stagesErr.message}`);
     for (const s of (stages ?? []) as Array<{ id: string; expected_duration_hours: number | null }>) {
       janelaPorEstagio.set(s.id, resolveStageWindow(s));
     }
@@ -132,21 +140,26 @@ async function coletaEClassifica(
   const contactIds = [...new Set(leads.map((l) => l.contact_id).filter((c): c is string => !!c))];
   const followupPorContato = new Set<string>();
   if (contactIds.length > 0) {
-    const { data: jobs } = await admin
-      .from("cron_jobs")
-      .select("contact_id")
-      .eq("organization_id", organizationId)
-      .eq("kind", "at")
-      .eq("enabled", true)
-      .gt("next_run_at", now.toISOString())
-      .in("contact_id", contactIds);
-    for (const j of (jobs ?? []) as Array<{ contact_id: string }>) {
+    const { data: jobs, error: jobsErr } = await buscaEmLotes<{ contact_id: string }>(
+      contactIds,
+      (lote) =>
+        admin
+          .from("cron_jobs")
+          .select("contact_id")
+          .eq("organization_id", organizationId)
+          .eq("kind", "at")
+          .eq("enabled", true)
+          .gt("next_run_at", now.toISOString())
+          .in("contact_id", lote),
+    );
+    // Follow-up ilegível não é "sem follow-up": seguir marcaria como abandono o
+    // negócio que a IA já vai retomar.
+    if (jobsErr) throw new Error(`seed de risco (follow-ups): ${jobsErr.message}`);
+    for (const j of jobs) {
       followupPorContato.add(j.contact_id);
     }
   }
 
-  const agenda = await protecaoAgendaSupabase(admin, organizationId, contactIds, now);
-  if ([...agenda.values()].some(p => p.motivo === "leitura_indisponivel")) throw new Error("risk_agenda_indisponivel");
   const estados: EstadoCalculado[] = [];
   let semRelogio = 0;
 
@@ -163,7 +176,6 @@ async function coletaEClassifica(
       now,
       inFlight: l.contact_id ? followupPorContato.has(l.contact_id) : false,
       window,
-      agenda: l.contact_id ? agenda.get(l.contact_id) : undefined,
     });
     estados.push({
       leadId: l.id,

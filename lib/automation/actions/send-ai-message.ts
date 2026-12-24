@@ -1,5 +1,3 @@
-import { assertAgendaEffectSupabase } from "@/lib/agenda/efeito";
-import { protecaoAgendaSupabase } from "@/lib/agenda/protecao-followup";
 /**
  * Ação `send_ai_message` — "Mensagem escrita pela IA".
  *
@@ -33,16 +31,6 @@ import { autorizarContatoParaIA } from "@/lib/ai/elegibilidade/autorizacao";
 import { decidirPreGoLiveDoCanalViaSupabase } from "@/lib/ai/elegibilidade/consulta-pre-go-live";
 
 const TIPO = "send_ai_message";
-
-async function postponeUntil(ctx: ActionCtx, config: Record<string, unknown>): Promise<string | null> {
-  const contato = checarGuardasDeContato(ctx);
-  if (contato.ok) {
-    const protection = (await protecaoAgendaSupabase(ctx.admin, ctx.organizationId, [contato.contact.id])).get(contato.contact.id)!;
-    if (protection.motivo === "leitura_indisponivel") throw new Error("agenda_read_failed");
-    if (protection.adiar) return protection.reavaliar_em;
-  }
-  return null;
-}
 
 /** As últimas 20 falas de texto da conversa, em ordem. Sem leitura, a mensagem sai como primeiro contato. */
 async function historicoDaConversa(ctx: ActionCtx, conversationId: string) {
@@ -121,7 +109,6 @@ async function execute(ctx: ActionCtx, config: Record<string, unknown>): Promise
   const retomada = historico.some((m) => m.de === "cliente");
   let texto: string;
   try {
-    await assertAgendaEffectSupabase(ctx.admin, { organizationId: ctx.organizationId, contactId: contact.id });
     const gerado = await gerarAbordagemDeFormulario(pool, llmEdgeConfigFromEnv(env), {
       tenantId: ctx.organizationId,
       agentId,
@@ -198,4 +185,4 @@ async function execute(ctx: ActionCtx, config: Record<string, unknown>): Promise
   }
 }
 
-registerAction({ type: TIPO, postponeUntil, execute });
+registerAction({ type: TIPO, execute });

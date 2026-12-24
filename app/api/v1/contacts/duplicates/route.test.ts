@@ -213,7 +213,7 @@ describe("a varredura de duplicados responde ao que foi LIDO", () => {
 
   it("instalação com `max_rows` MENOR que a página: página curta não vira fim", async () => {
     // O `max_rows` é configuração de instalação; a página curta não pode ser
-    // lida como "acabou" (a doutrina de `lib/agenda/protecao-followup.ts`). O
+    // lida como "acabou" (a doutrina de `lib/supabase/em-lotes.ts`). O
     // fim continua sendo o `count` exato — e o total de 2.500 segue truncado.
     const linhas = base(2500);
     linhas[4] = contato(5, { phone_number: "+553198966398" });

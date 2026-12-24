@@ -14,7 +14,6 @@
  */
 import type { SupabaseClient } from "@supabase/supabase-js";
 
-import { protecaoAgendaSupabase } from "@/lib/agenda/protecao-followup";
 import {
   GATILHO_CONVERSA_PARADA,
   chaveDeDisparoTemporal,
@@ -153,11 +152,7 @@ async function varrerRegra(
     });
     if (!prontos.length) continue;
 
-    const protecoes = await protecaoAgendaSupabase(admin, org, prontos.map((p) => p.contactId), agora);
     for (const p of prontos) {
-      const protecao = protecoes.get(p.contactId);
-      if (protecao?.motivo === "leitura_indisponivel") throw new Error("agenda_read_failed");
-      if (protecao?.adiar) continue;
       const { error } = await admin.rpc("emit_event" as never, {
         p_event_type: GATILHO_CONVERSA_PARADA,
         p_entity_kind: "contact",

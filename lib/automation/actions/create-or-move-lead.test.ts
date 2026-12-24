@@ -398,3 +398,23 @@ it("CRM derivado propaga referência original sem observar ou abrir atendimento"
   expect(originRpc).toHaveBeenCalledWith("emit_event", expect.objectContaining({ p_payload: expect.objectContaining({ service_origin: {kind:"event",event_id:"evento-original",organization_id:ORG_ID,contact_id:"contato-1"} }) }));
   expect(originRpc.mock.calls.every(call => call[0] === "emit_event")).toBe(true);
 });
+
+describe("create_or_move_lead — etapa de perda com motivo", () => {
+  const funil = funilRow({ id: PIPE, name: "funil", settings: { lost_reason_required: true } });
+  const perdida = etapa({ id: "perdida", name: "Venda perdida", position: 3000, is_lost: true });
+
+  it("leva `lost_reason` da config até o card", async () => {
+    const db = makeDb({
+      contacts: [{ id: "contato-1", organization_id: ORG_ID }],
+      pipelines: [funil],
+      stages: [ETAPA_ORIGEM, perdida],
+      leads: [negocio("lead-1", "novo")],
+    });
+    const resultado = await getAction("create_or_move_lead")!.execute(
+      ctxComLead({}, db.client as unknown as ActionCtx["admin"]),
+      { pipeline_id: PIPE, stage_id: "perdida", lost_reason: "Sem resposta" },
+    );
+    expect(resultado.status).toBe("success");
+    expect(db.tabelas.crm_leads.find((l) => l.id === "lead-1")?.lost_reason).toBe("Sem resposta");
+  });
+});

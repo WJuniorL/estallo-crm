@@ -268,7 +268,7 @@ const acoesDeEspera = [
  * Os objetos são os MESMOS de sempre, byte a byte — só mudou onde moram.
  */
 const acoesFixas = [
-  z.object({ type: z.literal("create_or_move_lead"), config: z.object({ pipeline_id: z.string().uuid(), stage_id: z.string().uuid() }) }),
+  z.object({ type: z.literal("create_or_move_lead"), config: z.object({ pipeline_id: z.string().uuid(), stage_id: z.string().uuid(), lost_reason: z.string().min(1).max(500).optional() }) }),
   z.object({
     type: z.literal("send_whatsapp_message"),
     config: z

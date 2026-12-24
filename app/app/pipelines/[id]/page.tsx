@@ -1,4 +1,4 @@
-import { notFound, redirect } from "next/navigation";
+import { redirect } from "next/navigation";
 import { requireAuth, resolveActiveOrg } from "@/lib/auth/server";
 import { createClient } from "@/lib/supabase/server";
 import { PipelinePageClient } from "./_client";
@@ -19,13 +19,17 @@ export default async function PipelinePage({
   // Mesma razão da Agenda: a RLS é piso, não escopo. Sem este filtro o funil de
   // OUTRA organização do mesmo usuário abre, e o quadro monta com as etapas de
   // um lugar e o cabeçalho de outro.
-  const { data: pipeline } = await supabase
+  const { data: pipeline, error } = await supabase
     .from("crm_pipelines")
     .select("id, name, vocabulary")
     .eq("organization_id", activeOrg.orgId)
     .eq("id", id)
     .maybeSingle();
-  if (!pipeline) notFound();
+  // 22P02 = o id da URL nem é um uuid: mesmo destino do funil que não existe.
+  if (error && error.code !== "22P02") throw new Error(`funil_ilegivel: ${error.message}`);
+  // Funil apagado (atalho fixado no menu, link antigo): a lista de funis solta o
+  // atalho. O `notFound()` daqui abria um 404 de tela cheia, sem menu.
+  if (!pipeline) redirect("/app/kanban");
   // A lista que alimenta o seletor de troca rápida: os mesmos vivos da tela de
   // Funis (`app/app/kanban/page.tsx`), só `id` + `name`. Arquivado não entra —
   // trocar para um funil que não recebe negócio seria destino que não existe.

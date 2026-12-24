@@ -63,11 +63,6 @@ export interface ConfigDoSilencio {
   direcao: DirecaoDoSilencio;
   /** Recorte de funil. `null` = todos os funis da organização. */
   pipeline_id: string | null;
-  /**
-   * Lead com compromisso futuro não gera lembrete (mesma proteção que as ações
-   * de mensagem já aplicam — `lib/agenda/protecao-followup.ts`).
-   */
-  proteger_pela_agenda: boolean;
 }
 
 /** O que a regra guarda em `automation_rules.trigger_config` — etapa parada. */
@@ -77,15 +72,10 @@ export interface ConfigDaEtapaParada {
   pipeline_id: string | null;
   /** Recorte de etapa. `null` = qualquer etapa. */
   stage_id: string | null;
-  proteger_pela_agenda: boolean;
 }
 
 function textoOuNulo(v: unknown): string | null {
   return typeof v === "string" && v.trim() ? v.trim() : null;
-}
-
-function booleano(v: unknown, padrao = false): boolean {
-  return typeof v === "boolean" ? v : padrao;
 }
 
 /**
@@ -98,7 +88,7 @@ function booleano(v: unknown, padrao = false): boolean {
  */
 export function configDoSilencio(bruto: unknown): ConfigDoSilencio | null {
   if (!bruto || typeof bruto !== "object" || Array.isArray(bruto)) return null;
-  const { dias, direcao, pipeline_id: pipelineId, proteger_pela_agenda: proteger } =
+  const { dias, direcao, pipeline_id: pipelineId } =
     bruto as Record<string, unknown>;
   if (!Number.isInteger(dias)) return null;
   const n = dias as number;
@@ -110,13 +100,12 @@ export function configDoSilencio(bruto: unknown): ConfigDoSilencio | null {
     dias: n,
     direcao: direcao as DirecaoDoSilencio,
     pipeline_id: textoOuNulo(pipelineId),
-    proteger_pela_agenda: booleano(proteger),
   };
 }
 
 export function configDaEtapaParada(bruto: unknown): ConfigDaEtapaParada | null {
   if (!bruto || typeof bruto !== "object" || Array.isArray(bruto)) return null;
-  const { dias, pipeline_id: pipelineId, stage_id: stageId, proteger_pela_agenda: proteger } =
+  const { dias, pipeline_id: pipelineId, stage_id: stageId } =
     bruto as Record<string, unknown>;
   if (!Number.isInteger(dias)) return null;
   const n = dias as number;
@@ -125,7 +114,6 @@ export function configDaEtapaParada(bruto: unknown): ConfigDaEtapaParada | null 
     dias: n,
     pipeline_id: textoOuNulo(pipelineId),
     stage_id: textoOuNulo(stageId),
-    proteger_pela_agenda: booleano(proteger),
   };
 }
 

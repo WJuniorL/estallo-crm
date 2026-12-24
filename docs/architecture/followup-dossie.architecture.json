@@ -226,8 +226,8 @@
       "lane": "regra",
       "col": 6,
       "type": "service",
-      "label": "lib/agenda/protecao-followup.ts + efeito.ts",
-      "sublabel": "leitura completa · proteção + geração + aquisição original até transporte/callback"
+      "label": "lib/agenda/efeito.ts",
+      "sublabel": "aquisição original do job até transporte/callback"
     },
     {
       "id": "agenda-consumer",

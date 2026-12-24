@@ -1,5 +1,3 @@
-import { assertAgendaEffectSupabase } from "@/lib/agenda/efeito";
-import { protecaoAgendaSupabase } from "@/lib/agenda/protecao-followup";
 import { z } from "zod";
 
 import { copiarAnexoParaConversa, itemDoFluxoSchema, type ItemDoFluxo } from "@/lib/agent-engine/agent/anexos-do-fluxo";
@@ -12,16 +10,6 @@ import { esperarRitmo } from "@/lib/messaging/ritmo-entre-envios";
 import { sendMessageHandler } from "@/app/api/v1/messages/_handler";
 import { reportarEnvio, type MensagemEnviada } from "@/lib/automation/desfecho-do-envio";
 import { checarGuardasDeContato } from "@/lib/automation/guarda-do-contato";
-
-async function postponeUntil(ctx: ActionCtx, config: Record<string, unknown>): Promise<string | null> {
-  const contato = checarGuardasDeContato(ctx);
-  if (contato.ok) {
-    const protection = (await protecaoAgendaSupabase(ctx.admin, ctx.organizationId, [contato.contact.id])).get(contato.contact.id)!;
-    if (protection.motivo === "leitura_indisponivel") throw new Error("agenda_read_failed");
-    if (protection.adiar) return protection.reavaliar_em;
-  }
-  return null;
-}
 
 async function execute(ctx: ActionCtx, config: Record<string, unknown>): Promise<ActionResultDetail> {
   const sessionId = typeof config.channel_session_id === "string" ? config.channel_session_id : null;
@@ -40,7 +28,6 @@ async function execute(ctx: ActionCtx, config: Record<string, unknown>): Promise
   // O ritmo entre envios é COMPARTILHADO com a ação de IA (mesmo número, mesmo
   // contador) — ver lib/messaging/ritmo-entre-envios.ts.
   try {
-    await assertAgendaEffectSupabase(ctx.admin, { organizationId: ctx.organizationId, contactId: contact.id });
     const boundary = await serviceForAutomation(ctx, contact.id, sessionId);
     const conversationId = boundary.conversation_id;
     // Em ordem, parando no primeiro que não saiu.
@@ -93,4 +80,4 @@ async function execute(ctx: ActionCtx, config: Record<string, unknown>): Promise
   }
 }
 
-registerAction({ type: "send_whatsapp_message", postponeUntil, execute });
+registerAction({ type: "send_whatsapp_message", execute });

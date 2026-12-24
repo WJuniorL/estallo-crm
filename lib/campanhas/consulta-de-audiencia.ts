@@ -38,7 +38,7 @@ interface CursorDeLeitura {
 
 /**
  * O filtro `.or()` do PostgREST para "depois (ou antes) deste cursor", na ordem
- * (`created_at`, `id`) — o mesmo desenho de `lib/agenda/protecao-followup.ts` e
+ * (`created_at`, `id`) — o mesmo desenho de `lib/supabase/em-lotes.ts` e
  * dos cursores de `app/api/v1/campaigns/[id]/recipients`.
  */
 function filtroDepoisDoCursor(cursor: CursorDeLeitura, ordem: "asc" | "desc"): string {

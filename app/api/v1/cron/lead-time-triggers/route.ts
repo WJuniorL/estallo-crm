@@ -28,19 +28,11 @@
  * data no fuso de quem opera. Silêncio e etapa parada são DURAÇÃO medida em
  * relógio de máquina (`agora - âncora >= N*24h`), e duração não tem fuso — a
  * varredura pode rodar de hora em hora para toda organização.
- *
- * ═══ PROTEÇÃO DE AGENDA ═══
- *
- * Opt-in por regra (`proteger_pela_agenda`): negócio com compromisso futuro não
- * gera lembrete, pelo MESMO caminho das ações de mensagem
- * (`lib/agenda/protecao-followup.ts`). Opt-in porque há operação que quer o
- * lembrete mesmo com reunião marcada — e a recusa seria invisível.
  */
 import { randomUUID } from "node:crypto";
 
 import type { NextRequest } from "next/server";
 
-import { protecaoAgendaSupabase } from "@/lib/agenda/protecao-followup";
 import { ok, fail } from "@/lib/api/wrappers";
 import { audit } from "@/lib/audit";
 import { TAMANHO_DO_LOTE, TETO_POR_ORGANIZACAO } from "@/lib/automation/cron-de-data";
@@ -225,24 +217,6 @@ async function handle(req: NextRequest): Promise<Response> {
           cursor = leads[leads.length - 1]!.id as string;
         }
         if (falhouNaConsulta) continue;
-
-        if (candidatos.length && silencio.proteger_pela_agenda) {
-          const protecoes = await protecaoAgendaSupabase(
-            admin,
-            org,
-            candidatos.map((c) => c.contactId!).filter(Boolean),
-            agora,
-          );
-          let bloqueados = 0;
-          for (const candidato of [...candidatos]) {
-            const protecao = candidato.contactId ? protecoes.get(candidato.contactId) : undefined;
-            if (protecao?.adiar) {
-              bloqueados += 1;
-              candidatos.splice(candidatos.indexOf(candidato), 1);
-            }
-          }
-          if (bloqueados) pular("agenda", bloqueados);
-        }
       } else if (etapa) {
         const corte = new Date(agora.getTime() - etapa.dias * 86_400_000).toISOString();
         let cursor: string | null = null;
@@ -283,18 +257,6 @@ async function handle(req: NextRequest): Promise<Response> {
           cursor = leads[leads.length - 1]!.id as string;
         }
         if (falhouNaConsulta) continue;
-
-        if (candidatos.length && etapa.proteger_pela_agenda) {
-          const contatos = candidatos.map((c) => c.contactId).filter((c): c is string => Boolean(c));
-          const protecoes = await protecaoAgendaSupabase(admin, org, contatos, agora);
-          for (const candidato of [...candidatos]) {
-            const protecao = candidato.contactId ? protecoes.get(candidato.contactId) : undefined;
-            if (protecao?.adiar) {
-              candidatos.splice(candidatos.indexOf(candidato), 1);
-              pular("agenda");
-            }
-          }
-        }
       }
 
       if (candidatos.length === 0) continue;

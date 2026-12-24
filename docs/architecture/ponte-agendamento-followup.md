@@ -17,9 +17,9 @@ O cron existente de follow-up chama `fn_appointment_confirmation_sweep`. Após f
 
 ## Uma regra de proteção
 
-`lib/agenda/protecao-followup.ts` calcula compromisso futuro/em curso/presença pendente/proteção vencida. Outro compromisso vivo continua protegendo o contato. Depois do horizonte só a proteção excepcional acaba; o desconhecido fica visível no Radar e na Central.
+**Removida em 24/12/2026.** A Agenda saiu do produto, e nenhum envio, automação ou cálculo de risco consulta mais compromissos. A opção `proteger_pela_agenda` gravada em regras antigas é ignorada.
 
-Consumidores: `silence-sweep`, engine, automações de mensagem, inline de texto, jobs do daemon, callbacks, Radar e score. `lib/agenda/efeito.ts` transporta finalidade proativa em contexto interno até o `beforeSend` do handler canônico de mensagens. Nenhum schema público aceita bypass. O adapter Supabase lê páginas ordenadas por ID até página vazia; uma página curta não prova ausência, pois o PostgREST pode truncá-la abaixo do limite solicitado. Leitura indisponível adia com diagnóstico; não produz score falsamente saudável. Link/lembrete dedicado das Tasks7/8 deverá ter produtor interno próprio, preservando as guardas de atendimento e autorização.
+O que ficou em `lib/agenda/efeito.ts` é a trava de aquisição do follow-up: o contexto proativo interno vai até o `beforeSend` do handler canônico de mensagens, e só quem ainda segura o job envia. Nenhum schema público aceita bypass.
 
 Um transporte que já aceitou a mensagem não pode ser desfeito. As guardas são reavaliadas imediatamente antes do efeito; queued/failed não são envio concluído. Turno deliberadamente sem envio termina com `turn_skipped` e motivo visível, sem inventar envio ou repetir indefinidamente as mutações CRM realizadas.
 

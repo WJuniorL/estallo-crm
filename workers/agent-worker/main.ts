@@ -3,7 +3,6 @@ import { createApprovedReplyHandler } from "@/lib/agent-engine/agent/approved-re
 import { turnKnobsFromEnv } from "@/lib/agent-engine/agent/turn-knobs";
 import { createMeetDeliveryHandler } from "@/lib/agent-engine/agent/meet-delivery";
 import { claimOfJob } from "@/lib/agent-engine/queue/claim";
-import { AgendaDeferredError } from "@/lib/agenda/protecao-followup";
 import { withServiceJob } from "@/lib/atendimento/fronteira-server";
 import { StaleServiceBoundaryError } from "@/lib/atendimento/fronteira";
 /**
@@ -464,20 +463,6 @@ export async function startWorker(
               ? "claim_missing_or_stale"
               : "settle_unavailable",
         });
-        return;
-      }
-      if (err instanceof AgendaDeferredError && err.protection.motivo !== "leitura_indisponivel") {
-        await pool.query(
-          "update job_queue set status='pending',run_after=$4,locked_by=null,locked_at=null,attempts=greatest(attempts-1,0),last_error=$5 where id=$1 and organization_id=$2 and locked_by=$3 and status='running' and locked_at=$6",
-          [
-            job.id,
-            job.organization_id,
-            workerId,
-            err.protection.reavaliar_em,
-            err.message,
-            claimOfJob(job)?.acquired_at ?? null,
-          ],
-        );
         return;
       }
       // Conta do provedor sem crédito: a resposta espera a recarga, sem gastar

@@ -62,17 +62,30 @@ let gravados: string[] = [];
  * modelada estoura, para o teste não passar por engano num caminho que ele não
  * representa.
  */
+function paginado(linhas: unknown[]) {
+  let pagina = linhas;
+  const q = {
+    eq: () => q,
+    order: () => q,
+    limit: () => q,
+    // Segunda página: vazia, que é como a leitura sabe que acabou.
+    gt: () => ((pagina = []), q),
+    then: (res: (v: unknown) => unknown) => Promise.resolve({ data: pagina, error: null }).then(res),
+  };
+  return q;
+}
 function adminDuble() {
   return {
     from(tabela: string) {
       if (tabela === "crm_leads") {
         return {
-          select: () => ({ eq: async () => ({ data: [{ organization_id: ORG }], error: null }) }),
+          select: () => paginado([{ id: "lead-1", organization_id: ORG }]),
         };
       }
       if (tabela === "crm_lead_risk_states") {
         return {
-          select: () => ({ eq: async () => ({ data: [], error: null }) }),
+          // Um estado qualquer já gravado: sem nenhum, a passada seria a ESTREIA.
+          select: () => paginado([{ lead_id: "outro-lead", bucket: "em_dia" }]),
           upsert: async (linha: { lead_id: string }) => {
             if (linha.lead_id === recusarLead) return { error: { message: RECUSA } };
             gravados.push(linha.lead_id);

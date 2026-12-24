@@ -23,7 +23,6 @@ const GUARDADA_DA_ETAPA = {
   dias: 45,
   pipeline_id: "11111111-1111-4111-8111-111111111111",
   stage_id: "22222222-2222-4222-8222-222222222222",
-  proteger_pela_agenda: false,
 };
 
 describe("a regra salva pela tela mantém o filtro que a tela não edita", () => {
@@ -32,7 +31,7 @@ describe("a regra salva pela tela mantém o filtro que a tela não edita", () =>
       gatilhoDaRegra: GATILHO_ETAPA_PARADA,
       configDaRegra: GUARDADA_DA_ETAPA,
       gatilhoDaTela: GATILHO_ETAPA_PARADA,
-      configDaTela: { dias: 45, proteger_pela_agenda: false },
+      configDaTela: { dias: 45 },
     });
 
     expect(saida.pipeline_id, "o funil sumiu: a regra passa a valer para todos").toBe(
@@ -47,9 +46,9 @@ describe("a regra salva pela tela mantém o filtro que a tela não edita", () =>
   it("silêncio: o `pipeline_id` sobrevive ao salvar", () => {
     const saida = configAoSalvarDaTela({
       gatilhoDaRegra: GATILHO_SILENCIO,
-      configDaRegra: { dias: 7, direcao: "do_cliente", pipeline_id: "funil-1", proteger_pela_agenda: true },
+      configDaRegra: { dias: 7, direcao: "do_cliente", pipeline_id: "funil-1" },
       gatilhoDaTela: GATILHO_SILENCIO,
-      configDaTela: { dias: 7, direcao: "do_cliente", proteger_pela_agenda: true },
+      configDaTela: { dias: 7, direcao: "do_cliente" },
     });
 
     expect(saida.pipeline_id).toBe("funil-1");
@@ -63,11 +62,10 @@ describe("a regra salva pela tela mantém o filtro que a tela não edita", () =>
       gatilhoDaRegra: GATILHO_ETAPA_PARADA,
       configDaRegra: GUARDADA_DA_ETAPA,
       gatilhoDaTela: GATILHO_ETAPA_PARADA,
-      configDaTela: { dias: 30, proteger_pela_agenda: true },
+      configDaTela: { dias: 30 },
     });
 
     expect(saida.dias).toBe(30);
-    expect(saida.proteger_pela_agenda).toBe(true);
     expect(saida.pipeline_id).toBe(GUARDADA_DA_ETAPA.pipeline_id);
   });
 });
@@ -91,10 +89,10 @@ describe("a herança não atravessa gatilhos nem inventa configuração", () => 
       gatilhoDaRegra: null,
       configDaRegra: null,
       gatilhoDaTela: GATILHO_SILENCIO,
-      configDaTela: { dias: 7, direcao: "da_equipe", proteger_pela_agenda: false },
+      configDaTela: { dias: 7, direcao: "da_equipe" },
     });
 
-    expect(saida).toEqual({ dias: 7, direcao: "da_equipe", proteger_pela_agenda: false });
+    expect(saida).toEqual({ dias: 7, direcao: "da_equipe" });
   });
 
   it("configuração guardada torta (string, lista, null) não derruba o salvar", () => {
@@ -105,9 +103,9 @@ describe("a herança não atravessa gatilhos nem inventa configuração", () => 
         gatilhoDaRegra: GATILHO_ETAPA_PARADA,
         configDaRegra: torta,
         gatilhoDaTela: GATILHO_ETAPA_PARADA,
-        configDaTela: { dias: 10, proteger_pela_agenda: false },
+        configDaTela: { dias: 10 },
       });
-      expect(saida, JSON.stringify(torta)).toEqual({ dias: 10, proteger_pela_agenda: false });
+      expect(saida, JSON.stringify(torta)).toEqual({ dias: 10 });
     }
   });
 });

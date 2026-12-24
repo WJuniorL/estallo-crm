@@ -1467,7 +1467,8 @@ real, não pela tela).
 | O cliente se cadastra e nasce em teste grátis; a faixa leva ao plano; Assinar abre o checkout hospedado; a volta mostra "1ª cobrança agendada"                           | idem                                                           | CI     |
 | Os avisos chegam assinados e ficam só como ponteiro (`{id,type}`, org nula, sem cabeçalhos); assinatura errada → 401                                                     | idem                                                           | CI     |
 | A 1ª cobrança paga vira "Em dia" e marca o checklist; o passo do e-mail fica aberto, apontando /admin/email                                                              | idem                                                           | CI     |
-| Trocar de plano depois do teste: "vale a partir de DD/MM", sem rateio, e o plano vira só na virada paga                                                                  | idem                                                           | CI     |
+| Subir de plano: com a chave de teste a empresa comum é recusada; quem paga a diferença proporcional muda na hora, e a próxima fatura já vem cheia                        | idem                                                           | CI     |
+| Descer de plano: fica agendado ("Novo plano a partir de DD/MM"), sem rateio, e vira só na virada paga                                                                    | idem                                                           | CI     |
 | Atraso: aviso na Central e faixa com o link de pagamento; aviso final; suspensão só 48 h depois dele                                                                     | idem                                                           | CI     |
 | No hub, "Já paguei" sem pagar não reativa; pagar a fatura reativa sozinha, sem rajada, com um item de revisão                                                            | idem                                                           | CI     |
 | O dublê e o adaptador falam a mesma língua (cabeçalhos, idempotência, formas basil, assinatura dos avisos)                                                               | `tests/unit/cobranca-duble-fala-a-lingua-do-adaptador.test.ts` | unit   |
@@ -1480,9 +1481,11 @@ real, não pela tela).
 
 - `evidence/cobranca-revendedor/billing-cobranca-agendada.png`
 - `evidence/cobranca-revendedor/billing-em-dia.png`
+- `evidence/cobranca-revendedor/billing-plano-maior.png`
 - `evidence/cobranca-revendedor/billing-troca-agendada.png`
 - `evidence/cobranca-revendedor/central-aviso-final.png`
 - `evidence/cobranca-revendedor/central-aviso-venceu.png`
+- `evidence/cobranca-revendedor/checkout-da-diferenca.png`
 - `evidence/cobranca-revendedor/checkout-do-duble.png`
 - `evidence/cobranca-revendedor/conexao-modo-de-teste.png`
 - `evidence/cobranca-revendedor/faixa-em-atraso.png`

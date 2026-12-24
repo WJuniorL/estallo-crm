@@ -28,4 +28,17 @@ describe("funis fixados", () => {
     rerender();
     expect(result.current.fixados.map((f) => f.id)).toEqual(["f-1"]);
   });
+
+  it("funil que não existe mais sai do menu; leitura vazia não apaga nada", () => {
+    const { result } = renderHook(() => useFunisFixados());
+    act(() => {
+      result.current.alternar({ id: "f-1", nome: "Vendas" });
+      result.current.alternar({ id: "f-2", nome: "teste" });
+    });
+    act(() => result.current.manterSomente([]));
+    expect(result.current.fixados.map((f) => f.id)).toEqual(["f-1", "f-2"]);
+
+    act(() => result.current.manterSomente(["f-1", "f-3"]));
+    expect(result.current.fixados.map((f) => f.id)).toEqual(["f-1"]);
+  });
 });

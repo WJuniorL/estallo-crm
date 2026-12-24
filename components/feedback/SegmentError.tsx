@@ -6,6 +6,7 @@ import { useT } from "@/hooks/i18n/useT";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { LINK_DE_SUPORTE } from "@/lib/branding";
+import { ehErroDeVersaoAntiga, podeRecarregarPorVersaoAntiga } from "@/lib/ui/versao-antiga";
 
 export interface SegmentErrorProps {
   error: Error & { digest?: string };
@@ -20,6 +21,7 @@ export function SegmentError({ error, reset, segment }: SegmentErrorProps) {
     Sentry.captureException(error, {
       tags: segment ? { segment } : undefined,
     });
+    if (podeRecarregarPorVersaoAntiga(error)) window.location.reload();
   }, [error, segment]);
 
   return (
@@ -33,7 +35,7 @@ export function SegmentError({ error, reset, segment }: SegmentErrorProps) {
           <Button asChild variant="outline">
             <a href={LINK_DE_SUPORTE}>{t("Falar com a equipe Estallo")}</a>
           </Button>
-          <Button type="button" onClick={() => reset()}>
+          <Button type="button" onClick={() => (ehErroDeVersaoAntiga(error) ? window.location.reload() : reset())}>
             {t("Tentar de novo")}
           </Button>
         </div>

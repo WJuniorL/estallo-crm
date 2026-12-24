@@ -1,10 +1,11 @@
 "use client";
 import { BotaoFixarFunil } from "@/components/kanban/BotaoFixarFunil";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import Link from "next/link";
 
 import { useActiveOrg } from "@/hooks/auth/AuthProvider";
 import { useT } from "@/hooks/i18n/useT";
+import { useFunisFixados } from "@/hooks/kanban/useFunisFixados";
 
 import { ImportarLeads } from "./_components/ImportarLeads";
 import { EmptyPipeline } from "@/components/empty";
@@ -139,6 +140,10 @@ export function FunisClient({
     setFunis(funisDoServidor);
     setArquivados(arquivadosDoServidor);
   }
+
+  // Excluir ou arquivar tira o funil do menu — inclusive o que outra pessoa apagou.
+  const { manterSomente } = useFunisFixados();
+  useEffect(() => manterSomente(funis.map((f) => f.id)), [funis, manterSomente]);
 
   const criar = useCriarFunil();
   const editar = useEditarFunil();

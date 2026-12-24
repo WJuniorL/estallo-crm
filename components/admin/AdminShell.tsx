@@ -1,6 +1,7 @@
 "use client";
 import { useState, type ReactNode } from "react";
 import { usePathname } from "next/navigation";
+import { BarraDeProgressoNavegacao } from "@/components/shell/BarraDeProgressoNavegacao";
 import { PlatformModeBanner } from "./PlatformModeBanner";
 import { AdminSidebar } from "./AdminSidebar";
 import { TooltipProvider } from "@/components/ui/tooltip";
@@ -73,6 +74,7 @@ export function AdminShell({ userEmail, modulosLigados = [], children }: AdminSh
   return (
     <TooltipProvider>
       <div className="flex min-h-screen w-full flex-col bg-background">
+        <BarraDeProgressoNavegacao />
         <PlatformModeBanner />
         <div className="flex flex-1">
           <AdminSidebar userEmail={userEmail} modulosLigados={modulosLigados} />

@@ -778,7 +778,7 @@ export const Composer = forwardRef<ComposerHandle, Props>(function Composer(
               size="icon"
               className="h-9 w-9 shrink-0"
               onClick={handleSubmit}
-              disabled={(mode === "note" ? isDisabled : respostaBarrada) || !text.trim() || agendar.isPending}
+              disabled={(mode === "note" ? isDisabled : respostaBarrada) || !text.trim() || agendar.isPending} carregando={agendar.isPending}
               aria-label={agendando ? t("Agendar") : t("Enviar")}
               title={agendando ? t("Agendar") : undefined}
             >

@@ -58,7 +58,7 @@ export function AgentInboxList({ canResolve }: { canResolve: boolean }) {
           <Button
             size="sm"
             variant="outline"
-            disabled={resolveAll.isPending}
+            disabled={resolveAll.isPending} carregando={resolveAll.isPending}
             onClick={() => resolveAll.mutate()}
           >
             <Check size={14} aria-hidden />
@@ -70,7 +70,7 @@ export function AgentInboxList({ canResolve }: { canResolve: boolean }) {
       {isError ? (
         <div role="alert" className="flex flex-wrap items-center gap-3 rounded-lg border border-border p-4 text-sm">
           <p className="min-w-0 flex-1">{t(acessoNegado ? "Seu acesso aos avisos não está disponível. Confira sua sessão e tente novamente." : data ? "Não foi possível atualizar os avisos. A lista abaixo pode estar desatualizada." : "Não foi possível carregar os avisos. Tente novamente.")}</p>
-          <Button variant="outline" size="sm" disabled={isFetching} onClick={() => void refetch()}>{t("Tentar novamente")}</Button>
+          <Button variant="outline" size="sm" disabled={isFetching} carregando={isFetching} onClick={() => void refetch()}>{t("Tentar novamente")}</Button>
         </div>
       ) : null}
       {update.isError ? <p role="alert" className="text-sm text-destructive">{t("Não foi possível atualizar este aviso. Tente novamente.")}</p> : null}
@@ -182,11 +182,11 @@ function InboxRow({
       </div>
       {canResolve ? (
         item.status === "resolved" ? (
-          <Button size="sm" variant="ghost" disabled={pending} onClick={() => onToggle("open")}>
+          <Button size="sm" variant="ghost" disabled={pending} carregando={pending} onClick={() => onToggle("open")}>
             {t("Reabrir")}
           </Button>
         ) : (
-          <Button size="sm" variant="outline" disabled={pending} onClick={() => onToggle("resolved")}>
+          <Button size="sm" variant="outline" disabled={pending} carregando={pending} onClick={() => onToggle("resolved")}>
             <Check size={14} aria-hidden />
             {t("Marcar resolvido")}
           </Button>

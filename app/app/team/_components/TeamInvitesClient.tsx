@@ -1,5 +1,6 @@
 "use client";
 
+import { Carregando } from "@/components/carregamento/Carregando";
 import { useState } from "react";
 import { toast } from "sonner";
 
@@ -72,7 +73,7 @@ export function TeamInvitesClient({ canManage }: Props) {
   }
 
   if (isLoading) {
-    return <p className="text-sm text-muted-foreground">{t("Carregando…")}</p>;
+    return <Carregando rotulo={t("Carregando…")} />;
   }
   if (isError) {
     return <p className="text-sm text-destructive">{t("Erro ao carregar convites.")}</p>;
@@ -230,7 +231,7 @@ export function TeamInvitesClient({ canManage }: Props) {
             </Button>
             <Button
               variant="destructive"
-              disabled={revoke.isPending}
+              disabled={revoke.isPending} carregando={revoke.isPending}
               onClick={async () => {
                 if (!revokeDialog) return;
                 try {

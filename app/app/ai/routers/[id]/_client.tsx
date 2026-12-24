@@ -428,7 +428,7 @@ export function RouterEditorClient({
 
           {canManage && (
             <div className="flex sm:justify-end">
-              <Button onClick={handleSave} disabled={!dirty || !isValid || saving} className="w-full sm:w-auto">
+              <Button onClick={handleSave} disabled={!dirty || !isValid || saving} carregando={saving} className="w-full sm:w-auto">
                 {saving ? t("Salvando…") : t("Salvar")}
               </Button>
             </div>
@@ -792,7 +792,7 @@ function TestPanel({
           variant="outline"
           size="sm"
           onClick={onTest}
-          disabled={!canTest || !isActive || pending || !message.trim()}
+          disabled={!canTest || !isActive || pending || !message.trim()} carregando={pending}
         >
           {pending ? t("Testando…") : t("Testar classificação")}
           {!pending && <ArrowRight />}

@@ -46,7 +46,7 @@ export function AgentOperation({ agent, readOnly }: { agent: AgentRow; readOnly?
         type="button"
         variant="outline"
         size="sm"
-        disabled={readOnly || busy || !agent.published_version_id}
+        disabled={readOnly || busy || !agent.published_version_id} carregando={busy}
         onClick={() => change({ paused_at: agent.paused_at ? null : new Date().toISOString() })}
       >
         {t(agent.paused_at ? "Retomar automático" : "Pausar automático")}

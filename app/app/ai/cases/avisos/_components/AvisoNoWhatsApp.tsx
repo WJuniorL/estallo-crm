@@ -325,7 +325,7 @@ function FormularioDoAviso({ estado }: { estado: EstadoDoAviso }) {
         <Button
           variant="outline"
           onClick={() => void mandarTeste()}
-          disabled={!jaSalvo || testar.isPending}
+          disabled={!jaSalvo || testar.isPending} carregando={testar.isPending}
         >
           <PaperPlaneTilt className="mr-2 h-4 w-4" />
           {testar.isPending ? t("Enviando…") : t("Enviar aviso de teste")}

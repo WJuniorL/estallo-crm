@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import { useMemo, useState } from "react";
 
 import { showApiError } from "@/components/feedback/ApiErrorToast";
+import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { useT } from "@/hooks/i18n/useT";
@@ -103,11 +104,16 @@ export function EscolhaDePlano({
   if (planos.length === 0) return null;
 
   return (
-    <section className="space-y-4" aria-labelledby="escolha-de-plano">
+    <section className="space-y-5" aria-labelledby="escolha-de-plano">
       <div className="flex flex-wrap items-end justify-between gap-3">
-        <h2 id="escolha-de-plano" className="text-lg font-semibold">
-          {t("Escolha seu plano")}
-        </h2>
+        <div>
+          <h2 id="escolha-de-plano" className="font-display text-xl font-semibold">
+            {t("Escolha seu plano")}
+          </h2>
+          <p className="mt-1 text-sm text-text-muted">
+            {t("Uma opção para cada etapa da sua operação.")}
+          </p>
+        </div>
         {intervalos.length > 1 && (
           <div
             role="radiogroup"
@@ -198,21 +204,26 @@ export function EscolhaDePlano({
               data-plano={p.nome}
               className={cn(
                 "flex flex-col gap-5 p-6",
-                (ehAtual || nivel?.destaque) && "border-accent shadow-md",
+                ehAtual && "border-accent",
+                !ehAtual && nivel?.destaque && "border-border-strong shadow-md",
               )}
             >
               <div>
-                <p className="mb-2 text-xs font-semibold tracking-wider text-accent-text uppercase">
-                  {ehAtual ? t("Seu plano") : nivel?.destaque ? t("Mais escolhido") : t("Plano")}
-                </p>
-                <h3 className="text-xl font-semibold">{p.nome}</h3>
+                <div className="flex min-h-6 items-center justify-between gap-2">
+                  <h3 className="font-display text-xl font-semibold">{p.nome}</h3>
+                  {ehAtual ? (
+                    <Badge variant="success">{t("Seu plano")}</Badge>
+                  ) : nivel?.destaque ? (
+                    <Badge>{t("Mais escolhido")}</Badge>
+                  ) : null}
+                </div>
                 {nivel && (
                   <p className="mt-2 min-h-10 text-sm text-text-muted">{t(nivel.descricao)}</p>
                 )}
               </div>
               <div>
                 <p>
-                  <span className="text-3xl font-bold tracking-tight" data-mensalidade>
+                  <span className="font-display text-4xl font-semibold tracking-tight tabular-nums" data-mensalidade>
                     {brl(mensalidadeEquivalente(p.preco_cents, p.intervalo))}
                   </span>
                   <span className="ml-1 text-sm text-text-muted">{t("/mês")}</span>
@@ -223,22 +234,7 @@ export function EscolhaDePlano({
                     : `${brl(p.preco_cents)} ${t(POR_INTERVALO[p.intervalo])} · ${t("cobrado de uma vez")}`}
                 </p>
               </div>
-              <ul className="space-y-2.5 text-sm text-text-muted">
-                {itensDoPlano(p).map((item) => {
-                  const n = item.n === undefined ? "" : compacto.format(item.n);
-                  return (
-                    <li key={item.frase} className="flex gap-2">
-                      <Check aria-hidden className="mt-0.5 size-4 shrink-0 text-success-fg" />
-                      <span>
-                        {t(item.frase)
-                          .replace("{n}", n)
-                          .replace("{e}", String(item.e ?? ""))}
-                      </span>
-                    </li>
-                  );
-                })}
-              </ul>
-              <div className="mt-auto space-y-1">
+              <div className="space-y-2">
                 {p.id === null ? (
                   <Button
                     disabled
@@ -268,6 +264,7 @@ export function EscolhaDePlano({
                       (diferenca !== null && !diferenca.ok) ||
                       escolhendo !== null
                     }
+                    carregando={escolhendo !== null}
                     onClick={() => void escolher(p.id!)}
                   >
                     {escolhendo === p.id
@@ -312,6 +309,21 @@ export function EscolhaDePlano({
                   </p>
                 )}
               </div>
+              <ul className="space-y-3 border-t border-border pt-5 text-sm text-text">
+                {itensDoPlano(p).map((item) => {
+                  const n = item.n === undefined ? "" : compacto.format(item.n);
+                  return (
+                    <li key={item.frase} className="flex gap-2">
+                      <Check aria-hidden className="mt-0.5 size-4 shrink-0 text-success-fg" />
+                      <span>
+                        {t(item.frase)
+                          .replace("{n}", n)
+                          .replace("{e}", String(item.e ?? ""))}
+                      </span>
+                    </li>
+                  );
+                })}
+              </ul>
             </Card>
           );
         })}

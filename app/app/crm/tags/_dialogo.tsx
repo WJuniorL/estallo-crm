@@ -167,7 +167,7 @@ export function DialogoDeTag({
             <Button type="button" variant="ghost" onClick={aoFechar}>
               <X size={16} className="mr-1" aria-hidden /> {t("Cancelar")}
             </Button>
-            <Button type="submit" disabled={!nomeLimpo || salvando} data-testid="salvar-tag">
+            <Button type="submit" disabled={!nomeLimpo || salvando} carregando={salvando} data-testid="salvar-tag">
               <FloppyDisk size={16} className="mr-1" aria-hidden />
               {linha ? t("Salvar") : t("Criar")}
             </Button>

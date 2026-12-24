@@ -181,14 +181,14 @@ export function CartaoDeMapas() {
       </div>
 
       <div className="mt-3 flex flex-wrap gap-2">
-        <Button onClick={salvar} disabled={!chave.trim() || ocupado !== null} data-testid="mapas-salvar">
+        <Button onClick={salvar} disabled={!chave.trim() || ocupado !== null} carregando={ocupado !== null} data-testid="mapas-salvar">
           {t("Salvar chave")}
         </Button>
-        <Button variant="outline" onClick={testar} disabled={!podeTestar || ocupado !== null} data-testid="mapas-testar">
+        <Button variant="outline" onClick={testar} disabled={!podeTestar || ocupado !== null} carregando={ocupado !== null} data-testid="mapas-testar">
           {ocupado === "testar" ? t("Testando…") : t("Testar")}
         </Button>
         {estado?.configurada && (
-          <Button variant="ghost" onClick={remover} disabled={ocupado !== null} data-testid="mapas-remover">
+          <Button variant="ghost" onClick={remover} disabled={ocupado !== null} carregando={ocupado !== null} data-testid="mapas-remover">
             {t("Remover chave")}
           </Button>
         )}

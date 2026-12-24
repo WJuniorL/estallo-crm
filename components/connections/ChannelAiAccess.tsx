@@ -1,5 +1,6 @@
 "use client";
 
+import { Carregando } from "@/components/carregamento/Carregando";
 import { useId, useState } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
@@ -55,7 +56,7 @@ export function ChannelAiAccess({ channelId, phoneTesting = true }: { channelId:
             <SheetTitle>{(phoneTesting ? t("Acesso da IA no WhatsApp") : t("Acesso da IA nesta rede"))}</SheetTitle>
             <SheetDescription>{phoneTesting ? t("Teste com pessoas de confiança antes de liberar o atendimento automático.") : t("Pause a IA para manter o atendimento humano ou libere as respostas automáticas neste canal.")}</SheetDescription>
           </SheetHeader>
-          {query.isFetching ? <p role="status">{t("Carregando…")}</p> : query.isError ? (
+          {query.isFetching ? <Carregando rotulo={t("Carregando…")} /> : query.isError ? (
             <div className="flex flex-col gap-3" role="alert">
               <p>{t("Não foi possível carregar o acesso da IA.")}</p>
               <Button variant="outline" onClick={() => void query.refetch()}>{t("Tentar novamente")}</Button>
@@ -130,13 +131,13 @@ function AccessForm({ channelId, initial, onClose, phoneTesting }: { channelId: 
       </p>
       {error && <p role="alert" className="text-sm text-destructive">{error}</p>}
       <div className="flex flex-wrap gap-2">
-        <Button disabled={busy} onClick={() => void save("pre_go_live")}>
+        <Button disabled={busy} carregando={busy} onClick={() => void save("pre_go_live")}>
           {busy ? t("Salvando…") : !phoneTesting ? t("Pausar respostas da IA") : initial.mode === "pre_go_live" ? t("Salvar lista de teste") : t("Ativar modo de teste")}
         </Button>
-        {initial.mode !== "open" && <Button variant="outline" disabled={busy} onClick={() => setConfirmOpen(true)}>
+        {initial.mode !== "open" && <Button variant="outline" disabled={busy} carregando={busy} onClick={() => setConfirmOpen(true)}>
           {t("Liberar atendimento ao público")}
         </Button>}
-        <Button variant="ghost" disabled={busy} onClick={onClose}>{t("Cancelar")}</Button>
+        <Button variant="ghost" disabled={busy} carregando={busy} onClick={onClose}>{t("Cancelar")}</Button>
       </div>
       <AlertDialog open={confirmOpen} onOpenChange={setConfirmOpen}>
         <AlertDialogContent>

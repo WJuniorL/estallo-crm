@@ -25,9 +25,10 @@ export async function inserir(tabela: string, valor: Record<string, unknown>): P
   return data.id as string;
 }
 
-export async function criarPessoa(rotulo: string, sufixo: string): Promise<{ id: string; email: string }> {
+/** `tourVisto`: o tour do teste grátis cobre a tela; só a spec dele o quer aberto. */
+export async function criarPessoa(rotulo: string, sufixo: string, { tourVisto = true } = {}): Promise<{ id: string; email: string }> {
   const email = `cob-${rotulo}-${sufixo}@invariant.test`;
-  const { data, error } = await db.auth.admin.createUser({ email, password: senha, email_confirm: true });
+  const { data, error } = await db.auth.admin.createUser({ email, password: senha, email_confirm: true, user_metadata: tourVisto ? { tour_visto_em: new Date().toISOString() } : {} });
   if (error || !data.user) throw error ?? new Error(`não criou ${rotulo}`);
   return { id: data.user.id, email };
 }

@@ -87,7 +87,7 @@ export function PublishConfirmDialog({
 
         <AlertDialogFooter>
           <AlertDialogCancel disabled={isPending}>{t("Cancelar")}</AlertDialogCancel>
-          <AlertDialogAction onClick={onConfirm} disabled={isPending}>
+          <AlertDialogAction onClick={onConfirm} disabled={isPending} carregando={isPending}>
             {isPending ? t("Publicando…") : `${t("Publicar v")}${draft.version_number}`}
           </AlertDialogAction>
         </AlertDialogFooter>

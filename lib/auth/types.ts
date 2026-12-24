@@ -154,6 +154,8 @@ export interface AuthUser {
    * e trocar para espanhol meio segundo depois, em toda navegação.
    */
   locale?: string | null;
+  /** Já viu (ou pulou) o tour de boas-vindas — `user_metadata.tour_visto_em`. */
+  tour_visto?: boolean;
   /**
    * O idioma que a interface REALMENTE usa nesta sessão — já resolvido.
    *

@@ -184,11 +184,11 @@ export function EditContactDialog({ contact, open, onOpenChange, customFieldDefs
               type="button"
               variant="ghost"
               onClick={() => onOpenChange(false)}
-              disabled={update.isPending}
+              disabled={update.isPending} carregando={update.isPending}
             >
               {t("Cancelar")}
             </Button>
-            <Button type="submit" disabled={update.isPending}>
+            <Button type="submit" disabled={update.isPending} carregando={update.isPending}>
               {update.isPending ? t("Salvando…") : t("Salvar")}
             </Button>
           </DialogFooter>

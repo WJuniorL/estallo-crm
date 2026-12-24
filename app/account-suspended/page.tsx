@@ -145,17 +145,22 @@ export default async function AccountSuspendedPage({
         </Card>
         {mostra === "pagamento" && painel?.assinatura && (
           <section aria-label={t("Pagamento")} className="w-full max-w-xl space-y-4">
-            <PainelDaAssinatura dados={painel} idioma={idioma} />
-            <AcoesDaAssinatura
-              estado={painel.assinatura.estado}
-              temProvedor={painel.assinatura.provedor !== null}
-              assinaturasVivas={painel.assinatura.assinaturas_vivas}
-              linkDePagamento={painel.assinatura.link_de_pagamento}
-              cancelaNoFim={painel.assinatura.cancela_no_fim}
-              planosParaTroca={[]}
-              fuso={painel.fuso}
-              voltouDoCheckout={voltou === "1"}
-              noHub
+            <PainelDaAssinatura
+              dados={painel}
+              idioma={idioma}
+              acoes={
+                <AcoesDaAssinatura
+                  estado={painel.assinatura.estado}
+                  temProvedor={painel.assinatura.provedor !== null}
+                  assinaturasVivas={painel.assinatura.assinaturas_vivas}
+                  linkDePagamento={painel.assinatura.link_de_pagamento}
+                  cancelaNoFim={painel.assinatura.cancela_no_fim}
+                  planosParaTroca={[]}
+                  fuso={painel.fuso}
+                  voltouDoCheckout={voltou === "1"}
+                  noHub
+                />
+              }
             />
           </section>
         )}

@@ -254,12 +254,12 @@ export function FormularioDeSmtp({
               type="button"
               variant="outline"
               data-testid="smtp-testar"
-              disabled={ocupado}
+              disabled={ocupado} carregando={ocupado}
               onClick={testar}
             >
               {t("Testar conexão")}
             </Button>
-            <Button type="button" data-testid="smtp-salvar" disabled={ocupado} onClick={salvar}>
+            <Button type="button" data-testid="smtp-salvar" disabled={ocupado} carregando={ocupado} onClick={salvar}>
               {ocupado ? t("Salvando…") : t("Salvar")}
             </Button>
           </div>

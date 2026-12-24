@@ -1,4 +1,5 @@
 "use client";
+import { Carregando } from "@/components/carregamento/Carregando";
 import Link from "next/link";
 import { BotaoRenomearConexao, NomearConexao } from "./NomearConexao";
 import { useQueryClient } from "@tanstack/react-query";
@@ -86,7 +87,7 @@ export function CanalOficialClient() {
     setNomeando("apos");
   }
 
-  if (isPending) return <p className="text-sm text-muted-foreground">{t("Carregando…")}</p>;
+  if (isPending) return <Carregando rotulo={t("Carregando…")} />;
 
   return (
     <div className="flex flex-col gap-4" data-testid="canal-oficial-root">
@@ -170,7 +171,7 @@ export function CanalOficialClient() {
                 size="sm"
                 variant="outline"
                 onClick={() => registrarWebhook.mutate()}
-                disabled={registrarWebhook.isPending}
+                disabled={registrarWebhook.isPending} carregando={registrarWebhook.isPending}
               >
                 {registrarWebhook.isPending ? t("Tentando…") : t("Tentar de novo")}
               </Button>
@@ -302,7 +303,7 @@ export function CanalOficialClient() {
               {t("Guardado cifrado. Não é exibido de volta em nenhum momento.")}
             </span>
           </div>
-          <Button type="submit" disabled={conectar.isPending} data-testid="btn-conectar">
+          <Button type="submit" disabled={conectar.isPending} carregando={conectar.isPending} data-testid="btn-conectar">
             {conectar.isPending ? t("Validando com a Meta…") : t("Validar e conectar")}
           </Button>
         </form>

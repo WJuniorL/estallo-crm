@@ -59,7 +59,7 @@ export function CriarAcaoNoGoogle({
       type="button"
       variant="outline"
       onClick={criar}
-      disabled={!habilitado || isPending}
+      disabled={!habilitado || isPending} carregando={isPending}
       title={
         habilitado
           ? t("Cria a ação de conversão na sua conta do Google Ads")

@@ -156,7 +156,7 @@ export function EdicaoDoProduto({ produto, aoFechar }: { produto: Produto; aoFec
 
       <div className="mt-4 flex items-center gap-2">
         {somenteLeitura ? null : (
-          <Button onClick={() => void salvar()} disabled={salvando} data-testid="salvar-edicao">
+          <Button onClick={() => void salvar()} disabled={salvando} carregando={salvando} data-testid="salvar-edicao">
             {t(salvando ? "Salvando…" : "Salvar alterações")}
           </Button>
         )}

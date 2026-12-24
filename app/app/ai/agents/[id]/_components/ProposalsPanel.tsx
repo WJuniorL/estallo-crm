@@ -97,7 +97,7 @@ export function ProposalsPanel({
               <Button
                 size="sm"
                 variant="outline"
-                disabled={apply.isPending}
+                disabled={apply.isPending} carregando={apply.isPending}
                 onClick={() => void handleApply(p)}
               >
                 {p.type === "org_memory_entry" ? t("Aplicar como memória da org") : t("Aplicar como versão nova")}

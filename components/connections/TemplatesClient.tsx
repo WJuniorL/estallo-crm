@@ -1,4 +1,5 @@
 "use client";
+import { Carregando } from "@/components/carregamento/Carregando";
 import { useState } from "react";
 import { toast } from "sonner";
 
@@ -113,7 +114,7 @@ function LinkDaMidia({ tpl, slot }: { tpl: TemplateView; slot: TemplateSlotView 
         <Button
           variant="outline"
           onClick={gravar}
-          disabled={limpo === salvo || linkInvalido || salvar.isPending}
+          disabled={limpo === salvo || linkInvalido || salvar.isPending} carregando={salvar.isPending}
           data-testid="btn-salvar-link"
         >
           {salvar.isPending
@@ -155,7 +156,7 @@ export function TemplatesClient() {
   }
 
   if (isPending || templates === null) {
-    return <p className="text-sm text-muted-foreground">{t("Carregando…")}</p>;
+    return <Carregando rotulo={t("Carregando…")} />;
   }
 
   // Estado vazio que ENSINA — distinguir "canal não conectado" de "conectado sem
@@ -179,7 +180,7 @@ export function TemplatesClient() {
           {t("Espelho da conta")} <span className="font-mono text-xs">{waba}</span> ·{" "}
           {templates.length} {t("template(s)")}
         </p>
-        <Button onClick={sincronizar} disabled={sync.isPending} data-testid="btn-sync">
+        <Button onClick={sincronizar} disabled={sync.isPending} carregando={sync.isPending} data-testid="btn-sync">
           {sync.isPending ? t("Sincronizando…") : t("Sincronizar com a Meta")}
         </Button>
       </div>

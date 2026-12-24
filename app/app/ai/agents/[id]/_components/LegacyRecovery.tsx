@@ -74,7 +74,7 @@ export function LegacyRecovery({
           </div>
           <Button
             type="button"
-            disabled={readOnly || busy || !channel}
+            disabled={readOnly || busy || !channel} carregando={busy}
             onClick={recover}
           >
             {t(busy ? "Conferindo configuração…" : "Conferir e publicar configuração preservada")}

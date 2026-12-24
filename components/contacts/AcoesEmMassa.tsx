@@ -152,7 +152,7 @@ export function AcoesEmMassa({
       }}
     >
       <PopoverTrigger asChild>
-        <Button size="sm" variant="outline" disabled={ocupado} data-testid={`contatos-massa-${acao}`}>
+        <Button size="sm" variant="outline" disabled={ocupado} carregando={ocupado} data-testid={`contatos-massa-${acao}`}>
           {icone}
           {rotulo}
         </Button>
@@ -168,7 +168,7 @@ export function AcoesEmMassa({
         <Button
           size="sm"
           className="w-full"
-          disabled={ocupado || tagsDaAcao.length === 0}
+          disabled={ocupado || tagsDaAcao.length === 0} carregando={ocupado}
           onClick={() => void executar(acao)}
         >
           {ocupado ? t("Aplicando…") : `${rotulo} (${quantos ?? "…"})`}
@@ -207,7 +207,7 @@ export function AcoesEmMassa({
         <Button
           size="sm"
           variant="outline"
-          disabled={ocupado}
+          disabled={ocupado} carregando={ocupado}
           onClick={async () => {
             setOcupado(true);
             await exportarContatos(alvo, t).finally(() => setOcupado(false));
@@ -220,7 +220,7 @@ export function AcoesEmMassa({
         <Button
           size="sm"
           variant="destructive"
-          disabled={ocupado || quantos === null}
+          disabled={ocupado || quantos === null} carregando={ocupado}
           onClick={() => setApagarAberto(true)}
           data-testid="contatos-massa-apagar"
         >
@@ -266,7 +266,7 @@ export function AcoesEmMassa({
           <AlertDialogFooter>
             <AlertDialogCancel disabled={ocupado}>{t("Cancelar")}</AlertDialogCancel>
             <AlertDialogAction
-              disabled={ocupado || confirmacao.trim() !== String(quantos)}
+              disabled={ocupado || confirmacao.trim() !== String(quantos)} carregando={ocupado}
               onClick={(e) => {
                 e.preventDefault();
                 void executar("apagar");

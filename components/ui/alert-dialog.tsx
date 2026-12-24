@@ -4,6 +4,7 @@ import * as React from "react";
 import * as AlertDialogPrimitive from "@radix-ui/react-alert-dialog";
 
 import { cn } from "@/lib/utils";
+import { BotaoOcupado } from "@/components/ui/botao-ocupado";
 import { buttonVariants } from "@/components/ui/button";
 
 const AlertDialog = AlertDialogPrimitive.Root;
@@ -88,10 +89,21 @@ AlertDialogDescription.displayName = AlertDialogPrimitive.Description.displayNam
 
 const AlertDialogAction = React.forwardRef<
   React.ElementRef<typeof AlertDialogPrimitive.Action>,
-  React.ComponentPropsWithoutRef<typeof AlertDialogPrimitive.Action>
->(({ className, ...props }, ref) => (
-  <AlertDialogPrimitive.Action ref={ref} className={cn(buttonVariants(), className)} {...props} />
-));
+  React.ComponentPropsWithoutRef<typeof AlertDialogPrimitive.Action> & {
+    /** Ação em andamento: o botão clicado gira. Mesma regra do `Button`. */
+    carregando?: boolean;
+  }
+>(({ className, carregando, ...props }, ref) => {
+  const classe = cn(buttonVariants(), className);
+  if (carregando === undefined || props.asChild) {
+    return <AlertDialogPrimitive.Action ref={ref} className={classe} {...props} />;
+  }
+  return (
+    <AlertDialogPrimitive.Action asChild>
+      <BotaoOcupado ref={ref} carregando={carregando} className={classe} {...props} />
+    </AlertDialogPrimitive.Action>
+  );
+});
 AlertDialogAction.displayName = AlertDialogPrimitive.Action.displayName;
 
 const AlertDialogCancel = React.forwardRef<

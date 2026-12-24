@@ -355,7 +355,7 @@ export function CampoDeLogo({
               type="button"
               variant="outline"
               onClick={() => void remover()}
-              disabled={enviando}
+              disabled={enviando} carregando={enviando}
             >
               {t("Remover")}
             </Button>
@@ -389,7 +389,7 @@ export function CampoDeLogo({
               type="button"
               variant="outline"
               onClick={() => void remover("escuro")}
-              disabled={enviando}
+              disabled={enviando} carregando={enviando}
             >
               {t("Remover logo escuro")}
             </Button>

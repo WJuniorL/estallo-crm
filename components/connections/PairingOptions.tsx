@@ -109,7 +109,7 @@ export function PairingOptions({ sessionId, qr }: { sessionId: string; qr: React
           />
           <Button
             type="submit"
-            disabled={busy || cooldown > 0 || phone.replace(/\D/g, "").length < 8}
+            disabled={busy || cooldown > 0 || phone.replace(/\D/g, "").length < 8} carregando={busy}
           >
             {busy
               ? t("Gerando código…")

@@ -1,6 +1,6 @@
 "use client";
 
-import { useRouter } from "next/navigation";
+import { useRouter } from "@/hooks/navegacao/useRouter";
 import { Combobox } from "@/components/ui/combobox";
 import { useEffect, useRef, useState } from "react";
 
@@ -159,8 +159,12 @@ export function AcoesDaAssinatura(p: PropsDasAcoes) {
       abrirNoNavegador(r.url);
     });
 
+  const temAcao = soPeloPortal || link || podeAssinar || podeDizerQuePagou || podeTrocar || podeCancelar || (p.temProvedor && p.assinaturasVivas > 0);
+  // Plano liberado pela Estallo: nada a pagar nem a cancelar por aqui.
+  if (!temAcao && !recado) return null;
+
   return (
-    <div className="max-w-xl space-y-3">
+    <div className="space-y-3">
       {soPeloPortal && (
         <p className="text-sm">
           {t("Não há cobrança aberta para pagar agora. Atualize o cartão em Gerenciar pagamento: a próxima tentativa sai sozinha.")}
@@ -168,7 +172,7 @@ export function AcoesDaAssinatura(p: PropsDasAcoes) {
       )}
       <div className="flex flex-wrap gap-2">
         {soPeloPortal && (
-          <Button disabled={ocupado} onClick={gerenciar}>
+          <Button disabled={ocupado} carregando={ocupado} onClick={gerenciar}>
             {t("Gerenciar pagamento")}
           </Button>
         )}
@@ -181,7 +185,7 @@ export function AcoesDaAssinatura(p: PropsDasAcoes) {
         )}
         {podeAssinar && (
           <Button
-            disabled={ocupado}
+            disabled={ocupado} carregando={ocupado}
             variant={link ? "outline" : "default"}
             onClick={() =>
               void agir(async () => {
@@ -197,7 +201,7 @@ export function AcoesDaAssinatura(p: PropsDasAcoes) {
         {podeDizerQuePagou && (
           <Button
             variant="outline"
-            disabled={ocupado}
+            disabled={ocupado} carregando={ocupado}
             onClick={() =>
               void agir(async () => {
                 await reler();
@@ -208,17 +212,17 @@ export function AcoesDaAssinatura(p: PropsDasAcoes) {
           </Button>
         )}
         {p.temProvedor && p.assinaturasVivas > 0 && !soPeloPortal && (
-          <Button variant="outline" disabled={ocupado} onClick={gerenciar}>
+          <Button variant="outline" disabled={ocupado} carregando={ocupado} onClick={gerenciar}>
             {t("Gerenciar pagamento")}
           </Button>
         )}
         {podeTrocar && !trocando && (
-          <Button variant="outline" disabled={ocupado} onClick={() => setTrocando(true)}>
+          <Button variant="outline" disabled={ocupado} carregando={ocupado} onClick={() => setTrocando(true)}>
             {t("Trocar de plano")}
           </Button>
         )}
         {podeCancelar && !cancelando && (
-          <Button variant="ghost" disabled={ocupado} onClick={() => setCancelando(true)}>
+          <Button variant="ghost" className="sm:ml-auto" disabled={ocupado} carregando={ocupado} onClick={() => setCancelando(true)}>
             {t("Cancelar assinatura")}
           </Button>
         )}
@@ -238,7 +242,7 @@ export function AcoesDaAssinatura(p: PropsDasAcoes) {
             />
           </div>
           <Button
-            disabled={ocupado || !novo}
+            disabled={ocupado || !novo} carregando={ocupado}
             onClick={() =>
               void agir(async () => {
                 const { data: r } = await apiClient.post<{ data: { quando: string; vale_a_partir_de: string | null } }>(`${BASE}/plano`, { plano_id: novo });
@@ -262,7 +266,7 @@ export function AcoesDaAssinatura(p: PropsDasAcoes) {
           <p>{t("Você mantém o acesso até o fim do período já pago. Não há reembolso proporcional.")}</p>
           <Button
             variant="destructive"
-            disabled={ocupado}
+            disabled={ocupado} carregando={ocupado}
             onClick={() =>
               void agir(async () => {
                 const { data: r } = await apiClient.post<{ data: { acesso_ate: string | null } }>(`${BASE}/cancelar`, {});

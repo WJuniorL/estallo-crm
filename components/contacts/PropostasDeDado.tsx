@@ -154,7 +154,7 @@ export function PropostasDeDado({ contactId, podeDecidir, aoDecidir }: Props) {
               <div className="mt-3 flex gap-2">
                 <Button
                   size="sm"
-                  disabled={ocupado === p.id}
+                  disabled={ocupado === p.id} carregando={ocupado === p.id}
                   onClick={() => void decidir(p.id, "accept")}
                 >
                   {ocupado === p.id ? t("Salvando…") : t("Está certo, salvar")}
@@ -162,7 +162,7 @@ export function PropostasDeDado({ contactId, podeDecidir, aoDecidir }: Props) {
                 <Button
                   size="sm"
                   variant="outline"
-                  disabled={ocupado === p.id}
+                  disabled={ocupado === p.id} carregando={ocupado === p.id}
                   onClick={() => void decidir(p.id, "dismiss")}
                 >
                   {t("Descartar")}

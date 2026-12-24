@@ -70,7 +70,7 @@ export function PropostaDoOtis({ proposta }: { proposta: Proposta }) {
       ) : expirada ? (
         <p className="text-sm text-muted-foreground">{t("Proposta expirada. Peça de novo ao Otis.")}</p>
       ) : (
-        <Button size="sm" className="mt-1 self-start" disabled={ocupado} onClick={() => void confirmar()}>
+        <Button size="sm" className="mt-1 self-start" disabled={ocupado} carregando={ocupado} onClick={() => void confirmar()}>
           {t("Confirmar")}
         </Button>
       )}

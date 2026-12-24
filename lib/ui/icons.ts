@@ -97,6 +97,7 @@ export {
   CheckCircle,
   Warning,
   WarningOctagon,
+  Compass,
   Info,
   CircleNotch,
   // lgpd

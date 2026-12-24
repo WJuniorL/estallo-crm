@@ -1,5 +1,6 @@
 "use client";
 
+import { Carregando } from "@/components/carregamento/Carregando";
 import { useCallback, useEffect, useState } from "react";
 import Link from "next/link";
 import { MagnifyingGlass, Plus, UserCircle } from "@/lib/ui/icons";
@@ -114,7 +115,7 @@ export function PeopleListClient() {
           <TableBody>
             {loading ? (
               <TableRow>
-                <TableCell colSpan={3}>{t("Carregando…")}</TableCell>
+                <TableCell colSpan={3}><Carregando rotulo={t("Carregando…")} /></TableCell>
               </TableRow>
             ) : rows.length === 0 ? (
               <TableRow>
@@ -161,7 +162,7 @@ export function PeopleListClient() {
             <Button variant="outline" onClick={() => setCreateOpen(false)}>
               {t("Cancelar")}
             </Button>
-            <Button disabled={!fullName.trim() || saving} onClick={() => void create()}>
+            <Button disabled={!fullName.trim() || saving} carregando={saving} onClick={() => void create()}>
               {t("Criar")}
             </Button>
           </DialogFooter>

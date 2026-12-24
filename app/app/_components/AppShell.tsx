@@ -9,6 +9,7 @@ import { ChatSuspenso } from "@/components/chat-suspenso/ChatSuspenso";
 import { BotaoOtis } from "@/components/otis/BotaoOtis";
 import { BarraDeProgressoNavegacao } from "@/components/shell/BarraDeProgressoNavegacao";
 import { useCicloDePresenca } from "@/hooks/atendimento/usePresenca";
+import { TourDeBoasVindas } from "@/components/tour/TourDeBoasVindas";
 import { AvisoDeAusencia } from "@/components/presenca/AvisoDeAusencia";
 import { useSinalDePresenca } from "@/hooks/atendimento/useSinalDePresenca";
 import { useInboundMessageAlerts } from "@/hooks/notifications/useInboundMessageAlerts";
@@ -32,10 +33,12 @@ interface AppShellProps {
    */
   podeAtender: boolean;
   semCoins?: boolean;
+  /** Primeira vez da pessoa numa empresa em teste grátis: o tour abre sozinho. */
+  abrirTour?: boolean;
   children: ReactNode;
 }
 
-export function AppShell({ podeAtender, semCoins = false, children }: AppShellProps) {
+export function AppShell({ podeAtender, semCoins = false, abrirTour = false, children }: AppShellProps) {
   useInboundMessageAlerts();
   useInboundCallAlerts();
   useCrmAlerts();
@@ -159,6 +162,7 @@ export function AppShell({ podeAtender, semCoins = false, children }: AppShellPr
       <BarraInferior semCoins={semCoins} />
       <ChatSuspenso />
       <BotaoOtis variante="flutuante" semCoins={semCoins} />
+      <TourDeBoasVindas abrirAoEntrar={abrirTour} />
       <AvisoDeAusencia aberto={ausencia.aviso} onVoltar={ausencia.voltar} onContinuar={ausencia.continuar} />
     </div>
     </ProvedorDoChatSuspenso>

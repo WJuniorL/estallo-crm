@@ -1,5 +1,6 @@
 "use client";
 
+import { Carregando } from "@/components/carregamento/Carregando";
 import { useT } from "@/hooks/i18n/useT";
 
 import { useEffect, useState } from "react";
@@ -146,7 +147,7 @@ export function ContactPickerDialog({
 
         <div className="max-h-48 overflow-y-auto rounded-md border border-border">
           {list.isLoading && contacts.length === 0 ? (
-            <p className="px-3 py-6 text-center text-sm text-muted-foreground">Carregando…</p>
+            <Carregando rotulo={t("Carregando…")} className="px-3 py-3" />
           ) : contacts.length === 0 ? (
             <p className="px-3 py-4 text-center text-sm text-muted-foreground">
               {debounced ? t("Nenhum contato encontrado na base.") : t("Nenhum contato com telefone na base.")}
@@ -186,7 +187,7 @@ export function ContactPickerDialog({
             variant="ghost"
             size="sm"
             className="w-full"
-            disabled={list.isFetchingNextPage}
+            disabled={list.isFetchingNextPage} carregando={list.isFetchingNextPage}
             onClick={() => list.fetchNextPage()}
           >
             {list.isFetchingNextPage ? t("Carregando…") : t("Carregar mais")}
@@ -244,7 +245,7 @@ export function ContactPickerDialog({
             <Button
               type="button"
               className="w-full"
-              disabled={sending || !resolvedManualPhone}
+              disabled={sending || !resolvedManualPhone} carregando={sending}
               onClick={pickManual}
             >
               Enviar contato
@@ -253,7 +254,7 @@ export function ContactPickerDialog({
         )}
 
         <DialogFooter>
-          <Button type="button" variant="outline" onClick={() => close(false)} disabled={sending}>
+          <Button type="button" variant="outline" onClick={() => close(false)} disabled={sending} carregando={sending}>
             Cancelar
           </Button>
         </DialogFooter>

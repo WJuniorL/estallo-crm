@@ -373,7 +373,7 @@ export function AtendimentoForm({ initial }: { initial: AtendimentoConfig }) {
       </Card>
 
       <div className="flex items-center gap-3">
-        <Button type="submit" disabled={isPending || !sujo}>
+        <Button type="submit" disabled={isPending || !sujo} carregando={isPending}>
           {isPending ? t("Salvando…") : t("Salvar")}
         </Button>
         {sujo ? (

@@ -184,7 +184,7 @@ export function CardDeCobranca({
           </div>
           {assinatura ? (
             <Button
-              disabled={ocupado || !escolhido}
+              disabled={ocupado || !escolhido} carregando={ocupado}
               onClick={() =>
                 agir(
                   () => apiClient.patch(base, { plano_id: escolhido }),
@@ -201,7 +201,7 @@ export function CardDeCobranca({
               {t("Trocar plano")}
             </Button>
           ) : (
-            <Button disabled={ocupado || !escolhido} onClick={() => agir(() => apiClient.post(base, { plano_id: escolhido }), t("Plano atribuído."))}>
+            <Button disabled={ocupado || !escolhido} carregando={ocupado} onClick={() => agir(() => apiClient.post(base, { plano_id: escolhido }), t("Plano atribuído."))}>
               {t("Atribuir plano")}
             </Button>
           )}
@@ -210,7 +210,7 @@ export function CardDeCobranca({
 
       {(assinatura || suspensaPorCobranca) && (
         <div className="flex flex-wrap items-end gap-2">
-          <Button variant="outline" disabled={ocupado} onClick={() => agir(() => apiClient.delete(base), t("A empresa agora é isenta."))}>
+          <Button variant="outline" disabled={ocupado} carregando={ocupado} onClick={() => agir(() => apiClient.delete(base), t("A empresa agora é isenta."))}>
             {t("Tornar isenta")}
           </Button>
         </div>

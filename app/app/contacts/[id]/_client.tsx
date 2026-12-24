@@ -209,7 +209,7 @@ export function ContactDetailClient({ contactId }: Props) {
             {contact.is_blocked && isAdmin && (
               <AlertDialog>
                 <AlertDialogTrigger asChild>
-                  <Button variant="outline" disabled={desbloquear.isPending} className="shrink-0">
+                  <Button variant="outline" disabled={desbloquear.isPending} carregando={desbloquear.isPending} className="shrink-0">
                     <LockOpen size={16} weight="bold" aria-hidden />
                     <span>{t("Desbloquear")}</span>
                   </Button>
@@ -238,7 +238,7 @@ export function ContactDetailClient({ contactId }: Props) {
                 <AlertDialogTrigger asChild>
                   <Button
                     variant="outline"
-                    disabled={marcarPessoal.isPending}
+                    disabled={marcarPessoal.isPending} carregando={marcarPessoal.isPending}
                     className="shrink-0"
                     data-testid="marcar-pessoal"
                   >
@@ -264,7 +264,7 @@ export function ContactDetailClient({ contactId }: Props) {
             {contact.is_personal && podeMarcarPessoal && (
               <Button
                 variant="outline"
-                disabled={desmarcarPessoal.isPending}
+                disabled={desmarcarPessoal.isPending} carregando={desmarcarPessoal.isPending}
                 className="shrink-0"
                 data-testid="desmarcar-pessoal"
                 onClick={() => desmarcarPessoal.mutate()}

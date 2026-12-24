@@ -148,7 +148,7 @@ export function ResetPasswordForm() {
           {serverError}
         </div>
       )}
-      <Button type="submit" className="w-full" disabled={isPending}>
+      <Button type="submit" className="w-full" disabled={isPending} carregando={isPending}>
         {isPending ? t("Salvando...") : t("Definir nova senha")}
       </Button>
     </form>

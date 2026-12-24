@@ -1,5 +1,6 @@
 "use client";
 
+import { Carregando } from "@/components/carregamento/Carregando";
 import { useTagDeIdioma } from "@/hooks/i18n/useLocaleDeData";
 /**
  * O painel que responde "o que eu liguei está funcionando?".
@@ -99,7 +100,7 @@ export function UsoDasCapacidades({ agentId, active }: Props) {
   });
 
   if (query.isLoading) {
-    return <p className="text-sm text-muted-foreground">{t("Carregando o uso das capacidades…")}</p>;
+    return <Carregando rotulo={t("Carregando o uso das capacidades…")} />;
   }
   if (query.isError || !query.data) {
     return (
@@ -147,7 +148,7 @@ export function UsoDasCapacidades({ agentId, active }: Props) {
           variant="outline"
           size="sm"
           onClick={() => query.refetch()}
-          disabled={query.isFetching}
+          disabled={query.isFetching} carregando={query.isFetching}
         >
           {query.isFetching ? t("Atualizando…") : t("Atualizar")}
         </Button>

@@ -117,7 +117,7 @@ export function Art15Form({ initial }: { initial: AlineasPreenchidas }) {
           </div>
         ))}
         <div className="flex items-center gap-3 sm:justify-end">
-          <Button type="submit" disabled={isPending || !sujo}>
+          <Button type="submit" disabled={isPending || !sujo} carregando={isPending}>
             {isPending ? t("Salvando…") : t("Salvar alíneas")}
           </Button>
           {sujo ? <span className="text-xs text-muted-foreground">{t("Há mudanças não salvas.")}</span> : null}

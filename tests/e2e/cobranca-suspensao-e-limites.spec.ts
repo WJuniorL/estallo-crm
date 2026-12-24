@@ -46,7 +46,7 @@ async function inserir(tabela: string, valor: Record<string, unknown>): Promise<
 
 async function criarPessoa(rotulo: string): Promise<{ id: string; email: string }> {
   const email = `cob-${rotulo}-${sufixo}@invariant.test`;
-  const { data, error } = await db.auth.admin.createUser({ email, password: senha, email_confirm: true });
+  const { data, error } = await db.auth.admin.createUser({ email, password: senha, email_confirm: true, user_metadata: { tour_visto_em: new Date().toISOString() } });
   if (error || !data.user) throw error ?? new Error(`não criou ${rotulo}`);
   return { id: data.user.id, email };
 }

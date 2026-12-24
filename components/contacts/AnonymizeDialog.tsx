@@ -123,13 +123,13 @@ export function AnonymizeDialog({ contactId, open, onOpenChange }: Props) {
               />
             </div>
             <DialogFooter>
-              <Button variant="ghost" onClick={() => setStep(1)} disabled={anon.isPending}>
+              <Button variant="ghost" onClick={() => setStep(1)} disabled={anon.isPending} carregando={anon.isPending}>
                 {t("Voltar")}
               </Button>
               <Button
                 variant="destructive"
                 onClick={handleSubmit}
-                disabled={confirm !== CONFIRM_TEXT || anon.isPending}
+                disabled={confirm !== CONFIRM_TEXT || anon.isPending} carregando={anon.isPending}
               >
                 {anon.isPending ? t("Anonimizando…") : t("Anonimizar permanentemente")}
               </Button>

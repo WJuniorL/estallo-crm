@@ -76,7 +76,7 @@ export function SnoozeButton({ conversationId, snoozeUntil, disabled, comoItemDe
         <Button
           size="sm"
           variant="outline"
-          disabled={disabled || isPending}
+          disabled={disabled || isPending} carregando={isPending}
           className="flex items-center gap-1"
         >
           <Clock size={12} weight="regular" aria-hidden />

@@ -1,6 +1,7 @@
 "use client";
 
-import { useRouter } from "next/navigation";
+import { BotaoOcupado } from "@/components/ui/botao-ocupado";
+import { useRouter } from "@/hooks/navegacao/useRouter";
 import { useState } from "react";
 import { toast } from "sonner";
 
@@ -103,23 +104,23 @@ function LinhaDeContato({ contato, channelSessionId }: { contato: SharedContact;
         </span>
       </div>
       <div className="mt-2 flex gap-1.5 border-t border-current/15 pt-2 text-xs font-medium">
-        <button
+        <BotaoOcupado
           type="button"
           onClick={abrir}
-          disabled={!podeAbrir || ocupado !== null}
+          disabled={!podeAbrir || ocupado !== null} carregando={ocupado !== null}
           className="flex-1 rounded-md px-2 py-1 hover:bg-background/20 disabled:opacity-60"
         >
           {ocupado === "abrir" ? t("Abrindo…") : t("Enviar mensagem")}
-        </button>
+        </BotaoOcupado>
         {podeSalvar || salvo ? (
-          <button
+          <BotaoOcupado
             type="button"
             onClick={salvar}
-            disabled={!podeSalvar || ocupado !== null}
+            disabled={!podeSalvar || ocupado !== null} carregando={ocupado !== null}
             className="flex-1 rounded-md px-2 py-1 hover:bg-background/20 disabled:opacity-60"
           >
             {salvo ? t("Salvo") : ocupado === "salvar" ? t("Salvando…") : t("Salvar contato")}
-          </button>
+          </BotaoOcupado>
         ) : null}
       </div>
     </div>

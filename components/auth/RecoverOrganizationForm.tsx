@@ -83,7 +83,7 @@ export function RecoverOrganizationForm({
           {error}
         </p>
       )}
-      <Button className="w-full" type="submit" disabled={isPending || name.trim().length < 2}>
+      <Button className="w-full" type="submit" disabled={isPending || name.trim().length < 2} carregando={isPending}>
         {isPending
           ? t("Preparando seu ambiente…")
           : comAprovacao

@@ -214,7 +214,7 @@ export function CanalParceiroClient() {
           </div>
 
           <div>
-            <Button onClick={conectar} disabled={salvando || !accountId || !apiKey}>
+            <Button onClick={conectar} disabled={salvando || !accountId || !apiKey} carregando={salvando}>
               {salvando ? t("Verificando…") : conectado ? t("Reconectar") : t("Conectar")}
             </Button>
             <p className="mt-1.5 text-xs text-muted-foreground">

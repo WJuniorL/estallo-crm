@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useRouter } from "next/navigation";
+import { useRouter } from "@/hooks/navegacao/useRouter";
 import { useEffect, useMemo, useState } from "react";
 
 import {
@@ -532,22 +532,22 @@ export function EditorDeRoteiro({ inicial, canWrite }: { inicial: RoteiroComplet
 
       {canWrite && (
         <div className="sticky bottom-0 -mx-4 flex flex-wrap items-center justify-between gap-2 border-t border-border bg-surface/95 px-4 py-3 backdrop-blur sm:-mx-6 sm:px-6">
-          <Button type="button" variant="ghost" onClick={() => setConfirmaApagar(true)} disabled={ocupado}>
+          <Button type="button" variant="ghost" onClick={() => setConfirmaApagar(true)} disabled={ocupado} carregando={ocupado}>
             <Trash aria-hidden /> {t("Apagar")}
           </Button>
           <div className="flex flex-wrap gap-2">
             {temVersao && !sujo && (
-              <Button type="button" variant="outline" onClick={() => void ligarDesligar()} disabled={ocupado}>
+              <Button type="button" variant="outline" onClick={() => void ligarDesligar()} disabled={ocupado} carregando={ocupado}>
                 {status === "active" ? t("Desativar") : t("Ativar")}
               </Button>
             )}
-            <Button type="button" variant="outline" onClick={() => void salvar()} disabled={ocupado || !sujo} data-testid="roteiro-salvar">
+            <Button type="button" variant="outline" onClick={() => void salvar()} disabled={ocupado || !sujo} carregando={ocupado} data-testid="roteiro-salvar">
               {t("Salvar rascunho")}
             </Button>
             <Button
               type="button"
               onClick={() => void salvarEPublicar()}
-              disabled={ocupado || (somentePerguntas.length === 0 && roteiro.passos.length === 0)}
+              disabled={ocupado || (somentePerguntas.length === 0 && roteiro.passos.length === 0)} carregando={ocupado}
               data-testid="roteiro-publicar"
             >
               {publicar.isPending ? t("Publicando…") : t("Publicar")}

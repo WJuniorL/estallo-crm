@@ -118,7 +118,7 @@ export function MfaEnrollModal({ motivo = "obrigatorio" }: { motivo?: "obrigator
                 setError(null);
                 setStep("scan");
               }}
-              disabled={isPending}
+              disabled={isPending} carregando={isPending}
             >
               {t("Iniciar configuração")}
             </Button>
@@ -181,7 +181,7 @@ export function MfaEnrollModal({ motivo = "obrigatorio" }: { motivo?: "obrigator
                   <Button
                     type="button"
                     className="w-full"
-                    disabled={isPending || code.length !== 6}
+                    disabled={isPending || code.length !== 6} carregando={isPending}
                     onClick={() => submitCode()}
                   >
                     {isPending ? t("Verificando...") : t("Confirmar")}

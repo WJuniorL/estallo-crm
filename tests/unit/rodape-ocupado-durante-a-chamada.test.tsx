@@ -57,6 +57,8 @@ vi.mock("@/components/shell/BarraDeProgressoNavegacao", () => ({
 // `components/shell/BarraInferior.celular.test.tsx`, que prova a regra da tela.
 vi.mock("@/components/shell/BarraInferior", () => ({ BarraInferior: () => null }));
 vi.mock("@/components/otis/BotaoOtis", () => ({ BotaoOtis: () => null }));
+// O tour do teste grátis navega (useRouter) e lê o AuthProvider: também não é o assunto.
+vi.mock("@/components/tour/TourDeBoasVindas", () => ({ TourDeBoasVindas: () => null }));
 vi.mock("@/hooks/atendimento/useSinalDePresenca", () => ({ useSinalDePresenca: () => {} }));
 vi.mock("@/hooks/atendimento/usePresenca", () => ({ useCicloDePresenca: () => ({ aviso: false }) }));
 vi.mock("@/hooks/notifications/useInboundMessageAlerts", () => ({

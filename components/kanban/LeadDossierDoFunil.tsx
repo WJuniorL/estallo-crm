@@ -75,7 +75,7 @@ export function LeadDossierDoFunil({
               </SheetDescription>
             </SheetHeader>
             {isError && (
-              <Button variant="outline" size="sm" className="self-start" disabled={isFetching} onClick={() => void refetch()}>
+              <Button variant="outline" size="sm" className="self-start" disabled={isFetching} carregando={isFetching} onClick={() => void refetch()}>
                 {t("Tentar de novo")}
               </Button>
             )}

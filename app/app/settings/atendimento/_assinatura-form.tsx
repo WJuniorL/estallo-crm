@@ -93,7 +93,7 @@ export function AssinaturaForm({ initial }: { initial: AssinaturaConfig }) {
         </div>
       </Card>
       <div className="flex items-center gap-3">
-        <Button type="submit" disabled={isPending || !sujo}>
+        <Button type="submit" disabled={isPending || !sujo} carregando={isPending}>
           {isPending ? t("Salvando…") : t("Salvar assinatura")}
         </Button>
         {sujo ? <span className="text-xs text-muted-foreground">{t("Há mudanças não salvas.")}</span> : null}

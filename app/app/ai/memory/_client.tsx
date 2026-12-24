@@ -1,5 +1,6 @@
 "use client";
 
+import { Carregando } from "@/components/carregamento/Carregando";
 import { useTagDeIdioma } from "@/hooks/i18n/useLocaleDeData";
 import * as React from "react";
 import { toast } from "sonner";
@@ -180,7 +181,7 @@ export function OrgMemoryClient({ initialState }: Props) {
               )}
               <Button
                 onClick={handlePublish}
-                disabled={!canSubmitPublish || publish.isPending}
+                disabled={!canSubmitPublish || publish.isPending} carregando={publish.isPending}
               >
                 {publish.isPending ? t("Publicando…") : t("Publicar versão")}
               </Button>
@@ -262,7 +263,7 @@ export function OrgMemoryClient({ initialState }: Props) {
                 <Button type="button" variant="ghost" size="sm" onClick={() => setFormOpen(false)}>
                   {t("Cancelar")}
                 </Button>
-                <Button type="submit" size="sm" disabled={createEntry.isPending}>
+                <Button type="submit" size="sm" disabled={createEntry.isPending} carregando={createEntry.isPending}>
                   {createEntry.isPending ? t("Salvando…") : t("Salvar aprendizado")}
                 </Button>
               </div>
@@ -306,7 +307,7 @@ export function OrgMemoryClient({ initialState }: Props) {
                     <Button
                       variant="ghost"
                       size="sm"
-                      disabled={setStatus.isPending}
+                      disabled={setStatus.isPending} carregando={setStatus.isPending}
                       onClick={() =>
                         handleToggleArchive(entry.id, entry.status === "active" ? "archived" : "active")
                       }
@@ -341,7 +342,7 @@ export function OrgMemoryClient({ initialState }: Props) {
             </DialogDescription>
           </DialogHeader>
           {versionDetail.isLoading ? (
-            <p className="text-sm text-muted-foreground">{t("Carregando…")}</p>
+            <Carregando rotulo={t("Carregando…")} />
           ) : (
             <pre className="max-h-[50vh] overflow-y-auto whitespace-pre-wrap rounded-md border border-border bg-surface-elevated p-4 font-mono text-[13px]">
               {versionDetail.data?.content}

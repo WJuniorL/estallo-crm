@@ -91,7 +91,7 @@ export function ForgotPasswordForm() {
           {serverError}
         </div>
       )}
-      <Button type="submit" className="w-full" disabled={isPending}>
+      <Button type="submit" className="w-full" disabled={isPending} carregando={isPending}>
         {isPending ? t("Enviando...") : t("Enviar link de redefinição")}
       </Button>
     </form>

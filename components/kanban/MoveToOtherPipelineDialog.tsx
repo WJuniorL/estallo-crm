@@ -135,7 +135,7 @@ export function MoveToOtherPipelineDialog({
           <Button
             variant="outline"
             onClick={() => onOpenChange(false)}
-            disabled={mutation.isPending}
+            disabled={mutation.isPending} carregando={mutation.isPending}
           >
             {t("Cancelar")}
           </Button>

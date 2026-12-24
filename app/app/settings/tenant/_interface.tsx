@@ -53,7 +53,7 @@ export function InterfaceDaEmpresaForm({ initial, role }: Props) {
         role={role}
         disabled={isPending}
       />
-      <Button type="button" size="sm" disabled={isPending} onClick={salvar}>
+      <Button type="button" size="sm" disabled={isPending} carregando={isPending} onClick={salvar}>
         {t("Aplicar interface")}
       </Button>
     </Card>

@@ -225,7 +225,7 @@ export function MensagensForm({
                   type="button"
                   size="sm"
                   variant="secondary"
-                  disabled={r.enviando}
+                  disabled={r.enviando} carregando={r.enviando}
                   onClick={() => entradas.current[r.chave]?.click()}
                 >
                   {r.arquivo ? t("Trocar arquivo") : t("Escolher arquivo")}

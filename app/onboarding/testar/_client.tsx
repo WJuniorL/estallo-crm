@@ -135,7 +135,7 @@ export function TestarClient({ nome, agenteId, versaoId }: Props) {
             <Button
               type="button"
               onClick={ensaiar}
-              disabled={carregando || mensagem.trim() === ""}
+              disabled={carregando || mensagem.trim() === ""} carregando={carregando}
               className="w-full sm:w-auto"
             >
               {carregando ? t("Ele está pensando...") : t("Mandar mensagem")}
@@ -178,14 +178,14 @@ export function TestarClient({ nome, agenteId, versaoId }: Props) {
         <Button
           type="button"
           variant="ghost"
-          disabled={pending}
+          disabled={pending} carregando={pending}
           onClick={() => startTransition(() => void pularTeste())}
         >
           {t("Pular")}
         </Button>
         <Button
           type="button"
-          disabled={pending}
+          disabled={pending} carregando={pending}
           onClick={() =>
             startTransition(async () => {
               // `respondeu` guarda a diferença entre "vi funcionando" e "passei

@@ -1,6 +1,6 @@
 "use client";
 import { Button } from "@/components/ui/button";
-import { ListChecks, Plus } from "@/lib/ui/icons";
+import { CircleNotch, ListChecks, Plus } from "@/lib/ui/icons";
 import { Droppable } from "@hello-pangea/dnd";
 import { memo, useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
 import { useT } from "@/hooks/i18n/useT";
@@ -302,6 +302,7 @@ export const StageColumn = memo(function StageColumn({
                   className="flex h-8 items-center justify-center text-xs text-text-muted"
                   data-testid="coluna-carrega-mais"
                 >
+                  <CircleNotch size={14} className="mr-2 animate-spin" aria-hidden />
                   {t("Carregando…")}
                 </div>
               )}

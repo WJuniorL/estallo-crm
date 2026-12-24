@@ -348,10 +348,10 @@ export function EditorDeCampo({
         </div>
 
         <DialogFooter>
-          <Button variant="ghost" onClick={aoFechar} disabled={salvando}>
+          <Button variant="ghost" onClick={aoFechar} disabled={salvando} carregando={salvando}>
             {t("Cancelar")}
           </Button>
-          <Button onClick={() => void salvar()} disabled={salvando} data-testid="salvar-campo">
+          <Button onClick={() => void salvar()} disabled={salvando} carregando={salvando} data-testid="salvar-campo">
             {salvando ? t("Salvando…") : t("Salvar")}
           </Button>
         </DialogFooter>

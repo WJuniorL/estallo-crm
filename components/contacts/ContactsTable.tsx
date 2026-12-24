@@ -5,7 +5,7 @@ import { useLocaleDeData } from "@/hooks/i18n/useLocaleDeData";
 import { useT } from "@/hooks/i18n/useT";
 import { useState } from "react";
 import Link from "next/link";
-import { useRouter } from "next/navigation";
+import { useRouter } from "@/hooks/navegacao/useRouter";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { format } from "date-fns";
 import { toast } from "sonner";
@@ -444,7 +444,7 @@ export function ContactsTable({ contacts, orderBy, orderDir, onSort, selecao }: 
           <Button
             variant="destructive"
             onClick={() => void confirmarExclusao()}
-            disabled={del.isPending}
+            disabled={del.isPending} carregando={del.isPending}
           >
             {del.isPending ? t("Excluindo…") : t("Excluir")}
           </Button>

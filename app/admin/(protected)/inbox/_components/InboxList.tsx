@@ -4,7 +4,8 @@ import { useLocaleDeData } from "@/hooks/i18n/useLocaleDeData";
 
 import type { Locale } from "date-fns";
 import { useState, useCallback, useMemo, useEffect, useRef } from "react";
-import { useRouter, useParams } from "next/navigation";
+import { useParams } from "next/navigation";
+import { useRouter } from "@/hooks/navegacao/useRouter";
 import { useAdminInbox, type AdminConversationRow } from "@/hooks/useAdminInbox";
 import { useAdminInboxRealtime } from "@/hooks/useAdminInboxRealtime";
 import { TenantBadge } from "@/components/admin/inbox/TenantBadge";

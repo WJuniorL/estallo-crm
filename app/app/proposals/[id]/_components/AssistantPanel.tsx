@@ -128,7 +128,7 @@ export function AssistantPanel({
           onChange={(e) => setInstrucao(e.target.value)}
           disabled={gerando || semOrcamento}
         />
-        <Button onClick={gerar} disabled={gerando || !instrucao.trim() || semOrcamento}>
+        <Button onClick={gerar} disabled={gerando || !instrucao.trim() || semOrcamento} carregando={gerando}>
           {t("Gerar")}
         </Button>
       </div>

@@ -174,7 +174,7 @@ export function ListaDeConexoes({ initialData, canWrite }: Props) {
               <Button
                 variant="ghost"
                 size="sm"
-                disabled={testando === conexao.id}
+                disabled={testando === conexao.id} carregando={testando === conexao.id}
                 onClick={() => testar(conexao)}
               >
                 {testando === conexao.id ? t("Testando…") : t("Testar")}

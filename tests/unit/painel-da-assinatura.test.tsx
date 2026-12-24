@@ -33,7 +33,8 @@ describe("PainelDaAssinatura", () => {
 
   it("em teste: o plano, a data do fim do teste e o uso contra os limites", () => {
     const { container } = render(<PainelDaAssinatura dados={EM_TESTE} idioma="pt-BR" />);
-    expect(screen.getByRole("heading").textContent).toContain("Básico");
+    expect(screen.getByRole("heading", { name: "Básico" })).toBeTruthy();
+    expect(screen.getByRole("heading", { name: "Uso do plano" })).toBeTruthy();
     expect(screen.getByText(/^Teste grátis até /)).toBeTruthy();
     expect(container.querySelector('[data-uso="assentos"]')?.textContent).toBe("1 de 1");
     expect(container.querySelector('[data-uso="canais"]')?.textContent).toBe("2 · sem limite");

@@ -265,12 +265,12 @@ export function SetupAiForm({ capacidades, conferencias }: Props) {
         <Button
           type="button"
           variant="ghost"
-          disabled={pending}
+          disabled={pending} carregando={pending}
           onClick={() => startTransition(() => void skipAi())}
         >
           {t("Pular")}
         </Button>
-        <Button type="submit" disabled={pending}>
+        <Button type="submit" disabled={pending} carregando={pending}>
           {pending ? t("Criando...") : t("Criar e continuar")}
         </Button>
       </div>

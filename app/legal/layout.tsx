@@ -14,10 +14,7 @@ import { traduzir } from "@/lib/i18n/dicionario";
  * coluna de cartão. Aqui a medida é de texto corrido.
  */
 export default async function LegalLayout({ children }: { children: React.ReactNode }) {
-  // O nome da marca vem do resolvedor de SAÍDA (`marcaDaSaida`: banco acima do
-  // `.env`, e nunca lança) — nunca de `branding()`, que só lê o `.env`. Quem
-  // gravou a marca pela tela (Administração › Marca) tem de ver o nome dele na
-  // política de privacidade e nos termos, não a semente da instalação (#2511).
+  // `marcaDaSaida` entrega o nome do produto e nunca lança.
   const marca = await marcaDaSaida(null);
   // Fora da árvore de `app/app/layout.tsx` — sem o `IdiomaProvider` de lá, então
   // resolve o idioma direto, como as páginas filhas (`privacy`/`terms`).
@@ -33,15 +30,15 @@ export default async function LegalLayout({ children }: { children: React.ReactN
     <IdiomaProvider locale={idioma}>
       <div className="min-h-screen bg-muted/40">
         <header className="border-b bg-background">
-          <div className="mx-auto flex w-full max-w-3xl items-center justify-between gap-4 px-6 py-4">
-            <p className="text-xs uppercase tracking-wider text-muted-foreground">{marca.nome}</p>
+          <div className="mx-auto flex w-full max-w-3xl items-center justify-between gap-4 px-4 py-4 sm:px-6">
+            <p className="text-xs tracking-wider text-muted-foreground uppercase">{marca.nome}</p>
             <Link href="/login" className="text-sm underline underline-offset-2">
               {traduzir("Voltar", idioma)}
             </Link>
           </div>
         </header>
-        <main className="mx-auto w-full max-w-3xl px-6 py-10">
-          <article className="space-y-6 rounded-lg border bg-background p-8 text-sm leading-relaxed">
+        <main className="mx-auto w-full max-w-3xl px-4 py-6 sm:px-6 sm:py-10">
+          <article className="space-y-8 rounded-lg border bg-background p-5 text-base leading-relaxed sm:p-8">
             {children}
           </article>
         </main>

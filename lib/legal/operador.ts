@@ -1,44 +1,39 @@
 /**
- * Quem é o responsável legal por ESTA instalação.
+ * De quem são os documentos legais, e de qual empresa é a conta de quem lê.
  *
- * O DeskcommCRM é MIT e self-host: quem instala numa VPS opera o próprio
- * sistema, decide o que fazer com os dados dos clientes dele e responde por
- * eles. Os mantenedores do projeto não têm acesso ao banco de ninguém e não são
- * parte de nenhum contrato entre o operador e os clientes dele.
- *
- * Por isso os documentos legais não podem ser um texto fixo se apresentando
- * como "serviço prestado pelo DeskcommCRM": isso seria literalmente falso em
- * toda instalação de terceiro, e criaria obrigação para quem não pode cumpri-la.
- * O documento nomeia o OPERADOR — e, quando ele publicou a política dele, é a
- * dele que vale.
+ * O CRM é um SaaS: quem hospeda, administra e responde pela plataforma é a
+ * Estallo (nome e CNPJ em `lib/branding.ts`). A empresa que assina é a
+ * controladora dos dados dos contatos dela, e a Estallo os trata em nome dela.
+ * Por isso os textos de `/legal/*` são os da Estallo para todo mundo, e os dados
+ * da empresa logada só COMPLETAM o documento (`empresa`), nunca o substituem.
  */
-import { env } from "@/lib/env";
 import { valorDaInstalacao } from "@/lib/instalacao/config";
 import { marcaDaSaida } from "@/lib/branding/saida";
 import { loadAuthUser, orgAtivaSemPortao } from "@/lib/auth/server";
 import { createClient } from "@/lib/supabase/server";
 
 export interface Operador {
-  /** Nome do sistema nesta instalação (respeita marca própria). */
+  /** Nome do sistema. */
   sistema: string;
-  /** Nome comercial da organização, quando dá para saber quem está lendo. */
-  nome: string | null;
-  /** Razão social. */
-  razaoSocial: string | null;
-  cnpj: string | null;
-  /** Contato do encarregado de dados (LGPD). */
+  /** Encarregado de dados (LGPD) da Estallo. `null` = a página mostra só o suporte. */
   dpoEmail: string | null;
-  /** Política própria do operador, já checada — nunca o valor cru do banco. */
-  politicaPropria: string | null;
   /**
-   * `false` quando a página foi aberta sem sessão. O texto continua íntegro:
-   * só troca a razão social por "o operador desta instalação".
+   * A empresa da conta ativa. `null` sem sessão, sem empresa, sem nome gravado
+   * ou quando a leitura falha: o documento continua íntegro sem ela.
    */
-  resolvido: boolean;
+  empresa: {
+    /** Razão social ou, na falta dela, o nome de exibição. */
+    nome: string;
+    cnpj: string | null;
+    /** Encarregado de dados da EMPRESA. */
+    dpoEmail: string | null;
+    /** Política própria da empresa, já checada — nunca o valor cru do banco. */
+    politicaPropria: string | null;
+  } | null;
 }
 
 /**
- * A guarda de saída da URL de política do operador.
+ * A guarda de saída da URL de política da empresa.
  *
  * O formulário valida esse campo com `z.string().url()`, e `url()` do zod
  * ACEITA `javascript:alert(1)` — é um esquema de URL válido. Como `/legal/*` é
@@ -65,53 +60,31 @@ export function urlDePoliticaSegura(valor: unknown): string | null {
 }
 
 /**
- * O nome do sistema NESTA instalação — pelo resolvedor que LÊ O BANCO.
- *
- * Era `branding().name`, que considera só o `.env` (a semente da instalação), e
- * a marca gravada pela tela (Administração › Marca, `platform_branding`) não
- * chegava aos documentos legais: um revendedor que mudou de nome continuava
- * vendo o nome antigo na política de privacidade e nos termos (#2511).
- *
- * `marcaDaSaida(null)` é o mesmo resolvedor sem DOM que a página pública `/`
- * usa desde o #2510 — banco ACIMA do `.env`, e NUNCA lança. Aqui a recusa não é
- * caminho de erro aceitável: falha fechada fecharia o texto legal inteiro por
- * causa de um nome.
- */
-const sistemaDaInstalacao = async (): Promise<string> => (await marcaDaSaida(null)).nome;
-
-/**
- * Virou `async` porque o contato do encarregado passou a vir do banco (migration
- * 0341), com o arquivo de instalação como piso. As três chamadas vivem dentro de
- * `resolverOperador`, que já era assíncrona — o alcance foi medido antes de
- * mudar a assinatura.
- */
-const SEM_SESSAO = async (): Promise<Operador> => ({
-  sistema: await sistemaDaInstalacao(),
-  nome: null,
-  razaoSocial: null,
-  cnpj: null,
-  dpoEmail: (await valorDaInstalacao("LGPD_DPO_EMAIL")).valor?.trim() || null,
-  politicaPropria: null,
-  resolvido: false,
-});
-
-/**
- * Lê os dados do operador com o client de SESSÃO, nunca com o service role: a
+ * Lê os dados da empresa com o client de SESSÃO, nunca com o service role: a
  * policy `orgs_select` já restringe a leitura às organizações do usuário. Numa
  * rota pública, um admin client resolveria "alguma" organização e publicaria
  * razão social, CNPJ e e-mail do encarregado de um tenant numa URL sem
  * autenticação — e resolveria a org de fonte não confiável, que é o
  * anti-pattern que a doutrina do projeto proíbe.
  *
- * Sem sessão, devolve o fallback. Não é caminho de erro: é o visitante que
+ * Sem sessão, `empresa` é `null`. Não é caminho de erro: é o visitante que
  * colou o link, e ele tem direito a ler o documento inteiro.
  */
 export async function resolverOperador(): Promise<Operador> {
+  const [marca, dpo, empresa] = await Promise.all([
+    marcaDaSaida(null),
+    valorDaInstalacao("LGPD_DPO_EMAIL"),
+    empresaDeQuemLe(),
+  ]);
+  return { sistema: marca.nome, dpoEmail: dpo.valor?.trim() || null, empresa };
+}
+
+async function empresaDeQuemLe(): Promise<Operador["empresa"]> {
   const user = await loadAuthUser();
-  if (!user) return await SEM_SESSAO();
+  if (!user) return null;
 
   const activeOrg = await orgAtivaSemPortao(user);
-  if (!activeOrg) return await SEM_SESSAO();
+  if (!activeOrg) return null;
 
   const supabase = await createClient();
   const { data, error } = await supabase
@@ -120,9 +93,9 @@ export async function resolverOperador(): Promise<Operador> {
     .eq("id", activeOrg.orgId)
     .maybeSingle();
 
-  // Falha de leitura não pode apagar o documento da tela: o texto do produto
-  // vale para todo mundo, e o que se perde é só a personalização.
-  if (error || !data) return { ...(await SEM_SESSAO()), sistema: await sistemaDaInstalacao() };
+  // Falha de leitura não pode apagar o documento da tela: o texto da Estallo
+  // vale para todo mundo, e o que se perde é só o complemento.
+  if (error || !data) return null;
 
   const org = data as {
     display_name: string | null;
@@ -131,23 +104,13 @@ export async function resolverOperador(): Promise<Operador> {
     dpo_email: string | null;
     privacy_policy_url: string | null;
   };
+  const nome = org.legal_name?.trim() || org.display_name?.trim();
+  if (!nome) return null;
 
   return {
-    sistema: await sistemaDaInstalacao(),
-    nome: org.display_name?.trim() || null,
-    razaoSocial: org.legal_name?.trim() || null,
+    nome,
     cnpj: org.cnpj?.trim() || null,
-    // Mesmo fallback que o resto do produto já usa para o encarregado.
-    dpoEmail:
-      org.dpo_email?.trim() ||
-      (await valorDaInstalacao("LGPD_DPO_EMAIL")).valor?.trim() ||
-      null,
+    dpoEmail: org.dpo_email?.trim() || null,
     politicaPropria: urlDePoliticaSegura(org.privacy_policy_url),
-    resolvido: true,
   };
-}
-
-/** Como o documento se refere ao operador quando não dá para saber quem é. */
-export function nomeDoOperador(op: Operador): string {
-  return op.razaoSocial ?? op.nome ?? "o operador desta instalação";
 }

@@ -48,9 +48,9 @@ test.describe("documentos legais", () => {
     expect(res?.status()).toBe(200);
     expect(new URL(page.url()).pathname).toBe("/legal/privacy");
     await expect(page.getByRole("heading", { name: /política de privacidade/i })).toBeVisible();
-    // Sem sessão não dá para saber a razão social, mas o documento não pode
-    // fingir que quem responde pelos dados é o projeto de software.
-    await expect(page.getByText(/operador desta instalação/i).first()).toBeVisible();
+    // A Estallo se identifica e o contato funciona para quem não tem conta.
+    await expect(page.getByText(/serviço da Estallo, CNPJ/i)).toBeVisible();
+    await expect(page.getByRole("link", { name: /^suporte@/ })).toBeVisible();
   });
 
   test("o vizinho de /legal continua fechado — a liberação é dos dois, não do prefixo", async ({

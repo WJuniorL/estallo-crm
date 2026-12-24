@@ -1,5 +1,5 @@
 /**
- * A URL de política de privacidade do operador é o único dado de tenant que
+ * A URL de política de privacidade da empresa é o único dado de tenant que
  * sai de `/legal/*` — uma rota PÚBLICA — e ela vem de um campo que qualquer
  * admin de organização preenche na tela de Organização.
  *
@@ -20,8 +20,7 @@ describe("urlDePoliticaSegura", () => {
     expect(urlDePoliticaSegura("https://empresa.com.br/privacidade")).toBe(
       "https://empresa.com.br/privacidade",
     );
-    // http entra porque instalação em rede interna sem TLS é caso real de
-    // self-host; quem publica na internet usa https e o proxy cuida do resto.
+    // http entra porque há site de empresa sem TLS, e o valor já pode estar gravado.
     expect(urlDePoliticaSegura("http://intranet.local/privacidade")).toBe(
       "http://intranet.local/privacidade",
     );
@@ -40,7 +39,7 @@ describe("urlDePoliticaSegura", () => {
   });
 
   it("ausente, vazio ou não-texto = sem política própria (não é erro)", () => {
-    // O campo é opcional: a maioria das instalações nunca o preenche, e o
+    // O campo é opcional: a maioria das empresas nunca o preenche, e o
     // documento padrão do produto atende. Tratar isso como falha faria a página
     // quebrar para quase todo mundo.
     expect(urlDePoliticaSegura(null)).toBeNull();

@@ -5,15 +5,15 @@
  * vence e de quando o `.env` promove mora em `config-resolve.ts`, puro e
  * testável sem Postgres.
  *
- * ── Por que NÃO há memo aqui (e a marca tem) ─────────────────────────────────
+ * ── Por que NÃO há memo aqui ─────────────────────────────────
  *
- * `lib/branding/instalacao.ts` mantém memo de processo com TTL, e o cabeçalho
- * dele documenta o preço: guarda de geração contra a leitura em voo que
+ * A antiga marca da instalação (removida em 24/12/2026) tinha memo de processo com
+ * TTL, e o preço era alto: guarda de geração contra a leitura em voo que
  * ressuscita o valor pré-escrita, `"erro"` obrigado a ficar FORA do memo para
  * uma falha de transporte não virar fato por um TTL inteiro, e um bug medido no
  * CI em que a tela negava o logo por 19,6s ATRÁS DE UM TOAST VERDE.
  *
- * Aquele memo se paga porque a marca é lida em `app/layout.tsx` — toda tela,
+ * Aquele memo se pagava porque a marca era lida em `app/layout.tsx` — toda tela,
  * todo render. Credencial não: ela é lida quando alguém vai USAR a credencial
  * (chamar a IA, mandar mensagem), que é caminho de rede, não de render. E o
  * `worker` é um SEGUNDO processo, que nunca veria a invalidação do `app`: com
@@ -134,7 +134,7 @@ async function lerLinha(chave: string): Promise<LinhaCrua | null | "erro"> {
       // Fora da deduplicação de `fetch` do Next dentro de um render: sem o `signal`,
       // uma 2ª leitura do MESMO render, feita depois de uma escrita ter invalidado o
       // memo, recebe a resposta de ANTES dela e a memoiza. O porquê inteiro está em
-      // `lerLinha` de `lib/branding/instalacao.ts` (#1218). Nunca é abortado.
+      // leitura com prazo da #1218. Nunca é abortado.
       .abortSignal(new AbortController().signal)
       .maybeSingle();
     if (error) {

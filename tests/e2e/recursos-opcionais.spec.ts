@@ -69,9 +69,12 @@ test("admin da empresa acha os recursos opcionais e o Ajustar leva à tela certa
   await expect(page).toHaveURL(/\/app\/settings\/recursos$/);
 
   await expect(page.getByRole("heading", { level: 1, name: "Recursos opcionais" })).toBeVisible();
-  await expect(page.getByRole("heading", { name: "Módulos desta instalação" })).toBeVisible();
-  await expect(page.getByRole("heading", { name: "Da sua empresa" })).toBeVisible();
+  await page.getByRole("button", { name: "Módulos do CRM" }).click();
+  await expect(page.getByRole("heading", { name: "Módulos do CRM" })).toBeVisible();
+  await page.getByRole("button", { name: "Em cada agente" }).click();
   await expect(page.getByRole("heading", { name: "Em cada agente" })).toBeVisible();
+  await page.getByRole("button", { name: "Da sua empresa" }).click();
+  await expect(page.getByRole("heading", { name: "Da sua empresa" })).toBeVisible();
 
   const linha = page.locator('[data-recurso="conversa_fica_com_quem_atendeu"]');
   await expect(linha).toContainText("A conversa fica com quem atendeu");
@@ -80,7 +83,7 @@ test("admin da empresa acha os recursos opcionais e o Ajustar leva à tela certa
   await page.screenshot({ path: evidencia("empresa.png"), fullPage: true });
 
   await linha.getByRole("link", { name: /Ajustar/ }).click();
-  await expect(page).toHaveURL(/\/app\/settings\/atendimento$/);
+  await expect(page).toHaveURL(/\/app\/settings\/atendimento\?secao=ia$/);
   await expect(page.getByRole("heading", { level: 1, name: "Distribuição de atendimento" })).toBeVisible();
 });
 

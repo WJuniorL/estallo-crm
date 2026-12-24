@@ -44,7 +44,7 @@ export async function PUT(req: NextRequest): Promise<Response> {
   if (!authz.ok) return authz.response;
   const t = (texto: string) => traduzir(texto, authz.user.idioma);
   if (!vapidPronto()) {
-    return fail("unavailable", t("Web Push não configurado nesta instalação."), 503, { requestId });
+    return fail("unavailable", t("Os avisos com a aba fechada ainda não estão disponíveis."), 503, { requestId });
   }
 
   let raw: unknown;
@@ -77,7 +77,7 @@ export async function PUT(req: NextRequest): Promise<Response> {
 
   if (error) {
     if (error.code === "PGRST205") {
-      return fail("unavailable", t("Web Push ainda não está no banco desta instalação."), 503, { requestId });
+      return fail("unavailable", t("Os avisos com a aba fechada estão indisponíveis agora."), 503, { requestId });
     }
     return fail("internal_error", error.message, 500, { requestId });
   }

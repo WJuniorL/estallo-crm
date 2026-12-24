@@ -135,12 +135,12 @@ function frameDoEstado(
 function avisoDaChave(status: BudgetStatus, t: (texto: string) => string = (texto) => texto): string | null {
   if (status.enforcement_env === "off") {
     return t(
-      "A proteção de gasto está desligada nesta instalação. O que estiver escolhido aqui não vale até que alguém religue em Recursos opcionais › Comportamento, no Admin.",
+      "A proteção de gasto está desligada pela plataforma. O que estiver escolhido aqui não vale enquanto ela não for religada. Fale com o suporte.",
     );
   }
   if (status.enforcement_env === "avisar") {
     return t(
-      'Nesta instalação a proteção só avisa: mesmo com "Parar a IA" escolhido, ela vai continuar respondendo. Quem administra a instalação escolheu assim em Recursos opcionais › Comportamento, no Admin.',
+      'Por enquanto a proteção só avisa: mesmo com "Parar a IA" escolhido, ela vai continuar respondendo.',
     );
   }
   return null;
@@ -152,7 +152,7 @@ function avisoDaChave(status: BudgetStatus, t: (texto: string) => string = (text
  */
 const AVISO_DE_MEDICAO =
   "Parte do que a IA gastou este mês não entra nesta conta, então o número abaixo é " +
-  "MENOR que o real e a parada no limite pode não acontecer. Avise o administrador da plataforma.";
+  "MENOR que o real e a parada no limite pode não acontecer. Fale com o suporte.";
 
 export function BudgetCard({ initialData, isAdmin }: Props) {
   const tagDoIdioma = useTagDeIdioma();

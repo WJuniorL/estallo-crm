@@ -46,6 +46,7 @@ const CURINGA = "*";
  * este arquivo existe para pegar.
  */
 const AUSENCIA_DELIBERADA = new Map<string, string>([
+  ["/app/settings/marca", "configuracoes-por-secao.spec.ts: prova que a tela de marca saiu para todos."],
   ["/404", "error-pages.spec.ts: prova a página de não-encontrado do produto."],
   [
     "/legal/qualquer-outra",

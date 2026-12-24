@@ -55,7 +55,7 @@ export const PREFIXO_DA_ESPERA = 'aguardando saldo do provedor de IA: ';
 export const TITULO_DO_AVISO = 'A inteligência artificial está indisponível';
 
 const CORPO_DO_AVISO =
-  'As respostas aos clientes estão aguardando. Avise o administrador da plataforma: elas são enviadas automaticamente quando o serviço voltar, em até 6 horas. Depois disso, as conversas sem resposta aparecem aqui na Central.';
+  'As respostas aos clientes estão aguardando. Avise o suporte: elas são enviadas automaticamente quando o serviço voltar, em até 6 horas. Depois disso, as conversas sem resposta aparecem aqui na Central.';
 
 /**
  * As frases com que cada provedor diz "sem crédito". São frases e não o status

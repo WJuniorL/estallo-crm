@@ -99,7 +99,7 @@ function explicacaoDoEstado(s: Status, t: (texto: string) => string): string {
     case "FAILED":
       return t("É normal — ele vale poucos minutos. Dá para gerar outro.");
     default:
-      return t("O serviço roda no seu servidor e não respondeu agora.");
+      return t("O serviço de WhatsApp não respondeu agora. Tente de novo em instantes.");
   }
 }
 
@@ -396,11 +396,11 @@ export function ConnectWhatsappClient({
         {forma === "oficial" && !oficialPodeReceber && (
           <div className="rounded-md border border-amber-300/60 bg-amber-50 p-4 text-sm text-amber-900 dark:border-amber-500/40 dark:bg-amber-950/40 dark:text-amber-100">
             <p className="font-medium">
-              {t("Este servidor ainda não está pronto para RECEBER por este caminho.")}
+              {t("Este caminho ainda não está pronto para receber mensagens.")}
             </p>
             <p className="mt-1">
               {t(
-                "Você já pode conectar e enviar mensagens, mas as respostas dos clientes só chegarão depois que o administrador da instalação cadastrar o App da Meta em Admin › API Oficial (Meta). Para atender hoje, conecte pelo código com o celular — dá para trocar depois sem perder nada.",
+                "Você já pode conectar e enviar mensagens, mas as respostas dos clientes só chegarão depois que o suporte concluir a configuração da Meta. Para atender hoje, conecte pelo código com o celular. Dá para trocar depois sem perder nada.",
               )}
             </p>
           </div>
@@ -421,9 +421,9 @@ export function ConnectWhatsappClient({
       <VoltarParaEscolha onVoltar={() => setForma(null)} />
       {!wahaConfigured && (
         <div className="rounded-md border border-amber-300/60 bg-amber-50 p-4 text-sm text-amber-900 dark:border-amber-500/40 dark:bg-amber-950/40 dark:text-amber-100">
-          <p className="font-medium">{t("O WhatsApp desta instalação ainda não subiu.")}</p>
+          <p className="font-medium">{t("O serviço de WhatsApp está indisponível agora.")}</p>
           <p className="mt-1">
-            {t("Ele roda no seu próprio servidor. Dá para seguir sem ele agora e conectar o número depois, em")}{" "}
+            {t("Dá para seguir sem ele agora e conectar o número depois, em")}{" "}
             <strong>{t("Canais › Conexões")}</strong> —{" "}
             {t("seu funcionário fica pronto de qualquer jeito, só não terá por onde atender ainda.")}
           </p>
@@ -507,7 +507,7 @@ export function ConnectWhatsappClient({
             <div className="mt-3 space-y-2">
               <p className="text-sm">
                 {t(
-                  "O serviço de WhatsApp desta instalação não respondeu. Ele roda no seu servidor, junto com o resto do sistema — quem instalou consegue religá-lo.",
+                  "O serviço de WhatsApp não respondeu. Tente de novo em alguns minutos. Se continuar, fale com o suporte.",
                 )}
               </p>
               {info.error && (

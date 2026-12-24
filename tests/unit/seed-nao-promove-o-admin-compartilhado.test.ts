@@ -12,7 +12,7 @@
  * Consequência, MEDIDA (não a versão forte, que é falsa): para quem já é `admin`
  * de tenant (rank 5, o teto), a promoção não muda navegação nem os gates por
  * rank — ela abre as superfícies EXCLUSIVAS do dono (`/app/settings/atualizacao`,
- * `/admin/*`, `updateBranding`). Nenhuma spec contaminada abria uma dessas
+ * `/admin/*`). Nenhuma spec contaminada abria uma dessas
  * quando isto foi escrito: é uma MINA, e ela detona na primeira que abrir. A
  * medição completa está em `tests/e2e/utils/precondicao.ts`.
  *

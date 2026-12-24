@@ -1,7 +1,7 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
 
 import { marcaDaOrganizacaoDeSettings } from "@/lib/branding/organizacao";
-import { logoDaCamada } from "@/lib/branding/logo";
+import { baseDoStorage, urlPublicaDoLogo } from "@/lib/branding/logo";
 
 export interface MarcaDaOrganizacaoParaPdf {
   appName: string | null;
@@ -10,14 +10,8 @@ export interface MarcaDaOrganizacaoParaPdf {
 }
 
 /**
- * SÓ a organização — nunca a instalação/revendedor nem o `.env` do produto.
- * Mesma régua do PDF de LGPD (nunca nomeia o operador num documento do
- * controlador, `lib/lgpd/pdf-renderer.tsx`): `marcaDaSaida()`/
- * `resolverMarcaDaOrganizacao()` encadeiam a camada de instalação como
- * fallback por DESIGN (é o comportamento certo para convite/e-mail — "no
- * produto do revendedor quem atende é o cliente dele") e por isso NÃO podem
- * ser usadas aqui. Usa só as peças puras (`marcaDaOrganizacaoDeSettings`,
- * `logoDaCamada`), sem encadear camada nenhuma.
+ * SÓ a organização: a proposta é um documento da empresa, então a Estallo não
+ * aparece nela (mesma régua do PDF de LGPD, `lib/lgpd/pdf-renderer.tsx`).
  */
 export async function marcaDaOrganizacaoParaPdf(
   db: SupabaseClient,
@@ -27,9 +21,11 @@ export async function marcaDaOrganizacaoParaPdf(
   const marca = marcaDaOrganizacaoDeSettings((data as { settings?: unknown } | null)?.settings);
   if (!marca) return { appName: null, accentHex: null, logoUrl: null };
   const hex = (marca.accent_hex ?? "").trim();
+  const caminho = (marca.logo_path ?? "").trim();
+  const base = baseDoStorage();
   return {
     appName: marca.app_name ?? null,
     accentHex: hex.length > 0 ? hex : null,
-    logoUrl: logoDaCamada(marca.logo_path, null),
+    logoUrl: caminho && base ? urlPublicaDoLogo(caminho, base) : null,
   };
 }

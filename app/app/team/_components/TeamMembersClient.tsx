@@ -15,6 +15,8 @@ import { useChangeRole } from "@/hooks/team/useChangeRole";
 import { useReactivateMember } from "@/hooks/team/useReactivateMember";
 import { useRevokeMember } from "@/hooks/team/useRevokeMember";
 import { Badge } from "@/components/ui/badge";
+import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
+import { iniciaisDaPessoa } from "@/lib/users/iniciais";
 import { Button } from "@/components/ui/button";
 import {
   Table,
@@ -96,10 +98,24 @@ export function TeamMembersClient({ currentUserId, canManage }: Props) {
             {members.map((m) => (
               <TableRow key={m.user_id}>
                 <TableCell>
-                  <div className="font-medium">
-                    {m.full_name ?? m.email ?? m.user_id.slice(0, 8)}
+                  <div className="flex items-center gap-3">
+                    <Avatar className="size-9">
+                      {m.avatar_url && (
+                        <AvatarImage src={m.avatar_url} alt="" className="object-cover" />
+                      )}
+                      <AvatarFallback className="text-xs font-semibold" aria-hidden>
+                        {iniciaisDaPessoa(m.full_name, m.email ?? "?")}
+                      </AvatarFallback>
+                    </Avatar>
+                    <div className="min-w-0">
+                      <div className="font-medium">
+                        {m.full_name ?? m.email ?? m.user_id.slice(0, 8)}
+                      </div>
+                      {m.email ? (
+                        <div className="text-xs text-muted-foreground">{m.email}</div>
+                      ) : null}
+                    </div>
                   </div>
-                  {m.email ? <div className="text-xs text-muted-foreground">{m.email}</div> : null}
                 </TableCell>
                 <TableCell>
                   {canManage && m.user_id !== currentUserId ? (

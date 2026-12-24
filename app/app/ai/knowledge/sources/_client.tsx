@@ -64,7 +64,7 @@ export function AcervoClient({ initialSources, podeIndexar, agentes }: Props) {
     <div className="space-y-5">
       {!podeIndexar ? (
         <p className="rounded-lg border border-warning/40 p-4 text-sm" role="alert">
-          {t("A inteligência artificial não está configurada nesta instalação. Avise o administrador da plataforma.")}
+          {t("A inteligência artificial está indisponível agora. Fale com o suporte.")}
         </p>
       ) : null}
       <StatusDaBase materiais={lista} podeIndexar={podeIndexar} />

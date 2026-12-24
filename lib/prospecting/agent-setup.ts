@@ -327,7 +327,7 @@ export async function setupProspectingAgent(
       });
       if (!result.ok)
         throw new AgentSetupError(
-          "O rascunho foi salvo, mas a publicação não foi concluída. Verifique a conexão e tente novamente ou abra o editor do agente; se continuar, avise o administrador da plataforma.",
+          "O rascunho foi salvo, mas a publicação não foi concluída. Verifique a conexão e tente novamente ou abra o editor do agente; se continuar, fale com o suporte.",
           422,
           agentId,
         );

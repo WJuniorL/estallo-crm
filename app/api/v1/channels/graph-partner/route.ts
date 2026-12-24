@@ -122,7 +122,7 @@ export async function POST(req: NextRequest): Promise<NextResponse> {
     // Sem a cifra, gravar o token em claro seria pior que recusar.
     return fail(
       "invalid_request",
-      t("cifra indisponível nesta instalação — a chave não foi gravada"),
+      t("Não foi possível proteger a chave agora, por isso ela não foi gravada. Fale com o suporte."),
       422,
       { requestId },
     );
@@ -206,7 +206,7 @@ export async function PATCH(req: NextRequest): Promise<NextResponse> {
   if (!cifrado) {
     return fail(
       "invalid_request",
-      t("cifra indisponível nesta instalação — a chave não foi gravada"),
+      t("Não foi possível proteger a chave agora, por isso ela não foi gravada. Fale com o suporte."),
       422,
       { requestId },
     );

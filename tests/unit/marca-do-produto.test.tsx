@@ -1,5 +1,3 @@
-import fs from "node:fs";
-import path from "node:path";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { cleanup, render, screen, within } from "@testing-library/react";
 
@@ -10,18 +8,10 @@ import {
   SimboloDoProduto,
 } from "@/components/branding/MarcaDoProduto";
 import type { ActiveOrg, AuthUser } from "@/lib/auth/types";
-import { DEFAULT_APP_NAME, marcaEhADoProduto, type Branding } from "@/lib/branding";
-import { MarcaDaInstalacaoProvider } from "@/lib/branding/contexto";
+import { DEFAULT_APP_NAME } from "@/lib/branding";
 import { CORES_DA_MARCA } from "@/lib/branding/desenho";
 
-/**
- * A marca do PRODUTO aparece — e SÓ aparece — quando ninguém pôs a sua.
- *
- * O desenho vive em `lib/branding/desenho.ts` e a decisão em `marcaEhADoProduto`.
- * Este arquivo mede as duas metades: a regra pura, e a regra ALCANÇANDO a
- * barra lateral (conferir que a Sidebar importa o componente não bastaria — é
- * evidência de símbolo, não de comportamento).
- */
+/** O desenho da marca, na barra lateral e nos dois temas. */
 
 vi.mock("next/navigation", () => ({ usePathname: () => "/app/inbox" }));
 vi.mock("@/hooks/i18n/useT", () => ({ useT: () => (chave: string) => chave }));
@@ -49,17 +39,7 @@ const org = {
 let contexto: { user: AuthUser; activeOrg: ActiveOrg | null } = { user: usuario, activeOrg: org };
 vi.mock("@/hooks/auth/AuthProvider", () => ({ useAuth: () => contexto }));
 
-const PADRAO: Branding = { name: DEFAULT_APP_NAME, logoUrl: null, initial: "E" };
-
 // As duas versões da marca (trilho fechado e aberto) estão no DOM; o CSS mostra uma.
-function renderSidebar(marca: Branding) {
-  return render(
-    <MarcaDaInstalacaoProvider marca={marca}>
-      <Sidebar />
-    </MarcaDaInstalacaoProvider>,
-  );
-}
-
 const aberto = () => within(document.querySelector<HTMLElement>(".menu-so-aberto")!);
 const fechado = () => within(document.querySelector<HTMLElement>(".menu-so-fechado")!);
 
@@ -68,57 +48,20 @@ afterEach(() => {
   contexto = { user: usuario, activeOrg: org };
 });
 
-describe("marcaEhADoProduto", () => {
-  it("é verdade só sem logo E com o nome padrão", () => {
-    expect(marcaEhADoProduto(PADRAO)).toBe(true);
-  });
-
-  it("quem trocou o nome NÃO recebe um logotipo que soletra outro nome", () => {
-    expect(marcaEhADoProduto({ name: "Acme CRM", logoUrl: null })).toBe(false);
-  });
-
-  it("quem subiu logo já tem o dele", () => {
-    expect(marcaEhADoProduto({ name: DEFAULT_APP_NAME, logoUrl: "https://cdn.x/logo.png" })).toBe(
-      false,
-    );
-  });
-});
-
 describe("o desenho na barra lateral", () => {
   it("aberta e sem marca própria, mostra o logotipo do produto (SVG, não <img>)", () => {
-    renderSidebar(PADRAO);
+    render(<Sidebar />);
     const logotipo = aberto().getByRole("img", { name: DEFAULT_APP_NAME });
     expect(logotipo.tagName.toLowerCase()).toBe("svg");
-    // O e2e `marca-logo.spec.ts` lê "barra sem <img>" como "sem logo do
-    // revendedor"; um <img> do produto aqui faria a spec medir a coisa errada.
     expect(document.querySelector("img")).toBeNull();
     // Nem o nome em texto: o logotipo já o escreve.
     expect(aberto().getByText(DEFAULT_APP_NAME)).toBeTruthy();
   });
 
   it("fechada, mostra só o símbolo — e não a inicial em texto", () => {
-    renderSidebar(PADRAO);
+    render(<Sidebar />);
     expect(fechado().getByRole("img", { name: DEFAULT_APP_NAME }).tagName.toLowerCase()).toBe("svg");
     expect(screen.queryByText("D")).toBeNull();
-  });
-
-  it("com nome da instalação, segue em texto — o desenho do produto não vaza", () => {
-    renderSidebar({ name: "Sistema do Revendedor", logoUrl: null, initial: "S" });
-    expect(aberto().getByText("Sistema do Revendedor")).toBeTruthy();
-    expect(fechado().getByText("S")).toBeTruthy();
-    expect(document.querySelector("svg[role=img]")).toBeNull();
-  });
-
-  it("com marca legada da organização, a identidade do produto permanece", () => {
-    contexto = { user: usuario, activeOrg: { ...org, marca: { nome: "Loja da Ana" } } };
-    renderSidebar(PADRAO);
-    expect(screen.queryByText("Loja da Ana")).toBeNull();
-    expect(aberto().getByRole("img", { name: DEFAULT_APP_NAME })).toBeTruthy();
-  });
-
-  it("com logo da instalação, a imagem vence o desenho", () => {
-    renderSidebar({ ...PADRAO, logoUrl: "https://cdn.exemplo.test/logo.png" });
-    expect(aberto().getByRole("img").tagName.toLowerCase()).toBe("img");
   });
 });
 
@@ -151,34 +94,5 @@ describe("as cores do desenho", () => {
     cleanup();
     render(<LogotipoDoProduto nome="Marca X" />);
     expect(screen.getByRole("img", { name: "Marca X" })).toBeTruthy();
-  });
-});
-
-describe("o favicon segue a mesma regra", () => {
-  const icone = fs.readFileSync(path.join(process.cwd(), "app/icon.tsx"), "utf8");
-
-  it("desenha o símbolo quando a marca é a do produto, e a inicial quando não é", () => {
-    expect(icone).toMatch(/marcaEhADoProduto\(\{ name: marca\.nome, logoUrl: marca\.logoUrl \}\)/);
-    expect(icone).toMatch(/SIMBOLO\.paths\.map/);
-    expect(icone).toMatch(/letraDoIcone\(marca\.nome\)/);
-  });
-});
-
-describe("o cabeçalho do onboarding segue a mesma regra do favicon", () => {
-  const layout = fs.readFileSync(path.join(process.cwd(), "app/onboarding/layout.tsx"), "utf8");
-
-  it("a marca padrão segue com o SVG que acompanha o tema, e o <img> só vale para marca própria", () => {
-    // O `/icon` é um PNG sempre claro: desenhá-lo para a marca padrão punha um
-    // ladrilho creme no tema escuro (PR #1942). A escolha passa pela MESMA regra
-    // de `app/icon.tsx`, e o SVG vem antes do <img>.
-    expect(layout).toMatch(
-      /iconeUrl === ICONE_DESENHADO &&\s*marcaEhADoProduto\(\{ name: marcaDoIcone\.nome, logoUrl: marcaDoIcone\.logoUrl \}\)/,
-    );
-    expect(layout).toMatch(/simboloDoProduto \? \(\s*<SimboloDoProduto[^>]*decorativo/);
-  });
-
-  it("o ícone é decorativo: o nome já está escrito ao lado", () => {
-    const img = layout.slice(layout.indexOf("<img"), layout.indexOf("/>", layout.indexOf("<img")));
-    expect(img).toMatch(/alt=""/);
   });
 });

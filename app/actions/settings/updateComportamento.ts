@@ -22,7 +22,7 @@ export type UpdateComportamentoResult = { ok: true } | { ok: false; error: strin
  * O objeto é a instalação inteira, não uma organização. Num revendedor que
  * hospeda várias empresas, deixar o admin de um tenant desligar o bloqueio de
  * gasto de IA mudaria a conta de TODOS os clientes daquele servidor. Mesmo
- * argumento de `updateSignupMode.ts`, `updateBranding.ts` e
+ * argumento de `updateSignupMode.ts` e
  * `updateGoogleOAuth.ts`, que este arquivo espelha.
  *
  * ── Por que auditar ─────────────────────────────────────────────────────────

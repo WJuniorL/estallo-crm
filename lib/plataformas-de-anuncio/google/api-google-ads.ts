@@ -118,7 +118,7 @@ export function classificarRecusa(
     return {
       falha: "sem_developer_token",
       detalhe:
-        "O developer token desta instalação ainda não foi aprovado pelo Google para contas reais.",
+        "O acesso da plataforma ainda não foi aprovado pelo Google para contas reais.",
     };
   if (status === 401 || status === 403 || /USER_PERMISSION_DENIED|CUSTOMER_NOT_ENABLED/.test(bruto))
     return {

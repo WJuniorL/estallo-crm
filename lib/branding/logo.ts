@@ -53,20 +53,6 @@ export const BUCKET_DE_LOGOS = "brand-logos";
 /** 512 KB. O mesmo número vive no `file_size_limit` do bucket (migration 0158). */
 export const TAMANHO_MAXIMO_DO_LOGO = 512 * 1024;
 
-/**
- * O prefixo da camada da INSTALAÇÃO.
- *
- * `platform/` e não o id de nada: `platform_branding` é um singleton (`id = 1`
- * numa coluna `smallint`), então não há uuid de tenant para escopar. O mesmo
- * prefixo já é convenção do bucket `skill-assets` no baseline.
- */
-export const PREFIXO_DA_INSTALACAO = "platform/";
-
-/** O prefixo da camada da ORGANIZAÇÃO — o uuid do tenant, sempre de fonte confiável. */
-export function prefixoDaOrganizacao(organizationId: string): string {
-  return `${organizationId}/`;
-}
-
 /** As duas extensões que o farejador de bytes pode devolver. */
 export type ExtensaoDeLogo = "png" | "jpg";
 
@@ -102,9 +88,8 @@ export function caminhoBateComPrefixo(caminho: string, prefixo: string): boolean
  * Um caminho novo dentro de um prefixo. O nome é um uuid v4 — não-enumerável e
  * sem nenhum dado do cliente dentro.
  *
- * `crypto.randomUUID()` global (não `node:crypto`): este módulo é importado por
- * `lib/branding/resolve.ts`, que roda dos DOIS lados da fronteira. Um `import`
- * de `node:crypto` aqui arrastaria o módulo inteiro para o bundle do navegador.
+ * `crypto.randomUUID()` global (não `node:crypto`): o módulo pode ser
+ * importado dos DOIS lados da fronteira, e `node:crypto` o quebraria no navegador.
  */
 export function caminhoNovoDoLogo(prefixo: string, extensao: ExtensaoDeLogo): string {
   return `${prefixo}${crypto.randomUUID()}.${extensao}`;
@@ -173,29 +158,4 @@ export function baseDoStorage(): string {
   // e procurando no `.next`, que é como o defeito foi encontrado.
   const chave = ["NEXT", "PUBLIC", "SUPABASE", "URL"].join("_");
   return ((process.env as Record<string, string | undefined>)[chave] ?? "").trim();
-}
-
-/**
- * O que uma camada de marca mostra como logo: o ARQUIVO SUBIDO vence a URL colada.
- *
- * A precedência é por CAMPO e dentro da mesma camada, e a ordem não é arbitrária:
- * `logo_url` é o campo herdado do `.env` (`APP_LOGO_URL`), que continua existindo
- * como rede de rollback — o `agent.sh` reverte a imagem, nunca o banco, então uma
- * instalação pode voltar a rodar código que não conhece `logo_path`. Quem subiu um
- * arquivo pela tela expressou a escolha mais recente; quem só tem a URL do `.env`
- * continua com ela.
- *
- * `base` com default para os dois chamadores reais não precisarem repeti-la, e
- * explícito para o teste poder exercer a função sem tocar em `process.env` — é a
- * mesma disciplina de `resolveBranding` e `camadaDoAmbiente`.
- */
-export function logoDaCamada(
-  caminho: string | null | undefined,
-  url: string | null | undefined,
-  base: string = baseDoStorage(),
-): string | null {
-  const limpo = (caminho ?? "").trim();
-  if (limpo.length > 0 && base.length > 0) return urlPublicaDoLogo(limpo, base);
-  const colada = (url ?? "").trim();
-  return colada.length > 0 ? colada : null;
 }

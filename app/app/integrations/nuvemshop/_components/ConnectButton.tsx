@@ -11,7 +11,7 @@ const CONNECT_ERRORS: Record<string, string> = {
   auth_required: "Faça login para conectar.",
   no_active_org: "Nenhuma organização ativa.",
   forbidden: "Apenas admins podem conectar integrações.",
-  not_configured: "Integração não configurada — configure as credenciais em .env.local.",
+  not_configured: "Integração indisponível agora. Fale com o suporte.",
 };
 
 const DISCONNECT_ERRORS: Record<string, string> = {

@@ -552,7 +552,7 @@ jobs:
     #   da 2 → followup-builder (87s), followup-journey (46s),
     #          followup-dossie (37s), followup-queue (23s), qa-l12-funil (43s)  −236s
     #   da 3 → i18n-espanhol-na-tela (84s), extensoes-declarativas (72s),
-    #          extensoes-versao (49s), marca-logo (67s), suporte-temporario (57s),
+    #          extensoes-versao (49s), suporte-temporario (57s),
     #          olhar-telas-do-epico (51s)                             −380s
     #
     # Famílias inteiras (`inbox-*`, `followup-*`, `extensoes-*`) andam juntas:
@@ -618,7 +618,6 @@ jobs:
         conversoes-reprocessamento.spec.ts
         pre-go-live-whatsapp.spec.ts
         auth.spec.ts error-pages.spec.ts
-        icone-da-marca.spec.ts
         password-recovery.spec.ts
         primeiro-acesso-sem-organizacao.spec.ts
         inbox-scope.spec.ts
@@ -723,7 +722,7 @@ jobs:
         acervo-de-conhecimento.spec.ts
         navegacao.spec.ts
         menu-por-empresa-e-a-porta-de-volta.spec.ts
-        icone-da-aba.spec.ts
+        configuracoes-por-secao.spec.ts
       # `moeda-da-organizacao` entrou na PARTE_2 em 2026-09-04, ao lado de
       # `navegacao` — mesmo domínio (Configurações) e a mesma ausência de
       # dependência: sem WAHA, Resend, Nuvemshop ou Redis. Toca a organização
@@ -1160,10 +1159,6 @@ jobs:
       # `cobranca-desligada` afirma o contrário (sem a chave, nada aparece). Voltam para uma `SPECS_PARTE_N` quando a
       # cobrança real (Stripe) existir e a tela tiver o contrato que elas medem. `cobranca-revendedor` já voltou (PARTE_7).
       #
-      # `marca-logo` entrou aqui em 2026-11-08: os sete casos medem o envio de logo de marca própria (camadas
-      # instalação e empresa) e todos reprovavam, minutos cada, até o job ser cortado. Identidade FIXA (ver
-      # `logo-moldura-no-tema-escuro`, logo abaixo): a tela de envio não é caminho de produto.
-      #
       # `lote-no-quadro-do-funil` entrou aqui em 2026-11-08: o cabeçalho da coluna do funil foi redesenhado (nome da etapa em
       # pílula colorida, contagem entre parênteses «(9)»; o nome deixou de ser um campo `nome-etapa-quadro`), e a spec mede o
       # desenho antigo. Precisa ser reescrita sobre o cabeçalho novo antes de voltar.
@@ -1171,13 +1166,6 @@ jobs:
       # `filtro-por-marcador-pela-tela` entrou aqui em 2026-11-08: semeia tag na CONVERSA, que a migration 0659
       # («tags por entidade, fim da tag na conversa») removeu — o banco recusa com `conversations_sem_tags`. O filtro
       # por marcador do Inbox passou a olhar só o contato; a spec precisa ser reescrita sobre essa regra.
-      #
-      # `logo-moldura-no-tema-escuro` entrou aqui em 2026-11-07: ela mede o ENVIO de logo de marca
-      # própria (camadas instalação e organização) e a moldura clara dele no tema escuro. O Estallo CRM tem
-      # identidade FIXA (CLAUDE.md, "Identidade fixa do SaaS"): os resolvedores white-label ficam só como
-      # compatibilidade técnica, e a tela de envio não é caminho de produto. No CI ela reprovava no passo
-      # que espera o campo de logo hidratar (`[data-campo-de-logo="instalacao"][data-hidratado]`). Volta
-      # para uma `SPECS_PARTE_N` se o produto reabrir a personalização de marca.
       #
       # `cobranca-stripe-teste` entrou aqui em 2026-09-30 (PR 3a da cobrança do
       # revendedor): exige uma CHAVE DE TESTE da Stripe (STRIPE_TEST_SECRET_KEY,
@@ -1193,10 +1181,8 @@ jobs:
         aviso-de-caso-chega-no-whatsapp.spec.ts
         modelos-do-parceiro-editar-apagar.spec.ts
         cobranca-stripe-teste.spec.ts
-        logo-moldura-no-tema-escuro.spec.ts
         cobranca-desligada.spec.ts
         cobranca-suspensao-e-limites.spec.ts
-        marca-logo.spec.ts
         filtro-por-marcador-pela-tela.spec.ts
         lote-no-quadro-do-funil.spec.ts
     steps:

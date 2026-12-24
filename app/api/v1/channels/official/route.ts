@@ -239,7 +239,7 @@ export async function POST(req: NextRequest): Promise<NextResponse> {
     // recusar. O operador precisa saber que falta uma configuração de servidor.
     return fail(
       "invalid_request",
-      t("cifra indisponível nesta instalação (GUC app.nuvemshop_oauth_key ausente) — o token não foi gravado"),
+      t("Não foi possível proteger o token agora, por isso ele não foi gravado. Fale com o suporte."),
       422,
       { requestId },
     );

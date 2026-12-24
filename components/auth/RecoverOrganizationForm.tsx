@@ -19,9 +19,9 @@ const MENSAGENS: Record<string, string> = {
   invite_pending:
     "Esta conta tem um convite pendente ou inválido. Use o link do convite ou peça um novo ao administrador.",
   somente_convite:
-    "Esta instalação aceita cadastro apenas por convite. Peça um convite a quem administra o sistema.",
+    "O cadastro está disponível apenas por convite. Peça um convite ao administrador da empresa.",
   provision_failed:
-    "Não foi possível concluir a organização agora. Tente novamente ou contate o administrador da instalação.",
+    "Não foi possível concluir a organização agora. Tente novamente ou fale com o suporte.",
   // Diz a verdade sobre o que aconteceu. Antes, quem tinha o acesso revogado
   // recebia a frase de `invite_pending` — por acaso, porque o convite ainda
   // estava no `user_metadata` — e ia procurar um link de convite que não
@@ -29,7 +29,7 @@ const MENSAGENS: Record<string, string> = {
   access_revoked:
     "Seu acesso a esta organização foi retirado. Fale com quem administra a empresa — criar uma organização nova não devolve o acesso.",
   pedido_recusado:
-    "Quem administra esta instalação não aprovou o pedido. Se você recebeu um convite, use o link que chegou no seu e-mail.",
+    "Nossa equipe não aprovou o pedido. Se você recebeu um convite, use o link que chegou no seu e-mail.",
 };
 
 /**

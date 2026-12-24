@@ -153,7 +153,7 @@ export async function POST(req: NextRequest): Promise<Response> {
     if (err instanceof EmailJaTemContaError) {
       return fail(
         "owner_email_ja_tem_conta",
-        "Esse e-mail já tem conta nesta instalação — convide a pessoa pela tela da empresa.",
+        "Esse e-mail já tem conta no sistema — convide a pessoa pela tela da empresa.",
         409,
         { requestId },
       );

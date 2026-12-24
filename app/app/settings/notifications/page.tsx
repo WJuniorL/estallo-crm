@@ -68,23 +68,12 @@ export default async function NotificationsPage() {
           className="border-amber-500/40 bg-amber-50/40 p-4 text-sm dark:bg-amber-900/10"
         >
           <p className="font-medium">
-            {t("Nesta instalação, os avisos só aparecem com o site aberto.")}
+            {t("Por enquanto, os avisos só aparecem com o site aberto.")}
           </p>
           <p className="mt-2 text-muted-foreground">
-            {/* ⚠️ Sem o nome do produto aqui, e não por estilo: a instalação é
-                white-label e `tests/unit/branding.test.ts` varre `app/` atrás de
-                marca escrita à mão. «o site» diz a mesma coisa e serve a quem
-                revende o sistema com a marca dele. */}
             {t(
-              "Com o Push ligado, os avisos aparecem na bandeja do sistema enquanto o site estiver aberto. Para recebê-los também com a aba fechada, o administrador do servidor precisa gerar um par de chaves (uma vez só) e reiniciar:",
+              "Com o Push ligado, os avisos aparecem na bandeja do sistema enquanto o site estiver aberto. O aviso com a aba fechada está indisponível agora.",
             )}
-          </p>
-          <pre className="mt-2 overflow-x-auto rounded-md bg-muted p-2 text-xs">
-            <code>npx web-push generate-vapid-keys</code>
-          </pre>
-          <p className="mt-2 text-muted-foreground">
-            {t("O resultado vai no arquivo")} <code>.env</code>, {t("em")}{" "}
-            <code>VAPID_PUBLIC_KEY</code> {t("e")} <code>VAPID_PRIVATE_KEY</code>.
           </p>
         </Card>
       )}
@@ -94,7 +83,7 @@ export default async function NotificationsPage() {
           data-testid="email-status-sem-envio"
           className="border-amber-500/40 bg-amber-50/40 p-4 text-sm dark:bg-amber-900/10"
         >
-          {t("Para receber avisos por e-mail, quem administra precisa configurar o envio em Admin › E-mail.")}
+          {t("Os avisos por e-mail estão indisponíveis agora. Fale com o suporte.")}
         </Card>
       )}
 

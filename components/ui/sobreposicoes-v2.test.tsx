@@ -243,6 +243,23 @@ describe("DropdownMenu", () => {
     await waitFor(() => expect(screen.queryByRole("menu")).toBeNull());
   });
 
+  it("todo item habilitado tem cursor de ação e fundo de hover; o desabilitado não recebe o mouse", async () => {
+    render(<Exemplo {...novos()} />);
+    await userEvent.setup().click(screen.getByRole("button", { name: "Ações" }));
+    for (const [papel, nome] of [
+      ["menuitem", "Editar"],
+      ["menuitemcheckbox", "Destacar"],
+      ["menuitemradio", "Ordem A"],
+      ["menuitem", "Responsável"],
+    ] as const) {
+      const item = await screen.findByRole(papel, { name: nome });
+      expect(item, nome).toHaveClass("cursor-pointer", "focus:bg-(--ui-option-hover)");
+    }
+    const desabilitado = screen.getByRole("menuitem", { name: "Arquivar" });
+    expect(desabilitado).toHaveAttribute("data-disabled");
+    expect(desabilitado).toHaveClass("data-[disabled]:pointer-events-none");
+  });
+
   it("item desabilitado não executa; checkbox e radio entregam o valor", async () => {
     const f = novos();
     render(<Exemplo {...f} />);

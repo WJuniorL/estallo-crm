@@ -73,7 +73,6 @@ describe("formulários de conversão", () => {
         }}
         idioma="pt-BR"
         configurado
-        falta={[]}
       />,
     );
     fireEvent.click(screen.getByLabelText("Valor do lead"));

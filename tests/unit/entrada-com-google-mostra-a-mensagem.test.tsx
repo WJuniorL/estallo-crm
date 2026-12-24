@@ -77,7 +77,7 @@ describe("Entrar com Google com o provedor desligado", () => {
 
     await clicar();
 
-    const aviso = await screen.findByText(/O Google não está habilitado nesta instalação/i);
+    const aviso = await screen.findByText(/A entrada com o Google está indisponível agora/i);
     expect(aviso).toBeInTheDocument();
     // Nada de navegador para fora: nem o /authorize montado, nem o redirect.
     expect(redirect).not.toHaveBeenCalled();
@@ -96,7 +96,7 @@ describe("Entrar com Google com o provedor desligado", () => {
 
     await waitFor(() => expect(redirect).toHaveBeenCalledTimes(1));
     expect(signInWithOAuth).toHaveBeenCalledTimes(1);
-    expect(screen.queryByText(/O Google não está habilitado/i)).toBeNull();
+    expect(screen.queryByText(/A entrada com o Google está indisponível agora/i)).toBeNull();
   });
 
   it("CONTROLE — leitura falha: o clique continua tentando o fluxo de sempre", async () => {
@@ -112,6 +112,6 @@ describe("Entrar com Google com o provedor desligado", () => {
     await clicar();
 
     await waitFor(() => expect(redirect).toHaveBeenCalledTimes(1));
-    expect(screen.queryByText(/O Google não está habilitado/i)).toBeNull();
+    expect(screen.queryByText(/A entrada com o Google está indisponível agora/i)).toBeNull();
   });
 });

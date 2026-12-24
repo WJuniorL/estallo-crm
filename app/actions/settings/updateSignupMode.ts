@@ -23,7 +23,7 @@ export type UpdateSignupModeResult = { ok: true } | { ok: false; error: string }
  * O objeto é a instalação inteira, não uma organização. Num revendedor que
  * hospeda várias empresas, deixar o admin de um tenant fechar o cadastro
  * impediria QUALQUER outra empresa de entrar. Mesmo argumento de
- * `updateBranding.ts` e `updateGoogleOAuth.ts`, que este arquivo espelha.
+ * `updateGoogleOAuth.ts`, que este arquivo espelha.
  *
  * ── Por que auditar ─────────────────────────────────────────────────────────
  *

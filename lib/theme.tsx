@@ -61,7 +61,7 @@ function applyTheme(resolved: ResolvedTheme) {
  * `useEffect` sem dependência externa real é exatamente o padrão que
  * `react-hooks/set-state-in-effect` está certo em recusar (cascata de
  * renders por engano). A saída certa — e já em uso neste repo para a mesma
- * classe de defeito, ver `components/branding/CampoDeLogo.tsx` — é
+ * classe de defeito — é
  * `useSyncExternalStore`: `getServerSnapshot` devolve o valor determinístico
  * que o servidor viu (idêntico ao que a primeira renderização do cliente
  * também usa, ANTES de qualquer inscrição rodar), e só depois do commit o

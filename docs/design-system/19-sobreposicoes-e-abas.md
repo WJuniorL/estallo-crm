@@ -13,7 +13,7 @@ Componentes: `components/ui/{dialog,alert-dialog,sheet,dropdown-menu,popover,too
 ## Menu, popover e dica
 
 - Painel de menu e popover: `surface`, borda de controle, raio `lg`, `shadow-lg`.
-- Item de menu: texto de 15px; altura mínima 44px abaixo de `lg` e 40px depois (antes ~32px). Hover e foco por teclado usam `--ui-hover-bg`, e o foco por teclado ganha contorno `--ui-focus`. Desabilitado usa `--ui-disabled-fg`. Rótulo de grupo em 13px; atalho em 12px.
+- Item de menu: texto de 15px; altura mínima 44px abaixo de `lg` e 40px depois (antes ~32px). Cursor de ação (`cursor-pointer`). Hover, foco por teclado e submenu aberto usam `--ui-option-hover`, que nunca pode ter o mesmo valor de `--ui-overlay-bg`; o foco por teclado ganha contorno `--ui-focus`. Desabilitado usa `--ui-disabled-fg`. Rótulo de grupo em 13px; atalho em 12px.
 - Dica: `--ui-tooltip-bg/fg`, texto de 13px (antes 12px), raio `md`.
 
 ## Abas

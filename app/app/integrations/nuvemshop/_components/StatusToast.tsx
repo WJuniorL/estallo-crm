@@ -6,7 +6,7 @@ import { toast } from "sonner";
 import { useT } from "@/hooks/i18n/useT";
 
 const ERROR_MESSAGES: Record<string, string> = {
-  not_configured: "Integração não configurada — configure as credenciais em .env.local.",
+  not_configured: "Integração indisponível agora. Fale com o suporte.",
   invalid_state: "Sessão de autorização expirou. Tente novamente.",
   missing_code: "Resposta da Nuvemshop incompleta — code ausente.",
   token_exchange_failed: "Não foi possível trocar o code pelo access token.",

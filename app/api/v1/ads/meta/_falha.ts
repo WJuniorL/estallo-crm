@@ -72,7 +72,7 @@ export function respostaDeFalha(
       // `video_3_sec_watched_actions` entre a v21 e a v22.
       return fail(
         "ads_campo_invalido",
-        "A plataforma recusou um campo desta consulta. Isso é um problema do sistema, não da sua conta — avise quem mantém a instalação.",
+        "A plataforma recusou um campo desta consulta. Isso é um problema do sistema, não da sua conta. Fale com o suporte.",
         502,
         { requestId, details: detalhe },
       );
@@ -98,7 +98,7 @@ export function respostaSemConexao(
     // `credenciais.ts` documenta para o eixo de conversões.
     return fail(
       "ads_cifra_indisponivel",
-      "A chave de criptografia da instalação não está disponível, então o token guardado não pode ser lido. Isso é configuração do servidor.",
+      "O token guardado não pode ser lido agora por uma falha do sistema. Fale com o suporte.",
       503,
       { requestId },
     );

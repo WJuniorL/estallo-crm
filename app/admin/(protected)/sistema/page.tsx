@@ -1,7 +1,7 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { notFound } from "next/navigation";
 
-import { LinhaDoRecurso } from "@/components/recursos-opcionais/LinhaDoRecurso";
+import { LinhaDoRecurso, LISTA_DE_RECURSOS } from "@/components/recursos-opcionais/LinhaDoRecurso";
 import { loadAuthUser } from "@/lib/auth/server";
 import { lerAssinaturaDasEntregas } from "@/lib/channels/assinatura-das-entregas";
 import { tagDeIdioma } from "@/lib/i18n/datas";
@@ -34,7 +34,7 @@ export const dynamic = "force-dynamic";
 /**
  * Formata no SERVIDOR, com fuso fixo: no cliente, o HTML servido (fuso do
  * contêiner) e a hidratação (fuso do navegador) divergiriam. Mesmo motivo e
- * mesma escolha de `/admin/marca` e `/admin/google`.
+ * mesma escolha de `/admin/google`.
  */
 function instanteLegivel(iso: string | null, tag: string): string | null {
   if (!iso) return null;
@@ -61,7 +61,7 @@ function instanteLegivel(iso: string | null, tag: string): string | null {
  * O objeto é a INSTALAÇÃO inteira, não uma empresa. Num revendedor que hospeda
  * várias organizações, deixar o admin de um tenant desligar o bloqueio de gasto
  * mudaria o comportamento de TODOS os clientes daquele servidor. Mesmo
- * argumento de `/admin/cadastro`, `/admin/marca` e `/admin/google` — esta tela
+ * argumento de `/admin/cadastro` e `/admin/google` — esta tela
  * é irmã das três, e usa o mesmo `traduzir`/`_form` das irmãs.
  *
  * ── Por que `notFound()`, e não `redirect('/403')` ──────────────────────────
@@ -139,7 +139,7 @@ export default async function Page() {
             }
           }
         />
-        <ul className="space-y-3">
+        <ul className={LISTA_DE_RECURSOS}>
           {outrasChaves.map((r) => (
             <LinhaDoRecurso
               key={r.id}
@@ -165,7 +165,7 @@ export default async function Page() {
             )}
           </p>
         </div>
-        <ul className="space-y-3">
+        <ul className={LISTA_DE_RECURSOS}>
           {doServidor.map((r) => {
             const estado = estadoDoRecurso(r, fontes);
             return (

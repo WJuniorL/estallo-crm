@@ -64,7 +64,7 @@ export function CriarAcaoNoGoogle({
         habilitado
           ? t("Cria a ação de conversão na sua conta do Google Ads")
           : t(
-              "Criar direto no Google exige o developer token do Google Ads nesta instalação e a conta reconectada. Enquanto isso, cole o ID da ação.",
+              "Criar direto no Google ainda não está disponível para esta conta. Enquanto isso, cole o ID da ação.",
             )
       }
     >

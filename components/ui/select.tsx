@@ -128,7 +128,7 @@ const SelectItem = React.forwardRef<
     className={cn(
       // Percorrida ≠ escolhida, como no Combobox: a percorrida é contorno e
       // fundo de hover, a escolhida é fundo e cor de seleção.
-      "group relative flex min-h-10 w-full cursor-default items-center rounded-sm border border-transparent py-2 pr-9 pl-3 text-[length:var(--ui-text-body)] outline-hidden select-none data-[disabled]:pointer-events-none data-[disabled]:text-(--ui-disabled-fg) data-[highlighted]:bg-(--ui-option-hover) data-[highlighted]:outline-2 data-[highlighted]:-outline-offset-2 data-[highlighted]:outline-(--ui-focus) data-[state=checked]:bg-(--ui-option-active-bg) data-[state=checked]:text-(--ui-option-active-fg)",
+      "group relative flex min-h-10 w-full cursor-pointer items-center rounded-sm border border-transparent py-2 pr-9 pl-3 text-[length:var(--ui-text-body)] outline-hidden select-none data-[disabled]:pointer-events-none data-[disabled]:text-(--ui-disabled-fg) data-[highlighted]:bg-(--ui-option-hover) data-[highlighted]:outline-2 data-[highlighted]:-outline-offset-2 data-[highlighted]:outline-(--ui-focus) data-[state=checked]:bg-(--ui-option-active-bg) data-[state=checked]:text-(--ui-option-active-fg)",
       descricao && "flex-col items-start gap-0.5 py-2",
       className,
     )}

@@ -16,9 +16,16 @@
  */
 import { redirect } from "next/navigation";
 
-import { LinhaDoRecurso } from "@/components/recursos-opcionais/LinhaDoRecurso";
+import {
+  Grupo,
+  NaSecao,
+  PaginaDeConfiguracao,
+  type SecaoDaPagina,
+} from "@/components/configuracoes/PaginaDeConfiguracao";
+import { LinhaDoRecurso, LISTA_DE_RECURSOS } from "@/components/recursos-opcionais/LinhaDoRecurso";
 import { requireAuth, resolveActiveOrg } from "@/lib/auth/server";
 import { ROLE_RANK, type Role } from "@/lib/auth/types";
+import { LINK_DE_SUPORTE } from "@/lib/branding";
 import { traduzir } from "@/lib/i18n/dicionario";
 import {
   MODULOS_DA_EMPRESA,
@@ -34,6 +41,12 @@ import { createAdminClient } from "@/lib/supabase/admin";
 export const dynamic = "force-dynamic";
 export const metadata = { title: "Recursos opcionais" };
 
+const SECOES: readonly SecaoDaPagina[] = [
+  { id: "empresa", rotulo: "Da sua empresa", icone: "empresa" },
+  { id: "agentes", rotulo: "Em cada agente", icone: "ia" },
+  { id: "modulos", rotulo: "Módulos do CRM", icone: "modulos" },
+];
+
 const PAPEL_QUE_DECIDE: Record<Exclude<RecursoOpcional["quemDecide"], "dono_do_servidor">, Role> = {
   admin: "admin",
   manager: "manager",
@@ -41,6 +54,7 @@ const PAPEL_QUE_DECIDE: Record<Exclude<RecursoOpcional["quemDecide"], "dono_do_s
 
 export default async function RecursosOpcionaisPage() {
   const user = await requireAuth();
+  const t = (texto: string) => traduzir(texto, user.idioma);
   const activeOrg = await resolveActiveOrg(user);
   if (!activeOrg) redirect("/app");
   const dono = user.is_platform_admin && !user.support;
@@ -51,20 +65,21 @@ export default async function RecursosOpcionaisPage() {
   const fontes = await fontesDaEmpresa(createAdminClient(), activeOrg.orgId);
   const podeAbrir = (r: RecursoOpcional): boolean =>
     dono ||
-    (r.quemDecide !== "dono_do_servidor" && ROLE_RANK[activeOrg.role] >= ROLE_RANK[PAPEL_QUE_DECIDE[r.quemDecide]]);
+    (r.quemDecide !== "dono_do_servidor" &&
+      ROLE_RANK[activeOrg.role] >= ROLE_RANK[PAPEL_QUE_DECIDE[r.quemDecide]]);
 
   const modulos = MODULOS_DA_EMPRESA;
   const daEmpresa = RECURSOS_OPCIONAIS.filter((r) => r.nivel === "organizacao");
   const deCadaAgente = RECURSOS_OPCIONAIS.filter((r) => r.nivel === "agente");
 
-  /** Recurso que depende de módulo desligado no servidor: a empresa sabe que existe e a quem pedir. */
+  /** Recurso que depende de módulo que a Estallo não liberou: a empresa sabe que existe e a quem pedir. */
   const semModulo = (r: RecursoOpcional): boolean =>
     !!r.modulo && fontes.modulos !== null && !fontes.modulos.includes(r.modulo);
 
   const linha = (r: RecursoOpcional) => {
     const estado = estadoDoRecurso(r, fontes);
     const rotulo = semModulo(r)
-      ? traduzir("Desligado por quem administra o servidor", idioma)
+      ? traduzir("Não liberado", idioma)
       : traduzir(ROTULO_DO_ESTADO[estado], idioma);
     return (
       <LinhaDoRecurso
@@ -79,75 +94,71 @@ export default async function RecursosOpcionaisPage() {
   };
 
   return (
-    <div className="flex h-full flex-col gap-8 overflow-y-auto p-6">
-      <header className="space-y-1">
-        <h1 className="es-page-title">{traduzir("Recursos opcionais", idioma)}</h1>
-        <p className="max-w-2xl text-sm text-muted-foreground">
-          {traduzir(
-            "Tudo o que se liga e desliga, num lugar só. Cada recurso continua sendo ligado na tela dele: o botão Ajustar leva até lá.",
-            idioma,
-          )}
-        </p>
-      </header>
+    <PaginaDeConfiguracao
+      titulo={t("Recursos opcionais")}
+      descricao={t("Tudo o que se liga e desliga, num lugar só. Cada recurso continua sendo ligado na tela dele: o botão Ajustar leva até lá.")}
+      secoes={SECOES}
+    >
+      <NaSecao id="empresa">
+        <Grupo titulo={t("Da sua empresa")} descricao={t("Valem para a empresa inteira.")}>
+          <ul className={LISTA_DE_RECURSOS}>{daEmpresa.map(linha)}</ul>
+        </Grupo>
+      </NaSecao>
 
-      <section className="space-y-3" aria-labelledby="recursos-modulos">
-        <div className="space-y-1">
-          <h2 id="recursos-modulos" className="text-lg font-semibold">
-            {traduzir("Módulos desta instalação", idioma)}
-          </h2>
-          <p className="max-w-2xl text-sm text-muted-foreground">
-            {traduzir(
-              "Quem administra o servidor decide se eles existem aqui. Desligado, peça a essa pessoa.",
-              idioma,
-            )}
-          </p>
-        </div>
-        <ul className="space-y-3">
-          {modulos.map((r) => {
-            const estado = estadoDoRecurso(r, fontes);
-            const porta = r.modulo ? portaDoModuloNaEmpresa(r.modulo) : null;
-            return (
-              <LinhaDoRecurso
-                key={r.id}
-                recurso={r}
-                estado={estado}
-                rotuloDoEstado={
-                  estado === "ligado"
-                    ? traduzir("Disponível nesta instalação", idioma)
-                    : estado === "desligado"
-                      ? traduzir("Desligado por quem administra o servidor", idioma)
-                      : traduzir(ROTULO_DO_ESTADO[estado], idioma)
-                }
-                ajustar={
-                  estado === "ligado" && porta && (dono || ROLE_RANK[activeOrg.role] >= ROLE_RANK[porta.minRole ?? "viewer"])
-                    ? porta.href
-                    : null
-                }
-                idioma={idioma}
-              />
-            );
-          })}
-        </ul>
-      </section>
+      <NaSecao id="agentes">
+        <Grupo
+          titulo={t("Em cada agente")}
+          descricao={t("Estes se ligam em cada agente, em Agente de IA › Agentes.")}
+        >
+          <ul className={LISTA_DE_RECURSOS}>{deCadaAgente.map(linha)}</ul>
+        </Grupo>
+      </NaSecao>
 
-      <section className="space-y-3" aria-labelledby="recursos-empresa">
-        <h2 id="recursos-empresa" className="text-lg font-semibold">
-          {traduzir("Da sua empresa", idioma)}
-        </h2>
-        <ul className="space-y-3">{daEmpresa.map(linha)}</ul>
-      </section>
-
-      <section className="space-y-3" aria-labelledby="recursos-agente">
-        <div className="space-y-1">
-          <h2 id="recursos-agente" className="text-lg font-semibold">
-            {traduzir("Em cada agente", idioma)}
-          </h2>
-          <p className="max-w-2xl text-sm text-muted-foreground">
-            {traduzir("Estes se ligam em cada agente, em Agente de IA › Agentes.", idioma)}
-          </p>
-        </div>
-        <ul className="space-y-3">{deCadaAgente.map(linha)}</ul>
-      </section>
-    </div>
+      <NaSecao id="modulos">
+        <Grupo
+          titulo={t("Módulos do CRM")}
+          descricao={
+            <>
+              {traduzir(
+                "A Estallo libera estes módulos. Precisa de um que não está disponível?",
+                idioma,
+              )}{" "}
+              <a href={LINK_DE_SUPORTE} className="font-medium text-foreground underline">
+                {traduzir("Fale com o suporte", idioma)}
+              </a>
+            </>
+          }
+        >
+          <ul className={LISTA_DE_RECURSOS}>
+            {modulos.map((r) => {
+              const estado = estadoDoRecurso(r, fontes);
+              const porta = r.modulo ? portaDoModuloNaEmpresa(r.modulo) : null;
+              return (
+                <LinhaDoRecurso
+                  key={r.id}
+                  recurso={r}
+                  estado={estado}
+                  rotuloDoEstado={
+                    estado === "ligado"
+                      ? traduzir("Disponível", idioma)
+                      : estado === "desligado"
+                        ? traduzir("Não liberado", idioma)
+                        : traduzir(ROTULO_DO_ESTADO[estado], idioma)
+                  }
+                  ajustar={
+                    estado === "ligado" &&
+                    porta &&
+                    (dono || ROLE_RANK[activeOrg.role] >= ROLE_RANK[porta.minRole ?? "viewer"])
+                      ? porta.href
+                      : null
+                  }
+                  idioma={idioma}
+                />
+              );
+            })}
+          </ul>
+        </Grupo>
+      </NaSecao>
+    </PaginaDeConfiguracao>
   );
 }

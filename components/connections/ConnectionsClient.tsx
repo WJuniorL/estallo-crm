@@ -470,7 +470,7 @@ export function ConnectionsClient({ wahaConfigured }: { wahaConfigured: boolean 
             <div className="space-y-1.5">
               <p>
                 {t(
-                  "No canal por QR a credencial é interna desta instalação e não serve para fora. Para ligar outro CRM ao mesmo número, conecte-o por uma sessão própria (novo QR).",
+                  "No canal por QR a credencial é interna e não serve para fora. Para ligar outro CRM ao mesmo número, conecte-o por uma sessão própria (novo QR).",
                 )}
               </p>
               <p>
@@ -491,19 +491,10 @@ export function ConnectionsClient({ wahaConfigured }: { wahaConfigured: boolean 
       <Link href="/app/settings/atendimento" className="text-sm underline">{t("Configurar responsáveis por número")}</Link>
       {!wahaConfigured && (
         <div className="rounded-md border border-warning bg-warning-bg p-4 text-sm text-warning-fg">
-          <p className="font-medium">{t("O serviço do WhatsApp não está configurado.")}</p>
+          <p className="font-medium">{t("O serviço de WhatsApp está fora do ar.")}</p>
           <p className="mt-1">
-            {t("Faltam o endereço e a chave do serviço (")}
-            <code>WAHA_API_BASE_URL</code> {t("e")} <code>WAHA_API_KEY</code>
             {t(
-              ") nas variáveis de ambiente desta instalação. Enquanto isso, não dá para conectar, reconectar nem excluir os números pareados por QR — excluir um número também o desconecta do aparelho, e sem o serviço isso não acontece.",
-            )}
-          </p>
-          <p className="mt-1">
-            {t("Se você roda tudo na mesma máquina, o container sobe com")}{" "}
-            <code>docker compose up -d waha</code>
-            {t(
-              ". Já apareceu aqui o caso oposto: o container no ar e o endereço configurado apontando para um lugar que não existe — subir o container de novo não conserta isso.",
+              "Enquanto isso, não dá para conectar, reconectar nem excluir os números pareados por QR. Tente de novo em alguns minutos; se continuar, fale com o suporte.",
             )}
           </p>
         </div>
@@ -511,10 +502,10 @@ export function ConnectionsClient({ wahaConfigured }: { wahaConfigured: boolean 
 
       {schemaOutdated && (
         <div className="rounded-md border border-warning bg-warning-bg p-4 text-sm text-warning-fg">
-          <p className="font-medium">{t("Esta instalação está com o banco atrasado.")}</p>
+          <p className="font-medium">{t("Uma atualização do sistema ainda está em andamento.")}</p>
           <p className="mt-1">
             {t(
-              "Falta aplicar a migration que registra canal excluído. Até lá, um número que você excluir continua aparecendo nesta lista.",
+              "Até ela terminar, um número que você excluir continua aparecendo nesta lista.",
             )}
           </p>
         </div>
@@ -536,7 +527,7 @@ export function ConnectionsClient({ wahaConfigured }: { wahaConfigured: boolean 
           </p>
           <p className="text-xs text-muted-foreground">
             {t(
-              "Não conecte um número novo por causa disto: recarregue a página. Se persistir, o servidor do sistema está fora do ar.",
+              "Não conecte um número novo por causa disto: recarregue a página. Se continuar, fale com o suporte.",
             )}
           </p>
         </Card>
@@ -836,7 +827,7 @@ function ExcluirCanalDialog({
               ) : isError || !impact ? (
                 <p>
                   {t(
-                    "Não foi possível verificar o que está ligado a este número. A exclusão continua possível — quem decide apagar ou arquivar é o servidor, e ele preserva o histórico quando existe.",
+                    "Não foi possível verificar o que está ligado a este número. A exclusão continua possível — o histórico é preservado quando existe.",
                   )}
                 </p>
               ) : (

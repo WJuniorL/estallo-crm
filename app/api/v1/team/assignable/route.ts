@@ -16,6 +16,7 @@ import { ok, fail } from "@/lib/api/wrappers";
 import { requireRole } from "@/lib/auth/require-role";
 import { createClient } from "@/lib/supabase/server";
 import { createAdminClient } from "@/lib/supabase/admin";
+import { fotoDoUsuario } from "@/lib/users/foto-do-usuario";
 import { isServiceRoleConfigured } from "@/lib/audit";
 
 export const dynamic = "force-dynamic";
@@ -26,10 +27,6 @@ interface AssignableMember {
   full_name: string | null;
   /** A foto do perfil (Configurações › Perfil). Só http(s): o resto vira null. */
   avatar_url: string | null;
-}
-
-function fotoValida(url: unknown): string | null {
-  return typeof url === "string" && /^https?:\/\//i.test(url) ? url : null;
 }
 
 export async function GET(req: NextRequest): Promise<Response> {
@@ -77,7 +74,7 @@ export async function GET(req: NextRequest): Promise<Response> {
       return {
         ...m,
         full_name: (userRes?.user?.user_metadata?.full_name as string | undefined) ?? null,
-        avatar_url: fotoValida(userRes?.user?.user_metadata?.avatar_url),
+        avatar_url: fotoDoUsuario(m.user_id, userRes?.user?.user_metadata),
       };
     }),
   );

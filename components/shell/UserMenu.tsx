@@ -23,14 +23,8 @@ import { SeletorDeIdioma } from "@/components/shell/SeletorDeIdioma";
 import { useT } from "@/hooks/i18n/useT";
 import Link from "next/link";
 import { EVENTO_ABRIR_TOUR } from "@/lib/tour/passos";
+import { iniciaisDaPessoa } from "@/lib/users/iniciais";
 import { Clock, Compass, SignOut, ShieldCheck } from "@/lib/ui/icons";
-
-function initials(name: string | null, email: string): string {
-  if (name && name.trim()) {
-    return name.trim().split(/\s+/).slice(0, 2).map((p) => p[0]).join("").toUpperCase();
-  }
-  return email.slice(0, 2).toUpperCase();
-}
 
 export function UserMenu() {
   const t = useT();
@@ -53,8 +47,8 @@ export function UserMenu() {
         <DropdownMenuTrigger asChild>
           <Button variant="ghost" size="icon" className="relative rounded-full" aria-label={t("Menu do usuário")}>
             <Avatar className="h-8 w-8">
-              {user.avatar_url && <AvatarImage src={user.avatar_url} alt="" />}
-              <AvatarFallback>{initials(user.full_name, user.email)}</AvatarFallback>
+              {user.avatar_url && <AvatarImage src={user.avatar_url} alt="" className="object-cover" />}
+              <AvatarFallback>{iniciaisDaPessoa(user.full_name, user.email)}</AvatarFallback>
             </Avatar>
             {minhaPresenca ? (
               <PontoDePresenca
@@ -130,7 +124,7 @@ export function UserMenu() {
                   <span className="flex flex-col">
                     <span>{t("Modo administrador")}</span>
                     <span className="text-xs text-muted-foreground">
-                      {t("Configurar este servidor")}
+                      {t("Administrar a plataforma")}
                     </span>
                   </span>
                 </Link>

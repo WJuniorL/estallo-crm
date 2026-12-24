@@ -16,7 +16,7 @@ instala não é quem vai usar:
 
 Se a agência opera vários clientes, o modelo suportado é **uma instalação por cliente** (VPS +
 Supabase + domínio próprios). Várias organizações numa instalação só existe para quem administra a
-plataforma inteira — ver `docs/white-label.md`.
+plataforma inteira.
 
 ## A marca do cliente, sem tocar em código
 

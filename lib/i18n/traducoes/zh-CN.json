@@ -2637,7 +2637,6 @@
   "Saindo…": "正在退出…",
   "Sair de todos os dispositivos": "退出所有设备",
   "A verificação em duas etapas da sua conta, os códigos de recuperação e as sessões abertas.": "您账号的两步验证、恢复代码和已打开的会话。",
-  "Você ainda não tem nenhum funil. Enquanto isso, o agente atende normalmente, mas não move nenhum card, porque não há etapas. O funil é criado por quem instalou o sistema, direto no banco; depois ele aparece aqui para você escolher a etapa de cada passo.": "您还没有任何销售漏斗。在这种情况下，AI 智能体仍会正常接待，但无法将任何人的卡片移动到任何地方——没有可移动到的阶段。创建销售漏斗由安装系统的人员直接在数据库中完成；之后它会显示在这里，供您为每个步骤选择阶段。",
   "Custom fields: JSON inválido. Esperado um array.": "自定义字段：JSON 无效。应为数组。",
   "atualizado.": "已更新。",
   "Vocabulário e campos": "词汇和字段",
@@ -4066,7 +4065,6 @@
   "quem já conectou a agenda vai precisar conectar de novo. O Google invalida as autorizações antigas quando o aplicativo muda — não há como evitar, e ninguém perde compromisso por isso.": "已经连接过日历的人需要重新连接。当应用发生变化时，Google 会使旧授权失效——这无法避免，而且没有人会因此丢失日程。",
   "Nunca configurado por aqui.": "这里从未配置过。",
   "Credenciais do Google salvas.": "Google 凭据已保存。",
-  "cifra indisponível nesta instalação (GUC app.nuvemshop_oauth_key ausente) — o segredo não foi gravado": "此安装中加密不可用（缺少 GUC app.nuvemshop_oauth_key）——密钥未保存",
   "Falta cadastrar o aplicativo do Google desta instalação. Leva um minuto e você faz por aqui mesmo.": "还缺少为此安装注册 Google 应用。只需一分钟，你在这里就能完成。",
   "O que ele consulta antes de responder": "它在回答前会查阅什么",
   "Marque o material do seu negócio que este assistente pode ler. Ele procura ali antes de responder, em vez de improvisar — e cita de onde tirou.": "勾选此助手可以阅读的业务资料。它会在回答前先在那里查找，而不是临时发挥——并注明出处。",
@@ -4996,8 +4994,6 @@
   "Salve este token agora — ele não será mostrado novamente.": "请立即保存此令牌——它不会再次显示。",
   "Só o próprio atendente ou um manager pode alterar esta disponibilidade.": "只有该客服本人或经理可以更改此可用状态。",
   "Transferiu a conversa para outro atendente": "已将对话转接给其他客服",
-  "cifra indisponível nesta instalação (GUC app.nuvemshop_oauth_key ausente) — o token não foi gravado": "此安装中加密不可用（缺少 GUC app.nuvemshop_oauth_key）——令牌未保存",
-  "cifra indisponível nesta instalação — a chave não foi gravada": "此安装中加密不可用——密钥未保存",
   "cursor inválido.": "无效的游标。",
   "draft_graph ausente — monte o fluxo antes de publicar.": "缺少 draft_graph——请先构建流程再发布。",
   "encerrada pelo prazo": "因期限已关闭",
@@ -5629,5 +5625,6 @@
   "Tente novamente em instantes. Se persistir, fale com a equipe Estallo.": "请稍后重试。如果问题持续，请联系 Estallo 团队。",
   "Recarregar OC": "充值 OC",
   "Saldo de OC": "OC 余额",
-  "OC no período": "本期 OC"
+  "OC no período": "本期 OC",
+  "O segredo de assinatura desta fonte não pôde ser lido, então nada entra por ela. Cadastre a assinatura de novo na fonte.": "无法读取此来源的签名密钥，因此没有任何内容能从它进入。请在来源中重新登记签名。"
 }

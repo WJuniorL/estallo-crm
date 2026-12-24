@@ -35,7 +35,7 @@ export type LinhaDoInventario = {
   readonly numero: number;
   /** A letra da seção — `"M"`. */
   readonly secao: string;
-  /** A rota como o doc a escreve — `"/admin/marca"`. */
+  /** A rota como o doc a escreve — `"/admin/sistema"`. */
   readonly rota: string;
   /** Valor da coluna `Prio` — `"P0"`, `"P1"`, `"P2"` ou `"**entregue**"`. */
   readonly prio: string;

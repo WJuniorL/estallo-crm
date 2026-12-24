@@ -44,7 +44,7 @@ export function ForgotPasswordForm() {
         // nunca vai funcionar. Dizemos o que é, e quem resolve é o administrador.
         setServerError(
           t(
-            "A recuperação de senha não está disponível nesta instalação: sem SMTP configurado não sai e-mail nenhum. Contate o administrador para configurar em /admin/email.",
+            "A recuperação de senha está indisponível agora. Fale com o suporte.",
           ),
         );
       } else {

@@ -62,7 +62,7 @@ function ressalvaDeFechamento(steps: string[]): string {
   const nomes = fechamento.map((s) => `«${ROTULO_DO_PASSO[s as LeadStage]}»`).join(" e ");
   return (
     ` ${nomes} ${plural(fechamento.length, "é exceção", "são exceção")}: ${plural(fechamento.length, "ele só pode apontar", "eles só podem apontar")} ` +
-    `para a etapa de fechamento ou de perda do funil. Se o seu funil não tem essas etapas, isso é com quem instalou o sistema.`
+    `para a etapa de fechamento ou de perda do funil. Se o seu funil não tem essas etapas, fale com o suporte.`
   );
 }
 
@@ -140,7 +140,7 @@ export function montaLacunas(gaps: EvolutionPayload["gaps"]): Lacuna[] {
       texto:
         `Em ${gaps.router_failed} ${plural(gaps.router_failed, "conversa a leitura falhou", "conversas a leitura falhou")} ` +
         `por problema técnico, e ela caiu no atendimento padrão. Isso não é configuração: é a IA que não respondeu na hora. ` +
-        `Se o número for alto, avise o administrador da plataforma.`,
+        `Se o número for alto, fale com o suporte.`,
       href: "/app/ai/runs",
       cta: "Ver as execuções",
     });

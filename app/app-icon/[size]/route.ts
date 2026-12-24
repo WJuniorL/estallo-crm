@@ -4,7 +4,6 @@ import { z } from "zod";
 import { checkRateLimit } from "@/lib/ai/dispatcher/rate-limit";
 import { fail } from "@/lib/api/wrappers";
 import { gerarIconeDoApp } from "@/lib/branding/icone-do-app";
-import { marcaDaSaida } from "@/lib/branding/saida";
 
 export const dynamic = "force-dynamic";
 const tamanho = z.enum(["192", "512"]);
@@ -17,9 +16,7 @@ export async function GET(request: Request, { params }: { params: Promise<{ size
   const chave = createHash("sha256").update(ip).digest("hex");
   const limite = await checkRateLimit(`app-icon:${chave}`, 60, 60);
   if (!limite.allowed) return fail("rate_limited", "Muitas leituras de ícone.", 429);
-  const marca = await marcaDaSaida(null);
-  const arquivo = null;
-  const corpo = await gerarIconeDoApp(lido.data === "192" ? 192 : 512, marca, arquivo);
+  const corpo = await gerarIconeDoApp(lido.data === "192" ? 192 : 512);
   return new Response(corpo, {
     headers: {
       "content-type": "image/png",

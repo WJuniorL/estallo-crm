@@ -955,17 +955,6 @@ const DADO_DO_OPERADOR_CONGELADO: { arquivo: string; expressao: string; motivo: 
       "passo de p.comoFunciona, texto de produto do módulo de onboarding iterado na linha 128",
   },
   {
-    arquivo: "components/branding/CampoDeLogo.tsx",
-    expressao: "origemDoHerdado",
-    motivo:
-      "prop origemDoHerdado da peça (linha 100): texto de descrição vindo de quem monta a tela",
-  },
-  {
-    arquivo: "components/branding/CampoDeLogo.tsx",
-    expressao: "rotulo",
-    motivo: "rótulo do par de aparências que já sai traduzido na construção (linhas 419-420)",
-  },
-  {
     arquivo: "components/connections/CanalVozClient.tsx",
     expressao: "fallback",
     motivo:

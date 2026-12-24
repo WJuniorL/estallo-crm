@@ -80,7 +80,7 @@ export const FRASE_DO_ERRO_DO_AVISO = {
     "A conexão escolhida só envia mensagens aprovadas — ela não serve para o aviso de caso.",
   canal_desativado:
     "A conexão escolhida para os avisos está pausada. Retome-a na Central de Conexões para os avisos voltarem a sair.",
-  transporte_ausente: "O serviço de WhatsApp desta instalação não está configurado.",
+  transporte_ausente: "O serviço de WhatsApp está indisponível agora. Fale com o suporte.",
   destino_invalido: "O número de aviso não foi aceito pelo WhatsApp.",
   // Sem o número na frase: a configuração é de `admin`, mas a Central é lida
   // por qualquer membro, e o telefone do plantão não é assunto de todos.

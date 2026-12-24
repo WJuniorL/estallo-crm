@@ -72,7 +72,7 @@ export default async function LoginPage({
           role="alert"
         >
           {t(
-            "Sua conta foi confirmada, mas esta instalação só aceita cadastro por convite, então nenhuma empresa foi criada. Peça um convite a quem administra o sistema; o link do convite completa o cadastro.",
+            "Sua conta foi confirmada, mas o cadastro só é feito por convite, então nenhuma empresa foi criada. Peça um convite ao administrador da empresa; o link do convite completa o cadastro.",
           )}
         </div>
       )}
@@ -81,13 +81,7 @@ export default async function LoginPage({
           className="rounded-md border border-destructive/30 bg-destructive/10 px-3 py-2 text-sm text-destructive"
           role="alert"
         >
-          {t(
-            "Este link veio do modelo de e-mail padrão do Supabase, que não fecha o acesso nesta instalação — pedir outro link não resolve. Quem administra o sistema precisa configurar os modelos de e-mail: na nuvem do Supabase, com ",
-          )}
-          <code>marca-emails.sh</code>
-          {t(
-            "; num Supabase próprio, apontando GOTRUE_MAILER_TEMPLATES_* para as rotas /email-templates/ do app.",
-          )}
+          {t("Este link de acesso não funciona mais. Peça outro ou fale com o suporte.")}
         </div>
       )}
       {error === "provisionamento" && (
@@ -135,7 +129,7 @@ export default async function LoginPage({
           role="alert"
         >
           {t(
-            "O acesso desta conta foi removido por quem administra o sistema, por isso nenhuma empresa nova foi criada. Se o acesso deveria continuar, peça ao administrador para restaurá-lo; se você vai entrar em outra equipe, peça um convite.",
+            "O acesso desta conta foi removido, por isso nenhuma empresa nova foi criada. Se o acesso deveria continuar, peça ao administrador para restaurá-lo; se você vai entrar em outra equipe, peça um convite.",
           )}
         </div>
       )}

@@ -27,7 +27,7 @@ const DropdownMenuSubTrigger = React.forwardRef<
   <DropdownMenuPrimitive.SubTrigger
     ref={ref}
     className={cn(
-      "flex min-h-11 cursor-default items-center gap-2 rounded-sm px-3 py-2 text-[length:var(--ui-text-body)] outline-hidden transition-colors select-none focus:bg-(--ui-option-hover) focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-(--ui-focus) data-[disabled]:pointer-events-none data-[disabled]:text-(--ui-disabled-fg) data-[state=open]:bg-(--ui-hover-bg) lg:min-h-10 [&_svg]:pointer-events-none [&_svg]:size-4 [&_svg]:shrink-0",
+      "flex min-h-11 cursor-pointer items-center gap-2 rounded-sm px-3 py-2 text-[length:var(--ui-text-body)] outline-hidden transition-colors select-none focus:bg-(--ui-option-hover) focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-(--ui-focus) data-[disabled]:pointer-events-none data-[disabled]:text-(--ui-disabled-fg) data-[state=open]:bg-(--ui-option-hover) lg:min-h-10 [&_svg]:pointer-events-none [&_svg]:size-4 [&_svg]:shrink-0",
       inset && "pl-9",
       className,
     )}
@@ -100,7 +100,7 @@ const DropdownMenuItem = React.forwardRef<
   <DropdownMenuPrimitive.Item
     ref={ref}
     className={cn(
-      "relative flex min-h-11 cursor-default items-center gap-2 rounded-sm px-3 py-2 text-[length:var(--ui-text-body)] outline-hidden transition-colors select-none focus:bg-(--ui-option-hover) focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-(--ui-focus) data-[disabled]:pointer-events-none data-[disabled]:text-(--ui-disabled-fg) lg:min-h-10 [&>svg]:size-4 [&>svg]:shrink-0",
+      "relative flex min-h-11 cursor-pointer items-center gap-2 rounded-sm px-3 py-2 text-[length:var(--ui-text-body)] outline-hidden transition-colors select-none focus:bg-(--ui-option-hover) focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-(--ui-focus) data-[disabled]:pointer-events-none data-[disabled]:text-(--ui-disabled-fg) lg:min-h-10 [&>svg]:size-4 [&>svg]:shrink-0",
       inset && "pl-9",
       className,
     )}
@@ -116,7 +116,7 @@ const DropdownMenuCheckboxItem = React.forwardRef<
   <DropdownMenuPrimitive.CheckboxItem
     ref={ref}
     className={cn(
-      "relative flex min-h-11 cursor-default items-center rounded-sm py-2 pr-3 pl-9 text-[length:var(--ui-text-body)] outline-hidden transition-colors select-none focus:bg-(--ui-option-hover) focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-(--ui-focus) data-[disabled]:pointer-events-none data-[disabled]:text-(--ui-disabled-fg) lg:min-h-10",
+      "relative flex min-h-11 cursor-pointer items-center rounded-sm py-2 pr-3 pl-9 text-[length:var(--ui-text-body)] outline-hidden transition-colors select-none focus:bg-(--ui-option-hover) focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-(--ui-focus) data-[disabled]:pointer-events-none data-[disabled]:text-(--ui-disabled-fg) lg:min-h-10",
       className,
     )}
     checked={checked}
@@ -139,7 +139,7 @@ const DropdownMenuRadioItem = React.forwardRef<
   <DropdownMenuPrimitive.RadioItem
     ref={ref}
     className={cn(
-      "relative flex min-h-11 cursor-default items-center rounded-sm py-2 pr-3 pl-9 text-[length:var(--ui-text-body)] outline-hidden transition-colors select-none focus:bg-(--ui-option-hover) focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-(--ui-focus) data-[disabled]:pointer-events-none data-[disabled]:text-(--ui-disabled-fg) lg:min-h-10",
+      "relative flex min-h-11 cursor-pointer items-center rounded-sm py-2 pr-3 pl-9 text-[length:var(--ui-text-body)] outline-hidden transition-colors select-none focus:bg-(--ui-option-hover) focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-(--ui-focus) data-[disabled]:pointer-events-none data-[disabled]:text-(--ui-disabled-fg) lg:min-h-10",
       className,
     )}
     {...props}

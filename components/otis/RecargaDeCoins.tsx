@@ -29,7 +29,7 @@ const FRASE_DO_ERRO: Record<string, string> = {
   checkout_em_preparo: "Já estamos gerando o seu link de pagamento. Aguarde alguns segundos.",
   rate_limited: "Muitas tentativas seguidas. Aguarde um minuto e tente de novo.",
   provedor_indisponivel: "O provedor de pagamento não respondeu. Nada mudou; tente de novo em alguns minutos.",
-  provedor_recusou: "O provedor de pagamento recusou o pedido. Fale com quem administra o sistema.",
+  provedor_recusou: "O provedor de pagamento recusou o pedido. Fale com o suporte.",
   forbidden_role: "Peça ao administrador para recarregar os Otis Coins.",
   org_suspended: "A conta desta empresa está suspensa.",
   mfa_required: "Esta sessão precisa da verificação em duas etapas. Entre novamente com o código do aplicativo.",

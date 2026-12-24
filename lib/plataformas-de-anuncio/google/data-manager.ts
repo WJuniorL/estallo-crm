@@ -83,7 +83,7 @@ async function chamar(
       ok: false,
       resultado: {
         tipo: "permanente",
-        detalhe: "Configure o aplicativo OAuth do Google nesta instalação.",
+        detalhe: "A integração com o Google ainda não foi liberada. Fale com o suporte.",
       },
     };
   const token = await renovarToken(app, credencial.google.refreshToken, { agora: new Date() });

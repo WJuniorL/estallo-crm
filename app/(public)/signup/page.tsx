@@ -71,10 +71,10 @@ export default async function SignupPage({
           <p className="text-sm text-muted-foreground">
             {conviteExpirado
               ? t(
-                  "Esse convite expirou ou não é mais válido. Peça um novo a quem te convidou — esta instalação não aceita cadastro sem convite.",
+                  "Esse convite expirou ou não é mais válido. Peça um novo a quem te convidou — o cadastro sem convite está fechado no momento.",
                 )
               : t(
-                  "Esta instalação não aceita cadastro aberto. Se você foi convidado, use o link que chegou no seu e-mail — ele já vem com o convite.",
+                  "O cadastro aberto está fechado no momento. Se você foi convidado, use o link que chegou no seu e-mail — ele já vem com o convite.",
                 )}
           </p>
         </div>
@@ -96,7 +96,7 @@ export default async function SignupPage({
         </p>
         {modo === "com_aprovacao" && (
           <p className="text-sm text-muted-foreground">
-            {t("Nesta instalação, a empresa só é criada depois da aprovação de quem administra.")}
+            {t("A empresa só é criada depois da aprovação da nossa equipe.")}
           </p>
         )}
       </div>

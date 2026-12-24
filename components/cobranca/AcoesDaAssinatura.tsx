@@ -39,7 +39,7 @@ const BASE = "/api/v1/cobranca/assinatura";
 const FRASE_DO_ERRO: Record<string, string> = {
   rate_limited: "Muitas tentativas seguidas. Aguarde um minuto e tente de novo.",
   provedor_indisponivel: "O provedor de pagamento não respondeu. Nada mudou; tente de novo em alguns minutos.",
-  provedor_recusou: "O provedor de pagamento recusou o pedido. Fale com quem administra o sistema.",
+  provedor_recusou: "O provedor de pagamento recusou o pedido. Fale com o suporte.",
   checkout_em_preparo: "Já estamos gerando o seu link de pagamento. Aguarde alguns segundos.",
   checkout_em_aberto: "Há um link de pagamento em aberto com o plano atual. Conclua o pagamento ou aguarde o link expirar para trocar de plano.",
   pagamento_em_andamento: "Você já tem um pagamento em andamento. Use o link para concluir.",

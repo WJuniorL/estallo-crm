@@ -13,7 +13,6 @@ describe("profileSchema", () => {
       full_name: "Rafael",
       locale: "pt-BR",
       timezone: "America/Sao_Paulo",
-      avatar_url: null,
     });
     expect(r.success).toBe(true);
   });
@@ -25,25 +24,6 @@ describe("profileSchema", () => {
       timezone: "America/Sao_Paulo",
     });
     expect(r.success).toBe(false);
-  });
-
-  it("rejects invalid avatar_url", () => {
-    const r = profileSchema.safeParse({
-      locale: "pt-BR",
-      timezone: "UTC",
-      avatar_url: "not a url",
-    });
-    expect(r.success).toBe(false);
-  });
-
-  it("coerces empty avatar_url to null", () => {
-    const r = profileSchema.safeParse({
-      locale: "pt-BR",
-      timezone: "UTC",
-      avatar_url: "",
-    });
-    expect(r.success).toBe(true);
-    if (r.success) expect(r.data.avatar_url).toBeNull();
   });
 });
 

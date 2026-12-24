@@ -10,10 +10,15 @@
 import { useState, useTransition } from "react";
 import { toast } from "sonner";
 
-import { Button } from "@/components/ui/button";
-import { Card } from "@/components/ui/card";
+import {
+  Grupo,
+  Linha,
+  NaSecao,
+  Painel,
+  Salvar,
+} from "@/components/configuracoes/PaginaDeConfiguracao";
 import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
+import { Switch } from "@/components/ui/switch";
 import { apiClient } from "@/lib/api/client";
 import type { VisibilityMode } from "@/lib/auth/types";
 import { PRAZO_MAX_MINUTOS, PRAZO_MIN_MINUTOS } from "@/lib/escalacao/devolucao-automatica";
@@ -99,8 +104,8 @@ function Escolha({
     <label
       data-testid={`opcao-${nome}-${valor}`}
       data-marcada={marcado ? "sim" : "nao"}
-      className={`flex cursor-pointer items-start gap-3 rounded-lg border p-3 transition-colors ${
-        marcado ? "border-primary bg-primary/5" : "border-border hover:bg-muted/40"
+      className={`flex cursor-pointer items-start gap-3 px-5 py-4 transition-colors first:rounded-t-[13px] last:rounded-b-[13px] ${
+        marcado ? "bg-(--color-accent-soft)" : "hover:bg-surface-elevated"
       }`}
     >
       <input
@@ -110,12 +115,14 @@ function Escolha({
         checked={marcado}
         onChange={() => onPick(valor)}
         disabled={disabled}
-        className="mt-1 h-4 w-4 shrink-0 accent-primary"
+        className="mt-0.5 h-4 w-4 shrink-0 accent-primary"
         aria-label={titulo}
       />
       <span className="space-y-1">
-        <span className="block text-sm font-medium">{titulo}</span>
-        <span className="block text-xs text-muted-foreground">{corpo}</span>
+        <span className="block text-sm font-semibold">{titulo}</span>
+        <span className="block max-w-[68ch] text-[13px] leading-5 text-muted-foreground">
+          {corpo}
+        </span>
       </span>
     </label>
   );
@@ -152,236 +159,200 @@ export function AtendimentoForm({ initial }: { initial: AtendimentoConfig }) {
   }
 
   return (
-    <form onSubmit={salvar} className="flex max-w-3xl flex-col gap-6" data-testid="form-atendimento">
-      <Card className="space-y-4 p-4">
-        <div>
-          <h2 className="text-sm font-semibold">{t("Quem recebe o cliente novo")}</h2>
-          <p className="text-xs text-muted-foreground">
-            {t("Vale para conversa que chega sem dono.")}
-          </p>
-        </div>
-        <div className="space-y-2">
-          {ROUTING_MODES.map((m) => (
-            <Escolha
-              key={m}
-              nome="modo"
-              valor={m}
-              atual={form.mode}
-              titulo={t(MODO_COPY[m].titulo)}
-              corpo={t(MODO_COPY[m].corpo)}
-              disabled={isPending}
-              onPick={(v) => setForm((f) => ({ ...f, mode: v as RoutingMode }))}
-            />
-          ))}
-        </div>
-
-        {form.mode !== "manual" ? (
-          <div className="grid gap-4 border-t pt-4 sm:grid-cols-2">
-            <div className="space-y-1">
-              <Label htmlFor="max_retries">{t("Tentativas antes de desistir")}</Label>
-              <Input
-                id="max_retries"
-                type="number"
-                min={0}
-                max={20}
-                value={form.max_retries}
+    <form onSubmit={salvar} className="flex flex-col gap-5" data-testid="form-atendimento">
+      <NaSecao id="distribuicao">
+        <Grupo
+          titulo={t("Quem recebe o cliente novo")}
+          descricao={t("Vale para conversa que chega sem dono.")}
+        >
+          <Painel>
+            {ROUTING_MODES.map((m) => (
+              <Escolha
+                key={m}
+                nome="modo"
+                valor={m}
+                atual={form.mode}
+                titulo={t(MODO_COPY[m].titulo)}
+                corpo={t(MODO_COPY[m].corpo)}
                 disabled={isPending}
-                onChange={(e) =>
-                  setForm((f) => ({ ...f, max_retries: Number(e.target.value) }))
-                }
+                onPick={(v) => setForm((f) => ({ ...f, mode: v as RoutingMode }))}
               />
-              <p className="text-xs text-muted-foreground">
-                {t(
-                  "Quando não há ninguém disponível, o sistema tenta de novo mais tarde. Se o prazo acabar, a conversa fica na fila esperando alguém.",
-                )}
-              </p>
-            </div>
-            <div className="space-y-1">
-              <Label htmlFor="backoff_seconds">
-                {t("Espera entre tentativas (segundos)")}
-              </Label>
-              <Input
-                id="backoff_seconds"
-                type="number"
-                min={1}
-                max={3600}
-                value={form.backoff_seconds}
-                disabled={isPending}
-                onChange={(e) =>
-                  setForm((f) => ({ ...f, backoff_seconds: Number(e.target.value) }))
-                }
-              />
-            </div>
-          </div>
-        ) : null}
-      </Card>
+            ))}
+          </Painel>
+          {form.mode !== "manual" ? (
+            <Painel className="mt-3">
+              <Linha
+                titulo={t("Tentativas antes de desistir")}
+                ajuda={t("Quando não há ninguém disponível, o sistema tenta de novo mais tarde. Se o prazo acabar, a conversa fica na fila esperando alguém.")}
+                para="max_retries"
+              >
+                <Input
+                  id="max_retries"
+                  type="number"
+                  min={0}
+                  max={20}
+                  value={form.max_retries}
+                  disabled={isPending}
+                  onChange={(e) => setForm((f) => ({ ...f, max_retries: Number(e.target.value) }))}
+                />
+              </Linha>
+              <Linha titulo={t("Espera entre tentativas (segundos)")} para="backoff_seconds">
+                <Input
+                  id="backoff_seconds"
+                  type="number"
+                  min={1}
+                  max={3600}
+                  value={form.backoff_seconds}
+                  disabled={isPending}
+                  onChange={(e) =>
+                    setForm((f) => ({ ...f, backoff_seconds: Number(e.target.value) }))
+                  }
+                />
+              </Linha>
+            </Painel>
+          ) : null}
+        </Grupo>
 
-      <Card className="space-y-4 p-4">
-        <div>
-          <h2 className="text-sm font-semibold">{t("O que cada atendente enxerga")}</h2>
-          <p className="text-xs text-muted-foreground">
-            {t("Restringe apenas quem tem o papel")} <strong>{t("Atendente")}</strong>.{" "}
-            {t("Gerente e administrador continuam vendo a operação inteira.")}{" "}
-            {t("Vale só para quem não tem departamento nem ajuste individual: esses seguem o que o administrador definiu em Equipe › Departamentos.")}
-          </p>
-        </div>
-        <div className="space-y-2">
-          {VISIBILITY_MODES.map((v) => (
-            <Escolha
-              key={v}
-              nome="visibilidade"
-              valor={v}
-              atual={form.visibility_mode}
-              titulo={t(VISIBILIDADE_COPY[v].titulo)}
-              corpo={t(VISIBILIDADE_COPY[v].corpo)}
-              disabled={isPending}
-              onPick={(x) => setForm((f) => ({ ...f, visibility_mode: x as VisibilityMode }))}
-            />
-          ))}
-        </div>
-
-        {combinacaoMorta ? (
-          <p
-            data-testid="aviso-combinacao-morta"
-            className="rounded-md border border-amber-500/40 bg-amber-50/60 p-3 text-xs dark:bg-amber-900/10"
-          >
-            {t("Com")} <strong>&ldquo;{t("só os seus")}&rdquo;</strong>{" "}
-            {t(
-              "e distribuição manual, ninguém enxerga a fila para pegar — e nenhum cliente é atendido. Ligue o rodízio para que alguém receba.",
-            )}
-          </p>
-        ) : null}
-      </Card>
-
-      <Card className="space-y-4 p-4" data-testid="devolucao-ao-agente">
-        <div>
-          <h2 className="text-sm font-semibold">{t("Quando a pessoa some, a IA volta?")}</h2>
-          <p className="text-xs text-muted-foreground">
-            {t(
-              "Quando alguém assume uma conversa, o agente de IA para de responder nela até ser devolvido. Se ninguém devolve, o cliente que escreve de novo fica sem resposta.",
-            )}
-          </p>
-        </div>
-        <label className="flex cursor-pointer items-start gap-3">
-          <input
-            type="checkbox"
-            data-testid="devolver-sozinho"
-            checked={devolveSozinho}
-            disabled={isPending}
-            onChange={(e) =>
-              setForm((f) => ({ ...f, handoff_return_after_minutes: e.target.checked ? 60 : null }))
-            }
-            className="mt-1 h-4 w-4 shrink-0 accent-primary"
-          />
-          <span className="space-y-1">
-            <span className="block text-sm font-medium">
-              {t("Devolver ao agente sozinho depois de um tempo sem resposta da equipe")}
-            </span>
-            <span className="block text-xs text-muted-foreground">
+        <Grupo
+          titulo={t("O que cada atendente enxerga")}
+          descricao={
+            <>
+              {t("Restringe apenas quem tem o papel")} <strong>{t("Atendente")}</strong>.{" "}
+              {t("Gerente e administrador continuam vendo a operação inteira.")}{" "}
               {t(
-                "O tempo conta a partir da última ação de uma pessoa na conversa: assumir ou responder pela tela ou pelo celular. Só devolve onde há agente publicado. Desligado, a IA só volta quando alguém clica em Devolver.",
+                "Vale só para quem não tem departamento nem ajuste individual: esses seguem o que o administrador definiu em Equipe › Departamentos.",
               )}
-            </span>
-          </span>
-        </label>
-        {devolveSozinho ? (
-          <div className="max-w-xs space-y-1 border-t pt-4">
-            <Label htmlFor="handoff_return_after_minutes">{t("Minutos sem resposta da equipe")}</Label>
-            <Input
-              id="handoff_return_after_minutes"
-              type="number"
-              min={PRAZO_MIN_MINUTOS}
-              max={PRAZO_MAX_MINUTOS}
-              value={form.handoff_return_after_minutes ?? 60}
-              disabled={isPending}
-              onChange={(e) =>
-                setForm((f) => ({ ...f, handoff_return_after_minutes: Number(e.target.value) }))
-              }
-            />
-            <p className="text-xs text-muted-foreground">
-              {t("Entre 5 minutos e 24 horas. Sessenta minutos é a ordem de grandeza de um atendimento humano.")}
+            </>
+          }
+        >
+          <Painel>
+            {VISIBILITY_MODES.map((v) => (
+              <Escolha
+                key={v}
+                nome="visibilidade"
+                valor={v}
+                atual={form.visibility_mode}
+                titulo={t(VISIBILIDADE_COPY[v].titulo)}
+                corpo={t(VISIBILIDADE_COPY[v].corpo)}
+                disabled={isPending}
+                onPick={(x) => setForm((f) => ({ ...f, visibility_mode: x as VisibilityMode }))}
+              />
+            ))}
+          </Painel>
+          {combinacaoMorta ? (
+            <p
+              data-testid="aviso-combinacao-morta"
+              className="mt-3 rounded-[10px] border border-warning bg-warning-bg p-3 text-[13px] text-warning-fg"
+            >
+              {t("Com")} <strong>&ldquo;{t("só os seus")}&rdquo;</strong>{" "}
+              {t(
+                "e distribuição manual, ninguém enxerga a fila para pegar — e nenhum cliente é atendido. Ligue o rodízio para que alguém receba.",
+              )}
             </p>
-          </div>
-        ) : null}
-      </Card>
+          ) : null}
+        </Grupo>
+      </NaSecao>
 
-      <Card className="space-y-4 p-4" data-testid="silencio-apos-resposta-pelo-celular">
-        <div>
-          <h2 className="text-sm font-semibold">
-            {t("Quando alguém responde pelo celular, a IA espera quanto tempo?")}
-          </h2>
-          <p className="text-xs text-muted-foreground">
-            {t(
-              "Quando alguém da equipe responde o cliente direto pelo celular, fora do sistema, o agente de IA fica calado naquela conversa por este tempo. Cada nova resposta pelo celular recomeça a contagem.",
-            )}
-          </p>
-        </div>
-        <div className="max-w-xs space-y-1">
-          <Label htmlFor="manual_reply_silence_minutes">
-            {t("Minutos de silêncio da IA depois de uma resposta pelo celular")}
-          </Label>
-          <Input
-            id="manual_reply_silence_minutes"
-            type="number"
-            min={PRAZO_MIN_MINUTOS}
-            max={PRAZO_MAX_MINUTOS}
-            value={form.manual_reply_silence_minutes ?? PRAZO_PADRAO_DO_SILENCIO_MINUTOS}
-            disabled={isPending}
-            onChange={(e) =>
-              setForm((f) => ({ ...f, manual_reply_silence_minutes: Number(e.target.value) }))
-            }
-          />
-          <p className="text-xs text-muted-foreground">
-            {t(
-              "Entre 5 minutos e 24 horas. O padrão é 60. Quem atende o dia inteiro pelo celular costuma preferir um prazo curto, como 15, para a IA voltar a responder entre um atendimento e outro.",
-            )}
-          </p>
-        </div>
-      </Card>
+      <NaSecao id="ia">
+        <Grupo
+          titulo={t("Quando a pessoa some, a IA volta?")}
+          descricao={t("Quando alguém assume uma conversa, o agente de IA para de responder nela até ser devolvido. Se ninguém devolve, o cliente que escreve de novo fica sem resposta.")}
+          data-testid="devolucao-ao-agente"
+        >
+          <Painel>
+            <Linha
+              titulo={t("Devolver ao agente sozinho depois de um tempo sem resposta da equipe")}
+              ajuda={t("O tempo conta a partir da última ação de uma pessoa na conversa: assumir ou responder pela tela ou pelo celular. Só devolve onde há agente publicado. Desligado, a IA só volta quando alguém clica em Devolver.")}
+              para="devolver-sozinho"
+              controle="chave"
+            >
+              <Switch
+                id="devolver-sozinho"
+                data-testid="devolver-sozinho"
+                checked={devolveSozinho}
+                disabled={isPending}
+                onCheckedChange={(ligado) =>
+                  setForm((f) => ({ ...f, handoff_return_after_minutes: ligado ? 60 : null }))
+                }
+              />
+            </Linha>
+            {devolveSozinho ? (
+              <Linha
+                titulo={t("Minutos sem resposta da equipe")}
+                ajuda={t("Entre 5 minutos e 24 horas. Sessenta minutos é a ordem de grandeza de um atendimento humano.")}
+                para="handoff_return_after_minutes"
+              >
+                <Input
+                  id="handoff_return_after_minutes"
+                  type="number"
+                  min={PRAZO_MIN_MINUTOS}
+                  max={PRAZO_MAX_MINUTOS}
+                  value={form.handoff_return_after_minutes ?? 60}
+                  disabled={isPending}
+                  onChange={(e) =>
+                    setForm((f) => ({ ...f, handoff_return_after_minutes: Number(e.target.value) }))
+                  }
+                />
+              </Linha>
+            ) : null}
+          </Painel>
+        </Grupo>
 
-      <Card className="space-y-4 p-4" data-testid="conversa-fica-com-quem-atendeu">
-        <div>
-          <h2 className="text-sm font-semibold">
-            {t("Conversa encerrada volta para quem atendeu?")}
-          </h2>
-          <p className="text-xs text-muted-foreground">
-            {t(
-              "Responder pelo Inbox numa conversa sem responsável sempre a passa para quem respondeu. Desligado, a conversa encerrada que recebe mensagem nova volta para a fila.",
-            )}
-          </p>
-        </div>
-        <label className="flex cursor-pointer items-start gap-3">
-          <input
-            type="checkbox"
-            data-testid="fica-com-quem-atendeu"
-            checked={form.conversation_stays_with_attendant}
-            disabled={isPending}
-            onChange={(e) =>
-              setForm((f) => ({ ...f, conversation_stays_with_attendant: e.target.checked }))
-            }
-            className="mt-1 h-4 w-4 shrink-0 accent-primary"
-          />
-          <span className="space-y-1">
-            <span className="block text-sm font-medium">{t("A conversa fica com quem atendeu")}</span>
-            <span className="block text-xs text-muted-foreground">
-              {t(
-                "Quando o cliente escreve numa conversa encerrada, ela volta direto para o último atendente, sem passar pela distribuição, se ele ainda faz parte da equipe.",
-              )}
-            </span>
-          </span>
-        </label>
-      </Card>
+        <Grupo
+          titulo={t("Quando alguém responde pelo celular, a IA espera quanto tempo?")}
+          descricao={t("Quando alguém da equipe responde o cliente direto pelo celular, fora do sistema, o agente de IA fica calado naquela conversa por este tempo. Cada nova resposta pelo celular recomeça a contagem.")}
+          data-testid="silencio-apos-resposta-pelo-celular"
+        >
+          <Painel>
+            <Linha
+              titulo={t("Minutos de silêncio da IA depois de uma resposta pelo celular")}
+              ajuda={t("Entre 5 minutos e 24 horas. O padrão é 60. Quem atende o dia inteiro pelo celular costuma preferir um prazo curto, como 15, para a IA voltar a responder entre um atendimento e outro.")}
+              para="manual_reply_silence_minutes"
+            >
+              <Input
+                id="manual_reply_silence_minutes"
+                type="number"
+                min={PRAZO_MIN_MINUTOS}
+                max={PRAZO_MAX_MINUTOS}
+                value={form.manual_reply_silence_minutes ?? PRAZO_PADRAO_DO_SILENCIO_MINUTOS}
+                disabled={isPending}
+                onChange={(e) =>
+                  setForm((f) => ({ ...f, manual_reply_silence_minutes: Number(e.target.value) }))
+                }
+              />
+            </Linha>
+          </Painel>
+        </Grupo>
 
-      <div className="flex items-center gap-3">
-        <Button type="submit" disabled={isPending || !sujo} carregando={isPending}>
-          {isPending ? t("Salvando…") : t("Salvar")}
-        </Button>
-        {sujo ? (
-          <span className="text-xs text-muted-foreground">
-            {t("Há mudanças não salvas.")}
-          </span>
-        ) : null}
-      </div>
+        <Grupo
+          titulo={t("Conversa encerrada volta para quem atendeu?")}
+          descricao={t("Responder pelo Inbox numa conversa sem responsável sempre a passa para quem respondeu. Desligado, a conversa encerrada que recebe mensagem nova volta para a fila.")}
+          data-testid="conversa-fica-com-quem-atendeu"
+        >
+          <Painel>
+            <Linha
+              titulo={t("A conversa fica com quem atendeu")}
+              ajuda={t("Quando o cliente escreve numa conversa encerrada, ela volta direto para o último atendente, sem passar pela distribuição, se ele ainda faz parte da equipe.")}
+              para="fica-com-quem-atendeu"
+              controle="chave"
+            >
+              <Switch
+                id="fica-com-quem-atendeu"
+                data-testid="fica-com-quem-atendeu"
+                checked={form.conversation_stays_with_attendant}
+                disabled={isPending}
+                onCheckedChange={(ligado) =>
+                  setForm((f) => ({ ...f, conversation_stays_with_attendant: ligado }))
+                }
+              />
+            </Linha>
+          </Painel>
+        </Grupo>
+      </NaSecao>
+
+      <NaSecao id={["distribuicao", "ia"]}>
+        <Salvar salvando={isPending} sujo={sujo} />
+      </NaSecao>
     </form>
   );
 }

@@ -10,7 +10,7 @@ date: 2026-04-28
 
 # 03 — Screen Inventory
 
-> Tabela exaustiva de todas as telas mapeadas. Cada linha = uma tela única. Estados explícitos por tela. Total 95 telas. Componentes-chave referenciados pelos Sub-PRDs.
+> Tabela exaustiva de todas as telas mapeadas. Cada linha = uma tela única. Estados explícitos por tela. Total 93 telas. Componentes-chave referenciados pelos Sub-PRDs.
 
 > **Este doc é um PLANO, não um mapa do que existe.** Foi escrito em 2026-04-28 e a
 > construção divergiu dele nos dois sentidos. O que o plano previu e ainda não existe, e o
@@ -144,7 +144,7 @@ date: 2026-04-28
 | 61  | `/app/lgpd/redact`        | P3 admin | default, search-contact, confirm-irreversible, processing | `<RedactWizard>`                                          | —   | P0   |
 | 62  | `/app/lgpd/consent`       | P3 admin | default, audit-trail                                      | `<ConsentDashboard>`                                      | —   | P1   |
 
-## L. App tenant — Settings (10 telas)
+## L. App tenant — Settings (9 telas)
 
 | #   | Path                              | Persona  | Estados                                                               | Componentes                                         | RT  | Prio         |
 | --- | --------------------------------- | -------- | --------------------------------------------------------------------- | --------------------------------------------------- | --- | ------------ |
@@ -155,22 +155,13 @@ date: 2026-04-28
 | 67  | `/app/settings/security/sessions` | todos    | default, revoke-confirm                                               | `<ActiveSessionsList>`                              | —   | P1           |
 | 68  | `/app/settings/tenant`            | P3 admin | default, edit                                                         | `<TenantSettingsForm>`                              | —   | P1           |
 | 69  | `/app/settings/tenant/vocabulary` | manager+ | default, edit, propagating                                            | `<VocabularyEditor>`                                | —   | P1           |
-| 70  | `/app/settings/marca`             | P3 admin | default, prévia-ao-digitar, hex-inválido (Salvar desabilitado), salvo | `app/app/settings/marca/_form.tsx` + `<TiraDeTons>` | —   | **entregue** |
 | 71  | `/app/settings/api-tokens`        | P3 admin | default, create-once-shown, revoked                                   | `<APITokensList>`, `<TokenRevealDialog>`            | —   | P1           |
 | 72  | `/app/settings/billing`           | P3 admin | default (Fase 2)                                                      | `<BillingDashboard>`                                | —   | P2           |
 
-> **Correção de 2026-08-14 na linha 70.** Ela inventariava `/app/settings/tenant/branding` com
-> `<BrandingForm>` e upload de logo. **Essa rota nunca existiu**, e quem a procurasse concluiria
-> que a tela sumiu. O que foi entregue no épico de marca própria são **duas** telas, e elas
-> respondem a perguntas diferentes: `/app/settings/marca` (acima) é a marca da **organização** —
-> nome + cor, editável pelo admin do tenant; **`/admin/marca`** é a marca da **instalação**, é de
-> platform admin e por isso pertence à seção M, não a esta (linha **90**).
->
-> A dívida que essa nota declarava — "`/admin/marca` sem linha numerada porque a seção M diz 15
-> telas e tem 17" — **foi paga em 2026-08-14** (`214f47f0`), com a passada no inventário inteiro
-> que ela pedia. O que a passada achou está na [Reconciliação com o disco](#reconciliação-com-o-disco).
+> As telas de marca (`/app/settings/marca` e `/admin/marca`, linhas 70 e 90) foram removidas em
+> 24/12/2026: a marca do produto é fixa.
 
-## M. Super-admin (`/admin`) (18 telas)
+## M. Super-admin (`/admin`) (17 telas)
 
 | #   | Path                            | Persona | Estados                                                                                                   | Componentes                                                             | RT  | Prio         |
 | --- | ------------------------------- | ------- | --------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------- | --- | ------------ |
@@ -191,7 +182,6 @@ date: 2026-04-28
 | 87  | `/admin/usage`                  | P2      | default, top-consumers                                                                                    | `<PlatformUsage>`                                                       | —   | P1           |
 | 88  | `/admin/users`                  | P2      | default, search                                                                                           | `<UsersTable cross-tenant>`                                             | —   | P1           |
 | 89  | `/admin/platform-admins`        | P2      | default (read-only)                                                                                       | `<PlatformAdminsList>`                                                  | —   | P2           |
-| 90  | `/admin/marca`                  | P2      | default, prévia-ao-digitar, hex-inválido (Salvar desabilitado), salvo, degrade-registrado (`fallback_at`) | `app/admin/(protected)/marca/_form.tsx`, `_estado.tsx` + `<TiraDeTons>` | —   | **entregue** |
 
 ## N. Telas de erro globais (5 telas)
 
@@ -209,13 +199,13 @@ Contados, não estimados. Os `~` saíram: os números abaixo são derivados das 
 por `scripts/inventario-de-telas.ts` e vigiados por `tests/unit/inventario-de-telas.test.ts`
 — mexer numa tabela sem mexer aqui reprova o `verify`.
 
-- **Total de telas únicas**: 95 (algumas têm sub-states relevantes mas mesma rota)
+- **Total de telas únicas**: 93 (algumas têm sub-states relevantes mas mesma rota)
 - **P0** (semana 1–4): 41 telas
 - **P1** (semana 5–8): 46 telas
 - **P2** (Fase 1.5+): 6 telas
-- **Entregues** fora da escala de prioridade (marcadas `**entregue**`): 2 telas
+- **Entregues** fora da escala de prioridade (marcadas `**entregue**`): 0 telas
 - **Realtime obrigatório**: 27 telas
-- **Cross-tenant (super-admin)**: 18 telas
+- **Cross-tenant (super-admin)**: 17 telas
 
 ## Reconciliação com o disco
 
@@ -223,7 +213,7 @@ por `scripts/inventario-de-telas.ts` e vigiados por `tests/unit/inventario-de-te
 (rotas do disco = `app/**/page.tsx`, com `(grupo)` removido; nome de segmento dinâmico
 ignorado na comparação, porque o plano escreve `[conversationId]` onde o disco tem `[id]`).
 
-O plano tem **95** linhas; o disco tem **92** páginas; e a interseção é menor que os dois:
+O plano tem **93** linhas; o disco tem **92** páginas; e a interseção é menor que os dois:
 **42 linhas do plano nunca foram construídas** e **42 páginas existem sem linha no plano**.
 Isso não é defeito do produto — é o que acontece com um plano de 2026-04-28 depois de quatro
 meses de construção. É defeito quando ninguém escreve, e era esse o estado até esta passada.

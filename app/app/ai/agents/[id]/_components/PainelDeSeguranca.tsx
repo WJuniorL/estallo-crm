@@ -107,7 +107,7 @@ function Conferencia({
                   ? t("carregando…")
                   : estado.escolha === null
                     ? c.escolha.consultaModelo
-                      ? `${estado.efetivo ? t("Ligada") : t("Desligada")} ${t("— vem da configuração do servidor")}`
+                      ? `${estado.efetivo ? t("Ligada") : t("Desligada")} ${t("— padrão do sistema")}`
                       : estado.efetivo
                         ? t("Ligada")
                         : t("Desligada")

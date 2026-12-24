@@ -153,12 +153,8 @@ then push again; a `--force` on your side would erase what was pushed from our s
 option off, the fix goes to a branch of ours. In both paths, the work that is yours lands with
 you as its author.
 
-**Your installation's brand is not changed by editing code.** Do not change `DEFAULT_APP_NAME` in
-`lib/branding.ts`, nor the titles in `app/`. The database rules (`platform_branding`,
-`organizations.settings.branding`), `APP_NAME` in `.env` is the seed that `install.sh` asks for,
-and the rest is the **Settings › Brand** screen. Full recipe in [`docs/white-label.md`](docs/white-label.md).
-Editing the constant changes the PRODUCT's default — and your brand disappears on the next `git pull`, which is the
-practical reason the supported path is better for you too.
+**The brand is fixed.** The product is Estallo CRM for every company; do not change
+`DEFAULT_APP_NAME` in `lib/branding.ts` nor the titles in `app/`. There is no brand screen or variable.
 
 And about the `pnpm test:e2e` in the DoD: running the full suite requires Docker, a seeded database and local
 WAHA. **We do not hold external PRs on it** — send what you managed to prove (unit + description of

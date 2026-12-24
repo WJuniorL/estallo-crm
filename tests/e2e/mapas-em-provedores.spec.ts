@@ -59,7 +59,7 @@ test.describe("Mapas em Provedores", () => {
     await admin.from("map_provider_credentials").delete().eq("organization_id", c.org_id);
 
     await loginComTotp(page, c.users.admin!.email, c.password);
-    await page.goto("/app/settings/tenant");
+    await page.goto("/app/settings/tenant?secao=mapas");
     const cartao = page.getByTestId("cartao-de-mapas");
     await cartao.scrollIntoViewIfNeeded({ timeout: 60_000 });
     await expect(cartao.getByTestId("mapas-estado")).toHaveText("Sem chave", { timeout: 30_000 });

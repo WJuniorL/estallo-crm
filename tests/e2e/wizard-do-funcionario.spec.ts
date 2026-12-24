@@ -258,7 +258,7 @@ test.describe("o wizard monta um funcionário", () => {
     await expect(page.getByText("obrigatória").first()).toBeVisible();
 
     // E o que a instalação trouxe fica à vista, para a troca não parecer mágica.
-    await expect(corpo).toContainText(/O que veio na instalação \(.+\)/);
+    await expect(corpo).toContainText(/O que veio pronto \(.+\)/);
   });
 
   test("dá para trocar por um modelo pronto sem depender de IA nenhuma", async ({ page }) => {

@@ -168,7 +168,7 @@ describe("4B — turno sem a chave de IA da instalação", () => {
 
     // 1. erro CLARO e instrutivo (nunca stack críptico)
     expect(turnError).not.toBeNull();
-    expect(turnError!.message).toMatch(/não está configurada nesta instalação/);
+    expect(turnError!.message).toMatch(/está indisponível agora/);
     // a organização lê esta mensagem: sem nome de provedor nem de variável
     expect(turnError!.message).not.toMatch(/anthropic|openai|_API_KEY/i);
 
@@ -178,7 +178,7 @@ describe("4B — turno sem a chave de IA da instalação", () => {
       [job.id],
     );
     expect(jobs[0]!.status).toBe("dead");
-    expect(jobs[0]!.last_error).toMatch(/não está configurada/);
+    expect(jobs[0]!.last_error).toMatch(/está indisponível agora/);
 
     // 3. trilha humana: inbox item crítico
     const { rows: inbox } = await pool.query(

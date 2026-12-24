@@ -153,7 +153,7 @@ test.describe("chamada de voz — o estado em que toda instalação começa", ()
     // Sem o serviço, nenhum clique nesta tela resolve. A tela diz isso em vez
     // de oferecer um botão que falharia.
     await expect(
-      page.getByText(/Este servidor não tem a chamada de voz instalada/),
+      page.getByText(/A chamada de voz ainda não está disponível na sua conta/),
     ).toBeVisible();
     await expect(
       page.getByRole("button", { name: /Ligar chamada de voz/ }),

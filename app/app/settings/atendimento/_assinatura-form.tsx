@@ -7,10 +7,9 @@
 import { useState, useTransition } from "react";
 import { toast } from "sonner";
 
-import { Button } from "@/components/ui/button";
-import { Card } from "@/components/ui/card";
+import { Grupo, Linha, Painel, Salvar } from "@/components/configuracoes/PaginaDeConfiguracao";
 import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
+import { Switch } from "@/components/ui/switch";
 import { apiClient } from "@/lib/api/client";
 import { useT } from "@/hooks/i18n/useT";
 
@@ -54,50 +53,45 @@ export function AssinaturaForm({ initial }: { initial: AssinaturaConfig }) {
   ];
 
   return (
-    <form onSubmit={salvar} className="flex max-w-3xl flex-col gap-4" data-testid="form-assinatura">
-      <Card className="space-y-4 p-4">
-        <div>
-          <h2 className="text-sm font-semibold">{t("Quem fala aparece na mensagem?")}</h2>
-          <p className="text-xs text-muted-foreground">
-            {t(
-              "Ligado, a mensagem enviada ao cliente mostra em negrito, na primeira linha, o nome de quem escreveu. O histórico do CRM guarda o texto original. Campanhas, lembretes e integrações por token não levam assinatura.",
-            )}
-          </p>
-        </div>
-        {opcoes.map((o) => (
-          <label key={o.chave} className="flex cursor-pointer items-start gap-3">
-            <input
-              type="checkbox"
-              data-testid={`assinatura-${o.chave}`}
-              checked={form[o.chave]}
+    <form onSubmit={salvar} className="flex flex-col gap-5" data-testid="form-assinatura">
+      <Grupo
+        titulo={t("Quem fala aparece na mensagem?")}
+        descricao={t("Ligado, a mensagem enviada ao cliente mostra em negrito, na primeira linha, o nome de quem escreveu. O histórico do CRM guarda o texto original. Campanhas, lembretes e integrações por token não levam assinatura.")}
+      >
+        <Painel>
+          {opcoes.map((o) => (
+            <Linha
+              key={o.chave}
+              titulo={t(o.titulo)}
+              ajuda={t(o.corpo)}
+              para={`assinatura-${o.chave}`}
+              controle="chave"
+            >
+              <Switch
+                id={`assinatura-${o.chave}`}
+                data-testid={`assinatura-${o.chave}`}
+                checked={form[o.chave]}
+                disabled={isPending}
+                onCheckedChange={(ligado) => setForm((f) => ({ ...f, [o.chave]: ligado }))}
+              />
+            </Linha>
+          ))}
+          <Linha
+            titulo={t("Nome da IA")}
+            ajuda={t("Sem asteriscos nem quebra de linha.")}
+            para="assinatura-nome-ia"
+          >
+            <Input
+              id="assinatura-nome-ia"
+              value={form.nome_ia}
+              maxLength={120}
               disabled={isPending}
-              onChange={(e) => setForm((f) => ({ ...f, [o.chave]: e.target.checked }))}
-              className="mt-1 h-4 w-4 shrink-0 accent-primary"
+              onChange={(e) => setForm((f) => ({ ...f, nome_ia: e.target.value }))}
             />
-            <span className="space-y-1">
-              <span className="block text-sm font-medium">{t(o.titulo)}</span>
-              <span className="block text-xs text-muted-foreground">{t(o.corpo)}</span>
-            </span>
-          </label>
-        ))}
-        <div className="max-w-sm space-y-1">
-          <Label htmlFor="assinatura-nome-ia">{t("Nome da IA")}</Label>
-          <Input
-            id="assinatura-nome-ia"
-            value={form.nome_ia}
-            maxLength={120}
-            disabled={isPending}
-            onChange={(e) => setForm((f) => ({ ...f, nome_ia: e.target.value }))}
-          />
-          <p className="text-xs text-muted-foreground">{t("Sem asteriscos nem quebra de linha.")}</p>
-        </div>
-      </Card>
-      <div className="flex items-center gap-3">
-        <Button type="submit" disabled={isPending || !sujo} carregando={isPending}>
-          {isPending ? t("Salvando…") : t("Salvar assinatura")}
-        </Button>
-        {sujo ? <span className="text-xs text-muted-foreground">{t("Há mudanças não salvas.")}</span> : null}
-      </div>
+          </Linha>
+        </Painel>
+      </Grupo>
+      <Salvar salvando={isPending} sujo={sujo} rotulo={t("Salvar assinatura")} />
     </form>
   );
 }

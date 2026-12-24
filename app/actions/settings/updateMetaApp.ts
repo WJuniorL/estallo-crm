@@ -223,7 +223,7 @@ export async function updateMetaApp(input: MetaAppInput): Promise<UpdateMetaAppR
       return {
         ok: false,
         error:
-          "cifra indisponível nesta instalação (GUC app.nuvemshop_oauth_key ausente) — o segredo não foi gravado",
+          "Não foi possível proteger o segredo agora, por isso ele não foi gravado. Fale com o suporte.",
       };
     }
     valores.app_secret_encrypted = cifrado;
@@ -238,7 +238,7 @@ export async function updateMetaApp(input: MetaAppInput): Promise<UpdateMetaAppR
       return {
         ok: false,
         error:
-          "cifra indisponível nesta instalação (GUC app.nuvemshop_oauth_key ausente) — o verify token não foi gravado",
+          "Não foi possível proteger o verify token agora, por isso ele não foi gravado. Fale com o suporte.",
       };
     }
     valores.verify_token_encrypted = cifrado;
@@ -280,7 +280,7 @@ export async function rotacionarVerifyTokenDaMeta(): Promise<UpdateMetaAppResult
     return {
       ok: false,
       error:
-        "cifra indisponível nesta instalação (GUC app.nuvemshop_oauth_key ausente) — o verify token não foi gravado",
+        "Não foi possível proteger o verify token agora, por isso ele não foi gravado. Fale com o suporte.",
     };
   }
 

@@ -350,8 +350,7 @@ O resultado não é sucesso se HTTPS, `/app`, saúde ou memória falharem.
 Living System Checklist: o commit e a configuração alimentam a stack; ela
 alimenta aplicação, worker e scheduler. Os recibos de atualização existentes
 aparecem na tela de atualização; falhas ficam no log do host e no run da tela.
-O cron do agente é o próximo passo para pedido pendente. Marca é fixa na plataforma,
-com política visível em `/admin/marca`. A continuidade IA/humano existente permanece
+O cron do agente é o próximo passo para pedido pendente. Marca é fixa na plataforma. A continuidade IA/humano existente permanece
 no worker e no inbox; esta mudança é infraestrutura. Falha de rollout impede
 o commit novo de virar estado instalado e aciona recuperação do conjunto anterior.
 

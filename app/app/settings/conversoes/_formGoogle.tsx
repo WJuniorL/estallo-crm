@@ -50,7 +50,6 @@ export function FormularioDeConversoesGoogle({
   estado,
   idioma,
   configurado,
-  falta,
   dataManagerConfigurado = false,
   podeCriarAcao = false,
 }: {
@@ -60,8 +59,6 @@ export function FormularioDeConversoesGoogle({
   idioma: Idioma;
   /** A instalação tem as três variáveis do Google Ads? Ver `config.ts`. */
   configurado: boolean;
-  /** O que falta, PELO NOME — para a tela dizer em vez de só esconder o botão. */
-  falta: string[];
   dataManagerConfigurado?: boolean;
 }) {
   const t = (texto: string) => traduzir(texto, idioma);
@@ -113,9 +110,7 @@ export function FormularioDeConversoesGoogle({
    * Sem as credenciais da INSTALAÇÃO, o botão não existe — mesmo quando a
    * organização já conectou antes: sem elas o envio recusa toda venda
    * (`conversions.ts`), e mostrar o formulário diria que está tudo de pé. O
-   * molde é o cartão da Agenda (`CartaoDaConexaoGoogle`): não é "você não
-   * pode", é "esta instalação ainda não tem", e quem lê pode repassar o que
-   * falta a quem instalou.
+   * texto manda ao suporte: variável de servidor não é assunto de quem assina.
    */
   if (!configurado) {
     return (
@@ -132,17 +127,7 @@ export function FormularioDeConversoesGoogle({
           )}
           <p className="text-sm text-muted-foreground">
             {t(
-              "Enviar conversões para o Google Ads ainda não está disponível nesta instalação — não é nada que você tenha feito. Quem instalou o sistema precisa configurar",
-            )}
-            {falta.length > 0 ? (
-              <>
-                {" "}
-                <span data-testid="google-ads-o-que-falta" className="font-mono text-xs">
-                  {falta.join(` ${t("e")} `)}
-                </span>
-              </>
-            ) : (
-              ` ${t("as credenciais")}`
+              "O envio de conversões para o Google Ads ainda não está disponível. Fale com o suporte para liberar.",
             )}
           </p>
         </div>

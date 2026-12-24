@@ -61,12 +61,3 @@ export function configuracaoDoGoogleAds(
 export function googleAdsEstaConfigurado(api: ApiDeConversaoGoogle = "google_ads"): boolean {
   return configuracaoDoGoogleAds(api) !== null;
 }
-
-/** O que falta, pelo nome — para a tela dizer em vez de só desabilitar o botão. */
-export function faltaParaConectarOGoogleAds(api: ApiDeConversaoGoogle = "google_ads"): string[] {
-  if (googleAdsEstaConfigurado(api)) return [];
-  return VARIAVEIS_DO_GOOGLE_ADS.filter(
-    (nome) =>
-      !(api === "data_manager" && nome === "GOOGLE_ADS_DEVELOPER_TOKEN") && !texto(env[nome]),
-  );
-}

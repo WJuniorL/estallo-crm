@@ -65,7 +65,7 @@ export async function carregarComportamentoDaInstalacao(): Promise<Comportamento
       // Fora da deduplicação de `fetch` do Next dentro de um render: sem o `signal`,
       // uma 2ª leitura do MESMO render, feita depois de uma escrita ter invalidado o
       // memo, recebe a resposta de ANTES dela e a memoiza. O porquê inteiro está em
-      // `lerLinha` de `lib/branding/instalacao.ts` (#1218). Nunca é abortado.
+      // leitura com prazo da #1218. Nunca é abortado.
       .abortSignal(new AbortController().signal)
       .maybeSingle();
 

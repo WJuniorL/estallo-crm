@@ -78,12 +78,12 @@ export interface AnuncioDaTranscricao {
  * precisa de tradução: `tests/unit/i18n-provedores-e-pontos.test.ts` cobra.
  */
 export const MOTIVOS_DA_TRANSCRICAO = {
-  servicoDaInstalacao: "o serviço de transcrição desta instalação ouve os áudios",
-  chaveOpenai: "a transcrição padrão desta instalação ouve os áudios",
-  modeloDaOrganizacao: "a inteligência artificial desta instalação ouve os áudios",
-  semModeloDeConversa: "a transcrição de áudio não está configurada nesta instalação",
-  modeloSemAudio: "a inteligência artificial desta instalação não transcreve áudio",
-  ninguem: "não há quem transcreva áudio nesta instalação",
+  servicoDaInstalacao: "o serviço de transcrição da plataforma ouve os áudios",
+  chaveOpenai: "a transcrição padrão da plataforma ouve os áudios",
+  modeloDaOrganizacao: "a inteligência artificial da plataforma ouve os áudios",
+  semModeloDeConversa: "a transcrição de áudio está indisponível agora",
+  modeloSemAudio: "a inteligência artificial da plataforma não transcreve áudio",
+  ninguem: "a transcrição de áudio está indisponível agora",
 } as const;
 
 /** O modelo de CONVERSA da organização, já resolvido pelo worker. */

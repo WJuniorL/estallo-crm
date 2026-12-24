@@ -43,7 +43,7 @@
  *
  * ─── O memo mora em `globalThis` ────────────────────────────────────────────
  *
- * Pelo mesmo motivo medido em `lib/branding/instalacao.ts`: um `let` de arquivo
+ * Por que não: um `let` de arquivo
  * é por INSTÂNCIA DE MÓDULO, e o Next instancia este módulo duas vezes no mesmo
  * processo — um runtime para `route.js` e outro para `page.js`. Aqui isso não é
  * teórico: quem GRAVA é uma server action (runtime de página) e um dos pontos
@@ -205,7 +205,7 @@ async function lerModo(): Promise<ModoDeCadastro | null> {
       // Fora da deduplicação de `fetch` do Next dentro de um render: sem o `signal`,
       // uma 2ª leitura do MESMO render, feita depois de uma escrita ter invalidado o
       // memo, recebe a resposta de ANTES dela e a memoiza. O porquê inteiro está em
-      // `lerLinha` de `lib/branding/instalacao.ts` (#1218). Nunca é abortado.
+      // leitura com prazo da #1218. Nunca é abortado.
       .abortSignal(new AbortController().signal)
       .maybeSingle();
 

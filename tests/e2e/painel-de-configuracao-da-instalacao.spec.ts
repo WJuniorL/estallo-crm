@@ -97,7 +97,7 @@ test.describe("Painel de configuração da instalação", () => {
       await expect(porta, "a porta do modo administrador não aparece no menu").toBeVisible();
       // O rótulo tem de ANUNCIAR o que é. "Gerenciar organizações" era o defeito.
       await expect(porta).toContainText(/modo administrador/i);
-      await expect(porta).toContainText(/configurar este servidor/i);
+      await expect(porta).toContainText(/administrar a plataforma/i);
 
       await porta.click();
       await expect(page).toHaveURL(/\/admin/);

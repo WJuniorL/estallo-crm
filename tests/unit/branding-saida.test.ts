@@ -9,7 +9,6 @@ const legado = vi.hoisted(() => ({
   }),
   suporte: vi.fn(),
 }));
-vi.mock("@/lib/branding/instalacao", () => ({ marcaDaInstalacao: legado.ler }));
 vi.mock("@/lib/supabase/admin", () => ({ createAdminClient: legado.ler }));
 vi.mock("@/lib/instalacao/config", () => ({ valorDaInstalacao: legado.suporte }));
 import { marcaDaSaida, emailDeSuporte } from "@/lib/branding/saida";

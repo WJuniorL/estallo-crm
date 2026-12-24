@@ -255,8 +255,7 @@ nenhuma afirmação sobre "os testes passam" pôde ser verificada por execução
 `IMPERSONATE_COOKIE_SECRET`, `INTERNAL_CRON_SECRET`, `LGPD_SIGNING_KEY`
 (mais `LGPD_DPO_EMAIL`, `LGPD_EXPORT_EXPIRES_HOURS`, `NUVEMSHOP_ENABLED`).
 Quem instala numa VPS não descobre que precisa delas até algo falhar. Viola o item 9 do DoD.
-O template ganhou vars de white-label (`APP_NAME`, `APP_LOGO_URL`) recentemente, então o
-arquivo está sendo mantido — só não reconciliado contra `lib/env.ts`.
+O arquivo está sendo mantido — só não reconciliado contra `lib/env.ts`.
 
 Inverso, e menos grave: `FLYWHEEL_*` e `WATCHDOG_*` estão no template (comentados) e não em
 `lib/env.ts` — lidos direto de `process.env`, portanto sem validação Zod.

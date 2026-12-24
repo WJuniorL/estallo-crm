@@ -4,122 +4,9 @@ import path from "node:path";
 import { describe, expect, it } from "vitest";
 
 import { prefixoDoArquivo } from "@/components/auth/RecoveryCodesPanel";
-import { DEFAULT_APP_NAME, resolveBranding } from "@/lib/branding";
+import { DEFAULT_APP_NAME } from "@/lib/branding";
 
 const RAIZ = process.cwd();
-
-describe("resolveBranding", () => {
-  it("cai no padrão quando não há marca configurada", () => {
-    expect(resolveBranding(undefined, undefined)).toEqual({
-      name: DEFAULT_APP_NAME,
-      logoUrl: null,
-      initial: "E",
-    });
-  });
-
-  it("trata string vazia e só-espaços como ausência de marca", () => {
-    // `install.sh` grava a chave declarada mesmo quando o operador não responde
-    // (APP_NAME=), então "vazio" chega como string — não como undefined. Tratar
-    // isso como marca válida deixaria a interface sem nome nenhum.
-    expect(resolveBranding("", "").name).toBe(DEFAULT_APP_NAME);
-    expect(resolveBranding("   ", "   ").name).toBe(DEFAULT_APP_NAME);
-    expect(resolveBranding("   ", "   ").logoUrl).toBeNull();
-  });
-
-  it("usa a marca configurada e deriva a inicial", () => {
-    const b = resolveBranding("  Vendas Turbo  ", "  https://cdn.exemplo.com/logo.svg  ");
-    expect(b.name).toBe("Vendas Turbo");
-    expect(b.logoUrl).toBe("https://cdn.exemplo.com/logo.svg");
-    expect(b.initial).toBe("V");
-  });
-
-  it("mantém o nome mas dispensa o logo quando só o nome é configurado", () => {
-    const b = resolveBranding("Acme CRM", undefined);
-    expect(b.name).toBe("Acme CRM");
-    expect(b.logoUrl).toBeNull();
-  });
-
-  it("não parte code point ao derivar a inicial", () => {
-    // `[0]` cru devolveria metade do par substituto e renderizaria caractere
-    // inválido na sidebar recolhida.
-    expect(resolveBranding("🚀 Foguete", null).initial).toBe("🚀");
-    expect(resolveBranding("Ótimo CRM", null).initial).toBe("Ó");
-  });
-});
-
-describe("identidade da plataforma no servidor e navegador", () => {
-  const branding = fs.readFileSync(path.join(RAIZ, "lib/branding.ts"), "utf8");
-  const publicEnvScript = fs.readFileSync(path.join(RAIZ, "app/public-env-script.tsx"), "utf8");
-  const layoutRaiz = fs.readFileSync(path.join(RAIZ, "app/layout.tsx"), "utf8");
-
-  it("não usa prefixo NEXT_PUBLIC_ para a marca", () => {
-    // POR QUE ESTE TESTE EXISTE: a convenção do Next empurra qualquer valor lido
-    // no browser para NEXT_PUBLIC_*, e alguém vai "corrigir" isso um dia. Mas
-    // NEXT_PUBLIC_* é queimada no bundle durante o `next build`, e o self-hoster
-    // roda uma imagem PRÉ-BUILDADA: a marca dele nunca apareceria. O defeito
-    // passaria em typecheck, lint e em toda a suíte, funcionaria em dev e na
-    // Vercel, e falharia apenas na VPS de quem a feature existe para servir.
-    expect(branding).not.toMatch(/NEXT_PUBLIC_APP_(NAME|LOGO_URL)/);
-    expect(publicEnvScript).not.toMatch(/NEXT_PUBLIC_APP_(NAME|LOGO_URL)/);
-  });
-
-  it("injeta a marca em runtime pelo PublicEnvScript", () => {
-    // Sem estas duas chaves no payload, os client components (Sidebar,
-    // AdminSidebar) caem no padrão e só a marca do servidor muda — a instalação
-    // ficaria com o nome do revendedor no título da aba e o nosso na sidebar.
-    //
-    // As duas liam `env.APP_NAME` / `env.APP_LOGO_URL` — o arquivo de instalação
-    // CRU — e a consequência foi medida: `platform_branding.logo_url` e
-    // `MarcaDeSaida.logoUrl` existiam sem nenhum leitor, porque o único render de
-    // logo do produto (`components/shell/Sidebar.tsx`) lê daqui. O operador
-    // salvava um valor que nada mostrava, e a tela dizia "salvo". Passam a vir da
-    // marca RESOLVIDA (banco acima, `.env` embaixo).
-    expect(publicEnvScript).toMatch(/APP_NAME:\s*marca\.name/);
-    expect(publicEnvScript).toMatch(/APP_LOGO_URL:\s*marca\.logoUrl/);
-  });
-
-  it("a marca do payload vem do resolvedor, e não do `.env` por outro nome", () => {
-    // As duas asserções de cima passariam com um `marca` montado ali mesmo a
-    // partir de `env` — o defeito voltaria com outra roupa e o gate ficaria
-    // verde. Estas duas fecham as pontas: nenhuma chave de marca sai de `env`
-    // dentro do script, e quem preenche a prop é o layout raiz, com a MESMA
-    // função que o título da aba e o CSS já usam.
-    expect(publicEnvScript).not.toMatch(/APP_(NAME|LOGO_URL):\s*env\./);
-    expect(layoutRaiz).toMatch(/<PublicEnvScript\s+marca=\{/);
-    expect(layoutRaiz).toMatch(/marcaResolvida\(\)/);
-  });
-
-  it("o layout raiz resolve a marca UMA vez para os quatro consumidores", () => {
-    // Guarda de vacuidade das duas de cima: se `marcaResolvida` deixasse de ser
-    // a fonte da aba ou do CSS, o casamento de `marcaResolvida()` acima
-    // continuaria verdadeiro e mediria um resolvedor que só o script usa — que é
-    // exatamente a divergência ("aba com uma marca, barra com outra") que o
-    // cabeçalho daquela função existe para impedir.
-    expect(
-      layoutRaiz.match(/await marcaResolvida\(\)/g) ?? [],
-      "os quatro consumidores do layout raiz são `generateMetadata` (aba), " +
-        "`EstiloDaMarca` (cor), `MarcaNoNavegador` (`window.__PUBLIC_ENV__`) e " +
-        '`MarcaDosClientComponents` (o contexto que os `"use client"` leem). ' +
-        "Consumidor a mais é legítimo — atualize o número. Consumidor a MENOS " +
-        "significa que alguém voltou a montar a pilha por fora.",
-    ).toHaveLength(4);
-  });
-
-  it("os client components recebem a marca por PROP, não por fonte só-do-navegador", () => {
-    // POR QUE ESTE CASO EXISTE: a asserção `APP_NAME: marca.name` acima ficou
-    // verde enquanto o produto emitia React #418 em 7 de 7 telas de `/app/ai/*`.
-    // Ela mede o que chega ao NAVEGADOR, e o defeito era o outro lado: o SSR de
-    // um `"use client"` não tem `window`, então `branding()` lia `process.env` e
-    // renderizava `<span>` onde o cliente hidratava `<img>`.
-    //
-    // O que fecha a ponta é a marca atravessar por PROP — a mesma rota de
-    // `user`/`activeOrg`. As duas asserções são o par mínimo: o provedor existe
-    // no layout raiz E ele envolve `children` (um provedor montado ao lado, sem
-    // envolver a árvore, deixaria todo consumidor no padrão do produto).
-    expect(layoutRaiz).toMatch(/<MarcaDaInstalacaoProvider\s+marca=\{/);
-    expect(layoutRaiz).toMatch(/<MarcaDosClientComponents>\s*\n\s*<ThemeProvider>\{children\}/);
-  });
-});
 
 describe("nome do arquivo de códigos de recuperação", () => {
   // Este arquivo fica anos na pasta de downloads do usuário: é o artefato de
@@ -982,11 +869,6 @@ const HOSTS_DECLARADOS: Record<string, EntradaDeHost> = {
     categoria: "CONSOLE",
     motivo: "Google AI Studio — onde o usuário cria a chave do Gemini.",
   },
-  "partners.tiendanube.com": {
-    categoria: "CONSOLE",
-    motivo:
-      "portal de parceiros da Nuvemshop, onde o operador registra o aplicativo e pega client id e secret. Endereço da plataforma, não nosso.",
-  },
   // ── amostra de formato: mostra o que digitar, não é destino ──────────────
   "wa.me": {
     categoria: "AMOSTRA",
@@ -1190,7 +1072,6 @@ describe("catraca de host de terceiro no código que embarca", () => {
       // que o texto aponte. O produto não fala com o host — quem abre o link é a pessoa
       // — e o endereço é do Google, não nosso. Crescimento escrito, como a regra pede.
       "myaccount.google.com",
-      "partners.tiendanube.com",
       "platform.deepseek.com",
       "platform.openai.com",
       // Decisão escrita, que é o que esta lista cobra: `s.whatsapp.net` é o

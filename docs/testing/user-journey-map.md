@@ -1779,7 +1779,8 @@ o CI prova que os scripts fazem o que dizem, não que a máquina de alguém mudo
 **Jornada nova, e ela cobre a persona que nenhuma outra cobre: o REVENDEDOR.** Todas as
 jornadas acima olham a instalação pelos olhos de quem a usa. Esta olha pelos olhos de quem a
 **vende** — a agência que instala numa VPS, põe a própria marca e cobra por isso, que é o
-modelo de monetização declarado do produto (`docs/white-label.md`).
+modelo de monetização declarado do produto à época. **O white-label foi removido em 24/12/2026:** a
+Estallo vende assinatura e a marca é fixa. A seção fica como registro histórico.
 
 Ela nasceu de uma frase falsa em documento público. O `white-label.md` prometia, em texto de
 venda, que "cores, fontes e tema não são configuráveis" e que "a marca é por instalação, não
@@ -1796,7 +1797,7 @@ software que ele não contratou. Não há gravidade média nisso.
 **Onde o código vive:** `lib/branding/` (resolvedor, rampa, contraste, saída sem DOM),
 `app/admin/(protected)/marca/` e `app/app/settings/marca/` (as duas telas),
 `vps-setup-kit/marca-emails.sh` (os e-mails de acesso) e o mapa
-[`../architecture/marca-propria.architecture.json`](../architecture/marca-propria.architecture.json).
+`marca-propria.architecture.json` (removido junto).
 
 | #           | Caso                                                                                                                                                                                                                                         | Estado                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                          |
 | ----------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -3579,3 +3580,14 @@ Ambiente: banco fresco do `baseline.sql` (Postgres 15, CLI 2.117.0), `next build
 ### Não coberto por esta prova
 
 Canal Meta/Zernio (o gatilho de captura é do banco e vale para os três, mas a spec dirige só o WAHA), tema escuro e celular, e o WAHA real (o receiver prova o que o app pediu, não a entrega no aparelho).
+
+## J-config-secoes — Configurações por seção, foto de perfil e card automático `[P1]` (2026-12-24)
+
+Spec: `tests/e2e/configuracoes-por-secao.spec.ts`. Evidência: `evidence/configuracoes-por-secao/atendimento-celular.png`, `evidence/configuracoes-por-secao/atendimento-claro.png`, `evidence/configuracoes-por-secao/atendimento-escuro.png`, `evidence/configuracoes-por-secao/menu-do-usuario-dark.png`, `evidence/configuracoes-por-secao/menu-do-usuario-light.png`, `evidence/configuracoes-por-secao/organizacao-celular.png`, `evidence/configuracoes-por-secao/organizacao-claro.png`, `evidence/configuracoes-por-secao/organizacao-escuro.png`, `evidence/configuracoes-por-secao/perfil-celular.png`, `evidence/configuracoes-por-secao/perfil-claro.png`, `evidence/configuracoes-por-secao/perfil-com-foto.png`, `evidence/configuracoes-por-secao/perfil-escuro.png`, `evidence/configuracoes-por-secao/recursos-celular.png`, `evidence/configuracoes-por-secao/recursos-claro.png`, `evidence/configuracoes-por-secao/recursos-escuro.png`, `evidence/configuracoes-por-secao/tokens-celular.png`, `evidence/configuracoes-por-secao/tokens-claro.png`, `evidence/configuracoes-por-secao/tokens-escuro.png`.
+
+- O índice da página abre uma seção por vez, o endereço guarda a seção e o que foi digitado em outra continua lá.
+- A chave "Criar card automaticamente no primeiro contato" grava por número e sobrevive ao recarregar.
+- A foto enviada no perfil toma o lugar das iniciais no menu do usuário; ao remover, as iniciais voltam.
+- No menu do usuário, a opção sob o mouse se destaca e o cursor é de clique, nos dois temas.
+- A lista de tokens não mostra as chaves internas dos agentes, que continuam no banco.
+- `/app/settings/marca` responde "não encontrada".

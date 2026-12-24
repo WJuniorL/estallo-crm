@@ -111,7 +111,7 @@ export class OtisAntiLoopError extends OtisSaldoInsuficienteError {
 export class LlmProviderUnknownError extends Error {
   override readonly name = 'llm_provider_unknown';
   constructor() {
-    super('a inteligência artificial desta instalação está mal configurada — avise o administrador da plataforma');
+    super('a inteligência artificial não está disponível agora — fale com o suporte');
   }
 }
 

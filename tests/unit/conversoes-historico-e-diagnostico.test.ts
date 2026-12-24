@@ -153,14 +153,14 @@ describe("diagnóstico do Google", () => {
       "Não foi possível ler o diagnóstico",
     );
   });
-  it("instalação sem credenciais é o primeiro problema, e diz o que configurar", async () => {
+  it("instalação sem credenciais é o primeiro problema, e diz a quem recorrer", async () => {
     const { admin } = adminGravador({});
     const itens = await lerDiagnosticoGoogle(admin as never, "org", {
       ...base,
       instalacaoConfigurada: false,
     });
     expect(itens[0]).toMatchObject({ chave: "conexao", saude: "problema" });
-    expect(itens[0]!.detalhe).toContain("GOOGLE_ADS_OAUTH_CLIENT_ID");
+    expect(itens[0]!.detalhe).toContain("Fale com o suporte");
   });
   it("último envio antigo e falhas recentes acendem os cartões certos", async () => {
     const { admin } = adminGravador({

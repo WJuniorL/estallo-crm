@@ -129,7 +129,7 @@ export async function PUT(req: NextRequest): Promise<Response> {
     return fail(
       "voice_indisponivel_na_instalacao",
       t(
-        "A chamada de voz não está disponível neste servidor. Quem administra a instalação precisa ligá-la antes.",
+        "A chamada de voz ainda não está disponível na sua conta. Fale com o suporte.",
       ),
       503,
       { requestId },

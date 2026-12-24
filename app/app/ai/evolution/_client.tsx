@@ -389,7 +389,7 @@ export function EvolutionClient({ defaultRange }: { defaultRange: { from: string
       {q.error ? (
         <Card className="p-6 text-sm" data-testid="evolution-erro">
           {t(
-            "Não conseguimos carregar os números agora. Recarregue a página em alguns instantes — se continuar assim, avise quem cuida da sua instalação.",
+            "Não conseguimos carregar os números agora. Recarregue a página em alguns instantes — se continuar assim, fale com o suporte.",
           )}
         </Card>
       ) : !q.data ? (
@@ -612,7 +612,7 @@ function Conteudo({ payload }: { payload: NonNullable<ReturnType<typeof useEvolu
         testId="bloco-travando"
         titulo={t("O que está travando")}
         descricao={t(
-          "Cada linha aqui é uma coisa que está limitando seu agente, e o que fazer a respeito — às vezes você mesmo, às vezes quem cuida da sua instalação.",
+          "Cada linha aqui é uma coisa que está limitando seu agente, e o que fazer a respeito — às vezes você mesmo, às vezes o suporte.",
         )}
       >
         <EvolutionGaps gaps={gaps} buscas={buscas} decisoes={decisoes} />

@@ -1,25 +1,16 @@
 // @vitest-environment node
 import * as fs from "node:fs";
-import { afterEach, describe, expect, it, vi } from "vitest";
-import { DEFAULT_APP_NAME, branding } from "@/lib/branding";
-import { marcaDaPlataforma } from "@/lib/branding/plataforma";
+import { describe, expect, it } from "vitest";
+import { DEFAULT_APP_NAME } from "@/lib/branding";
 import { REGUA_DO_PRODUTO } from "@/lib/branding/regua-do-produto";
 import { razaoDeContraste } from "@/lib/branding/contraste";
 import { buttonVariants } from "@/components/ui/button";
 import { GRAUS } from "@/lib/branding/rampa";
 
-afterEach(() => {
-  vi.unstubAllEnvs();
-});
-
 describe("identidade fixa do SaaS", () => {
-  it("o ambiente legado não altera a identidade pública", () => {
-    vi.stubEnv("APP_NAME", "Outra plataforma");
-    vi.stubEnv("APP_LOGO_URL", "https://example.test/outra.svg");
-    expect(branding().name).toBe(DEFAULT_APP_NAME);
-    expect(marcaDaPlataforma().name).toBe(DEFAULT_APP_NAME);
-    expect(marcaDaPlataforma().logoUrl).toBeNull();
-    expect(marcaDaPlataforma().cor).toBeNull();
+  // Por extenso, e não importado: comparar a constante com ela mesma passa sempre.
+  it("o produto se chama Estallo CRM", () => {
+    expect(DEFAULT_APP_NAME).toBe("Estallo CRM");
   });
   it.each(["claro", "escuro"] as const)("texto de ação permanece legível no tema %s", (tema) => {
     // O botão usa os tokens `--ui-action-*` (Design System v2): confere que a classe aponta

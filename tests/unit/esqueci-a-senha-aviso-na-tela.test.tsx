@@ -35,7 +35,7 @@ vi.mock("@/app/actions/auth/requestPasswordReset", () => ({
 
 import { ForgotPasswordForm } from "@/components/auth/ForgotPasswordForm";
 
-const AVISO_NOVO = /A recuperação de senha não está disponível nesta instalação/i;
+const AVISO_NOVO = /A recuperação de senha está indisponível agora/i;
 const GENERICO = /Não foi possível enviar o e-mail\. Tente novamente\./i;
 
 async function enviar(email = "dono@revenda.test") {

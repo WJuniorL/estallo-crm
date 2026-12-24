@@ -20,6 +20,9 @@ const VARIANTE: Record<EstadoDoRecurso, "success" | "neutral" | "info" | "warnin
   nao_lido: "warning",
 };
 
+/** O painel que junta as linhas: uma superfície só, não um cartão por recurso. */
+export const LISTA_DE_RECURSOS = "divide-y rounded-[14px] border bg-card";
+
 /**
  * Uma linha do mapa de recursos opcionais. O botão leva à tela onde a chave
  * mora (doc 80). Exceção: recurso sem tela de assunto (a Agenda) traz a chave
@@ -35,7 +38,7 @@ export function LinhaDoRecurso({
 }: {
   recurso: RecursoOpcional;
   estado: EstadoDoRecurso;
-  /** Já traduzido — cada tela escolhe a voz (ex.: "Disponível nesta instalação"). */
+  /** Já traduzido — cada tela escolhe a voz (ex.: "Disponível"). */
   rotuloDoEstado: string;
   /** `null` = sem botão (não há tela, ou quem vê não pode abri-la). */
   ajustar: string | null;
@@ -45,25 +48,35 @@ export function LinhaDoRecurso({
 }) {
   return (
     <li
-      className="flex flex-col gap-3 rounded-lg border p-4 sm:flex-row sm:items-start sm:justify-between"
+      className="flex flex-col gap-3 px-5 py-4 sm:flex-row sm:items-start sm:justify-between sm:gap-8"
       data-recurso={recurso.id}
     >
       <div className="min-w-0 space-y-1">
-        <p className="font-medium">{traduzir(recurso.nome, idioma)}</p>
-        <p className="text-sm text-muted-foreground">{traduzir(recurso.oQueFaz, idioma)}</p>
-        {recurso.comoLigar && (
-          <p className="text-sm text-muted-foreground">{traduzir(recurso.comoLigar, idioma)}</p>
-        )}
-        <p className="text-xs text-muted-foreground">
-          {traduzir(ROTULO_DE_QUEM_DECIDE[recurso.quemDecide], idioma)} ·{" "}
-          {traduzir(ROTULO_DO_PADRAO[recurso.padrao], idioma)}
+        <p className="text-sm font-semibold">{traduzir(recurso.nome, idioma)}</p>
+        <p className="max-w-[68ch] text-[13px] leading-5 text-muted-foreground">
+          {traduzir(recurso.oQueFaz, idioma)}
         </p>
+        {recurso.comoLigar && (
+          <p className="max-w-[68ch] text-[13px] leading-5 text-muted-foreground">
+            {traduzir(recurso.comoLigar, idioma)}
+          </p>
+        )}
+        {/* O que é da plataforma não tem decisão de empresa a anunciar. */}
+        {recurso.quemDecide !== "dono_do_servidor" && (
+          <p className="text-xs text-muted-foreground">
+            {traduzir(ROTULO_DE_QUEM_DECIDE[recurso.quemDecide], idioma)} ·{" "}
+            {traduzir(ROTULO_DO_PADRAO[recurso.padrao], idioma)}
+          </p>
+        )}
       </div>
       <div className="flex shrink-0 items-center gap-2">
         <Badge variant={VARIANTE[estado]}>{rotuloDoEstado}</Badge>
         {ajustar && (
           <Button asChild size="sm" variant="outline">
-            <Link href={ajustar} aria-label={`${traduzir("Ajustar", idioma)}: ${traduzir(recurso.nome, idioma)}`}>
+            <Link
+              href={ajustar}
+              aria-label={`${traduzir("Ajustar", idioma)}: ${traduzir(recurso.nome, idioma)}`}
+            >
               {traduzir("Ajustar", idioma)}
             </Link>
           </Button>

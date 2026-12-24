@@ -8,7 +8,6 @@
  */
 import { z } from "zod";
 
-import { ehHexValido } from "@/lib/branding/rampa";
 import { IDIOMAS } from "@/lib/i18n/idiomas";
 import { MOEDAS_SERVIDAS } from "@/lib/money";
 
@@ -51,13 +50,6 @@ export const profileSchema = z.object({
   full_name: z.string().min(1).max(120).nullable().optional(),
   locale: z.enum([...LOCALES, SEM_PREFERENCIA_DE_IDIOMA]),
   timezone: z.string().min(1).max(64),
-  avatar_url: z
-    .string()
-    .url()
-    .max(2048)
-    .nullable()
-    .optional()
-    .or(z.literal("").transform(() => null)),
 });
 export type ProfileInput = z.infer<typeof profileSchema>;
 
@@ -259,80 +251,6 @@ export const pipelineConfigPatchSchema = z.object({
 });
 export type PipelineConfigPatch = z.infer<typeof pipelineConfigPatchSchema>;
 
-/**
- * A marca da INSTALAÇÃO (`platform_branding`) — o que a server action aceita.
- *
- * `.nullable()` em cada campo, e não `.optional()`: aqui `null` é um valor com
- * significado ("apague este campo, quero o padrão do produto"), e ausência
- * significaria "não mexa". Colapsar os dois faria a tela não ter como limpar o
- * logo depois de configurá-lo.
- *
- * `accent_hex` valida com `ehHexValido` — o validador do domínio, o MESMO que
- * `lib/branding/schema.ts` usa — e a action normaliza antes de gravar. Um regex
- * novo escrito aqui divergiria do CHECK do banco (`^#[0-9a-f]{6}$`) e o operador
- * receberia um `23514` cru na tela em vez de "essa cor não é válida".
- */
-export const platformBrandingSchema = z.object({
-  app_name: z.string().trim().min(1).max(120).nullable(),
-  logo_url: z.string().trim().url().max(2048).nullable(),
-  accent_hex: z
-    .string()
-    .trim()
-    .refine(ehHexValido, { message: "Use uma cor no formato #rrggbb" })
-    .nullable(),
-  /**
-   * A cor da marca NO TEMA ESCURO (#2482) — o par de `accent_hex`, do mesmo
-   * jeito que a tela já tem o par de logo.
-   *
-   * `.nullable()` como os irmãos: `null` é "apague", e os dois temas voltam a
-   * derivar da cor principal. A retrocompatibilidade que a issue pede não mora
-   * aqui — ela mora no BANCO (`accent_dark_hex` pode ser `null` em toda linha
-   * gravada antes da coluna) e no envelope (`corEscura` some do objeto
-   * resolvido), que são os dois lados que código antigo lê.
-   */
-  accent_dark_hex: z
-    .string()
-    .trim()
-    .refine(ehHexValido, { message: "Use uma cor no formato #rrggbb" })
-    .nullable(),
-  show_powered_by: z.boolean(),
-});
-export type PlatformBrandingInput = z.infer<typeof platformBrandingSchema>;
-
-/**
- * A marca da ORGANIZAÇÃO (`organizations.settings.branding`) — o cliente final
- * do revendedor, e o que a Server Action `updateMarcaDaOrganizacao` aceita.
- *
- * `.nullable()` pelo mesmo motivo do schema de cima: aqui `null` é um valor com
- * significado ("apague este campo, quero o que vem da instalação") e ausência
- * significaria "não mexa". Colapsar os dois deixaria o admin sem como voltar
- * atrás depois de escolher uma cor.
- *
- * SEM `logo_url`: upload é a fase seguinte (bucket, policies, limite de tamanho,
- * delete-on-replace). Um campo aqui hoje seria contrato oferecido e não
- * implementado — a precedência por campo garante que o logo da instalação
- * continua valendo enquanto isso.
- *
- * `accent_hex` valida com `ehHexValido` — o MESMO validador do domínio que
- * `lib/branding/schema.ts` usa — e a action normaliza antes de gravar. Um regex
- * novo escrito aqui divergiria da regex da função SQL (`^#[0-9a-f]{6}$`) e o
- * admin receberia um `22023` cru na tela em vez de "essa cor não é válida".
- */
-export const marcaDaOrganizacaoSchema = z.object({
-  app_name: z.string().trim().min(1).max(120).nullable(),
-  accent_hex: z
-    .string()
-    .trim()
-    .refine(ehHexValido, { message: "Use uma cor no formato #rrggbb" })
-    .nullable(),
-  /** A cor do TEMA ESCURO (#2482) — o par de `accent_hex`, mesma validação. */
-  accent_dark_hex: z
-    .string()
-    .trim()
-    .refine(ehHexValido, { message: "Use uma cor no formato #rrggbb" })
-    .nullable(),
-});
-export type MarcaDaOrganizacaoInput = z.infer<typeof marcaDaOrganizacaoSchema>;
 
 /**
  * `organizations.settings.crm` — regras de CRM que cada organização liga para si.

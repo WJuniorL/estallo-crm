@@ -131,7 +131,7 @@ export function CanalOficialClient() {
           <div>
             <h2 className="font-medium">
               {estado.webhookRegistro?.registrado
-                ? t("Webhook registrado pela instalação")
+                ? t("Webhook já registrado")
                 : t("Cole isto no painel da Meta")}
             </h2>
             <p className="mt-1 text-sm text-muted-foreground">
@@ -191,11 +191,11 @@ export function CanalOficialClient() {
               <span className="flex flex-col items-start gap-1">
                 {estado.webhook.verifyTokenOrigem === "instalacao" ? (
                   <span className="text-sm text-muted-foreground" data-testid="token-na-instalacao">
-                    {t("Já cadastrado na administração da instalação. Ele aparece uma vez só, quando é gerado — se não foi guardado, quem administra a instalação gera outro em Admin › API Oficial (Meta).")}
+                    {t("Já cadastrado pela plataforma. Se a Meta pedir este token, fale com o suporte.")}
                   </span>
                 ) : (
                   <span className="text-sm text-destructive" data-testid="token-nao-configurado">
-                    {t("Ainda não configurado. Quem administra a instalação cadastra em Admin › API Oficial (Meta), e o token aparece lá pronto para copiar.")}
+                    {t("Ainda não configurado. Fale com o suporte para receber o token.")}
                   </span>
                 )}
                 {estado.webhook.configurarEm ? (

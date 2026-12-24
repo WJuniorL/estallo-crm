@@ -166,7 +166,7 @@ export function TestarClient({ nome, agenteId, versaoId }: Props) {
               </p>
               <p className="text-sm">
                 {t(
-                  "A inteligência artificial pode não estar disponível agora. Avise o administrador da plataforma. O que você montou está salvo.",
+                  "A inteligência artificial pode não estar disponível agora. O que você montou está salvo. Se continuar, fale com o suporte.",
                 )}
               </p>
             </div>

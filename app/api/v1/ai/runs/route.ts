@@ -30,16 +30,16 @@ export const dynamic = "force-dynamic";
  * antes de a tela existir.
  */
 const AVISE_A_PLATAFORMA =
-  "A inteligência artificial desta instalação não está configurada corretamente. Avise o administrador da plataforma.";
+  "A inteligência artificial não está disponível agora. Fale com o suporte.";
 
 const O_QUE_FAZER: Record<string, string> = {
   credencial_recusada: AVISE_A_PLATAFORMA,
   modelo_inexistente: AVISE_A_PLATAFORMA,
   modelo_sem_ferramentas: AVISE_A_PLATAFORMA,
   limite_ou_saldo:
-    "O serviço de inteligência artificial recusou por limite de uso. Avise o administrador da plataforma.",
+    "O serviço de inteligência artificial recusou por limite de uso. Fale com o suporte.",
   provedor_indisponivel:
-    "O serviço de inteligência artificial está fora do ar ou demorou demais. Costuma se resolver sozinho; se persistir, avise o administrador da plataforma.",
+    "O serviço de inteligência artificial está fora do ar ou demorou demais. Costuma se resolver sozinho; se persistir, fale com o suporte.",
   // A única linha desta tabela em que o produto parou de propósito. Ela existe
   // porque o `throw` do gate de orçamento caía FORA do `try` que grava a falha:
   // a tela que nasceu para explicar o silêncio da IA nunca mostrava o único
@@ -51,7 +51,7 @@ const O_QUE_FAZER: Record<string, string> = {
   limite_anti_loop:
     "A IA não rodou porque esta conversa passou do limite de uso automático. Ela está na fila humana; devolva para a IA quando quiser.",
   erro_desconhecido:
-    "Não conseguimos classificar esta falha. Se ela continuar, avise o administrador da plataforma.",
+    "Não conseguimos classificar esta falha. Se ela continuar, fale com o suporte.",
 };
 
 const COLUNAS = "id, purpose, status, error_code, origem_da_escolha, input_tokens, output_tokens, latency_ms, created_at";

@@ -134,6 +134,7 @@ export function FilterBar({
       name: string;
       kind: OwnerKind;
       version: number | null;
+      foto?: string | null;
     };
     const rows: Row[] = [
       ...(members ?? [])
@@ -144,6 +145,7 @@ export function FilterBar({
           name: m.full_name ?? t("Sem nome"),
           kind: "user" as OwnerKind,
           version: null,
+          foto: m.avatar_url,
         })),
       ...(agents ?? []).map((a) => ({
         key: `a:${a.agent_id}`,
@@ -335,6 +337,7 @@ export function FilterBar({
                           ownerKind={a.kind}
                           ownerName={a.name}
                           agentVersion={a.version}
+                          foto={a.foto}
                         />
                       </DropdownMenuItem>
                     ))}

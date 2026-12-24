@@ -56,6 +56,7 @@ import { useResumeAiAttendance } from "@/hooks/inbox/useResumeAiAttendance";
 import { usePauseAiAttendance } from "@/hooks/inbox/usePauseAiAttendance";
 import { useAutomaticoAtivo } from "@/hooks/ai/useAutomaticoAtivo";
 import { OwnerBadge } from "@/components/kanban/OwnerBadge";
+import { useFotoDaPessoa } from "@/hooks/team/useFotoDaPessoa";
 import { comandoDaConversa, ROTULO_DO_MOTIVO } from "@/lib/inbox/comando-da-conversa";
 import { iaRecusaContatoNoCanal } from "@/lib/ai/elegibilidade/pre-go-live";
 import { ReassignDialog } from "@/components/inbox/ReassignDialog";
@@ -132,6 +133,7 @@ export function ConversationHeader({
   const t = useT();
   const { user, activeOrg } = useAuth();
   const claim = useClaimConversation();
+  const fotoDoAtendente = useFotoDaPessoa(conversation.assigned_to_user_id);
   const release = useReleaseConversation();
   const close = useCloseConversation();
   const reopen = useReopenConversation();
@@ -301,7 +303,12 @@ export function ConversationHeader({
                 dossiê, para a pergunta ter uma resposta só. */}
             <span className="ibx-chat-owner" data-testid="comando-da-conversa">
               {comando.quem === "humano" ? (
-                <OwnerBadge ownerKind="user" ownerName={comando.nome ?? t("Atendente")} compacto />
+                <OwnerBadge
+                  ownerKind="user"
+                  ownerName={comando.nome ?? t("Atendente")}
+                  foto={fotoDoAtendente}
+                  compacto
+                />
               ) : comando.quem === "automatico" ? (
                 <OwnerBadge ownerKind="ai" ownerName={t("Automático")} compacto />
               ) : (

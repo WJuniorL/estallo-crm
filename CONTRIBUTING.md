@@ -156,12 +156,9 @@ então empurre de novo; um `--force` do seu lado apagaria o que foi empurrado do
 opção desligada, o conserto vai numa branch nossa. Nos dois caminhos, o trabalho que é seu entra com
 você como autor.
 
-**A marca da sua instalação não se troca editando código.** Não altere `DEFAULT_APP_NAME` em
-`lib/branding.ts`, nem os títulos em `app/`. O banco manda (`platform_branding`,
-`organizations.settings.branding`), `APP_NAME` no `.env` é a semente que o `install.sh` pergunta, e
-o resto é a tela **Configurações › Marca**. Receita inteira em [`docs/white-label.md`](docs/white-label.md).
-Editar a constante troca o padrão do PRODUTO — e a sua marca some no próximo `git pull`, o que é a
-razão prática de o caminho suportado ser melhor para você também.
+**A marca é fixa.** O produto se chama Estallo CRM para todas as empresas; não altere
+`DEFAULT_APP_NAME` em `lib/branding.ts` nem os títulos em `app/`. Não há tela nem variável de marca
+própria.
 
 E sobre o `pnpm test:e2e` do DoD: rodar a suíte completa exige Docker, banco semeado e WAHA
 local. **Não travamos PR externo nisso** — mande o que conseguiu provar (unit + descrição do

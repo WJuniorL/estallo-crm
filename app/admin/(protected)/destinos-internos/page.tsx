@@ -28,7 +28,7 @@ export const dynamic = "force-dynamic";
  * O objeto é a rede da MÁQUINA. Num revendedor que hospeda várias empresas,
  * deixar o admin de um tenant declarar um endereço interno entregaria a rede do
  * servidor — e o ponto inteiro da decisão é que a organização, sozinha, não
- * pode. Mesmo argumento de `/admin/cadastro`, `/admin/marca` e `/admin/google`;
+ * pode. Mesmo argumento de `/admin/cadastro` e `/admin/google`;
  * esta tela é irmã das três.
  *
  * ── Por que `notFound()`, e não `redirect('/403')` ──────────────────────────

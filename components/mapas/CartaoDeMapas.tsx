@@ -11,11 +11,10 @@
 import { useCallback, useEffect, useState } from "react";
 import { toast } from "sonner";
 
+import { Grupo, Linha, Painel } from "@/components/configuracoes/PaginaDeConfiguracao";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { Card } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
 import { useT } from "@/hooks/i18n/useT";
 import type { MotivoDaFalha } from "@/lib/mapas/geocodificacao";
 
@@ -24,7 +23,9 @@ interface Estado {
   ultimos4: string | null;
 }
 
-type Teste = { ok: true; endereco: string } | { ok: false; motivo: MotivoDaFalha | "erro"; detalhe: string | null };
+type Teste =
+  | { ok: true; endereco: string }
+  | { ok: false; motivo: MotivoDaFalha | "erro"; detalhe: string | null };
 
 async function lerCorpo(res: Response): Promise<{ data?: unknown; error?: { message?: string } }> {
   try {
@@ -126,7 +127,7 @@ export function CartaoDeMapas() {
       "A Geocoding API não está habilitada no projeto desta chave. No Google Cloud: APIs e serviços › Biblioteca › Geocoding API › Ativar.",
     ),
     chave_recusada: t(
-      "O Google recusou a chave. Confira se ela está inteira e se as restrições permitem a Geocoding API e o endereço IP deste servidor.",
+      "O Google recusou a chave. Confira se ela está inteira e se as restrições permitem a Geocoding API.",
     ),
     cota: t("O projeto do Google atingiu a cota ou está sem faturamento ativo."),
     sem_resultado: t("O Google não encontrou endereço para o ponto de teste."),
@@ -136,62 +137,77 @@ export function CartaoDeMapas() {
   };
 
   return (
-    <Card className="mt-8 p-4" data-testid="cartao-de-mapas">
-      <div className="flex flex-wrap items-center justify-between gap-2">
-        <h2 className="text-base font-semibold">{t("Mapas (Google)")}</h2>
-        {estado &&
-          (estado.configurada ? (
-            <Badge variant="secondary" data-testid="mapas-estado">
-              {t("Chave gravada")} ···{estado.ultimos4}
-            </Badge>
-          ) : (
-            <Badge variant="outline" data-testid="mapas-estado">
-              {t("Sem chave")}
-            </Badge>
-          ))}
-      </div>
-      <p className="mt-1 max-w-2xl text-sm text-muted-foreground">
-        {t(
-          "Quando o cliente manda a localização pelo WhatsApp, o sistema consulta o Google e o agente lê a rua e a cidade aproximadas — em vez de só as coordenadas. Sem chave, nada muda.",
-        )}
-      </p>
-
+    <Grupo
+      titulo={t("Mapas (Google)")}
+      descricao={t("Quando o cliente manda a localização pelo WhatsApp, o sistema consulta o Google e o agente lê a rua e a cidade aproximadas — em vez de só as coordenadas. Sem chave, nada muda.")}
+      data-testid="cartao-de-mapas"
+      acao={
+        estado &&
+        (estado.configurada ? (
+          <Badge variant="secondary" data-testid="mapas-estado">
+            {t("Chave gravada")} ···{estado.ultimos4}
+          </Badge>
+        ) : (
+          <Badge variant="outline" data-testid="mapas-estado">
+            {t("Sem chave")}
+          </Badge>
+        ))
+      }
+    >
       {erroDeCarga && (
-        <p className="mt-3 text-sm text-destructive">{t("Não consegui ler a configuração de mapas.")}</p>
-      )}
-
-      <div className="mt-4 space-y-2">
-        <Label htmlFor="chave-de-mapas">
-          {estado?.configurada ? t("Trocar a chave da Geocoding API") : t("Chave da Geocoding API")}
-        </Label>
-        <Input
-          id="chave-de-mapas"
-          type="password"
-          autoComplete="off"
-          value={chave}
-          onChange={(e) => setChave(e.target.value)}
-          placeholder="AIza…"
-          data-testid="mapas-chave"
-        />
-        <p className="text-xs text-muted-foreground">
-          {t(
-            "Crie a chave no Google Cloud com a Geocoding API habilitada e restrinja-a a essa API e ao endereço IP deste servidor.",
-          )}
+        <p className="mb-3 text-sm text-destructive">
+          {t("Não consegui ler a configuração de mapas.")}
         </p>
-      </div>
+      )}
+      <Painel>
+        <Linha
+          titulo={
+            estado?.configurada ? t("Trocar a chave da Geocoding API") : t("Chave da Geocoding API")
+          }
+          ajuda={t("Crie a chave no Google Cloud com a Geocoding API habilitada e restrinja-a a essa API.")}
+          para="chave-de-mapas"
+        >
+          <Input
+            id="chave-de-mapas"
+            type="password"
+            autoComplete="off"
+            value={chave}
+            onChange={(e) => setChave(e.target.value)}
+            placeholder="AIza…"
+            data-testid="mapas-chave"
+          />
+        </Linha>
+      </Painel>
 
-      <div className="mt-3 flex flex-wrap gap-2">
-        <Button onClick={salvar} disabled={!chave.trim() || ocupado !== null} carregando={ocupado !== null} data-testid="mapas-salvar">
-          {t("Salvar chave")}
-        </Button>
-        <Button variant="outline" onClick={testar} disabled={!podeTestar || ocupado !== null} carregando={ocupado !== null} data-testid="mapas-testar">
-          {ocupado === "testar" ? t("Testando…") : t("Testar")}
-        </Button>
+      <div className="mt-5 flex flex-wrap justify-end gap-2">
         {estado?.configurada && (
-          <Button variant="ghost" onClick={remover} disabled={ocupado !== null} carregando={ocupado !== null} data-testid="mapas-remover">
+          <Button
+            variant="ghost"
+            onClick={remover}
+            disabled={ocupado !== null}
+            carregando={ocupado === "remover"}
+            data-testid="mapas-remover"
+          >
             {t("Remover chave")}
           </Button>
         )}
+        <Button
+          variant="outline"
+          onClick={testar}
+          disabled={!podeTestar || ocupado !== null}
+          carregando={ocupado === "testar"}
+          data-testid="mapas-testar"
+        >
+          {ocupado === "testar" ? t("Testando…") : t("Testar")}
+        </Button>
+        <Button
+          onClick={salvar}
+          disabled={!chave.trim() || ocupado !== null}
+          carregando={ocupado === "salvar"}
+          data-testid="mapas-salvar"
+        >
+          {t("Salvar chave")}
+        </Button>
       </div>
 
       {teste && (
@@ -201,16 +217,19 @@ export function CartaoDeMapas() {
         >
           {teste.ok ? (
             <p>
-              {t("Funcionou. No ponto de teste, o Google respondeu:")} <strong>{teste.endereco}</strong>
+              {t("Funcionou. No ponto de teste, o Google respondeu:")}{" "}
+              <strong>{teste.endereco}</strong>
             </p>
           ) : (
             <>
               <p>{explicacao[teste.motivo]}</p>
-              {teste.detalhe && <p className="mt-1 text-xs text-muted-foreground">{teste.detalhe}</p>}
+              {teste.detalhe && (
+                <p className="mt-1 text-xs text-muted-foreground">{teste.detalhe}</p>
+              )}
             </>
           )}
         </div>
       )}
-    </Card>
+    </Grupo>
   );
 }

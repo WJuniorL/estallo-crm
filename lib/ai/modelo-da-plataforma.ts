@@ -54,7 +54,7 @@ export function chaveDaPlataforma(env: Record<string, string | undefined> = proc
  * ou de variável. O nome da variável vai para o log, que é de quem administra.
  */
 export const IA_NAO_CONFIGURADA =
-  "A inteligência artificial não está configurada nesta instalação. Avise o administrador da plataforma.";
+  "A inteligência artificial está indisponível agora. Fale com o suporte.";
 
 /** Instrução fixa de todo texto que o agente escreve para o cliente final. */
 export const NAO_REVELE_O_MOTOR =

@@ -24,19 +24,19 @@ export function JaEstaPronto({
   const itens: { pronto: boolean; texto: string }[] = [
     {
       pronto: true,
-      texto: t("Servidor no ar e banco de dados instalado"),
+      texto: t("Sua conta está criada"),
     },
     {
       pronto: retrato.inteligencia.configurada,
       texto: retrato.inteligencia.configurada
         ? t("Inteligência artificial pronta")
-        : t("A inteligência artificial não está configurada nesta instalação. Avise o administrador da plataforma."),
+        : t("A inteligência artificial está indisponível agora. Fale com o suporte."),
     },
     {
       pronto: retrato.whatsapp.transporteApontado,
       texto: retrato.whatsapp.transporteApontado
         ? t("WhatsApp pronto para conectar seu número")
-        : t("O WhatsApp desta instalação ainda não subiu"),
+        : t("O serviço de WhatsApp está indisponível agora"),
     },
     {
       pronto: Boolean(retrato.funil),

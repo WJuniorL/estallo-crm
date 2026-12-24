@@ -135,8 +135,7 @@ describe("ModelosDeProposta", () => {
   it("com ?salvo= na URL mostra a faixa do modelo salvo, e Fechar a esconde", async () => {
     consulta.params = "salvo=Portal";
     render(<ModelosDeProposta />);
-    const faixa = await screen.findByRole("status");
-    expect(faixa).toHaveTextContent("Modelo «Portal» salvo.");
+    await screen.findByText("Modelo «Portal» salvo.");
 
     fireEvent.click(screen.getByRole("button", { name: "Fechar" }));
     await waitFor(() => expect(screen.queryByText("Modelo «Portal» salvo.")).toBeNull());

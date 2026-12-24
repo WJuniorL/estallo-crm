@@ -41,6 +41,8 @@ export interface PropsDaEscolha {
   proximoVencimento?: string | null;
   /** Voltou do checkout da diferença e o aviso do pagamento ainda não aplicou o plano. */
   trocaEmConfirmacao?: boolean;
+  /** A troca já marcada para a renovação, com a data pronta (fuso da empresa). */
+  agendado?: { id: string; dia: string } | null;
 }
 
 /**
@@ -58,6 +60,7 @@ export function EscolhaDePlano({
   planoPago = false,
   proximoVencimento = null,
   trocaEmConfirmacao = false,
+  agendado = null,
 }: PropsDaEscolha) {
   const t = useT();
   const idioma = useIdioma();
@@ -176,6 +179,7 @@ export function EscolhaDePlano({
         {doIntervalo.map((p) => {
           const nivel = Object.values(APRESENTACAO_DOS_NIVEIS).find((n) => n.nome === p.nome);
           const ehAtual = p.id !== null && p.id === atualId;
+          const ehAgendado = p.id !== null && p.id === agendado?.id;
           const bloqueadoPeloIntervalo =
             intervaloTravado && atual !== null && p.intervalo !== atual.intervalo;
           const meses = MESES_DO_INTERVALO[p.intervalo];
@@ -244,6 +248,21 @@ export function EscolhaDePlano({
                   >
                     {t("Contratação em breve")}
                   </Button>
+                ) : ehAgendado ? (
+                  <Button disabled className="w-full" variant="secondary">
+                    {`${t("Agendado para")} ${agendado!.dia}`}
+                  </Button>
+                ) : ehAtual && agendado ? (
+                  // Escolher o plano atual desfaz a troca agendada (`trocarPlanoDaOrg`).
+                  <Button
+                    className="w-full"
+                    variant="secondary"
+                    disabled={!podeEscolher || escolhendo !== null}
+                    carregando={escolhendo === p.id}
+                    onClick={() => void escolher(p.id!)}
+                  >
+                    {t("Manter este plano")}
+                  </Button>
                 ) : ehAtual ? (
                   <Button
                     disabled
@@ -275,6 +294,11 @@ export function EscolhaDePlano({
                           ? t("Mudar na renovação")
                           : t("Escolher este plano")}
                   </Button>
+                )}
+                {ehAtual && agendado && (
+                  <p className="text-xs text-text-muted">
+                    {t("Cancela a mudança agendada. Nada é cobrado agora.")}
+                  </p>
                 )}
                 {diferenca?.ok && (
                   <p className="text-xs text-text-muted" data-diferenca>

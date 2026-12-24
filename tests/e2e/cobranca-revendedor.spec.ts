@@ -245,8 +245,18 @@ test("[P0] primeira cobrança: conectar, assinar, atrasar, suspender e voltar so
     await pB.screenshot({ path: `${EVIDENCIA}/billing-plano-maior.png`, fullPage: true });
 
     // 6b. Descer vale na virada paga, sem devolução: fica agendado até a próxima fatura paga (passo 8).
-    await pB.locator(`[data-plano="${ESSENCIAL}"]`)
-      .getByRole("button", { name: "Mudar na renovação", exact: true }).click();
+    const descer = pB.locator(`[data-plano="${ESSENCIAL}"]`).getByRole("button", { name: "Mudar na renovação", exact: true });
+    const agendado = pB.locator(`[data-plano="${ESSENCIAL}"]`).getByRole("button", { name: /^Agendado para \d{2}\/\d{2}\/\d{2,4}$/ });
+    await descer.click();
+    await expect(agendado).toBeDisabled();
+    // Desistir: o plano atual cancela a mudança, no banco e no preço do provedor.
+    await pB.locator(`[data-plano="${PROFISSIONAL}"]`).getByRole("button", { name: "Manter este plano", exact: true }).click();
+    await expect(descer).toBeEnabled();
+    await expect(pB.getByText(/Novo plano a partir de/)).toHaveCount(0);
+    expect(await assinaturaDe(orgB)).toMatchObject({ plano_id: idProfissional, plano_agendado_id: null });
+    expect(duble.assinaturaPrincipal(cliente!)).toMatchObject({ unit_amount: 9990, proration_behavior: "none" });
+    await descer.click();
+    await expect(agendado).toBeDisabled();
     await expect(pB.getByText(/Novo plano a partir de/)).toContainText(ESSENCIAL);
     expect(await assinaturaDe(orgB)).toMatchObject({ plano_id: idProfissional, plano_agendado_id: idEssencial });
     expect(duble.assinaturaPrincipal(cliente!)).toMatchObject({ unit_amount: 4990, proration_behavior: "none" });

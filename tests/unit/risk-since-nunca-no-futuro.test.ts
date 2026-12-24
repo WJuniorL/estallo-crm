@@ -1,6 +1,5 @@
 import { describe, expect, it } from "vitest";
 
-import { classifyRisk } from "@/lib/leads/risk-radar";
 import { sinceDoBucket } from "@/lib/leads/risk-since";
 
 /**
@@ -13,11 +12,11 @@ import { sinceDoBucket } from "@/lib/leads/risk-since";
  * `now()` — carimbo do banco, gatilho da migration 0081, conferido presente e
  * ligado na produção. Então violar exige `since` no FUTURO.
  *
- * E ele nascia no futuro: `classifyRisk` tem dois atalhos da agenda que
- * atribuem balde SEM limiar cruzado (`agenda.adiar` → `em_voo`;
- * `presenca_vencida` → `critico`), enquanto `sinceDoBucket` devolve o instante
- * do CRUZAMENTO daquele balde. Num negócio tocado há pouco, esse instante ainda
- * não chegou.
+ * E ele nascia no futuro: `classifyRisk` tinha dois atalhos da Agenda que
+ * atribuíam balde SEM limiar cruzado, enquanto `sinceDoBucket` devolvia o
+ * instante do CRUZAMENTO daquele balde. Num negócio tocado há pouco, esse
+ * instante ainda não chegou. A Agenda saiu do produto e os atalhos com ela; o
+ * teto em `now` fica, porque uma linha acima dele derruba a gravação.
  *
  * Provado rodando as duas funções, com janela de 72h/168h e um negócio tocado
  * uma hora antes: `em_voo` devolvia `since` três dias à frente; `critico`, sete.
@@ -27,31 +26,9 @@ const AGORA = new Date("2026-09-12T22:00:00Z");
 const TOCADO_HA_UMA_HORA = new Date("2026-09-12T21:00:00Z");
 
 describe("since nunca nasce no futuro", () => {
-  it("⛔ adiamento na agenda, lead ATIVO", () => {
-    const r = classifyRisk({
-      lastActivityAt: TOCADO_HA_UMA_HORA,
-      now: AGORA,
-      inFlight: false,
-      window: JANELA,
-      agenda: { adiar: true },
-    } as never);
-    expect(r.bucket).toBe("em_voo");
+  it.each(["em_voo", "critico"] as const)("⛔ balde %s num lead tocado há pouco", (bucket) => {
     expect(
-      sinceDoBucket(r.bucket, TOCADO_HA_UMA_HORA, JANELA, AGORA).getTime(),
-    ).toBeLessThanOrEqual(AGORA.getTime());
-  });
-
-  it("⛔ presença vencida, lead ATIVO", () => {
-    const r = classifyRisk({
-      lastActivityAt: TOCADO_HA_UMA_HORA,
-      now: AGORA,
-      inFlight: false,
-      window: JANELA,
-      agenda: { motivo: "presenca_vencida" },
-    } as never);
-    expect(r.bucket).toBe("critico");
-    expect(
-      sinceDoBucket(r.bucket, TOCADO_HA_UMA_HORA, JANELA, AGORA).getTime(),
+      sinceDoBucket(bucket, TOCADO_HA_UMA_HORA, JANELA, AGORA).getTime(),
     ).toBeLessThanOrEqual(AGORA.getTime());
   });
 

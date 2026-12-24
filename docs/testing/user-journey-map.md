@@ -3583,10 +3583,11 @@ Canal Meta/Zernio (o gatilho de captura é do banco e vale para os três, mas a 
 
 ## J-config-secoes — Configurações por seção, foto de perfil e card automático `[P1]` (2026-12-24)
 
-Spec: `tests/e2e/configuracoes-por-secao.spec.ts`. Evidência: `evidence/configuracoes-por-secao/` (as cinco páginas no claro, no escuro e no celular, e o perfil com foto).
+Spec: `tests/e2e/configuracoes-por-secao.spec.ts`. Evidência: `evidence/configuracoes-por-secao/atendimento-celular.png`, `evidence/configuracoes-por-secao/atendimento-claro.png`, `evidence/configuracoes-por-secao/atendimento-escuro.png`, `evidence/configuracoes-por-secao/menu-do-usuario-dark.png`, `evidence/configuracoes-por-secao/menu-do-usuario-light.png`, `evidence/configuracoes-por-secao/organizacao-celular.png`, `evidence/configuracoes-por-secao/organizacao-claro.png`, `evidence/configuracoes-por-secao/organizacao-escuro.png`, `evidence/configuracoes-por-secao/perfil-celular.png`, `evidence/configuracoes-por-secao/perfil-claro.png`, `evidence/configuracoes-por-secao/perfil-com-foto.png`, `evidence/configuracoes-por-secao/perfil-escuro.png`, `evidence/configuracoes-por-secao/recursos-celular.png`, `evidence/configuracoes-por-secao/recursos-claro.png`, `evidence/configuracoes-por-secao/recursos-escuro.png`, `evidence/configuracoes-por-secao/tokens-celular.png`, `evidence/configuracoes-por-secao/tokens-claro.png`, `evidence/configuracoes-por-secao/tokens-escuro.png`.
 
 - O índice da página abre uma seção por vez, o endereço guarda a seção e o que foi digitado em outra continua lá.
 - A chave "Criar card automaticamente no primeiro contato" grava por número e sobrevive ao recarregar.
 - A foto enviada no perfil toma o lugar das iniciais no menu do usuário; ao remover, as iniciais voltam.
+- No menu do usuário, a opção sob o mouse se destaca e o cursor é de clique, nos dois temas.
 - A lista de tokens não mostra as chaves internas dos agentes, que continuam no banco.
 - `/app/settings/marca` responde "não encontrada".

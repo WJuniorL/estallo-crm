@@ -1,4 +1,5 @@
 "use client";
+import { BotaoOcupado } from "@/components/ui/botao-ocupado";
 import type { MouseEvent } from "react";
 
 import { useT } from "@/hooks/i18n/useT";
@@ -68,9 +69,9 @@ export function ReactivationSlot({
         </span>
       </span>
       <span className="flex shrink-0 items-center gap-1">
-        <button
+        <BotaoOcupado
           type="button"
-          disabled={decidir.isPending}
+          disabled={decidir.isPending} carregando={decidir.isPending}
           onClick={(e) => decide(e, "accept")}
           aria-label={t("Retomar contato com este lead")}
           className={cn(
@@ -80,10 +81,10 @@ export function ReactivationSlot({
           )}
         >
           {t("Retomar")}
-        </button>
-        <button
+        </BotaoOcupado>
+        <BotaoOcupado
           type="button"
-          disabled={decidir.isPending}
+          disabled={decidir.isPending} carregando={decidir.isPending}
           onClick={(e) => decide(e, "dismiss")}
           // "Encerrar" e não "Ignorar": ignorar não é decisão, e a recusa AQUI é
           // decisão registrada — o que distingue negócio encerrado com critério
@@ -96,7 +97,7 @@ export function ReactivationSlot({
           )}
         >
           {t("Encerrar")}
-        </button>
+        </BotaoOcupado>
       </span>
     </>
   );

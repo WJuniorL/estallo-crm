@@ -77,7 +77,7 @@ export function OutrasOrganizacoes({
         variant="ghost"
         size="sm"
         data-testid="sair-do-onboarding"
-        disabled={isPending}
+        disabled={isPending} carregando={isPending}
         onClick={() => trocar(unica.id)}
         className="gap-1.5"
       >
@@ -96,7 +96,7 @@ export function OutrasOrganizacoes({
           variant="ghost"
           size="sm"
           data-testid="sair-do-onboarding"
-          disabled={isPending}
+          disabled={isPending} carregando={isPending}
           className="gap-1.5"
         >
           <ArrowBendUpLeft size={14} weight="bold" aria-hidden />

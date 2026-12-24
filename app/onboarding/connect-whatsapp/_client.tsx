@@ -179,7 +179,7 @@ function Saidas({ status, sessionName }: { status: Status; sessionName: string }
       <Button
         type="button"
         variant="outline"
-        disabled={pending}
+        disabled={pending} carregando={pending}
         onClick={() =>
           startTransition(async () => {
             try {
@@ -195,7 +195,7 @@ function Saidas({ status, sessionName }: { status: Status; sessionName: string }
       </Button>
       <Button
         type="button"
-        disabled={pending || status === "WORKING"}
+        disabled={pending || status === "WORKING"} carregando={pending}
         onClick={() =>
           startTransition(async () => {
             try {
@@ -497,7 +497,7 @@ export function ConnectWhatsappClient({
                 {t("Deixe o WhatsApp já aberto em")} <strong>{t("Aparelhos conectados")}</strong>{" "}
                 {t("antes de gerar o próximo, que aí dá tempo de sobra.")}
               </p>
-              <Button type="button" size="sm" disabled={busy} onClick={restartSession}>
+              <Button type="button" size="sm" disabled={busy} carregando={busy} onClick={restartSession}>
                 {busy ? t("Gerando…") : t("Gerar novo QR Code")}
               </Button>
             </div>
@@ -515,7 +515,7 @@ export function ConnectWhatsappClient({
                   {t("Detalhe técnico:")} <code className="break-all">{info.error}</code>
                 </p>
               )}
-              <Button type="button" size="sm" variant="outline" disabled={busy} onClick={restartSession}>
+              <Button type="button" size="sm" variant="outline" disabled={busy} carregando={busy} onClick={restartSession}>
                 {busy ? t("Tentando…") : t("Tentar de novo")}
               </Button>
             </div>

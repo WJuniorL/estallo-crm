@@ -277,7 +277,7 @@ export function LinksRastreaveis({
           {mensagemComRef(form.message_template).replace("{token}", "ABC234")}
         </p>
         <div className="flex gap-2">
-          <Button type="submit" disabled={pending}>
+          <Button type="submit" disabled={pending} carregando={pending}>
             {t(pending ? "Salvando…" : "Salvar link")}
           </Button>
           <Button

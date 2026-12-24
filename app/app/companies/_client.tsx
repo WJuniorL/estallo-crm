@@ -1,5 +1,6 @@
 "use client";
 
+import { Carregando } from "@/components/carregamento/Carregando";
 import { useCallback, useEffect, useState } from "react";
 import Link from "next/link";
 import { Buildings, MagnifyingGlass, Plus } from "@/lib/ui/icons";
@@ -208,7 +209,7 @@ export function CompaniesListClient() {
             {loading ? (
               <TableRow>
                 <TableCell colSpan={6} className="text-muted-foreground">
-                  {t("Carregando…")}
+                  <Carregando rotulo={t("Carregando…")} />
                 </TableCell>
               </TableRow>
             ) : rows.length === 0 ? (
@@ -371,7 +372,7 @@ export function CompaniesListClient() {
             <Button variant="outline" onClick={() => setCreateOpen(false)}>
               {t("Cancelar")}
             </Button>
-            <Button onClick={() => void create()} disabled={saving || (!legalName && !tradeName && !cnpj)}>
+            <Button onClick={() => void create()} disabled={saving || (!legalName && !tradeName && !cnpj)} carregando={saving}>
               {saving ? t("Salvando…") : t("Criar")}
             </Button>
           </DialogFooter>

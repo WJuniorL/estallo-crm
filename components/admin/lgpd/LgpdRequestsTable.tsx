@@ -229,7 +229,7 @@ export function LgpdRequestsTable({
           <Button
             variant="outline"
             size="sm"
-            disabled={isFetchingNextPage}
+            disabled={isFetchingNextPage} carregando={isFetchingNextPage}
             onClick={onLoadMore}
           >
             {isFetchingNextPage ? t("Carregando...") : t("Carregar mais")}

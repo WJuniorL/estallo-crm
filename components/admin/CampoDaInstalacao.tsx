@@ -166,7 +166,7 @@ export function CampoEditavel({ linha, idioma }: { linha: LinhaDaInstalacao; idi
         <Button
           data-testid={`salvar-${definicao.chave}`}
           onClick={salvar}
-          disabled={salvando || valor.trim().length === 0}
+          disabled={salvando || valor.trim().length === 0} carregando={salvando}
         >
           {t("Salvar")}
         </Button>
@@ -175,7 +175,7 @@ export function CampoEditavel({ linha, idioma }: { linha: LinhaDaInstalacao; idi
             data-testid={`voltar-${definicao.chave}`}
             variant="outline"
             onClick={limpar}
-            disabled={salvando}
+            disabled={salvando} carregando={salvando}
           >
             {t("Voltar ao padrão")}
           </Button>

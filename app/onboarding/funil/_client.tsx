@@ -235,7 +235,7 @@ export function QuadroClient({
         <Button
           type="button"
           variant="ghost"
-          disabled={pending}
+          disabled={pending} carregando={pending}
           onClick={() => startTransition(async () => void (await pularQuadro()))}
         >
           {t("Pular por enquanto")}
@@ -249,7 +249,7 @@ export function QuadroClient({
           ) : null}
         <Button
           type="button"
-          disabled={pending || semNome}
+          disabled={pending || semNome} carregando={pending}
           onClick={() =>
             startTransition(async () => {
               const fd = new FormData();

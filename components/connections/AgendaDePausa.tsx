@@ -261,7 +261,7 @@ export function AgendaDePausa({ canais }: { canais: CanalDaLista[] }) {
           <Button variant="outline" onClick={() => setAberto(false)}>
             {t("Fechar")}
           </Button>
-          <Button onClick={agendar} disabled={salvando || !fuso}>
+          <Button onClick={agendar} disabled={salvando || !fuso} carregando={salvando}>
             {salvando ? t("Agendando…") : t("Agendar")}
           </Button>
         </DialogFooter>

@@ -146,7 +146,7 @@ export function DoneClient({
       <div className="flex justify-center">
         <Button
           type="button"
-          disabled={pending}
+          disabled={pending} carregando={pending}
           onClick={() =>
             startTransition(async () => {
               const res = await finishOnboarding();

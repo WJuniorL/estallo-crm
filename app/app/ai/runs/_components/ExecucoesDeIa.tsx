@@ -1,5 +1,6 @@
 "use client";
 
+import { Carregando } from "@/components/carregamento/Carregando";
 import { useTagDeIdioma } from "@/hooks/i18n/useLocaleDeData";
 
 /**
@@ -116,7 +117,7 @@ export function ExecucoesDeIa() {
   }
 
   if (!execucoes || !resumo) {
-    return <div className="p-6 text-sm text-muted-foreground">{t("Carregando…")}</div>;
+    return <Carregando rotulo={t("Carregando…")} className="p-6" />;
   }
 
   return (

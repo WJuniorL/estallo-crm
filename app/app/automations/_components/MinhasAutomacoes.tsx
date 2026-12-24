@@ -1,7 +1,7 @@
 "use client";
 import * as React from "react";
 import Link from "next/link";
-import { useRouter } from "next/navigation";
+import { useRouter } from "@/hooks/navegacao/useRouter";
 import { toast } from "sonner";
 import { useQueryClient } from "@tanstack/react-query";
 
@@ -216,7 +216,7 @@ export function MinhasAutomacoes({ onVerTemplates }: { onVerTemplates: () => voi
                   <Button type="button" variant="ghost" size="icon" onClick={() => router.push(`/app/automations/${r.id}`)} aria-label={t("Editar automação")}>
                     <PencilSimple />
                   </Button>
-                  <Button type="button" variant="ghost" size="sm" disabled={create.isPending} onClick={() => duplicar(r)}>
+                  <Button type="button" variant="ghost" size="sm" disabled={create.isPending} carregando={create.isPending} onClick={() => duplicar(r)}>
                     {t("Duplicar")}
                   </Button>
                   <Button type="button" variant="ghost" size="icon" onClick={() => setDeleting(r)} aria-label={t("Excluir automação")}>

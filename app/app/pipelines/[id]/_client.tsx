@@ -1,6 +1,7 @@
 "use client";
 import { useCallback, useEffect, useMemo, useState } from "react";
-import { usePathname, useRouter, useSearchParams } from "next/navigation";
+import { usePathname, useSearchParams } from "next/navigation";
+import { useRouter } from "@/hooks/navegacao/useRouter";
 import { useT } from "@/hooks/i18n/useT";
 import { useQueryClient } from "@tanstack/react-query";
 import { chaveDoQuadro, useBoard } from "@/hooks/kanban/useBoard";

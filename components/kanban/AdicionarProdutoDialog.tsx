@@ -233,14 +233,14 @@ export function AdicionarProdutoDialog({
             <Button
               type="button"
               variant="ghost"
-              disabled={salvando}
+              disabled={salvando} carregando={salvando}
               onClick={() => aoMudarAbertura(false)}
             >
               {t("Cancelar")}
             </Button>
             <Button
               type="submit"
-              disabled={salvando || !produto}
+              disabled={salvando || !produto} carregando={salvando}
               data-testid="adicionar-produto-salvar"
             >
               {salvando ? t("Adicionando…") : t("Adicionar produto")}

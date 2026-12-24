@@ -1,5 +1,5 @@
 "use client";
-import { useRouter } from "next/navigation";
+import { useRouter } from "@/hooks/navegacao/useRouter";
 import { Badge } from "@/components/ui/badge";
 import { WifiSlash, Scales, ChartBar, Clock, Warning } from "@/lib/ui/icons";
 import type { AlertItem as AlertItemType, AlertKind } from "@/app/api/v1/admin/dashboard/kpis/route";

@@ -217,7 +217,7 @@ export function ReassignDialog({
           </Button>
           {abaAtual === "numero" ? (
             <Button
-              disabled={!paraSessao || !numero?.contactPhone || continuar.isPending}
+              disabled={!paraSessao || !numero?.contactPhone || continuar.isPending} carregando={continuar.isPending}
               onClick={continuarPeloNumero}
               data-testid="btn-continuar-pelo-numero"
             >
@@ -225,7 +225,7 @@ export function ReassignDialog({
             </Button>
           ) : (
           <Button
-            disabled={!toUserId || transfer.isPending}
+            disabled={!toUserId || transfer.isPending} carregando={transfer.isPending}
             onClick={() =>
               transfer.mutate(
                 {

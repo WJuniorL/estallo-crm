@@ -149,7 +149,7 @@ export function ReplyReviewPanel({
           type="button"
           variant="outline"
           size="sm"
-          disabled={disabled || busy}
+          disabled={disabled || busy} carregando={busy}
           onClick={generate}
         >
           {t(busy ? "Preparando…" : "Sugerir resposta")}
@@ -195,7 +195,7 @@ export function ReplyReviewPanel({
                 <Button
                   type="button"
                   size="sm"
-                  disabled={disabled || busy || !body.trim()}
+                  disabled={disabled || busy || !body.trim()} carregando={busy}
                   onClick={() => decide("approve")}
                 >
                   {t("Aprovar e enviar")}
@@ -204,7 +204,7 @@ export function ReplyReviewPanel({
                   type="button"
                   variant="outline"
                   size="sm"
-                  disabled={disabled || busy}
+                  disabled={disabled || busy} carregando={busy}
                   onClick={() => decide("reject")}
                 >
                   {t("Rejeitar")}

@@ -48,6 +48,6 @@ export function ImpersonateBanner({ impersonating, ended = false }: {
   return <div role="alert" className="sticky top-0 z-50 flex items-center justify-between gap-4 border-b border-amber-300 bg-amber-100 px-4 py-2 text-sm text-amber-950">
     <span>{ended ? t("Acompanhamento encerrado") : t("Suporte à organização")} <strong>{impersonating.tenantName}</strong>
       {!ended && (impersonating.accessMode === "support_readonly" ? ` — ${t("Somente leitura")}` : ` — ${t("Edição permitida")}`)}</span>
-    <Button size="sm" variant="outline" onClick={handleEnd} disabled={busy}>{t("Sair do acompanhamento")}</Button>
+    <Button size="sm" variant="outline" onClick={handleEnd} disabled={busy} carregando={busy}>{t("Sair do acompanhamento")}</Button>
   </div>;
 }

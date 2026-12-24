@@ -75,7 +75,7 @@ export function AgentRowMenu({ agent }: Props) {
             variant="ghost"
             size="icon"
             aria-label={t("Menu de ações")}
-            disabled={isPending}
+            disabled={isPending} carregando={isPending}
             className="size-8"
           >
             <DotsThree size={18} aria-hidden />

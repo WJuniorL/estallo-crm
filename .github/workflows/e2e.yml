@@ -1122,6 +1122,7 @@ jobs:
       SPECS_PARTE_7: >-
         contatos-em-massa.spec.ts
         carregamento-das-abas.spec.ts
+        tour-e-carregamento.spec.ts
         dashboard-tres-abas.spec.ts
         pendencias-do-chat.spec.ts
         nps-pos-atendimento.spec.ts

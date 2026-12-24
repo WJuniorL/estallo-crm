@@ -22,7 +22,7 @@ export function ReprocessarConversao({
     <Button
       variant="outline"
       size="sm"
-      disabled={pendente}
+      disabled={pendente} carregando={pendente}
       onClick={() =>
         iniciar(async () => {
           try {

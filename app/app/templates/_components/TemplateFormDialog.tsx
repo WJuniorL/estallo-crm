@@ -165,7 +165,7 @@ export function TemplateFormDialog({ open, onOpenChange, canShare, template }: P
             <Button type="button" variant="ghost" onClick={() => onOpenChange(false)}>
               {t("Cancelar")}
             </Button>
-            <Button type="submit" disabled={pending}>
+            <Button type="submit" disabled={pending} carregando={pending}>
               {isEdit ? t("Salvar") : t("Criar template")}
             </Button>
           </DialogFooter>

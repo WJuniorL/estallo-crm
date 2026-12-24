@@ -1,10 +1,10 @@
 "use client";
 
+import { Carregando } from "@/components/carregamento/Carregando";
 import { useLocaleDeData } from "@/hooks/i18n/useLocaleDeData";
 
 import { format } from "date-fns";
 import { useT } from "@/hooks/i18n/useT";
-import { ClockCountdown } from "@/lib/ui/icons";
 import type { AuditTrailEntry } from "@/hooks/useLgpdRequest";
 
 interface AuditTrailProps {
@@ -53,9 +53,6 @@ export function AuditTrail({ entries }: AuditTrailProps) {
 export function AuditTrailSkeleton() {
   const t = useT();
   return (
-    <div className="flex items-center gap-2 text-sm text-muted-foreground">
-      <ClockCountdown size={16} aria-hidden />
-      {t("Carregando auditoria…")}
-    </div>
+    <Carregando rotulo={t("Carregando auditoria…")} />
   );
 }

@@ -308,7 +308,7 @@ function ActionLine({ action, run }: { action: AutomationRuleRunActionResult; ru
               variant="secondary"
               size="sm"
               className="shrink-0"
-              disabled={resend.isPending}
+              disabled={resend.isPending} carregando={resend.isPending}
               onClick={() =>
                 resend.mutate(run.id, {
                   onSuccess: () => toast.success(t("Reenviado.")),
@@ -355,22 +355,22 @@ function ControlesDaExecucao({ run }: { run: AutomationRuleRunRow }) {
     <div className="flex flex-wrap gap-2">
       {esperando ? (
         <>
-          <Button type="button" size="sm" variant="secondary" disabled={controlar.isPending} onClick={() => ir({ action: "pause" })}>
+          <Button type="button" size="sm" variant="secondary" disabled={controlar.isPending} carregando={controlar.isPending} onClick={() => ir({ action: "pause" })}>
             {t("Pausar")}
           </Button>
-          <Button type="button" size="sm" variant="secondary" disabled={controlar.isPending} onClick={() => ir({ action: "skip_wait" })}>
+          <Button type="button" size="sm" variant="secondary" disabled={controlar.isPending} carregando={controlar.isPending} onClick={() => ir({ action: "skip_wait" })}>
             {t("Pular a espera")}
           </Button>
-          <Button type="button" size="sm" variant="secondary" disabled={controlar.isPending} onClick={() => ir({ action: "postpone", minutes: 60 })}>
+          <Button type="button" size="sm" variant="secondary" disabled={controlar.isPending} carregando={controlar.isPending} onClick={() => ir({ action: "postpone", minutes: 60 })}>
             {t("Adiar 1 hora")}
           </Button>
         </>
       ) : run.status === "paused" ? (
-        <Button type="button" size="sm" variant="secondary" disabled={controlar.isPending} onClick={() => ir({ action: "resume" })}>
+        <Button type="button" size="sm" variant="secondary" disabled={controlar.isPending} carregando={controlar.isPending} onClick={() => ir({ action: "resume" })}>
           {t("Retomar")}
         </Button>
       ) : null}
-      <Button type="button" size="sm" variant="ghost" disabled={controlar.isPending} onClick={() => ir({ action: "cancel" })}>
+      <Button type="button" size="sm" variant="ghost" disabled={controlar.isPending} carregando={controlar.isPending} onClick={() => ir({ action: "cancel" })}>
         {t("Cancelar execução")}
       </Button>
     </div>

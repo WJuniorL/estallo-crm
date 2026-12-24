@@ -252,10 +252,10 @@ export function NovoMaterialDialog({ aberto, onFechar, onCriado, podeIndexar }: 
         </div>
 
         <DialogFooter>
-          <Button variant="outline" onClick={onFechar} disabled={enviando}>
+          <Button variant="outline" onClick={onFechar} disabled={enviando} carregando={enviando}>
             {t("Cancelar")}
           </Button>
-          <Button onClick={criar} disabled={enviando || porRotina} data-testid="material-criar">
+          <Button onClick={criar} disabled={enviando || porRotina} carregando={enviando} data-testid="material-criar">
             {enviando ? t("Guardando…") : t("Adicionar ao acervo")}
           </Button>
         </DialogFooter>

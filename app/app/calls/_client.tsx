@@ -116,7 +116,7 @@ function DialerDialog() {
             />
           </div>
           <DialogFooter>
-            <Button type="submit" disabled={dial.isPending || toNumber.trim().length < 8}>
+            <Button type="submit" disabled={dial.isPending || toNumber.trim().length < 8} carregando={dial.isPending}>
               {dial.isPending ? t("Ligando…") : t("Ligar com IA")}
             </Button>
           </DialogFooter>

@@ -13,7 +13,7 @@
  *   - "Publicado vN + Rascunho vM" (formulário mostra a draft)
  */
 import * as React from "react";
-import { useRouter } from "next/navigation";
+import { useRouter } from "@/hooks/navegacao/useRouter";
 import { toast } from "sonner";
 
 import { Button } from "@/components/ui/button";

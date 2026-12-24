@@ -425,10 +425,10 @@ export function FormularioDeConexao({ open, onOpenChange, conexao }: Props) {
           </fieldset>
 
           <DialogFooter>
-            <Button type="button" variant="outline" onClick={() => onOpenChange(false)} disabled={salvando}>
+            <Button type="button" variant="outline" onClick={() => onOpenChange(false)} disabled={salvando} carregando={salvando}>
               {t("Cancelar")}
             </Button>
-            <Button type="submit" disabled={salvando}>
+            <Button type="submit" disabled={salvando} carregando={salvando}>
               {salvando ? t("Salvando…") : t("Salvar")}
             </Button>
           </DialogFooter>

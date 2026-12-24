@@ -1,7 +1,7 @@
 "use client";
 import * as React from "react";
 import Link from "next/link";
-import { useRouter } from "next/navigation";
+import { useRouter } from "@/hooks/navegacao/useRouter";
 
 import { Skeleton } from "@/components/ui/skeleton";
 import { useAutomationRules } from "@/hooks/webhooks/useAutomationRules";

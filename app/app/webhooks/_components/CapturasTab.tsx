@@ -298,7 +298,7 @@ export function CapturasTab() {
                 type="button"
                 variant="secondary"
                 onClick={() => fetchNextPage()}
-                disabled={isFetchingNextPage}
+                disabled={isFetchingNextPage} carregando={isFetchingNextPage}
               >
                 {isFetchingNextPage ? t("Carregando…") : t("Carregar mais")}
               </Button>

@@ -1,5 +1,6 @@
 "use client";
 
+import { Carregando } from "@/components/carregamento/Carregando";
 import Link from "next/link";
 import { useState } from "react";
 
@@ -62,7 +63,7 @@ export function DepartamentosClient() {
         </Button>
       </header>
 
-      {isLoading ? <p className="text-sm text-muted-foreground">{t("Carregando…")}</p> : null}
+      {isLoading ? <Carregando rotulo={t("Carregando…")} /> : null}
       {isError ? <p className="text-sm text-destructive">{t("Não foi possível carregar os departamentos.")}</p> : null}
       {data && data.length === 0 ? (
         <div className="rounded-md border border-dashed p-6 text-sm text-muted-foreground">
@@ -122,7 +123,7 @@ export function DepartamentosClient() {
           <DialogFooter className="sticky -bottom-6 z-10 -mx-6 -mb-6 border-t bg-background px-6 py-4">
             <Button variant="ghost" onClick={() => setEditando(null)}>{t("Cancelar")}</Button>
             <Button
-              disabled={!editando?.name.trim() || salvar.isPending}
+              disabled={!editando?.name.trim() || salvar.isPending} carregando={salvar.isPending}
               onClick={() => editando && salvar.mutate(editando, { onSuccess: () => setEditando(null) })}
             >
               {t("Salvar")}
@@ -145,7 +146,7 @@ export function DepartamentosClient() {
             <Button variant="ghost" onClick={() => setExcluindo(null)}>{t("Cancelar")}</Button>
             <Button
               variant="destructive"
-              disabled={!excluindo || excluindo.members_count > 0 || excluir.isPending}
+              disabled={!excluindo || excluindo.members_count > 0 || excluir.isPending} carregando={excluir.isPending}
               onClick={() => excluindo && excluir.mutate(excluindo.id, { onSuccess: () => setExcluindo(null) })}
             >
               {t("Excluir")}

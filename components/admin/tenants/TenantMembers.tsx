@@ -237,10 +237,10 @@ function TrocarEmailDialog({
           </div>
         </div>
         <DialogFooter>
-          <Button variant="outline" onClick={fechar} disabled={trocar.isPending}>
+          <Button variant="outline" onClick={fechar} disabled={trocar.isPending} carregando={trocar.isPending}>
             {t("Cancelar")}
           </Button>
-          <Button onClick={salvar} disabled={!valido || igual || trocar.isPending}>
+          <Button onClick={salvar} disabled={!valido || igual || trocar.isPending} carregando={trocar.isPending}>
             {trocar.isPending ? t("Salvando…") : t("Salvar e-mail")}
           </Button>
         </DialogFooter>

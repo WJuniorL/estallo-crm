@@ -115,7 +115,7 @@ export function IdentidadeDaConversao({
         </div>
 
         <div>
-          <Button type="submit" disabled={isPending}>
+          <Button type="submit" disabled={isPending} carregando={isPending}>
             {isPending ? t("Salvando…") : t("Salvar")}
           </Button>
         </div>

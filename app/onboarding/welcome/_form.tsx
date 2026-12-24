@@ -134,7 +134,7 @@ export function WelcomeForm({
       </label>
 
       <div className="flex sm:justify-end">
-        <Button type="submit" disabled={pending || !accepted} className="w-full sm:w-auto">
+        <Button type="submit" disabled={pending || !accepted} carregando={pending} className="w-full sm:w-auto">
           {pending ? t("Salvando...") : t("Continuar")}
         </Button>
       </div>

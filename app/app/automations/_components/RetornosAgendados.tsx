@@ -30,7 +30,7 @@ export function RetornosAgendados() {
             <Button
               size="sm"
               variant="outline"
-              disabled={cancelar.isPending}
+              disabled={cancelar.isPending} carregando={cancelar.isPending}
               onClick={() => cancelar.mutate(r.id)}
             >
               {t("Cancelar retorno")}

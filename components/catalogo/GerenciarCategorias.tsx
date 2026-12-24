@@ -1,5 +1,6 @@
 "use client";
 
+import { Carregando } from "@/components/carregamento/Carregando";
 import { useState } from "react";
 
 import { Button } from "@/components/ui/button";
@@ -70,7 +71,7 @@ export function GerenciarCategorias({
             aria-label={t("Nova categoria")}
             data-testid="nova-categoria"
           />
-          <Button type="submit" disabled={!nova.trim() || criar.isPending}>
+          <Button type="submit" disabled={!nova.trim() || criar.isPending} carregando={criar.isPending}>
             <Plus size={14} aria-hidden />
             {t("Adicionar")}
           </Button>
@@ -78,7 +79,7 @@ export function GerenciarCategorias({
 
         <ul className="max-h-80 divide-y divide-border overflow-y-auto rounded-md border border-border">
           {isLoading ? (
-            <li className="px-3 py-3 text-sm text-text-muted">{t("Carregando…")}</li>
+            <li className="px-3 py-3 text-sm text-text-muted"><Carregando rotulo={t("Carregando…")} /></li>
           ) : categorias.length === 0 ? (
             <li className="px-3 py-3 text-sm text-text-muted">{t("Nenhuma categoria cadastrada ainda.")}</li>
           ) : (
@@ -163,7 +164,7 @@ function LinhaDaCategoria({ categoria, onRenomeou }: { categoria: CategoriaDePro
         size="icon"
         variant="ghost"
         className="h-8 w-8 hover:text-error"
-        disabled={apagar.isPending}
+        disabled={apagar.isPending} carregando={apagar.isPending}
         onClick={() => apagar.mutate(categoria.id)}
         aria-label={`${t("Apagar")} ${categoria.nome}`}
       >

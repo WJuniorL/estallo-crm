@@ -112,7 +112,7 @@ export function AgentPreview({
       <div className="flex flex-wrap gap-2">
         <Button
           type="button"
-          disabled={!!pending || disabled || !input.trim()}
+          disabled={!!pending || disabled || !input.trim()} carregando={!!pending}
           onClick={() => void test()}
         >
           {pending === "prepare"

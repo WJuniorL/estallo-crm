@@ -310,7 +310,7 @@ export function RegrasDeConversaoGoogle({
         )}
       </p>
       <div>
-        <Button type="button" onClick={salvar} disabled={isPending}>
+        <Button type="button" onClick={salvar} disabled={isPending} carregando={isPending}>
           {isPending ? t("Salvando...") : t("Salvar regras")}
         </Button>
       </div>

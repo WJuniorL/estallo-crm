@@ -111,7 +111,7 @@ function Pendentes({
           <div className="flex gap-2">
             <Button
               size="sm"
-              disabled={!canDecide || pending}
+              disabled={!canDecide || pending} carregando={pending}
               onClick={() => onDecidir(p.lead_id, "approve", p.seq)}
               aria-label={`${t("Aprovar")}: ${p.next_action}`}
             >
@@ -121,7 +121,7 @@ function Pendentes({
             <Button
               size="sm"
               variant="outline"
-              disabled={!canDecide || pending}
+              disabled={!canDecide || pending} carregando={pending}
               onClick={() => onDecidir(p.lead_id, "dismiss", p.seq)}
               aria-label={`${t("Ignorar")}: ${p.next_action}`}
             >

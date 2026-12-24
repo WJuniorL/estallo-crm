@@ -31,7 +31,7 @@ export function ConnectNuvemshopClient() {
       <div className="flex flex-wrap gap-2">
         <Button
           type="button"
-          disabled={pending}
+          disabled={pending} carregando={pending}
           onClick={() =>
             startTransition(async () => {
               const res = await connectNuvemshop();
@@ -52,7 +52,7 @@ export function ConnectNuvemshopClient() {
         <Button
           type="button"
           variant="outline"
-          disabled={pending}
+          disabled={pending} carregando={pending}
           onClick={() => startTransition(() => void markNuvemshopConfigured())}
         >
           {t("Já conectei")}
@@ -60,7 +60,7 @@ export function ConnectNuvemshopClient() {
         <Button
           type="button"
           variant="ghost"
-          disabled={pending}
+          disabled={pending} carregando={pending}
           onClick={() => startTransition(() => void skipNuvemshop())}
         >
           {t("Pular por enquanto")}

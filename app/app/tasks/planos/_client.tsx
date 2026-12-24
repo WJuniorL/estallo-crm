@@ -380,7 +380,7 @@ function Editor({
         <Button type="button" variant="ghost" onClick={onCancelar}>
           {t("Cancelar")}
         </Button>
-        <Button type="button" onClick={onGuardar} disabled={ocupado}>
+        <Button type="button" onClick={onGuardar} disabled={ocupado} carregando={ocupado}>
           {ocupado ? t("Salvando…") : t("Salvar plano")}
         </Button>
       </div>

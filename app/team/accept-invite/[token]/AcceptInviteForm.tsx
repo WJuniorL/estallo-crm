@@ -1,4 +1,5 @@
 "use client";
+import { BotaoOcupado } from "@/components/ui/botao-ocupado";
 import { useActionState } from "react";
 import { acceptInviteAction, type AcceptInviteResult } from "@/app/actions/team/acceptInvite";
 
@@ -8,9 +9,9 @@ export function AcceptInviteForm({ token, label, failureLabel, pendingLabel, pla
   );
   return <form action={submit} className="mt-4 space-y-3">
     {result && !result.ok && <p role="alert">{result.error === "limite_do_plano" ? planLimitLabel : failureLabel}</p>}
-    <button type="submit" disabled={pending}
+    <BotaoOcupado type="submit" disabled={pending} carregando={pending}
       className="rounded-md bg-primary dark:bg-accent-700 px-4 py-2 text-sm font-medium text-primary-foreground">
       {pending ? pendingLabel : label}
-    </button>
+    </BotaoOcupado>
   </form>;
 }

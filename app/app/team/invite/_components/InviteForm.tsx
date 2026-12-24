@@ -113,7 +113,7 @@ export function InviteForm() {
             invite.isPending ||
             !interfaceSettingsSchema.safeParse(settings).success ||
             !interfaceTemDestino(settings, role)
-          }
+          } carregando={invite.isPending}
         >
           {invite.isPending ? t("Enviando…") : t("Enviar convites")}
         </Button>

@@ -1,4 +1,5 @@
 "use client";
+import { Carregando } from "@/components/carregamento/Carregando";
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
@@ -48,7 +49,7 @@ export function ProposalsSettingsClient() {
     }
   }
 
-  if (!cfg) return <div className="p-6">{t("Carregando…")}</div>;
+  if (!cfg) return <Carregando rotulo={t("Carregando…")} className="p-6" />;
 
   return (
     <div className="mx-auto w-full max-w-2xl space-y-4 p-6">
@@ -98,7 +99,7 @@ export function ProposalsSettingsClient() {
           </p>
         </div>
       </div>
-      <Button onClick={salvar} disabled={salvando}>{salvando ? t("Salvando…") : t("Salvar")}</Button>
+      <Button onClick={salvar} disabled={salvando} carregando={salvando}>{salvando ? t("Salvando…") : t("Salvar")}</Button>
     </div>
   );
 }

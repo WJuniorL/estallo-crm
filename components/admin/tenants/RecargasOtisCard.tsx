@@ -1,5 +1,6 @@
 "use client";
 
+import { Carregando } from "@/components/carregamento/Carregando";
 import { useQuery } from "@tanstack/react-query";
 import { useState } from "react";
 
@@ -56,7 +57,7 @@ export function RecargasOtisCard({ orgId }: { orgId: string }) {
       <details onToggle={(evento) => setAberto(evento.currentTarget.open)}>
         <summary className="w-fit cursor-pointer text-base font-semibold">{t("Recargas de Otis Coins")}</summary>
         {recado && <p role="status" className="mt-3 text-sm">{recado}</p>}
-        {resultado.isLoading && <p className="mt-3 text-sm">{t("Carregando…")}</p>}
+        {resultado.isLoading && <Carregando rotulo={t("Carregando…")} className="mt-3" />}
         {resultado.isError && <p role="alert" className="mt-3 text-sm">{t("Não foi possível carregar as recargas.")}</p>}
         {resultado.data?.length === 0 && <p className="mt-3 text-sm">{t("Nenhuma recarga registrada.")}</p>}
         {!!resultado.data?.length && (
@@ -102,8 +103,8 @@ export function RecargasOtisCard({ orgId }: { orgId: string }) {
             </DialogDescription>
           </DialogHeader>
           <DialogFooter>
-            <Button variant="outline" disabled={ocupado} onClick={() => setSelecionada(null)}>{t("Cancelar")}</Button>
-            <Button variant="destructive" disabled={ocupado || !selecionada} onClick={() => selecionada && void estornar(selecionada)}>
+            <Button variant="outline" disabled={ocupado} carregando={ocupado} onClick={() => setSelecionada(null)}>{t("Cancelar")}</Button>
+            <Button variant="destructive" disabled={ocupado || !selecionada} carregando={ocupado} onClick={() => selecionada && void estornar(selecionada)}>
               {t("Confirmar estorno")}
             </Button>
           </DialogFooter>

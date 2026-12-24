@@ -268,7 +268,7 @@ function DialogoVideo({
             </Button>
             <Button
               onClick={enviarLink}
-              disabled={enviar.isPending || !envioLiberado}
+              disabled={enviar.isPending || !envioLiberado} carregando={enviar.isPending}
               data-testid="btn-enviar-link-video"
             >
               {enviar.isPending ? t("Enviando…") : t("Enviar link na conversa")}

@@ -135,12 +135,12 @@ export function EditarFaqDialog({ sourceId, nome, aberto, onFechar, onSalvo }: P
         </div>
 
         <DialogFooter>
-          <Button variant="outline" onClick={onFechar} disabled={salvando}>
+          <Button variant="outline" onClick={onFechar} disabled={salvando} carregando={salvando}>
             {t("Cancelar")}
           </Button>
           <Button
             onClick={salvar}
-            disabled={carregando || salvando}
+            disabled={carregando || salvando} carregando={carregando || salvando}
             data-testid="faq-editar-salvar"
           >
             {salvando ? t("Salvando…") : t("Salvar conteúdo")}

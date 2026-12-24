@@ -1,5 +1,6 @@
 "use client";
 
+import { Carregando } from "@/components/carregamento/Carregando";
 import { useMemo, useState } from "react";
 
 import { Button } from "@/components/ui/button";
@@ -222,7 +223,7 @@ export function MetaAdsClient({ contaPadrao }: Props) {
           `development_access`, cuja cota é justa. Um botão clicável durante a
           busca convida ao clique repetido que provoca o próprio rate limit.
         */}
-        <Button onClick={() => campanhas.refetch()} disabled={carregando || !contaEfetiva}>
+        <Button onClick={() => campanhas.refetch()} disabled={carregando || !contaEfetiva} carregando={carregando}>
           {carregando ? t("Atualizando…") : t("Atualizar")}
         </Button>
       </div>
@@ -256,7 +257,7 @@ export function MetaAdsClient({ contaPadrao }: Props) {
       )}
 
       {campanhas.isLoading && !erro && (
-        <p className="text-sm text-muted-foreground">{t("Carregando campanhas…")}</p>
+        <Carregando rotulo={t("Carregando campanhas…")} />
       )}
     </div>
   );

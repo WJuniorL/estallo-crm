@@ -96,7 +96,7 @@ export function FormularioDeDestinosInternos({ listaInicial, vemDoPiso }: Props)
         ) : null}
 
         <div className="flex items-center gap-3">
-          <Button onClick={salvar} disabled={pendente} data-testid="salvar-destinos">
+          <Button onClick={salvar} disabled={pendente} carregando={pendente} data-testid="salvar-destinos">
             {pendente ? t("Salvando…") : t("Salvar")}
           </Button>
           {salvo && !erro ? (

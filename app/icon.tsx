@@ -38,12 +38,12 @@ import { marcaDaSaida } from "@/lib/branding/saida";
  * ─── O símbolo do produto, quando a marca é a do produto ────────────────────
  *
  * Sem nome nem logo configurados (`marcaEhADoProduto`), o ladrilho é o símbolo
- * de `lib/branding/desenho.ts` sobre o creme da régua — o mesmo desenho que a
- * barra lateral e a fachada mostram, para a aba e a tela contarem a mesma
- * marca. O satori aceita `<svg>` inline (medido: 1.135 bytes de PNG válido com
- * o símbolo, em 2026-09-08), então continua sem rede e sem arquivo em `public/`.
- * Quem configurou um nome próprio segue com cor + inicial: o símbolo soletra
- * "D", e um "D" na aba de quem se chama "Acme" seria a nossa marca vazando.
+ * de `lib/branding/desenho.ts` na versão de fundo escuro do kit, sobre Obsidiana.
+ * O fundo cheio é deliberado: com fundo transparente, as barras oliva sumiam na
+ * aba escura do navegador e a página parecia não ter ícone (24/12/2026).
+ * `public/favicon.ico` é o mesmo desenho, para quem pede o caminho clássico sem
+ * ler o `<head>` (buscador, leitor de links, favoritos); gere os dois juntos com
+ * `node scripts/gerar-favicon.mjs`.
  *
  * ─── `force-dynamic` não é zelo ─────────────────────────────────────────────
  *
@@ -75,6 +75,9 @@ export const dynamic = "force-dynamic";
 export const size = { width: 64, height: 64 };
 export const contentType = "image/png";
 
+/** Obsidiana da paleta: legível em aba clara e escura. */
+const FUNDO_DO_ICONE = CORES_DA_MARCA.claro.nome;
+
 export default async function Icon() {
   const marca = await marcaDaSaida(null);
 
@@ -90,8 +93,8 @@ export default async function Icon() {
           display: "flex",
           alignItems: "center",
           justifyContent: "center",
-          // Sem fundo: o símbolo fica sobre a cor da própria aba, clara ou escura.
-          background: "transparent",
+          background: FUNDO_DO_ICONE,
+          borderRadius: 14,
         }}
       >
         <svg viewBox={SIMBOLO.viewBox} width={lado} height={lado}>
@@ -101,7 +104,7 @@ export default async function Icon() {
                 key={indice}
                 d={traco.d}
                 fill={
-                  traco.papel === "raio" ? CORES_DA_MARCA.claro.raio : CORES_DA_MARCA.claro.simbolo
+                  traco.papel === "raio" ? CORES_DA_MARCA.escuro.raio : CORES_DA_MARCA.escuro.simbolo
                 }
               />
             ))}

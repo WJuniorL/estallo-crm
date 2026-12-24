@@ -329,7 +329,7 @@ export function RequestsTable({
           <Button
             variant="outline"
             size="sm"
-            disabled={page <= 1 || q.isFetching}
+            disabled={page <= 1 || q.isFetching} carregando={q.isFetching}
             onClick={() => setPage((p) => Math.max(1, p - 1))}
           >
             {t("Anterior")}
@@ -340,7 +340,7 @@ export function RequestsTable({
           <Button
             variant="outline"
             size="sm"
-            disabled={!meta.has_more || q.isFetching}
+            disabled={!meta.has_more || q.isFetching} carregando={q.isFetching}
             onClick={() => setPage((p) => p + 1)}
           >
             {t("Próxima")}

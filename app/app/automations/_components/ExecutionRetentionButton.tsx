@@ -1,5 +1,6 @@
 "use client";
 
+import { Carregando } from "@/components/carregamento/Carregando";
 import { useState, type FormEvent } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 
@@ -91,7 +92,7 @@ function ExecutionRetentionControl({ orgId, endpoint }: { orgId: string | null; 
             )}
           </DialogDescription>
         </DialogHeader>
-        {query.isPending && <p className="text-sm text-text-muted">{t("Carregando…")}</p>}
+        {query.isPending && <Carregando rotulo={t("Carregando…")} />}
         {query.isError && (
           <div className="space-y-3">
             <p role="alert" className="text-sm text-error-fg">
@@ -178,11 +179,11 @@ function ExecutionRetentionControl({ orgId, endpoint }: { orgId: string | null; 
                 type="button"
                 variant="outline"
                 onClick={() => changeOpen(false)}
-                disabled={mutation.isPending}
+                disabled={mutation.isPending} carregando={mutation.isPending}
               >
                 {t("Fechar")}
               </Button>
-              <Button type="submit" disabled={mutation.isPending}>
+              <Button type="submit" disabled={mutation.isPending} carregando={mutation.isPending}>
                 {mutation.isPending ? t("Salvando…") : t("Salvar")}
               </Button>
             </DialogFooter>

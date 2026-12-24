@@ -1,5 +1,6 @@
 "use client";
 
+import { Carregando } from "@/components/carregamento/Carregando";
 import { useT } from "@/hooks/i18n/useT";
 /**
  * O QUE O AGENTE APRENDEU DESTE MATERIAL.
@@ -72,7 +73,7 @@ export function TrechosDoMaterialDialog({ sourceId, nome, aberto, onFechar }: Pr
         </DialogHeader>
 
         <div className="max-h-[60vh] space-y-3 overflow-y-auto" data-testid="material-trechos-lista">
-          {isLoading ? <p className="text-sm text-text-muted">{t("Carregando…")}</p> : null}
+          {isLoading ? <Carregando rotulo={t("Carregando…")} /> : null}
           {isError ? (
             <p className="text-sm text-error-fg">{t("Não consegui ler os trechos agora.")}</p>
           ) : null}

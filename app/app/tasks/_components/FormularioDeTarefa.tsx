@@ -334,12 +334,12 @@ export function FormularioDeTarefa({
             <Button
               type="button"
               variant="ghost"
-              disabled={salvando}
+              disabled={salvando} carregando={salvando}
               onClick={() => aoMudarAbertura(false)}
             >
               {t("Cancelar")}
             </Button>
-            <Button type="submit" disabled={salvando}>
+            <Button type="submit" disabled={salvando} carregando={salvando}>
               {salvando ? t("Salvando…") : t("Salvar")}
             </Button>
           </DialogFooter>

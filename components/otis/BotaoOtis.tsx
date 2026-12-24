@@ -1,7 +1,8 @@
 "use client";
 
 import { useState } from "react";
-import { usePathname, useRouter } from "next/navigation";
+import { usePathname } from "next/navigation";
+import { useRouter } from "@/hooks/navegacao/useRouter";
 
 import { useChatSuspenso } from "@/components/chat-suspenso/ChatSuspensoContext";
 import { useAuth } from "@/hooks/auth/AuthProvider";

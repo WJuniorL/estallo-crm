@@ -1,6 +1,8 @@
 "use client";
+import { Carregando } from "@/components/carregamento/Carregando";
 import Link from "next/link";
-import { useRouter, useSearchParams } from "next/navigation";
+import { useSearchParams } from "next/navigation";
+import { useRouter } from "@/hooks/navegacao/useRouter";
 import { useEffect, useRef, useState } from "react";
 
 import { showApiError } from "@/components/feedback/ApiErrorToast";
@@ -137,7 +139,7 @@ export function ModelosDeProposta() {
     );
   }
 
-  if (!modelos) return <div className="p-6">{t("Carregando…")}</div>;
+  if (!modelos) return <Carregando rotulo={t("Carregando…")} className="p-6" />;
 
   return (
     <div className="mx-auto w-full max-w-3xl space-y-6 p-6">
@@ -179,7 +181,7 @@ export function ModelosDeProposta() {
           <Input value={nomeNovo} onChange={(e) => setNomeNovo(e.target.value)} placeholder={t("Ex.: Locação por temporada")} />
         </label>
         <Button
-          disabled={ocupado || nomeNovo.trim().length < 2}
+          disabled={ocupado || nomeNovo.trim().length < 2} carregando={ocupado}
           onClick={() =>
             acao(async () => {
               const res = await apiClient.post<ApiSuccess<{ slug: string }>>("/api/v1/settings/proposal-templates", { acao: "novo", nome: nomeNovo.trim() });
@@ -207,7 +209,7 @@ export function ModelosDeProposta() {
             </div>
             <div className="flex gap-2">
               {(m.origem === "plataforma" || m.origem === "personalizado") && (
-                <Button size="sm" variant="outline" disabled={ocupado}
+                <Button size="sm" variant="outline" disabled={ocupado} carregando={ocupado}
                   onClick={() => acao(() =>
                     apiClient.post("/api/v1/settings/proposal-templates", {
                       acao: m.oculto ? "mostrar" : "ocultar",
@@ -218,7 +220,7 @@ export function ModelosDeProposta() {
                 </Button>
               )}
               {m.origem === "plataforma" ? (
-                <Button size="sm" variant="outline" disabled={ocupado}
+                <Button size="sm" variant="outline" disabled={ocupado} carregando={ocupado}
                   onClick={() => acao(async () => {
                     await apiClient.post("/api/v1/settings/proposal-templates", { acao: "personalizar", base_slug: m.slug });
                     router.push(`/app/settings/tenant/proposals/modelos/${m.slug}`);
@@ -230,7 +232,7 @@ export function ModelosDeProposta() {
                   <Button size="sm" variant="outline" asChild>
                     <Link href={`/app/settings/tenant/proposals/modelos/${m.slug}`}>{t("Editar")}</Link>
                   </Button>
-                  <Button size="sm" variant="ghost" disabled={ocupado}
+                  <Button size="sm" variant="ghost" disabled={ocupado} carregando={ocupado}
                     onClick={() => {
                       const pergunta = m.origem === "personalizado"
                         ? t("Voltar ao modelo da plataforma? As mudanças da empresa deixam de valer nas próximas propostas.")

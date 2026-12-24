@@ -246,10 +246,10 @@ export function FunisClient({
         disabled={ocupado}
       />
       <div className="flex gap-2">
-        <Button onClick={criarFunil} disabled={ocupado || !novo.trim()} data-testid="confirmar-novo-funil">
+        <Button onClick={criarFunil} disabled={ocupado || !novo.trim()} carregando={ocupado} data-testid="confirmar-novo-funil">
           {t("Criar funil")}
         </Button>
-        <Button variant="ghost" onClick={() => setNovo(null)} disabled={ocupado}>
+        <Button variant="ghost" onClick={() => setNovo(null)} disabled={ocupado} carregando={ocupado}>
           {t("Cancelar")}
         </Button>
       </div>
@@ -319,7 +319,7 @@ export function FunisClient({
                         variant="ghost"
                         size="sm"
                         onClick={() => aplicar(funil.id, { is_archived: false })}
-                        disabled={ocupado}
+                        disabled={ocupado} carregando={ocupado}
                         data-testid={`desarquivar-${funil.id}`}
                       >
                         <ArrowBendUpLeft size={16} className="mr-1" aria-hidden />{" "}
@@ -332,7 +332,7 @@ export function FunisClient({
                           setErro(null);
                           setExcluindo({ id: funil.id, erro: null });
                         }}
-                        disabled={ocupado}
+                        disabled={ocupado} carregando={ocupado}
                         data-testid={`excluir-arquivado-${funil.id}`}
                       >
                         <Trash size={16} className="mr-1" aria-hidden /> {t("Excluir de vez")}
@@ -407,7 +407,7 @@ export function FunisClient({
                         */}
                         <AlertDialogAction
                           className={buttonVariants({ variant: "destructive" })}
-                          disabled={ocupado}
+                          disabled={ocupado} carregando={ocupado}
                           data-testid={`excluir-confirmar-${funil.id}`}
                           onClick={(e) => {
                             e.preventDefault();
@@ -478,7 +478,7 @@ export function FunisClient({
           ) : null}
           {podeImportar ? <ImportarLeads funis={funis} /> : null}
           {podeGerenciar && novo === null ? (
-            <Button onClick={() => setNovo("")} disabled={ocupado} data-testid="novo-funil" className="w-full sm:w-auto">
+            <Button onClick={() => setNovo("")} disabled={ocupado} carregando={ocupado} data-testid="novo-funil" className="w-full sm:w-auto">
               <Plus size={16} className="mr-2" aria-hidden /> {t("Novo funil")}
             </Button>
           ) : null}
@@ -509,7 +509,7 @@ export function FunisClient({
                       size="icon"
                       aria-label={`${t("Subir")} «${funil.name}» ${t("na lista")}`}
                       data-testid={`subir-${funil.id}`}
-                      disabled={ocupado || i === 0}
+                      disabled={ocupado || i === 0} carregando={ocupado}
                       onClick={() => aplicar(funil.id, { depois_de: vizinhoAoMover(funis, i, "subir") })}
                     >
                       <CaretUp size={16} aria-hidden />
@@ -519,7 +519,7 @@ export function FunisClient({
                       size="icon"
                       aria-label={`${t("Descer")} «${funil.name}» ${t("na lista")}`}
                       data-testid={`descer-${funil.id}`}
-                      disabled={ocupado || i === funis.length - 1}
+                      disabled={ocupado || i === funis.length - 1} carregando={ocupado}
                       onClick={() => aplicar(funil.id, { depois_de: vizinhoAoMover(funis, i, "descer") })}
                     >
                       <CaretDown size={16} aria-hidden />
@@ -545,12 +545,12 @@ export function FunisClient({
                       <Button
                         size="sm"
                         onClick={() => aplicar(funil.id, { name: renomeandoAqui.nome })}
-                        disabled={ocupado || !renomeandoAqui.nome.trim()}
+                        disabled={ocupado || !renomeandoAqui.nome.trim()} carregando={ocupado}
                         data-testid={`salvar-nome-${funil.id}`}
                       >
                         {t("Salvar")}
                       </Button>
-                      <Button variant="ghost" size="sm" onClick={() => setRenomeando(null)} disabled={ocupado}>
+                      <Button variant="ghost" size="sm" onClick={() => setRenomeando(null)} disabled={ocupado} carregando={ocupado}>
                         {t("Cancelar")}
                       </Button>
                     </div>
@@ -589,7 +589,7 @@ export function FunisClient({
                       variant="ghost"
                       size="sm"
                       onClick={() => setRenomeando({ id: funil.id, nome: funil.name })}
-                      disabled={ocupado}
+                      disabled={ocupado} carregando={ocupado}
                       data-testid={`renomear-${funil.id}`}
                     >
                       <PencilSimple size={16} className="mr-1" aria-hidden /> {t("Renomear")}
@@ -599,7 +599,7 @@ export function FunisClient({
                         variant="ghost"
                         size="sm"
                         onClick={() => aplicar(funil.id, { is_default: true })}
-                        disabled={ocupado}
+                        disabled={ocupado} carregando={ocupado}
                         data-testid={`padrao-${funil.id}`}
                       >
                         <Check size={16} className="mr-1" aria-hidden /> {t("Tornar padrão")}
@@ -618,7 +618,7 @@ export function FunisClient({
                         onClick={() =>
                           aplicar(funil.id, { is_client_pipeline: !funil.is_client_pipeline })
                         }
-                        disabled={ocupado}
+                        disabled={ocupado} carregando={ocupado}
                         data-testid={`clientes-${funil.id}`}
                       >
                         <Check size={16} className="mr-1" aria-hidden />{" "}
@@ -634,7 +634,7 @@ export function FunisClient({
                         setErro(null);
                         setArquivando({ id: funil.id, erro: null });
                       }}
-                      disabled={ocupado}
+                      disabled={ocupado} carregando={ocupado}
                       data-testid={`arquivar-${funil.id}`}
                     >
                       <Archive size={16} className="mr-1" aria-hidden /> {t("Arquivar")}
@@ -669,7 +669,7 @@ export function FunisClient({
                     <Button
                       size="sm"
                       onClick={() => pedirArquivamento(funil.id, false)}
-                      disabled={ocupado}
+                      disabled={ocupado} carregando={ocupado}
                       data-testid={`arquivar-confirmar-${funil.id}`}
                     >
                       {t("Arquivar")}
@@ -683,12 +683,12 @@ export function FunisClient({
                       variant="ghost"
                       size="sm"
                       onClick={() => pedirArquivamento(funil.id, true)}
-                      disabled={ocupado}
+                      disabled={ocupado} carregando={ocupado}
                       data-testid={`excluir-${funil.id}`}
                     >
                       {t("Excluir de vez")}
                     </Button>
-                    <Button variant="ghost" size="sm" onClick={() => setArquivando(null)} disabled={ocupado}>
+                    <Button variant="ghost" size="sm" onClick={() => setArquivando(null)} disabled={ocupado} carregando={ocupado}>
                       {t("Cancelar")}
                     </Button>
                   </div>

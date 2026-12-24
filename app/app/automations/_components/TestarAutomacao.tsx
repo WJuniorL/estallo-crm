@@ -72,7 +72,7 @@ export function TestarAutomacao({ regra }: Props) {
         emptyText={t("Nenhum lead encontrado.")}
         options={(leads?.data ?? []).map((l) => ({ value: l.id, label: l.title }))}
       />
-      <Button type="button" variant="secondary" disabled={!leadId || teste.isPending} onClick={() => teste.mutate()}>
+      <Button type="button" variant="secondary" disabled={!leadId || teste.isPending} carregando={teste.isPending} onClick={() => teste.mutate()}>
         {teste.isPending ? t("Testando…") : t("Testar com este lead")}
       </Button>
       {resultado ? (

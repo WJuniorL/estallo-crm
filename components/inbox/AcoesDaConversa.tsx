@@ -181,7 +181,7 @@ export function AcoesDaConversa({
             <AlertDialogCancel>{t("Cancelar")}</AlertDialogCancel>
             <AlertDialogAction
               className={cn(buttonVariants({ variant: "destructive" }))}
-              disabled={ocupado}
+              disabled={ocupado} carregando={ocupado}
               onClick={() => {
                 const qual = confirmacao;
                 setConfirmacao(null);

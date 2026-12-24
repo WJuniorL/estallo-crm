@@ -1,5 +1,6 @@
 // components/kanban/PropostasDoNegocio.tsx
 "use client";
+import { Carregando } from "@/components/carregamento/Carregando";
 import Link from "next/link";
 
 import { useT } from "@/hooks/i18n/useT";
@@ -36,7 +37,7 @@ export function PropostasDoNegocio({ leadId, podeCriar = false }: Props): React.
     <div className="shrink-0 overflow-hidden rounded-[14px] border border-border bg-card shadow-xs">
       <h3 className="flex min-h-[34px] items-center border-b border-border bg-muted/40 px-3 py-2 font-sans text-xs font-semibold text-text">{t("Propostas")}</h3>
       <div className="p-3">
-      {isLoading && <p className="text-xs text-text-muted">{t("Carregando…")}</p>}
+      {isLoading && <Carregando rotulo={t("Carregando…")} linhas={2} />}
       {!isLoading && (propostas?.length ?? 0) === 0 && (
         <p className="text-xs text-text-muted">{t("Nenhuma proposta ainda")}</p>
       )}

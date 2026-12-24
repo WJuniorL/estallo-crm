@@ -285,7 +285,7 @@ export function SignupForm({ convite }: { convite?: ConviteDoSignup }) {
           {serverError}
         </div>
       )}
-      <Button type="submit" className="w-full" disabled={isPending}>
+      <Button type="submit" className="w-full" disabled={isPending} carregando={isPending}>
         {isPending ? t("Criando conta...") : t("Criar conta")}
       </Button>
     </form>

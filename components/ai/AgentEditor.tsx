@@ -1,5 +1,6 @@
 "use client";
 
+import { Carregando } from "@/components/carregamento/Carregando";
 import { useTagDeIdioma } from "@/hooks/i18n/useLocaleDeData";
 import * as React from "react";
 import { toast } from "sonner";
@@ -107,7 +108,7 @@ export function AgentEditor({ agentId, initialData, readOnly = false }: Props) {
   }, [agent]);
 
   if (!agent || !formState || !baselineState) {
-    return <p className="text-sm text-muted-foreground">{t("Carregando agent…")}</p>;
+    return <Carregando rotulo={t("Carregando agent…")} />;
   }
 
   const dirty = JSON.stringify(formState) !== JSON.stringify(baselineState);

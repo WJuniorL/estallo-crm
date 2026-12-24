@@ -1,4 +1,5 @@
 "use client";
+import { BotaoOcupado } from "@/components/ui/botao-ocupado";
 import type { MouseEvent } from "react";
 
 import { useT } from "@/hooks/i18n/useT";
@@ -44,9 +45,9 @@ export function NextActionSlot({
         {t("Propõe:")} {label}
       </span>
       <span className="flex shrink-0 items-center gap-1">
-        <button
+        <BotaoOcupado
           type="button"
-          disabled={decidir.isPending}
+          disabled={decidir.isPending} carregando={decidir.isPending}
           onClick={(e) => decide(e, "approve")}
           // O rótulo curto cabe no card; o acessível diz DE QUE proposta se
           // trata — "Aprovar" sozinho, lido fora de contexto, não decide nada.
@@ -58,10 +59,10 @@ export function NextActionSlot({
           )}
         >
           {t("Aprovar")}
-        </button>
-        <button
+        </BotaoOcupado>
+        <BotaoOcupado
           type="button"
-          disabled={decidir.isPending}
+          disabled={decidir.isPending} carregando={decidir.isPending}
           onClick={(e) => decide(e, "dismiss")}
           aria-label={`${t("Ignorar:")} ${label}`}
           className={cn(
@@ -71,7 +72,7 @@ export function NextActionSlot({
           )}
         >
           {t("Ignorar")}
-        </button>
+        </BotaoOcupado>
       </span>
     </>
   );

@@ -1,5 +1,6 @@
 "use client";
 
+import { Carregando } from "@/components/carregamento/Carregando";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { useState } from "react";
 
@@ -110,7 +111,7 @@ function ReguaAbandono({ horas, padrao, podeEditar }: { horas: number; padrao: n
           size="sm"
           variant="outline"
           className="h-7"
-          disabled={!valido || salvar.isPending}
+          disabled={!valido || salvar.isPending} carregando={salvar.isPending}
           onClick={() => salvar.mutate(n)}
         >
           {salvar.isPending ? t("Salvando…") : t("Salvar")}
@@ -134,7 +135,7 @@ export function AtritoPanel({ podeEditarRegua }: { podeEditarRegua: boolean }) {
   const { data, isLoading, isError } = useAtritoMetrics();
 
   if (isLoading) {
-    return <p className="text-sm text-muted-foreground">{t("Carregando o índice de atrito…")}</p>;
+    return <Carregando rotulo={t("Carregando o índice de atrito…")} />;
   }
   // Falha aberta na informação: dizer que não carregou é melhor que sumir com a
   // seção — seção ausente lê-se como "não há atrito" (doutrina cap. 4.5).

@@ -168,7 +168,7 @@ export function FormularioDaMeta({
               ? `${t("Última alteração em")} ${atualizadoEm}.`
               : t("Nunca configurado por aqui.")}
           </span>
-          <Button data-testid="meta-salvar" disabled={!podeSalvar || ocupado} onClick={salvar}>
+          <Button data-testid="meta-salvar" disabled={!podeSalvar || ocupado} carregando={ocupado} onClick={salvar}>
             {ocupado ? t("Salvando…") : t("Salvar")}
           </Button>
         </div>
@@ -236,7 +236,7 @@ export function FormularioDaMeta({
             <Button
               variant="outline"
               data-testid="meta-gerar-token"
-              disabled={ocupado}
+              disabled={ocupado} carregando={ocupado}
               // Sem token gravado não há o que derrubar: gera direto. Com token,
               // a troca invalida o que está colado na Meta e pede confirmação.
               onClick={() => (temTokenSalvo ? setConfirmandoTroca(true) : gerarToken())}

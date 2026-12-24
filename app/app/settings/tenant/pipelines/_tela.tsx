@@ -1,7 +1,7 @@
 "use client";
 import { useCallback, useEffect, useMemo, useRef, useState, useTransition } from "react";
 import Link from "next/link";
-import { useRouter } from "next/navigation";
+import { useRouter } from "@/hooks/navegacao/useRouter";
 import { useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
 
@@ -299,8 +299,8 @@ export function TelaDeConfiguracaoDoFunil({
         {funilAtual ? (
           <div className="flex items-center gap-2.5">
             <span className="text-[13px] text-text-muted max-lg:hidden" data-testid="pendencias" role="status">{dirty ? t("Alterações pendentes") : ""}</span>
-            <Button variant="secondary" data-testid="descartar" disabled={!dirty || salvando} onClick={descartar}>{t("Descartar")}</Button>
-            <Button data-testid="salvar-alteracoes" disabled={!dirty || salvando} onClick={() => void gravar()}>
+            <Button variant="secondary" data-testid="descartar" disabled={!dirty || salvando} carregando={salvando} onClick={descartar}>{t("Descartar")}</Button>
+            <Button data-testid="salvar-alteracoes" disabled={!dirty || salvando} carregando={salvando} onClick={() => void gravar()}>
               {salvando ? t("Salvando…") : t("Salvar alterações")}
             </Button>
           </div>
@@ -405,8 +405,8 @@ export function TelaDeConfiguracaoDoFunil({
             {arquivadosDaLista.map((f) => (
               <div key={f.id} className="flex items-center gap-2 border-b border-border py-2 last:border-0">
                 <span className="min-w-0 flex-1 truncate text-sm">{f.name}</span>
-                <Button size="sm" variant="secondary" disabled={ocupadoDoFunil} onClick={() => void operarNoFunil("restaurar", f)}>{t("Restaurar")}</Button>
-                <Button size="sm" variant="ghost" aria-label={`${t("Excluir de vez")} ${f.name}`} disabled={ocupadoDoFunil} onClick={() => { setArquivados(false); setExcluirNome(""); setParaExcluir(f); }}>
+                <Button size="sm" variant="secondary" disabled={ocupadoDoFunil} carregando={ocupadoDoFunil} onClick={() => void operarNoFunil("restaurar", f)}>{t("Restaurar")}</Button>
+                <Button size="sm" variant="ghost" aria-label={`${t("Excluir de vez")} ${f.name}`} disabled={ocupadoDoFunil} carregando={ocupadoDoFunil} onClick={() => { setArquivados(false); setExcluirNome(""); setParaExcluir(f); }}>
                   {t("Excluir de vez")}
                 </Button>
               </div>
@@ -437,7 +437,7 @@ export function TelaDeConfiguracaoDoFunil({
             <Button variant="destructive" data-testid="funil-excluir" onClick={() => { setExcluirNome(""); setParaExcluir(funilAtual); setArquivarFunil(null); }}>{t("Excluir de vez")}</Button>
             <span className="flex gap-2">
               <Button variant="secondary" onClick={() => setArquivarFunil(null)}>{t("Cancelar")}</Button>
-              <Button data-testid="funil-arquivar" disabled={ocupadoDoFunil} onClick={() => funilAtual && void operarNoFunil("arquivar", funilAtual)}>{t("Arquivar")}</Button>
+              <Button data-testid="funil-arquivar" disabled={ocupadoDoFunil} carregando={ocupadoDoFunil} onClick={() => funilAtual && void operarNoFunil("arquivar", funilAtual)}>{t("Arquivar")}</Button>
             </span>
           </DialogFooter>
         </DialogContent>
@@ -454,7 +454,7 @@ export function TelaDeConfiguracaoDoFunil({
           <Input id="excluir-funil-nome" autoComplete="off" value={excluirNome} onChange={(e) => setExcluirNome(e.target.value)} className="mt-1.5" />
           <DialogFooter className="mt-5 gap-2">
             <Button variant="secondary" onClick={() => setParaExcluir(null)}>{t("Cancelar")}</Button>
-            <Button variant="destructive" data-testid="funil-excluir-confirmar" disabled={ocupadoDoFunil || excluirNome.trim() !== paraExcluir?.name.trim()} onClick={() => paraExcluir && void operarNoFunil("excluir", paraExcluir)}>
+            <Button variant="destructive" data-testid="funil-excluir-confirmar" disabled={ocupadoDoFunil || excluirNome.trim() !== paraExcluir?.name.trim()} carregando={ocupadoDoFunil} onClick={() => paraExcluir && void operarNoFunil("excluir", paraExcluir)}>
               {t("Excluir de vez")}
             </Button>
           </DialogFooter>

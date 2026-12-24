@@ -453,7 +453,7 @@ export function FormularioDaMarca({
         {erroTecnico ? (
           <span className="font-mono text-xs text-text-muted">{erroTecnico}</span>
         ) : null}
-        <Button type="submit" disabled={isPending || !hexValido || !hexEscuroValido}>
+        <Button type="submit" disabled={isPending || !hexValido || !hexEscuroValido} carregando={isPending}>
           {isPending ? t("Salvando…") : t("Salvar")}
         </Button>
       </div>

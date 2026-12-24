@@ -216,7 +216,7 @@ export function SecurityClient({
         ) : (
           <Button
             variant="outline"
-            disabled={!mfaEnrolled || isPending}
+            disabled={!mfaEnrolled || isPending} carregando={isPending}
             onClick={() => setConfirmRegenerar(true)}
           >
             {isPending ? t("Gerando…") : t("Regenerar códigos de recuperação")}

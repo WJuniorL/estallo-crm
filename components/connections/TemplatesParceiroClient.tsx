@@ -1,5 +1,6 @@
 "use client";
 
+import { Carregando } from "@/components/carregamento/Carregando";
 import { useTagDeIdioma } from "@/hooks/i18n/useLocaleDeData";
 import { Combobox } from "@/components/ui/combobox";
 import { useRef, useState } from "react";
@@ -213,7 +214,7 @@ export function TemplatesParceiroClient({
             variant="outline"
             size="sm"
             onClick={() => acao.mutate({ acao: "sincronizar" })}
-            disabled={acao.isPending}
+            disabled={acao.isPending} carregando={acao.isPending}
           >
             {acao.isPending ? t("Sincronizando…") : t("Sincronizar")}
           </Button>
@@ -509,7 +510,7 @@ export function TemplatesParceiroClient({
             <Button
               type="button"
               size="sm"
-              disabled={!nome.trim() || !corpo.trim() || acao.isPending}
+              disabled={!nome.trim() || !corpo.trim() || acao.isPending} carregando={acao.isPending}
               onClick={() => {
                 const components = montarComponents({
                   body: corpo,
@@ -546,7 +547,7 @@ export function TemplatesParceiroClient({
       )}
 
       {lista.isLoading ? (
-        <p className="text-sm text-muted-foreground">{t("Carregando…")}</p>
+        <Carregando rotulo={t("Carregando…")} />
       ) : templates.length === 0 ? (
         <p className="text-sm text-muted-foreground">
           {t("Nenhum modelo espelhado ainda. Clique em")} <strong>{t("Sincronizar")}</strong>{" "}
@@ -673,7 +674,7 @@ export function TemplatesParceiroClient({
           <AlertDialogFooter>
             <AlertDialogCancel disabled={apagar.isPending}>{t("Cancelar")}</AlertDialogCancel>
             <AlertDialogAction
-              disabled={apagar.isPending}
+              disabled={apagar.isPending} carregando={apagar.isPending}
               className="bg-destructive text-destructive-foreground hover:bg-destructive/90"
               onClick={(e) => {
                 // Não fecha sozinho: se a rota responder "em uso", o diálogo

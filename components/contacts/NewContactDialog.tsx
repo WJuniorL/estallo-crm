@@ -162,11 +162,11 @@ export function NewContactDialog({ open, onOpenChange, nomeInicial, onCriado }: 
               type="button"
               variant="ghost"
               onClick={() => onOpenChange(false)}
-              disabled={create.isPending}
+              disabled={create.isPending} carregando={create.isPending}
             >
               {t("Cancelar")}
             </Button>
-            <Button type="submit" disabled={create.isPending}>
+            <Button type="submit" disabled={create.isPending} carregando={create.isPending}>
               {create.isPending ? t("Criando…") : t("Criar contato")}
             </Button>
           </DialogFooter>

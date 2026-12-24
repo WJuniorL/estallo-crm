@@ -119,7 +119,7 @@ export function ApproveButton({ requestId, requestType, status }: ApproveButtonP
               e.preventDefault();
               handleConfirm();
             }}
-            disabled={!isValid || isPending}
+            disabled={!isValid || isPending} carregando={isPending}
           >
             {isPending ? t("Aprovando…") : t("Confirmar aprovação")}
           </AlertDialogAction>

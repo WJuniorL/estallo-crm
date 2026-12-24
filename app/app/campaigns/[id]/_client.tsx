@@ -124,7 +124,7 @@ export function DetalheDaCampanha({ id }: { id: string }) {
             <Button
               key={a}
               variant={a === "cancelar" ? "outline" : "default"}
-              disabled={acao.isPending}
+              disabled={acao.isPending} carregando={acao.isPending}
               onClick={() => {
                 // Iniciar e cancelar mexem com gente de verdade: confirmação
                 // explícita (PRD §34). As outras não pedem cerimônia.
@@ -152,7 +152,7 @@ export function DetalheDaCampanha({ id }: { id: string }) {
           </p>
           <div className="flex gap-2">
             <Button
-              disabled={acao.isPending}
+              disabled={acao.isPending} carregando={acao.isPending}
               onClick={() => {
                 acao.mutate({ acao: confirmando });
                 setConfirmando(null);
@@ -269,7 +269,7 @@ export function DetalheDaCampanha({ id }: { id: string }) {
                   variant="outline"
                   size="sm"
                   onClick={() => destinatarios.fetchNextPage()}
-                  disabled={destinatarios.isFetchingNextPage}
+                  disabled={destinatarios.isFetchingNextPage} carregando={destinatarios.isFetchingNextPage}
                 >
                   {t("Carregar mais")}
                 </Button>
@@ -322,7 +322,7 @@ function TesteDaCampanha({
         {encontrados.slice(0, 8).map((c) => (
           <div key={c.id} className="flex items-center justify-between gap-2 py-2 text-sm">
             <span className="min-w-0 truncate">{rotuloDoContato(c, t)}</span>
-            <Button size="sm" variant="outline" disabled={enviando} onClick={() => onEnviar(c.id)}>
+            <Button size="sm" variant="outline" disabled={enviando} carregando={enviando} onClick={() => onEnviar(c.id)}>
               {t("Enviar para este")}
             </Button>
           </div>
@@ -473,7 +473,7 @@ function RitmoDaCampanha({ campanha }: { campanha: CampanhaDetalhada }) {
       <div className="flex items-center gap-3">
         <Button
           size="sm"
-          disabled={editar.isPending}
+          disabled={editar.isPending} carregando={editar.isPending}
           onClick={() =>
             editar.mutate({
               intervalo_segundos: numero(intervalo),

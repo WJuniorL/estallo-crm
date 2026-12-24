@@ -1,5 +1,6 @@
 "use client";
-import { useRouter } from "next/navigation";
+import { Carregando } from "@/components/carregamento/Carregando";
+import { useRouter } from "@/hooks/navegacao/useRouter";
 import { useEffect, useMemo, useState } from "react";
 
 import { showApiError } from "@/components/feedback/ApiErrorToast";
@@ -81,7 +82,7 @@ export function EditorDeModelo({ slug }: { slug: string }) {
     [variaveisUsadas],
   );
 
-  if (!modelo) return <div className="p-6">{t("Carregando…")}</div>;
+  if (!modelo) return <Carregando rotulo={t("Carregando…")} className="p-6" />;
   const somenteLeitura = modelo.origem === "plataforma";
 
   const mudarSecao = (i: number, patch: Partial<Secao>) =>
@@ -194,7 +195,7 @@ export function EditorDeModelo({ slug }: { slug: string }) {
             <Button variant="outline" onClick={() => setModelo({ ...modelo, sections: [...modelo.sections, { id: idLivre(modelo.sections), title: "", body: "", required: true, conditional: false }] })}>
               {t("+ Seção")}
             </Button>
-            <Button onClick={salvar} disabled={ocupado}>{ocupado ? t("Salvando…") : t("Salvar modelo")}</Button>
+            <Button onClick={salvar} disabled={ocupado} carregando={ocupado}>{ocupado ? t("Salvando…") : t("Salvar modelo")}</Button>
           </div>
         ) : null}
       </div>

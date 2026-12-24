@@ -17,7 +17,7 @@
  * voltar ao rascunho — e isso só vale enquanto nada saiu. O RITMO é a exceção, e
  * ele se edita na própria tela de detalhe, com a campanha em pé.
  */
-import { useRouter } from "next/navigation";
+import { useRouter } from "@/hooks/navegacao/useRouter";
 import { Combobox } from "@/components/ui/combobox";
 import { useEffect, useMemo, useState } from "react";
 
@@ -251,7 +251,7 @@ export function EditarCampanha({ id }: { id: string }) {
           <Button
             type="button"
             variant="outline"
-            disabled={!temCriterio || previa.isPending}
+            disabled={!temCriterio || previa.isPending} carregando={previa.isPending}
             onClick={() =>
               previa.mutate({ audience_filter: filtro, message_body: texto, campaign_id: id })
             }
@@ -359,7 +359,7 @@ export function EditarCampanha({ id }: { id: string }) {
           {t("Cancelar")}
         </Button>
         <Button
-          disabled={!podeSalvar || salvar.isPending}
+          disabled={!podeSalvar || salvar.isPending} carregando={salvar.isPending}
           onClick={async () => {
             await salvar.mutateAsync({
               name: nome.trim(),

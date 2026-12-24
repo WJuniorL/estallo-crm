@@ -1,5 +1,6 @@
 "use client";
 
+import { Carregando } from "@/components/carregamento/Carregando";
 import { useTagDeIdioma } from "@/hooks/i18n/useLocaleDeData";
 /**
  * O card de orçamento de IA — a peça que, até a 0159, mentia POR DEFAULT.
@@ -162,7 +163,7 @@ export function BudgetCard({ initialData, isAdmin }: Props) {
   if (!status) {
     return (
       <Card className="p-4">
-        <p className="text-sm text-muted-foreground">{t("Carregando orçamento...")}</p>
+        <Carregando rotulo={t("Carregando orçamento...")} />
       </Card>
     );
   }
@@ -493,11 +494,11 @@ function EditBudgetDialog({ status }: { status: BudgetStatus }) {
               type="button"
               variant="ghost"
               onClick={() => setOpen(false)}
-              disabled={update.isPending}
+              disabled={update.isPending} carregando={update.isPending}
             >
               {t("Cancelar")}
             </Button>
-            <Button type="submit" disabled={update.isPending || !centsValidos || tetoInsuficiente}>
+            <Button type="submit" disabled={update.isPending || !centsValidos || tetoInsuficiente} carregando={update.isPending}>
               {update.isPending ? t("Salvando...") : t("Salvar")}
             </Button>
           </DialogFooter>

@@ -136,7 +136,7 @@ function Padroes() {
       <div className="flex items-center gap-3">
         <Button
           size="sm"
-          disabled={salvar.isPending}
+          disabled={salvar.isPending} carregando={salvar.isPending}
           onClick={() =>
             salvar.mutate({
               atribuicao_horas: Number(atribuicao) || 72,
@@ -182,7 +182,7 @@ function TextosSalvos() {
         <Textarea id="t-corpo" rows={4} value={corpo} onChange={(e) => setCorpo(e.target.value)} />
         <Button
           size="sm"
-          disabled={nome.trim() === "" || corpo.trim() === "" || salvar.isPending}
+          disabled={nome.trim() === "" || corpo.trim() === "" || salvar.isPending} carregando={salvar.isPending}
           onClick={async () => {
             await salvar.mutateAsync({ name: nome.trim(), body: corpo.trim() });
             setNome("");
@@ -200,7 +200,7 @@ function TextosSalvos() {
               <p className="font-medium">{texto.name}</p>
               <p className="truncate text-sm text-muted-foreground">{texto.body}</p>
             </div>
-            <Button size="sm" variant="outline" disabled={apagar.isPending} onClick={() => apagar.mutate(texto.id)}>
+            <Button size="sm" variant="outline" disabled={apagar.isPending} carregando={apagar.isPending} onClick={() => apagar.mutate(texto.id)}>
               {t("Apagar")}
             </Button>
           </div>
@@ -242,7 +242,7 @@ function ListaDeExclusao() {
       </div>
       <Button
         size="sm"
-        disabled={telefone.trim() === "" || excluir.isPending}
+        disabled={telefone.trim() === "" || excluir.isPending} carregando={excluir.isPending}
         onClick={async () => {
           await excluir.mutateAsync({ address: telefone.trim(), reason: motivo.trim() || null });
           setTelefone("");
@@ -260,7 +260,7 @@ function ListaDeExclusao() {
               {t("termina em")} {e.address_tail ?? "—"}
               {e.reason ? ` · ${e.reason}` : ""}
             </span>
-            <Button size="sm" variant="outline" disabled={tirar.isPending} onClick={() => tirar.mutate(e.id)}>
+            <Button size="sm" variant="outline" disabled={tirar.isPending} carregando={tirar.isPending} onClick={() => tirar.mutate(e.id)}>
               {t("Tirar da lista")}
             </Button>
           </div>

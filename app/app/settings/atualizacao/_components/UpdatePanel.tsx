@@ -1,4 +1,5 @@
 "use client";
+import { Carregando } from "@/components/carregamento/Carregando";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { useEffect, useState } from "react";
 
@@ -80,7 +81,7 @@ export function UpdatePanel() {
   if (!data) {
     return (
       <Layout>
-        <p className="text-sm text-muted-foreground">{t("Carregando…")}</p>
+        <Carregando rotulo={t("Carregando…")} />
       </Layout>
     );
   }
@@ -571,7 +572,7 @@ function BotaoAtualizar({
   return (
     <>
       <div className="flex flex-wrap items-center gap-3">
-        <Button onClick={mutate} disabled={isPending}>
+        <Button onClick={mutate} disabled={isPending} carregando={isPending}>
           {isPending ? t("Iniciando…") : t("Atualizar agora")}
         </Button>
         <span className="text-sm text-muted-foreground">

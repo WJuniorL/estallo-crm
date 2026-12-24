@@ -308,7 +308,7 @@ export function FormularioDeConversoesGoogle({
           <Label htmlFor="google_enabled">{t("Enviar conversões para o Google Ads")}</Label>
         </div>
 
-        <Button type="submit" disabled={!podeSalvar || isPending}>
+        <Button type="submit" disabled={!podeSalvar || isPending} carregando={isPending}>
           {isPending ? t("Salvando...") : t("Salvar")}
         </Button>
       </form>

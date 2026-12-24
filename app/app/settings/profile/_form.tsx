@@ -139,7 +139,7 @@ export function ProfileForm({
           </p>
         </div>
         <div className="flex sm:justify-end">
-          <Button type="submit" disabled={isPending} className="w-full sm:w-auto">
+          <Button type="submit" disabled={isPending} carregando={isPending} className="w-full sm:w-auto">
             {isPending ? t("Salvando…") : t("Salvar")}
           </Button>
         </div>

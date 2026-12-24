@@ -1,5 +1,6 @@
 "use client";
 
+import { Carregando } from "@/components/carregamento/Carregando";
 import { useEffect, useState } from "react";
 import { toast } from "sonner";
 
@@ -119,7 +120,7 @@ export function EditorDeSkill({ nome, aberto, aoMudarAberto }: Props) {
           </DialogDescription>
         </DialogHeader>
 
-        {skill.isLoading && <p className="text-sm text-muted-foreground">{t("Carregando…")}</p>}
+        {skill.isLoading && <Carregando rotulo={t("Carregando…")} />}
         {skill.isError && (
           <p className="text-sm text-destructive">{t("Não foi possível carregar a skill.")}</p>
         )}
@@ -194,7 +195,7 @@ export function EditorDeSkill({ nome, aberto, aoMudarAberto }: Props) {
             <div className="flex flex-col gap-2 rounded-md border border-border/60 p-3">
               <Label>{t("Histórico de versões")}</Label>
               {versoes.isLoading && (
-                <p className="text-xs text-muted-foreground">{t("Carregando…")}</p>
+                <Carregando rotulo={t("Carregando…")} linhas={2} />
               )}
               {versoes.data && versoes.data.length > 0 && (
                 <ul className="flex flex-col gap-1">
@@ -214,7 +215,7 @@ export function EditorDeSkill({ nome, aberto, aoMudarAberto }: Props) {
                         <Button
                           variant="ghost"
                           size="sm"
-                          disabled={restaurar.isPending}
+                          disabled={restaurar.isPending} carregando={restaurar.isPending}
                           onClick={() =>
                             restaurar.mutate(
                               { name: nome, versionId: v.id },
@@ -246,7 +247,7 @@ export function EditorDeSkill({ nome, aberto, aoMudarAberto }: Props) {
             // editável e o PUT herda os arquivos na versão nova (#2047). O que
             // continua bloqueado é a estrutura (arquivo), e a tela explica isso
             // no aviso acima — o único veto do botão é o teto de linhas.
-            disabled={salvar.isPending || skill.isLoading || excedeTeto}
+            disabled={salvar.isPending || skill.isLoading || excedeTeto} carregando={salvar.isPending || skill.isLoading}
           >
             {salvar.isPending ? t("Salvando…") : t("Salvar")}
           </Button>

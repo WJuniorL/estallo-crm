@@ -1,5 +1,6 @@
 "use client";
 
+import { BotaoOcupado } from "@/components/ui/botao-ocupado";
 import { RoteirosDoContato } from "@/components/contacts/RoteirosDoContato";
 import { TarefasPendentesDoContato } from "./TarefasPendentesDoContato";
 import { LeadEnrichment } from "./LeadEnrichment";
@@ -369,17 +370,17 @@ function CardDoNegocio({
           )}
           {podeFechar && (
             <>
-              <button
+              <BotaoOcupado
                 type="button"
                 aria-label={t("Marcar como ganho")}
                 title={t("Marcar como ganho")}
                 data-testid={`inbox-lead-ganhar-${l.id}`}
-                disabled={ganhar.isPending}
+                disabled={ganhar.isPending} carregando={ganhar.isPending}
                 onClick={() => ganhar.mutate({ leadId: l.id }, { onSuccess: onFechado })}
                 className="flex h-7 w-7 items-center justify-center rounded-full text-muted-foreground transition-colors hover:bg-success/15 hover:text-success disabled:opacity-50"
               >
                 <Check size={15} weight="bold" aria-hidden />
-              </button>
+              </BotaoOcupado>
               <button
                 type="button"
                 aria-label={t("Marcar como perdido")}
@@ -448,7 +449,7 @@ function CardDoNegocio({
                 chegar sobre uma janela que já sumiu (mesmo padrão do quadro). */}
             <AlertDialogAction
               className={buttonVariants({ variant: "destructive" })}
-              disabled={excluir.isPending}
+              disabled={excluir.isPending} carregando={excluir.isPending}
               onClick={(e) => {
                 e.preventDefault();
                 excluir.mutate(
@@ -699,7 +700,7 @@ export function CRMSidePanel({ conversation }: Props) {
             size="sm"
             variant="ghost"
             className="h-6 px-1.5 text-xs text-accent-text"
-            disabled={readonly || !contactId || (leadDialogOpen && defaultPipeline.isLoading)}
+            disabled={readonly || !contactId || (leadDialogOpen && defaultPipeline.isLoading)} carregando={leadDialogOpen && defaultPipeline.isLoading}
             onClick={() => setLeadDialogOpen(true)}
           >
             <Plus size={12} className="mr-0.5" weight="bold" aria-hidden />

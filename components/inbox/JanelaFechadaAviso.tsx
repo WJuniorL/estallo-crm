@@ -479,7 +479,7 @@ export function JanelaFechadaAviso({
             type="button"
             size="sm"
             onClick={enviar}
-            disabled={!atual || faltando.length > 0 || send.isPending}
+            disabled={!atual || faltando.length > 0 || send.isPending} carregando={send.isPending}
           >
             {send.isPending ? t("Enviando…") : t("Enviar modelo")}
           </Button>

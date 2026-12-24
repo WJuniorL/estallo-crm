@@ -151,7 +151,7 @@ export function CampoDoIconeDaAba({ iconeDaCamada }: Props) {
             type="button"
             variant="outline"
             onClick={() => void remover()}
-            disabled={enviando}
+            disabled={enviando} carregando={enviando}
           >
             {t("Remover ícone")}
           </Button>

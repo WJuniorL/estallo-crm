@@ -88,7 +88,7 @@ export function CssPersonalizado({
         </details>
 
         <div className="flex justify-end">
-          <Button type="submit" disabled={isPending}>
+          <Button type="submit" disabled={isPending} carregando={isPending}>
             {isPending ? t("Salvando…") : t("Salvar CSS")}
           </Button>
         </div>

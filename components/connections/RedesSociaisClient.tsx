@@ -1,4 +1,5 @@
 "use client";
+import { Carregando } from "@/components/carregamento/Carregando";
 import { useState } from "react";
 import { Combobox } from "@/components/ui/combobox";
 import Link from "next/link";
@@ -192,7 +193,7 @@ export function RedesSociaisClient() {
             {t("Conecte suas contas e receba mensagens no atendimento.")} {state?.label}
           </p>
         </div>
-        <Button variant="outline" onClick={() => void load()} disabled={!!busy}>
+        <Button variant="outline" onClick={() => void load()} disabled={!!busy} carregando={!!busy}>
           {t("Atualizar")}
         </Button>
       </div>
@@ -218,7 +219,7 @@ export function RedesSociaisClient() {
           {t(error ?? query.error?.message ?? "Não foi possível carregar as redes sociais.")}
         </p>
       )}
-      {!state && !error && <p role="status">{t("Carregando…")}</p>}
+      {!state && !error && <Carregando rotulo={t("Carregando…")} />}
       {(error || query.error) && (
         <Button variant="outline" onClick={() => setEditing(true)}>
           {t("Reconfigurar integração")}
@@ -249,7 +250,7 @@ export function RedesSociaisClient() {
             </p>
           </div>
           <Button
-            disabled={!!busy || key.trim().length < 8}
+            disabled={!!busy || key.trim().length < 8} carregando={!!busy}
             onClick={() => void perform("profiles", { action: "profiles", api_key: key.trim() })}
           >
             {t("Buscar perfis")}
@@ -267,7 +268,7 @@ export function RedesSociaisClient() {
                 />
               </div>
               <Button
-                disabled={!!busy || !profile}
+                disabled={!!busy || !profile} carregando={!!busy}
                 onClick={() =>
                   void perform("configure", {
                     action: "configure",
@@ -296,7 +297,7 @@ export function RedesSociaisClient() {
               />
             </div>
             <Button
-              disabled={!!busy}
+              disabled={!!busy} carregando={!!busy}
               onClick={() => void perform("authorize", { action: "authorize", platform })}
             >
               {busy === "authorize" ? t("Abrindo…") : t("Autorizar conta")}
@@ -339,7 +340,7 @@ export function RedesSociaisClient() {
                 <div className="flex flex-wrap gap-2">
                   <Button
                     variant="outline"
-                    disabled={!!busy}
+                    disabled={!!busy} carregando={!!busy}
                     onClick={() =>
                       void perform(account.id, { action: "health", account_id: account.id })
                     }
@@ -349,7 +350,7 @@ export function RedesSociaisClient() {
                   {account.channel && (
                     <Button
                       variant="outline"
-                      disabled={!!busy}
+                      disabled={!!busy} carregando={!!busy}
                       onClick={() => void togglePausado(account)}
                     >
                       {canalDesativado(account.channel.metadata) ? t("Retomar") : t("Pausar")}
@@ -358,7 +359,7 @@ export function RedesSociaisClient() {
                   {account.inbox_supported &&
                     (!account.channel || account.channel.status !== "WORKING") && (
                       <Button
-                        disabled={!!busy || !account.active}
+                        disabled={!!busy || !account.active} carregando={!!busy}
                         onClick={() =>
                           void perform(account.id, {
                             action: "inbox",
@@ -381,7 +382,7 @@ export function RedesSociaisClient() {
                   {account.channel && (
                     <Button
                       variant="outline"
-                      disabled={!!busy}
+                      disabled={!!busy} carregando={!!busy}
                       onClick={() => setRemoving({ account, removeAccount: false })}
                     >
                       {t("Remover do atendimento")}
@@ -389,7 +390,7 @@ export function RedesSociaisClient() {
                   )}
                   <Button
                     variant="destructive"
-                    disabled={!!busy}
+                    disabled={!!busy} carregando={!!busy}
                     onClick={() => setRemoving({ account, removeAccount: true })}
                   >
                     {t("Desconectar conta")}
@@ -447,7 +448,7 @@ export function RedesSociaisClient() {
                   </div>
                   <Button
                     variant="destructive"
-                    disabled={!!busy}
+                    disabled={!!busy} carregando={!!busy}
                     onClick={() => setExcluding(orfao)}
                   >
                     {t("Excluir")}
@@ -480,7 +481,7 @@ export function RedesSociaisClient() {
             </Button>
             <Button
               variant="outline"
-              disabled={!!busy}
+              disabled={!!busy} carregando={!!busy}
               onClick={() => setConfirmandoDesvincular(true)}
             >
               {t("Desvincular perfil")}

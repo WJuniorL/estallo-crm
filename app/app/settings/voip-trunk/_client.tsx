@@ -210,7 +210,7 @@ retry_interval=60`
             <Label htmlFor="is_active">{t("Ativo")}</Label>
           </div>
           {canWrite && (
-            <Button onClick={() => mutation.mutate()} disabled={mutation.isPending} className="w-fit">
+            <Button onClick={() => mutation.mutate()} disabled={mutation.isPending} carregando={mutation.isPending} className="w-fit">
               {mutation.isPending ? t("Salvando...") : t("Salvar")}
             </Button>
           )}

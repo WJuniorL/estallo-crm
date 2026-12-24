@@ -1,5 +1,6 @@
 "use client";
 
+import { Carregando } from "@/components/carregamento/Carregando";
 import { useQuery } from "@tanstack/react-query";
 import { useEffect, useId, useRef, useState } from "react";
 
@@ -228,7 +229,7 @@ export function SeletorDeProduto({
           ))}
         </ul>
         {carregando ? (
-          <p className="px-2 py-3 text-center text-xs text-muted-foreground">{t("Carregando…")}</p>
+          <Carregando rotulo={t("Carregando…")} linhas={2} className="px-2 py-3" />
         ) : visiveis.length === 0 ? (
           <p
             className="px-2 py-3 text-center text-xs text-muted-foreground"

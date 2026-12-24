@@ -173,7 +173,7 @@ function Linha({
               variant="destructive"
               size="sm"
               className="h-7 px-2 text-[12px]"
-              disabled={ocupada}
+              disabled={ocupada} carregando={ocupada}
               onClick={() => comBloqueio(() => aoApagar(tarefa))}
             >
               {t("Confirmar")}

@@ -77,7 +77,7 @@ export function RetomarComoNovoNegocioDialog({
           </DialogDescription>
         </DialogHeader>
         <DialogFooter className="gap-2 sm:gap-2">
-          <Button variant="ghost" onClick={() => onOpenChange(false)} disabled={criando}>
+          <Button variant="ghost" onClick={() => onOpenChange(false)} disabled={criando} carregando={criando}>
             {t("Cancelar")}
           </Button>
           <Button
@@ -86,11 +86,11 @@ export function RetomarComoNovoNegocioDialog({
               onOpenChange(false);
               onMoverEste();
             }}
-            disabled={criando}
+            disabled={criando} carregando={criando}
           >
             {t("Mover lead existente")}
           </Button>
-          <Button onClick={() => void criarNovo()} disabled={criando}>
+          <Button onClick={() => void criarNovo()} disabled={criando} carregando={criando}>
             {criando ? t("Criando…") : t("Criar novo lead")}
           </Button>
         </DialogFooter>

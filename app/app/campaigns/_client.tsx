@@ -124,7 +124,7 @@ export function ListaDeCampanhas() {
                 variant="outline"
                 size="sm"
                 onClick={() => q.fetchNextPage()}
-                disabled={q.isFetchingNextPage}
+                disabled={q.isFetchingNextPage} carregando={q.isFetchingNextPage}
               >
                 {q.isFetchingNextPage ? t("Carregando…") : t("Carregar mais")}
               </Button>

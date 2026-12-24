@@ -222,14 +222,14 @@ export function CadastrarCampo({
         </Select>
       </div>
       <div className="flex gap-2">
-        <Button type="button" size="sm" disabled={salvando} onClick={salvar}>
+        <Button type="button" size="sm" disabled={salvando} carregando={salvando} onClick={salvar}>
           {t("Salvar")}
         </Button>
         <Button
           type="button"
           variant="ghost"
           size="sm"
-          disabled={salvando}
+          disabled={salvando} carregando={salvando}
           onClick={() => setAberto(false)}
         >
           {t("Cancelar")}

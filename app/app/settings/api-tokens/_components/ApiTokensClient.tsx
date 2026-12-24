@@ -1,5 +1,6 @@
 "use client";
 
+import { Carregando } from "@/components/carregamento/Carregando";
 import { useTagDeIdioma } from "@/hooks/i18n/useLocaleDeData";
 import { useState } from "react";
 import { toast } from "sonner";
@@ -121,7 +122,7 @@ export function ApiTokensClient() {
       </div>
 
       {isLoading ? (
-        <p className="text-sm text-muted-foreground">{t("Carregando…")}</p>
+        <Carregando rotulo={t("Carregando…")} />
       ) : tokens.length === 0 ? (
         <p className="text-sm text-muted-foreground">{t("Nenhum token criado ainda.")}</p>
       ) : (
@@ -168,7 +169,7 @@ export function ApiTokensClient() {
                       <Button
                         variant="ghost"
                         size="sm"
-                        disabled={revoke.isPending}
+                        disabled={revoke.isPending} carregando={revoke.isPending}
                         onClick={async () => {
                           await revoke.mutateAsync(tok.id);
                           toast.success(t("Token revogado."));
@@ -242,7 +243,7 @@ export function ApiTokensClient() {
               <Button type="button" variant="ghost" onClick={() => setCreateOpen(false)}>
                 {t("Cancelar")}
               </Button>
-              <Button type="submit" disabled={create.isPending}>
+              <Button type="submit" disabled={create.isPending} carregando={create.isPending}>
                 {t("Criar")}
               </Button>
             </DialogFooter>

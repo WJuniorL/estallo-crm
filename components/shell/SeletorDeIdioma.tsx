@@ -85,7 +85,7 @@ export function SeletorDeIdioma() {
         <Button
           variant="ghost"
           size="icon"
-          disabled={salvando}
+          disabled={salvando} carregando={salvando}
           aria-label={`${t("Idioma")}: ${emVigor.nomeNativo}`}
           data-testid="seletor-de-idioma"
         >

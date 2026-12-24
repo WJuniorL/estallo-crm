@@ -65,7 +65,7 @@ export function MemberInterfaceDialog({
             save.isPending ||
             !interfaceSettingsSchema.safeParse(settings).success ||
             !interfaceTemDestino(settings, member.role as Role)
-          }
+          } carregando={save.isPending}
           onClick={() => save.mutate()}
         >
           {save.isPending ? t("Salvando…") : t("Salvar interface")}

@@ -173,7 +173,7 @@ function GrupoDeDuplicados({
         <Button
           size="sm"
           onClick={() => setConfirmando(true)}
-          disabled={merge.isPending || secundarios.length === 0}
+          disabled={merge.isPending || secundarios.length === 0} carregando={merge.isPending}
         >
           {merge.isPending ? t("Juntando…") : t("Juntar")}
         </Button>
@@ -199,7 +199,7 @@ function GrupoDeDuplicados({
             <Button
               variant="destructive"
               onClick={() => void juntar()}
-              disabled={merge.isPending}
+              disabled={merge.isPending} carregando={merge.isPending}
             >
               {merge.isPending ? t("Juntando…") : t("Juntar contatos")}
             </Button>

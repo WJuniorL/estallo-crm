@@ -84,7 +84,7 @@ export function ResolveIncidentDialog({ incidentId }: ResolveIncidentDialogProps
           <AlertDialogCancel disabled={isPending}>{t("Cancelar")}</AlertDialogCancel>
           <AlertDialogAction
             onClick={handleResolve}
-            disabled={!isValid || isPending}
+            disabled={!isValid || isPending} carregando={isPending}
           >
             {isPending ? t("Resolvendo...") : t("Confirmar resolução")}
           </AlertDialogAction>

@@ -1,4 +1,5 @@
 "use client";
+import { BotaoOcupado } from "@/components/ui/botao-ocupado";
 import { useMemo, useState, type RefObject } from "react";
 import { useT } from "@/hooks/i18n/useT";
 import Link from "next/link";
@@ -326,10 +327,10 @@ export function ConversationHeader({
           </button>
         )}
         {isOpen && (
-          <button
+          <BotaoOcupado
             type="button"
             className="ibx-button ibx-primary"
-            disabled={claim.isPending}
+            disabled={claim.isPending} carregando={claim.isPending}
             // O rótulo NÃO muda (é contrato: `inbox-header-nao-trava` e o
             // dicionário de espanhol o citam). Desde a 0173 assumir também para
             // o atendimento automático, e o botão anuncia as duas coisas.
@@ -342,35 +343,35 @@ export function ConversationHeader({
             }
           >
             {t("Assumir")}
-          </button>
+          </BotaoOcupado>
         )}
         {isMineAssigned && (
-          <button
+          <BotaoOcupado
             type="button"
             className="ibx-button ibx-secondary"
-            disabled={release.isPending}
+            disabled={release.isPending} carregando={release.isPending}
             onClick={() => release.mutate({ conversation_id: conversation.id })}
           >
             {t("Liberar")}
-          </button>
+          </BotaoOcupado>
         )}
         {!encerrada ? (
-          <button
+          <BotaoOcupado
             type="button"
             className="ibx-button ibx-secondary ibx-close-conversation"
-            disabled={close.isPending}
+            disabled={close.isPending} carregando={close.isPending}
             onClick={() => setConfirmFecharOpen(true)}
             aria-label={t("Fechar")}
             title={t("Fechar")}
           >
             <Check className="ibx-icon" aria-hidden />
             <span>{t("Fechar")}</span>
-          </button>
+          </BotaoOcupado>
         ) : (
-          <button
+          <BotaoOcupado
             type="button"
             className="ibx-button ibx-secondary"
-            disabled={reopen.isPending}
+            disabled={reopen.isPending} carregando={reopen.isPending}
             onClick={() =>
               reopen.mutate({
                 conversation_id: conversation.id,
@@ -379,7 +380,7 @@ export function ConversationHeader({
             }
           >
             {t("Reabrir")}
-          </button>
+          </BotaoOcupado>
         )}
         <span className="ibx-toolbar-divider" aria-hidden />
         <DropdownMenu>

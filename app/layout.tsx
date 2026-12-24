@@ -85,7 +85,7 @@ export async function generateMetadata(): Promise<Metadata> {
     // não pode ser um arquivo estático em `public/`.
     // Com um ícone subido em `/admin/marca` (migration 0443), o link aponta para
     // o arquivo no storage da instalação — ver `iconeDaAba`.
-    icons: { icon: iconeDaAba(linha?.favicon_path) },
+    icons: { icon: iconeDaAba(linha?.favicon_path), apple: "/app-icon/192" },
   };
 }
 

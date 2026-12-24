@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useRouter } from "next/navigation";
+import { useRouter } from "@/hooks/navegacao/useRouter";
 import { useState } from "react";
 
 import { Badge } from "@/components/ui/badge";
@@ -110,10 +110,10 @@ export function ListaDeRoteiros({ initialData, canWrite }: { initialData: Roteir
               />
             </div>
             <DialogFooter>
-              <Button type="button" variant="outline" onClick={() => setAberto(false)} disabled={criar.isPending}>
+              <Button type="button" variant="outline" onClick={() => setAberto(false)} disabled={criar.isPending} carregando={criar.isPending}>
                 {t("Cancelar")}
               </Button>
-              <Button type="submit" disabled={criar.isPending || nome.trim().length === 0}>
+              <Button type="submit" disabled={criar.isPending || nome.trim().length === 0} carregando={criar.isPending}>
                 {criar.isPending ? t("Criando…") : t("Criar roteiro")}
               </Button>
             </DialogFooter>

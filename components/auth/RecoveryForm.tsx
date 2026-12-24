@@ -79,7 +79,7 @@ export function RecoveryForm({ next }: RecoveryFormProps) {
         </div>
       )}
 
-      <Button type="submit" className="w-full" disabled={isPending}>
+      <Button type="submit" className="w-full" disabled={isPending} carregando={isPending}>
         {isPending ? t("Validando…") : t("Recuperar acesso")}
       </Button>
     </form>

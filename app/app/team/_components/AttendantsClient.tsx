@@ -404,7 +404,7 @@ export function ScheduleDialog({
               <Button variant="ghost" onClick={() => onOpenChange(false)}>
                 Cancelar
               </Button>
-              <Button disabled={isPending} onClick={salvar}>
+              <Button disabled={isPending} carregando={isPending} onClick={salvar}>
                 Salvar
               </Button>
             </>

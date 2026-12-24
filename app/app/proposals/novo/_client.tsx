@@ -2,7 +2,7 @@
 
 import { useMemo, useState } from "react";
 import Link from "next/link";
-import { useRouter } from "next/navigation";
+import { useRouter } from "@/hooks/navegacao/useRouter";
 import { ArrowLeft, Loader2, Search } from "lucide-react";
 
 import { showApiError } from "@/components/feedback/ApiErrorToast";

@@ -1,6 +1,6 @@
 "use client";
 import { useState } from "react";
-import { useRouter } from "next/navigation";
+import { useRouter } from "@/hooks/navegacao/useRouter";
 import { toast } from "sonner";
 
 import {
@@ -164,7 +164,7 @@ export function DeleteTenantDialog({
           <Button
             variant="destructive"
             onClick={confirmar}
-            disabled={!confere || !motivoOk || excluir.isPending}
+            disabled={!confere || !motivoOk || excluir.isPending} carregando={excluir.isPending}
           >
             {excluir.isPending ? t("Excluindo…") : t("Excluir definitivamente")}
           </Button>

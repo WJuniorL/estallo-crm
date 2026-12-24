@@ -1,5 +1,6 @@
 "use client";
 
+import { Carregando } from "@/components/carregamento/Carregando";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useMemo, useState } from "react";
 import { toast } from "sonner";
@@ -185,7 +186,7 @@ export function TagsClient() {
             {lista.isLoading ? (
               <tr>
                 <td colSpan={3} className="px-4 py-6 text-center text-muted-foreground">
-                  {t("Carregando…")}
+                  <Carregando rotulo={t("Carregando…")} />
                 </td>
               </tr>
             ) : lista.isError ? (
@@ -296,7 +297,7 @@ export function TagsClient() {
             <AlertDialogCancel>{t("Cancelar")}</AlertDialogCancel>
             <AlertDialogAction
               onClick={() => apagando && void excluir(apagando)}
-              disabled={operar.isPending}
+              disabled={operar.isPending} carregando={operar.isPending}
             >
               {t("Excluir")}
             </AlertDialogAction>

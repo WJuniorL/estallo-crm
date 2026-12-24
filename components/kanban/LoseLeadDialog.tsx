@@ -193,7 +193,7 @@ export function LoseLeadDialog({
           <Button
             variant="outline"
             onClick={() => onOpenChange(false)}
-            disabled={salvando}
+            disabled={salvando} carregando={salvando}
           >
             {t("Cancelar")}
           </Button>

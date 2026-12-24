@@ -205,7 +205,7 @@ export function BulkActionBar({
 
         <DropdownMenu>
           <DropdownMenuTrigger asChild>
-            <Button size="sm" variant="outline" disabled={bulk.isPending}>
+            <Button size="sm" variant="outline" disabled={bulk.isPending} carregando={bulk.isPending}>
               {t("Mover para…")}
             </Button>
           </DropdownMenuTrigger>
@@ -227,7 +227,7 @@ export function BulkActionBar({
         {podeAtribuir && (
           <DropdownMenu>
             <DropdownMenuTrigger asChild>
-              <Button size="sm" variant="outline" disabled={bulk.isPending}>
+              <Button size="sm" variant="outline" disabled={bulk.isPending} carregando={bulk.isPending}>
                 {t("Responsável…")}
               </Button>
             </DropdownMenuTrigger>
@@ -250,7 +250,7 @@ export function BulkActionBar({
 
         <DropdownMenu>
           <DropdownMenuTrigger asChild>
-            <Button size="sm" variant="outline" disabled={bulk.isPending}>
+            <Button size="sm" variant="outline" disabled={bulk.isPending} carregando={bulk.isPending}>
               Tag…
             </Button>
           </DropdownMenuTrigger>
@@ -312,7 +312,7 @@ export function BulkActionBar({
           size="sm"
           variant="destructive"
           onClick={() => setConfirmDelete(true)}
-          disabled={bulk.isPending}
+          disabled={bulk.isPending} carregando={bulk.isPending}
         >
           {t("Excluir")}
         </Button>
@@ -341,7 +341,7 @@ export function BulkActionBar({
             <Button variant="ghost" onClick={() => setConfirmDelete(false)}>
               {t("Cancelar")}
             </Button>
-            <Button variant="destructive" onClick={runDelete} disabled={bulk.isPending}>
+            <Button variant="destructive" onClick={runDelete} disabled={bulk.isPending} carregando={bulk.isPending}>
               {t("Excluir")}
             </Button>
           </DialogFooter>

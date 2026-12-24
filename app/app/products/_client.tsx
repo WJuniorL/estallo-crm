@@ -149,7 +149,7 @@ function FotosDoProduto({ produto, urls }: { produto: Produto; urls: Record<stri
               <Button
                 variant="ghost"
                 size="sm"
-                disabled={ocupado || i === 0}
+                disabled={ocupado || i === 0} carregando={ocupado}
                 onClick={() => mover(i, -1)}
                 aria-label={t("Mover a foto para a esquerda")}
               >
@@ -158,7 +158,7 @@ function FotosDoProduto({ produto, urls }: { produto: Produto; urls: Record<stri
               <Button
                 variant="ghost"
                 size="sm"
-                disabled={ocupado}
+                disabled={ocupado} carregando={ocupado}
                 onClick={() => void gravarOrdem(fotos.filter((c) => c !== caminho), t("Foto removida"))}
                 aria-label={t("Remover a foto")}
                 data-testid="remover-foto"
@@ -168,7 +168,7 @@ function FotosDoProduto({ produto, urls }: { produto: Produto; urls: Record<stri
               <Button
                 variant="ghost"
                 size="sm"
-                disabled={ocupado || i === fotos.length - 1}
+                disabled={ocupado || i === fotos.length - 1} carregando={ocupado}
                 onClick={() => mover(i, 1)}
                 aria-label={t("Mover a foto para a direita")}
               >
@@ -193,7 +193,7 @@ function FotosDoProduto({ produto, urls }: { produto: Produto; urls: Record<stri
         <Button
           variant="outline"
           size="sm"
-          disabled={ocupado || fotos.length >= MAXIMO_DE_FOTOS}
+          disabled={ocupado || fotos.length >= MAXIMO_DE_FOTOS} carregando={ocupado}
           onClick={() => entradaRef.current?.click()}
           data-testid="adicionar-foto"
         >
@@ -391,7 +391,7 @@ export function ProdutosClient({
             />
             <Button
               variant="outline"
-              disabled={importando}
+              disabled={importando} carregando={importando}
               onClick={() => arquivoRef.current?.click()}
               data-testid="importar-planilha"
             >
@@ -525,7 +525,7 @@ export function ProdutosClient({
           )}
 
           <div className="mt-4">
-            <Button onClick={salvar} disabled={salvando} data-testid="salvar-produto">
+            <Button onClick={salvar} disabled={salvando} carregando={salvando} data-testid="salvar-produto">
               {t(salvando ? "Salvando…" : "Salvar produto")}
             </Button>
           </div>
@@ -626,7 +626,7 @@ export function ProdutosClient({
               <Button
                 variant="outline"
                 size="sm"
-                disabled={pagina <= 1 || carregando}
+                disabled={pagina <= 1 || carregando} carregando={carregando}
                 onClick={() => irPara(busca, pagina - 1)}
                 data-testid="pagina-anterior"
               >
@@ -635,7 +635,7 @@ export function ProdutosClient({
               <Button
                 variant="outline"
                 size="sm"
-                disabled={ultimo >= total || carregando}
+                disabled={ultimo >= total || carregando} carregando={carregando}
                 onClick={() => irPara(busca, pagina + 1)}
                 data-testid="proxima-pagina"
               >

@@ -307,6 +307,7 @@ export const loadAuthUser = cache(async (): Promise<AuthUser | null> => {
     is_platform_admin: !!paRow,
     platform_admin_scope: paRow?.scope ?? null,
     locale,
+    tour_visto: Boolean(user.user_metadata?.tour_visto_em),
     idioma,
     timezone,
     organizations: memberships,

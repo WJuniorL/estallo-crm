@@ -132,7 +132,7 @@ export function SkillsClient({ initialState }: Props) {
                 <Button
                   variant="secondary"
                   size="sm"
-                  disabled={importSkill.isPending}
+                  disabled={importSkill.isPending} carregando={importSkill.isPending}
                   onClick={() => fileInputRef.current?.click()}
                 >
                   <UploadSimple /> {importSkill.isPending ? t("Enviando…") : t("Enviar skill (.zip)")}
@@ -210,7 +210,7 @@ export function SkillsClient({ initialState }: Props) {
                       {canManage && (
                         <Button
                           size="sm"
-                          disabled={install.isPending && pendingName === skill.name}
+                          disabled={install.isPending && pendingName === skill.name} carregando={install.isPending && pendingName === skill.name}
                           onClick={() => handleAdotarVersao(skill.name)}
                           className="w-full sm:w-auto"
                         >
@@ -233,7 +233,7 @@ export function SkillsClient({ initialState }: Props) {
                       <Button
                         variant="ghost"
                         size="sm"
-                        disabled={uninstall.isPending && pendingName === skill.name}
+                        disabled={uninstall.isPending && pendingName === skill.name} carregando={uninstall.isPending && pendingName === skill.name}
                         onClick={() => handleUninstall(skill.name)}
                         className="w-full sm:w-auto"
                       >
@@ -285,7 +285,7 @@ export function SkillsClient({ initialState }: Props) {
                     <div className="flex sm:justify-end">
                       <Button
                         size="sm"
-                        disabled={install.isPending && pendingName === skill.name}
+                        disabled={install.isPending && pendingName === skill.name} carregando={install.isPending && pendingName === skill.name}
                         onClick={() => handleInstall(skill.name)}
                         className="w-full sm:w-auto"
                       >

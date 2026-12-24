@@ -67,6 +67,17 @@ describe("EscolhaDePlano", () => {
     expect(document.body.textContent).not.toMatch(/MCP/);
   });
 
+  it("⭐ troca agendada: o plano escolhido mostra a data e o atual desfaz a mudança", async () => {
+    render(
+      <EscolhaDePlano planos={DO_BANCO} atualId="Profissional-mes" podeEscolher intervaloTravado planoPago proximoVencimento="2027-01-23T12:00:00Z" agendado={{ id: "Essencial-mes", dia: "23/01/2027" }} />,
+    );
+    expect(within(cartao("Essencial")).getByRole("button", { name: "Agendado para 23/01/2027" })).toBeDisabled();
+    expect(within(cartao("Essencial")).queryByRole("button", { name: "Mudar na renovação" })).toBeNull();
+    await userEvent.click(within(cartao("Profissional")).getByRole("button", { name: "Manter este plano" }));
+    expect(h.post).toHaveBeenCalledWith("/api/v1/cobranca/assinatura/plano", { plano_id: "Profissional-mes" }, { idempotencyKey: expect.any(String) });
+    expect(h.refresh).toHaveBeenCalled();
+  });
+
   it("vitrine sem cobrança ligada: nenhum botão contrata", () => {
     render(<EscolhaDePlano planos={vitrineDoCatalogo()} atualId={null} podeEscolher={false} intervaloTravado={false} />);
     for (const b of screen.getAllByRole("button", { name: "Contratação em breve" })) expect(b).toBeDisabled();

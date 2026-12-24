@@ -15994,6 +15994,11 @@ export const DICIONARIO: Traducoes = {
       es: "Al subir de plan, paga ahora solo la diferencia proporcional a lo que falta del período, y el plan nuevo vale de inmediato. Para reducir el plan, el cambio vale en la renovación, sin devolución del período ya pagado.",
     },
   "Subir para este plano": { es: "Subir a este plan" },
+  "Agendado para": { es: "Programado para el" },
+  "Manter este plano": { es: "Mantener este plan" },
+  "Cancela a mudança agendada. Nada é cobrado agora.": {
+    es: "Cancela el cambio programado. No se cobra nada ahora.",
+  },
   "Mudar na renovação": { es: "Cambiar en la renovación" },
   "Você paga agora": { es: "Paga ahora" },
   "pela diferença até a renovação.": { es: "por la diferencia hasta la renovación." },

@@ -6,6 +6,7 @@ import { AcoesDaAssinatura } from "@/components/cobranca/AcoesDaAssinatura";
 import { EscolhaDePlano } from "@/components/cobranca/EscolhaDePlano";
 import { ModalPlanoExpirado } from "@/components/cobranca/ModalPlanoExpirado";
 import { PainelDaAssinatura } from "@/components/cobranca/PainelDaAssinatura";
+import { formatadorDeData } from "@/lib/cobranca/fuso";
 import { ehIntervalo } from "@/lib/cobranca/intervalo";
 import { lerPainelDaAssinatura } from "@/lib/cobranca/painel";
 import { lerAcessoDaAssinatura } from "@/lib/cobranca/acesso-da-assinatura-servidor";
@@ -119,6 +120,16 @@ export default async function BillingPage({
               planoPago={a.estado === "ativa"}
               proximoVencimento={a.proximo_vencimento}
               trocaEmConfirmacao={trocaEmConfirmacao}
+              agendado={
+                a.plano_agendado && a.proximo_vencimento
+                  ? {
+                      id: a.plano_agendado.id,
+                      dia: formatadorDeData(idioma, painel.fuso, { dateStyle: "short" }).format(
+                        new Date(a.proximo_vencimento),
+                      ),
+                    }
+                  : null
+              }
               planos={vitrine}
               atualId={painel.plano?.id ?? null}
               podeEscolher={

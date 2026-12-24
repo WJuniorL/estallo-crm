@@ -15,6 +15,7 @@ import { audit } from "@/lib/audit";
 import { env } from "@/lib/env";
 import { signInviteToken, INVITE_TTL_SECONDS } from "@/lib/auth/invite-token";
 import { buildInviteEmail } from "@/lib/email/templates/invite";
+import { logoDoProduto } from "@/lib/email/templates/logo-do-produto";
 import { sendEmail } from "@/lib/email/roteador";
 import { marcaDaSaida } from "@/lib/branding/saida";
 import { inviteOnboardingSchema } from "@/lib/schemas/onboarding";
@@ -99,6 +100,7 @@ export async function sendOnboardingInvites(payload: InvitePayload): Promise<Sen
       role: inv.role,
       expiresAt,
       marca,
+      logo: logoDoProduto(),
     });
     const result = await sendEmail({
       to: email,

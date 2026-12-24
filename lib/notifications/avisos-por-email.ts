@@ -17,7 +17,8 @@ import type { SupabaseClient } from "@supabase/supabase-js";
 import type { EventHandler, HandlerResult } from "@/lib/event-log/dispatcher";
 import { marcaDaSaida } from "@/lib/branding/saida";
 import { sendEmail } from "@/lib/email/roteador";
-import { buildEmailDaCobranca } from "@/lib/email/templates/cobranca";
+import { buildEmailDaCobranca, type DestaqueDoEmail } from "@/lib/email/templates/cobranca";
+import { logoDoProduto } from "@/lib/email/templates/logo-do-produto";
 import { env } from "@/lib/env";
 import { traduzir } from "@/lib/i18n/dicionario";
 import { logger } from "@/lib/logger";
@@ -58,7 +59,7 @@ async function quemQuer(
   return ((data ?? []) as Array<{ user_id: string }>).map((l) => l.user_id);
 }
 
-type Conteudo = { titulo: string; corpo: string; botao: string; href: string };
+type Conteudo = { titulo: string; corpo: string; botao: string; href: string; destaque?: DestaqueDoEmail };
 
 async function enviar(admin: SupabaseClient, orgId: string, userIds: string[], c: Conteudo): Promise<number> {
   const idioma = await idiomaDaOrganizacao(admin, orgId);
@@ -68,6 +69,8 @@ async function enviar(admin: SupabaseClient, orgId: string, userIds: string[], c
     titulo: t(c.titulo),
     corpo: t(c.corpo),
     marca,
+    logo: logoDoProduto(),
+    destaque: c.destaque,
     idioma,
     botao: { rotulo: t(c.botao), href: `${base()}${c.href}` },
     rodape: t("Para parar de receber, desligue o e-mail em Configurações › Notificações."),
@@ -123,6 +126,7 @@ export const emailDosAvisosHandler: EventHandler = {
         const n = await enviar(admin, org, ids, {
           titulo: "Lead atribuído a você",
           corpo: lead?.title?.trim() || "Lead",
+          destaque: "objeto",
           botao: "Abrir lead",
           href: lead?.pipeline_id ? `/app/pipelines/${lead.pipeline_id}` : "/app/kanban",
         });

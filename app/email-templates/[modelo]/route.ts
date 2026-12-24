@@ -1,12 +1,12 @@
 import { NextResponse, type NextRequest } from "next/server";
 
 import { marcaDaSaida } from "@/lib/branding/saida";
-import { env } from "@/lib/env";
 import {
   MODELOS_DE_ACESSO,
   montarTemplateDeAcesso,
   type ModeloDeAcesso,
 } from "@/lib/email/templates/acesso-gotrue";
+import { logoDoProduto } from "@/lib/email/templates/logo-do-produto";
 
 /**
  * GET /email-templates/{confirmation,recovery} — o molde que o GoTrue busca.
@@ -69,10 +69,9 @@ export async function GET(
   // do produto, que é uma instalação funcionando.
   const marca = await marcaDaSaida(null);
 
-  // Absoluta: o e-mail é aberto fora do app. Sem URL pública configurada, o molde sai sem logo.
-  const base = (env.NEXT_PUBLIC_APP_URL ?? "").replace(/\/+$/, "");
-  const logo = base.startsWith("https://") ? `${base}/assets/logo-colorida.png` : undefined;
-  return new NextResponse(montarTemplateDeAcesso(modelo as ModeloDeAcesso, marca, logo), {
+  // Sem URL pública configurada, o molde sai sem logo.
+  const logo = logoDoProduto();
+  return new NextResponse(montarTemplateDeAcesso(modelo as ModeloDeAcesso, marca, logo?.claro, logo?.escuro ?? undefined), {
     status: 200,
     headers: {
       "content-type": "text/html; charset=utf-8",

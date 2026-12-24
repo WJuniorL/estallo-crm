@@ -31,6 +31,9 @@ async function execute(ctx: ActionCtx, config: Record<string, unknown>): Promise
     return { type: "create_or_move_lead", status: "failed", error: "missing_config" };
   }
 
+  // Etapa de perda pode exigir motivo (funil com `lost_reason_required`).
+  const motivo = typeof config.lost_reason === "string" ? { lost_reason: config.lost_reason } : {};
+
   const handlerCtx: HandlerCtx = {
     organization_id: ctx.organizationId,
     actor: { type: "webhook_source", id: ctx.ruleId },
@@ -100,7 +103,7 @@ async function execute(ctx: ActionCtx, config: Record<string, unknown>): Promise
         }
         return { type: "create_or_move_lead", status: "failed", error: "cross_pipeline_move_not_allowed" };
       }
-      const movido = await moveLeadHandler(ctx.admin, handlerCtx, lead.id, { to_stage_id: stageId });
+      const movido = await moveLeadHandler(ctx.admin, handlerCtx, lead.id, { to_stage_id: stageId, ...motivo });
       publicaNoContexto(ctx, movido, contactId);
       return { type: "create_or_move_lead", status: "success", detail: { moved: lead.id } };
     }
@@ -112,7 +115,7 @@ async function execute(ctx: ActionCtx, config: Record<string, unknown>): Promise
       // fora, pela mesma regra que recusa mover entre funis.
       const existente = await negocioAbertoDoContato(ctx, contact.id, pipelineId);
       if (existente) {
-        const movido = await moveLeadHandler(ctx.admin, handlerCtx, existente, { to_stage_id: stageId });
+        const movido = await moveLeadHandler(ctx.admin, handlerCtx, existente, { to_stage_id: stageId, ...motivo });
         publicaNoContexto(ctx, movido, contact.id);
         return { type: "create_or_move_lead", status: "success", detail: { moved: existente } };
       }

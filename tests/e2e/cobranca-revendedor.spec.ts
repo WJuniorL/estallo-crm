@@ -252,9 +252,13 @@ test("[P0] primeira cobrança: conectar, assinar, atrasar, suspender e voltar so
     // ── 8. Consulta e renovação continuam disponíveis durante a suspensão ──
     await pB.goto("/app/team/invite");
     await expect(pB.getByText("O plano venceu. A empresa está em modo somente leitura.")).toBeVisible();
+    // O aviso abre ao entrar; fechado, dá para consultar, e a escrita recusada o reabre.
+    const modal = pB.getByRole("dialog", { name: "Seu plano está expirado" });
+    await expect(modal).toBeVisible();
+    await pB.keyboard.press("Escape");
+    await expect(modal).toHaveCount(0);
     await pB.locator("#emails").fill(uniqueEmail("plano-expirado"));
     await pB.getByRole("button", { name: "Enviar convites" }).click();
-    const modal = pB.getByRole("dialog", { name: "Seu plano está expirado" });
     await expect(modal).toBeVisible();
     await pB.screenshot({ path: `${EVIDENCIA}/plano-expirado-modal.png` });
     const viewport = pB.viewportSize();

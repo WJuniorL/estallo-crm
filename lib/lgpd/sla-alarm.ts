@@ -12,9 +12,11 @@
 
 import * as Sentry from "@sentry/nextjs";
 
-import { NEUTROS_DE_SAIDA, type MarcaDeSaida } from "@/lib/branding/saida";
+import type { MarcaDeSaida } from "@/lib/branding/saida";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { sendEmail } from "@/lib/email/roteador";
+import { apoio, botao, codigo, escapar, forte, montarFolha, painel, paragrafo, titulo } from "@/lib/email/templates/base";
+import { logoDoProduto } from "@/lib/email/templates/logo-do-produto";
 import { audit } from "@/lib/audit";
 import { env } from "@/lib/env";
 import { valorDaInstalacao } from "@/lib/instalacao/config";
@@ -134,7 +136,7 @@ export async function triggerSlaAlarm(
   } else {
     try {
       const shortId = request.id.slice(0, 8);
-      const orgName = escapeHtml(organizationName || marca.nome);
+      const orgName = organizationName || marca.nome;
       const appUrl = env.NEXT_PUBLIC_APP_URL;
       // Porta neutra, não `/app` nem o hub: a empresa pode ser suspensa ou
       // reativada entre o envio e o clique, e quem decide é o clique
@@ -167,33 +169,39 @@ export async function triggerSlaAlarm(
       // Ver `prazoEmBr` — e, junto, `diaDoPrazo`.
       const dueFmt = prazoEmBr(request.due_at) ?? new Date(request.due_at).toISOString().slice(0, 10);
 
-      // `#dc2626` FICA, e não vira o accent: é semântica de ALERTA, não marca.
-      // Um atraso que aparece em verde-sálvia porque o revendedor escolheu
-      // verde deixa de comunicar urgência — a cor aqui é a informação.
-      const overdueNote =
+      // O atraso usa o tom de ERRO da régua, e não o accent: é semântica de
+      // ALERTA, não marca. Um atraso que aparece na cor de quem revende deixa de
+      // comunicar urgência — a cor aqui é a informação.
+      const prazo =
         daysOverdue > 0
-          ? `<p style="color:#dc2626;font-weight:600;">⚠ Esta solicitação está ${daysOverdue} dia(s) em atraso.</p>`
-          : `<p>O prazo vence em <strong>${dueFmt}</strong>.</p>`;
+          ? painel(forte(`⚠ Esta solicitação está ${daysOverdue} dia(s) em atraso.`), "erro")
+          : painel(`O prazo vence em ${forte(dueFmt)}.`);
 
-      const html = `<!doctype html>
-<html lang="pt-BR">
-<body style="font-family:-apple-system,Helvetica,Arial,sans-serif;color:${NEUTROS_DE_SAIDA.texto};line-height:1.5;max-width:560px;margin:0 auto;padding:24px;">
-  <h2 style="margin:0 0 12px;font-size:18px;">${etiqueta} Alerta de SLA — Solicitação #${shortId}</h2>
-  <p>Olá,</p>
-  <p>${solicitacao} <strong>#${shortId}</strong> de <strong>${orgName}</strong> atingiu o limiar <strong>${thresholdLabel}</strong>.</p>
-  ${overdueNote}
-  <p>Status atual: <code>${request.request_type}</code> / <code>${request.status}</code></p>
-  <p style="margin:24px 0;">
-    <a href="${requestUrl}" style="background:${marca.accent};color:${marca.accentFg};padding:10px 18px;border-radius:6px;text-decoration:none;display:inline-block;">Ver solicitação no painel</a>
-  </p>
-  <p style="font-size:12px;color:${NEUTROS_DE_SAIDA.suave};">${rodapeHtml}</p>
-</body>
-</html>`;
+      const chamada = `${etiqueta} Alerta de SLA — Solicitação #${shortId}`;
+      const html = montarFolha({
+        idioma: "pt-BR",
+        titulo: chamada,
+        previa: `${solicitacao} #${shortId} de ${orgName} atingiu o limiar ${thresholdLabel}.`,
+        marca,
+        logo: logoDoProduto(),
+        corpo: [
+          titulo(chamada),
+          paragrafo("Olá,"),
+          paragrafo(
+            `${solicitacao} ${forte(`#${shortId}`)} de ${forte(escapar(orgName))} atingiu o limiar ${forte(thresholdLabel)}.`,
+            24,
+          ),
+          prazo,
+          botao({ rotulo: "Ver solicitação no painel", href: escapar(requestUrl), marca }, 24),
+          apoio(`Status atual: ${codigo(escapar(request.request_type))} / ${codigo(escapar(request.status))}`),
+        ],
+        rodape: [rodapeHtml],
+      });
 
       // Texto puro não escapa: `&amp;` no corpo de um alarme é ruído.
       const text = `${etiqueta} Alerta de SLA — Solicitação #${shortId}
 
-${solicitacao} #${shortId} de ${organizationName || marca.nome} atingiu o limiar ${thresholdLabel}.
+${solicitacao} #${shortId} de ${orgName} atingiu o limiar ${thresholdLabel}.
 ${daysOverdue > 0 ? `Esta solicitação está ${daysOverdue} dia(s) em atraso.` : `Prazo: ${dueFmt}.`}
 
 Status: ${request.request_type} / ${request.status}
@@ -284,19 +292,4 @@ ${rodapeTexto}`;
 function prazoInternoForaDoBrasil(perfil: PerfilDoPais): string {
   const rgpd = perfil.lei?.nome === "RGPD" && citacaoDaLei(perfil) !== null;
   return `Prazo interno do sistema, mais curto que o prazo legal${rgpd ? " (RGPD: um mês, art. 12.º, n.º 3)" : ""}.`;
-}
-
-/**
- * O nome da organização e a marca passaram a vir de campos que uma pessoa
- * digita numa tela (`organizations.display_name`, `settings.branding`) — então
- * entram no HTML escapados. Antes desta fase o pior caso era o literal
- * `"DeskcommCRM"`.
- */
-function escapeHtml(s: string): string {
-  return s
-    .replace(/&/g, "&amp;")
-    .replace(/</g, "&lt;")
-    .replace(/>/g, "&gt;")
-    .replace(/"/g, "&quot;")
-    .replace(/'/g, "&#39;");
 }

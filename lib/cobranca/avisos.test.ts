@@ -44,6 +44,13 @@ describe("textoDoAviso", () => {
     );
   });
 
+  it("⭐ só o teste grátis vira follow-up no e-mail; atraso e cancelamento seguem como aviso", () => {
+    expect(textoDoAviso("trial_acabando", { ...base, origem: "teste" }).followUp).toEqual({ momento: "acabando", dia: "05/10" });
+    expect(textoDoAviso("venceu", { ...base, origem: "teste" }).followUp).toEqual({ momento: "acabou", dia: "05/10" });
+    expect(textoDoAviso("venceu", { ...base, origem: "atraso" }).followUp).toBeUndefined();
+    expect(textoDoAviso("venceu", { ...base, origem: "cancelamento" }).followUp).toBeUndefined();
+  });
+
   it("fala espanhol", () => {
     expect(textoDoAviso("venceu", { ...base, origem: "atraso", idioma: "es" }).titulo).toBe("No identificamos el pago del 05/10");
   });

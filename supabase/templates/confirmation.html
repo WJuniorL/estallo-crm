@@ -14,20 +14,66 @@
   accent do produto em vez de um botão transparente. É a única forma de o
   modelo ser legível antes de ser substituído.
 
+  O desenho é o de lib/email/templates/base.ts: mudou lá, repita aqui e em
+  recovery.html. Este arquivo só vale enquanto o app ainda não responde (primeira
+  instalação); depois quem manda é a rota /email-templates/*.
+
   `&`, nunca `?`: ver o comentário equivalente em recovery.html. `.RedirectTo`
   já chega com `?type=signup` embutido (app/actions/auth/signUp.ts).
 -->
-<html>
-  <body style="font-family: sans-serif; color: #1c1a16; background: #faf9f6; max-width: 480px; margin: 0 auto; padding: 24px;">
-    <h2 style="font-size: 18px;">Confirme seu e-mail</h2>
-    <p>Sua conta no __APP_NAME__ está quase pronta. Clique no botão abaixo para confirmar seu e-mail e ativar sua conta:</p>
-    <p style="margin: 24px 0;">
-      <a
-        href="{{ .RedirectTo }}&token_hash={{ .TokenHash }}"
-        style="background: #506d48; background: __ACCENT__; color: #ffffff; color: __ACCENT_FG__; padding: 10px 20px; border-radius: 6px; text-decoration: none; display: inline-block;"
-        >Confirmar e-mail</a
-      >
-    </p>
-    <p style="font-size: 12px; color: #7d786c;">Se você não criou esta conta, ignore este e-mail.</p>
-  </body>
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<meta name="supported-color-schemes" content="light dark">
+<meta name="format-detection" content="telephone=no,date=no,address=no,email=no">
+<title>Confirme seu e-mail</title>
+<!--[if mso]><style>h1,p,td,a,strong{font-family:'Segoe UI',Arial,sans-serif!important}</style><![endif]-->
+<style>
+  :root{color-scheme:light dark;supported-color-schemes:light dark}
+  @media only screen and (max-width:600px){
+    .e-titulo{font-size:26px!important;line-height:33px!important}
+    .e-botao{width:100%!important}
+    .e-botao a{display:block!important}
+  }
+  @media (prefers-color-scheme:dark){
+    .e-fundo{background:#01000f!important}
+    .e-topo{background-color:#01000f!important;background-image:none!important}
+    .e-texto,.e-link{color:#f5f5fa!important}
+    .e-suave{color:#c5c5d7!important}
+    .e-linha{border-color:#36364e!important}
+    .e-neutro{background:#1b1b31!important}
+    .e-aviso{background:#503a23!important}
+    .e-erro{background:#512d39!important}
+    .e-trilho{background:#36364e!important}
+    .e-barra-erro{background:#ffaab1!important}
+    .e-botao-1,.e-barra{background:#587800!important;border-color:#587800!important}
+    .e-botao-2{background:#01000f!important;border-color:#9494ad!important}
+    .e-botao-2 a{color:#f5f5fa!important}
+  }
+</style>
+</head>
+<body class="e-fundo" style="margin:0;padding:0;background:#ffffff;-webkit-text-size-adjust:100%">
+<div style="display:none;max-height:0;overflow:hidden;opacity:0;mso-hide:all">Sua conta no __APP_NAME__ está quase pronta. Clique no botão abaixo para confirmar seu e-mail e ativar sua conta:</div>
+<table role="presentation" class="e-fundo" width="100%" cellpadding="0" cellspacing="0" border="0" bgcolor="#ffffff" style="width:100%;table-layout:fixed;background:#ffffff">
+  <tr><td align="center" style="padding:0">
+    <table role="presentation" width="600" cellpadding="0" cellspacing="0" border="0" align="center" style="width:600px;max-width:100%;text-align:left">
+      <tr><td class="e-topo" style="padding:48px 24px 40px;font-family:Manrope,'Segoe UI','Helvetica Neue',Helvetica,Arial,sans-serif;font-size:18px;line-height:24px;font-weight:700;color:#161627"><span class="e-texto">__APP_NAME__</span></td></tr>
+      <tr><td style="padding:0px 24px 24px">
+        <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0">
+        <tr><td style="padding:0 0 20px"><h1 class="e-titulo e-texto" style="margin:0;font-family:Manrope,'Segoe UI','Helvetica Neue',Helvetica,Arial,sans-serif;font-size:28px;line-height:36px;font-weight:600;letter-spacing:-0.4px;color:#161627">Confirme seu e-mail</h1></td></tr>
+        <tr><td style="padding:0 0 28px"><p class="e-texto" style="margin:0;font-family:Manrope,'Segoe UI','Helvetica Neue',Helvetica,Arial,sans-serif;font-size:16px;line-height:26px;color:#161627">Sua conta no __APP_NAME__ está quase pronta. Clique no botão abaixo para confirmar seu e-mail e ativar sua conta:</p></td></tr>
+        <tr><td style="padding:0 0 32px"><table role="presentation" class="e-botao" cellpadding="0" cellspacing="0" border="0"><tr><td class="e-botao-0" align="center" style="border-radius:10px;border: 1px solid #435f00; border-color: __ACCENT__; background: #435f00; background: __ACCENT__; mso-padding-alt:14px 28px"><a href="{{ .RedirectTo }}&token_hash={{ .TokenHash }}" style="display:inline-block;padding:14px 28px;font-family:Manrope,'Segoe UI','Helvetica Neue',Helvetica,Arial,sans-serif;font-size:16px;line-height:22px;font-weight:600;color: #ffffff; color: __ACCENT_FG__; text-decoration:none;border-radius:10px;mso-padding-alt:0">Confirmar e-mail</a></td></tr></table></td></tr>
+        <tr><td style="padding:0 0 16px"><p class="e-suave" style="margin:0;font-family:Manrope,'Segoe UI','Helvetica Neue',Helvetica,Arial,sans-serif;font-size:14px;line-height:22px;color:#626276">Se o botão não funcionar, copie e cole este link no navegador:<br><span class="e-link" style="word-break:break-all;overflow-wrap:anywhere;color:#161627">{{ .RedirectTo }}&token_hash={{ .TokenHash }}</span></p></td></tr>
+        </table>
+      </td></tr>
+      <tr><td style="padding:0 24px 48px">
+        <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0"><tr><td class="e-linha" style="border-top:1px solid #dddde7;padding:24px 0 0"><p class="e-suave" style="margin:0px 0 0;font-family:Manrope,'Segoe UI','Helvetica Neue',Helvetica,Arial,sans-serif;font-size:13px;line-height:20px;color:#626276">Se você não criou esta conta, ignore este e-mail.</p></td></tr></table>
+      </td></tr>
+    </table>
+  </td></tr>
+</table>
+</body>
 </html>

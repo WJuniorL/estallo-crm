@@ -3591,3 +3591,10 @@ Spec: `tests/e2e/configuracoes-por-secao.spec.ts`. Evidência: `evidence/configu
 - No menu do usuário, a opção sob o mouse se destaca e o cursor é de clique, nos dois temas.
 - A lista de tokens não mostra as chaves internas dos agentes, que continuam no banco.
 - `/app/settings/marca` responde "não encontrada".
+
+## J-termos — Termos de Uso e Política de Privacidade do SaaS `[P1]` (2026-12-24)
+
+Spec: `tests/e2e/error-pages.spec.ts` (documentos legais). Evidência: `evidence/termos-do-saas/termos-desktop.png`, `evidence/termos-do-saas/privacidade-celular.png`.
+
+- As duas páginas abrem sem login e mostram a data, o índice e o contato da Estallo.
+- Todos os links do índice levam à seção certa, e o texto não passa da largura da tela em 390 px.

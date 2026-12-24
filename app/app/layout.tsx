@@ -6,7 +6,6 @@ import { clientePelaAgendaLigado } from "@/lib/schemas/settings";
 import { AuthProvider } from "@/hooks/auth/AuthProvider";
 import { ProvedorDeCoresDasEtiquetas } from "@/components/tags/CoresDasEtiquetas";
 import { AppShell } from "./_components/AppShell";
-import { EstiloDaMarcaDaOrganizacao } from "./_components/EstiloDaMarcaDaOrganizacao";
 import { MfaEnrollGate } from "@/components/auth/MfaEnrollGate";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { modulosLigados } from "@/lib/instalacao/modulos";
@@ -53,9 +52,6 @@ export default async function AppLayout({ children }: { children: React.ReactNod
   if (!activeOrg && !user.support && (await acessoFoiRevogado(user.id))) {
     redirect("/acesso-revogado");
   }
-
-  // A identidade é fixa: CSS por organização não pinta o shell do SaaS.
-  const cssDaOrganizacao: string | null = null;
 
   // EPIC-02: gate /app/* on completed onboarding.
   // EPIC-11: gate /app/* on org not being suspended (S-11.08).
@@ -185,9 +181,6 @@ export default async function AppLayout({ children }: { children: React.ReactNod
         .maybeSingle();
       semCoins = !!data && data.franquia_coins + data.recarga_coins < coinsDaChamada("agent_turn");
     }
-
-    // A conta mantém seus dados, mas não substitui a identidade do SaaS.
-    activeOrg = { ...activeOrg, marca: undefined };
   } else {
     const [isEnrolled, mfaRequired] = await Promise.all([
       isMfaEnrolled(),
@@ -246,23 +239,7 @@ export default async function AppLayout({ children }: { children: React.ReactNod
       */}
         <ProvedorDeCoresDasEtiquetas>
           <InterfaceRefresh userId={user.id} org={activeOrg} support={!!user.support} />
-          {/*
-        O MARCADOR da marca da organização — o elemento cuja existência define o
-        escopo `body:has([data-marca-org])` (lib/branding/css.ts).
-
-        `contents` não gera caixa: no box tree os filhos continuam sendo filhos
-        diretos do `<body>`, então nada de layout, `position` ou `flex` muda. O
-        que este elemento existe para fazer é EXISTIR — e sumir junto com esta
-        subárvore quando o logout navega para `/login`.
-
-        Envolve TUDO, e não a div do `AppShell`, porque aquela div é irmã dos dois
-        banners e é SUBSTITUÍDA quando o `MfaEnrollGate` bloqueia (ele renderiza
-        um `fixed inset-0` no lugar dos children). O admin de tenant recém-criado
-        veria a tela de cadastro de MFA — a PRIMEIRA tela dele — com a cor da
-        instalação, e depois o resto do produto com a dele.
-      */}
-          <div data-marca-org="" className="contents">
-            <EstiloDaMarcaDaOrganizacao css={cssDaOrganizacao} />
+          <div className="contents">
             <FaixasDoTopo>
               <ImpersonateBanner impersonating={impersonating} />
               <ConexaoCaidaBanner caidas={conexoesCaidas} />

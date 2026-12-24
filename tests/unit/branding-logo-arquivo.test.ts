@@ -5,9 +5,6 @@ import {
   caminhoBateComPrefixo,
   caminhoNovoDoLogo,
   FORMA_DO_NOME_DO_LOGO,
-  logoDaCamada,
-  PREFIXO_DA_INSTALACAO,
-  prefixoDaOrganizacao,
   TAMANHO_MAXIMO_DO_LOGO,
   urlPublicaDoLogo,
 } from "@/lib/branding/logo";
@@ -36,7 +33,7 @@ import { extensaoDe, farejarTipo, pareceSvg, podeApagar } from "@/lib/branding/l
  * A ORDEM das verificações dentro da rota (tamanho antes de ler bytes, SVG antes
  * do farejador, gravar antes de apagar) não é medida aqui — testar N caminhos não
  * prova precedência. Ela vive em `tests/invariants/marca-logo.test.ts` (o lado do
- * banco) e em `tests/e2e/marca-logo.spec.ts` (o lado da tela).
+ * banco).
  */
 
 /** Um PNG mínimo: só a assinatura importa para o farejador. */
@@ -50,6 +47,8 @@ function bytesDe(texto: string): Uint8Array {
   return new Uint8Array([...texto].map((c) => c.charCodeAt(0)));
 }
 
+/** Dois escopos quaisquer do bucket: um arquivo nunca atravessa de um para o outro. */
+const OUTRO_ESCOPO = "platform/";
 const ORG = "11111111-1111-4111-8111-111111111111";
 const NOME = "22222222-2222-4222-8222-222222222222.png";
 
@@ -111,11 +110,11 @@ describe("pareceSvg — a recusa que tem frase própria", () => {
 });
 
 describe("caminhoBateComPrefixo / podeApagar — o prefixo asseverado", () => {
-  const prefixo = prefixoDaOrganizacao(ORG);
+  const prefixo = `${ORG}/`;
 
   it("aceita o caminho do próprio escopo", () => {
     expect(caminhoBateComPrefixo(`${prefixo}${NOME}`, prefixo)).toBe(true);
-    expect(caminhoBateComPrefixo(`platform/${NOME}`, PREFIXO_DA_INSTALACAO)).toBe(true);
+    expect(caminhoBateComPrefixo(`platform/${NOME}`, OUTRO_ESCOPO)).toBe(true);
     expect(podeApagar(`${prefixo}${NOME}`, prefixo)).toBe(true);
   });
 
@@ -126,37 +125,37 @@ describe("caminhoBateComPrefixo / podeApagar — o prefixo asseverado", () => {
     expect(podeApagar(`platform/${NOME}`, prefixo)).toBe(false);
     expect(podeApagar(`33333333-3333-4333-8333-333333333333/${NOME}`, prefixo)).toBe(false);
     // E o contrário também: a instalação não apaga arquivo de tenant.
-    expect(podeApagar(`${prefixo}${NOME}`, PREFIXO_DA_INSTALACAO)).toBe(false);
+    expect(podeApagar(`${prefixo}${NOME}`, OUTRO_ESCOPO)).toBe(false);
   });
 
   it("RECUSA travessia de diretório e prefixo que é só o começo do texto", () => {
     expect(podeApagar(`${prefixo}../platform/${NOME}`, prefixo)).toBe(false);
-    expect(podeApagar(`platform/../${prefixo}${NOME}`, PREFIXO_DA_INSTALACAO)).toBe(false);
+    expect(podeApagar(`platform/../${prefixo}${NOME}`, OUTRO_ESCOPO)).toBe(false);
     // `platform-outro/` começa com `platform` e NÃO está sob `platform/`. É por
     // isso que o prefixo termina em barra e a função cobra isso.
-    expect(caminhoBateComPrefixo(`platform-outro/${NOME}`, PREFIXO_DA_INSTALACAO)).toBe(false);
+    expect(caminhoBateComPrefixo(`platform-outro/${NOME}`, OUTRO_ESCOPO)).toBe(false);
     expect(caminhoBateComPrefixo(`platform/${NOME}`, "platform")).toBe(false);
   });
 
   it("RECUSA nome fora da forma — extensão, subpasta e uuid inventado", () => {
-    expect(podeApagar(`platform/x.png`, PREFIXO_DA_INSTALACAO)).toBe(false);
-    expect(podeApagar(`platform/${NOME.replace(".png", ".svg")}`, PREFIXO_DA_INSTALACAO)).toBe(
+    expect(podeApagar(`platform/x.png`, OUTRO_ESCOPO)).toBe(false);
+    expect(podeApagar(`platform/${NOME.replace(".png", ".svg")}`, OUTRO_ESCOPO)).toBe(
       false,
     );
-    expect(podeApagar(`platform/sub/${NOME}`, PREFIXO_DA_INSTALACAO)).toBe(false);
-    expect(podeApagar(`platform/${NOME}.png`, PREFIXO_DA_INSTALACAO)).toBe(false);
+    expect(podeApagar(`platform/sub/${NOME}`, OUTRO_ESCOPO)).toBe(false);
+    expect(podeApagar(`platform/${NOME}.png`, OUTRO_ESCOPO)).toBe(false);
   });
 
   it("caminho vazio ou ausente NÃO é apagável (não há nada a apagar)", () => {
-    expect(podeApagar(null, PREFIXO_DA_INSTALACAO)).toBe(false);
-    expect(podeApagar(undefined, PREFIXO_DA_INSTALACAO)).toBe(false);
-    expect(podeApagar("   ", PREFIXO_DA_INSTALACAO)).toBe(false);
+    expect(podeApagar(null, OUTRO_ESCOPO)).toBe(false);
+    expect(podeApagar(undefined, OUTRO_ESCOPO)).toBe(false);
+    expect(podeApagar("   ", OUTRO_ESCOPO)).toBe(false);
   });
 
   it("o caminho que a rota GERA passa na própria asserção (guarda de vacuidade)", () => {
     // Sem este caso, todas as recusas acima poderiam estar certas por a função
     // recusar TUDO — e o produto nunca conseguiria apagar o arquivo anterior.
-    for (const prefixoTestado of [PREFIXO_DA_INSTALACAO, prefixo]) {
+    for (const prefixoTestado of [OUTRO_ESCOPO, prefixo]) {
       for (const ext of ["png", "jpg"] as const) {
         const gerado = caminhoNovoDoLogo(prefixoTestado, ext);
         expect(podeApagar(gerado, prefixoTestado), gerado).toBe(true);
@@ -166,42 +165,13 @@ describe("caminhoBateComPrefixo / podeApagar — o prefixo asseverado", () => {
   });
 });
 
-describe("urlPublicaDoLogo / logoDaCamada — o que a camada mostra", () => {
+describe("urlPublicaDoLogo", () => {
   it("monta a URL pública do bucket, normalizando barra sobrando", () => {
     const esperada = `https://p.supabase.co/storage/v1/object/public/${BUCKET_DE_LOGOS}/platform/${NOME}`;
     expect(urlPublicaDoLogo(`platform/${NOME}`, "https://p.supabase.co")).toBe(esperada);
     // Barra no fim é grafia legítima do `.env` do operador, e sem a normalização
     // produziria `//storage`.
     expect(urlPublicaDoLogo(`platform/${NOME}`, "https://p.supabase.co/")).toBe(esperada);
-  });
-
-  it("o ARQUIVO subido vence a URL colada, dentro da mesma camada", () => {
-    expect(logoDaCamada(`platform/${NOME}`, "https://cdn/antigo.png", "https://p.co")).toBe(
-      `https://p.co/storage/v1/object/public/${BUCKET_DE_LOGOS}/platform/${NOME}`,
-    );
-  });
-
-  it("sem arquivo, a URL colada continua valendo — é a rede de rollback", () => {
-    expect(logoDaCamada(null, "https://cdn/antigo.png", "https://p.co")).toBe(
-      "https://cdn/antigo.png",
-    );
-    expect(logoDaCamada("   ", "https://cdn/antigo.png", "https://p.co")).toBe(
-      "https://cdn/antigo.png",
-    );
-  });
-
-  it("sem base do Storage, o caminho NÃO vira URL relativa — desce para a camada de baixo", () => {
-    // Uma URL relativa faria o `<img>` pedir `/storage/v1/...` ao próprio app e
-    // receber HTML de 404 — logo quebrado em vez de logo ausente.
-    expect(logoDaCamada(`platform/${NOME}`, null, "")).toBeNull();
-    expect(logoDaCamada(`platform/${NOME}`, "https://cdn/antigo.png", "")).toBe(
-      "https://cdn/antigo.png",
-    );
-  });
-
-  it("nada configurado é `null`, e não string vazia", () => {
-    expect(logoDaCamada(null, null, "https://p.co")).toBeNull();
-    expect(logoDaCamada(undefined, "  ", "https://p.co")).toBeNull();
   });
 });
 

@@ -10,8 +10,7 @@ import { ContadorDeTarefas } from "@/components/shell/ContadorDeTarefas";
 import { useAuth } from "@/hooks/auth/AuthProvider";
 import { useT } from "@/hooks/i18n/useT";
 import { useFunisFixados } from "@/hooks/kanban/useFunisFixados";
-import { marcaEhADoProduto } from "@/lib/branding";
-import { useMarcaDaInstalacao } from "@/lib/branding/contexto";
+import { DEFAULT_APP_NAME } from "@/lib/branding";
 import { CENTRAL_HREF, central, sidebarGroups } from "@/lib/navigation/registry";
 import { Gear, PushPin } from "@/lib/ui/icons";
 import { cn } from "@/lib/utils";
@@ -67,20 +66,6 @@ export function SidebarContent({ onNavigate }: { onNavigate?: () => void }) {
     !fixados.some((f) => ativo(`/app/pipelines/${f.id}`)) &&
     (ativo(CENTRAL_HREF) || naCentral.some((i) => ativo(i.href)));
 
-  const brand = useMarcaDaInstalacao();
-  // A organização aparece na barra superior; a marca vem do layout da plataforma.
-  const nome = brand.name;
-  const logo = brand.logoUrl;
-  const logoEscuro =
-    activeOrg?.marca?.logoDarkUrl !== undefined
-      ? activeOrg.marca.logoDarkUrl
-      : activeOrg?.marca?.logoUrl
-        ? null
-        : brand.logoDarkUrl;
-  // Só quando NINGUÉM — nem a instalação, nem a organização — pôs marca própria:
-  // é a condição de `lib/branding.ts`, avaliada sobre o que a barra vai mostrar.
-  const marcaDoProduto = marcaEhADoProduto({ name: nome, logoUrl: logo ?? null });
-
   const desenhar = (item: (typeof itens)[number]) => {
     const Icon = item.icon;
     return (
@@ -110,59 +95,10 @@ export function SidebarContent({ onNavigate }: { onNavigate?: () => void }) {
           logotipo aberto (e sempre na gaveta). */}
       <div className="flex h-14 shrink-0 items-center overflow-hidden border-b px-4">
         <span className="menu-so-fechado w-10 justify-center">
-          {marcaDoProduto ? (
-            <SimboloDoProduto nome={nome} className="h-[max(2rem,3.3dvh)] w-[max(2rem,3.3dvh)]" />
-          ) : (
-            // Spread e não `[0]`: nome começando com emoji ou acento composto
-            // quebraria no meio do code point.
-            <span aria-label={nome} className="text-lg font-bold">
-              {[...nome][0]?.toUpperCase() ?? brand.initial}
-            </span>
-          )}
+          <SimboloDoProduto nome={DEFAULT_APP_NAME} className="h-[max(2rem,3.3dvh)] w-[max(2rem,3.3dvh)]" />
         </span>
         <span className="menu-so-aberto min-w-0 items-center">
-          {logo || logoEscuro ? (
-            // Sem arte própria para o escuro, preserva a proteção de contraste.
-            <span
-              className={cn(
-                "block min-w-0 rounded-md",
-                !logoEscuro && "dark:bg-white dark:px-2 dark:py-1 dark:shadow-sm",
-              )}
-            >
-              {/* <img> em vez de next/image de propósito: a URL vem de quem hospeda,
-                  e next/image exige allowlist de domínios fechada em build. Altura
-                  fixa e largura livre porque a arte tem proporção desconhecida. */}
-              {logo ? (
-                // eslint-disable-next-line @next/next/no-img-element
-                <img
-                  src={logo}
-                  alt={nome}
-                  className={cn(
-                    "h-7 w-auto max-w-[min(10rem,100%)] object-contain",
-                    logoEscuro && "dark:hidden",
-                  )}
-                />
-              ) : (
-                <span className="block min-w-0 truncate dark:hidden" title={nome}>
-                  {nome}
-                </span>
-              )}
-              {logoEscuro ? (
-                // eslint-disable-next-line @next/next/no-img-element
-                <img
-                  src={logoEscuro}
-                  alt={nome}
-                  className="hidden h-7 w-auto max-w-[min(10rem,100%)] object-contain dark:block"
-                />
-              ) : null}
-            </span>
-          ) : marcaDoProduto ? (
-            <LogotipoDoProduto nome={nome} className="h-8 w-auto" />
-          ) : (
-            <span className="min-w-0 truncate font-semibold tracking-tight" title={nome}>
-              {nome}
-            </span>
-          )}
+          <LogotipoDoProduto nome={DEFAULT_APP_NAME} className="h-8 w-auto" />
         </span>
       </div>
       {/* As linhas dividem a altura; em tela baixa, o menu rola. */}

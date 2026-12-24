@@ -118,7 +118,6 @@ export const CENTRAL: readonly AbaDaCentral[] = [
           "/app/settings/api-tokens",
           "/app/integracao-dados",
           "/app/settings/recursos",
-          "/app/settings/marca",
         ],
       },
     ],
@@ -834,17 +833,6 @@ export const NAV_CATALOG = [
     // `admin` pelo mesmo critério da vizinha, mesmo o token sendo só de
     // leitura: ele expõe orçamento e performance da conta inteira, e quem
     // apenas LÊ a tela (`manager`) não precisa poder trocar a credencial.
-    minRole: "admin",
-  },
-  {
-    href: "/app/settings/marca",
-    label: "Identidade do produto",
-    description: "A identidade visual da plataforma e os dados da sua empresa.",
-    icon: "Palette",
-    group: "organizacao",
-    // `admin` pelo mesmo motivo da linha de cima: o que se edita ali é
-    // identidade da empresa, e dá-lo a `manager` o colocaria abaixo de billing e
-    // de API tokens na mesma prancheta.
     minRole: "admin",
   },
   {

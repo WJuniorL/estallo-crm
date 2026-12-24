@@ -25,8 +25,7 @@ import {
 import type { Icon as PhosphorIcon } from "@phosphor-icons/react";
 import { cn } from "@/lib/utils";
 import { SimboloDoProduto } from "@/components/branding/MarcaDoProduto";
-import { marcaEhADoProduto } from "@/lib/branding";
-import { useMarcaDaInstalacao } from "@/lib/branding/contexto";
+import { DEFAULT_APP_NAME } from "@/lib/branding";
 import { useT } from "@/hooks/i18n/useT";
 import type { ModuloOpcional } from "@/lib/instalacao/modulos";
 
@@ -48,13 +47,6 @@ const NAV_ITEMS: NavItem[] = [
   { href: "/admin/usage", label: "Usage", icon: ChartBar },
   { href: "/admin/users", label: "Users", icon: Users },
   { href: "/admin/platform-admins", label: "Platform Admins", icon: ShieldCheck },
-  // A porta da tela de marca. Ela NÃO entra em `lib/navigation/registry.ts`:
-  // aquele registro descreve a navegação do tenant (`app/app/**`) e o teste de
-  // completude que o vigia varre só aquela raiz. O admin de plataforma tem
-  // navegação própria, e é esta lista.
-  { href: "/admin/marca", label: "Marca", icon: Palette },
-  // A porta da tela do app OAuth do Google — mesma razão da de cima: é
-  // configuração da INSTALAÇÃO, e /admin tem navegação própria.
   // A porta da tela do App da Meta (chave secreta e token de verificação do
   // webhook) — mesma razão da de cima: é da INSTALAÇÃO. O rótulo é o da aba de
   // Conexões, para quem vem de lá reconhecer o mesmo nome.
@@ -115,12 +107,6 @@ export function AdminSidebar({
   const t = useT();
   const isMobile = variant === "mobile";
   const pathname = usePathname();
-  // Por PROP do servidor, e nunca `branding()`: aquela função lê fontes
-  // diferentes nos dois lados da fronteira (`window.__PUBLIC_ENV__` no
-  // navegador, `process.env` no servidor), e desde que o layout raiz passou a
-  // injetar a marca do BANCO as duas divergem — o nome renderizado no SSR não
-  // batia com o hidratado, que é hydration mismatch. Ver `lib/branding/contexto.tsx`.
-  const marca = useMarcaDaInstalacao();
 
   return (
     <aside
@@ -131,12 +117,10 @@ export function AdminSidebar({
     >
       <div className="flex h-14 items-center gap-3 border-b px-4">
         {/* O nome já está escrito ao lado — o símbolo é reforço, não legenda. */}
-        {marcaEhADoProduto(marca) && (
-          <SimboloDoProduto nome={marca.name} decorativo className="h-8 w-8" />
-        )}
+        <SimboloDoProduto nome={DEFAULT_APP_NAME} decorativo className="h-8 w-8" />
         <div className="flex flex-col">
           <span className="text-xs tracking-wider text-muted-foreground uppercase">
-            {marca.name}
+            {DEFAULT_APP_NAME}
           </span>
           <span className="text-sm font-semibold tracking-tight">{t("Admin Plataforma")}</span>
         </div>

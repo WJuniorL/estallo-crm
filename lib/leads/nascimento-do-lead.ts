@@ -58,6 +58,7 @@ import { lerClientePelaAgenda } from "@/lib/contacts/cliente-pela-agenda";
 import { ehIdentificadorTecnico, rotuloDoContato, SEM_NOME } from "@/lib/contacts/rotulo-do-contato";
 
 import { emitLeadActivity } from "./activity-emitter";
+import { conversaCriaCardSozinha } from "./card-automatico";
 
 /**
  * O rótulo que aparece no card do funil quando o lead nasceu de um clique em
@@ -106,6 +107,7 @@ export type MotivoSemLead =
   | "contato_bloqueado" // pediu para sair; criar oportunidade seria desrespeito registrado
   | "contato_pessoal" // marcado como pessoal (spec 21): não é oportunidade, nunca nasce
   | "sem_funil_de_entrada" // a organização não tem funil padrão — falha de configuração, visível
+  | "desligado_no_numero" // a organização desligou o card automático deste número
   | "sem_etapa" // o funil existe e não tem etapa utilizável
   | "erro"; // qualquer falha de escrita
 
@@ -315,6 +317,13 @@ export async function garantirLeadDaConversa(
   // resultado dela. Campanha sem funil declarado, ou conversa que não nasceu de
   // campanha, seguem a regra da 0262 sem diferença nenhuma.
   const origemDaCampanha = await origemDeCampanhaDaConversa(db, organizationId, conversationId);
+  // O número pode ter o card automático desligado (Configurações › Atendimento).
+  // Campanha com funil declarado é escolha explícita e continua criando.
+  if (
+    !origemDaCampanha?.pipelineId &&
+    !(await conversaCriaCardSozinha(db, organizationId, conversationId))
+  )
+    return { criado: false, motivo: "desligado_no_numero" };
   const destino = origemDaCampanha?.pipelineId
     ? await destinoDaCampanha(
         db,

@@ -1,5 +1,6 @@
 "use client";
 
+import { Carregando } from "@/components/carregamento/Carregando";
 import { useMemo, useState } from "react";
 
 import { Badge } from "@/components/ui/badge";
@@ -123,7 +124,7 @@ export function CamposPersonalizadosClient() {
           variant="ghost"
           className="h-8 w-8"
           aria-label={`${t("Apagar")} ${d.label}`}
-          disabled={apagar.isPending}
+          disabled={apagar.isPending} carregando={apagar.isPending}
           onClick={() => setApagando(d)}
         >
           <Trash size={16} aria-hidden />
@@ -191,7 +192,7 @@ export function CamposPersonalizadosClient() {
             {lista.isLoading ? (
               <tr>
                 <td colSpan={6} className="px-3 py-6 text-center text-muted-foreground">
-                  {t("Carregando…")}
+                  <Carregando rotulo={t("Carregando…")} />
                 </td>
               </tr>
             ) : visiveis.length === 0 ? (

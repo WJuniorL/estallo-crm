@@ -96,11 +96,11 @@ export function ImportContactsDialog({ open, onOpenChange }: Props) {
                   type="button"
                   variant="ghost"
                   onClick={() => onOpenChange(false)}
-                  disabled={importar.isPending}
+                  disabled={importar.isPending} carregando={importar.isPending}
                 >
                   {t("Cancelar")}
                 </Button>
-                <Button type="submit" disabled={!file || importar.isPending}>
+                <Button type="submit" disabled={!file || importar.isPending} carregando={importar.isPending}>
                   {importar.isPending ? t("Importando…") : t("Importar")}
                 </Button>
               </DialogFooter>

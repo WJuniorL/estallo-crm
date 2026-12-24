@@ -571,11 +571,11 @@ export function NewLeadDialog({
               type="button"
               variant="ghost"
               onClick={() => onOpenChange(false)}
-              disabled={create.isPending}
+              disabled={create.isPending} carregando={create.isPending}
             >
               {t("Cancelar")}
             </Button>
-            <Button type="submit" disabled={create.isPending || !stageId}>
+            <Button type="submit" disabled={create.isPending || !stageId} carregando={create.isPending}>
               {create.isPending ? t("Criando…") : t("Criar lead")}
             </Button>
           </DialogFooter>

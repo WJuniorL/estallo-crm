@@ -64,10 +64,10 @@ export function EditarNomeDialog({
             onChange={(e) => setNome(e.target.value)}
           />
           <DialogFooter className="pt-2">
-            <Button type="button" variant="outline" onClick={onClose} disabled={salvando}>
+            <Button type="button" variant="outline" onClick={onClose} disabled={salvando} carregando={salvando}>
               {t("Cancelar")}
             </Button>
-            <Button type="submit" disabled={!valido || igual || salvando}>
+            <Button type="submit" disabled={!valido || igual || salvando} carregando={salvando}>
               {salvando ? t("Salvando…") : t("Salvar nome")}
             </Button>
           </DialogFooter>

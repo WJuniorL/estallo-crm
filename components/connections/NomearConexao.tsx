@@ -85,10 +85,10 @@ export function NomearConexao({
             data-testid="nomear-conexao-campo"
           />
           <DialogFooter>
-            <Button type="button" variant="ghost" onClick={aoFechar} disabled={salvando}>
+            <Button type="button" variant="ghost" onClick={aoFechar} disabled={salvando} carregando={salvando}>
               {aposConectar ? t("Pular") : t("Cancelar")}
             </Button>
-            <Button type="submit" disabled={salvando} data-testid="nomear-conexao-salvar">
+            <Button type="submit" disabled={salvando} carregando={salvando} data-testid="nomear-conexao-salvar">
               {salvando ? t("Salvando…") : t("Salvar")}
             </Button>
           </DialogFooter>

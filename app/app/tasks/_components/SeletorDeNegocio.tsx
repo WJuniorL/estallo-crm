@@ -1,5 +1,6 @@
 "use client";
 
+import { Carregando } from "@/components/carregamento/Carregando";
 import { useEffect, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 
@@ -79,7 +80,7 @@ export function SeletorDeNegocio({
             {t("Leads")}
           </p>
           {lista.isLoading ? (
-            <p className="px-3 py-3 text-sm text-muted-foreground">{t("Carregando…")}</p>
+            <Carregando rotulo={t("Carregando…")} className="px-3 py-3" />
           ) : negocios.length === 0 ? (
             <p className="px-3 py-3 text-sm text-muted-foreground">
               {t("Nenhuma lead encontrada.")}

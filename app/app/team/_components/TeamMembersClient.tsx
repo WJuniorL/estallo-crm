@@ -1,5 +1,6 @@
 "use client";
 
+import { Carregando } from "@/components/carregamento/Carregando";
 import { EditarNomeDialog } from "@/components/team/EditarNomeDialog";
 import { MemberInterfaceDialog } from "@/components/team/MemberInterfaceDialog";
 import { useChangeMemberName } from "@/hooks/team/useChangeMemberName";
@@ -67,7 +68,7 @@ export function TeamMembersClient({ currentUserId, canManage }: Props) {
   const trocarNome = useChangeMemberName();
 
   if (isLoading) {
-    return <p className="text-sm text-muted-foreground">{t("Carregando…")}</p>;
+    return <Carregando rotulo={t("Carregando…")} />;
   }
   if (isError) {
     return <p className="text-sm text-destructive">{t("Erro ao carregar membros.")}</p>;
@@ -266,7 +267,7 @@ export function TeamMembersClient({ currentUserId, canManage }: Props) {
             </Button>
             <Button
               variant="destructive"
-              disabled={revoke.isPending}
+              disabled={revoke.isPending} carregando={revoke.isPending}
               onClick={async () => {
                 if (!revokeDialog) return;
                 try {

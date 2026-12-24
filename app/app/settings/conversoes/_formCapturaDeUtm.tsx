@@ -213,7 +213,7 @@ export function FormularioDeCapturaDeUtm({
         </div>
 
         <div className="flex items-center gap-3">
-          <Button type="submit" disabled={isPending || !podeSalvar}>
+          <Button type="submit" disabled={isPending || !podeSalvar} carregando={isPending}>
             {isPending ? t("Salvando…") : t("Salvar endereço de captura")}
           </Button>
           {!podeSalvar && (

@@ -58,7 +58,7 @@ export function EntrarComGoogle({ next, convite }: { next?: string; convite?: st
         type="button"
         variant="outline"
         className="w-full"
-        disabled={isPending}
+        disabled={isPending} carregando={isPending}
         onClick={onClick}
       >
         {isPending ? t("Abrindo o Google...") : t("Entrar com Google")}

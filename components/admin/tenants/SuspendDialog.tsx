@@ -112,7 +112,7 @@ export function SuspendDialog({ open, onClose, organizationId }: SuspendDialogPr
           <Button
             variant="destructive"
             onClick={handleConfirm}
-            disabled={!isValid || suspend.isPending}
+            disabled={!isValid || suspend.isPending} carregando={suspend.isPending}
           >
             {suspend.isPending ? t("Suspendendo...") : t("Confirmar suspensão")}
           </Button>

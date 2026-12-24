@@ -550,7 +550,7 @@ export function ProspectingAgentBuilder(props: Props) {
                   (!recoveringPreparation &&
                     session.needs_continuity &&
                     !session.enable_router_continuity)
-                }
+                } carregando={busy}
                 onClick={() => void (recoveringPreparation ? recoverPreparation() : create())}
               >
                 {pending === "create"
@@ -590,7 +590,7 @@ export function ProspectingAgentBuilder(props: Props) {
               type="button"
               size="sm"
               variant="outline"
-              disabled={busy}
+              disabled={busy} carregando={busy}
               onClick={() => void send()}
             >
               {t("Tentar novamente")}

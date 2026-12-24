@@ -1,8 +1,9 @@
 "use client";
 
+import { Carregando } from "@/components/carregamento/Carregando";
 import { useCallback, useEffect, useState } from "react";
 import Link from "next/link";
-import { useRouter } from "next/navigation";
+import { useRouter } from "@/hooks/navegacao/useRouter";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import {
@@ -150,7 +151,7 @@ export function CompanyDetailClient({ id }: Props) {
     Boolean(activeOrg && ROLE_RANK[activeOrg.role] >= ROLE_RANK.manager);
 
   if (!data) {
-    return <div className="p-6 text-muted-foreground">{t("Carregando…")}</div>;
+    return <Carregando rotulo={t("Carregando…")} className="p-6" />;
   }
 
   const c = data.company;
@@ -397,7 +398,7 @@ export function CompanyDetailClient({ id }: Props) {
             <Button variant="outline" onClick={() => setEditOpen(false)}>
               {t("Cancelar")}
             </Button>
-            <Button onClick={() => void salvar()} disabled={saving}>
+            <Button onClick={() => void salvar()} disabled={saving} carregando={saving}>
               {saving ? t("Salvando…") : t("Salvar")}
             </Button>
           </DialogFooter>
@@ -435,7 +436,7 @@ export function CompanyDetailClient({ id }: Props) {
             <Button variant="outline" onClick={() => setDeleteOpen(false)}>
               {t("Cancelar")}
             </Button>
-            <Button variant="destructive" onClick={() => void excluir()} disabled={deleting}>
+            <Button variant="destructive" onClick={() => void excluir()} disabled={deleting} carregando={deleting}>
               {deleting ? t("Excluindo…") : t("Excluir")}
             </Button>
           </DialogFooter>

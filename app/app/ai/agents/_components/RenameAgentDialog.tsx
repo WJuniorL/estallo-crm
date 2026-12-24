@@ -74,11 +74,11 @@ export function RenameAgentDialog({ agent, open, onOpenChange }: Props) {
               type="button"
               variant="outline"
               onClick={() => onOpenChange(false)}
-              disabled={isPending}
+              disabled={isPending} carregando={isPending}
             >
               {t("Cancelar")}
             </Button>
-            <Button type="submit" disabled={isPending || name.trim().length === 0}>
+            <Button type="submit" disabled={isPending || name.trim().length === 0} carregando={isPending}>
               {t("Salvar")}
             </Button>
           </DialogFooter>

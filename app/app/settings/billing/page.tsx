@@ -83,34 +83,36 @@ export default async function BillingPage({
     : vitrineDoCatalogo();
 
   return (
-    <div className="mx-auto w-full max-w-6xl space-y-6 p-4 md:p-6">
+    <div className="mx-auto w-full max-w-6xl space-y-8">
       {modalDaRecusa}
       <header>
-        <p className="mb-2 text-xs font-semibold tracking-wider text-accent-text uppercase">
-          {t("Seu próximo passo")}
-        </p>
         {/* Mesmo nome do item de menu (catalogo.ts), ligada ou não. */}
         <h1 className="es-page-title">{t("Plano e cobrança")}</h1>
         <p className="mt-2 text-sm text-text-muted">
-          {t("Uma opção para cada etapa da sua operação.")}
+          {t("Acompanhe sua assinatura, o uso da empresa e troque de plano quando precisar.")}
         </p>
       </header>
       {painel ? (
         <>
-          <PainelDaAssinatura dados={painel} idioma={idioma} />
-          {a && (
-            <AcoesDaAssinatura
-              estado={a.estado}
-              temProvedor={a.provedor !== null}
-              assinaturasVivas={a.assinaturas_vivas}
-              linkDePagamento={a.link_de_pagamento}
-              cancelaNoFim={a.cancela_no_fim}
-              planosParaTroca={[]}
-              voltouDoCheckout={params.voltou === "1"}
-              noHub={false}
-              fuso={painel.fuso}
-            />
-          )}
+          <PainelDaAssinatura
+            dados={painel}
+            idioma={idioma}
+            acoes={
+              a && (
+                <AcoesDaAssinatura
+                  estado={a.estado}
+                  temProvedor={a.provedor !== null}
+                  assinaturasVivas={a.assinaturas_vivas}
+                  linkDePagamento={a.link_de_pagamento}
+                  cancelaNoFim={a.cancela_no_fim}
+                  planosParaTroca={[]}
+                  voltouDoCheckout={params.voltou === "1"}
+                  noHub={false}
+                  fuso={painel.fuso}
+                />
+              )
+            }
+          />
           {a && (
             <EscolhaDePlano
               liberadoPelaEstallo={liberadoPelaEstallo}

@@ -1,5 +1,6 @@
 "use client";
 
+import { Carregando } from "@/components/carregamento/Carregando";
 import { useTagDeIdioma } from "@/hooks/i18n/useLocaleDeData";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
@@ -520,7 +521,7 @@ export function ConnectionsClient({ wahaConfigured }: { wahaConfigured: boolean 
       )}
 
       {isLoading ? (
-        <p className="text-sm text-muted-foreground">{t("Carregando conexões…")}</p>
+        <Carregando rotulo={t("Carregando conexões…")} />
       ) : isError ? (
         // Lista vazia por falha de carregamento renderizava a tela de primeira
         // instalação ("conecte seu primeiro número") para quem já tem número no
@@ -875,7 +876,7 @@ function ExcluirCanalDialog({
           </DialogDescription>
         </DialogHeader>
         <div className="flex justify-end gap-2 pt-2">
-          <Button variant="outline" disabled={excluindo} onClick={onCancel}>
+          <Button variant="outline" disabled={excluindo} carregando={excluindo} onClick={onCancel}>
             {t("Cancelar")}
           </Button>
           {/* Enquanto o preflight não volta, confirmar seria confirmar no escuro:

@@ -423,7 +423,7 @@ function Formulario({ inicial }: { inicial: NpsConfig }) {
           ) : null}
 
           <div>
-            <Button onClick={() => salvar.mutate(form)} disabled={salvar.isPending}>
+            <Button onClick={() => salvar.mutate(form)} disabled={salvar.isPending} carregando={salvar.isPending}>
               {salvar.isPending ? t("Salvando…") : t("Salvar")}
             </Button>
           </div>

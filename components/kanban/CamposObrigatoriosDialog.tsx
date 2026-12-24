@@ -241,10 +241,10 @@ export function CamposObrigatoriosDialog({
         </div>
 
         <DialogFooter>
-          <Button variant="outline" onClick={() => onOpenChange(false)} disabled={isPending}>
+          <Button variant="outline" onClick={() => onOpenChange(false)} disabled={isPending} carregando={isPending}>
             {t("Cancelar")}
           </Button>
-          <Button onClick={confirmar} disabled={!valido || isPending}>
+          <Button onClick={confirmar} disabled={!valido || isPending} carregando={isPending}>
             {isPending ? t("Salvando…") : t("Mover agora")}
           </Button>
         </DialogFooter>

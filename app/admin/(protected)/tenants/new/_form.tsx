@@ -382,7 +382,7 @@ export function NewTenantForm({
                   isSubmitting ||
                   !interfaceSettingsSchema.safeParse(ownerInterface).success ||
                   !interfaceTemDestino(ownerInterface, "admin")
-                }
+                } carregando={isSubmitting}
               >
                 {isSubmitting ? t("Criando...") : t("Criar organização")}
               </Button>
@@ -390,7 +390,7 @@ export function NewTenantForm({
                 type="button"
                 variant="outline"
                 onClick={() => router.back()}
-                disabled={isSubmitting}
+                disabled={isSubmitting} carregando={isSubmitting}
               >
                 {t("Cancelar")}
               </Button>

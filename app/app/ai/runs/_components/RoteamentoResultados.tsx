@@ -1,5 +1,6 @@
 "use client";
 
+import { Carregando } from "@/components/carregamento/Carregando";
 import Link from "next/link";
 import { Combobox } from "@/components/ui/combobox";
 import { useCallback, useEffect, useState } from "react";
@@ -116,7 +117,7 @@ export function RoteamentoResultados() {
         </div>
       </Card>
       {erro && <Card className="p-4 text-sm text-destructive">{erro} <Button size="sm" variant="outline" onClick={() => void carregar()}>{t("Tentar de novo")}</Button></Card>}
-      {!dados && !erro && <p className="text-sm text-muted-foreground">{t("Carregando…")}</p>}
+      {!dados && !erro && <Carregando rotulo={t("Carregando…")} />}
       {r && <>
         <div className="grid gap-3 sm:grid-cols-3">
           <Card className="p-4"><p className="text-xs text-muted-foreground">{t("Decisões examinadas")}</p><p className="text-xl font-semibold">{r.total}</p><p className="text-xs text-muted-foreground">{t("Até 500 casos recentes pelos filtros.")}</p></Card>

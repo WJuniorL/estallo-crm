@@ -187,7 +187,7 @@ export function CanalGraphParceiroClient() {
         </div>
 
         <div>
-          <Button onClick={conectar} disabled={salvando !== null || token.trim().length < 20}>
+          <Button onClick={conectar} disabled={salvando !== null || token.trim().length < 20} carregando={salvando !== null}>
             {salvando === "token" ? t("Verificando…") : conectado ? t("Reconectar") : t("Conectar")}
           </Button>
           <p className="mt-1.5 text-xs text-muted-foreground">
@@ -239,7 +239,7 @@ export function CanalGraphParceiroClient() {
             <Button
               variant="outline"
               onClick={gravarSegredo}
-              disabled={salvando !== null || !segredo.trim().startsWith("whsec_")}
+              disabled={salvando !== null || !segredo.trim().startsWith("whsec_")} carregando={salvando !== null}
             >
               {salvando === "segredo" ? t("Salvando…") : t("Salvar")}
             </Button>

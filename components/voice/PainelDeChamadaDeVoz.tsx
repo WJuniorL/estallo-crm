@@ -196,7 +196,7 @@ export function PainelDeChamadaDeVoz() {
           <Button
             variant="outline"
             size="sm"
-            disabled={salvando}
+            disabled={salvando} carregando={salvando}
             onClick={() => void mudar(false)}
           >
             {salvando ? t("Desligando…") : t("Desligar e desconectar o aparelho")}
@@ -223,7 +223,7 @@ export function PainelDeChamadaDeVoz() {
             // Cinza por FALTA DE ACEITE, que é uma condição visível na tela e
             // explicada logo acima — nunca por falta de fiação. O gate de
             // controle decorativo existe para a segunda hipótese.
-            disabled={salvando || !aceitou}
+            disabled={salvando || !aceitou} carregando={salvando}
             onClick={() => void mudar(true)}
           >
             {salvando ? t("Ligando…") : t("Ligar chamada de voz")}

@@ -12,6 +12,7 @@
  * Só manager+ (a rota é manager+): é o funil inteiro, não o pedaço de quem
  * olha.
  */
+import { Carregando } from "@/components/carregamento/Carregando";
 import { useT } from "@/hooks/i18n/useT";
 import { rotuloDoMotivoDePerda } from "@/lib/schemas/leads";
 import { SEM_CATEGORIA, SEM_ETAPA, SEM_MOEDA, SEM_MOTIVO } from "@/lib/metrics/perdas";
@@ -80,7 +81,7 @@ function Bloco({
 export function PerdasPanel() {
   const t = useT();
   const { data, isLoading, isError } = usePerdasMetrics();
-  if (isLoading) return <p className="text-sm text-muted-foreground">{t("Carregando…")}</p>;
+  if (isLoading) return <Carregando rotulo={t("Carregando…")} />;
   if (isError || !data)
     return <p className="text-sm text-destructive">{t("Erro ao carregar o relatório de perdas.")}</p>;
 

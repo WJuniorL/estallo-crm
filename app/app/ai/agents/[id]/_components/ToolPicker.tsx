@@ -15,6 +15,7 @@
  * `lib/mcp/tools/selecao-por-pacote.ts`, com teste. O componente chama e
  * renderiza. Regra dentro de `onChange` é regra que nunca é exercitada.
  */
+import { Carregando } from "@/components/carregamento/Carregando";
 import * as React from "react";
 import { useQuery } from "@tanstack/react-query";
 
@@ -294,7 +295,7 @@ export function ToolPicker({ value: valorSalvo, onChange, disabled, ocultar }: P
   }
 
   if (query.isLoading) {
-    return <p className="text-sm text-muted-foreground">{t("Carregando as capacidades…")}</p>;
+    return <Carregando rotulo={t("Carregando as capacidades…")} />;
   }
   if (query.isError) {
     return (

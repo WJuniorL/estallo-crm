@@ -196,7 +196,7 @@ function Formulario({ onOpenChange, nomeDoContato, inicial, corpoInicial, salvan
           </Button>
           <Button
             type="button"
-            disabled={!valido || salvando || (editando && !corpo.trim())}
+            disabled={!valido || salvando || (editando && !corpo.trim())} carregando={salvando}
             onClick={() => quando && onConfirm(quando, editando ? corpo.trim() : undefined)}
           >
             <Clock size={16} aria-hidden />

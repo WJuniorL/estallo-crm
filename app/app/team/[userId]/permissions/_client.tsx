@@ -1,5 +1,6 @@
 "use client";
 
+import { Carregando } from "@/components/carregamento/Carregando";
 import Link from "next/link";
 import { useState } from "react";
 
@@ -38,7 +39,7 @@ export function PermissoesDaPessoaClient({ userId }: { userId: string }) {
   const membro = membros?.data?.find((m) => m.user_id === userId);
   const nome = membro?.full_name ?? membro?.email ?? t("Pessoa");
 
-  if (isLoading) return <p className="p-6 text-sm text-muted-foreground">{t("Carregando…")}</p>;
+  if (isLoading) return <Carregando rotulo={t("Carregando…")} className="p-6" />;
   if (isError || !data) return <p className="p-6 text-sm text-destructive">{t("Não foi possível carregar as permissões.")}</p>;
 
   const admin = data.role === "admin";
@@ -106,7 +107,7 @@ export function PermissoesDaPessoaClient({ userId }: { userId: string }) {
           <Link href="/app/team">{t("Voltar")}</Link>
         </Button>
         <Button
-          disabled={admin || salvar.isPending}
+          disabled={admin || salvar.isPending} carregando={salvar.isPending}
           onClick={() => salvar.mutate({ department_id: depId, overrides: temAjuste ? ajuste : null })}
         >
           {t("Salvar permissões")}

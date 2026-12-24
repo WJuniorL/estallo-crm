@@ -279,7 +279,7 @@ export function PlanosDaInstalacao({ planos }: { planos: readonly PlanoDaTela[] 
         </label>
         <p className="text-xs text-muted-foreground">{t("Deixe um limite vazio para não limitar.")}</p>
         <div className="flex flex-wrap gap-2">
-          <Button type="submit" disabled={salvando}>
+          <Button type="submit" disabled={salvando} carregando={salvando}>
             {editando ? t("Salvar alterações") : t("Salvar plano")}
           </Button>
           {editando && (

@@ -299,7 +299,7 @@ export function SourceDetail({ source, open, onOpenChange }: Props) {
                     size="icon"
                     variant="secondary"
                     aria-label={t("Salvar nome")}
-                    disabled={update.isPending || !nomeFonteRascunho.trim()}
+                    disabled={update.isPending || !nomeFonteRascunho.trim()} carregando={update.isPending}
                     onClick={() => void salvarNomeFonte()}
                   >
                     <Check />
@@ -309,7 +309,7 @@ export function SourceDetail({ source, open, onOpenChange }: Props) {
                     size="icon"
                     variant="ghost"
                     aria-label={t("Cancelar edição do nome")}
-                    disabled={update.isPending}
+                    disabled={update.isPending} carregando={update.isPending}
                     onClick={() => {
                       setNomeFonteRascunho(nomeFonteSalvo);
                       setEditandoNome(false);
@@ -327,7 +327,7 @@ export function SourceDetail({ source, open, onOpenChange }: Props) {
                   size="icon"
                   variant="ghost"
                   aria-label={t("Editar nome da fonte")}
-                  disabled={!podeGerirWebhooks || update.isPending}
+                  disabled={!podeGerirWebhooks || update.isPending} carregando={update.isPending}
                   onClick={() => {
                     setNomeFonteRascunho(nomeFonteSalvo);
                     setEditandoNome(true);
@@ -396,7 +396,7 @@ export function SourceDetail({ source, open, onOpenChange }: Props) {
             <Button
               type="button"
               variant="secondary"
-              disabled={!formFieldsDirty || update.isPending}
+              disabled={!formFieldsDirty || update.isPending} carregando={update.isPending}
               onClick={() => void salvarCamposDoFormulario()}
             >
               {update.isPending ? t("Salvando…") : t("Salvar perguntas")}
@@ -538,7 +538,7 @@ export function SourceDetail({ source, open, onOpenChange }: Props) {
                   <>
                     <AlertDialog>
                       <AlertDialogTrigger asChild>
-                        <Button type="button" variant="secondary" disabled={update.isPending}>
+                        <Button type="button" variant="secondary" disabled={update.isPending} carregando={update.isPending}>
                           {t("Trocar segredo")}
                         </Button>
                       </AlertDialogTrigger>
@@ -554,7 +554,7 @@ export function SourceDetail({ source, open, onOpenChange }: Props) {
                         <AlertDialogFooter>
                           <AlertDialogCancel>{t("Cancelar")}</AlertDialogCancel>
                           <AlertDialogAction
-                            disabled={update.isPending}
+                            disabled={update.isPending} carregando={update.isPending}
                             onClick={() => aplicarSecret(gerarSecretHex(), t("Segredo trocado."))}
                           >
                             {t("Trocar")}
@@ -565,7 +565,7 @@ export function SourceDetail({ source, open, onOpenChange }: Props) {
 
                     <AlertDialog>
                       <AlertDialogTrigger asChild>
-                        <Button type="button" variant="secondary" disabled={update.isPending}>
+                        <Button type="button" variant="secondary" disabled={update.isPending} carregando={update.isPending}>
                           {t("Remover segredo")}
                         </Button>
                       </AlertDialogTrigger>
@@ -583,7 +583,7 @@ export function SourceDetail({ source, open, onOpenChange }: Props) {
                         <AlertDialogFooter>
                           <AlertDialogCancel>{t("Cancelar")}</AlertDialogCancel>
                           <AlertDialogAction
-                            disabled={update.isPending}
+                            disabled={update.isPending} carregando={update.isPending}
                             onClick={() => aplicarSecret(null, t("Assinatura removida."))}
                           >
                             {t("Remover")}
@@ -595,7 +595,7 @@ export function SourceDetail({ source, open, onOpenChange }: Props) {
                 ) : (
                   <Button
                     type="button"
-                    disabled={update.isPending}
+                    disabled={update.isPending} carregando={update.isPending}
                     onClick={() => aplicarSecret(gerarSecretHex(), t("Assinatura ligada."))}
                   >
                     {t("Gerar segredo")}

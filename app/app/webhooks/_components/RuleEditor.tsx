@@ -949,17 +949,17 @@ export function RuleEditor({ open, onOpenChange, rule, modo = "painel", modelo =
         </Button>
         {modo === "pagina" ? (
           <>
-            <Button type="button" variant={rule?.is_active ? "default" : "secondary"} onClick={() => onSubmit(false)} disabled={saving}>
+            <Button type="button" variant={rule?.is_active ? "default" : "secondary"} onClick={() => onSubmit(false)} disabled={saving} carregando={saving}>
               {saving ? t("Salvando…") : isEdit ? t("Salvar alterações") : t("Salvar rascunho")}
             </Button>
             {rule?.is_active ? null : (
-              <Button type="button" onClick={() => onSubmit(true)} disabled={saving}>
+              <Button type="button" onClick={() => onSubmit(true)} disabled={saving} carregando={saving}>
                 {t("Salvar e ativar")}
               </Button>
             )}
           </>
         ) : (
-          <Button type="button" onClick={() => onSubmit(false)} disabled={saving}>
+          <Button type="button" onClick={() => onSubmit(false)} disabled={saving} carregando={saving}>
             {saving ? t("Salvando…") : isEdit ? t("Salvar alterações") : t("Criar automação")}
           </Button>
         )}

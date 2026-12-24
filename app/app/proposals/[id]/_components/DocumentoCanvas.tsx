@@ -1,6 +1,7 @@
 // app/app/proposals/[id]/_components/DocumentoCanvas.tsx
 "use client";
 
+import { BotaoOcupado } from "@/components/ui/botao-ocupado";
 import { useEffect, useState } from "react";
 import { Combobox } from "@/components/ui/combobox";
 
@@ -130,7 +131,7 @@ function CampoQueFalta({
         {t(campo.rotulo)}
       </label>
       <Input id={idDoCampo} value={valor} onChange={(e) => setValor(e.target.value)} className="flex-1 bg-white" />
-      <Button size="sm" disabled={ocupado || valor.trim().length === 0} onClick={() => onPreencher(valor.trim())}>
+      <Button size="sm" disabled={ocupado || valor.trim().length === 0} carregando={ocupado} onClick={() => onPreencher(valor.trim())}>
         {t("Preencher")}
       </Button>
     </li>
@@ -165,11 +166,11 @@ function EditorDeSecao({
         rows={Math.min(12, Math.max(3, Math.ceil(texto.length / 90)))}
       />
       <div className="flex gap-2">
-        <Button size="sm" disabled={ocupado || !mudou || texto.trim().length === 0} onClick={() => onSalvar(texto.trim())}>
+        <Button size="sm" disabled={ocupado || !mudou || texto.trim().length === 0} carregando={ocupado} onClick={() => onSalvar(texto.trim())}>
           {t("Salvar seção")}
         </Button>
         {secao.editada ? (
-          <Button size="sm" variant="outline" disabled={ocupado} onClick={onRestaurar}>
+          <Button size="sm" variant="outline" disabled={ocupado} carregando={ocupado} onClick={onRestaurar}>
             {t("Voltar ao texto do modelo")}
           </Button>
         ) : null}
@@ -284,14 +285,14 @@ export function DocumentoCanvas({ propostaId, podeRevisar = false, emRascunho = 
         )}
         <div className="flex items-center gap-2">
           {doc.modeloSlugSugerido && (
-            <button
+            <BotaoOcupado
               type="button"
-              disabled={ocupado}
+              disabled={ocupado} carregando={ocupado}
               onClick={() => void confirmarModelo(doc.modeloSlugSugerido!)}
               className="rounded-md bg-gray-900 px-3 py-1.5 text-sm text-white disabled:opacity-50"
             >
               {t("Usar este modelo")}
-            </button>
+            </BotaoOcupado>
           )}
           <Combobox
             disabled={ocupado}
@@ -344,7 +345,7 @@ export function DocumentoCanvas({ propostaId, podeRevisar = false, emRascunho = 
               <p>{t("O que falta preencher:")}</p>
               {editavel && camposFaltando.some((c) => c.onde === "briefing") && (
                 <div className="flex items-center gap-2">
-                  <Button size="sm" variant="outline" disabled={preenchendo || ocupado} onClick={preencherComConversa}>
+                  <Button size="sm" variant="outline" disabled={preenchendo || ocupado} carregando={ocupado} onClick={preencherComConversa}>
                     {preenchendo ? t("Lendo a conversa…") : t("Preencher com a conversa")}
                   </Button>
                   {avisoDeSugestao && <span className="text-gray-500">{avisoDeSugestao}</span>}

@@ -1,4 +1,5 @@
 "use client";
+import { Carregando } from "@/components/carregamento/Carregando";
 import { useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 
@@ -112,7 +113,7 @@ export function TelefoniaClient() {
       </div>
 
       {isLoading ? (
-        <p className="text-sm text-muted-foreground">{t("Carregando…")}</p>
+        <Carregando rotulo={t("Carregando…")} />
       ) : (numbers ?? []).length === 0 ? (
         <Card className="p-6 text-center text-sm text-muted-foreground">
           {t("Nenhum número cadastrado ainda.")}
@@ -206,7 +207,7 @@ export function TelefoniaClient() {
             <Button variant="outline" onClick={() => setDialogOpen(false)}>
               {t("Cancelar")}
             </Button>
-            <Button onClick={handleCreate} disabled={createMut.isPending || form.number.trim() === ""}>
+            <Button onClick={handleCreate} disabled={createMut.isPending || form.number.trim() === ""} carregando={createMut.isPending}>
               {createMut.isPending ? t("Salvando…") : t("Cadastrar")}
             </Button>
           </DialogFooter>

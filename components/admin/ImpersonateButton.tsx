@@ -108,7 +108,7 @@ export function ImpersonateButton({
         <label className="flex items-center gap-2 text-sm"><input type="checkbox" checked={readonly} onChange={e => setReadonly(e.target.checked)} />{t("Somente leitura")}</label>
         <AlertDialogFooter>
           <AlertDialogCancel disabled={busy}>{t("Cancelar")}</AlertDialogCancel>
-          <AlertDialogAction onClick={handleConfirm} disabled={busy}>
+          <AlertDialogAction onClick={handleConfirm} disabled={busy} carregando={busy}>
             {busy ? t("Entrando…") : t("Confirmar e entrar")}
           </AlertDialogAction>
         </AlertDialogFooter>

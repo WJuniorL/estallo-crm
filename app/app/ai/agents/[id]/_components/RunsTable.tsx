@@ -69,7 +69,7 @@ export function RunsTable({ agentId, active }: Props) {
           variant="outline"
           size="sm"
           onClick={() => refetch()}
-          disabled={isFetching}
+          disabled={isFetching} carregando={isFetching}
         >
           {isFetching ? t("Atualizando…") : t("Atualizar")}
         </Button>

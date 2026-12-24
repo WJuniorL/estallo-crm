@@ -111,7 +111,7 @@ function ContatoVinculado({
     return (
       <div className="flex items-center justify-between gap-2">
         <p className="text-xs text-text-muted">{t("Não consegui carregar o contato.")}</p>
-        <Button type="button" variant="outline" size="sm" disabled={isFetching} onClick={() => void refetch()}>
+        <Button type="button" variant="outline" size="sm" disabled={isFetching} carregando={isFetching} onClick={() => void refetch()}>
           {t("Tentar de novo")}
         </Button>
       </div>
@@ -272,7 +272,7 @@ function CamposDoContato({ contato, campos }: { contato: Contact; campos: Custom
         mode="contact"
         className="gap-3 md:grid-cols-1"
       />
-      <Button type="submit" size="sm" disabled={atualizar.isPending}>
+      <Button type="submit" size="sm" disabled={atualizar.isPending} carregando={atualizar.isPending}>
         {atualizar.isPending ? t("Salvando…") : t("Salvar")}
       </Button>
     </form>
@@ -354,7 +354,7 @@ function FormularioDeLinks({ contato, pipelineId }: { contato: Contact; pipeline
           );
         })}
       </div>
-      <Button type="submit" size="sm" disabled={atualizar.isPending}>
+      <Button type="submit" size="sm" disabled={atualizar.isPending} carregando={atualizar.isPending}>
         {atualizar.isPending ? t("Salvando…") : t("Salvar links")}
       </Button>
     </form>

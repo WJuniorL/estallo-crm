@@ -96,7 +96,7 @@ export function MfaForm({ next }: MfaFormProps) {
       <Button
         type="submit"
         className="w-full"
-        disabled={isPending || locked || code.length !== 6}
+        disabled={isPending || locked || code.length !== 6} carregando={isPending}
       >
         {isPending ? t("Verificando...") : t("Verificar")}
       </Button>

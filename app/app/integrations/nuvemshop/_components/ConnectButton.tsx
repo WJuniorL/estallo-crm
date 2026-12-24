@@ -36,7 +36,7 @@ export function ConnectButton({ disabled }: { disabled?: boolean }) {
           }
         })
       }
-      disabled={disabled || pending}
+      disabled={disabled || pending} carregando={pending}
     >
       {pending ? t("Redirecionando…") : t("Conectar com Nuvemshop")}
     </Button>
@@ -59,7 +59,7 @@ export function DisconnectButton() {
           }
         })
       }
-      disabled={pending}
+      disabled={pending} carregando={pending}
     >
       {pending ? t("Desconectando…") : t("Desconectar")}
     </Button>

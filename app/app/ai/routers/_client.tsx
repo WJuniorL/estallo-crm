@@ -204,7 +204,7 @@ function CreateRouterDialog({
             <Button type="button" variant="outline" onClick={() => onOpenChange(false)}>
               {t("Cancelar")}
             </Button>
-            <Button type="submit" disabled={!valid || create.isPending}>
+            <Button type="submit" disabled={!valid || create.isPending} carregando={create.isPending}>
               {create.isPending ? t("Criando…") : t("Criar roteador")}
             </Button>
           </DialogFooter>

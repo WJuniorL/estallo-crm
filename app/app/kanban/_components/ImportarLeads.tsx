@@ -161,7 +161,7 @@ export function ImportarLeads({
             />
             <Button
               className="w-full gap-2"
-              disabled={enviando || !funilId}
+              disabled={enviando || !funilId} carregando={enviando}
               onClick={() => arquivoRef.current?.click()}
               data-testid="escolher-planilha"
             >

@@ -1,5 +1,6 @@
 "use client";
 
+import { Carregando } from "@/components/carregamento/Carregando";
 import { useCallback, useEffect, useState } from "react";
 import Link from "next/link";
 import { Card } from "@/components/ui/card";
@@ -23,7 +24,7 @@ export function PersonDetailClient({ id }: { id: string }) {
     void load();
   }, [load]);
 
-  if (!data) return <div className="p-6 text-muted-foreground">{t("Carregando…")}</div>;
+  if (!data) return <Carregando rotulo={t("Carregando…")} className="p-6" />;
 
   return (
     <div className="flex flex-col gap-4 p-4 md:p-6">

@@ -1,5 +1,6 @@
 "use client";
 
+import { Carregando } from "@/components/carregamento/Carregando";
 import { useT } from "@/hooks/i18n/useT";
 import { usePrevisaoFunil } from "@/hooks/metrics/usePrevisaoFunil";
 import { formatValorDoNegocio } from "@/lib/money";
@@ -28,7 +29,7 @@ export function PrevisaoPanel() {
           <CardTitle className="text-sm font-semibold">{t("Previsão")}</CardTitle>
         </CardHeader>
         <CardContent>
-          <p className="text-sm text-muted-foreground">{t("Carregando…")}</p>
+          <Carregando rotulo={t("Carregando…")} />
         </CardContent>
       </Card>
     );

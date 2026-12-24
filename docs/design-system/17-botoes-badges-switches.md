@@ -15,7 +15,7 @@ Componentes: `components/ui/button.tsx`, `components/ui/badge.tsx`, `components/
 - Raio `md`, peso 600. Foco por `outline` com `--ui-focus`; `secondary` e `outline` usam a borda de interação (doc 26). Pressionado troca o fundo (`--ui-action-active`/`--ui-active-bg`); **não desloca** o botão.
 - Desabilitado usa `--ui-disabled-*` (sem depender de opacidade) e continua sem executar.
 - Alturas: 44px abaixo de `lg` em todos os tamanhos; de `lg:` em diante, 36 (`sm`), 40 (padrão/`md`), 48 (`lg`) e 40×40 (`icon`). Antes o padrão era 36px no desktop.
-- Não há variante `loading` neste componente: quem precisa de "Salvando…" continua passando o estado pelo próprio botão (`disabled` + texto), como antes.
+- **Espera:** `carregando` (em `Button` e `AlertDialogAction`) gira o ícone e marca `aria-busy` só no botão clicado, mesmo que vários fiquem desabilitados juntos. Todo botão desabilitado por espera leva essa prop. Ver [27 — Carregamento](27-carregamento.md).
 
 ## Badge
 

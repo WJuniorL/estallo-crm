@@ -59,10 +59,10 @@ export function AttachmentPreviewDialog({ file, sending, onCancel, onSend }: Pro
           onKeyDown={(e) => e.key === "Enter" && !sending && onSend(caption.trim())}
         />
         <DialogFooter>
-          <Button variant="ghost" onClick={onCancel} disabled={sending}>
+          <Button variant="ghost" onClick={onCancel} disabled={sending} carregando={sending}>
             {t("Cancelar")}
           </Button>
-          <Button onClick={() => onSend(caption.trim())} disabled={sending}>
+          <Button onClick={() => onSend(caption.trim())} disabled={sending} carregando={sending}>
             {t("Enviar")}
           </Button>
         </DialogFooter>

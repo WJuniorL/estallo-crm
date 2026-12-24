@@ -141,10 +141,10 @@ export function InviteTeamForm() {
       )}
 
       <div className="flex flex-wrap justify-between gap-2 pt-2">
-        <Button type="button" variant="ghost" disabled={pending} onClick={() => submit(true)}>
+        <Button type="button" variant="ghost" disabled={pending} carregando={pending} onClick={() => submit(true)}>
           {t("Pular por enquanto")}
         </Button>
-        <Button type="button" disabled={pending} onClick={() => submit(false)}>
+        <Button type="button" disabled={pending} carregando={pending} onClick={() => submit(false)}>
           {pending ? t("Enviando...") : t("Enviar convites")}
         </Button>
       </div>

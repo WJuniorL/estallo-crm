@@ -247,7 +247,7 @@ export function TestPanel({ agent, draft, published, readOnly }: Props) {
           </div>
         </div>
 
-        <Button onClick={handleRun} disabled={pending || readOnly} className="self-start">
+        <Button onClick={handleRun} disabled={pending || readOnly} carregando={pending} className="self-start">
           {pending ? t("Executando…") : t("Executar teste")}
         </Button>
       </div>

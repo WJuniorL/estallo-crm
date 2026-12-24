@@ -63,6 +63,7 @@ export default async function AppLayout({ children }: { children: React.ReactNod
   let faixa: Faixa = null;
   let somenteLeitura = false;
   let semCoins = false;
+  let emTeste = false;
   let orgFuso: string | null = null;
   let enrolled = false;
   let needsMfaGate = false;
@@ -169,6 +170,7 @@ export default async function AppLayout({ children }: { children: React.ReactNod
           vencidaDesde: data.vencida_desde,
           proximoVencimento: data.proximo_vencimento,
         } : null, agora).tipo === "somente_leitura";
+        emTeste = data?.estado === "trial" && !!data.trial_ate && Date.parse(data.trial_ate) > agora.getTime();
         if (!somenteLeitura) faixa = faixaDaCobranca(data, agora, roleAtLeast(activeOrg.role, "admin"));
       }
     }
@@ -215,6 +217,8 @@ export default async function AppLayout({ children }: { children: React.ReactNod
         <AppShell
           podeAtender={Boolean(activeOrg && roleAtLeast(activeOrg.role, "agent"))}
           semCoins={semCoins}
+          // Uma vez por pessoa, só durante o teste grátis da empresa (components/tour).
+          abrirTour={emTeste && !user.support && !user.tour_visto}
         >
           {children}
         </AppShell>

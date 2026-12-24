@@ -1,5 +1,6 @@
 "use client";
 
+import { Carregando } from "@/components/carregamento/Carregando";
 import { useEffect, useState } from "react";
 import Link from "next/link";
 
@@ -84,9 +85,7 @@ export function ProposalsClient({ podeCriar }: { podeCriar: boolean }) {
       </header>
 
       {carregando ? (
-        <p role="status" className="text-sm text-muted-foreground">
-          {t("Carregando…")}
-        </p>
+        <Carregando rotulo={t("Carregando…")} />
       ) : erro ? (
         <div role="alert" className="space-y-3 rounded-lg border p-4">
           <p className="text-sm">{t("Falha ao listar propostas.")}</p>

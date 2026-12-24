@@ -1,5 +1,6 @@
 "use client";
 
+import { Carregando } from "@/components/carregamento/Carregando";
 import { useMemo, useRef, useState } from "react";
 import type { KeyboardEvent as ReactKeyboardEvent, PointerEvent as ReactPointerEvent } from "react";
 
@@ -388,9 +389,7 @@ export function ExploradorDeDados({ connectionId }: Props) {
 
             <div className="min-h-0 flex-1 overflow-auto">
               {dados.isLoading && (
-                <div className="flex items-center gap-2 p-6 text-sm text-muted-foreground">
-                  <CircleNotch size={16} className="animate-spin" aria-hidden /> {t("Carregando dados…")}
-                </div>
+                <Carregando rotulo={t("Carregando dados…")} linhas={8} className="p-6" />
               )}
 
               {dados.isError && !dados.isLoading && (

@@ -48,6 +48,8 @@ import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip
 // não uma maquete dela. Mesmo padrão de `tests/unit/sidebar-grupos.test.tsx`.
 vi.mock("next/navigation", () => ({
   usePathname: () => "/admin/inbox",
+  // A barra de progresso da navegação (AdminShell) lê os parâmetros da URL.
+  useSearchParams: () => new URLSearchParams(),
 }));
 
 // O `ThemeProvider` lê `matchMedia` para resolver o tema "system", e o jsdom

@@ -112,7 +112,7 @@ export function ReactivateDialog({ open, onClose, organizationId }: ReactivateDi
           <Button
             variant="default"
             onClick={handleConfirm}
-            disabled={!isValid || reactivate.isPending}
+            disabled={!isValid || reactivate.isPending} carregando={reactivate.isPending}
           >
             {reactivate.isPending ? t("Reativando...") : t("Confirmar reativação")}
           </Button>

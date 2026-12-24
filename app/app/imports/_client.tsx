@@ -83,7 +83,7 @@ export function ImportsListClient() {
             onChange={(e) => setFile(e.target.files?.[0] ?? null)}
           />
         </div>
-        <Button disabled={!file || uploading} onClick={() => void upload()}>
+        <Button disabled={!file || uploading} carregando={uploading} onClick={() => void upload()}>
           {uploading ? t("Importando…") : t("Importar")}
         </Button>
         {message ? <p className="w-full text-sm text-muted-foreground">{message}</p> : null}

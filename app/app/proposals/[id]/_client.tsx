@@ -1,5 +1,6 @@
 "use client";
 
+import { Carregando } from "@/components/carregamento/Carregando";
 import { useEffect, useRef, useState } from "react";
 
 import { showApiError } from "@/components/feedback/ApiErrorToast";
@@ -196,7 +197,7 @@ export function ProposalEditorClient({ id, podeEditar, podeRevisar = false }: { 
     return () => controller.abort();
   }, [buscaProdutos]);
 
-  if (!proposta) return <div className="p-6">{t("Carregando…")}</div>;
+  if (!proposta) return <Carregando rotulo={t("Carregando…")} className="p-6" />;
 
   const total = proposta.itens.reduce((acc, it) => {
     if (it.preco_unitario_cents === null) return acc;
@@ -703,10 +704,10 @@ export function ProposalEditorClient({ id, podeEditar, podeRevisar = false }: { 
       )}
       {proposta.status === "rascunho" && (
         <div className="flex gap-2">
-          <Button onClick={enviar} disabled={salvando || !proposta.template_slug} className="flex-1">
+          <Button onClick={enviar} disabled={salvando || !proposta.template_slug} carregando={salvando} className="flex-1">
             {t("Enviar ao cliente")}
           </Button>
-          <Button onClick={descartar} disabled={salvando} variant="outline">
+          <Button onClick={descartar} disabled={salvando} carregando={salvando} variant="outline">
             {t("Descartar rascunho")}
           </Button>
         </div>
@@ -714,7 +715,7 @@ export function ProposalEditorClient({ id, podeEditar, podeRevisar = false }: { 
       {/* C2 — a prévia é leitura: serve em qualquer status, e o arquivo sai da
           MESMA função que monta o do envio. */}
       <div className="flex justify-end">
-        <Button onClick={verPrevia} disabled={gerandoPrevia} variant="outline">
+        <Button onClick={verPrevia} disabled={gerandoPrevia} carregando={gerandoPrevia} variant="outline">
           {t("Ver como o cliente recebe")}
         </Button>
       </div>
@@ -748,7 +749,7 @@ export function ProposalEditorClient({ id, podeEditar, podeRevisar = false }: { 
         </div>
       )}
       {editavel && (
-        <Button onClick={salvar} disabled={salvando} className="w-full">
+        <Button onClick={salvar} disabled={salvando} carregando={salvando} className="w-full">
           {salvando ? t("Salvando…") : t("Salvar")}
         </Button>
       )}

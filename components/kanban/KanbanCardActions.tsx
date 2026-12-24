@@ -283,7 +283,7 @@ function AcoesDoCard({ lead, pipelineId, onEditar }: KanbanCardActionsProps) {
             */}
             <AlertDialogAction
               className={buttonVariants({ variant: "destructive" })}
-              disabled={bulk.isPending}
+              disabled={bulk.isPending} carregando={bulk.isPending}
               onClick={(e) => {
                 e.preventDefault();
                 bulk.mutate(

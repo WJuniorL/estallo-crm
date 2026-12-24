@@ -110,12 +110,12 @@ export function ConexaoDaCobranca({
               String(aPublicar),
             )}
           </p>
-          <Button disabled={ocupado} onClick={() => void conectar(true)}>
+          <Button disabled={ocupado} carregando={ocupado} onClick={() => void conectar(true)}>
             {t("Publicar mesmo assim")}
           </Button>
         </div>
       )}
-      <Button disabled={ocupado || chave.trim().length < 10 || urlDoWebhook === null} onClick={() => void conectar(false)}>
+      <Button disabled={ocupado || chave.trim().length < 10 || urlDoWebhook === null} carregando={ocupado} onClick={() => void conectar(false)}>
         {t("Testar e conectar")}
       </Button>
       {urlDoWebhook && (

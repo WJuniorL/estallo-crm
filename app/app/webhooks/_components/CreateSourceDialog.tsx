@@ -159,7 +159,7 @@ export function CreateSourceDialog({ open, onOpenChange, onCreated }: Props) {
             <Button type="button" variant="ghost" onClick={() => onOpenChange(false)}>
               {t("Cancelar")}
             </Button>
-            <Button type="submit" disabled={create.isPending}>
+            <Button type="submit" disabled={create.isPending} carregando={create.isPending}>
               {t("Criar fonte")}
             </Button>
           </DialogFooter>

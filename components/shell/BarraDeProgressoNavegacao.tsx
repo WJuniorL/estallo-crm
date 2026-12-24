@@ -3,6 +3,8 @@
 import { useEffect, useRef, useState } from "react";
 import { usePathname, useSearchParams } from "next/navigation";
 
+import { EVENTO_NAVEGANDO } from "@/hooks/navegacao/useRouter";
+
 /**
  * Barra de progresso ultrafina no topo do viewport (0ms).
  *
@@ -49,7 +51,7 @@ export function BarraDeProgressoNavegacao() {
     };
   }, [pathname, searchParams]);
 
-  // Captura cliques em links internos para disparo imediato (0ms)
+  // Captura cliques em links internos (e `router.push`) para disparo imediato (0ms)
   useEffect(() => {
     // Os avanços graduais agendados por um clique precisam morrer com o
     // componente: sem isto, desmontar entre 180ms e 450ms deixa dois
@@ -57,6 +59,22 @@ export function BarraDeProgressoNavegacao() {
     const agendados: ReturnType<typeof setTimeout>[] = [];
     const agendar = (fn: () => void, ms: number) => {
       agendados.push(setTimeout(fn, ms));
+    };
+
+    const iniciar = (destino: string) => {
+      const urlDestino = new URL(destino, window.location.href);
+      if (urlDestino.origin !== window.location.origin) return;
+
+      const mesmoDestino =
+        urlDestino.pathname === rotaAtual.current && urlDestino.search === window.location.search;
+
+      if (!mesmoDestino) {
+        setVisivel(true);
+        setProgresso(25);
+        // Avanço gradual simulado enquanto a requisição está em trânsito
+        agendar(() => setProgresso((p) => (p === 25 ? 65 : p)), 180);
+        agendar(() => setProgresso((p) => (p === 65 ? 85 : p)), 450);
+      }
     };
 
     const aoClicar = (e: MouseEvent) => {
@@ -80,24 +98,16 @@ export function BarraDeProgressoNavegacao() {
         return;
       }
 
-      const urlDestino = new URL(target.href, window.location.href);
-      if (urlDestino.origin !== window.location.origin) return;
-
-      const mesmoDestino =
-        urlDestino.pathname === rotaAtual.current && urlDestino.search === window.location.search;
-
-      if (!mesmoDestino) {
-        setVisivel(true);
-        setProgresso(25);
-        // Avanço gradual simulado enquanto a requisição está em trânsito
-        agendar(() => setProgresso((p) => (p === 25 ? 65 : p)), 180);
-        agendar(() => setProgresso((p) => (p === 65 ? 85 : p)), 450);
-      }
+      iniciar(target.href);
     };
+    const aoNavegar = (e: Event) => iniciar((e as CustomEvent<string>).detail);
 
     document.addEventListener("click", aoClicar, { capture: true });
+    // Botão que navega por código (`router.push`) — ver hooks/navegacao/useRouter.
+    window.addEventListener(EVENTO_NAVEGANDO, aoNavegar);
     return () => {
       document.removeEventListener("click", aoClicar, { capture: true });
+      window.removeEventListener(EVENTO_NAVEGANDO, aoNavegar);
       for (const id of agendados) clearTimeout(id);
     };
   }, []);

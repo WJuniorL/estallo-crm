@@ -15,7 +15,7 @@
  * A prévia do público fica ao lado do filtro, e não depois: o número que o
  * operador precisa ver antes de apertar é "quantas pessoas isto pega".
  */
-import { useRouter } from "next/navigation";
+import { useRouter } from "@/hooks/navegacao/useRouter";
 import { Combobox } from "@/components/ui/combobox";
 import { useMemo, useState } from "react";
 
@@ -309,7 +309,7 @@ export function NovaCampanha() {
           <Button
             type="button"
             variant="outline"
-            disabled={!temCriterio || previa.isPending}
+            disabled={!temCriterio || previa.isPending} carregando={previa.isPending}
             onClick={() => previa.mutate({ audience_filter: filtro, message_body: texto })}
           >
             {previa.isPending ? t("Contando…") : t("Ver quantas pessoas")}
@@ -500,7 +500,7 @@ export function NovaCampanha() {
         <Button variant="outline" onClick={() => router.push("/app/campaigns")}>
           {t("Cancelar")}
         </Button>
-        <Button disabled={!podeSalvar || criar.isPending} onClick={() => void salvar()}>
+        <Button disabled={!podeSalvar || criar.isPending} carregando={criar.isPending} onClick={() => void salvar()}>
           {criar.isPending ? t("Salvando…") : t("Salvar rascunho")}
         </Button>
       </div>

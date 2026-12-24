@@ -65,7 +65,7 @@ export function TenantSwitcher() {
         <Button
           variant="ghost"
           size="sm"
-          disabled={isPending || !!user.support}
+          disabled={isPending || !!user.support} carregando={isPending}
           className="gap-2"
           aria-label={`${t("Organização")}: ${active?.name ?? t("Selecionar org")}`}
           title={user.support ? "Saia do acompanhamento para trocar de organização" : undefined}

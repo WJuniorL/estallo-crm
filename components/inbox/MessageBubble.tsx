@@ -1,5 +1,6 @@
 "use client";
 
+import { BotaoOcupado } from "@/components/ui/botao-ocupado";
 import { FormatacaoWhatsApp } from "@/lib/mensagens/formatacao-whatsapp";
 import { useLocaleDeData } from "@/hooks/i18n/useLocaleDeData";
 import { format } from "date-fns";
@@ -419,11 +420,11 @@ export function MessageBubble({
                   (tinta + hover accent-soft) e o `primary` (azul) somem nela.
                   Mesma régua da setinha do menu: frente branca, hover branco
                   translúcido, e o Salvar invertido para ser a ação principal. */}
-              <Button size="sm" variant="ghost" disabled={ocupado} onClick={() => setEditando(false)}
+              <Button size="sm" variant="ghost" disabled={ocupado} carregando={ocupado} onClick={() => setEditando(false)}
                 className={cn(isOutbound && "text-primary-foreground hover:bg-primary-foreground/10 hover:text-primary-foreground")}>
                 {t("Cancelar")}
               </Button>
-              <Button size="sm" disabled={ocupado || !texto.trim()} onClick={() => void salvarEdicao()}
+              <Button size="sm" disabled={ocupado || !texto.trim()} carregando={ocupado} onClick={() => void salvarEdicao()}
                 className={cn(isOutbound && "bg-primary-foreground text-accent-text shadow-none hover:bg-primary-foreground/90 dark:bg-primary-foreground dark:hover:bg-primary-foreground/90")}>
                 {t("Salvar")}
               </Button>
@@ -515,9 +516,9 @@ export function MessageBubble({
           )}
           {isFailed && reenviada && <span className="opacity-80">{t("Reenviada")}</span>}
           {isFailed && !reenviada && onTentarNovamente && (
-            <button
+            <BotaoOcupado
               type="button"
-              disabled={reenviando}
+              disabled={reenviando} carregando={reenviando}
               onClick={async () => {
                 setReenviando(true);
                 try {
@@ -531,7 +532,7 @@ export function MessageBubble({
               className="ml-1 inline-flex items-center gap-0.5 rounded-md font-semibold text-current underline underline-offset-2 hover:no-underline focus-visible:outline-2 focus-visible:outline-current disabled:opacity-60"
             >
               <ArrowsClockwise size={10} aria-hidden /> {reenviando ? t("Reenviando…") : t("Tentar novamente")}
-            </button>
+            </BotaoOcupado>
           )}
         </div>
       </div>
@@ -543,7 +544,7 @@ export function MessageBubble({
           </AlertDialogHeader>
           <AlertDialogFooter>
             <AlertDialogCancel disabled={ocupado}>{t("Cancelar")}</AlertDialogCancel>
-            <Button variant="destructive" disabled={ocupado} onClick={async () => {
+            <Button variant="destructive" disabled={ocupado} carregando={ocupado} onClick={async () => {
               if (!onApagar) return;
               setOcupado(true);
               try { await onApagar(); setApagando(false); }
@@ -561,7 +562,7 @@ export function MessageBubble({
           </AlertDialogHeader>
           <AlertDialogFooter>
             <AlertDialogCancel disabled={ocupado}>{t("Cancelar")}</AlertDialogCancel>
-            <Button variant="destructive" disabled={ocupado} onClick={async () => {
+            <Button variant="destructive" disabled={ocupado} carregando={ocupado} onClick={async () => {
               if (!onOcultar) return;
               setOcupado(true);
               try { await onOcultar(); setOcultando(false); }

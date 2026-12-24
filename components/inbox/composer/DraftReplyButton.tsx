@@ -23,7 +23,7 @@ export function DraftReplyButton({ conversationId, onDraft, disabled }: Props) {
       className="h-9 w-9 shrink-0"
       aria-label={t("Sugerir resposta")}
       aria-busy={mutation.isPending}
-      disabled={disabled || mutation.isPending}
+      disabled={disabled || mutation.isPending} carregando={mutation.isPending}
       onClick={() => {
         mutation.mutate(conversationId, {
           onSuccess: (res) => onDraft(res.data.draft),

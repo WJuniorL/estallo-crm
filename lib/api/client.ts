@@ -14,6 +14,11 @@ export type RequestOpts = {
   timeoutMs?: number;
   headers?: Record<string, string>;
   signal?: AbortSignal;
+  /**
+   * Escrita que a TELA faz sozinha (presença, conversa aberta marcada como lida).
+   * Recusada por plano vencido, não abre o aviso: a pessoa não tentou alterar nada.
+   */
+  automatica?: boolean;
 };
 
 const DEFAULT_TIMEOUT_MS = 10_000;
@@ -337,9 +342,9 @@ async function request<T>(
         if (res.status === 403 && e.code === "org_suspended") {
           irParaOHubDaSuspensao();
         }
-          if (res.status === 403 && e.code === CODIGO_PLANO_EXPIRADO && typeof window !== "undefined") {
-            window.dispatchEvent(new Event(EVENTO_PLANO_EXPIRADO));
-          }
+        if (res.status === 403 && e.code === CODIGO_PLANO_EXPIRADO && !opts.automatica && typeof window !== "undefined") {
+          window.dispatchEvent(new Event(EVENTO_PLANO_EXPIRADO));
+        }
         // #2335, metade 2: o servidor recusou a escrita porque a organização
         // que ESTA aba declarou diverge do cookie `active_org`. A tela traduz
         // o código no MESMO aviso da metade 1 (leitura) — mesma janela, mesma

@@ -1,6 +1,7 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from "vitest";
 import { apiClient } from "@/lib/api/client";
 import { ApiError } from "@/lib/api/types";
+import { CODIGO_PLANO_EXPIRADO, EVENTO_PLANO_EXPIRADO } from "@/lib/cobranca/plano-expirado";
 
 function jsonResponse(status: number, body: unknown, headers: Record<string, string> = {}): Response {
   const text = typeof body === "string" ? body : JSON.stringify(body);
@@ -47,6 +48,19 @@ describe("apiClient", () => {
     fetchMock.mockResolvedValueOnce(jsonResponse(200, { data: { hello: "world" } }));
     const result = await apiClient.get<{ data: { hello: string } }>("/x");
     expect(result).toEqual({ data: { hello: "world" } });
+  });
+
+  it("plano vencido: a escrita da pessoa abre o aviso; a automática da tela, não", async () => {
+    const abriu = vi.fn();
+    window.addEventListener(EVENTO_PLANO_EXPIRADO, abriu);
+    fetchMock.mockImplementation(async () =>
+      jsonResponse(403, { error: { code: CODIGO_PLANO_EXPIRADO, message: "x" } }),
+    );
+    await expect(apiClient.put("/x", {}, { automatica: true })).rejects.toBeInstanceOf(ApiError);
+    expect(abriu).not.toHaveBeenCalled();
+    await expect(apiClient.put("/x", {})).rejects.toBeInstanceOf(ApiError);
+    expect(abriu).toHaveBeenCalledTimes(1);
+    window.removeEventListener(EVENTO_PLANO_EXPIRADO, abriu);
   });
 
   it("t4: 422 response throws ApiError with status, code, and fieldErrors in details", async () => {

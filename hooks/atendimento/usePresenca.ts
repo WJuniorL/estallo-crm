@@ -92,6 +92,7 @@ export function useMudarPresenca(opts: { silencioso?: boolean } = {}) {
       apiClient.put<{ data: { user_id: string; status: StatusDePresenca; changed: boolean } }>(
         "/api/v1/attendants/presence/status",
         { status: input.status, motivo: input.motivo, ...(input.userId ? { user_id: input.userId } : {}) },
+        { automatica: input.motivo !== "manual" },
       ),
     onError: (err) => {
       if (!opts.silencioso) showApiError(err);

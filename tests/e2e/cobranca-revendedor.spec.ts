@@ -85,7 +85,6 @@ test("[P0] primeira cobrança: conectar, assinar, atrasar, suspender e voltar so
 
     // ── 2. Conexão em teste, régua e planos ─────────────────────────────────
     await page.getByRole("tab", { name: "Conexão" }).click();
-    await page.getByLabel("Provedor").selectOption("stripe");
     await page.getByLabel("Chave secreta").fill(CHAVE);
     await page.getByRole("button", { name: "Testar e conectar" }).click();
     await expect(page.getByText("MODO DE TESTE").first()).toBeVisible();

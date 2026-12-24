@@ -249,7 +249,12 @@ export function EscolhaDePlano({
                     {t("Contratação em breve")}
                   </Button>
                 ) : ehAgendado ? (
-                  <Button disabled className="w-full" variant="secondary">
+                  <Button
+                    disabled
+                    className="w-full"
+                    variant="secondary"
+                    title={t("Vale a partir da renovação, sem devolução do período pago.")}
+                  >
                     {`${t("Agendado para")} ${agendado!.dia}`}
                   </Button>
                 ) : ehAtual && agendado ? (

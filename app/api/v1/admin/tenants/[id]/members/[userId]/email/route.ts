@@ -62,6 +62,7 @@ import {
 import { marcaDaSaida } from "@/lib/branding/saida";
 import { sendEmail } from "@/lib/email/roteador";
 import { buildAvisoDeTrocaDeEmail } from "@/lib/email/templates/aviso-de-troca-de-email";
+import { logoDoProduto } from "@/lib/email/templates/logo-do-produto";
 import { normalizarIdioma } from "@/lib/i18n/idiomas";
 import { requireSupportWrite } from "@/lib/impersonate/support";
 import { logger } from "@/lib/logger";
@@ -256,7 +257,7 @@ export async function PATCH(
         typeof atual.user.user_metadata?.locale === "string" ? atual.user.user_metadata.locale : null,
       );
       const marca = await marcaDaSaida(id);
-      const corpo = buildAvisoDeTrocaDeEmail({ marca, idioma, data: dataNoFuso(idioma, fusoDaOrg) });
+      const corpo = buildAvisoDeTrocaDeEmail({ marca, logo: logoDoProduto(), idioma, data: dataNoFuso(idioma, fusoDaOrg) });
       const envio = await sendEmail({ to: anterior, fromName: marca.nome, ...corpo });
       avisoAoAntigo = envio.ok ? "enviado" : envio.error === "not_configured" ? "sem_envio_configurado" : "falhou";
       if (!envio.ok) {

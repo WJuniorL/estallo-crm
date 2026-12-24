@@ -10,13 +10,21 @@ import type { SupabaseClient } from "@supabase/supabase-js";
 import { marcaDaSaida } from "@/lib/branding/saida";
 import type { TextoDoAviso } from "@/lib/cobranca/avisos";
 import { sendEmail } from "@/lib/email/roteador";
-import { buildEmailDaCobranca } from "@/lib/email/templates/cobranca";
+import { buildEmailDaCobranca, type DestaqueDoEmail } from "@/lib/email/templates/cobranca";
+import { logoDoProduto } from "@/lib/email/templates/logo-do-produto";
 import { env } from "@/lib/env";
 import { traduzir } from "@/lib/i18n/dicionario";
 import type { Idioma } from "@/lib/i18n/idiomas";
 import { logger } from "@/lib/logger";
 
 const base = () => (env.NEXT_PUBLIC_APP_URL ?? "").replace(/\/+$/, "");
+
+/** A mesma gravidade que a Central já usa decide o painel do e-mail. */
+const DESTAQUE_DA_SEVERIDADE: Record<TextoDoAviso["severidade"], DestaqueDoEmail | null> = {
+  info: null,
+  warn: "aviso",
+  critical: "erro",
+};
 
 async function emailsDe(admin: SupabaseClient, ids: readonly string[]): Promise<string[]> {
   const lidos = await Promise.all(
@@ -59,6 +67,8 @@ export async function enviarAvisoAosAdmins(
       titulo: texto.titulo,
       corpo: texto.corpo,
       marca,
+      logo: logoDoProduto(),
+      destaque: DESTAQUE_DA_SEVERIDADE[texto.severidade],
       idioma: org.idioma,
       botao: linkDePagamento
         ? { rotulo: t("Pagar agora"), href: linkDePagamento }
@@ -86,8 +96,10 @@ export async function avisarTrocaDeChave(admin: SupabaseClient, o: { antigo: str
       titulo,
       corpo: "Se não foi você, entre em Admin › Cobrança › Conexão e conecte a chave certa agora.",
       marca,
+      logo: logoDoProduto(),
+      destaque: "aviso",
       idioma: "pt-BR",
-      botao: { rotulo: "Abrir Cobrança", href: `${base()}/admin/cobranca` },
+      botao: { rotulo: "Abrir Cobrança", href: `${base()}/admin/cobranca`, secundario: true },
       rodape: "Você recebe este aviso porque administra esta instalação.",
     });
     await enviarParaCada(para, email, marca.nome, { destino: "donos_da_instalacao" });

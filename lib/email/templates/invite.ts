@@ -1,7 +1,6 @@
 /**
  * Convite de time, em PT-BR, sem React Email. Devolve subject/html/text.
- * Estilo inline apenas (compatibilidade com cliente de e-mail); zero asset
- * externo.
+ * O visual vem de `./base.ts`; o único asset externo é o logo.
  *
  * É o PRIMEIRO artefato que um usuário novo recebe do sistema — e chegava com
  * o nome do NOSSO produto em vez do da instalação que convidou. A marca entra
@@ -16,7 +15,9 @@
  * ter visto qualquer tela do produto.
  */
 import { rotuloDoPapel } from "@/lib/auth/types";
-import { NEUTROS_DE_SAIDA, type MarcaDeSaida } from "@/lib/branding/saida";
+import type { MarcaDeSaida } from "@/lib/branding/saida";
+
+import { apoio, botao, enderecoLongo, escapar, forte, montarFolha, paragrafo, titulo, type LogoDoEmail } from "./base";
 
 export interface InviteEmailOptions {
   inviterName: string;
@@ -26,6 +27,8 @@ export interface InviteEmailOptions {
   expiresAt: Date;
   /** A marca de quem convidou. Obrigatória — sem ela o e-mail não tem dono. */
   marca: MarcaDeSaida;
+  /** Logo do produto (`logoDoProduto()`), para quando a marca não traz o seu. */
+  logo?: LogoDoEmail | null;
 }
 
 export function buildInviteEmail(opts: InviteEmailOptions): {
@@ -39,54 +42,27 @@ export function buildInviteEmail(opts: InviteEmailOptions): {
   const marca = opts.marca.nome;
   const subject = `${opts.inviterName} convidou você para a ${opts.orgName} no ${marca}`;
 
-  /**
-   * O logo de quem convidou, quando há um.
-   *
-   * `<img>` solto e não background: cliente de e-mail não carrega CSS externo e
-   * boa parte ignora `background-image`. Dimensão no ATRIBUTO além do style
-   * porque Outlook desktop descarta `height` de style em imagem, e sem dimensão
-   * ele renderiza a arte no tamanho original — um PNG de 1200px arrebentaria a
-   * largura de 560 do corpo.
-   *
-   * A URL passa por `escapeHtml` como qualquer outro valor: ela vem de
-   * `platform_branding.logo_url`, que é `text` livre no banco (a tela de marca
-   * ainda não a edita), e uma aspa ali escaparia do atributo.
-   *
-   * Sem logo, NADA é renderizado: um espaço reservado vazio é pior que ausência
-   * — o cliente de e-mail desenharia o ícone de imagem quebrada no topo do
-   * primeiro e-mail que a pessoa recebe do sistema.
-   */
-  const logo = opts.marca.logoUrl
-    ? `<p style="margin:0 0 24px"><img src="${escapeHtml(opts.marca.logoUrl)}" alt="${escapeHtml(marca)}" height="40" style="height:40px;width:auto;max-width:200px;border:0;display:block"></p>`
-    : "";
+  const chamada = `Você foi convidado para a ${opts.orgName}`;
+  const destino = escapar(opts.acceptUrl);
 
-  const html = `<!doctype html>
-<html lang="pt-BR">
-<body style="margin:0;padding:0;background:${NEUTROS_DE_SAIDA.fundo};font-family:system-ui,-apple-system,Segoe UI,sans-serif;color:${NEUTROS_DE_SAIDA.texto}">
-  <div style="max-width:560px;margin:0 auto;padding:32px 24px">
-    ${logo}
-    <h1 style="font-size:22px;line-height:1.3;margin:0 0 16px;color:${NEUTROS_DE_SAIDA.texto}">
-      Você foi convidado para a ${escapeHtml(opts.orgName)}
-    </h1>
-    <p style="margin:0 0 16px;font-size:15px;line-height:1.5">
-      ${escapeHtml(opts.inviterName)} convidou você como
-      <strong>${escapeHtml(rotuloDoPapel(opts.role))}</strong> no ${escapeHtml(marca)}.
-    </p>
-    <p style="margin:24px 0">
-      <a href="${opts.acceptUrl}" style="display:inline-block;padding:12px 24px;background:${opts.marca.accent};color:${opts.marca.accentFg};border-radius:6px;text-decoration:none;font-weight:600">
-        Aceitar convite
-      </a>
-    </p>
-    <p style="margin:0 0 8px;font-size:13px;color:${NEUTROS_DE_SAIDA.suave}">
-      Ou copie e cole este link no navegador:<br>
-      <span style="word-break:break-all;color:${opts.marca.accent}">${opts.acceptUrl}</span>
-    </p>
-    <p style="margin:24px 0 0;font-size:13px;color:${NEUTROS_DE_SAIDA.suave}">
-      Este link expira em <strong>${expiresStr}</strong>. Se você não esperava este convite, pode ignorá-lo.
-    </p>
-  </div>
-</body>
-</html>`;
+  const html = montarFolha({
+    idioma: "pt-BR",
+    titulo: chamada,
+    previa: `${opts.inviterName} convidou você como ${rotuloDoPapel(opts.role)} no ${marca}.`,
+    marca: opts.marca,
+    logo: opts.logo,
+    corpo: [
+      titulo(chamada),
+      paragrafo(
+        `${escapar(opts.inviterName)} convidou você como ${forte(escapar(rotuloDoPapel(opts.role)))} no ${escapar(marca)}.`,
+        28,
+      ),
+      botao({ rotulo: "Aceitar convite", href: destino, marca: opts.marca }, 16),
+      apoio(`Este link expira em ${forte(expiresStr)}.`, 32),
+      apoio(`Ou copie e cole este link no navegador:<br>${enderecoLongo(destino)}`),
+    ],
+    rodape: ["Se você não esperava este convite, pode ignorá-lo."],
+  });
 
   const text = [
     `Você foi convidado para a ${opts.orgName} como ${rotuloDoPapel(opts.role)} no ${marca}.`,
@@ -97,13 +73,4 @@ export function buildInviteEmail(opts: InviteEmailOptions): {
   ].join("\n");
 
   return { subject, html, text };
-}
-
-function escapeHtml(s: string): string {
-  return s
-    .replace(/&/g, "&amp;")
-    .replace(/</g, "&lt;")
-    .replace(/>/g, "&gt;")
-    .replace(/"/g, "&quot;")
-    .replace(/'/g, "&#39;");
 }

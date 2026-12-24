@@ -138,8 +138,8 @@ export function CartaoDeMapas() {
 
   return (
     <Grupo
-      titulo="Mapas (Google)"
-      descricao="Quando o cliente manda a localização pelo WhatsApp, o sistema consulta o Google e o agente lê a rua e a cidade aproximadas — em vez de só as coordenadas. Sem chave, nada muda."
+      titulo={t("Mapas (Google)")}
+      descricao={t("Quando o cliente manda a localização pelo WhatsApp, o sistema consulta o Google e o agente lê a rua e a cidade aproximadas — em vez de só as coordenadas. Sem chave, nada muda.")}
       data-testid="cartao-de-mapas"
       acao={
         estado &&
@@ -162,9 +162,9 @@ export function CartaoDeMapas() {
       <Painel>
         <Linha
           titulo={
-            estado?.configurada ? "Trocar a chave da Geocoding API" : "Chave da Geocoding API"
+            estado?.configurada ? t("Trocar a chave da Geocoding API") : t("Chave da Geocoding API")
           }
-          ajuda="Crie a chave no Google Cloud com a Geocoding API habilitada e restrinja-a a essa API."
+          ajuda={t("Crie a chave no Google Cloud com a Geocoding API habilitada e restrinja-a a essa API.")}
           para="chave-de-mapas"
         >
           <Input

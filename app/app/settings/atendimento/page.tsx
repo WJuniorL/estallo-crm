@@ -16,6 +16,7 @@
  * Gate = manager+, que é o que a matriz da spec 13 §4 dá para
  * "atendimento/routing" — a mesma linha cobre as duas chaves.
  */
+import { traduzir } from "@/lib/i18n/dicionario";
 import { redirect } from "next/navigation";
 
 import { requireAuth, resolveActiveOrg } from "@/lib/auth/server";
@@ -44,6 +45,7 @@ const SECOES: readonly SecaoDaPagina[] = [
 
 export default async function AtendimentoSettingsPage() {
   const user = await requireAuth();
+  const t = (texto: string) => traduzir(texto, user.idioma);
   const activeOrg = await resolveActiveOrg(user);
   if (!activeOrg) redirect("/app");
   if (!(user.is_platform_admin && !user.support) && ROLE_RANK[activeOrg.role] < ROLE_RANK.manager) {
@@ -76,16 +78,18 @@ export default async function AtendimentoSettingsPage() {
 
   return (
     <PaginaDeConfiguracao
-      titulo="Distribuição de atendimento"
-      descricao="Quem recebe cada cliente novo, o que cada atendente vê e como a IA divide o trabalho com a equipe."
+      titulo={t("Distribuição de atendimento")}
+      descricao={t("Quem recebe cada cliente novo, o que cada atendente vê e como a IA divide o trabalho com a equipe.")}
       secoes={SECOES}
     >
-      <AtendimentoForm
-        initial={{
-          ...routing,
-          visibility_mode: settings.visibility_mode ?? DEFAULT_VISIBILITY_MODE,
-        }}
-      />
+      <NaSecao id={["distribuicao", "ia"]}>
+        <AtendimentoForm
+          initial={{
+            ...routing,
+            visibility_mode: settings.visibility_mode ?? DEFAULT_VISIBILITY_MODE,
+          }}
+        />
+      </NaSecao>
       <NaSecao id="numeros">
         <ChannelRoutingForm initial={channels} />
       </NaSecao>

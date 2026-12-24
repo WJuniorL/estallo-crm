@@ -5625,5 +5625,6 @@
   "Tente novamente em instantes. Se persistir, fale com a equipe Estallo.": "请稍后重试。如果问题持续，请联系 Estallo 团队。",
   "Recarregar OC": "充值 OC",
   "Saldo de OC": "OC 余额",
-  "OC no período": "本期 OC"
+  "OC no período": "本期 OC",
+  "O segredo de assinatura desta fonte não pôde ser lido, então nada entra por ela. Cadastre a assinatura de novo na fonte.": "无法读取此来源的签名密钥，因此没有任何内容能从它进入。请在来源中重新登记签名。"
 }

@@ -178,7 +178,7 @@ describe("4B — turno sem a chave de IA da instalação", () => {
       [job.id],
     );
     expect(jobs[0]!.status).toBe("dead");
-    expect(jobs[0]!.last_error).toMatch(/não está configurada/);
+    expect(jobs[0]!.last_error).toMatch(/está indisponível agora/);
 
     // 3. trilha humana: inbox item crítico
     const { rows: inbox } = await pool.query(

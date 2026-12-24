@@ -10,7 +10,7 @@ date: 2026-04-28
 
 # 03 — Screen Inventory
 
-> Tabela exaustiva de todas as telas mapeadas. Cada linha = uma tela única. Estados explícitos por tela. Total 95 telas. Componentes-chave referenciados pelos Sub-PRDs.
+> Tabela exaustiva de todas as telas mapeadas. Cada linha = uma tela única. Estados explícitos por tela. Total 93 telas. Componentes-chave referenciados pelos Sub-PRDs.
 
 > **Este doc é um PLANO, não um mapa do que existe.** Foi escrito em 2026-04-28 e a
 > construção divergiu dele nos dois sentidos. O que o plano previu e ainda não existe, e o
@@ -144,7 +144,7 @@ date: 2026-04-28
 | 61  | `/app/lgpd/redact`        | P3 admin | default, search-contact, confirm-irreversible, processing | `<RedactWizard>`                                          | —   | P0   |
 | 62  | `/app/lgpd/consent`       | P3 admin | default, audit-trail                                      | `<ConsentDashboard>`                                      | —   | P1   |
 
-## L. App tenant — Settings (10 telas)
+## L. App tenant — Settings (9 telas)
 
 | #   | Path                              | Persona  | Estados                                                               | Componentes                                         | RT  | Prio         |
 | --- | --------------------------------- | -------- | --------------------------------------------------------------------- | --------------------------------------------------- | --- | ------------ |
@@ -161,7 +161,7 @@ date: 2026-04-28
 > As telas de marca (`/app/settings/marca` e `/admin/marca`, linhas 70 e 90) foram removidas em
 > 24/12/2026: a marca do produto é fixa.
 
-## M. Super-admin (`/admin`) (18 telas)
+## M. Super-admin (`/admin`) (17 telas)
 
 | #   | Path                            | Persona | Estados                                                                                                   | Componentes                                                             | RT  | Prio         |
 | --- | ------------------------------- | ------- | --------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------- | --- | ------------ |
@@ -199,13 +199,13 @@ Contados, não estimados. Os `~` saíram: os números abaixo são derivados das 
 por `scripts/inventario-de-telas.ts` e vigiados por `tests/unit/inventario-de-telas.test.ts`
 — mexer numa tabela sem mexer aqui reprova o `verify`.
 
-- **Total de telas únicas**: 95 (algumas têm sub-states relevantes mas mesma rota)
+- **Total de telas únicas**: 93 (algumas têm sub-states relevantes mas mesma rota)
 - **P0** (semana 1–4): 41 telas
 - **P1** (semana 5–8): 46 telas
 - **P2** (Fase 1.5+): 6 telas
-- **Entregues** fora da escala de prioridade (marcadas `**entregue**`): 2 telas
+- **Entregues** fora da escala de prioridade (marcadas `**entregue**`): 0 telas
 - **Realtime obrigatório**: 27 telas
-- **Cross-tenant (super-admin)**: 18 telas
+- **Cross-tenant (super-admin)**: 17 telas
 
 ## Reconciliação com o disco
 
@@ -213,7 +213,7 @@ por `scripts/inventario-de-telas.ts` e vigiados por `tests/unit/inventario-de-te
 (rotas do disco = `app/**/page.tsx`, com `(grupo)` removido; nome de segmento dinâmico
 ignorado na comparação, porque o plano escreve `[conversationId]` onde o disco tem `[id]`).
 
-O plano tem **95** linhas; o disco tem **92** páginas; e a interseção é menor que os dois:
+O plano tem **93** linhas; o disco tem **92** páginas; e a interseção é menor que os dois:
 **42 linhas do plano nunca foram construídas** e **42 páginas existem sem linha no plano**.
 Isso não é defeito do produto — é o que acontece com um plano de 2026-04-28 depois de quatro
 meses de construção. É defeito quando ninguém escreve, e era esse o estado até esta passada.

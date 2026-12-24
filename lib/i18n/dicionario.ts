@@ -2055,6 +2055,7 @@ export const DICIONARIO: Traducoes = {
   "A Estallo libera estes módulos. Precisa de um que não está disponível?": { es: "Estallo habilita estos módulos. ¿Necesitas uno que no está disponible?" },
   "O envio de e-mail está indisponível agora. Fale com o suporte.": { es: "El envío de correo no está disponible ahora. Habla con soporte." },
   "Não foi possível executar o teste. Confira os materiais do agente; se continuar, fale com o suporte.": { es: "No fue posible ejecutar la prueba. Revisa los materiales del agente; si continúa, habla con soporte." },
+  "leitura": { es: "lectura" },
   "Fale com o suporte": { es: "Habla con soporte" },
   "Módulos do CRM": { es: "Módulos del CRM" },
   "Valem para a empresa inteira.": { es: "Valen para toda la empresa." },

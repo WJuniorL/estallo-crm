@@ -74,8 +74,8 @@ export function ApiTokensClient() {
 
   return (
     <PaginaDeConfiguracao
-      titulo="API Tokens"
-      descricao="Chaves para outro sistema conversar com o seu CRM. Cada integração deve ter a sua."
+      titulo={t("API Tokens")}
+      descricao={t("Chaves para outro sistema conversar com o seu CRM. Cada integração deve ter a sua.")}
       acao={
         <Button onClick={() => setCriando(true)} className="w-full shrink-0 sm:w-auto">
           {t("Criar token")}
@@ -93,7 +93,7 @@ export function ApiTokensClient() {
         </Painel>
       ) : (
         <>
-          <Grupo titulo="Em uso">
+          <Grupo titulo={t("Em uso")}>
             {ativos.length === 0 ? (
               <Painel className="px-5 py-10 text-center">
                 <Key size={28} aria-hidden className="mx-auto text-muted-foreground" />

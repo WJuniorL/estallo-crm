@@ -2790,7 +2790,7 @@ Cada um destes foi cometido de verdade nesta casa, e é por isso que estão escr
     O lote 9 (#893) caiu em `logo-moldura-no-tema-escuro` nas duas tentativas, sem nenhum arquivo de
     marca, cache ou layout no diff. O trace mostrou `POST /api/v1/marca/logo` 200 e a barra lateral
     ainda com a marca do produto 15 s depois — o sintoma de uma corrida que o próprio
-    `lib/branding/instalacao.ts` documenta. Re-run no mesmo SHA: verde. **A ordem é: diff do lote ×
+    resolvedor de marca por instalação documentava. Re-run no mesmo SHA: verde. **A ordem é: diff do lote ×
     área da spec; trace da falha; re-run no mesmo SHA; e só então concluir.** O intermitente vira
     issue com o trace (#895), não conserto dentro do lote.
 

@@ -26,7 +26,7 @@ mkdirSync(EVIDENCIA, { recursive: true });
 const { url, serviceRole } = credenciaisSupabaseDeTeste();
 const db = createClient(url, serviceRole, { auth: { persistSession: false } });
 
-let creds = lerCreds();
+let creds = lerCreds() as ReturnType<typeof lerCreds> & { org_id: string };
 const NUMERO = `Loja Centro ${Date.now().toString(36)}`;
 let canal = "";
 const tokens: string[] = [];
@@ -34,7 +34,7 @@ const tokens: string[] = [];
 test.describe.configure({ mode: "serial", timeout: 120_000 });
 
 async function entrar(page: Page): Promise<void> {
-  creds = await loginComoAdmin(page, creds);
+  creds = { ...creds, ...(await loginComoAdmin(page, creds)) };
 }
 
 test.beforeAll(async () => {
@@ -97,7 +97,7 @@ test("o índice abre uma seção por vez, o endereço guarda e o digitado contin
   await expect(page).toHaveURL(/\?secao=regiao$/);
   await expect(page.getByRole("heading", { name: "Região e moeda" })).toBeVisible();
   await expect(nome).toBeHidden();
-  await indice.getByRole("button", { name: "Empresa", exact: true }).click();
+  await indice.getByRole("button", { name: "Dados da empresa" }).click();
   await expect(nome).toHaveValue("Rascunho que não pode sumir");
 
   // O endereço com a seção abre direto nela.
@@ -201,6 +201,7 @@ test("retrato das cinco páginas nos dois temas e no celular", async ({ page }) 
     for (const [nome, rota] of paginas) {
       await page.goto(rota);
       await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
+      await expect(page.locator("main [data-esqueleto]")).toHaveCount(0);
       // Nada pode empurrar a página para o lado.
       const sobra = await page.evaluate(
         () => document.documentElement.scrollWidth - document.documentElement.clientWidth,

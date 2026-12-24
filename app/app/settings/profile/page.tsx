@@ -1,4 +1,5 @@
 import { requireAuth } from "@/lib/auth/server";
+import { traduzir } from "@/lib/i18n/dicionario";
 import { normalizarIdioma } from "@/lib/i18n/idiomas";
 import { SEM_PREFERENCIA_DE_IDIOMA } from "@/lib/schemas/settings";
 import {
@@ -13,12 +14,13 @@ export const dynamic = "force-dynamic";
 
 export default async function ProfilePage() {
   const user = await requireAuth();
+  const t = (texto: string) => traduzir(texto, user.idioma);
   return (
     <PaginaDeConfiguracao
-      titulo="Perfil"
-      descricao="Como você aparece para a equipe e para os clientes."
+      titulo={t("Perfil")}
+      descricao={t("Como você aparece para a equipe e para os clientes.")}
     >
-      <Grupo titulo="Foto">
+      <Grupo titulo={t("Foto")}>
         <Painel>
           <FotoDoPerfil
             nome={user.full_name ?? ""}

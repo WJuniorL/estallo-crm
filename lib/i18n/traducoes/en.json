@@ -8941,5 +8941,6 @@
   "a inteligência artificial da plataforma não transcreve áudio": "the platform's artificial intelligence doesn't transcribe audio",
   "Enquanto isso, o agente atende normalmente, mas não move nenhum card, porque não há etapas. Crie o funil em Pipeline; depois ele aparece aqui para você escolher a etapa de cada passo.": "Meanwhile, the agent keeps serving normally but doesn't move any card, because there are no stages. Create the funnel in Pipeline; then it appears here so you can choose the stage for each step.",
   "O envio de e-mail está indisponível agora. Fale com o suporte.": "Email sending is unavailable right now. Contact support.",
-  "Não foi possível executar o teste. Confira os materiais do agente; se continuar, fale com o suporte.": "The test couldn't run. Check the agent's materials; if it keeps happening, contact support."
+  "Não foi possível executar o teste. Confira os materiais do agente; se continuar, fale com o suporte.": "The test couldn't run. Check the agent's materials; if it keeps happening, contact support.",
+  "leitura": "read only"
 }

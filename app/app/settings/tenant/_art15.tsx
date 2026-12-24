@@ -89,8 +89,8 @@ export function Art15Form({ initial }: { initial: AlineasPreenchidas }) {
   return (
     <form onSubmit={salvar} className="flex flex-col gap-5" data-testid="form-art15">
       <Grupo
-        titulo="Alíneas do art. 15.º do RGPD"
-        descricao="O relatório de acesso imprime estes três textos em nome da organização. Deixar em branco faz o documento mostrar «não informado pelo controlador» — nada é inventado no lugar do que falta."
+        titulo={t("Alíneas do art. 15.º do RGPD")}
+        descricao={t("O relatório de acesso imprime estes três textos em nome da organização. Deixar em branco faz o documento mostrar «não informado pelo controlador» — nada é inventado no lugar do que falta.")}
       >
         <Painel>
           {campos.map((campo) => (
@@ -118,7 +118,7 @@ export function Art15Form({ initial }: { initial: AlineasPreenchidas }) {
           ))}
         </Painel>
       </Grupo>
-      <Salvar salvando={isPending} sujo={sujo} rotulo="Salvar alíneas" />
+      <Salvar salvando={isPending} sujo={sujo} rotulo={t("Salvar alíneas")} />
     </form>
   );
 }

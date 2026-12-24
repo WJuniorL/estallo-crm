@@ -80,8 +80,8 @@ export function ChannelRoutingForm({ initial }: { initial: ChannelRoutingSetting
 
   return (
     <Grupo
-      titulo="Cada número da empresa"
-      descricao="A capacidade e o horário de cada pessoa valem para todos os números. A distribuição automática respeita os responsáveis de cada canal."
+      titulo={t("Cada número da empresa")}
+      descricao={t("A capacidade e o horário de cada pessoa valem para todos os números. A distribuição automática respeita os responsáveis de cada canal.")}
     >
       {!channels.length && (
         <Painel className="p-5 text-sm">
@@ -104,8 +104,8 @@ export function ChannelRoutingForm({ initial }: { initial: ChannelRoutingSetting
                 )}
               </div>
               <Linha
-                titulo="Criar card automaticamente no primeiro contato"
-                ajuda="Desligado, o card é criado pela IA ou pela equipe quando houver interesse de compra. A conversa continua chegando no Atendimento. Campanha com funil escolhido sempre cria o card."
+                titulo={t("Criar card automaticamente no primeiro contato")}
+                ajuda={t("Desligado, o card é criado pela IA ou pela equipe quando houver interesse de compra. A conversa continua chegando no Atendimento. Campanha com funil escolhido sempre cria o card.")}
                 para={`card-automatico-${channel.id}`}
                 controle="chave"
               >
@@ -117,7 +117,7 @@ export function ChannelRoutingForm({ initial }: { initial: ChannelRoutingSetting
                 />
               </Linha>
               <Linha
-                titulo="Quem recebe as conversas deste número"
+                titulo={t("Quem recebe as conversas deste número")}
                 ajuda={
                   <span data-testid="channel-routing-state">
                     {t(ESTADO_DO_NUMERO[channel.mode])}

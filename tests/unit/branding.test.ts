@@ -869,11 +869,6 @@ const HOSTS_DECLARADOS: Record<string, EntradaDeHost> = {
     categoria: "CONSOLE",
     motivo: "Google AI Studio — onde o usuário cria a chave do Gemini.",
   },
-  "partners.tiendanube.com": {
-    categoria: "CONSOLE",
-    motivo:
-      "portal de parceiros da Nuvemshop, onde o operador registra o aplicativo e pega client id e secret. Endereço da plataforma, não nosso.",
-  },
   // ── amostra de formato: mostra o que digitar, não é destino ──────────────
   "wa.me": {
     categoria: "AMOSTRA",
@@ -1077,7 +1072,6 @@ describe("catraca de host de terceiro no código que embarca", () => {
       // que o texto aponte. O produto não fala com o host — quem abre o link é a pessoa
       // — e o endereço é do Google, não nosso. Crescimento escrito, como a regra pede.
       "myaccount.google.com",
-      "partners.tiendanube.com",
       "platform.deepseek.com",
       "platform.openai.com",
       // Decisão escrita, que é o que esta lista cobra: `s.whatsapp.net` é o

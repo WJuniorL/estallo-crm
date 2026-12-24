@@ -1,5 +1,6 @@
 import { redirect } from "next/navigation";
 
+import { traduzir } from "@/lib/i18n/dicionario";
 import {
   NaSecao,
   PaginaDeConfiguracao,
@@ -48,6 +49,7 @@ const SECOES: readonly SecaoDaPagina[] = [
 
 export default async function TenantSettingsPage() {
   const user = await requireAuth();
+  const t = (texto: string) => traduzir(texto, user.idioma);
   const activeOrg = await resolveActiveOrg(user);
   if (!activeOrg) redirect("/app");
   if (!(user.is_platform_admin && !user.support) && ROLE_RANK[activeOrg.role] < ROLE_RANK.admin) {
@@ -71,33 +73,35 @@ export default async function TenantSettingsPage() {
 
   return (
     <PaginaDeConfiguracao
-      titulo="Organização"
-      descricao="Os dados da sua empresa e as regras que valem para toda a equipe."
+      titulo={t("Organização")}
+      descricao={t("Os dados da sua empresa e as regras que valem para toda a equipe.")}
       secoes={row ? SECOES : []}
     >
       {row && (
-        <TenantForm
-          initial={{
-            display_name: row.display_name,
-            legal_name: row.legal_name,
-            cnpj: row.cnpj,
-            // `null` na coluna é Brasil (migration 0277): o seletor não tem
-            // opção vazia, então o país padrão aparece EXPLÍCITO. Salvar sem
-            // trocar nada grava `BR` onde estava `null` — mesmo país, mesma
-            // lei, mesmo calendário; o que muda é a linha deixar de depender
-            // do default implícito.
-            country: row.country ?? "BR",
-            timezone: row.timezone,
-            // `en-US` saiu da lista (nunca teve tradução). Uma linha antiga
-            // com ele cai no padrão em vez de quebrar a tela.
-            locale: normalizarIdioma(row.locale),
-            currency: moedaServidaOu(row.currency),
-            media_retention_days: row.media_retention_days,
-            media_retention_enforced: row.media_retention_enforced,
-            dpo_email: row.dpo_email,
-            privacy_policy_url: row.privacy_policy_url,
-          }}
-        />
+        <NaSecao id={["empresa", "regiao", "privacidade"]}>
+          <TenantForm
+            initial={{
+              display_name: row.display_name,
+              legal_name: row.legal_name,
+              cnpj: row.cnpj,
+              // `null` na coluna é Brasil (migration 0277): o seletor não tem
+              // opção vazia, então o país padrão aparece EXPLÍCITO. Salvar sem
+              // trocar nada grava `BR` onde estava `null` — mesmo país, mesma
+              // lei, mesmo calendário; o que muda é a linha deixar de depender
+              // do default implícito.
+              country: row.country ?? "BR",
+              timezone: row.timezone,
+              // `en-US` saiu da lista (nunca teve tradução). Uma linha antiga
+              // com ele cai no padrão em vez de quebrar a tela.
+              locale: normalizarIdioma(row.locale),
+              currency: moedaServidaOu(row.currency),
+              media_retention_days: row.media_retention_days,
+              media_retention_enforced: row.media_retention_enforced,
+              dpo_email: row.dpo_email,
+              privacy_policy_url: row.privacy_policy_url,
+            }}
+          />
+        </NaSecao>
       )}
       {row && alineas && alineasDoArt15Visiveis(row.country) && (
         <NaSecao id="privacidade">

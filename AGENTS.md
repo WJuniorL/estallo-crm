@@ -267,7 +267,7 @@ Contar no arquivo responde "o arquivo menciona", não "o banco faz".
 
 **Identidade fixa do SaaS** — a marca pertence à plataforma Estallo. **Nunca** escreva
 "Deskcomm"/"Estallo CRM" em código que alcança o usuário: `tests/unit/branding.test.ts` varre
-`app|components|lib|workers|hooks` e reprova (a allowlist só encolhe). A identidade resolve pela política fixa em `lib/branding/plataforma.ts`.
+`app|components|lib|workers|hooks` e reprova (a allowlist só encolhe). A identidade é fixa, em `lib/branding.ts`.
 Campos de marca herdados no banco/ambiente não substituem a identidade do SaaS. Fora do DOM (e-mail, ícone, `issuer` do MFA) use
 `marcaDaSaida()` de `lib/branding/saida.ts`. O resolvedor **nunca lança** — ele roda em
 `app/layout.tsx` e um throw ali é 500 em todas as telas. O PDF de LGPD não leva marca: ele nomeia

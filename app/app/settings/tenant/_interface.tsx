@@ -41,8 +41,8 @@ export function InterfaceDaEmpresaForm({ initial, role }: Props) {
 
   return (
     <Grupo
-      titulo="Menu lateral"
-      descricao="Escolha as áreas que esta empresa mostra. Em Equipe, cada pessoa pode ter menos áreas que isto, nunca mais; as áreas essenciais aparecem sempre. As permissões não mudam: o que o papel permite continua acessível por link, aviso e busca."
+      titulo={t("Menu lateral")}
+      descricao={t("Escolha as áreas que esta empresa mostra. Em Equipe, cada pessoa pode ter menos áreas que isto, nunca mais; as áreas essenciais aparecem sempre. As permissões não mudam: o que o papel permite continua acessível por link, aviso e busca.")}
     >
       <Painel className="p-5">
         <InterfaceEditor value={value} onChange={setValue} role={role} disabled={isPending} />

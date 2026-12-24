@@ -80,6 +80,9 @@ const EXTENSOES = [".ts", ".tsx", ".sql", ".md", ".sh", ".yml", ".yaml", ".json"
  * reprovando.
  */
 const REMOVIDOS_DE_PROPOSITO = new Set([
+  // A marca por instalação saiu do produto (24/12/2026): a identidade é uma só.
+  "lib/branding/formas-de-valor.ts",
+  "lib/branding/instalacao.ts",
   // A tela da Agenda saiu do produto (12/2026); as migrations aplicadas e o MANIFEST ainda a citam.
   "app/api/v1/agenda/agendamentos/_handler.ts",
   "app/api/v1/agenda/agendamentos/route.ts",

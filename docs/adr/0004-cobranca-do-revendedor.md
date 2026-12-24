@@ -21,7 +21,7 @@ O produto tinha duas respostas escritas para "quem cobra quem":
 
 Uma terceira pessoa já existia e não tinha ferramenta: **quem instala o sistema para outras
 empresas e cobra por isso**. O guia de marca própria autoriza desde sempre — "você pode modificar,
-hospedar para terceiros, revender e cobrar o que quiser" (`docs/white-label.md`, removido em 24/12/2026) —,
+hospedar para terceiros, revender e cobrar o que quiser" (guia removido em 24/12/2026) —,
 e a instalação já é multiempresa, com marca por instalação e por organização. O que falta é o dono
 da instalação transformá-la num SaaS próprio: criar planos, dar teste grátis às empresas novas,
 receber por um checkout hospedado, avisar quem atrasa, suspender depois de uma tolerância e liberar

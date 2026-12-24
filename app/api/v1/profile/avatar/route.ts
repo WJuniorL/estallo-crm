@@ -11,7 +11,8 @@ import type { NextRequest } from "next/server";
 import { checkRateLimit } from "@/lib/ai/dispatcher/rate-limit";
 import { fail, ok } from "@/lib/api/wrappers";
 import { audit } from "@/lib/audit";
-import { loadAuthUser, resolveActiveOrg } from "@/lib/auth/server";
+import { orgAtivaDaApi } from "@/lib/auth/require-role";
+import { loadAuthUser } from "@/lib/auth/server";
 import { BUCKET_DE_LOGOS, caminhoNovoDoLogo, TAMANHO_MAXIMO_DO_LOGO } from "@/lib/branding/logo";
 import { extensaoDe, farejarTipo, podeApagar } from "@/lib/branding/logo-arquivo";
 import { requireSupportWrite } from "@/lib/impersonate/support";
@@ -41,12 +42,11 @@ async function trocar(userId: string, caminho: string, requestId: string): Promi
     if (sobrou)
       logger.warn("[perfil/foto] arquivo anterior ficou órfão", { detalhe: sobrou.message });
   }
-  const user = await loadAuthUser();
-  const org = user ? await resolveActiveOrg(user) : null;
+  const ativa = await orgAtivaDaApi(await loadAuthUser());
   await audit({
     action: "profile.updated",
     actorUserId: userId,
-    organizationId: org?.orgId ?? null,
+    organizationId: (ativa.ok && ativa.org?.orgId) || null,
     resourceType: "user",
     resourceId: userId,
     requestId,

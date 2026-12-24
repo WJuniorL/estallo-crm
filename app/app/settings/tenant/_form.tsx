@@ -75,13 +75,13 @@ export function TenantForm({ initial, onSave, onSaved }: Props) {
     <form onSubmit={handleSubmit} className="flex flex-col gap-5">
       <NaSecao id="empresa">
         <Grupo
-          titulo="Dados da empresa"
-          descricao="Como a empresa aparece no CRM e nos documentos."
+          titulo={t("Dados da empresa")}
+          descricao={t("Como a empresa aparece no CRM e nos documentos.")}
         >
           <Painel>
             <Linha
-              titulo="Nome de exibição"
-              ajuda="O nome que a equipe vê no menu."
+              titulo={t("Nome de exibição")}
+              ajuda={t("O nome que a equipe vê no menu.")}
               para="display_name"
             >
               <Input
@@ -91,7 +91,7 @@ export function TenantForm({ initial, onSave, onSaved }: Props) {
                 required
               />
             </Linha>
-            <Linha titulo={perfil.empresa.rotuloNomeLegal} para="legal_name">
+            <Linha titulo={t(perfil.empresa.rotuloNomeLegal)} para="legal_name">
               <Input
                 id="legal_name"
                 value={form.legal_name}
@@ -99,7 +99,7 @@ export function TenantForm({ initial, onSave, onSaved }: Props) {
                 required
               />
             </Linha>
-            <Linha titulo={perfil.empresa.rotuloNumero} para="cnpj">
+            <Linha titulo={t(perfil.empresa.rotuloNumero)} para="cnpj">
               <Input
                 id="cnpj"
                 value={form.cnpj ?? ""}
@@ -107,8 +107,8 @@ export function TenantForm({ initial, onSave, onSaved }: Props) {
               />
             </Linha>
             <Linha
-              titulo="País"
-              ajuda="Define o documento pedido ao contato e a lei de proteção de dados citada nos relatórios."
+              titulo={t("País")}
+              ajuda={t("Define o documento pedido ao contato e a lei de proteção de dados citada nos relatórios.")}
               para="country"
             >
               <Select value={form.country ?? "BR"} onValueChange={(v) => set("country", v)}>
@@ -144,11 +144,11 @@ export function TenantForm({ initial, onSave, onSaved }: Props) {
 
       <NaSecao id="regiao">
         <Grupo
-          titulo="Região e moeda"
-          descricao="Valem para quem não escolheu outra opção no próprio perfil."
+          titulo={t("Região e moeda")}
+          descricao={t("Valem para quem não escolheu outra opção no próprio perfil.")}
         >
           <Painel>
-            <Linha titulo="Fuso horário" para="timezone">
+            <Linha titulo={t("Fuso horário")} para="timezone">
               <Select value={form.timezone} onValueChange={(v) => set("timezone", v)}>
                 <SelectTrigger id="timezone">
                   <SelectValue />
@@ -162,7 +162,7 @@ export function TenantForm({ initial, onSave, onSaved }: Props) {
                 </SelectContent>
               </Select>
             </Linha>
-            <Linha titulo="Idioma" para="locale">
+            <Linha titulo={t("Idioma")} para="locale">
               <Select value={form.locale} onValueChange={(v) => set("locale", v as Locale)}>
                 <SelectTrigger id="locale">
                   <SelectValue />
@@ -177,8 +177,8 @@ export function TenantForm({ initial, onSave, onSaved }: Props) {
               </Select>
             </Linha>
             <Linha
-              titulo="Moeda"
-              ajuda="Vale para todo preço do catálogo. Produto já cadastrado guarda a moeda com que nasceu."
+              titulo={t("Moeda")}
+              ajuda={t("Vale para todo preço do catálogo. Produto já cadastrado guarda a moeda com que nasceu.")}
               para="currency"
             >
               <Select
@@ -203,11 +203,11 @@ export function TenantForm({ initial, onSave, onSaved }: Props) {
 
       <NaSecao id="privacidade">
         <Grupo
-          titulo="Proteção de dados"
-          descricao="Quem responde pelos dados dos clientes e onde está a sua política."
+          titulo={t("Proteção de dados")}
+          descricao={t("Quem responde pelos dados dos clientes e onde está a sua política.")}
         >
           <Painel>
-            <Linha titulo="E-mail do encarregado de dados (DPO)" para="dpo_email">
+            <Linha titulo={t("E-mail do encarregado de dados (DPO)")} para="dpo_email">
               <Input
                 id="dpo_email"
                 type="email"
@@ -215,7 +215,7 @@ export function TenantForm({ initial, onSave, onSaved }: Props) {
                 onChange={(e) => set("dpo_email", e.target.value || null)}
               />
             </Linha>
-            <Linha titulo="Link da política de privacidade" para="privacy_policy_url">
+            <Linha titulo={t("Link da política de privacidade")} para="privacy_policy_url">
               <Input
                 id="privacy_policy_url"
                 type="url"
@@ -227,12 +227,12 @@ export function TenantForm({ initial, onSave, onSaved }: Props) {
           </Painel>
         </Grupo>
         <Grupo
-          titulo="Mídia das conversas"
-          descricao="Fotos, áudios e documentos recebidos e enviados."
+          titulo={t("Mídia das conversas")}
+          descricao={t("Fotos, áudios e documentos recebidos e enviados.")}
         >
           <Painel>
             <Linha
-              titulo="Limpeza automática de mídia antiga"
+              titulo={t("Limpeza automática de mídia antiga")}
               ajuda={
                 form.media_retention_enforced
                   ? t(
@@ -266,8 +266,8 @@ export function TenantForm({ initial, onSave, onSaved }: Props) {
               />
             </Linha>
             <Linha
-              titulo="Retenção de mídia (dias)"
-              ajuda="De 30 a 3.650 dias."
+              titulo={t("Retenção de mídia (dias)")}
+              ajuda={t("De 30 a 3.650 dias.")}
               para="media_retention_days"
             >
               <Input

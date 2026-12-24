@@ -54,12 +54,12 @@ export function ProfileForm({ email, initialFullName, initialLocale, initialTime
   }
 
   return (
-    <form onSubmit={handleSubmit} className="flex flex-col gap-5">
-      <Grupo titulo="Dados pessoais">
+    <form onSubmit={handleSubmit} className="flex flex-col gap-8">
+      <Grupo titulo={t("Dados pessoais")}>
         <Painel>
           <Linha
-            titulo="Nome completo"
-            ajuda="Como a equipe vê você nas conversas e nos cards."
+            titulo={t("Nome completo")}
+            ajuda={t("Como a equipe vê você nas conversas e nos cards.")}
             para="full_name"
           >
             <Input
@@ -70,17 +70,17 @@ export function ProfileForm({ email, initialFullName, initialLocale, initialTime
             />
           </Linha>
           <Linha
-            titulo="E-mail"
-            ajuda="É o seu login. A troca ainda não está disponível."
+            titulo={t("E-mail")}
+            ajuda={t("É o seu login. A troca ainda não está disponível.")}
             para="email"
           >
             <Input id="email" value={email} disabled />
           </Linha>
         </Painel>
       </Grupo>
-      <Grupo titulo="Idioma e fuso horário" descricao="Valem só para você.">
+      <Grupo titulo={t("Idioma e fuso horário")} descricao={t("Valem só para você.")}>
         <Painel>
-          <Linha titulo="Idioma" para="locale">
+          <Linha titulo={t("Idioma")} para="locale">
             <Select value={locale} onValueChange={(v) => setLocale(v as Locale)}>
               <SelectTrigger id="locale">
                 <SelectValue />
@@ -101,7 +101,7 @@ export function ProfileForm({ email, initialFullName, initialLocale, initialTime
               </SelectContent>
             </Select>
           </Linha>
-          <Linha titulo="Fuso horário" para="timezone">
+          <Linha titulo={t("Fuso horário")} para="timezone">
             <Select value={timezone} onValueChange={setTimezone}>
               <SelectTrigger id="timezone">
                 <SelectValue />

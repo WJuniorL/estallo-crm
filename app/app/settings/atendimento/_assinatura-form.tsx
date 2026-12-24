@@ -55,15 +55,15 @@ export function AssinaturaForm({ initial }: { initial: AssinaturaConfig }) {
   return (
     <form onSubmit={salvar} className="flex flex-col gap-5" data-testid="form-assinatura">
       <Grupo
-        titulo="Quem fala aparece na mensagem?"
-        descricao="Ligado, a mensagem enviada ao cliente mostra em negrito, na primeira linha, o nome de quem escreveu. O histórico do CRM guarda o texto original. Campanhas, lembretes e integrações por token não levam assinatura."
+        titulo={t("Quem fala aparece na mensagem?")}
+        descricao={t("Ligado, a mensagem enviada ao cliente mostra em negrito, na primeira linha, o nome de quem escreveu. O histórico do CRM guarda o texto original. Campanhas, lembretes e integrações por token não levam assinatura.")}
       >
         <Painel>
           {opcoes.map((o) => (
             <Linha
               key={o.chave}
-              titulo={o.titulo}
-              ajuda={o.corpo}
+              titulo={t(o.titulo)}
+              ajuda={t(o.corpo)}
               para={`assinatura-${o.chave}`}
               controle="chave"
             >
@@ -77,8 +77,8 @@ export function AssinaturaForm({ initial }: { initial: AssinaturaConfig }) {
             </Linha>
           ))}
           <Linha
-            titulo="Nome da IA"
-            ajuda="Sem asteriscos nem quebra de linha."
+            titulo={t("Nome da IA")}
+            ajuda={t("Sem asteriscos nem quebra de linha.")}
             para="assinatura-nome-ia"
           >
             <Input
@@ -91,7 +91,7 @@ export function AssinaturaForm({ initial }: { initial: AssinaturaConfig }) {
           </Linha>
         </Painel>
       </Grupo>
-      <Salvar salvando={isPending} sujo={sujo} rotulo="Salvar assinatura" />
+      <Salvar salvando={isPending} sujo={sujo} rotulo={t("Salvar assinatura")} />
     </form>
   );
 }

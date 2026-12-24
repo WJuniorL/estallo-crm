@@ -53,6 +53,10 @@ export interface SecaoDaPagina {
 
 const SecaoAtiva = createContext<{ ativa: string; abrir: (id: string) => void } | null>(null);
 
+/** No celular o índice rola para o lado: a seção aberta não pode nascer cortada. */
+const trazerParaVista = (botao: HTMLButtonElement | null) =>
+  botao?.scrollIntoView?.({ block: "nearest", inline: "center" });
+
 export function PaginaDeConfiguracao({
   titulo,
   descricao,
@@ -99,8 +103,8 @@ export function PaginaDeConfiguracao({
             <CaretLeft size={14} aria-hidden />
             {t("Configurações")}
           </Link>
-          <h1 className="es-page-title">{t(titulo)}</h1>
-          <p className="mt-1 max-w-[62ch] text-sm text-muted-foreground">{t(descricao)}</p>
+          <h1 className="es-page-title">{titulo}</h1>
+          <p className="mt-1 max-w-[62ch] text-sm text-muted-foreground">{descricao}</p>
         </div>
         {acao}
       </header>
@@ -117,6 +121,7 @@ export function PaginaDeConfiguracao({
               return (
                 <button
                   key={s.id}
+                  ref={atual ? trazerParaVista : undefined}
                   type="button"
                   aria-current={atual ? "true" : undefined}
                   onClick={() => abrir(s.id)}
@@ -186,15 +191,14 @@ export function Grupo({
   children: ReactNode;
   "data-testid"?: string;
 }) {
-  const t = useT();
   return (
-    <section aria-label={t(titulo)} {...resto}>
+    <section aria-label={titulo} {...resto}>
       <div className="mb-3 flex flex-wrap items-end justify-between gap-3">
         <div className="min-w-0">
-          <h2 className="font-display text-base font-semibold">{t(titulo)}</h2>
+          <h2 className="font-display text-base font-semibold">{titulo}</h2>
           {descricao && (
             <p className="mt-1 max-w-[68ch] text-[13px] leading-5 text-muted-foreground">
-              {typeof descricao === "string" ? t(descricao) : descricao}
+              {descricao}
             </p>
           )}
         </div>
@@ -230,7 +234,6 @@ export function Linha({
   controle?: "campo" | "chave" | "largo";
   children: ReactNode;
 }) {
-  const t = useT();
   return (
     <div
       className={cn(
@@ -244,14 +247,14 @@ export function Linha({
       <div className="min-w-0">
         {para ? (
           <Label htmlFor={para} className="text-sm font-semibold">
-            {t(titulo)}
+            {titulo}
           </Label>
         ) : (
-          <p className="text-sm font-semibold">{t(titulo)}</p>
+          <p className="text-sm font-semibold">{titulo}</p>
         )}
         {ajuda && (
           <div className="mt-1 max-w-[62ch] text-[13px] leading-5 text-muted-foreground">
-            {typeof ajuda === "string" ? t(ajuda) : ajuda}
+            {ajuda}
           </div>
         )}
       </div>
@@ -264,7 +267,7 @@ export function Linha({
 export function Salvar({
   salvando,
   sujo,
-  rotulo = "Salvar",
+  rotulo,
   travarLimpo = true,
 }: {
   salvando: boolean;
@@ -285,7 +288,7 @@ export function Salvar({
         carregando={salvando}
         className="w-full sm:w-auto"
       >
-        {salvando ? t("Salvando…") : t(rotulo)}
+        {salvando ? t("Salvando…") : (rotulo ?? t("Salvar"))}
       </Button>
     </div>
   );

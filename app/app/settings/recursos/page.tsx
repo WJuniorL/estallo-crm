@@ -54,6 +54,7 @@ const PAPEL_QUE_DECIDE: Record<Exclude<RecursoOpcional["quemDecide"], "dono_do_s
 
 export default async function RecursosOpcionaisPage() {
   const user = await requireAuth();
+  const t = (texto: string) => traduzir(texto, user.idioma);
   const activeOrg = await resolveActiveOrg(user);
   if (!activeOrg) redirect("/app");
   const dono = user.is_platform_admin && !user.support;
@@ -94,20 +95,20 @@ export default async function RecursosOpcionaisPage() {
 
   return (
     <PaginaDeConfiguracao
-      titulo="Recursos opcionais"
-      descricao="Tudo o que se liga e desliga, num lugar só. Cada recurso continua sendo ligado na tela dele: o botão Ajustar leva até lá."
+      titulo={t("Recursos opcionais")}
+      descricao={t("Tudo o que se liga e desliga, num lugar só. Cada recurso continua sendo ligado na tela dele: o botão Ajustar leva até lá.")}
       secoes={SECOES}
     >
       <NaSecao id="empresa">
-        <Grupo titulo="Da sua empresa" descricao="Valem para a empresa inteira.">
+        <Grupo titulo={t("Da sua empresa")} descricao={t("Valem para a empresa inteira.")}>
           <ul className={LISTA_DE_RECURSOS}>{daEmpresa.map(linha)}</ul>
         </Grupo>
       </NaSecao>
 
       <NaSecao id="agentes">
         <Grupo
-          titulo="Em cada agente"
-          descricao="Estes se ligam em cada agente, em Agente de IA › Agentes."
+          titulo={t("Em cada agente")}
+          descricao={t("Estes se ligam em cada agente, em Agente de IA › Agentes.")}
         >
           <ul className={LISTA_DE_RECURSOS}>{deCadaAgente.map(linha)}</ul>
         </Grupo>
@@ -115,7 +116,7 @@ export default async function RecursosOpcionaisPage() {
 
       <NaSecao id="modulos">
         <Grupo
-          titulo="Módulos do CRM"
+          titulo={t("Módulos do CRM")}
           descricao={
             <>
               {traduzir(

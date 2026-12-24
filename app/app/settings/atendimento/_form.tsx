@@ -162,8 +162,8 @@ export function AtendimentoForm({ initial }: { initial: AtendimentoConfig }) {
     <form onSubmit={salvar} className="flex flex-col gap-5" data-testid="form-atendimento">
       <NaSecao id="distribuicao">
         <Grupo
-          titulo="Quem recebe o cliente novo"
-          descricao="Vale para conversa que chega sem dono."
+          titulo={t("Quem recebe o cliente novo")}
+          descricao={t("Vale para conversa que chega sem dono.")}
         >
           <Painel>
             {ROUTING_MODES.map((m) => (
@@ -182,8 +182,8 @@ export function AtendimentoForm({ initial }: { initial: AtendimentoConfig }) {
           {form.mode !== "manual" ? (
             <Painel className="mt-3">
               <Linha
-                titulo="Tentativas antes de desistir"
-                ajuda="Quando não há ninguém disponível, o sistema tenta de novo mais tarde. Se o prazo acabar, a conversa fica na fila esperando alguém."
+                titulo={t("Tentativas antes de desistir")}
+                ajuda={t("Quando não há ninguém disponível, o sistema tenta de novo mais tarde. Se o prazo acabar, a conversa fica na fila esperando alguém.")}
                 para="max_retries"
               >
                 <Input
@@ -196,7 +196,7 @@ export function AtendimentoForm({ initial }: { initial: AtendimentoConfig }) {
                   onChange={(e) => setForm((f) => ({ ...f, max_retries: Number(e.target.value) }))}
                 />
               </Linha>
-              <Linha titulo="Espera entre tentativas (segundos)" para="backoff_seconds">
+              <Linha titulo={t("Espera entre tentativas (segundos)")} para="backoff_seconds">
                 <Input
                   id="backoff_seconds"
                   type="number"
@@ -214,7 +214,7 @@ export function AtendimentoForm({ initial }: { initial: AtendimentoConfig }) {
         </Grupo>
 
         <Grupo
-          titulo="O que cada atendente enxerga"
+          titulo={t("O que cada atendente enxerga")}
           descricao={
             <>
               {t("Restringe apenas quem tem o papel")} <strong>{t("Atendente")}</strong>.{" "}
@@ -255,14 +255,14 @@ export function AtendimentoForm({ initial }: { initial: AtendimentoConfig }) {
 
       <NaSecao id="ia">
         <Grupo
-          titulo="Quando a pessoa some, a IA volta?"
-          descricao="Quando alguém assume uma conversa, o agente de IA para de responder nela até ser devolvido. Se ninguém devolve, o cliente que escreve de novo fica sem resposta."
+          titulo={t("Quando a pessoa some, a IA volta?")}
+          descricao={t("Quando alguém assume uma conversa, o agente de IA para de responder nela até ser devolvido. Se ninguém devolve, o cliente que escreve de novo fica sem resposta.")}
           data-testid="devolucao-ao-agente"
         >
           <Painel>
             <Linha
-              titulo="Devolver ao agente sozinho depois de um tempo sem resposta da equipe"
-              ajuda="O tempo conta a partir da última ação de uma pessoa na conversa: assumir ou responder pela tela ou pelo celular. Só devolve onde há agente publicado. Desligado, a IA só volta quando alguém clica em Devolver."
+              titulo={t("Devolver ao agente sozinho depois de um tempo sem resposta da equipe")}
+              ajuda={t("O tempo conta a partir da última ação de uma pessoa na conversa: assumir ou responder pela tela ou pelo celular. Só devolve onde há agente publicado. Desligado, a IA só volta quando alguém clica em Devolver.")}
               para="devolver-sozinho"
               controle="chave"
             >
@@ -278,8 +278,8 @@ export function AtendimentoForm({ initial }: { initial: AtendimentoConfig }) {
             </Linha>
             {devolveSozinho ? (
               <Linha
-                titulo="Minutos sem resposta da equipe"
-                ajuda="Entre 5 minutos e 24 horas. Sessenta minutos é a ordem de grandeza de um atendimento humano."
+                titulo={t("Minutos sem resposta da equipe")}
+                ajuda={t("Entre 5 minutos e 24 horas. Sessenta minutos é a ordem de grandeza de um atendimento humano.")}
                 para="handoff_return_after_minutes"
               >
                 <Input
@@ -299,14 +299,14 @@ export function AtendimentoForm({ initial }: { initial: AtendimentoConfig }) {
         </Grupo>
 
         <Grupo
-          titulo="Quando alguém responde pelo celular, a IA espera quanto tempo?"
-          descricao="Quando alguém da equipe responde o cliente direto pelo celular, fora do sistema, o agente de IA fica calado naquela conversa por este tempo. Cada nova resposta pelo celular recomeça a contagem."
+          titulo={t("Quando alguém responde pelo celular, a IA espera quanto tempo?")}
+          descricao={t("Quando alguém da equipe responde o cliente direto pelo celular, fora do sistema, o agente de IA fica calado naquela conversa por este tempo. Cada nova resposta pelo celular recomeça a contagem.")}
           data-testid="silencio-apos-resposta-pelo-celular"
         >
           <Painel>
             <Linha
-              titulo="Minutos de silêncio da IA depois de uma resposta pelo celular"
-              ajuda="Entre 5 minutos e 24 horas. O padrão é 60. Quem atende o dia inteiro pelo celular costuma preferir um prazo curto, como 15, para a IA voltar a responder entre um atendimento e outro."
+              titulo={t("Minutos de silêncio da IA depois de uma resposta pelo celular")}
+              ajuda={t("Entre 5 minutos e 24 horas. O padrão é 60. Quem atende o dia inteiro pelo celular costuma preferir um prazo curto, como 15, para a IA voltar a responder entre um atendimento e outro.")}
               para="manual_reply_silence_minutes"
             >
               <Input
@@ -325,14 +325,14 @@ export function AtendimentoForm({ initial }: { initial: AtendimentoConfig }) {
         </Grupo>
 
         <Grupo
-          titulo="Conversa encerrada volta para quem atendeu?"
-          descricao="Responder pelo Inbox numa conversa sem responsável sempre a passa para quem respondeu. Desligado, a conversa encerrada que recebe mensagem nova volta para a fila."
+          titulo={t("Conversa encerrada volta para quem atendeu?")}
+          descricao={t("Responder pelo Inbox numa conversa sem responsável sempre a passa para quem respondeu. Desligado, a conversa encerrada que recebe mensagem nova volta para a fila.")}
           data-testid="conversa-fica-com-quem-atendeu"
         >
           <Painel>
             <Linha
-              titulo="A conversa fica com quem atendeu"
-              ajuda="Quando o cliente escreve numa conversa encerrada, ela volta direto para o último atendente, sem passar pela distribuição, se ele ainda faz parte da equipe."
+              titulo={t("A conversa fica com quem atendeu")}
+              ajuda={t("Quando o cliente escreve numa conversa encerrada, ela volta direto para o último atendente, sem passar pela distribuição, se ele ainda faz parte da equipe.")}
               para="fica-com-quem-atendeu"
               controle="chave"
             >

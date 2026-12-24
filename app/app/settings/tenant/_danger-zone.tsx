@@ -66,7 +66,7 @@ export function ZonaDePerigoDaOrganizacao({ displayName }: Props) {
   }
 
   return (
-    <Grupo titulo="Zona de perigo" data-testid="zona-de-perigo">
+    <Grupo titulo={t("Zona de perigo")} data-testid="zona-de-perigo">
       <div className="space-y-4 rounded-[14px] border border-destructive/40 bg-card p-5">
         <div>
           <h3 className="text-sm font-semibold">{t("Apagar todos os dados de atendimento")}</h3>

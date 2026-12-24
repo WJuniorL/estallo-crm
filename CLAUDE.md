@@ -187,7 +187,7 @@ Estallo CRM é o SaaS comercial da Estallo para atendimento e vendas por WhatsAp
 
 ### Identidade fixa do SaaS
 
-- A marca do produto é Estallo CRM; nome centralizado em `lib/branding.ts`, política em `lib/branding/plataforma.ts`.
+- A marca do produto é Estallo CRM; nome e suporte centralizados em `lib/branding.ts`. Não há personalização por instalação nem por organização.
 - Banco, ambiente, organizações e extensões legadas não substituem a identidade do SaaS. Dados legais e identidade da empresa nos documentos comerciais continuam independentes.
 - O layout raiz entrega a mesma marca para títulos, CSS e contexto do navegador. `marcaDaSaida()` entrega a identidade do produto para e-mail e MFA, sem depender de uma consulta de branding.
 - O PDF de LGPD continua nomeando o controlador e o DPO, sem confundir a marca da plataforma com a empresa atendida.

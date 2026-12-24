@@ -140,11 +140,11 @@ describe("painel de segurança — o que se confere antes de enviar", () => {
     );
   });
 
-  it("diz de ONDE vem a decisão — servidor ou escolha da organização", async () => {
+  it("diz de ONDE vem a decisão — padrão do sistema ou escolha da organização", async () => {
     renderPainel();
     await waitFor(() => {
       expect(screen.getByTestId("conferencia-semantic_promise-escolha").textContent).toContain(
-        "configuração do servidor",
+        "padrão do sistema",
       );
     });
     expect(screen.getByTestId("conferencia-jailbreak_detect-escolha").textContent).toContain(

@@ -1,5 +1,5 @@
 import { renderToStaticMarkup } from "react-dom/server";
-import { beforeEach, describe, expect, it, vi } from "vitest";
+import { beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 
 /**
  * A TELA DE NOTIFICAÇÕES CONTA A VERDADE SOBRE A INSTALAÇÃO — nos DOIS estados.
@@ -76,6 +76,11 @@ async function telaCom(chaves: boolean): Promise<string> {
 }
 
 describe("tela de Notificações — o que ela afirma sobre esta instalação", () => {
+  // A primeira carga traz a biblioteca de ícones da moldura (segundos, sob carga): fora do prazo dos casos.
+  beforeAll(async () => {
+    await import("@/app/app/settings/notifications/page");
+  }, 60_000);
+
   beforeEach(() => {
     vi.clearAllMocks();
     vi.resetModules();

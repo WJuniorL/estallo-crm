@@ -109,6 +109,18 @@ export const codigo = (html: string): string => `<code style="font-family:${FONT
 export const enderecoLongo = (html: string): string =>
   `<span class="e-link" style="word-break:break-all;overflow-wrap:anywhere;color:${NEUTROS_DE_SAIDA.texto}">${html}</span>`;
 
+/** Tabela, e não `<ul>`: o Outlook ignora o recuo da lista e desalinha o marcador. */
+export const lista = (itens: string[]): string => {
+  const estilo = `font-family:${FONTE};font-size:16px;line-height:26px;color:${NEUTROS_DE_SAIDA.texto}`;
+  const itensHtml = itens
+    .map(
+      (html, i) =>
+        `<tr><td class="e-suave" width="24" valign="top" style="${estilo};color:${NEUTROS_DE_SAIDA.suave};padding:${i === 0 ? 0 : 10}px 0 0">&bull;</td><td class="e-texto" valign="top" style="${estilo};padding:${i === 0 ? 0 : 10}px 0 0">${html}</td></tr>`,
+    )
+    .join("");
+  return linha(`<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0">${itensHtml}</table>`, 20);
+};
+
 export type TomDoPainel = "neutro" | "aviso" | "erro";
 const FUNDO_DO_PAINEL: Record<TomDoPainel, string> = {
   neutro: NEUTROS_DE_SAIDA.fundo,

@@ -66,6 +66,52 @@ describe("enviarAvisoAosAdmins", () => {
   });
 });
 
+describe("teste grátis: o e-mail é follow-up", () => {
+  const ACABANDO = { ...TEXTO, titulo: "Seu teste grátis termina em 28/12", severidade: "info" as const, followUp: { momento: "acabando" as const, dia: "28/12" } };
+  const ACABOU = { ...ACABANDO, severidade: "warn" as const, followUp: { momento: "acabou" as const, dia: "28/12" } };
+  const comNomes = () => {
+    const nomes: Record<string, string | undefined> = { ana: "Ana <Souza>", bia: undefined };
+    const { admin } = montar(() => ({ data: [{ user_id: "ana" }, { user_id: "bia" }] }));
+    (admin as { auth: unknown }).auth = {
+      admin: { getUserById: async (id: string) => ({ data: { user: { email: `${id}@exemplo.com`, user_metadata: { full_name: nomes[id] } } }, error: null }) },
+    };
+    return admin;
+  };
+
+  it.each([["acabando", ACABANDO], ["acabou", ACABOU]] as const)("⭐ %s: dois botões, o do plano e o do WhatsApp da equipe", async (_, texto) => {
+    await enviarAvisoAosAdmins(comNomes(), { id: ORG, idioma: "pt-BR" }, texto, null);
+    const { html, text } = h.enviar.mock.calls[0]![0];
+    expect(html).toContain('href="https://crm.exemplo.com/app/settings/billing"');
+    expect(html).toContain('href="https://wa.me/5577988274601?text=');
+    expect(html.match(/<a /g)).toHaveLength(2);
+    expect(text).toContain("https://wa.me/5577988274601?text=");
+    expect(`${html}${text}`).not.toMatch(/\{(data|marca|nome)\}/);
+  });
+
+  it("chama pelo primeiro nome quem informou, e não inventa nome para quem não informou", async () => {
+    await enviarAvisoAosAdmins(comNomes(), { id: ORG, idioma: "pt-BR" }, ACABANDO, null);
+    expect(h.enviar.mock.calls[0]![0].text).toMatch(/^Oi, Ana!/);
+    expect(h.enviar.mock.calls[1]![0].text).toMatch(/^Oi!/);
+  });
+
+  it("⭐ com checkout em aberto, o botão do plano leva a ele", async () => {
+    await enviarAvisoAosAdmins(comNomes(), { id: ORG, idioma: "pt-BR" }, ACABOU, "https://checkout.stripe.com/c/x");
+    expect(h.enviar.mock.calls[0]![0].html).toContain('href="https://checkout.stripe.com/c/x"');
+  });
+
+  it("⭐ só o que já acabou diz o prazo de cinco dias e o que acontece depois", async () => {
+    await enviarAvisoAosAdmins(comNomes(), { id: ORG, idioma: "pt-BR" }, ACABOU, null);
+    await enviarAvisoAosAdmins(comNomes(), { id: ORG, idioma: "pt-BR" }, ACABANDO, null);
+    expect(h.enviar.mock.calls[0]![0].text).toContain("cinco dias corridos");
+    expect(h.enviar.mock.calls[2]![0].text).not.toContain("cinco dias corridos");
+  });
+
+  it("fala espanhol", async () => {
+    await enviarAvisoAosAdmins(comNomes(), { id: ORG, idioma: "es" }, ACABANDO, null);
+    expect(h.enviar.mock.calls[0]![0].subject).toBe("Tu prueba termina el 28/12. ¿Seguimos?");
+  });
+});
+
 describe("avisarTrocaDeChave", () => {
   it("os donos com acesso total recebem os 4 últimos da chave antiga e da nova — nunca a chave", async () => {
     const { admin, banco } = montar(() => ({ data: [{ user_id: "dono" }] }));

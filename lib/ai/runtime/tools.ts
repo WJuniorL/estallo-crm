@@ -249,6 +249,12 @@ function wrapMcpTool(
           argsRecord.lead_id = traduzido;
         }
       }
+      // Card criado na conversa é do contato dela. Sem isto, o modelo que omite
+      // `contact_id` cria um card órfão — que `crm_list_leads` não devolve, e o
+      // turno seguinte cria outro. Id de outra pessoa continua recusado abaixo.
+      if (def.name === "crm_create_lead" && input.contatoDoTurno && !argsRecord.contact_id) {
+        argsRecord.contact_id = input.contatoDoTurno;
+      }
       // O que vai ao audit não é necessariamente o que vai ao handler: a tool
       // pode declarar como tirar PII dos args (ex.: valores de filtro).
       const argsAudit = def.redigirParaAuditoria ? def.redigirParaAuditoria(argsRecord) : argsRecord;

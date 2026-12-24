@@ -102,8 +102,9 @@ async function executar(nome: string, args: Linha, contatoDoTurno?: string) {
   } as never);
   const r = await ferramentas[nome]!.execute!(args, { toolCallId: "c1", messages: [] } as never);
   const chamou = handler.mock.calls.length > 0;
+  const recebido = handler.mock.calls[0]?.[0] as Linha | undefined;
   handler.mockRestore();
-  return { r: r as Linha, chamou, consultas: supabase.contagem() };
+  return { r: r as Linha, chamou, recebido, consultas: supabase.contagem() };
 }
 
 afterEach(() => vi.restoreAllMocks());
@@ -210,5 +211,23 @@ describe("forma do valor num campo declarado", () => {
       target_id: contato.toUpperCase(),
     });
     expect(tag).toEqual({ permitido: true });
+  });
+});
+
+describe("card criado na conversa é do contato dela", () => {
+  const novo = { pipeline_id: FUNIL, title: "Atendimento" };
+
+  it.each([
+    ["omitido", {}],
+    ["uuid de aterro", { contact_id: "00000000-0000-0000-0000-000000000000" }],
+  ])("contact_id %s: o handler recebe o do turno", async (_caso, extra) => {
+    const r = await executar("crm_create_lead", { ...novo, ...extra }, DO_TURNO);
+    expect(r.recebido).toMatchObject({ contact_id: DO_TURNO });
+  });
+
+  it("sem turno, a ausência chega como veio", async () => {
+    const r = await executar("crm_create_lead", novo);
+    expect(r.chamou).toBe(true);
+    expect(r.recebido?.contact_id).toBeUndefined();
   });
 });

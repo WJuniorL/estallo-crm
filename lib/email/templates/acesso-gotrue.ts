@@ -1,4 +1,6 @@
-import { NEUTROS_DE_SAIDA, type MarcaDeSaida } from "@/lib/branding/saida";
+import type { MarcaDeSaida } from "@/lib/branding/saida";
+
+import { apoio, botao, enderecoLongo, escapar, montarFolha, paragrafo, titulo } from "./base";
 
 /**
  * Os dois e-mails de ACESSO — confirmar conta e redefinir senha — no formato
@@ -66,57 +68,35 @@ export function assuntoDoModelo(modelo: ModeloDeAcesso, marca: MarcaDeSaida): st
 /**
  * O molde, com a marca da INSTALAÇÃO já aplicada.
  *
- * Estilo inline apenas e zero asset externo além do logo, pelas mesmas razões
- * de `invite.ts` — inclusive a dimensão no atributo, que o Outlook desktop
- * exige porque descarta `height` de style em imagem.
+ * O visual vem de `./base.ts`. Quem serve o molde passa o logo do produto, em
+ * URL absoluta: a identidade fixa não tem logo no banco (`marcaDaSaida` devolve
+ * null) e e-mail não resolve endereço relativo.
  */
-export function montarTemplateDeAcesso(modelo: ModeloDeAcesso, marca: MarcaDeSaida, logoPadraoUrl?: string): string {
+export function montarTemplateDeAcesso(
+  modelo: ModeloDeAcesso,
+  marca: MarcaDeSaida,
+  logoPadraoUrl?: string,
+  logoEscuroUrl?: string,
+): string {
   const t = COPIA[modelo];
-  const nome = escapeHtml(marca.nome);
-  // A identidade fixa não tem logo no banco (`marcaDaSaida` devolve null): quem
-  // serve o molde passa o logo do produto, em URL absoluta (e-mail não resolve relativa).
-  const logoUrl = marca.logoUrl ?? logoPadraoUrl ?? null;
-  const logo = logoUrl
-    ? `<img src="${escapeHtml(logoUrl)}" alt="${nome}" height="32" style="height:32px;width:auto;max-width:180px;border:0;display:block">`
-    : `<span style="font-size:18px;font-weight:700;color:${NEUTROS_DE_SAIDA.texto}">${nome}</span>`;
+  const corpo = t.corpo(marca.nome);
 
   // `&`, nunca `?`: `.RedirectTo` já chega com `?type=` (app/actions/auth/signUp.ts).
+  // Sem escape: é sintaxe do GoTrue, não dado.
   const destino = "{{ .RedirectTo }}&token_hash={{ .TokenHash }}";
 
-  return `<!doctype html>
-<html lang="pt-BR">
-<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${escapeHtml(t.titulo)}</title></head>
-<body style="margin:0;padding:0;background:${NEUTROS_DE_SAIDA.fundo};font-family:Manrope,system-ui,-apple-system,'Segoe UI',Arial,sans-serif;color:${NEUTROS_DE_SAIDA.texto}">
-  <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="background:${NEUTROS_DE_SAIDA.fundo}">
-    <tr><td align="center" style="padding:40px 16px">
-      <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="max-width:520px">
-        <tr><td style="padding:0 4px 20px">${logo}</td></tr>
-        <tr><td style="background:#ffffff;border:1px solid ${NEUTROS_DE_SAIDA.linha};border-radius:12px;padding:36px 32px">
-          <h1 style="font-size:22px;line-height:1.3;margin:0 0 12px;color:${NEUTROS_DE_SAIDA.texto}">${escapeHtml(t.titulo)}</h1>
-          <p style="margin:0 0 28px;font-size:15px;line-height:1.6;color:${NEUTROS_DE_SAIDA.texto}">${escapeHtml(t.corpo(marca.nome))}</p>
-          <table role="presentation" cellpadding="0" cellspacing="0" border="0"><tr>
-            <td style="border-radius:8px;background:${marca.accent}">
-              <a href="${destino}" style="display:inline-block;padding:14px 28px;font-size:15px;font-weight:600;color:${marca.accentFg};text-decoration:none;border-radius:8px">${escapeHtml(t.botao)}</a>
-            </td>
-          </tr></table>
-          <p style="margin:28px 0 0;font-size:13px;line-height:1.5;color:${NEUTROS_DE_SAIDA.suave}">
-            Se o botão não funcionar, copie e cole este link no navegador:<br>
-            <span style="word-break:break-all;color:${marca.accent}">${destino}</span>
-          </p>
-        </td></tr>
-        <tr><td style="padding:20px 4px 0;font-size:12px;line-height:1.5;color:${NEUTROS_DE_SAIDA.suave}">${escapeHtml(t.rodape)}</td></tr>
-      </table>
-    </td></tr>
-  </table>
-</body>
-</html>`;
-}
-
-function escapeHtml(s: string): string {
-  return s
-    .replace(/&/g, "&amp;")
-    .replace(/</g, "&lt;")
-    .replace(/>/g, "&gt;")
-    .replace(/"/g, "&quot;")
-    .replace(/'/g, "&#39;");
+  return montarFolha({
+    idioma: "pt-BR",
+    titulo: t.titulo,
+    previa: corpo,
+    marca,
+    logo: logoPadraoUrl ? { claro: logoPadraoUrl, escuro: logoEscuroUrl } : null,
+    corpo: [
+      titulo(t.titulo),
+      paragrafo(escapar(corpo), 28),
+      botao({ rotulo: t.botao, href: destino, marca }, 32),
+      apoio(`Se o botão não funcionar, copie e cole este link no navegador:<br>${enderecoLongo(destino)}`),
+    ],
+    rodape: [t.rodape],
+  });
 }

@@ -5,6 +5,7 @@
  * o e-mail. Sem jargão: quem lê é o dono de uma loja, não um contador.
  */
 import type { OrigemDaDivida } from "@/lib/cobranca/regua";
+import type { MomentoDoTeste } from "@/lib/cobranca/follow-up-do-teste";
 import type { AvisoDaRegua } from "@/lib/cobranca/vocabulario";
 import { traduzir } from "@/lib/i18n/dicionario";
 import type { Idioma } from "@/lib/i18n/idiomas";
@@ -15,6 +16,8 @@ export interface TextoDoAviso {
   readonly titulo: string;
   readonly corpo: string;
   readonly severidade: "info" | "warn" | "critical";
+  /** Teste grátis: o e-mail sai como follow-up (`follow-up-do-teste.ts`); a Central fica com título e corpo. */
+  readonly followUp?: { readonly momento: MomentoDoTeste; readonly dia: string };
 }
 
 const FUSO_PADRAO = "America/Sao_Paulo";
@@ -40,13 +43,15 @@ export function textoDoAviso(
   o: { data: Date | null; origem: OrigemDaDivida; idioma: Idioma; fuso: string | null },
 ): TextoDoAviso {
   const t = (texto: string) => traduzir(texto, o.idioma);
-  const comData = (texto: string) => t(texto).replace("{data}", o.data === null ? "" : diaEMes(o.data, o.idioma, o.fuso));
+  const dia = o.data === null ? "" : diaEMes(o.data, o.idioma, o.fuso);
+  const comData = (texto: string) => t(texto).replace("{data}", dia);
   switch (assunto) {
     case "trial_acabando":
       return {
         titulo: comData("Seu teste grátis termina em {data}"),
         corpo: t("Assine em Plano e cobrança para continuar usando sem interrupção."),
         severidade: "info",
+        followUp: { momento: "acabando", dia },
       };
     case "venceu":
       if (o.origem === "cancelamento") {
@@ -61,6 +66,7 @@ export function textoDoAviso(
             titulo: comData("Seu teste grátis acabou em {data}"),
             corpo: t("Contrate um plano dentro de cinco dias corridos para continuar operando. Depois desse prazo, os dados ficam disponíveis para consulta e os canais são desconectados."),
             severidade: "warn",
+            followUp: { momento: "acabou", dia },
           }
         : {
             titulo: comData("Não identificamos o pagamento de {data}"),

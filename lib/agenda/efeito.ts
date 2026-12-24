@@ -2,9 +2,15 @@ import type { JobClaim } from "@/lib/agent-engine/queue/claim";
 import { AsyncLocalStorage } from "node:async_hooks";
 import type { Queryable } from "@/lib/agent-engine/queue/queue";
 import type { SupabaseClient } from "@supabase/supabase-js";
-import { AgendaDeferredError, protecaoAgendaPg, protecaoAgendaSupabase } from "./protecao-followup";
 import { StaleServiceBoundaryError } from "@/lib/atendimento/fronteira";
 
+/**
+ * A trava de aquisição do follow-up: só quem ainda segura o job pode enviar.
+ *
+ * O nome "agenda" é herança. Este arquivo também adiava envio a quem tinha
+ * compromisso marcado; a Agenda saiu do produto e essa metade saiu junto. Sem
+ * `jobId` no contexto não há o que conferir.
+ */
 /** Somente contexto interno: não é aceito pelo schema de mensagens/tools. */
 export interface ProactiveContext {
   organizationId: string;
@@ -22,8 +28,6 @@ export async function assertAgendaEffectPg(db: Queryable, c: ProactiveContext): 
     );
     if (!rows[0]?.current) throw new StaleServiceBoundaryError();
   }
-  const p = await protecaoAgendaPg(db, c.organizationId, c.contactId);
-  if (p.adiar) throw new AgendaDeferredError(p);
 }
 export async function assertAgendaEffectSupabase(
   db: SupabaseClient,
@@ -40,8 +44,6 @@ export async function assertAgendaEffectSupabase(
     if (error) throw error;
     if (!data) throw new StaleServiceBoundaryError();
   }
-  const p = (await protecaoAgendaSupabase(db, c.organizationId, [c.contactId])).get(c.contactId)!;
-  if (p.adiar) throw new AgendaDeferredError(p);
 }
 export async function guardAgendaEffect(transaction?: Queryable): Promise<void> {
   const scope = effects.getStore();

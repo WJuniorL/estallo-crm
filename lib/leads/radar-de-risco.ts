@@ -1,4 +1,3 @@
-import { protecaoAgendaSupabase, type ProtecaoAgenda } from "@/lib/agenda/protecao-followup";
 import type { Role } from "@/lib/auth/types";
 /**
  * O RADAR DE RISCO, montado — a lista de demandas abertas que esfriaram.
@@ -18,6 +17,7 @@ import type { Role } from "@/lib/auth/types";
  */
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { nomeDoContato, type ContatoNomeavel } from "@/lib/contacts/rotulo-do-contato";
+import { buscaEmLotes } from "@/lib/supabase/em-lotes";
 
 import {
   classifyRisk,
@@ -58,7 +58,6 @@ export interface AtRiskLead {
   next_followup_at: string | null;
   conversation_id: string | null;
   pipeline_id: string;
-  agenda?: ProtecaoAgenda;
 }
 
 /**
@@ -239,27 +238,37 @@ export async function carregaRadarDeRisco(
 
   if (contactIds.length > 0) {
     const [followups, convs, contacts] = await Promise.all([
-      admin
-        .from("cron_jobs")
-        .select("contact_id, next_run_at")
-        .eq("organization_id", organizationId)
-        .eq("kind", "at")
-        .eq("enabled", true)
-        .gt("next_run_at", nowIso)
-        .in("contact_id", contactIds),
-      admin
-        .from("conversations")
-        .select("id, contact_id, assignee_kind")
-        .eq("organization_id", organizationId)
-        .in("contact_id", contactIds),
-      admin
-        .from("contacts")
-        .select("id, name, display_name")
-        .eq("organization_id", organizationId)
-        .in("id", contactIds),
+      buscaEmLotes(contactIds, (lote) =>
+        admin
+          .from("cron_jobs")
+          .select("contact_id, next_run_at")
+          .eq("organization_id", organizationId)
+          .eq("kind", "at")
+          .eq("enabled", true)
+          .gt("next_run_at", nowIso)
+          .in("contact_id", lote),
+      ),
+      buscaEmLotes(contactIds, (lote) =>
+        admin
+          .from("conversations")
+          .select("id, contact_id, assignee_kind")
+          .eq("organization_id", organizationId)
+          .in("contact_id", lote),
+      ),
+      buscaEmLotes(contactIds, (lote) =>
+        admin
+          .from("contacts")
+          .select("id, name, display_name")
+          .eq("organization_id", organizationId)
+          .in("id", lote),
+      ),
     ]);
+    // Follow-up ilegível não é "sem follow-up": o lead que a IA vai retomar
+    // apareceria como abandonado.
+    const erro = followups.error ?? convs.error ?? contacts.error;
+    if (erro) throw new Error(`radar_query_failed: ${erro.message}`);
 
-    for (const f of followups.data ?? []) {
+    for (const f of followups.data) {
       const prev = followupByContact.get(f.contact_id);
       if (!prev || f.next_run_at < prev) followupByContact.set(f.contact_id, f.next_run_at);
     }
@@ -268,13 +277,11 @@ export async function carregaRadarDeRisco(
         convByContact.set(c.contact_id, { id: c.id, assignee_kind: c.assignee_kind ?? null });
       }
     }
-    for (const p of contacts.data ?? []) {
+    for (const p of contacts.data) {
       nameByContact.set(p.id, nomeDoContato(p));
     }
   }
 
-  const agenda = await protecaoAgendaSupabase(admin, organizationId, contactIds, now);
-  if ([...agenda.values()].some(p => p.motivo === "leitura_indisponivel")) throw new Error("radar_agenda_indisponivel");
   const radar: AtRiskLead[] = [];
   const counts: Record<RiskBucket, number> = { critico: 0, em_risco: 0, em_voo: 0, em_dia: 0 };
 
@@ -286,11 +293,9 @@ export async function carregaRadarDeRisco(
       lastActivityAt: new Date(lastActivity),
       now,
       inFlight: nextFollowupAt !== null,
-      agenda: l.contact_id ? agenda.get(l.contact_id) : undefined,
       window: windowByStage.get(l.stage_id) ?? resolveStageWindow(null),
     });
-    const protection = l.contact_id ? agenda.get(l.contact_id) : undefined;
-    if (!onRadar || (hoursSinceActivity < minHours && (!protection || protection.motivo === "sem_compromisso"))) continue;
+    if (!onRadar || hoursSinceActivity < minHours) continue;
     const conv = l.contact_id ? (convByContact.get(l.contact_id) ?? null) : null;
     counts[bucket] += 1;
     radar.push({
@@ -310,7 +315,6 @@ export async function carregaRadarDeRisco(
       next_followup_at: nextFollowupAt,
       conversation_id: conv?.id ?? null,
       pipeline_id: l.pipeline_id,
-      agenda: protection,
     });
   }
 

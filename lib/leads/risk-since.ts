@@ -35,11 +35,9 @@ export function sinceDoBucket(
   // ⛔ NUNCA NO FUTURO — e isto não escolhe um significado novo, escreve o que
   // já é verdade.
   //
-  // `classifyRisk` tem dois atalhos da agenda (`adiar` e `presenca_vencida`)
-  // que atribuem balde SEM limiar cruzado. Para esses, o instante do cruzamento
-  // ainda não chegou, e gravá-lo violava `check (since <= detected_at)` — o que
-  // derrubava o observador INTEIRO da organização, porque a gravação lançava
-  // dentro do laço.
+  // `classifyRisk` já teve atalhos (os da Agenda, que saiu do produto) que
+  // atribuíam balde SEM limiar cruzado. O instante do cruzamento ainda não
+  // tinha chegado, e gravá-lo violava `check (since <= detected_at)`.
   //
   // E o upsert só roda quando o balde MUDOU (`risk-worker.ts`, `if (de ===
   // e.bucket) continue`). Uma travessia percebida agora começou, no mais

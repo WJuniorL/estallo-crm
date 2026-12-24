@@ -11,8 +11,6 @@ vi.mock("@/lib/automation/silencio-db", () => ({
     origemDe: (_o: string, id: string) => ({ conversationId: `conv-${id}`, ultimaMensagemEm: origem.at }),
   }),
 }));
-vi.mock("@/lib/agenda/protecao-followup", () => ({ protecaoAgendaSupabase: async () => new Map() }));
-
 import { configDaConversaParada } from "@/lib/automation/gatilhos-de-tempo";
 import { varrerConversasParadas } from "@/lib/automation/silencio-de-conversa";
 

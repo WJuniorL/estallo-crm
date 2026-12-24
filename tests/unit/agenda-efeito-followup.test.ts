@@ -1,38 +1,8 @@
 import { describe, it, expect, vi } from "vitest";
-import { withAgendaEffect, guardAgendaEffect } from "@/lib/agenda/efeito";
-import { AgendaDeferredError } from "@/lib/agenda/protecao-followup";
+import { withAgendaEffect } from "@/lib/agenda/efeito";
 import { StaleServiceBoundaryError } from "@/lib/atendimento/fronteira";
-import { logger } from "@/lib/logger";
 import { resultadoDoEnvioDoFollowup } from "@/lib/agent-engine/edge/crm/send-ledger";
 describe("última borda de efeito do follow-up", () => {
-  it("compromisso criado durante preparo impede o efeito final", async () => {
-    let busy = false;
-    const transport = vi.fn();
-    const query = vi.fn(async (sql: string) => ({
-      rows: sql.includes("calendar_appointments")
-        ? busy
-          ? [
-              {
-                id: "a",
-                contact_id: "c",
-                status: "confirmed",
-                revision: 1,
-                starts_at: new Date(Date.now() + 3600000).toISOString(),
-                ends_at: new Date(Date.now() + 7200000).toISOString(),
-              },
-            ]
-          : []
-        : [{ settings: {} }],
-    }));
-    await expect(
-      withAgendaEffect({ query } as never, { organizationId: "org", contactId: "c" }, async () => {
-        busy = true;
-        await guardAgendaEffect();
-        transport();
-      }),
-    ).rejects.toBeInstanceOf(AgendaDeferredError);
-    expect(transport).not.toHaveBeenCalled();
-  });
   it("jobId persistido chega à guarda final antes de qualquer transporte", async () => {
     const query = vi.fn(async () => ({ rows: [{ current: false }] }));
     const transport = vi.fn();
@@ -50,17 +20,6 @@ describe("última borda de efeito do follow-up", () => {
       "2026-09-06T10:00:00.123456Z",
     ]);
     expect(transport).not.toHaveBeenCalled();
-  });
-  it("falha DB conserva adiamento com diagnóstico", async () => {
-    const warning=vi.spyOn(logger,"warn").mockImplementation(()=>{});
-    const query = vi.fn(async () => {
-      throw new Error("database unavailable");
-    });
-    await expect(
-      withAgendaEffect({ query } as never, { organizationId: "org", contactId: "c" }, vi.fn()),
-    ).rejects.toMatchObject({ protection: { motivo: "leitura_indisponivel", adiar: true } });
-    expect(warning).toHaveBeenCalledWith("[agenda] proteção indisponível; cobrança adiada");
-    warning.mockRestore();
   });
   it.each([{ rows: [] }, { rows: [{ status: "vetoed" }] }])(
     "sem envio ou veto tem desfecho terminal, sem repetir o turno",

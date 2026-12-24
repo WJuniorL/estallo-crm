@@ -259,7 +259,7 @@ const QUALQUER_ETAPA = "__qualquer_etapa__";
 
 /**
  * O que os gatilhos por TEMPO (#1540) guardam além do nome deles: N dias, de
- * QUEM é o silêncio (só no `lead.silent_for`) e se a agenda protege.
+ * QUEM é o silêncio (só no `lead.silent_for`).
  *
  * Mesmo desenho da `ConfigDaData` — o leitor é o MESMO que a varredura usa, e
  * se ele não reconhecer o que está guardado a tela não inventa nada.
@@ -267,7 +267,6 @@ const QUALQUER_ETAPA = "__qualquer_etapa__";
 interface ConfigDoTempo {
   dias: string;
   direcao: DirecaoDoSilencio;
-  proteger_pela_agenda: boolean;
   /**
    * O recorte da varredura (#2483): `""` = todos os funis. A tela passou a
    * DESENHAR o filtro que antes só a API sabia gravar — e a gravá-lo de novo.
@@ -314,7 +313,6 @@ export function RuleEditor({ open, onOpenChange, rule, modo = "painel", modelo =
   const [configDoTempo, setConfigDoTempo] = React.useState<ConfigDoTempo>({
     dias: DIAS_PADRAO,
     direcao: "da_equipe",
-    proteger_pela_agenda: false,
     pipeline_id: "",
     stage_id: "",
   });
@@ -401,7 +399,6 @@ export function RuleEditor({ open, onOpenChange, rule, modo = "painel", modelo =
     setConfigDoTempo({
       dias: tempoGuardado ? String(tempoGuardado.dias) : DIAS_PADRAO,
       direcao: silencioGuardado ? silencioGuardado.direcao : "da_equipe",
-      proteger_pela_agenda: tempoGuardado ? tempoGuardado.proteger_pela_agenda : false,
       // A tela agora MOSTRA o recorte gravado (#2483): `""` quando não há, que
       // é o mesmo "todos/qualquer" da limpeza. Nada é inventado.
       pipeline_id: tempoGuardado?.pipeline_id ?? "",
@@ -482,7 +479,6 @@ export function RuleEditor({ open, onOpenChange, rule, modo = "painel", modelo =
                 // schema recusa com a mensagem certa, em vez de gravar N=0.
                 dias: configDoTempo.dias.trim() === "" ? Number.NaN : Number(configDoTempo.dias),
                 ...(triggerEvent === GATILHO_SILENCIO ? { direcao: configDoTempo.direcao } : {}),
-                proteger_pela_agenda: configDoTempo.proteger_pela_agenda,
                 // O recorte da varredura (#2483): a tela DESENHA e GRAVA o funil
                 // (nos dois gatilhos de tempo) e a etapa (só no de etapa
                 // parada). "" = todos/qualquer, que a API guarda como `null`.
@@ -692,8 +688,8 @@ export function RuleEditor({ open, onOpenChange, rule, modo = "painel", modelo =
         <ConfigDaConversaParada valor={conversaParada} onChange={setConversaParada} />
       ) : null}
 
-      {/* #1540 — os gatilhos por TEMPO: N dias, de quem é o silêncio, e a
-          proteção de agenda. Sem esta escolha a regra é salva e a
+      {/* #1540 — os gatilhos por TEMPO: N dias e de quem é o silêncio.
+          Sem esta escolha a regra é salva e a
           varredura não sabe onde olhar — por isso o schema da API também
           a recusa. */}
       {ehGatilhoDeTempo ? (

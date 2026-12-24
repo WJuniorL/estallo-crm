@@ -39,6 +39,7 @@ import { logger } from "@/lib/logger";
 import { venceReativacoes } from "@/lib/leads/reactivation";
 import { observaTravessias } from "@/lib/leads/risk-worker";
 import { createAdminClient } from "@/lib/supabase/admin";
+import { buscaTodasAsPaginas, LINHAS_POR_PAGINA } from "@/lib/supabase/em-lotes";
 import { autorizaCron } from "@/lib/auth/cron-auth";
 
 export const dynamic = "force-dynamic";
@@ -55,17 +56,27 @@ async function handle(req: NextRequest): Promise<Response> {
 
   const admin = createAdminClient();
 
-  const { data: rows, error } = await admin
-    .from("crm_leads")
-    .select("organization_id")
-    .eq("status", "open");
+  // Por inteiro: cortada em 1.000 linhas, a lista deixava organizações de fora
+  // assim que as maiores enchiam a página.
+  const { data: rows, error } = await buscaTodasAsPaginas<{ id: string; organization_id: string }>(
+    (l) => l.id,
+    (depois) => {
+      const q = admin
+        .from("crm_leads")
+        .select("id, organization_id")
+        .eq("status", "open")
+        .order("id", { ascending: true })
+        .limit(LINHAS_POR_PAGINA);
+      return depois ? q.gt("id", depois) : q;
+    },
+  );
   if (error) {
     logger.error("[risk-watcher] query failed", { error: error.message, requestId });
     return fail("internal_error", "Failed to list organizations.", 500, { requestId });
   }
 
   const orgs = [
-    ...new Set(((rows ?? []) as Array<{ organization_id: string }>).map((r) => r.organization_id)),
+    ...new Set(rows.map((r) => r.organization_id)),
   ].slice(0, ORG_LIMIT);
 
   let travessias = 0;

@@ -3,10 +3,11 @@ import { logger } from "@/lib/logger";
 
 import { emitLeadActivity } from "@/lib/leads/activity-emitter";
 import { registraFalhaDeAtividade } from "@/lib/leads/activity-write-failure";
-import { calculaBucketsAtuais, type EstadoCalculado } from "@/lib/leads/risk-seed";
+import { calculaBucketsAtuais, semeiaEstadosDeRisco, type EstadoCalculado } from "@/lib/leads/risk-seed";
 import { propoeReativacao } from "@/lib/leads/reactivation";
 import type { RiskBucket } from "@/lib/leads/risk-radar";
 import type { ActivityType } from "@/lib/leads/activity-vocabulary";
+import { buscaTodasAsPaginas, LINHAS_POR_PAGINA } from "@/lib/supabase/em-lotes";
 
 /**
  * O OBSERVADOR DA TRAVESSIA — a peça que faz "esfriando" acontecer sem ninguém
@@ -84,19 +85,25 @@ export async function observaTravessias(
   organizationId: string,
   now: Date = new Date(),
 ): Promise<ResultadoDaObservacao> {
-  const atuais = await calculaBucketsAtuais(admin, organizationId, now);
-
-  const { data: gravados, error } = await admin
-    .from("crm_lead_risk_states")
-    .select("lead_id, bucket")
-    .eq("organization_id", organizationId);
-  if (error) throw new Error(`observador de risco: ${error.message}`);
-  const anterior = new Map<string, RiskBucket>(
-    ((gravados ?? []) as EstadoGravado[]).map((g) => [g.lead_id, g.bucket]),
+  // Lido por inteiro: estado além da milésima linha pareceria "nunca gravado", e
+  // o mesmo negócio esfriaria de novo na timeline a cada passada.
+  const { data: gravados, error } = await buscaTodasAsPaginas<EstadoGravado>(
+    (g) => g.lead_id,
+    (depois) => {
+      const q = admin
+        .from("crm_lead_risk_states")
+        .select("lead_id, bucket")
+        .eq("organization_id", organizationId)
+        .order("lead_id", { ascending: true })
+        .limit(LINHAS_POR_PAGINA);
+      return depois ? q.gt("lead_id", depois) : q;
+    },
   );
+  if (error) throw new Error(`observador de risco: ${error.message}`);
+  const anterior = new Map<string, RiskBucket>(gravados.map((g) => [g.lead_id, g.bucket]));
 
   const r: ResultadoDaObservacao = {
-    avaliados: atuais.length,
+    avaliados: 0,
     travessias: 0,
     esfriaram: 0,
     reativaram: 0,
@@ -106,6 +113,16 @@ export async function observaTravessias(
     falhasDeGravacao: 0,
   };
 
+  // ESTREIA: sem estado nenhum gravado, "esfriou agora" seria falso para o acervo
+  // inteiro — centenas de linhas na timeline e uma proposta por negócio de uma
+  // vez. O seed grava em silêncio e abre UM aviso (as razões estão nele).
+  if (anterior.size === 0) {
+    r.avaliados = (await semeiaEstadosDeRisco(admin, organizationId, now)).gravados;
+    return r;
+  }
+
+  const atuais = await calculaBucketsAtuais(admin, organizationId, now);
+  r.avaliados = atuais.length;
   for (const e of atuais) {
     const de = anterior.get(e.leadId) ?? null;
     if (de === e.bucket) continue; // nada mudou: NÃO escreve (ver o ⚠️ acima)

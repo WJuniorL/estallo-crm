@@ -827,7 +827,6 @@ describe("crm_list_at_risk_leads", () => {
     // às irmãs: a garantia é POR CONSULTA, não por função.
     const espiao: Resolver = (c) => {
       filtros.push({ table: c.table, ...c.filtros });
-      if(c.table==="organizations") return {data:{settings:{}},error:null};
       if (c.table !== "crm_leads") return { data: [], error: null };
       return {
         data: [
@@ -860,15 +859,13 @@ describe("crm_list_at_risk_leads", () => {
       "conversations",
       "contacts",
       "demandas",
-      "organizations",
-      "calendar_appointments",
     ]) {
       // Guarda de vacuidade por tabela: uma leitura que deixe de acontecer não
       // pode passar como "leitura sem vazamento".
       expect(tabelas, `o radar não leu "${esperada}"`).toContain(esperada);
     }
     for (const leitura of filtros) {
-      expect(leitura.table === "organizations" ? leitura.id : leitura.organization_id, `leitura de "${leitura.table}" sem filtro de org`).toBe(ORG);
+      expect(leitura.organization_id, `leitura de "${leitura.table}" sem filtro de org`).toBe(ORG);
     }
   });
 

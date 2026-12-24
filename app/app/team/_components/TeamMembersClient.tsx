@@ -126,7 +126,7 @@ export function TeamMembersClient({ currentUserId, canManage }: Props) {
                       }
                     >
                       <SelectTrigger
-                        className="w-[130px]"
+                        className="w-[160px]"
                         aria-label={`${t("Papel de")} ${m.full_name ?? m.email ?? m.user_id}`}
                       >
                         <SelectValue />

@@ -1,5 +1,6 @@
 import { requireAuth } from "@/lib/auth/server";
 import { traduzir } from "@/lib/i18n/dicionario";
+import { PaginaDeConfiguracao } from "@/components/configuracoes/PaginaDeConfiguracao";
 import { Card } from "@/components/ui/card";
 import { emailConfigurado } from "@/lib/email/roteador";
 import { vapidPronto } from "@/lib/notifications/vapid";
@@ -52,12 +53,7 @@ export default async function NotificationsPage() {
   const emailPronto = await emailConfigurado();
 
   return (
-    <div className="flex h-full flex-col gap-6 p-6">
-      <header>
-        <h1 className="es-page-title">{t("Notificações")}</h1>
-        <p className="text-sm text-muted-foreground">{t("Canais e categorias.")}</p>
-      </header>
-
+    <PaginaDeConfiguracao titulo={t("Notificações")} descricao={t("Canais e categorias.")}>
       {pushPronto ? (
         <p data-testid="push-status-pronto" className="text-sm text-muted-foreground">
           {t("Com o Push ligado, os avisos chegam mesmo com a aba fechada.")}
@@ -90,6 +86,6 @@ export default async function NotificationsPage() {
       <NotificationPrefsClient />
 
       <SonsDosAvisos />
-    </div>
+    </PaginaDeConfiguracao>
   );
 }

@@ -56,6 +56,10 @@ const vapidPronto = vi.hoisted(() => vi.fn<() => boolean>());
 // árvore do servidor sem o QueryClientProvider que o app tem no layout. O que
 // este arquivo mede é o texto sobre Push; a seção de sons tem teste próprio.
 vi.mock("@/app/app/settings/notifications/_sons", () => ({ SonsDosAvisos: () => null }));
+vi.mock("next/navigation", () => ({
+  usePathname: () => "/app/settings/notifications",
+  useSearchParams: () => new URLSearchParams(),
+}));
 vi.mock("@/lib/notifications/vapid", () => ({ vapidPronto }));
 vi.mock("@/lib/email/roteador", () => ({ emailConfigurado: vi.fn().mockResolvedValue(true) }));
 vi.mock("@/lib/auth/server", () => ({ requireAuth: vi.fn().mockResolvedValue({}) }));

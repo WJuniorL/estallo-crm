@@ -2,6 +2,7 @@ import { redirect } from "next/navigation";
 
 import { requireAuth, resolveActiveOrg } from "@/lib/auth/server";
 import { ROLE_RANK } from "@/lib/auth/types";
+import { PaginaDeConfiguracao } from "@/components/configuracoes/PaginaDeConfiguracao";
 import { AcoesDaAssinatura } from "@/components/cobranca/AcoesDaAssinatura";
 import { EscolhaDePlano } from "@/components/cobranca/EscolhaDePlano";
 import { ModalPlanoExpirado } from "@/components/cobranca/ModalPlanoExpirado";
@@ -83,15 +84,12 @@ export default async function BillingPage({
     : vitrineDoCatalogo();
 
   return (
-    <div className="mx-auto w-full max-w-6xl space-y-8">
+    // Mesmo nome do item de menu (catalogo.ts), ligada ou não.
+    <PaginaDeConfiguracao
+      titulo={t("Plano e cobrança")}
+      descricao={t("Acompanhe sua assinatura, o uso da empresa e troque de plano quando precisar.")}
+    >
       {modalDaRecusa}
-      <header>
-        {/* Mesmo nome do item de menu (catalogo.ts), ligada ou não. */}
-        <h1 className="es-page-title">{t("Plano e cobrança")}</h1>
-        <p className="mt-2 text-sm text-text-muted">
-          {t("Acompanhe sua assinatura, o uso da empresa e troque de plano quando precisar.")}
-        </p>
-      </header>
       {painel ? (
         <>
           <PainelDaAssinatura
@@ -154,6 +152,6 @@ export default async function BillingPage({
           />
         </>
       )}
-    </div>
+    </PaginaDeConfiguracao>
   );
 }

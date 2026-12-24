@@ -5,6 +5,7 @@ import { redirect } from "next/navigation";
 import { requireAuth, resolveActiveOrg } from "@/lib/auth/server";
 import { traduzir } from "@/lib/i18n/dicionario";
 import { ROLE_RANK } from "@/lib/auth/types";
+import { PaginaDeConfiguracao } from "@/components/configuracoes/PaginaDeConfiguracao";
 import { Button } from "@/components/ui/button";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { TeamMembersClient } from "./_components/TeamMembersClient";
@@ -49,26 +50,22 @@ export default async function TeamPage({
   if (!activeOrg || ROLE_RANK[activeOrg.role] < ROLE_RANK.manager) redirect("/403");
 
   return (
-    <div className="flex h-full flex-col gap-6 p-6">
-      <header className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-        <div className="min-w-0">
-          <h1 className="es-page-title">{t("Equipe")}</h1>
-          <p className="text-sm text-muted-foreground">
-            {t("Pessoas da equipe, papéis e horários de atendimento.")}
-          </p>
-        </div>
-        {isAdmin ? (
-          <div className="flex shrink-0 flex-wrap gap-2">
+    <PaginaDeConfiguracao
+      titulo={t("Equipe")}
+      descricao={t("Pessoas da equipe, papéis e horários de atendimento.")}
+      acao={
+        isAdmin ? (
+          <>
             <Button asChild variant="outline">
               <Link href="/app/team/departments">{t("Departamentos")}</Link>
             </Button>
             <Button asChild>
               <Link href="/app/team/invite">{t("Convidar membros")}</Link>
             </Button>
-          </div>
-        ) : null}
-      </header>
-
+          </>
+        ) : undefined
+      }
+    >
       <Tabs defaultValue={abaInicial} className="flex flex-1 flex-col">
         <TabsList>
           <TabsTrigger value="members">{t("Membros")}</TabsTrigger>
@@ -88,6 +85,6 @@ export default async function TeamPage({
           <AttendantsClient canManage organizationTimezone={fusoUtilizavel(activeOrg.timezone)} />
         </TabsContent>
       </Tabs>
-    </div>
+    </PaginaDeConfiguracao>
   );
 }

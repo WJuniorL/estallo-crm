@@ -9,20 +9,23 @@ Como organizar uma página dentro de Configurações. A central (`/app/settings`
 1. **Uma seção por vez.** Página com mais de um assunto tem um índice à esquerda (faixa rolável no
    celular). Quem abre vê a primeira seção, não uma pilha de cartões. Página de um assunto só não
    tem índice.
-2. **Largura curta.** 1040px com índice, 760px sem. Texto de apoio para em 62 caracteres.
-3. **Grupo, painel, linha.** `Grupo` tem título e uma frase; `Painel` é a única superfície branca;
+2. **Uma largura só: 1040px**, com ou sem índice, para as margens não mudarem de uma página para a
+   outra. Texto de apoio para em 62 caracteres.
+3. **Caminho de volta em toda página.** "‹ Configurações" acima do título; em página filha, também a
+   página de cima (`acima={{ href, rotulo }}`), como em "‹ Configurações › Equipe".
+4. **Grupo, painel, linha.** `Grupo` tem título e uma frase; `Painel` é a única superfície branca;
    cada `Linha` é um ajuste, com o nome à esquerda e o controle à direita. Não há cartão dentro de
    cartão.
-4. **Controle certo.** Liga e desliga é `Switch` (`controle="chave"`), valor é campo, conteúdo largo
+5. **Controle certo.** Liga e desliga é `Switch` (`controle="chave"`), valor é campo, conteúdo largo
    é `controle="largo"`.
-5. **O endereço guarda a seção.** `?secao=<id>` abre direto nela, e quem aponta para um ajuste usa
+6. **O endereço guarda a seção.** `?secao=<id>` abre direto nela, e quem aponta para um ajuste usa
    esse endereço (é o que faz o catálogo de Recursos opcionais).
-6. **Trocar de seção não perde o digitado.** As seções escondidas continuam montadas. Um formulário
+7. **Trocar de seção não perde o digitado.** As seções escondidas continuam montadas. Um formulário
    pode atravessar várias; campo inválido numa seção fechada abre a seção.
-7. **Salvar diz o estado.** `Salvar` avisa quando há mudança pendente e fica travado quando não há.
+8. **Salvar diz o estado.** `Salvar` avisa quando há mudança pendente e fica travado quando não há.
    Ajuste que grava na hora (chave por número, foto) não tem botão de salvar.
-8. **Ação destrutiva fica na última seção**, sozinha.
-9. **O esqueleto é o da página:** `EsqueletoDeConfiguracao` ou `EsqueletoDeConfiguracaoSimples` no
+9. **Ação destrutiva fica na última seção**, sozinha.
+10. **O esqueleto é o da página:** `EsqueletoDeConfiguracao` ou `EsqueletoDeConfiguracaoSimples` no
    `loading.tsx`.
 
 ## Texto
@@ -32,4 +35,10 @@ instalação": o que depende da plataforma termina em "fale com o suporte".
 
 ## Páginas neste padrão
 
-`tenant`, `atendimento`, `profile`, `api-tokens` e `recursos`. As demais migram quando forem mexidas.
+Moldura, caminho de volta e largura: a aba Geral inteira da central, as páginas filhas de Equipe e
+LGPD, e `automacoes`, `conversoes`, `meta-ads` e `voip-trunk`. Quem usa o padrão agora:
+`grep -rl PaginaDeConfiguracao app/app`. O explorador de dados externos tem o caminho de volta e
+ocupa a tela toda, porque é uma tabela.
+
+Já organizadas em grupos e linhas: `tenant`, `atendimento`, `profile`, `api-tokens` e `recursos`. O
+conteúdo das demais migra quando for mexido.

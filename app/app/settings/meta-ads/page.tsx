@@ -27,6 +27,7 @@
  */
 import { redirect } from "next/navigation";
 
+import { PaginaDeConfiguracao } from "@/components/configuracoes/PaginaDeConfiguracao";
 import { requireAuth, resolveActiveOrg } from "@/lib/auth/server";
 import { ROLE_RANK } from "@/lib/auth/types";
 import { traduzir } from "@/lib/i18n/dicionario";
@@ -55,16 +56,12 @@ export default async function MetaAdsSettingsPage() {
   const t = (texto: string) => traduzir(texto, idioma);
 
   return (
-    <div className="flex h-full flex-col gap-6 overflow-y-auto p-6">
-      <header>
-        <h1 className="es-page-title">{t("Meta Ads")}</h1>
-        <p className="max-w-2xl text-sm text-muted-foreground">
-          {t(
-            "Conecte um token de acesso para o sistema ler o desempenho das suas campanhas em Análise › Meta Ads. A conexão é só de leitura: nada é criado, pausado ou alterado na sua conta de anúncios.",
-          )}
-        </p>
-      </header>
-
+    <PaginaDeConfiguracao
+      titulo={t("Meta Ads")}
+      descricao={t(
+        "Conecte um token de acesso para o sistema ler o desempenho das suas campanhas em Análise › Meta Ads. A conexão é só de leitura: nada é criado, pausado ou alterado na sua conta de anúncios.",
+      )}
+    >
       <div className="rounded-md border border-sky-500/40 bg-sky-500/10 p-4 text-sm">
         {/*
           A permissão exata está escrita aqui porque é o erro nº 1 desta
@@ -90,6 +87,6 @@ export default async function MetaAdsSettingsPage() {
           )}
         </p>
       )}
-    </div>
+    </PaginaDeConfiguracao>
   );
 }

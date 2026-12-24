@@ -1,12 +1,13 @@
 "use client";
 
 import Link from "next/link";
-import { useSearchParams } from "next/navigation";
+import { usePathname, useSearchParams } from "next/navigation";
 import { createContext, useContext, useState, type ReactNode } from "react";
 
 import { Button } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
 import { useT } from "@/hooks/i18n/useT";
+import { abaDaTela, CENTRAL_HREF } from "@/lib/navigation/catalogo";
 import {
   Buildings,
   CaretLeft,
@@ -26,7 +27,8 @@ import { cn } from "@/lib/utils";
 /**
  * A moldura das páginas de Configurações (`docs/design-system/28-paginas-de-configuracao.md`).
  *
- * Uma página de ajuste tem título, seções nomeadas e uma coluna estreita. Quem abre
+ * Uma página de ajuste tem o caminho de volta, título, seções nomeadas e a MESMA
+ * largura das vizinhas. Quem abre
  * vê UMA seção por vez, escolhida no índice ao lado, em vez de uma pilha de cartões.
  * As seções escondidas continuam montadas: o que foi digitado numa não se perde ao
  * visitar a outra, e um formulário pode atravessar várias.
@@ -57,18 +59,57 @@ const SecaoAtiva = createContext<{ ativa: string; abrir: (id: string) => void } 
 const trazerParaVista = (botao: HTMLButtonElement | null) =>
   botao?.scrollIntoView?.({ block: "nearest", inline: "center" });
 
+export interface PaginaAcima {
+  href: string;
+  /** Já traduzido por quem chama. */
+  rotulo: string;
+}
+
+/** O caminho de volta: a central, na aba de onde a tela saiu, e a página acima, se houver. */
+export function CaminhoDeVolta({ acima }: { acima?: PaginaAcima }) {
+  const t = useT();
+  const pathname = usePathname();
+  const aba = abaDaTela(acima?.href ?? pathname ?? "")?.id;
+  const classe = "inline-flex min-h-6 items-center gap-1 hover:text-foreground";
+  return (
+    <nav
+      aria-label={t("Caminho")}
+      className="mb-2 flex flex-wrap items-center gap-x-1.5 text-[13px] font-medium text-muted-foreground"
+    >
+      <Link
+        href={aba && aba !== "geral" ? `${CENTRAL_HREF}?aba=${aba}` : CENTRAL_HREF}
+        className={classe}
+      >
+        <CaretLeft size={14} aria-hidden />
+        {t("Configurações")}
+      </Link>
+      {acima && (
+        <>
+          <span aria-hidden>›</span>
+          <Link href={acima.href} className={classe}>
+            {acima.rotulo}
+          </Link>
+        </>
+      )}
+    </nav>
+  );
+}
+
 export function PaginaDeConfiguracao({
   titulo,
   descricao,
   secoes = [],
   acao,
+  acima,
   children,
 }: {
   titulo: string;
-  descricao: string;
+  descricao: ReactNode;
   /** Sem seções, a página é uma coluna só. */
   secoes?: readonly SecaoDaPagina[];
   acao?: ReactNode;
+  /** Página filha (ex.: Convidar, dentro de Equipe). */
+  acima?: PaginaAcima;
   children: ReactNode;
 }) {
   const t = useT();
@@ -88,25 +129,14 @@ export function PaginaDeConfiguracao({
   };
 
   return (
-    <div
-      className={cn(
-        "mx-auto flex w-full flex-col gap-6 pb-10",
-        ativa ? "max-w-[1040px]" : "max-w-[760px]",
-      )}
-    >
+    <div className="mx-auto flex w-full max-w-[1040px] flex-col gap-6 pb-10">
       <header className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
         <div className="min-w-0">
-          <Link
-            href="/app/settings"
-            className="mb-2 inline-flex min-h-6 items-center gap-1 text-[13px] font-medium text-muted-foreground hover:text-foreground"
-          >
-            <CaretLeft size={14} aria-hidden />
-            {t("Configurações")}
-          </Link>
+          <CaminhoDeVolta acima={acima} />
           <h1 className="es-page-title">{titulo}</h1>
-          <p className="mt-1 max-w-[62ch] text-sm text-muted-foreground">{descricao}</p>
+          <div className="mt-1 max-w-[62ch] text-sm text-muted-foreground">{descricao}</div>
         </div>
-        {acao}
+        {acao && <div className="flex shrink-0 flex-wrap gap-2">{acao}</div>}
       </header>
 
       {ativa ? (

@@ -13,6 +13,7 @@
  */
 import { redirect } from "next/navigation";
 
+import { PaginaDeConfiguracao } from "@/components/configuracoes/PaginaDeConfiguracao";
 import { requireAuth, resolveActiveOrg } from "@/lib/auth/server";
 import { ROLE_RANK } from "@/lib/auth/types";
 import { AI_DECIDE_PADRAO, CHAVE_DAS_AUTOMACOES } from "@/lib/automation/ai-decide-da-org";
@@ -55,12 +56,10 @@ export default async function AutomacoesSettingsPage() {
   const idioma = user.idioma;
 
   return (
-    <div className="flex h-full flex-col gap-6 overflow-y-auto p-6">
-      <header>
-        <h1 className="es-page-title">{traduzir("IA nas regras de automação", idioma)}</h1>
-        <p className="max-w-2xl text-sm text-muted-foreground">{traduzir(DESCRICAO, idioma)}</p>
-      </header>
-
+    <PaginaDeConfiguracao
+      titulo={traduzir("IA nas regras de automação", idioma)}
+      descricao={traduzir(DESCRICAO, idioma)}
+    >
       {error ? (
         <p role="alert" className="max-w-2xl rounded-md border border-destructive/40 p-4 text-sm text-destructive">
           {traduzir(ERRO_DE_LEITURA, idioma)}
@@ -68,6 +67,6 @@ export default async function AutomacoesSettingsPage() {
       ) : (
         <InterruptorAiDecide ligado={ligado} idioma={idioma} />
       )}
-    </div>
+    </PaginaDeConfiguracao>
   );
 }

@@ -1,10 +1,10 @@
 "use client";
 
 import { Carregando } from "@/components/carregamento/Carregando";
-import Link from "next/link";
 import { useState } from "react";
 
 import { EditorDePermissoes, type ItemDaLista } from "@/components/team/EditorDePermissoes";
+import { PaginaDeConfiguracao } from "@/components/configuracoes/PaginaDeConfiguracao";
 import { Button } from "@/components/ui/button";
 import {
   Dialog,
@@ -47,22 +47,14 @@ export function DepartamentosClient() {
   const [excluindo, setExcluindo] = useState<Departamento | null>(null);
 
   return (
-    <div className="flex flex-col gap-6 p-4 sm:p-6">
-      <header className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-        <div className="min-w-0">
-          <p className="text-sm text-muted-foreground">
-            <Link href="/app/team" className="underline-offset-4 hover:underline">{t("Equipe")}</Link> ›
-          </p>
-          <h1 className="es-page-title">{t("Departamentos")}</h1>
-          <p className="text-sm text-muted-foreground">
-            {t("Agrupe pessoas e defina o que elas veem. Cada pessoa pode receber ajustes próprios em Equipe.")}
-          </p>
-        </div>
-        <Button className="shrink-0" onClick={() => setEditando({ name: "", permissions: {} })}>
-          {t("Novo departamento")}
-        </Button>
-      </header>
-
+    <PaginaDeConfiguracao
+      acima={{ href: "/app/team", rotulo: t("Equipe") }}
+      titulo={t("Departamentos")}
+      descricao={t("Agrupe pessoas e defina o que elas veem. Cada pessoa pode receber ajustes próprios em Equipe.")}
+      acao={
+        <Button onClick={() => setEditando({ name: "", permissions: {} })}>{t("Novo departamento")}</Button>
+      }
+    >
       {isLoading ? <Carregando rotulo={t("Carregando…")} /> : null}
       {isError ? <p className="text-sm text-destructive">{t("Não foi possível carregar os departamentos.")}</p> : null}
       {data && data.length === 0 ? (
@@ -154,6 +146,6 @@ export function DepartamentosClient() {
           </DialogFooter>
         </DialogContent>
       </Dialog>
-    </div>
+    </PaginaDeConfiguracao>
   );
 }

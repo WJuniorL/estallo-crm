@@ -6,8 +6,11 @@
  * cliente que o gasto passou do ponto escolhido é o item `budget_warning` na
  * Central (`agent_inbox_items`), aberto pelo próprio gate. Este arquivo fica de
  * pé porque o alarme POR E-MAIL continua sendo uma peça desejada. O assunto é
- * neutro, para não impor a marca do produto a uma organização com marca própria.
+ * neutro, para não impor a marca do produto a uma organização com marca própria;
+ * por isso a folha também sai sem cabeçalho. O visual vem de `./base.ts`.
  */
+import { ACCENT_DO_PRODUTO, barra, botao, escapar, forte, montarFolha, painel, paragrafo, titulo } from "./base";
+
 export interface BudgetAlarmEmailOptions {
   pct: number;
   consumedCents: number;
@@ -32,38 +35,28 @@ export function buildBudgetAlarmEmail(opts: BudgetAlarmEmailOptions): {
 } {
   const pctStr = `${opts.pct.toFixed(2)}%`;
   const subject = `Alerta IA: orçamento atingiu ${pctStr}`;
-  const orgLine = opts.orgName
-    ? `<p style="margin:0 0 16px;font-size:14px;color:#57534e">Organização: <strong>${escapeHtml(opts.orgName)}</strong></p>`
-    : "";
+  const chamada = `Orçamento mensal de IA atingiu ${pctStr}`;
+  const consumo = `Consumo no mês: ${forte(escapar(fmt(opts.consumedCents)))} de ${forte(escapar(fmt(opts.limitCents)))}.`;
 
-  const html = `<!doctype html>
-<html lang="pt-BR">
-<body style="margin:0;padding:0;background:#f5f5f4;font-family:system-ui,-apple-system,Segoe UI,sans-serif;color:#1c1917">
-  <div style="max-width:560px;margin:0 auto;padding:32px 24px">
-    <h1 style="font-size:22px;line-height:1.3;margin:0 0 16px;color:#0c0a09">
-      Orçamento mensal de IA atingiu ${escapeHtml(pctStr)}
-    </h1>
-    ${orgLine}
-    <p style="margin:0 0 12px;font-size:15px;line-height:1.5">
-      Consumo no mês: <strong>${escapeHtml(fmt(opts.consumedCents))}</strong>
-      de <strong>${escapeHtml(fmt(opts.limitCents))}</strong>.
-    </p>
-    <p style="margin:0 0 16px;font-size:14px;color:#57534e">
-      Ao atingir 100%, o bot de IA será automaticamente pausado ou desabilitado
-      conforme a política configurada. Atendimento humano segue normalmente.
-    </p>
-    <p style="margin:24px 0">
-      <a href="${opts.dashboardUrl}" style="display:inline-block;padding:12px 24px;background:#0ea5e9;color:#ffffff;border-radius:6px;text-decoration:none;font-weight:600">
-        Ver dashboard de uso
-      </a>
-    </p>
-    <p style="margin:24px 0 0;font-size:12px;color:#78716c">
-      Este alerta é enviado automaticamente uma vez a cada 24h enquanto o
-      consumo permanecer acima do limite configurado.
-    </p>
-  </div>
-</body>
-</html>`;
+  const html = montarFolha({
+    idioma: "pt-BR",
+    titulo: chamada,
+    previa: `Consumo no mês: ${fmt(opts.consumedCents)} de ${fmt(opts.limitCents)}.`,
+    marca: null,
+    corpo: [
+      titulo(chamada),
+      opts.orgName ? paragrafo(`Organização: ${forte(escapar(opts.orgName))}`, 24) : "",
+      painel(`${consumo}${barra(opts.pct, ACCENT_DO_PRODUTO)}`),
+      paragrafo(
+        "Ao atingir 100%, o bot de IA será automaticamente pausado ou desabilitado conforme a política configurada. Atendimento humano segue normalmente.",
+        28,
+      ),
+      botao({ rotulo: "Ver dashboard de uso", href: escapar(opts.dashboardUrl), marca: { accent: ACCENT_DO_PRODUTO, accentFg: "#ffffff" } }),
+    ],
+    rodape: [
+      "Este alerta é enviado automaticamente uma vez a cada 24h enquanto o consumo permanecer acima do limite configurado.",
+    ],
+  });
 
   const text = [
     `Orçamento mensal de IA atingiu ${pctStr}.`,
@@ -76,13 +69,4 @@ export function buildBudgetAlarmEmail(opts: BudgetAlarmEmailOptions): {
     .join("\n");
 
   return { subject, html, text };
-}
-
-function escapeHtml(s: string): string {
-  return s
-    .replace(/&/g, "&amp;")
-    .replace(/</g, "&lt;")
-    .replace(/>/g, "&gt;")
-    .replace(/"/g, "&quot;")
-    .replace(/'/g, "&#39;");
 }

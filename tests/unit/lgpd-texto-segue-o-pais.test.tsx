@@ -38,6 +38,12 @@
  * Quinta exceção deliberada (troca de paleta do DS v2.3): as mesmas três fixtures foram
  * regravadas só na COR — `#26333d` → `#161627` (tinta) e `#647480` → `#626276` (texto
  * secundário), os neutros da nova régua. Nenhum caractere de texto mudou.
+ *
+ * Sexta exceção deliberada (novo visual dos e-mails, `lib/email/templates/base.ts`): as mesmas
+ * três fixtures foram regravadas no campo `html`. Assunto, `text`, destinatário, etiquetas,
+ * links e TODA frase visível seguem iguais, na mesma ordem salvo o "Status atual", que desceu
+ * para depois do botão. O que entrou de novo no HTML é o logo, o `<title>` e a prévia da caixa
+ * de entrada, que repete a primeira frase do corpo.
  */
 import { readFileSync } from "node:fs";
 import { join } from "node:path";

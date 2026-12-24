@@ -18,3 +18,4 @@ Fotos geradas por `tests/e2e/tour-e-carregamento.spec.ts` contra o build de prod
 | `30-plano-claro.png` | Plano e cobrança no tema claro |
 | `30-plano-escuro.png` | Plano e cobrança no tema escuro |
 | `30-plano-celular.png` | Plano e cobrança em 390 px |
+| `40-plano-expirado-ao-entrar.png` | Com o plano vencido, o aviso de renovação abre assim que a pessoa entra |

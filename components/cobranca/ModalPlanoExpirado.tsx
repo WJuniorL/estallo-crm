@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
 
 import { Button } from "@/components/ui/button";
@@ -8,9 +9,26 @@ import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, D
 import { useT } from "@/hooks/i18n/useT";
 import { CAMINHO_DA_RENOVACAO, EVENTO_PLANO_EXPIRADO, MENSAGEM_PLANO_EXPIRADO, TITULO_PLANO_EXPIRADO } from "@/lib/cobranca/plano-expirado";
 
-export function ModalPlanoExpirado({ somenteLeitura, abrirAoEntrar = false }: { somenteLeitura: boolean; abrirAoEntrar?: boolean }) {
+/**
+ * Abre ao ENTRAR no sistema com o plano vencido e a cada escrita recusada. O layout
+ * não remonta ao trocar de tela, então quem fecha consulta os dados sem ser
+ * interrompido. Não abre sozinho na página de renovação (ela já é o destino) nem
+ * para quem está em suporte.
+ */
+export function ModalPlanoExpirado({
+  somenteLeitura,
+  abrirAoEntrar = false,
+  emSuporte = false,
+}: {
+  somenteLeitura: boolean;
+  abrirAoEntrar?: boolean;
+  emSuporte?: boolean;
+}) {
   const t = useT();
-  const [aberto, setAberto] = useState(abrirAoEntrar);
+  const pathname = usePathname();
+  const [aberto, setAberto] = useState(
+    abrirAoEntrar || (somenteLeitura && !emSuporte && pathname !== CAMINHO_DA_RENOVACAO),
+  );
 
   useEffect(() => {
     if (abrirAoEntrar) return;

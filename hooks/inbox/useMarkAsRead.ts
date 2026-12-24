@@ -18,7 +18,7 @@ export function useMarkAsRead(conversationId: string | null, unread: number) {
 
   const { mutate } = useMutation({
     mutationFn: (id: string) =>
-      apiClient.post<{ data: unknown }>(`/api/v1/conversations/${id}/mark-read`, {}),
+      apiClient.post<{ data: unknown }>(`/api/v1/conversations/${id}/mark-read`, {}, { automatica: true }),
     onSuccess: (_data, id) => {
       qc.invalidateQueries({ queryKey: ["conversations"] });
       qc.invalidateQueries({ queryKey: ["conversation", id] });

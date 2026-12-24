@@ -11,7 +11,8 @@
  *      401 e deixa rastro que a Visão geral mostra;
  *   5. a 1ª cobrança paga → "Em dia"; o checklist do dono marca chave, plano,
  *      aviso e compra, e diz que falta publicar (faixa do modo de teste);
- *   6. trocar de plano depois do teste: vale na virada paga;
+ *   6. trocar de plano depois do teste: subir paga a diferença e vale na hora;
+ *      descer fica agendado e vale na virada paga;
  *   7. atraso → aviso "venceu" com link de pagamento → aviso final → suspensão
  *      (datas RECUADAS no banco; o cron roda com o now() real);
  *   8. no hub, "Já paguei" sem pagar não reativa; pagar a fatura reativa sozinha,
@@ -85,7 +86,6 @@ test("[P0] primeira cobrança: conectar, assinar, atrasar, suspender e voltar so
 
     // ── 2. Conexão em teste, régua e planos ─────────────────────────────────
     await page.getByRole("tab", { name: "Conexão" }).click();
-    await page.getByLabel("Provedor").selectOption("stripe");
     await page.getByLabel("Chave secreta").fill(CHAVE);
     await page.getByRole("button", { name: "Testar e conectar" }).click();
     await expect(page.getByText("MODO DE TESTE").first()).toBeVisible();
@@ -209,12 +209,47 @@ test("[P0] primeira cobrança: conectar, assinar, atrasar, suspender e voltar so
     expect(await page.evaluate(() => document.body.scrollWidth <= document.documentElement.clientWidth + 1)).toBe(true);
     await page.screenshot({ path: `${EVIDENCIA}/visao-geral-checklist.png`, fullPage: true });
 
-    // ── 6. Trocar de plano depois do teste: vale na virada paga ─────────────
-    await pB.locator(`[data-plano="${PROFISSIONAL}"]`)
-      .getByRole("button", { name: "Escolher este plano", exact: true }).click();
-    await expect(pB.getByText(/Novo plano a partir de/)).toContainText(PROFISSIONAL);
-    expect(await assinaturaDe(orgB)).toMatchObject({ plano_id: idEssencial, plano_agendado_id: idProfissional });
+    // ── 6. Trocar de plano depois do teste ──────────────────────────────────
+    // 6a. Subir paga a diferença na hora. Com a chave de TESTE o pagamento não custa nada,
+    // então a empresa comum é recusada e nada muda (`recargaLiberada`).
+    const subir = pB.locator(`[data-plano="${PROFISSIONAL}"]`).getByRole("button", { name: "Subir para este plano", exact: true });
+    await subir.click();
+    await expect(pB.getByText(/A troca de plano pelo sistema ainda não está disponível/).first()).toBeVisible();
+    expect(await assinaturaDe(orgB)).toMatchObject({ plano_id: idEssencial, plano_agendado_id: null });
+    // Só a administração da plataforma paga em teste: a pessoa ganha o escopo para este passo e o perde em seguida.
+    const pessoaB = nova.data.created_by as string;
+    const promove = await db.from("platform_admins").insert({ user_id: pessoaB, granted_by: dono.id, scope: "full", mfa_required: false, reason: "E2E cobrança: troca paga em teste" });
+    if (promove.error) throw promove.error;
+    await pB.goto("/app/settings/billing");
+    await expect(pB.locator(`[data-plano="${PROFISSIONAL}"] [data-diferenca]`)).toContainText("Você paga agora");
+    await subir.click();
+    await pB.waitForURL((url) => url.origin === duble!.base && url.pathname.startsWith("/checkout/"));
+    const troca = await db.from("cobranca_trocas_de_plano").select("valor_cents, estado").eq("organization_id", orgB).eq("estado", "aberta").single();
+    if (troca.error) throw troca.error;
+    // A diferença é 50,00 no período cheio; recém-pago, falta quase tudo dele.
+    expect(troca.data.valor_cents).toBeGreaterThan(4500);
+    expect(troca.data.valor_cents).toBeLessThanOrEqual(5000);
+    await expect(pB.getByText(`R$ ${(troca.data.valor_cents / 100).toFixed(2).replace(".", ",")}`)).toBeVisible();
+    // Abrir o link não muda o plano: quem muda é o pagamento confirmado.
+    expect(await assinaturaDe(orgB)).toMatchObject({ plano_id: idEssencial, plano_agendado_id: null });
+    await pB.screenshot({ path: `${EVIDENCIA}/checkout-da-diferenca.png`, fullPage: true });
+    await pB.getByRole("button", { name: "Pagar com cartão de teste" }).click();
+    await pB.waitForURL(/\/app\/settings\/billing\?voltou=1/);
+    await drenarAte(request, "troca paga aplicada", async () => (await assinaturaDe(orgB)).plano_id === idProfissional);
+    expect((await assinaturaDe(orgB)).plano_agendado_id).toBeNull();
     expect(duble.assinaturaPrincipal(cliente!)).toMatchObject({ unit_amount: 9990, proration_behavior: "none" });
+    const rebaixa = await db.from("platform_admins").delete().eq("user_id", pessoaB);
+    if (rebaixa.error) throw rebaixa.error;
+    await pB.goto("/app/settings/billing");
+    await expect(pB.locator(`[data-plano="${PROFISSIONAL}"]`).getByText("Seu plano", { exact: true })).toBeVisible();
+    await pB.screenshot({ path: `${EVIDENCIA}/billing-plano-maior.png`, fullPage: true });
+
+    // 6b. Descer vale na virada paga, sem devolução: fica agendado até a próxima fatura paga (passo 8).
+    await pB.locator(`[data-plano="${ESSENCIAL}"]`)
+      .getByRole("button", { name: "Mudar na renovação", exact: true }).click();
+    await expect(pB.getByText(/Novo plano a partir de/)).toContainText(ESSENCIAL);
+    expect(await assinaturaDe(orgB)).toMatchObject({ plano_id: idProfissional, plano_agendado_id: idEssencial });
+    expect(duble.assinaturaPrincipal(cliente!)).toMatchObject({ unit_amount: 4990, proration_behavior: "none" });
     await pB.screenshot({ path: `${EVIDENCIA}/billing-troca-agendada.png`, fullPage: true });
 
     // ── 7. Atraso, avisos com link de pagamento, suspensão ──────────────────
@@ -252,9 +287,13 @@ test("[P0] primeira cobrança: conectar, assinar, atrasar, suspender e voltar so
     // ── 8. Consulta e renovação continuam disponíveis durante a suspensão ──
     await pB.goto("/app/team/invite");
     await expect(pB.getByText("O plano venceu. A empresa está em modo somente leitura.")).toBeVisible();
+    // O aviso abre ao entrar; fechado, dá para consultar, e a escrita recusada o reabre.
+    const modal = pB.getByRole("dialog", { name: "Seu plano está expirado" });
+    await expect(modal).toBeVisible();
+    await pB.keyboard.press("Escape");
+    await expect(modal).toHaveCount(0);
     await pB.locator("#emails").fill(uniqueEmail("plano-expirado"));
     await pB.getByRole("button", { name: "Enviar convites" }).click();
-    const modal = pB.getByRole("dialog", { name: "Seu plano está expirado" });
     await expect(modal).toBeVisible();
     await pB.screenshot({ path: `${EVIDENCIA}/plano-expirado-modal.png` });
     const viewport = pB.viewportSize();
@@ -277,7 +316,7 @@ test("[P0] primeira cobrança: conectar, assinar, atrasar, suspender e voltar so
     await pB.getByRole("button", { name: "Pagar fatura" }).click();
     await expect(pB.getByText("Fatura paga")).toBeVisible();
     await drenarAte(request, "reativada sozinha", async () => (await estadoDaOrg(orgB)).status === "active");
-    expect(await assinaturaDe(orgB)).toMatchObject({ estado: "ativa", ultimo_aviso: null, plano_id: idProfissional, plano_agendado_id: null });
+    expect(await assinaturaDe(orgB)).toMatchObject({ estado: "ativa", ultimo_aviso: null, plano_id: idEssencial, plano_agendado_id: null });
     expect(await saidasDe(orgB)).toEqual({ llm: 0, outbound: 0 });
     const revisao = await db.from("agent_inbox_items").select("id").eq("organization_id", orgB).eq("kind", "org_reativada");
     if (revisao.error) throw revisao.error;

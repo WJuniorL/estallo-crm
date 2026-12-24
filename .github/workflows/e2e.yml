@@ -708,14 +708,6 @@ jobs:
       #
       # Se um dia uma spec de follow-up entrar na PARTE_1 com nome depois de
       # `relogio-`, é aqui que se olha: ou ela vai para a PARTE_2, ou esta vai.
-      #
-      # `cobranca-revendedor` [P0] entrou em 2026-09-30 (PR 3a da cobrança do
-      # revendedor) nesta parte, a de menor duração medida no run 37356008162
-      # (1077 s, entre as partes 1, 2, 3, 5 e 6). Semeia orgs, pessoas e planos
-      # pelo service role e pela tela, sobe o dublê da Stripe em 127.0.0.1:3995
-      # (COBRANCA_API_BASE_URL_TESTE do .env.e2e) e devolve as chaves da
-      # instalação como achou.
-      # PREVISÃO, não medida: ~5 min de caso.
       SPECS_PARTE_2: >-
         agente-organiza-operacao.spec.ts
         central-de-avisos-capacidades.spec.ts
@@ -1118,7 +1110,12 @@ jobs:
       # essas três voltem a fechar dentro do teto de 28 minutos (cada spec vermelha gastava 3 a 5 min de
       # timeout, e a parte era cortada ANTES do relatório final — sem o motivo de nenhuma falha). Aqui o
       # relatório sai inteiro. Quando uma delas passar a verde de forma estável, volte-a para a parte de origem.
+      #
+      # `cobranca-revendedor` [P0] voltou ao CI em 2026-12-24, nesta parte por ser a de menor duração entre as
+      # comuns (482 a 637 s nas oito rodadas verdes anteriores). Sobe o dublê da Stripe em 127.0.0.1:3995
+      # (COBRANCA_API_BASE_URL_TESTE do .env.e2e) e devolve as chaves da instalação como achou. Medida local: 3,3 min.
       SPECS_PARTE_7: >-
+        cobranca-revendedor.spec.ts
         contatos-em-massa.spec.ts
         carregamento-das-abas.spec.ts
         tour-e-carregamento.spec.ts
@@ -1155,12 +1152,12 @@ jobs:
       # não da spec — ligá-lo no `.env.e2e` de todas as partes mudaria o que as
       # outras specs medem. Roda local; o comando está no cabeçalho da spec.
       #
-      # `cobranca-revendedor`, `cobranca-suspensao-e-limites`, `cobranca-desligada` e `cobranca-asaas` entraram aqui em
+      # `cobranca-suspensao-e-limites`, `cobranca-desligada` e `cobranca-asaas` entraram aqui em
       # 2026-11-08: medem o módulo de COBRANÇA DO REVENDEDOR herdado do upstream (checklist de conexão, régua, plano,
       # suspensão por atraso, Asaas). O Estallo CRM não é revenda: a cobrança é do SaaS, a tela /admin/cobranca é
       # demonstrativa («Planos e assinatura», entrada de menu SEMPRE presente, sem limites aplicados — CLAUDE.md, Visão) e
       # `cobranca-desligada` afirma o contrário (sem a chave, nada aparece). Voltam para uma `SPECS_PARTE_N` quando a
-      # cobrança real (Stripe) existir e a tela tiver o contrato que elas medem.
+      # cobrança real (Stripe) existir e a tela tiver o contrato que elas medem. `cobranca-revendedor` já voltou (PARTE_7).
       #
       # `lote-no-quadro-do-funil` entrou aqui em 2026-11-08: o cabeçalho da coluna do funil foi redesenhado (nome da etapa em
       # pílula colorida, contagem entre parênteses «(9)»; o nome deixou de ser um campo `nome-etapa-quadro`), e a spec mede o
@@ -1184,7 +1181,6 @@ jobs:
         aviso-de-caso-chega-no-whatsapp.spec.ts
         modelos-do-parceiro-editar-apagar.spec.ts
         cobranca-stripe-teste.spec.ts
-        cobranca-revendedor.spec.ts
         cobranca-desligada.spec.ts
         cobranca-suspensao-e-limites.spec.ts
         filtro-por-marcador-pela-tela.spec.ts

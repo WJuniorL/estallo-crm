@@ -4,13 +4,14 @@
  *   2. "Rever o tour" no menu da pessoa o abre de novo;
  *   3. ir de uma página de Configurações para OUTRA mostra o esqueleto na hora,
  *      com o servidor atrasado de propósito (era a "tela congelada");
- *   4. o ícone da aba do navegador existe nos endereços que os navegadores procuram.
+ *   4. com o plano vencido, o aviso de renovação abre ao entrar;
+ *   5. o ícone da aba do navegador existe nos endereços que os navegadores procuram.
  * Autocontida: cria empresa, pessoa e plano, e apaga tudo no fim.
  */
 import { randomUUID } from "node:crypto";
 import { mkdirSync } from "node:fs";
 
-import { criarPessoa, db, entrar, fotografarChaves, inserir, restaurarChaves, type FotoDasChaves } from "./helpers/cobranca";
+import { criarPessoa, db, diasAtras, entrar, fotografarChaves, inserir, restaurarChaves, type FotoDasChaves } from "./helpers/cobranca";
 import { expect, test } from "./helpers/test";
 
 const EVIDENCIA = "evidence/tour-e-carregamento";
@@ -140,6 +141,39 @@ test("Plano e cobrança nos dois temas e no celular, sem rolagem lateral", async
     expect(sobra, nome).toBeLessThanOrEqual(0);
     await page.screenshot({ path: `${EVIDENCIA}/30-plano-${nome}.png`, fullPage: true });
   }
+});
+
+test("com o plano vencido, o aviso abre ao entrar e, fechado, deixa consultar", async ({ page }) => {
+  const suspende = await db.rpc("fn_suspender_organizacao", {
+    p_org: org, p_kind: "cobranca", p_motivo: "e2e: teste vencido", p_ator: pessoa.id,
+  });
+  if (suspende.error) throw suspende.error;
+  const vence = await db.from("cobranca_assinaturas")
+    .update({ estado: "em_atraso", trial_ate: diasAtras(20), vencida_desde: diasAtras(20) }).eq("organization_id", org);
+  if (vence.error) throw vence.error;
+
+  await entrar(page, pessoa.email);
+  const aviso = page.getByRole("dialog", { name: "Seu plano está expirado" });
+  await expect(aviso).toBeVisible();
+  await expect(page.getByTestId("tour-de-boas-vindas")).toHaveCount(0);
+  await page.screenshot({ path: `${EVIDENCIA}/40-plano-expirado-ao-entrar.png` });
+
+  await page.keyboard.press("Escape");
+  await expect(aviso).toHaveCount(0);
+  // Trocar de tela pelo menu não reabre.
+  await page.locator('nav a[href="/app/kanban"]').first().click();
+  await page.waitForURL("**/app/kanban**");
+  await expect(page.locator("main [data-esqueleto]")).toHaveCount(0, { timeout: 15_000 });
+  await expect(aviso).toHaveCount(0);
+
+  // Uma nova entrada reabre, e o botão leva à renovação, onde ele não atrapalha.
+  await page.goto("/app/inbox");
+  await expect(aviso).toBeVisible();
+  await aviso.getByRole("link", { name: "Renovar ou contratar um plano" }).click();
+  await page.waitForURL("**/app/settings/billing");
+  await page.reload();
+  await expect(page.getByRole("heading", { name: "Plano e cobrança" })).toBeVisible();
+  await expect(aviso).toHaveCount(0);
 });
 
 test("o ícone da aba responde nos endereços que os navegadores procuram", async ({ page }) => {

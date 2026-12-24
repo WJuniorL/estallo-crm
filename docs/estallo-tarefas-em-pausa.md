@@ -24,7 +24,7 @@ As capturas dos testes locais mostram o bloqueio no computador em `evidence/cobr
 2. **Depois dos 5 dias, modo somente leitura.** Nenhum dado é excluído: conversas, mensagens, leads, contatos, funis, etapas, automações, agentes de IA e configurações ficam preservados e consultáveis.
 3. **Desconectar automaticamente todos os canais**, inclusive os números de WhatsApp. O histórico continua disponível.
 4. **Bloquear:** criar/editar/excluir funis e etapas; criar/editar/executar automações; enviar ou receber mensagens pelos canais desconectados; enviar mensagem ao assistente de IA; criar/editar/usar agentes de IA; cadastrar/editar/movimentar leads; conectar canal novo; qualquer recurso que gaste créditos de IA; qualquer outra ação que crie, modifique ou exclua dados. Automações e agentes existentes têm a execução suspensa.
-5. **Modal** sempre que a pessoa tentar uma ação restrita:
+5. **Modal** ao entrar no sistema (decisão do dono, 24/12/2026) e sempre que a pessoa tentar uma ação restrita:
    - Título: "Seu plano está expirado"
    - Mensagem: "Sua assinatura não está ativa. Seus dados continuam armazenados com segurança, mas, para voltar a utilizar todas as funcionalidades da plataforma, é necessário renovar sua assinatura ou contratar um novo plano."
    - Botão principal: "Renovar ou contratar um plano", levando à página de contratação/renovação.

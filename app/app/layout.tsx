@@ -246,7 +246,7 @@ export default async function AppLayout({ children }: { children: React.ReactNod
               <ReavaliaConexoes />
               {faixa !== null && <FaixaDaCobranca faixa={faixa} fuso={orgFuso} />}
               {semCoins && activeOrg && <FaixaSemCoins admin={roleAtLeast(activeOrg.role, "admin")} />}
-              <ModalPlanoExpirado somenteLeitura={somenteLeitura} />
+              <ModalPlanoExpirado somenteLeitura={somenteLeitura} emSuporte={!!user.support} />
             </FaixasDoTopo>
             {needsMfaGate ? (
               // Gate always mounted for MFA-required roles; it latches the blocking

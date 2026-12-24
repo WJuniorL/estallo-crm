@@ -6,6 +6,7 @@ import { useEffect, useState } from "react";
 import { LINK_DE_SUPORTE } from "@/lib/branding";
 import { traduzir } from "@/lib/i18n/dicionario";
 import { IDIOMA_PADRAO, idiomaDelNavegador, type Idioma } from "@/lib/i18n/idiomas";
+import { ehErroDeVersaoAntiga, podeRecarregarPorVersaoAntiga } from "@/lib/ui/versao-antiga";
 
 export default function GlobalError({
   error,
@@ -24,6 +25,7 @@ export default function GlobalError({
 
   useEffect(() => {
     Sentry.captureException(error);
+    if (podeRecarregarPorVersaoAntiga(error)) window.location.reload();
   }, [error]);
 
   return (
@@ -121,7 +123,7 @@ export default function GlobalError({
             </a>
             <button
               type="button"
-              onClick={() => reset()}
+              onClick={() => (ehErroDeVersaoAntiga(error) ? window.location.reload() : reset())}
               style={{
                 padding: "0.5rem 1rem",
                 border: "1px solid #1c1917",

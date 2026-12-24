@@ -11,10 +11,10 @@ const HORA = 3_600_000;
 const ha = (horas: number) => new Date(AGORA.getTime() - horas * HORA);
 const em = (horas: number) => new Date(AGORA.getTime() + horas * HORA);
 
-const ATIVA: OrgNaRegua = { status: "active", suspendedKind: null };
-const SUSPENSA_POR_COBRANCA: OrgNaRegua = { status: "suspended", suspendedKind: "cobranca" };
-const SUSPENSA_ADMINISTRATIVA: OrgNaRegua = { status: "suspended", suspendedKind: "administrativa" };
-const REDIGIDA: OrgNaRegua = { status: "redacted", suspendedKind: "cobranca" };
+const ATIVA: OrgNaRegua = { status: "active", suspendedKind: null, suspendedAt: null };
+const SUSPENSA_POR_COBRANCA: OrgNaRegua = { status: "suspended", suspendedKind: "cobranca", suspendedAt: ha(24 * 15) };
+const SUSPENSA_ADMINISTRATIVA: OrgNaRegua = { status: "suspended", suspendedKind: "administrativa", suspendedAt: ha(24) };
+const REDIGIDA: OrgNaRegua = { status: "redacted", suspendedKind: "cobranca", suspendedAt: ha(24) };
 
 function a(p: Partial<AssinaturaNaRegua> = {}): AssinaturaNaRegua {
   return {
@@ -132,6 +132,22 @@ describe("o tipo da suspensão manda", () => {
     expect(decidir(divida, SUSPENSA_POR_COBRANCA).acao).toEqual({
       tipo: "avisar", aviso: "suspensa", debitoDesde: ha(24 * 7), data: ha(24 * 20), origem: "atraso",
     });
+  });
+
+  it("⭐ suspensa por cobrança: no máximo 4 lembretes, rodando de hora em hora por um ano", () => {
+    const suspensaEm = AGORA.getTime();
+    const org: OrgNaRegua = { ...SUSPENSA_POR_COBRANCA, suspendedAt: new Date(suspensaEm) };
+    let ultimo = new Date(suspensaEm + 1_000); // o e-mail da própria suspensão
+    const dias: number[] = [];
+    for (let h = 1; h <= 24 * 365; h++) {
+      const agora = new Date(suspensaEm + h * HORA);
+      const x = a({ estado: "em_atraso", vencidaDesde: ha(24 * 5), ultimoAviso: "suspensa", ultimoAvisoEm: ultimo });
+      if (decidirRegua(x, org, agora).acao.tipo === "avisar") {
+        ultimo = agora;
+        dias.push(Math.floor(h / 24));
+      }
+    }
+    expect(dias).toEqual([7, 14, 21, 28]);
   });
 
   it("⭐ suspensão administrativa: nem reativa, nem avisa", () => {

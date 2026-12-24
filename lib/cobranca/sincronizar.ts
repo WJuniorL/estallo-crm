@@ -291,11 +291,11 @@ export async function aplicarRegua(
   if (!linha) return "nada";
   const { data: orgLida, error: erroDaOrg } = await admin
     .from("organizations")
-    .select("status, suspended_kind, locale, timezone")
+    .select("status, suspended_kind, suspended_at, locale, timezone")
     .eq("id", orgId)
     .maybeSingle();
   if (erroDaOrg) throw new Error(`cobranca: leitura da empresa falhou (${erroDaOrg.code ?? "sem_codigo"})`);
-  const org = orgLida as { status: string; suspended_kind: string | null; locale: string | null; timezone: string | null } | null;
+  const org = orgLida as { status: string; suspended_kind: string | null; suspended_at: string | null; locale: string | null; timezone: string | null } | null;
   if (!org) return "nada";
 
   const decisao = decidirRegua(
@@ -310,7 +310,7 @@ export async function aplicarRegua(
       ultimoAviso: linha.ultimo_aviso,
       ultimoAvisoEm: emData(linha.ultimo_aviso_em),
     },
-    { status: org.status, suspendedKind: org.suspended_kind },
+    { status: org.status, suspendedKind: org.suspended_kind, suspendedAt: org.suspended_at ? new Date(org.suspended_at) : null },
     agora,
   );
 

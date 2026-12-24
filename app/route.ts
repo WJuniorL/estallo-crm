@@ -6,7 +6,7 @@ import { NextResponse } from "next/server";
 import { createClient } from "@/lib/supabase/server";
 
 /**
- * A página inicial pública: a landing da Estallo (`public/landing.html`),
+ * A página inicial pública: a landing da Estallo (`public/landing.html`, com os arquivos dela em `public/landing/`),
  * servida inteira, sem o layout do app. Quem tem sessão confirmada pelo
  * servidor (`getUser()`, nunca `getSession()`) segue direto para o painel.
  * A landing leva a `/login`, `/legal/privacy` e `/legal/terms` — o revisor da
@@ -14,7 +14,7 @@ import { createClient } from "@/lib/supabase/server";
  */
 export const dynamic = "force-dynamic";
 
-// ponytail: lido a cada request (77 KB, cache do SO); cachear em memória se aparecer no perfil
+// ponytail: lido a cada request (50 KB, cache do SO); cachear em memória se aparecer no perfil
 export async function GET() {
   const supabase = await createClient();
   const {

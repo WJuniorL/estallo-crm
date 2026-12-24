@@ -228,10 +228,16 @@ test("toda página de ajuste tem o caminho de volta e as mesmas margens", async 
       page.getByRole("navigation", { name: "Caminho" }).getByRole("link", { name: "Configurações" }),
       `${nome} sem o caminho de volta`,
     ).toHaveAttribute("href", /^\/app\/settings(\?aba=\w+)?$/);
-    margens[nome] = await titulo.evaluate((h1) => {
-      const r = h1.closest("header")!.parentElement!.getBoundingClientRect();
-      return `${Math.round(r.left)}–${Math.round(r.right)}`;
-    });
+    // Tela larga pega largura máxima diferente; tela estreita pega margem interna a mais.
+    const medir = () =>
+      titulo.evaluate((h1) => {
+        const r = h1.closest("header")!.parentElement!.getBoundingClientRect();
+        return `${Math.round(r.left)}–${Math.round(r.right)}`;
+      });
+    margens[nome] = await medir();
+    await page.setViewportSize({ width: 390, height: 900 });
+    margens[nome] += ` | ${await medir()}`;
+    await page.setViewportSize({ width: 1440, height: 900 });
     // As demais já saem no retrato, nos dois temas e no celular.
     if (["departamentos", "convidar", "permissoes", "automacoes", "conversoes", "meta-ads"].includes(nome)) {
       await page.screenshot({ path: path.join(EVIDENCIA, `margens-${nome}.png`), fullPage: true });

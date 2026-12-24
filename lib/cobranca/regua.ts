@@ -21,6 +21,8 @@ const JANELA_DO_AVISO_FINAL_MS = 2 * DIA_MS;
 const ANTECEDENCIA_DO_FIM_DO_TESTE_MS = 3 * DIA_MS;
 /** Suspensa e ainda devendo: um lembrete por semana, com o caminho para pagar no e-mail. */
 const LEMBRETE_DA_SUSPENSAO_MS = 7 * DIA_MS;
+/** Depois destes, silêncio (24/12/2026, decisão do dono): insistir vira spam e derruba a entrega dos outros e-mails. */
+const MAX_LEMBRETES_DA_SUSPENSAO = 4;
 
 export interface AssinaturaNaRegua {
   readonly estado: EstadoDaAssinatura;
@@ -37,6 +39,7 @@ export interface AssinaturaNaRegua {
 export interface OrgNaRegua {
   readonly status: string;
   readonly suspendedKind: string | null;
+  readonly suspendedAt: Date | null;
 }
 
 /** De onde vem a dívida — muda a frase do aviso, nunca a régua. */
@@ -116,9 +119,15 @@ export function decidirRegua(
       // Um e-mail de "suspensa" e silêncio para sempre não recupera receita: um
       // lembrete por semana. `debitoDesde` = agora − 7 d faz a função SQL aceitar
       // o MESMO aviso de novo só quando o anterior é mais velho que isso.
-      const desdeOUltimo = t - (a.ultimoAvisoEm?.getTime() ?? 0);
+      const ultimo = a.ultimoAvisoEm?.getTime() ?? 0;
+      // Sem contador no banco: as semanas entre a suspensão e o último aviso dizem
+      // quantos lembretes já saíram, porque o intervalo entre dois passa sempre de 7 d.
+      // Sem a data da suspensão não dá para contar, e aí não se insiste.
+      const jaLembrou = org.suspendedAt
+        ? Math.floor((ultimo - org.suspendedAt.getTime()) / LEMBRETE_DA_SUSPENSAO_MS)
+        : MAX_LEMBRETES_DA_SUSPENSAO;
       return decisao(
-        desdeOUltimo > LEMBRETE_DA_SUSPENSAO_MS
+        t - ultimo > LEMBRETE_DA_SUSPENSAO_MS && jaLembrou < MAX_LEMBRETES_DA_SUSPENSAO
           ? { tipo: "avisar", aviso: "suspensa", debitoDesde: new Date(t - LEMBRETE_DA_SUSPENSAO_MS), data: debito, origem }
           : NADA,
       );

@@ -181,7 +181,8 @@ describe("0743 — LGPD", () => {
     await pool.query("update contacts set is_anonymized = true, anonymized_at = now() where id = $1", [c]);
     const { rows } = await pool.query("select * from automation_rule_runs where id = $1", [viva]);
     const x = rows[0];
-    expect(JSON.stringify(x)).not.toContain("123");
+    // O texto, não "123": a linha traz UUIDs aleatórios, e um deles pode conter "123".
+    expect(JSON.stringify(x)).not.toContain("meu cpf");
     expect(JSON.stringify(x)).not.toContain("Bia");
     expect(x.status).toBe("cancelled");
     expect(x.cancel_reason).toBe("lgpd_anonimizado");

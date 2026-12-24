@@ -1,14 +1,14 @@
 /**
  * O CARTÃO DO GOOGLE ADS SEM AS CREDENCIAIS DA INSTALAÇÃO.
  *
- * `googleAdsEstaConfigurado` e `faltaParaConectarOGoogleAds` entraram na main
+ * `googleAdsEstaConfigurado` entrou na main
  * (#1165) sem nenhum chamador — medido: `git grep` fora de `config.ts` vazio.
  * O cartão mostrava "Conectar com Google" numa instalação sem as três
  * variáveis, e o clique terminava em `google_ads_nao_configurado`; o
  * fragmento de release prometia o contrário ("o botão não aparece").
  *
- * Os casos testam o PAR (sem credencial → sem botão E com o que falta; com
- * credencial → o botão), e o último amarra a PÁGINA às duas funções: um
+ * Os casos testam o PAR (sem credencial → sem botão E com o caminho do suporte; com
+ * credencial → o botão), e o último amarra a PÁGINA à função: um
  * `configurado` cravado em `true` no call site passaria nos dois primeiros.
  */
 import fs from "node:fs";
@@ -44,20 +44,18 @@ function linksDeConectar(container: HTMLElement): Element[] {
 }
 
 describe("cartão do Google Ads", () => {
-  it("sem as credenciais: nenhum link de conectar, e diz o que falta pelo nome", () => {
+  it("sem as credenciais: nenhum link de conectar, manda ao suporte e não cita variável de servidor", () => {
     const { container } = render(
       <FormularioDeConversoesGoogle
         estado={SEM_CONEXAO}
         idioma="pt-BR"
         configurado={false}
-        falta={["GOOGLE_ADS_DEVELOPER_TOKEN", "GOOGLE_ADS_OAUTH_CLIENT_SECRET"]}
       />,
     );
     expect(linksDeConectar(container)).toHaveLength(0);
-    expect(screen.getByTestId("google-ads-nao-configurado")).toBeTruthy();
-    const falta = screen.getByTestId("google-ads-o-que-falta").textContent ?? "";
-    expect(falta).toContain("GOOGLE_ADS_DEVELOPER_TOKEN");
-    expect(falta).toContain("GOOGLE_ADS_OAUTH_CLIENT_SECRET");
+    const aviso = screen.getByTestId("google-ads-nao-configurado").textContent ?? "";
+    expect(aviso).toContain("suporte");
+    expect(aviso).not.toContain("GOOGLE_ADS_");
   });
 
   it("sem as credenciais e JÁ conectada antes: nem o formulário nem o reconectar aparecem", () => {
@@ -66,7 +64,6 @@ describe("cartão do Google Ads", () => {
         estado={{ ...SEM_CONEXAO, temRefreshToken: true, customerId: "1234567890" }}
         idioma="pt-BR"
         configurado={false}
-        falta={["GOOGLE_ADS_DEVELOPER_TOKEN"]}
       />,
     );
     expect(linksDeConectar(container)).toHaveLength(0);
@@ -75,18 +72,17 @@ describe("cartão do Google Ads", () => {
 
   it("com as credenciais: o botão de conectar aparece", () => {
     const { container } = render(
-      <FormularioDeConversoesGoogle estado={SEM_CONEXAO} idioma="pt-BR" configurado falta={[]} />,
+      <FormularioDeConversoesGoogle estado={SEM_CONEXAO} idioma="pt-BR" configurado />,
     );
     expect(linksDeConectar(container)).toHaveLength(1);
     expect(screen.queryByTestId("google-ads-nao-configurado")).toBeNull();
   });
 
-  it("a página passa as duas funções da config — não um valor cravado", () => {
+  it("a página passa a função da config — não um valor cravado", () => {
     const fonte = fs.readFileSync(
       path.join(__dirname, "..", "..", "app", "app", "settings", "conversoes", "page.tsx"),
       "utf8",
     );
     expect(fonte).toMatch(/configurado=\{googleAdsEstaConfigurado\(estadoGoogle.api\)\}/);
-    expect(fonte).toMatch(/falta=\{faltaParaConectarOGoogleAds\(estadoGoogle.api\)\}/);
   });
 });

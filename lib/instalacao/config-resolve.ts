@@ -4,8 +4,7 @@
  * Puro de propósito: não fala com banco, não lê `process.env` e não decifra
  * nada. Recebe o estado já resolvido das duas camadas e decide — o que permite
  * exercitar a regra inteira sem Postgres, e mantém o módulo que fala com o
- * banco livre de regra de negócio. Mesma separação de `lib/branding/resolve.ts`
- * e `lib/branding/instalacao.ts`.
+ * banco livre de regra de negócio.
  *
  * A doutrina é a da marca (0155), generalizada: **o banco está ACIMA do `.env`,
  * e o `.env` é semente e piso de rollback.** O `agent.sh` do kit, em falha de

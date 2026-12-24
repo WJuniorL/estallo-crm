@@ -9,6 +9,7 @@ import * as Menu from "@radix-ui/react-popover";
 import { keepPreviousData, useQuery } from "@tanstack/react-query";
 import { type ReactNode, useId, useMemo, useRef, useState } from "react";
 
+import { useFotoDaPessoa } from "@/hooks/team/useFotoDaPessoa";
 import { useT } from "@/hooks/i18n/useT";
 import { apiClient } from "@/lib/api/client";
 import {
@@ -196,10 +197,20 @@ const trilha = (id: string) => [...id].reduce((s, c) => s + c.charCodeAt(0), 0) 
 
 export function Pessoa({ id, nome }: { id: string | null; nome?: string | null }) {
   const t = useT();
+  const foto = useFotoDaPessoa(id);
   const texto = id ? (nome ?? t("Pessoa sem nome")) : t("Sem responsável");
   return (
     <div className="person">
-      <span className={`avatar a${id ? trilha(id) : 0}`}>{id ? iniciais(texto) : "—"}</span>
+      <span className={`avatar a${id ? trilha(id) : 0}`}>
+        {foto ? (
+          // eslint-disable-next-line @next/next/no-img-element
+          <img src={foto} alt="" />
+        ) : id ? (
+          iniciais(texto)
+        ) : (
+          "—"
+        )}
+      </span>
       <span>{texto}</span>
     </div>
   );

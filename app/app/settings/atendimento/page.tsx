@@ -24,12 +24,23 @@ import { routingConfigSchema } from "@/lib/schemas";
 import { createClient } from "@/lib/supabase/server";
 import { loadChannelRoutingSettings } from "@/lib/routing/channel-policies";
 import { configAssinatura } from "@/lib/messaging/assinatura";
+import {
+  NaSecao,
+  PaginaDeConfiguracao,
+  type SecaoDaPagina,
+} from "@/components/configuracoes/PaginaDeConfiguracao";
 import { AssinaturaForm } from "./_assinatura-form";
 import { ChannelRoutingForm } from "./_channels-form";
 import { AtendimentoForm } from "./_form";
-import { traduzir } from "@/lib/i18n/dicionario";
 
 export const dynamic = "force-dynamic";
+
+const SECOES: readonly SecaoDaPagina[] = [
+  { id: "distribuicao", rotulo: "Distribuição", icone: "distribuicao" },
+  { id: "ia", rotulo: "IA e equipe", icone: "ia" },
+  { id: "numeros", rotulo: "Números", icone: "numeros" },
+  { id: "assinatura", rotulo: "Assinatura", icone: "assinatura" },
+];
 
 export default async function AtendimentoSettingsPage() {
   const user = await requireAuth();
@@ -52,31 +63,35 @@ export default async function AtendimentoSettingsPage() {
   };
   // `.catch(...)`: config antiga ou corrompida no jsonb não pode derrubar a
   // tela que serve justamente para consertá-la.
-  const routing = routingConfigSchema.catch(routingConfigSchema.parse({})).parse(settings.routing ?? {});
-  const idioma = user.idioma;
+  const routing = routingConfigSchema
+    .catch(routingConfigSchema.parse({}))
+    .parse(settings.routing ?? {});
   const channels = await loadChannelRoutingSettings(supabase, activeOrg.orgId);
   const assinatura = configAssinatura(settings);
-  const assinaturaInicial = { humanos: assinatura.humanos, ia: assinatura.ia, nome_ia: assinatura.nomeIa };
+  const assinaturaInicial = {
+    humanos: assinatura.humanos,
+    ia: assinatura.ia,
+    nome_ia: assinatura.nomeIa,
+  };
 
   return (
-    <div className="flex h-full flex-col gap-6 overflow-y-auto p-6">
-      <header>
-        <h1 className="es-page-title">
-          {traduzir("Distribuição de atendimento", idioma)}
-        </h1>
-        <p className="max-w-2xl text-sm text-muted-foreground">
-          {traduzir(
-            "Quem recebe cada cliente novo e o que cada atendente vê. As duas escolhas andam juntas: distribuir sem restringir deixa todos verem a carteira dos colegas; restringir sem distribuir deixa o funil de cada um vazio.",
-            idioma,
-          )}
-        </p>
-      </header>
-
+    <PaginaDeConfiguracao
+      titulo="Distribuição de atendimento"
+      descricao="Quem recebe cada cliente novo, o que cada atendente vê e como a IA divide o trabalho com a equipe."
+      secoes={SECOES}
+    >
       <AtendimentoForm
-        initial={{ ...routing, visibility_mode: settings.visibility_mode ?? DEFAULT_VISIBILITY_MODE }}
+        initial={{
+          ...routing,
+          visibility_mode: settings.visibility_mode ?? DEFAULT_VISIBILITY_MODE,
+        }}
       />
-      <ChannelRoutingForm initial={channels} />
-      <AssinaturaForm initial={assinaturaInicial} />
-    </div>
+      <NaSecao id="numeros">
+        <ChannelRoutingForm initial={channels} />
+      </NaSecao>
+      <NaSecao id="assinatura">
+        <AssinaturaForm initial={assinaturaInicial} />
+      </NaSecao>
+    </PaginaDeConfiguracao>
   );
 }

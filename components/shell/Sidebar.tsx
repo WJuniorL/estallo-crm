@@ -13,7 +13,6 @@ import { useFunisFixados } from "@/hooks/kanban/useFunisFixados";
 import { DEFAULT_APP_NAME } from "@/lib/branding";
 import { CENTRAL_HREF, central, sidebarGroups } from "@/lib/navigation/registry";
 import { Gear, PushPin } from "@/lib/ui/icons";
-import { cn } from "@/lib/utils";
 
 /** Ordem do protótipo do dono; o que entrar no menu e não estiver aqui vai para o fim. */
 const ORDEM = [

@@ -27,7 +27,7 @@ const DESCRICAO = "O freio único do passo em que a IA escolhe entre as opções
 // Falhar ABERTO na informação: com a leitura falhando, mostrar LIGADO seria a
 // tela afirmar um estado que ela não leu — e a empresa pode ter desligado.
 const ERRO_DE_LEITURA =
-  "Não consegui ler agora o estado deste interruptor. Enquanto ele não puder ser lido, nenhum passo a IA decide consulta o modelo. Recarregue a página; se continuar, avise quem cuida da instalação.";
+  "Não consegui ler agora o estado deste interruptor. Enquanto ele não puder ser lido, nenhum passo a IA decide consulta o modelo. Recarregue a página; se continuar, fale com o suporte.";
 
 export default async function AutomacoesSettingsPage() {
   const user = await requireAuth();

@@ -35,11 +35,9 @@ export default async function TrunkSettingsPage() {
         <h1 className="es-page-title">{traduzir("Trunk SIP", idioma)}</h1>
         <p className="text-sm text-muted-foreground">
           {traduzir(
-            "Credenciais de registro do seu provedor SIP (Asterisk/AudioSocket). Depois de salvar, aplique o bloco abaixo em",
+            "Credenciais de registro do seu provedor SIP. Depois de salvar, fale com o suporte para ativar o tronco.",
             idioma,
-          )}{" "}
-          <code>asterisk/pjsip.conf</code>{" "}
-          {traduzir("na VPS — a aplicação ainda é manual.", idioma)}
+          )}
         </p>
       </header>
       <TrunkSettingsClient initialData={(data as TrunkSettingsRow | null) ?? null} canWrite={canWrite} />

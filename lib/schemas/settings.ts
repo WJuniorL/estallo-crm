@@ -50,13 +50,6 @@ export const profileSchema = z.object({
   full_name: z.string().min(1).max(120).nullable().optional(),
   locale: z.enum([...LOCALES, SEM_PREFERENCIA_DE_IDIOMA]),
   timezone: z.string().min(1).max(64),
-  avatar_url: z
-    .string()
-    .url()
-    .max(2048)
-    .nullable()
-    .optional()
-    .or(z.literal("").transform(() => null)),
 });
 export type ProfileInput = z.infer<typeof profileSchema>;
 

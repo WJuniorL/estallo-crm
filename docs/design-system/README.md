@@ -49,6 +49,7 @@ Este conjunto aplica o Brand System ao CRM, sob a doutrina de `CLAUDE.md`. Specs
 | [23 — Notificações, Inbox e composer](23-notificacoes-e-inbox.md)            | Sino, Central, toasts, bolhas e composer             |
 | [26 — Bordas de interação](26-bordas-de-interacao.md)                        | Hover e foco: onde há e onde não há borda            |
 | [27 — Carregamento](27-carregamento.md)                                      | Esqueleto, aba imediata e botão ocupado              |
+| [28 — Páginas de Configurações](28-paginas-de-configuracao.md)                | Índice de seções, grupos, linhas e largura           |
 | [Fluxos de tela](screen-flow/README.md)                                      | Jornadas, estados e acessibilidade                   |
 
 ## Implementação e escopo atual

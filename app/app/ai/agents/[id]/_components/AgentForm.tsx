@@ -925,7 +925,7 @@ export function AgentForm(props: Props) {
                   min={0}
                   max={60}
                   step={1}
-                  placeholder={t("Vazio = padrão da instalação")}
+                  placeholder={t("Vazio = padrão do sistema")}
                   value={
                     form.inbound_debounce_ms === null
                       ? ""
@@ -947,7 +947,7 @@ export function AgentForm(props: Props) {
                 />
                 <p className="text-xs text-muted-foreground">
                   {t(
-                    "Mensagens do mesmo contato dentro desse tempo viram uma resposta só. Vazio usa a janela padrão da instalação (máximo 60 segundos).",
+                    "Mensagens do mesmo contato dentro desse tempo viram uma resposta só. Vazio usa a janela padrão do sistema (máximo 60 segundos).",
                   )}
                 </p>
               </div>

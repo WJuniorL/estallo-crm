@@ -326,7 +326,7 @@ const DA_EMPRESA: RecursoOpcional[] = [
     nivel: "organizacao",
     padrao: "desligado",
     quemDecide: "manager",
-    href: "/app/settings/atendimento",
+    href: "/app/settings/atendimento?secao=ia",
     ler: peloSettings((s) => conversaFicaComQuemAtendeu(s)),
   },
   {
@@ -336,7 +336,7 @@ const DA_EMPRESA: RecursoOpcional[] = [
     nivel: "organizacao",
     padrao: "desligado",
     quemDecide: "manager",
-    href: "/app/settings/atendimento",
+    href: "/app/settings/atendimento?secao=ia",
     ler: peloSettings((s) => typeof objeto(s.routing)?.handoff_return_after_minutes === "number"),
   },
   {
@@ -356,7 +356,7 @@ const DA_EMPRESA: RecursoOpcional[] = [
     nivel: "organizacao",
     padrao: "desligado",
     quemDecide: "manager",
-    href: "/app/settings/atendimento",
+    href: "/app/settings/atendimento?secao=assinatura",
     ler: peloSettings((s) => {
       const c = configAssinatura(s);
       return c.humanos || c.ia;
@@ -439,16 +439,6 @@ const DA_EMPRESA: RecursoOpcional[] = [
     ler: varia,
   },
   {
-    id: "protecao_de_envio",
-    nome: "Proteção de envio por número",
-    oQueFaz: "Janelas de resposta e de disparo, ritmo, teto diário, envio aos domingos e aquecimento de cada número.",
-    nivel: "organizacao",
-    padrao: "varia",
-    quemDecide: "admin",
-    href: "/app/connections",
-    ler: varia,
-  },
-  {
     id: "grupos_na_inbox",
     nome: "Grupos na caixa de entrada",
     oQueFaz: "Em cada número, escolhe quais grupos do WhatsApp aparecem nas conversas.",
@@ -471,7 +461,7 @@ const DA_EMPRESA: RecursoOpcional[] = [
   {
     id: "voz_da_empresa",
     nome: "Chamada de voz da empresa",
-    oQueFaz: "A empresa aceita o risco e liga a chamada de voz pelo WhatsApp, se o servidor oferecer.",
+    oQueFaz: "A empresa aceita o risco e liga a chamada de voz pelo WhatsApp.",
     nivel: "organizacao",
     padrao: "desligado",
     quemDecide: "admin",
@@ -480,7 +470,7 @@ const DA_EMPRESA: RecursoOpcional[] = [
   {
     id: "tronco_sip",
     nome: "Tronco SIP",
-    oQueFaz: "As credenciais do provedor de telefonia da empresa, se o servidor tiver telefonia.",
+    oQueFaz: "As credenciais do provedor de telefonia da empresa.",
     nivel: "organizacao",
     padrao: "desligado",
     quemDecide: "admin",
@@ -494,7 +484,7 @@ const DA_EMPRESA: RecursoOpcional[] = [
     padrao: "desligado",
     quemDecide: "admin",
     // A chave mora em `map_provider_credentials`, e esta lista não lê chave: o estado fica na tela.
-    href: "/app/settings/tenant",
+    href: "/app/settings/tenant?secao=mapas",
   },
   {
     id: "teto_de_gasto",
@@ -512,12 +502,12 @@ const DA_EMPRESA: RecursoOpcional[] = [
     nivel: "organizacao",
     padrao: "varia",
     quemDecide: "admin",
-    href: "/app/settings/tenant",
+    href: "/app/settings/tenant?secao=menu",
   },
   {
     id: "propostas_da_empresa",
     nome: "Proposta comercial da empresa",
-    oQueFaz: "Com o módulo do servidor ligado, a empresa liga as propostas para si.",
+    oQueFaz: "A empresa liga as propostas comerciais para a equipe dela.",
     nivel: "organizacao",
     padrao: "desligado",
     quemDecide: "manager",
@@ -613,7 +603,7 @@ export const ROTULO_DO_ESTADO: Record<EstadoDoRecurso, string> = {
 };
 
 export const ROTULO_DE_QUEM_DECIDE: Record<QuemDecide, string> = {
-  dono_do_servidor: "Quem administra o servidor",
+  dono_do_servidor: "Equipe Estallo",
   admin: "Administrador da empresa",
   manager: "Gerente ou administrador",
 };

@@ -54,7 +54,7 @@ test.describe.configure({ timeout: 90_000 });
 test.describe("moeda da organização", () => {
   test.afterEach(async ({ page }) => {
     // Devolve o padrão para não vazar estado a outros specs do mesmo banco.
-    await page.goto("/app/settings/tenant");
+    await page.goto("/app/settings/tenant?secao=regiao");
     const moeda = page.locator("#currency");
     if (await moeda.isVisible().catch(() => false)) {
       await moeda.click();
@@ -66,7 +66,7 @@ test.describe("moeda da organização", () => {
 
   test("mudar para peso mexicano persiste depois de recarregar", async ({ page }) => {
     await loginAdmin(page);
-    await page.goto("/app/settings/tenant");
+    await page.goto("/app/settings/tenant?secao=regiao");
 
     const moeda = page.locator("#currency");
     await expect(moeda).toBeVisible();
@@ -96,7 +96,7 @@ test.describe("moeda da organização", () => {
     await loginAdmin(page);
 
     // Precondição: a organização precisa estar em MXN para este produto herdar.
-    await page.goto("/app/settings/tenant");
+    await page.goto("/app/settings/tenant?secao=regiao");
     await page.locator("#currency").click();
     await page.getByRole("option", { name: /^MXN/ }).click();
     await page.getByRole("button", { name: "Salvar", exact: true }).click();

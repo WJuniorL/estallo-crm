@@ -14,6 +14,7 @@ import { ok, fail } from "@/lib/api/wrappers";
 import { requireRole } from "@/lib/auth/require-role";
 import { createClient } from "@/lib/supabase/server";
 import { createAdminClient } from "@/lib/supabase/admin";
+import { fotoDoUsuario } from "@/lib/users/foto-do-usuario";
 import { isServiceRoleConfigured } from "@/lib/audit";
 
 export const dynamic = "force-dynamic";
@@ -31,6 +32,7 @@ interface MembershipRow {
 interface MemberDto extends MembershipRow {
   email: string | null;
   full_name: string | null;
+  avatar_url: string | null;
   last_sign_in_at: string | null;
 }
 
@@ -65,6 +67,7 @@ export async function GET(_req: NextRequest): Promise<Response> {
       ...m,
       email: null,
       full_name: null,
+      avatar_url: null,
       last_sign_in_at: null,
     }));
     return ok(degraded, { requestId });
@@ -79,6 +82,7 @@ export async function GET(_req: NextRequest): Promise<Response> {
         ...m,
         email: u?.email ?? null,
         full_name: (u?.user_metadata?.full_name as string | undefined) ?? null,
+        avatar_url: fotoDoUsuario(m.user_id, u?.user_metadata),
         last_sign_in_at: u?.last_sign_in_at ?? null,
       };
     }),

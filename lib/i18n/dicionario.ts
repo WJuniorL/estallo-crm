@@ -325,7 +325,7 @@ export const DICIONARIO: Traducoes = {
   "Seções de conversões": { es: "Secciones de conversiones" },
   "Não consegui ler o histórico agora. Atualize a página em instantes.": { es: "No pude leer el historial ahora. Actualiza la página en unos instantes." },
   "Não consegui ler o diagnóstico agora. Atualize a página em instantes.": { es: "No pude leer el diagnóstico ahora. Actualiza la página en unos instantes." },
-  "Instalação sem credenciais do Google Ads": { es: "Instalación sin credenciales de Google Ads" },
+  "Google Ads indisponível": { es: "Google Ads no disponible" },
   "Quem instalou o sistema precisa configurar GOOGLE_ADS_OAUTH_CLIENT_ID e GOOGLE_ADS_OAUTH_CLIENT_SECRET. Até lá, nada é enviado ao Google.": { es: "Quien instaló el sistema debe configurar GOOGLE_ADS_OAUTH_CLIENT_ID y GOOGLE_ADS_OAUTH_CLIENT_SECRET. Hasta entonces, no se envía nada a Google." },
   "Conta Google não conectada": { es: "Cuenta de Google no conectada" },
   "Clique em Conectar com Google e informe o Customer ID da conta de anúncios.": { es: "Haz clic en Conectar con Google e indica el Customer ID de la cuenta de anuncios." },
@@ -353,10 +353,7 @@ export const DICIONARIO: Traducoes = {
   "Cria a ação de conversão na sua conta do Google Ads": {
     es: "Crea la acción de conversión en tu cuenta de Google Ads",
   },
-  "Criar direto no Google exige o developer token do Google Ads nesta instalação e a conta reconectada. Enquanto isso, cole o ID da ação.":
-    {
-      es: "Crear directamente en Google requiere el developer token de Google Ads en esta instalación y la cuenta reconectada. Mientras tanto, pega el ID de la acción.",
-    },
+  "Criar direto no Google ainda não está disponível para esta conta. Enquanto isso, cole o ID da ação.": { es: "Crear directo en Google todavía no está disponible para esta cuenta. Mientras tanto, pega el ID de la acción." },
   "Criar no Google": { es: "Crear en Google" },
   "Saúde da integração com o Google Ads": { es: "Estado de la integración con Google Ads" },
   Problema: { es: "Problema" },
@@ -918,7 +915,7 @@ export const DICIONARIO: Traducoes = {
       es: "Lo que este servidor necesita saber para funcionar. Lo que puedas cambiar aquí surte efecto al instante, sin tocar el servidor.",
     },
   "Modo administrador": { es: "Modo administrador" },
-  "Configurar este servidor": { es: "Configurar este servidor" },
+  "Administrar a plataforma": { es: "Administrar la plataforma" },
   "Não configurado": { es: "Sin configurar" },
   "Definido aqui nesta tela": { es: "Definido aquí, en esta pantalla" },
   "Vem do arquivo de instalação do servidor": {
@@ -1981,10 +1978,21 @@ export const DICIONARIO: Traducoes = {
   "Ações por atendimento (1 a 25)": { es: "Acciones por atención (1 a 25)" },
   "Mensagens anteriores que ele lê": { es: "Mensajes anteriores que lee" },
   "Esperar antes de responder (segundos)": { es: "Esperar antes de responder (segundos)" },
-  "Mensagens do mesmo contato dentro desse tempo viram uma resposta só. Vazio usa a janela padrão da instalação (máximo 60 segundos).": {
-    es: "Los mensajes del mismo contacto dentro de este tiempo se convierten en una sola respuesta. Vacío usa la ventana predeterminada de la instalación (máximo 60 segundos).",
+  "Mensagens do mesmo contato dentro desse tempo viram uma resposta só. Vazio usa a janela padrão do sistema (máximo 60 segundos).": {
+    es: "Los mensajes del mismo contacto dentro de este tiempo se convierten en una sola respuesta. Vacío usa la ventana predeterminada del sistema (máximo 60 segundos).",
   },
-  "Vazio = padrão da instalação": { es: "Vacío = predeterminado de la instalación" },
+  "O envio de conversões para o Google Ads ainda não está disponível. Fale com o suporte para liberar.": { es: "El envío de conversiones a Google Ads todavía no está disponible. Habla con soporte para habilitarlo." },
+  "Fale com o suporte para liberar.": { es: "Habla con soporte para habilitarla." },
+  "A chamada de voz ainda não está disponível na sua conta.": { es: "La llamada de voz todavía no está disponible en tu cuenta." },
+  "Fale com o suporte para liberar esta integração.": { es: "Habla con soporte para habilitar esta integración." },
+  "Integração indisponível agora. Fale com o suporte.": { es: "Integración no disponible ahora. Habla con soporte." },
+  "Credenciais de registro do seu provedor SIP. Depois de salvar, fale com o suporte para ativar o tronco.": { es: "Credenciales de registro de tu proveedor SIP. Después de guardar, habla con soporte para activar el troncal." },
+  "IP público, se o provedor exigir": { es: "IP público, si el proveedor lo exige" },
+  "Enquanto isso, não dá para conectar, reconectar nem excluir os números pareados por QR. Tente de novo em alguns minutos; se continuar, fale com o suporte.": { es: "Mientras tanto, no se puede conectar, reconectar ni eliminar los números vinculados por QR. Vuelve a intentarlo en unos minutos; si continúa, habla con soporte." },
+  "Este link de acesso não funciona mais. Peça outro ou fale com o suporte.": { es: "Este enlace de acceso ya no funciona. Pide otro o habla con soporte." },
+  "A conexão com o Google Ads ainda não está disponível. Fale com o suporte.": { es: "La conexión con Google Ads todavía no está disponible. Habla con soporte." },
+  "O token não foi gravado por uma falha do sistema. Fale com o suporte.": { es: "El token no se guardó por una falla del sistema. Habla con soporte." },
+  "Vazio = padrão do sistema": { es: "Vacío = predeterminado del sistema" },
   "Tamanho máximo desse histórico": { es: "Tamaño máximo de ese historial" },
   "As instruções dele": { es: "Sus instrucciones" },
   "Estilo de resposta": { es: "Estilo de respuesta" },
@@ -2180,7 +2188,7 @@ export const DICIONARIO: Traducoes = {
   "carregando…": { es: "cargando…" },
   Ligada: { es: "Activada" },
   Desligada: { es: "Desactivada" },
-  "— vem da configuração do servidor": { es: "— viene de la configuración del servidor" },
+  "— padrão do sistema": { es: "— predeterminado del sistema" },
   "Ligada por você": { es: "Activada por ti" },
   "Desligada por você": { es: "Desactivada por ti" },
   Custa: { es: "Cuesta" },
@@ -3726,9 +3734,7 @@ export const DICIONARIO: Traducoes = {
   "A IA para de responder ao chegar em": { es: "La IA deja de responder al llegar a" },
   "A parada começa a valer": { es: "La parada entra en vigor" },
   "A parada começa a valer em": { es: "La parada entra en vigor el" },
-  "A proteção de gasto está desligada nesta instalação. O que estiver escolhido aqui não vale até que alguém religue em Recursos opcionais › Comportamento, no Admin.": {
-    es: "La protección de gasto está desactivada en esta instalación. Lo que elijas aquí no tendrá efecto hasta que alguien la vuelva a activar en Recursos opcionales › Comportamiento, dentro de Admin.",
-  },
+  "A proteção de gasto está desligada pela plataforma. O que estiver escolhido aqui não vale enquanto ela não for religada. Fale com o suporte.": { es: "La protección de gasto está desactivada por la plataforma. Lo elegido aquí no vale mientras no se reactive. Habla con soporte." },
   "Comportamento": {
     es: "Comportamiento",
   },
@@ -3833,8 +3839,8 @@ export const DICIONARIO: Traducoes = {
   "Avisamos ao passar de": { es: "Avisamos al pasar de" },
   "Avisar ao chegar em (% do limite)": { es: "Avisar al llegar a (% del límite)" },
   "Avisos que você marcar como resolvidos ficam aqui.": { es: "Los avisos que marques como resueltos quedan aquí." },
-  "Cada linha aqui é uma coisa que está limitando seu agente, e o que fazer a respeito — às vezes você mesmo, às vezes quem cuida da sua instalação.": {
-    es: "Cada línea es algo que limita a tu agente y qué hacer al respecto. A veces te toca a ti; otras, a quien administra tu instalación.",
+  "Cada linha aqui é uma coisa que está limitando seu agente, e o que fazer a respeito — às vezes você mesmo, às vezes o suporte.": {
+    es: "Cada línea es algo que limita a tu agente y qué hacer al respecto. A veces te toca a ti; otras, a soporte.",
   },
   "Cada linha é uma coisa nova que o agente passou a saber, na ordem em que aconteceu.": {
     es: "Cada línea es algo nuevo que el agente aprendió, en el orden en que ocurrió.",
@@ -4003,14 +4009,12 @@ export const DICIONARIO: Traducoes = {
     es: "No hay skills nuevas en el catálogo: ya instalaste todo lo que la plataforma ofrece hoy.",
   },
   "Nenhuma versão publicada ainda": { es: "Todavía no hay versiones publicadas" },
-  'Nesta instalação a proteção só avisa: mesmo com "Parar a IA" escolhido, ela vai continuar respondendo. Quem administra a instalação escolheu assim em Recursos opcionais › Comportamento, no Admin.': {
-    es: "En esta instalación la protección solo avisa: aunque elijas \"Detener la IA\", la IA seguirá respondiendo. Quien administra la instalación lo configuró así en Recursos opcionales › Comportamiento, dentro de Admin.",
-  },
+  "Por enquanto a proteção só avisa: mesmo com \"Parar a IA\" escolhido, ela vai continuar respondendo.": { es: "Por ahora la protección solo avisa: aunque esté elegido \"Detener la IA\", seguirá respondiendo." },
   "Novo aprendizado": { es: "Nuevo aprendizaje" },
   "Não consegui carregar a configuração de IA": { es: "No pude cargar la configuración de IA" },
   "Não consegui carregar as execuções": { es: "No pude cargar las ejecuciones" },
-  "Não conseguimos carregar os números agora. Recarregue a página em alguns instantes — se continuar assim, avise quem cuida da sua instalação.": {
-    es: "No pudimos cargar los números en este momento. Recarga la página en unos instantes. Si el problema continúa, avisa a quien administra tu instalación.",
+  "Não conseguimos carregar os números agora. Recarregue a página em alguns instantes — se continuar assim, fale com o suporte.": {
+    es: "No pudimos cargar los números en este momento. Recarga la página en unos instantes. Si el problema continúa, habla con soporte.",
   },
   "O agente não consultou seus materiais. Ou não há nada publicado na base de conhecimento, ou as conversas não chegaram a precisar.": {
     es: "El agente no consultó tus materiales. Puede que no haya nada publicado en la base de conocimiento, o que las conversaciones no lo hayan necesitado.",
@@ -5597,9 +5601,7 @@ export const DICIONARIO: Traducoes = {
   Página: { es: "Página" },
   "não informada": { es: "no especificada" },
   "Endereço IP": { es: "Dirección IP" },
-  "não identificado — sua instalação não está atrás de um proxy que informe a origem": {
-    es: "no identificado: tu instalación no está detrás de un proxy que informe el origen",
-  },
+  "não identificado": { es: "no identificado" },
   Navegador: { es: "Navegador" },
   "Ver o lead no funil": { es: "Ver el lead en el embudo" },
   "(sem identificação)": { es: "(sin identificación)" },
@@ -5805,8 +5807,8 @@ export const DICIONARIO: Traducoes = {
   "A assinatura não conferiu. Quem enviou não usou o segredo configurado nesta fonte.": {
     es: "La firma no coincidió. Quien envió no usó el secreto configurado en esta fuente.",
   },
-  "O segredo de assinatura desta fonte não pôde ser lido nesta instalação, então nada entra por ela. Cadastre a assinatura de novo na fonte.": {
-    es: "El secreto de firma de esta fuente no se pudo leer en esta instalación, así que nada entra por ella. Vuelve a registrar la firma en la fuente.",
+  "O segredo de assinatura desta fonte não pôde ser lido, então nada entra por ela. Cadastre a assinatura de novo na fonte.": {
+    es: "El secreto de firma de esta fuente no se pudo leer, así que nada entra por ella. Vuelve a registrar la firma en la fuente.",
   },
   "Os dados chegaram, mas o lead não pôde ser criado — confira se o funil e a etapa da fonte ainda existem.": {
     es: "Los datos llegaron, pero no se pudo crear el lead. Revisa que el embudo y la etapa de la fuente sigan existiendo.",
@@ -5851,9 +5853,7 @@ export const DICIONARIO: Traducoes = {
   "O número escolhido não está conectado no momento. Reconecte em Conexões — a mensagem sai sozinha quando ele voltar.": {
     es: "El número elegido no está conectado en este momento. Reconéctalo en Conexiones y el mensaje saldrá solo en cuanto vuelva a estar conectado.",
   },
-  "A conexão de WhatsApp ainda não foi configurada nesta instalação.": {
-    es: "La conexión de WhatsApp todavía no se ha configurado en esta instalación.",
-  },
+  "A conexão de WhatsApp está indisponível agora. Fale com o suporte.": { es: "La conexión de WhatsApp no está disponible ahora. Habla con soporte." },
   "Esse número foi excluído da Central de Conexões. Escolha outro número nesta automação.": {
     es: "Ese número se eliminó de la Central de Conexiones. Elige otro número en esta automatización.",
   },
@@ -5875,9 +5875,7 @@ export const DICIONARIO: Traducoes = {
   "O agente escolhido não tem versão publicada. Publique-o em Agentes de IA para a automação poder usá-lo.": {
     es: "El agente elegido no tiene versión publicada. Publícalo en Agentes de IA para que la automatización pueda usarlo.",
   },
-  "A IA não está configurada nesta instalação. Avise o administrador da plataforma.": {
-    es: "La IA no está configurada en esta instalación. Avisa al administrador de la plataforma.",
-  },
+  "A IA está indisponível agora. Fale com o suporte.": { es: "La IA no está disponible ahora. Habla con soporte." },
   "A IA não devolveu texto. Revise o contexto que você escreveu para ela.": {
     es: "La IA no devolvió texto. Revisa el contexto que le escribiste.",
   },
@@ -5946,9 +5944,9 @@ export const DICIONARIO: Traducoes = {
   "Esta ação de webhook não tem endereço configurado. Abra a automação e preencha.": {
     es: "Esta acción de webhook no tiene dirección configurada. Abre la automatización y complétala.",
   },
-  "A regra usa um tipo de ação que esta instalação não tem (pode ter saído em uma atualização). Abra a automação e escolha outra ação.":
+  "A regra usa um tipo de ação que não existe mais (pode ter saído em uma atualização). Abra a automação e escolha outra ação.":
     {
-      es: "La regla usa un tipo de acción que esta instalación no tiene (puede que se haya retirado en una actualización). Abre la automatización y elige otra acción.",
+      es: "La regla usa un tipo de acción que ya no existe (puede que se haya retirado en una actualización). Abre la automatización y elige otra acción.",
     },
   "Título do lead": { es: "Título del lead" },
   "Nome do lead": { es: "Nombre del lead" },
@@ -6265,9 +6263,7 @@ export const DICIONARIO: Traducoes = {
   "número conectado": { es: "número conectado" },
   "números conectados": { es: "números conectados" },
   "Atualizar saúde": { es: "Actualizar salud" },
-  "O serviço do WhatsApp não está configurado.": {
-    es: "El servicio de WhatsApp no está configurado.",
-  },
+  "O serviço de WhatsApp está fora do ar.": { es: "El servicio de WhatsApp está fuera de servicio." },
   "Faltam o endereço e a chave do serviço (": { es: "Faltan la dirección y la clave del servicio (" },
   ") nas variáveis de ambiente desta instalação. Enquanto isso, não dá para conectar, reconectar nem excluir os números pareados por QR — excluir um número também o desconecta do aparelho, e sem o serviço isso não acontece.": {
     es: ") en las variables de entorno de esta instalación. Mientras tanto, no es posible conectar, reconectar ni eliminar los números emparejados por QR. Eliminar un número también lo desconecta del dispositivo, y sin el servicio eso no ocurre.",
@@ -6278,18 +6274,14 @@ export const DICIONARIO: Traducoes = {
   ". Já apareceu aqui o caso oposto: o container no ar e o endereço configurado apontando para um lugar que não existe — subir o container de novo não conserta isso.": {
     es: ". Aquí ya ocurrió el caso opuesto: el contenedor estaba activo, pero la dirección configurada apuntaba a un lugar que no existe. Volver a levantar el contenedor no lo arregla.",
   },
-  "Esta instalação está com o banco atrasado.": {
-    es: "La base de datos de esta instalación está desactualizada.",
-  },
-  "Falta aplicar a migration que registra canal excluído. Até lá, um número que você excluir continua aparecendo nesta lista.": {
-    es: "Falta aplicar la migración que registra los canales eliminados. Hasta entonces, un número que elimines sigue apareciendo en esta lista.",
-  },
+  "Uma atualização do sistema ainda está em andamento.": { es: "Una actualización del sistema todavía está en curso." },
+  "Até ela terminar, um número que você excluir continua aparecendo nesta lista.": { es: "Hasta que termine, un número que elimines seguirá apareciendo en esta lista." },
   "Carregando conexões…": { es: "Cargando conexiones…" },
   "Não foi possível carregar seus números — esta lista não está mostrando o que existe.": {
     es: "No se pudieron cargar tus números. Esta lista no muestra lo que realmente existe.",
   },
-  "Não conecte um número novo por causa disto: recarregue a página. Se persistir, o servidor do sistema está fora do ar.": {
-    es: "No conectes un número nuevo por esto: recarga la página. Si persiste, el servidor del sistema está caído.",
+  "Não conecte um número novo por causa disto: recarregue a página. Se continuar, fale com o suporte.": {
+    es: "No conectes un número nuevo por esto: recarga la página. Si continúa, habla con soporte.",
   },
   "Conecte seu primeiro número de WhatsApp para começar a atender.": {
     es: "Conecta tu primer número de WhatsApp para empezar a atender.",
@@ -6412,8 +6404,8 @@ export const DICIONARIO: Traducoes = {
   "Verificando o que está ligado a este número…": {
     es: "Revisando qué está asociado a este número…",
   },
-  "Não foi possível verificar o que está ligado a este número. A exclusão continua possível — quem decide apagar ou arquivar é o servidor, e ele preserva o histórico quando existe.": {
-    es: "No se pudo revisar qué está asociado a este número. Aún puedes eliminarlo: el servidor decide si lo borra o lo archiva, y conserva el historial cuando existe.",
+  "Não foi possível verificar o que está ligado a este número. A exclusão continua possível — o histórico é preservado quando existe.": {
+    es: "No se pudo revisar qué está asociado a este número. Aún puedes eliminarlo: el historial se conserva cuando existe.",
   },
   "Para usar este número de novo, será preciso conectá-lo outra vez.": {
     es: "Para volver a usar este número, tendrás que conectarlo de nuevo.",
@@ -7041,17 +7033,14 @@ export const DICIONARIO: Traducoes = {
     {
       es: "Actívalas solo si las llamadas de voz valen ese riesgo para tu negocio. Puedes desactivarlas en cualquier momento aquí mismo, y el dispositivo se desconecta al instante.",
     },
-  "Este servidor não tem a chamada de voz instalada. Quem cuida da instalação precisa ligá-la antes — depois esta opção fica disponível aqui.":
-    {
-      es: "Este servidor no tiene instaladas las llamadas de voz. Quien administra la instalación debe activarlas primero. Después, esta opción aparecerá aquí.",
-    },
+  "A chamada de voz ainda não está disponível na sua conta. Fale com o suporte para liberar.": { es: "La llamada de voz todavía no está disponible en tu cuenta. Habla con soporte para habilitarla." },
   "Só quem é administrador desta empresa pode mudar isto.": {
     es: "Solo un administrador de esta empresa puede cambiar esto.",
   },
   "Risco aceito em": { es: "Riesgo aceptado el" },
-  "Não consegui verificar se a chamada de voz está ligada nesta empresa. Recarregue a página; se continuar, avise quem cuida da instalação.":
+  "Não consegui verificar se a chamada de voz está ligada nesta empresa. Recarregue a página; se continuar, fale com o suporte.":
     {
-      es: "No pude verificar si las llamadas de voz están activadas en esta empresa. Recarga la página; si continúa, avisa a quien administra la instalación.",
+      es: "No pude verificar si las llamadas de voz están activadas en esta empresa. Recarga la página; si continúa, habla con soporte.",
     },
   "Desligar e desconectar o aparelho": { es: "Desactivar y desconectar el dispositivo" },
   "Desligando…": { es: "Desactivando…" },
@@ -7075,13 +7064,10 @@ export const DICIONARIO: Traducoes = {
     {
       es: "Para activar las llamadas de voz hay que aceptar el riesgo de vincular un segundo dispositivo a tu número.",
     },
-  "A chamada de voz não está disponível neste servidor. Quem administra a instalação precisa ligá-la antes.":
+  "A chamada de voz ainda não está disponível na sua conta. Fale com o suporte.": { es: "La llamada de voz todavía no está disponible en tu cuenta. Habla con soporte." },
+  "A chamada de voz está indisponível agora — sem ela o aparelho não pode ser desconectado.":
     {
-      es: "Las llamadas de voz no están disponibles en este servidor. Quien administra la instalación debe activarlas antes.",
-    },
-  "A chamada de voz não está disponível neste servidor — sem ela o aparelho não pode ser desconectado.":
-    {
-      es: "Las llamadas de voz no están disponibles en este servidor. Sin ellas, el dispositivo no se puede desconectar.",
+      es: "Las llamadas de voz no están disponibles ahora. Sin ellas, el dispositivo no se puede desconectar.",
     },
   "Listagem de sessões — em breve. Por enquanto, deslogue todos os dispositivos:": {
     es: "Listado de sesiones — próximamente. Por ahora, cierra sesión en todos los dispositivos:",
@@ -7657,8 +7643,8 @@ export const DICIONARIO: Traducoes = {
   "Esta conta tem um convite pendente ou inválido. Use o link do convite ou peça um novo ao administrador.": {
     es: "Esta cuenta tiene una invitación pendiente o inválida. Usa el enlace de la invitación o pide una nueva al administrador.",
   },
-  "Não foi possível concluir a organização agora. Tente novamente ou contate o administrador da instalação.": {
-    es: "No fue posible completar la organización ahora. Inténtalo de nuevo o contacta al administrador de la instalación.",
+  "Não foi possível concluir a organização agora. Tente novamente ou fale com o suporte.": {
+    es: "No fue posible completar la organización ahora. Inténtalo de nuevo o habla con soporte.",
   },
   "Adicionar tag à conversa": { es: "Agregar etiqueta a la conversación" },
   "Fechar conversa?": { es: "¿Cerrar conversación?" },
@@ -7685,10 +7671,10 @@ export const DICIONARIO: Traducoes = {
   "Você já instalou o sistema. Isto aqui já está de pé:": {
     es: "Ya instalaste el sistema. Esto ya está funcionando:",
   },
-  "Servidor no ar e banco de dados instalado": { es: "Servidor en línea y base de datos instalada" },
+  "Sua conta está criada": { es: "Tu cuenta está creada" },
   "Inteligência contratada:": { es: "Inteligencia contratada:" },
   "WhatsApp pronto para conectar seu número": { es: "WhatsApp listo para conectar tu número" },
-  "O WhatsApp desta instalação ainda não subiu": { es: "El WhatsApp de esta instalación todavía no arrancó" },
+  "O serviço de WhatsApp está indisponível agora": { es: "El servicio de WhatsApp no está disponible ahora" },
   "Funil de vendas criado:": { es: "Embudo de ventas creado:" },
   "Nenhum funil de vendas ainda": { es: "Todavía no hay ningún embudo de ventas" },
   "Agora é montar quem vai atender por você.": { es: "Ahora toca configurar quién atenderá por ti." },
@@ -7738,9 +7724,7 @@ export const DICIONARIO: Traducoes = {
   "É normal — ele vale poucos minutos. Dá para gerar outro.": {
     es: "Es normal: solo dura unos minutos. Puedes generar otro.",
   },
-  "O serviço roda no seu servidor e não respondeu agora.": {
-    es: "El servicio funciona en tu servidor y no respondió en este momento.",
-  },
+  "O serviço de WhatsApp não respondeu agora. Tente de novo em instantes.": { es: "El servicio de WhatsApp no respondió ahora. Vuelve a intentarlo en unos instantes." },
   "Escolher outra forma": { es: "Elegir otra forma" },
   "Falha ao pular:": { es: "Error al omitir:" },
   "Pular por enquanto": { es: "Omitir por ahora" },
@@ -7769,16 +7753,10 @@ export const DICIONARIO: Traducoes = {
   "Uma empresa parceira cuida do seu WhatsApp e te deu uma chave de acesso.": {
     es: "Una empresa asociada se encarga de tu WhatsApp y te dio una clave de acceso.",
   },
-  "Este servidor ainda não está pronto para RECEBER por este caminho.": {
-    es: "Este servidor todavía no está listo para RECIBIR por este camino.",
-  },
-  "Você já pode conectar e enviar mensagens, mas as respostas dos clientes só chegarão depois que o administrador da instalação cadastrar o App da Meta em Admin › API Oficial (Meta). Para atender hoje, conecte pelo código com o celular — dá para trocar depois sem perder nada.": {
-    es: "Puedes conectar y enviar desde ya, pero las respuestas de los clientes no llegarán hasta que quien administra la instalación registre la App de Meta en Admin › API Oficial (Meta). Si quieres atender hoy mismo, la opción del código con el celular funciona ahora, y puedes cambiar después sin perder nada.",
-  },
-  "O WhatsApp desta instalação ainda não subiu.": { es: "El WhatsApp de esta instalación todavía no arrancó." },
-  "Ele roda no seu próprio servidor. Dá para seguir sem ele agora e conectar o número depois, em": {
-    es: "Corre en tu propio servidor. Ahora puedes seguir sin él y conectar el número después, en",
-  },
+  "Este caminho ainda não está pronto para receber mensagens.": { es: "Este camino todavía no está listo para recibir mensajes." },
+  "Você já pode conectar e enviar mensagens, mas as respostas dos clientes só chegarão depois que o suporte concluir a configuração da Meta. Para atender hoje, conecte pelo código com o celular. Dá para trocar depois sem perder nada.": { es: "Ya puedes conectar y enviar mensajes, pero las respuestas de los clientes solo llegarán cuando soporte termine la configuración de Meta. Para atender hoy, conecta con el código desde el celular. Puedes cambiarlo después sin perder nada." },
+  "O serviço de WhatsApp está indisponível agora.": { es: "El servicio de WhatsApp no está disponible ahora." },
+  "Dá para seguir sem ele agora e conectar o número depois, em": { es: "Puedes seguir sin él ahora y conectar el número después, en" },
   "Canais › Conexões": { es: "Canales › Conexiones" },
   "seu funcionário fica pronto de qualquer jeito, só não terá por onde atender ainda.": {
     es: "tu empleado queda listo de todas formas, solo que aún no tendrá por dónde atender.",
@@ -7797,9 +7775,7 @@ export const DICIONARIO: Traducoes = {
     es: "antes de generar el próximo, así te sobra tiempo.",
   },
   "Gerar novo QR Code": { es: "Generar nuevo código QR" },
-  "O serviço de WhatsApp desta instalação não respondeu. Ele roda no seu servidor, junto com o resto do sistema — quem instalou consegue religá-lo.": {
-    es: "El servicio de WhatsApp de esta instalación no respondió. Funciona en tu servidor, junto con el resto del sistema. Quien lo instaló puede volver a activarlo.",
-  },
+  "O serviço de WhatsApp não respondeu. Tente de novo em alguns minutos. Se continuar, fale com o suporte.": { es: "El servicio de WhatsApp no respondió. Vuelve a intentarlo en unos minutos. Si continúa, habla con soporte." },
   "Detalhe técnico:": { es: "Detalle técnico:" },
   "Tentando…": { es: "Intentando…" },
 
@@ -7875,8 +7851,8 @@ export const DICIONARIO: Traducoes = {
   },
   "IA › Agentes": { es: "IA › Agentes" },
   "Seu agente foi criado, mas ficou como": { es: "Tu agente se creó, pero quedó como" },
-  "não consegui ler os números de WhatsApp desta instalação, então não dá para dizer em qual número ele atenderia — e rascunho não responde mensagem.": {
-    es: "no pude leer los números de WhatsApp de esta instalación, así que no puedo decir en qué número atendería — y un borrador no responde mensajes.",
+  "não consegui ler os números de WhatsApp da empresa, então não dá para dizer em qual número ele atenderia — e rascunho não responde mensagem.": {
+    es: "no pude leer los números de WhatsApp de la empresa, así que no puedo decir en qué número atendería — y un borrador no responde mensajes.",
   },
   "Tente de novo no botão abaixo (clicar de novo não cria um segundo agente) ou siga agora e publique depois em": {
     es: "Vuelve a intentarlo con el botón de abajo (volver a hacer clic no crea otro agente) o continúa ahora y publica después en",
@@ -7933,7 +7909,7 @@ export const DICIONARIO: Traducoes = {
   "colunas é o máximo — mais que isso não cabe na tela do celular.": {
     es: "columnas es el máximo: más no caben en la pantalla del celular.",
   },
-  "O que veio na instalação": { es: "Lo que vino en la instalación" },
+  "O que veio pronto": { es: "Lo que vino listo" },
   "Este é o quadro padrão, feito para loja online. Ao continuar, ele é substituído pelo de cima.": {
     es: "Este es el tablero predeterminado, pensado para tiendas en línea. Al continuar, se reemplaza por el de arriba.",
   },
@@ -7980,7 +7956,7 @@ export const DICIONARIO: Traducoes = {
   "Seu funcionário não trabalha sozinho: quando ele passar uma conversa adiante, é uma dessas pessoas que atende.": {
     es: "Tu empleado no trabaja solo: cuando transfiere una conversación, la atiende una de estas personas.",
   },
-  "Esta instalação ainda não envia e-mail.": { es: "Esta instalación todavía no envía correo." },
+  "O envio de e-mail está indisponível agora.": { es: "El envío de correo no está disponible ahora." },
   "Você recebe um link para cada pessoa e manda por onde quiser — WhatsApp, e-mail, o que preferir. O link é o convite: quem abrir entra na sua empresa.": {
     es: "Recibes un enlace para cada persona y lo mandas por donde quieras: WhatsApp, correo o lo que prefieras. El enlace es la invitación: quien lo abra entra a tu empresa.",
   },
@@ -7991,8 +7967,8 @@ export const DICIONARIO: Traducoes = {
   },
   "E-mail de quem vai trabalhar com ele": { es: "Correo de quien va a trabajar con él" },
   "O que essas pessoas podem fazer": { es: "Qué pueden hacer estas personas" },
-  "Esta instalação não envia e-mail. Os convites estão prontos — copie o link de cada pessoa e mande por onde você já fala com ela:": {
-    es: "Esta instalación no envía correo. Las invitaciones están listas: copia el enlace de cada persona y mándalo por el medio que ya usas para hablar con ella:",
+  "O envio de e-mail está indisponível agora. Os convites estão prontos — copie o link de cada pessoa e mande por onde você já fala com ela:": {
+    es: "El envío de correo no está disponible ahora. Las invitaciones están listas: copia el enlace de cada persona y mándalo por el medio que ya usas para hablar con ella:",
   },
   "Link copiado.": { es: "Enlace copiado." },
   "Não consegui copiar — selecione e copie o link manualmente.": {
@@ -9235,20 +9211,18 @@ export const DICIONARIO: Traducoes = {
   },
   // ── Cadastro apenas por convite (migration 0253) ──────────────────────────
   "Cadastro apenas por convite": { es: "Registro solo por invitación" },
-  "Esta instalação não aceita cadastro aberto. Se você foi convidado, use o link que chegou no seu e-mail — ele já vem com o convite.": {
-    es: "Esta instalación no permite el registro abierto. Si te invitaron, usa el enlace que llegó a tu correo. Ya incluye la invitación.",
+  "O cadastro aberto está fechado no momento. Se você foi convidado, use o link que chegou no seu e-mail — ele já vem com o convite.": {
+    es: "El registro abierto está cerrado por el momento. Si te invitaron, usa el enlace que llegó a tu correo. Ya incluye la invitación.",
   },
-  "Esse convite expirou ou não é mais válido. Peça um novo a quem te convidou — esta instalação não aceita cadastro sem convite.": {
-    es: "Esa invitación venció o ya no es válida. Pide una nueva a quien te invitó. Esta instalación no permite registrarse sin invitación.",
+  "Esse convite expirou ou não é mais válido. Peça um novo a quem te convidou — o cadastro sem convite está fechado no momento.": {
+    es: "Esa invitación venció o ya no es válida. Pide una nueva a quien te invitó. El registro sin invitación está cerrado por el momento.",
   },
-  "Esta instalação aceita cadastro apenas por convite. Se você foi convidado, use o link que chegou no seu e-mail.": {
-    es: "Esta instalación solo permite el registro por invitación. Si te invitaron, usa el enlace que llegó a tu correo.",
+  "O cadastro está disponível apenas por convite. Se você foi convidado, use o link que chegou no seu e-mail.": {
+    es: "El registro está disponible solo por invitación. Si te invitaron, usa el enlace que llegó a tu correo.",
   },
-  "Esta instalação aceita cadastro apenas por convite. Peça um convite a quem administra o sistema.": {
-    es: "Esta instalación solo permite el registro por invitación. Pide una invitación a quien administra el sistema.",
-  },
-  "Sua conta foi confirmada, mas esta instalação só aceita cadastro por convite, então nenhuma empresa foi criada. Peça um convite a quem administra o sistema; o link do convite completa o cadastro.": {
-    es: "Confirmamos tu cuenta, pero esta instalación solo permite el registro por invitación, así que no creamos una empresa para ti. Pide una invitación a quien administra el sistema: el enlace de la invitación ya incluye todo lo que falta.",
+  "O cadastro está disponível apenas por convite. Peça um convite ao administrador da empresa.": { es: "El registro está disponible solo por invitación. Pide una invitación al administrador de la empresa." },
+  "Sua conta foi confirmada, mas o cadastro só é feito por convite, então nenhuma empresa foi criada. Peça um convite ao administrador da empresa; o link do convite completa o cadastro.": {
+    es: "Confirmamos tu cuenta, pero el registro solo se hace por invitación, así que no creamos una empresa para ti. Pide una invitación al administrador de la empresa: el enlace de la invitación ya incluye todo lo que falta.",
   },
   "Cadastro": { es: "Registro" },
   "Quem pode criar conta": { es: "Quién puede crear una cuenta" },
@@ -9295,19 +9269,17 @@ export const DICIONARIO: Traducoes = {
   // ── Cadastro com aprovação (migration 0383, recorte do PR #714) ──────────
   "Pedido enviado": { es: "Solicitud enviada" },
   "Pedido não aprovado": { es: "Solicitud no aprobada" },
-  "Seu pedido para abrir a empresa está com quem administra esta instalação. Quando ele for aprovado, é só entrar de novo.": {
-    es: "Tu solicitud para abrir la empresa está en manos de quien administra esta instalación. Cuando la aprueben, solo tienes que volver a entrar.",
+  "Seu pedido para abrir a empresa está em análise pela nossa equipe. Quando ele for aprovado, é só entrar de novo.": {
+    es: "Tu solicitud para abrir la empresa está en revisión por nuestro equipo. Cuando la aprueben, solo tienes que volver a entrar.",
   },
-  "Quem administra esta instalação não aprovou o pedido. Se você recebeu um convite, use o link que chegou no seu e-mail.": {
-    es: "Quien administra esta instalación no aprobó la solicitud. Si recibiste una invitación, usa el enlace que llegó a tu correo.",
+  "Nossa equipe não aprovou o pedido. Se você recebeu um convite, use o link que chegou no seu e-mail.": {
+    es: "Nuestro equipo no aprobó la solicitud. Si recibiste una invitación, usa el enlace que llegó a tu correo.",
   },
-  "Sua conta foi confirmada. Nesta instalação, a empresa só é criada depois da aprovação de quem administra. Confira o nome da empresa e envie o pedido.": {
-    es: "Confirmamos tu cuenta. En esta instalación, la empresa solo se crea después de que quien administra la apruebe. Revisa el nombre de la empresa y envía la solicitud.",
+  "Sua conta foi confirmada. A empresa só é criada depois da aprovação da nossa equipe. Confira o nome da empresa e envie o pedido.": {
+    es: "Confirmamos tu cuenta. La empresa solo se crea después de la aprobación de nuestro equipo. Revisa el nombre de la empresa y envía la solicitud.",
   },
   "Enviar pedido": { es: "Enviar solicitud" },
-  "Nesta instalação, a empresa só é criada depois da aprovação de quem administra.": {
-    es: "En esta instalación, la empresa solo se crea después de que quien administra la apruebe.",
-  },
+  "A empresa só é criada depois da aprovação da nossa equipe.": { es: "La empresa solo se crea después de la aprobación de nuestro equipo." },
   "Desligado: quem chega sem convite pode criar conta, e a empresa espera a sua aprovação.": {
     es: "Desactivado: quien llega sin invitación puede crear una cuenta, y la empresa espera tu aprobación.",
   },
@@ -9441,9 +9413,7 @@ export const DICIONARIO: Traducoes = {
   "Não foi possível enviar o e-mail. Tente novamente.": {
     es: "No se pudo enviar el correo. Intenta de nuevo.",
   },
-  "A recuperação de senha não está disponível nesta instalação: sem SMTP configurado não sai e-mail nenhum. Contate o administrador para configurar em /admin/email.": {
-    es: "La recuperación de contraseña no está disponible en esta instalación: sin SMTP configurado no sale ningún correo. Contacta al administrador para configurarlo en /admin/email.",
-  },
+  "A recuperação de senha está indisponível agora. Fale com o suporte.": { es: "La recuperación de contraseña no está disponible ahora. Habla con soporte." },
   "Verifique seu e-mail": { es: "Revisa tu correo" },
   "Se existir uma conta com esse e-mail, enviamos um link para redefinir a senha.": {
     es: "Si existe una cuenta con ese correo, enviamos un enlace para restablecer la contraseña.",
@@ -9506,8 +9476,8 @@ export const DICIONARIO: Traducoes = {
   "Não consegui carregar os tipos de agendamento.": {
     es: "No pude cargar los tipos de cita.",
   },
-  "Isto é uma falha de leitura, não uma lista vazia — pode haver tipos cadastrados que não estão aparecendo. Recarregue a página; se continuar, avise quem cuida da instalação.": {
-    es: "Esto es un fallo de lectura, no una lista vacía — puede haber tipos registrados que no se están mostrando. Recarga la página; si continúa, avisa a quien cuida la instalación.",
+  "Isto é uma falha de leitura, não uma lista vazia — pode haver tipos cadastrados que não estão aparecendo. Recarregue a página; se continuar, fale com o suporte.": {
+    es: "Esto es un fallo de lectura, no una lista vacía — puede haber tipos registrados que no se están mostrando. Recarga la página; si continúa, habla con soporte.",
   },
   "sem responsável — não aparece para marcar": { es: "sin responsable — no aparece al agendar una cita" },
   "Duração": { es: "Duración" },
@@ -9742,8 +9712,8 @@ export const DICIONARIO: Traducoes = {
   "Chave secreta salva.": { es: "Clave secreta guardada." },
   "Token de verificação gerado.": { es: "Token de verificación generado." },
   "Não deu para copiar. Selecione o texto e copie à mão.": { es: "No se pudo copiar. Selecciona el texto y cópialo a mano." },
-  "Já cadastrado na administração da instalação. Ele aparece uma vez só, quando é gerado — se não foi guardado, quem administra a instalação gera outro em Admin › API Oficial (Meta).": { es: "Ya está registrado en la administración de la instalación. Se muestra una sola vez, cuando se genera. Si no se guardó, quien administra la instalación puede generar otro en Admin › API Oficial (Meta)." },
-  "Ainda não configurado. Quem administra a instalação cadastra em Admin › API Oficial (Meta), e o token aparece lá pronto para copiar.": { es: "Todavía no está configurado. Quien administra la instalación lo registra en Admin › API Oficial (Meta) y ahí aparece el token, listo para copiar." },
+  "Já cadastrado pela plataforma. Se a Meta pedir este token, fale com o suporte.": { es: "Ya registrado por la plataforma. Si Meta pide este token, habla con soporte." },
+  "Ainda não configurado. Fale com o suporte para receber o token.": { es: "Todavía no configurado. Habla con soporte para recibir el token." },
   "cifra indisponível nesta instalação (GUC app.nuvemshop_oauth_key ausente) — o verify token não foi gravado": { es: "el cifrado no está disponible en esta instalación (falta el GUC app.nuvemshop_oauth_key); no se guardó el verify token" },
   "O que ele consulta antes de responder": { es: "Qué consulta antes de responder" },
   "Marque o material do seu negócio que este assistente pode ler. Ele procura ali antes de responder, em vez de improvisar — e cita de onde tirou.": { es: "Marca el material de tu negocio que este asistente puede leer. Lo busca ahí antes de responder, en vez de improvisar, y cita de dónde sacó la información." },
@@ -9796,8 +9766,8 @@ export const DICIONARIO: Traducoes = {
   " — edição bloqueada.": { es: " — edición bloqueada." },
   "O navegador bloqueou as notificações. Libere-as nas configurações do site e recarregue.": { es: "El navegador bloqueó las notificaciones. Habilítalas en la configuración del sitio y recarga." },
   "Email ainda não está disponível. In-app (toast) e Push (Chrome) já funcionam para as cinco categorias, inclusive com a aba fechada.": { es: "El email todavía no está disponible. In-app (toast) y Push (Chrome) ya funcionan para las cinco categorías, incluso con la pestaña cerrada." },
-  "Nesta instalação, os avisos só aparecem com o site aberto.": { es: "En esta instalación, los avisos solo aparecen con el sitio abierto." },
-  "Com o Push ligado, os avisos aparecem na bandeja do sistema enquanto o site estiver aberto. Para recebê-los também com a aba fechada, o administrador do servidor precisa gerar um par de chaves (uma vez só) e reiniciar:": { es: "Si activas el Push de abajo, el aviso ya aparece en la bandeja del sistema mientras tengas el sitio abierto en una pestaña. Para recibirlo también con la pestaña cerrada, quien administra el servidor debe generar un par de claves (una sola vez) y reiniciar:" },
+  "Por enquanto, os avisos só aparecem com o site aberto.": { es: "Por ahora, los avisos solo aparecen con el sitio abierto." },
+  "Com o Push ligado, os avisos aparecem na bandeja do sistema enquanto o site estiver aberto. O aviso com a aba fechada está indisponível agora.": { es: "Con el Push activado, los avisos aparecen en la bandeja del sistema mientras el sitio esté abierto. El aviso con la pestaña cerrada no está disponible ahora." },
   "VAPID_PUBLIC_KEY": { es: "VAPID_PUBLIC_KEY" },
   "VAPID_PRIVATE_KEY": { es: "VAPID_PRIVATE_KEY" },
   ". Email ainda não está disponível.": { es: ". El email todavía no está disponible." },
@@ -10337,8 +10307,8 @@ export const DICIONARIO: Traducoes = {
   "Version não encontrada.": { es: "Versión no encontrada." },
   "Você já está na versão mais recente.": { es: "Ya estás en la versión más reciente." },
   "Você não está atribuído a essa conversa.": { es: "No estás asignado a esta conversación." },
-  "Web Push ainda não está no banco desta instalação.": { es: "Web Push aún no está en la base de datos de esta instalación." },
-  "Web Push não configurado nesta instalação.": { es: "Web Push no configurado en esta instalación." },
+  "Os avisos com a aba fechada estão indisponíveis agora.": { es: "Los avisos con la pestaña cerrada no están disponibles ahora." },
+  "Os avisos com a aba fechada ainda não estão disponíveis.": { es: "Los avisos con la pestaña cerrada todavía no están disponibles." },
 
   // ─── Merge da main 1.8.0 — textos que a reescrita trouxe ───
   //
@@ -10907,9 +10877,9 @@ export const DICIONARIO: Traducoes = {
   "O e-mail de login de uma pessoa da equipe foi trocado": {
     es: "Se cambió el correo de inicio de sesión de una persona del equipo",
   },
-  "Confirme com a pessoa que ela reconhece a troca. Se não reconhece, fale com quem administra o servidor.":
+  "Confirme com a pessoa que ela reconhece a troca. Se não reconhece, fale com o suporte.":
     {
-      es: "Confirma con la persona que reconoce el cambio. Si no lo reconoce, habla con quien administra el servidor.",
+      es: "Confirma con la persona que reconoce el cambio. Si no lo reconoce, habla con soporte.",
     },
   "Abrir a equipe": { es: "Abrir el equipo" },
   "O e-mail de login da sua conta foi trocado": {
@@ -11066,10 +11036,9 @@ export const DICIONARIO: Traducoes = {
     { es: "El token no tiene permiso de lectura de anuncios (ads_read) o no tiene acceso a esta cuenta. Vuelve a generarlo en Meta for Developers y marca ese permiso." },
   "A plataforma limitou as chamadas por excesso de consultas. Espere alguns minutos antes de atualizar de novo.":
     { es: "La plataforma limitó las llamadas por exceso de consultas. Espera unos minutos antes de actualizar de nuevo." },
-  "A plataforma recusou um campo desta consulta. Isso é um problema do sistema, não da sua conta — avise quem mantém a instalação.":
-    { es: "La plataforma rechazó un campo de esta consulta. Es un problema del sistema, no de tu cuenta. Avisa a quien mantiene la instalación." },
-  "A chave de criptografia da instalação não está disponível, então o token guardado não pode ser lido. Isso é configuração do servidor.":
-    { es: "La clave de cifrado de la instalación no está disponible, así que el token guardado no se puede leer. Es configuración del servidor." },
+  "A plataforma recusou um campo desta consulta. Isso é um problema do sistema, não da sua conta. Fale com o suporte.":
+    { es: "La plataforma rechazó un campo de esta consulta. Es un problema del sistema, no de tu cuenta. Habla con soporte." },
+  "O token guardado não pode ser lido agora por uma falha do sistema. Fale com o suporte.": { es: "El token guardado no se puede leer ahora por una falla del sistema. Habla con soporte." },
   "Não consegui falar com a plataforma agora. Tente atualizar em instantes.":
     { es: "No pude comunicarme con la plataforma ahora. Intenta actualizar en unos instantes." },
   "Seu papel não permite ver os dados de anúncios.":
@@ -11105,10 +11074,7 @@ export const DICIONARIO: Traducoes = {
   "Confirme o segundo fator para salvar esta mudança.": {
     es: "Confirma el segundo factor para guardar este cambio.",
   },
-  "Esta instalação está sem a chave mestra de criptografia, e o token não foi gravado. Quem instalou o sistema precisa configurá-la — refazer o cadastro aqui não resolve.":
-    {
-      es: "Esta instalación no tiene la clave maestra de cifrado, así que el token no se guardó. Quien instaló el sistema debe configurarla; volver a registrar la conexión aquí no lo resuelve.",
-    },
+  "O token não foi gravado por uma falha do sistema, e refazer o cadastro aqui não resolve. Fale com o suporte.": { es: "El token no se guardó por una falla del sistema, y rehacer el registro aquí no lo resuelve. Habla con soporte." },
   "Não consegui gravar agora. Tente de novo em instantes.": {
     es: "No pude guardar ahora. Inténtalo de nuevo en unos instantes.",
   },
@@ -11448,10 +11414,10 @@ export const DICIONARIO: Traducoes = {
   "Nenhum lead acessível na operação.": { es: "No hay ningún lead accesible en la operación." },
   "Não achei nenhum par pergunta/resposta no texto. Use uma linha ## Pergunta: e uma ## Resposta: por item.": { es: "No encontré ningún par pregunta/respuesta en el texto. Usa una línea ## Pregunta: y otra ## Respuesta: por elemento." },
   "Não foi possível gravar.": { es: "No se pudo guardar." },
-  "Não foi possível guardar o segredo com segurança: a chave de cifra desta instalação não está ativa. Quem administra o servidor resolve rodando o update.sh, que gera e ativa a chave.": { es: "No se pudo guardar el secreto de forma segura: la clave de cifrado de esta instalación no está activa. Quien administra el servidor puede resolverlo ejecutando update.sh, que genera y activa la clave." },
-  "Não foi possível guardar o segredo com segurança: a chave de criptografia desta instalação não está ativa. O administrador do servidor resolve rodando o update.sh, que gera e ativa a chave. Enquanto isso, você pode criar a fonte sem segredo.": { es: "No se pudo guardar el secreto de forma segura: la clave de cifrado de esta instalación no está activa. Quien administra el servidor puede resolverlo ejecutando update.sh, que genera y activa la clave. Mientras tanto, puedes crear la fuente sin secreto." },
-  "Não foi possível guardar o segredo do webhook com segurança: a chave de cifra desta instalação não está ativa. Quem administra o servidor resolve rodando o update.sh, que gera e ativa a chave.": { es: "No se pudo guardar el secreto del webhook de forma segura: la clave de cifrado de esta instalación no está activa. Quien administra el servidor puede resolverlo ejecutando update.sh, que genera y activa la clave." },
-  "Não foi possível guardar o segredo do webhook com segurança: a chave de criptografia desta instalação não está ativa. O administrador do servidor resolve rodando o update.sh, que gera e ativa a chave. Enquanto isso, você pode criar a ação sem segredo.": { es: "No se pudo guardar el secreto del webhook de forma segura: la clave de cifrado de esta instalación no está activa. Quien administra el servidor puede resolverlo ejecutando update.sh, que genera y activa la clave. Mientras tanto, puedes crear la acción sin secreto." },
+  "Não foi possível guardar o segredo com segurança por uma falha do sistema. Fale com o suporte.": { es: "No se pudo guardar el secreto de forma segura por una falla del sistema. Habla con soporte." },
+  "Não foi possível guardar o segredo com segurança por uma falha do sistema. Fale com o suporte. Enquanto isso, você pode criar a fonte sem segredo.": { es: "No se pudo guardar el secreto de forma segura por una falla del sistema. Habla con soporte. Mientras tanto, puedes crear la fuente sin secreto." },
+  "Não foi possível guardar o segredo do webhook com segurança por uma falha do sistema. Fale com o suporte.": { es: "No se pudo guardar el secreto del webhook de forma segura por una falla del sistema. Habla con soporte." },
+  "Não foi possível guardar o segredo do webhook com segurança por uma falha do sistema. Fale com o suporte. Enquanto isso, você pode criar a ação sem segredo.": { es: "No se pudo guardar el secreto del webhook de forma segura por una falla del sistema. Habla con soporte. Mientras tanto, puedes crear la acción sin secreto." },
   "Não foi possível validar o responsável agora. Tente novamente em instantes.": { es: "No se pudo validar al responsable en este momento. Inténtalo de nuevo en unos instantes." },
   "Esse funil não está mais na sua lista. Recarregue a página e tente de novo.": {
     es: "Ese embudo ya no está en tu lista. Recarga la página e intenta de nuevo.",
@@ -12641,7 +12607,7 @@ export const DICIONARIO: Traducoes = {
   "o compromisso": { es: "la cita" },
   "Entendi": { es: "Entendido" },
   "e-mail do convidado inválido": { es: "correo del invitado no válido" },
-  "Webhook registrado pela instalação": { es: "Webhook registrado por la instalación" },
+  "Webhook já registrado": { es: "Webhook ya registrado" },
   "O CRM apontou o webhook deste número para cá — não é preciso colar nada no painel da Meta. Os valores abaixo ficam para conferência.": {
     es: "El CRM ya configuró el webhook de este número para que apunte aquí, así que no hace falta pegar nada en el panel de Meta. Los valores de abajo son solo para que los verifiques.",
   },
@@ -12794,8 +12760,7 @@ export const DICIONARIO: Traducoes = {
     { es: "La conexión elegida solo envía mensajes aprobados, así que no sirve para los avisos de casos." },
   "A conexão escolhida para os avisos está pausada. Retome-a na Central de Conexões para os avisos voltarem a sair.":
     { es: "La conexión elegida para los avisos está en pausa. Reanúdala en la Central de Conexiones para que los avisos vuelvan a salir." },
-  "O serviço de WhatsApp desta instalação não está configurado.":
-    { es: "El servicio de WhatsApp de esta instalación no está configurado." },
+  "O serviço de WhatsApp está indisponível agora. Fale com o suporte.": { es: "El servicio de WhatsApp no está disponible ahora. Habla con soporte." },
   "O número de aviso não foi aceito pelo WhatsApp.":
     { es: "WhatsApp no aceptó el número de aviso." },
   "O número escolhido para os avisos virou o número de uma conexão ativa da sua conta — o aviso não foi enviado.":
@@ -13098,9 +13063,7 @@ export const DICIONARIO: Traducoes = {
   "Só um administrador da organização pode mudar este endereço.": {
     es: "Solo un administrador de la organización puede cambiar esta dirección.",
   },
-  "Esta organização ainda não tem um apelido de URL, e o endereço de captura precisa de um. Fale com quem administra o servidor.": {
-    es: "Esta organización todavía no tiene un alias de URL, y la dirección de captura necesita uno. Habla con quien administra el servidor.",
-  },
+  "Sua empresa ainda não tem um apelido de URL, e o endereço de captura precisa de um. Fale com o suporte.": { es: "Tu empresa todavía no tiene un alias de URL, y la dirección de captura necesita uno. Habla con soporte." },
   // Os NOMES das chaves saíram da frase: a tela os lê de `CHAVES_DE_UTM` e os
   // imprime fora do `t()`. Uma chave nova não mexe mais em tradução nenhuma.
   "Este exemplo foi gerado por esta tela. Os campos que o código aceita são:": {
@@ -13811,10 +13774,7 @@ export const DICIONARIO: Traducoes = {
   ou: { es: "o" },
   "Entrar com Google": { es: "Entrar con Google" },
   "Abrindo o Google...": { es: "Abriendo Google..." },
-  "O Google não está habilitado nesta instalação. Entre com e-mail e senha, ou peça a quem administra para habilitá-lo.":
-    {
-      es: "Google no está habilitado en esta instalación. Entra con correo y contraseña, o pídele a quien administra que lo habilite.",
-    },
+  "A entrada com o Google está indisponível agora. Entre com e-mail e senha.": { es: "El acceso con Google no está disponible ahora. Entra con correo y contraseña." },
   "Não foi possível falar com o Google agora. Tente novamente em instantes.": {
     es: "No se pudo comunicar con Google en este momento. Vuelve a intentarlo en unos momentos.",
   },
@@ -13825,8 +13785,8 @@ export const DICIONARIO: Traducoes = {
   "A entrada com o Google foi cancelada antes de terminar. Nada mudou na sua conta.": {
     es: "La entrada con Google se canceló antes de terminar. Nada cambió en tu cuenta.",
   },
-  "O acesso desta conta foi removido por quem administra o sistema, por isso nenhuma empresa nova foi criada. Se o acesso deveria continuar, peça ao administrador para restaurá-lo; se você vai entrar em outra equipe, peça um convite.": {
-    es: "El acceso de esta cuenta fue retirado por quien administra el sistema — así que no creamos una empresa nueva para ti. Si el acceso debería continuar, pídele a quien administra que lo restaure; si estás entrando en otro equipo, pide una invitación.",
+  "O acesso desta conta foi removido, por isso nenhuma empresa nova foi criada. Se o acesso deveria continuar, peça ao administrador para restaurá-lo; se você vai entrar em outra equipe, peça um convite.": {
+    es: "El acceso de esta cuenta fue retirado, así que no creamos una empresa nueva para ti. Si el acceso debería continuar, pídele a quien administra que lo restaure; si estás entrando en otro equipo, pide una invitación.",
   },
 
   // ─── Painel "Para integrar" (dados não-secretos da conexão) ───
@@ -13851,8 +13811,8 @@ export const DICIONARIO: Traducoes = {
   "Para operar em dois CRMs ao mesmo tempo, configure o reencaminhamento de mensagens.": {
     es: "Para operar en dos CRM a la vez, configura el reenvío de mensajes.",
   },
-  "No canal por QR a credencial é interna desta instalação e não serve para fora. Para ligar outro CRM ao mesmo número, conecte-o por uma sessão própria (novo QR).": {
-    es: "En el canal por QR, la credencial es interna de esta instalación y no sirve fuera de ella. Para usar otro CRM con el mismo número, conéctalo con una sesión propia (nuevo QR).",
+  "No canal por QR a credencial é interna e não serve para fora. Para ligar outro CRM ao mesmo número, conecte-o por uma sessão própria (novo QR).": {
+    es: "En el canal por QR, la credencial es interna y no sirve fuera. Para usar otro CRM con el mismo número, conéctalo con una sesión propia (nuevo QR).",
   },
   "Dois dispositivos vinculados recebem as mesmas mensagens — se os dois tiverem atendimento automático, o cliente pode receber resposta dupla.": {
     es: "Dos dispositivos vinculados reciben los mismos mensajes. Si ambos tienen atención automática, el cliente puede recibir dos respuestas.",
@@ -14191,8 +14151,8 @@ export const DICIONARIO: Traducoes = {
   "A IA devolveu uma opção que não está na lista desta ação, então nada foi executado. Corrija a instrução da regra para deixar as opções mais claras.": {
     es: "La IA devolvió una opción que no está en la lista de esta acción, así que no se ejecutó nada. Corrige la instrucción de la regla para que las opciones queden más claras.",
   },
-  "A opção escolhida aponta para uma ação que esta instalação não tem (pode ter saído em uma atualização). Abra a automação e escolha outra ação.": {
-    es: "La opción elegida apunta a una acción que esta instalación no tiene (puede haber salido en una actualización). Abre la automatización y elige otra acción.",
+  "A opção escolhida aponta para uma ação que não existe mais (pode ter saído em uma atualização). Abra a automação e escolha outra ação.": {
+    es: "La opción elegida apunta a una acción que ya no existe (puede haber salido en una actualización). Abre la automatización y elige otra acción.",
   },
   "A IA não devolveu nenhuma escolha entre as opções desta ação. Tente de novo ou corrija a instrução.": {
     es: "La IA no devolvió ninguna opción entre las opciones de esta acción. Inténtalo de nuevo o corrige la instrucción.",
@@ -14216,8 +14176,8 @@ export const DICIONARIO: Traducoes = {
   "O freio único do passo em que a IA escolhe entre as opções de uma regra, para a empresa inteira.": {
     es: "El único freno del paso en que la IA elige entre las opciones de una regla, para toda la empresa.",
   },
-  "Não consegui ler agora o estado deste interruptor. Enquanto ele não puder ser lido, nenhum passo a IA decide consulta o modelo. Recarregue a página; se continuar, avise quem cuida da instalação.": {
-    es: "No pude leer ahora el estado de este interruptor. Mientras no se pueda leer, ningún paso la IA decide consulta al modelo. Recarga la página; si continúa, avisa a quien administra la instalación.",
+  "Não consegui ler agora o estado deste interruptor. Enquanto ele não puder ser lido, nenhum passo a IA decide consulta o modelo. Recarregue a página; se continuar, fale com o suporte.": {
+    es: "No pude leer ahora el estado de este interruptor. Mientras no se pueda leer, ningún paso la IA decide consulta al modelo. Recarga la página; si continúa, habla con soporte.",
   },
   "A IA pode decidir entre as opções de uma regra": {
     es: "La IA puede decidir entre las opciones de una regla",
@@ -14539,8 +14499,8 @@ export const DICIONARIO: Traducoes = {
   "O que mais ocupou a operação": { es: "Lo que más ocupó la operación" },
   "O período passou do limite de leitura: os números contam só as conversas mais recentes.": { es: "El período superó el límite de lectura: los números cuentan solo las conversaciones más recientes." },
   "Guardar o histórico anterior à vinculação": { es: "Guardar el historial anterior al vínculo" },
-  "Acervo ligado: o servidor do canal guarda as conversas deste número. Em número já pareado, guarda daqui em diante; o histórico anterior (cerca de 1 ano) só vem numa conexão nova. Ocupa disco no servidor do canal e não é apagado quando o CRM anonimiza um contato.": {
-    es: "Acervo activo: el servidor del canal guarda las conversaciones de este número. En un número que ya estaba vinculado, guarda de aquí en adelante; el historial anterior (cerca de 1 año) solo llega en una vinculación nueva. Ocupa disco allí y no se borra cuando el CRM anonimiza un contacto.",
+  "Acervo ligado: o canal guarda as conversas deste número. Em número já pareado, guarda daqui em diante; o histórico anterior (cerca de 1 ano) só vem numa conexão nova. Não é apagado quando o CRM anonimiza um contato.": {
+    es: "Acervo activo: el canal guarda las conversaciones de este número. En un número que ya estaba vinculado, guarda de aquí en adelante; el historial anterior (cerca de 1 año) solo llega en una vinculación nueva. No se borra cuando el CRM anonimiza un contacto.",
   },
   "Ligar ou desligar reinicia a conexão por alguns segundos. Desligar num número já pareado pode apagar o que o canal já guardou.": {
     es: "Activar o desactivar reinicia la conexión por algunos segundos. Desactivar en un número ya vinculado puede borrar lo que el canal ya guardó.",
@@ -14818,7 +14778,7 @@ export const DICIONARIO: Traducoes = {
   // ─── cobrança: erros da API na tela (44B) ───
   "Muitas tentativas seguidas. Aguarde um minuto e tente de novo.": { es: "Demasiados intentos seguidos. Espera un minuto e inténtalo de nuevo." },
   "O provedor de pagamento não respondeu. Nada mudou; tente de novo em alguns minutos.": { es: "El proveedor de pago no respondió. Nada cambió; inténtalo de nuevo en unos minutos." },
-  "O provedor de pagamento recusou o pedido. Fale com quem administra o sistema.": { es: "El proveedor de pago rechazó la solicitud. Habla con quien administra el sistema." },
+  "O provedor de pagamento recusou o pedido. Fale com o suporte.": { es: "El proveedor de pago rechazó el pedido. Habla con soporte." },
   "Já estamos gerando o seu link de pagamento. Aguarde alguns segundos.": { es: "Ya estamos generando tu enlace de pago. Espera unos segundos." },
   "Há um link de pagamento em aberto com o plano atual. Conclua o pagamento ou aguarde o link expirar para trocar de plano.": { es: "Hay un enlace de pago abierto con el plan actual. Completa el pago o espera a que el enlace expire para cambiar de plan." },
   "Você já tem um pagamento em andamento. Use o link para concluir.": { es: "Ya tienes un pago en curso. Usa el enlace para completarlo." },
@@ -15530,7 +15490,7 @@ export const DICIONARIO: Traducoes = {
   "Plantão desligado": { es: "Turno desactivado" },
   "Removido da equipe": { es: "Eliminado del equipo" },
   "Com o Push ligado, os avisos chegam mesmo com a aba fechada.": { es: "Con el Push activado, los avisos llegan incluso con la pestaña cerrada." },
-  "Para receber avisos por e-mail, quem administra precisa configurar o envio em Admin › E-mail.": { es: "Para recibir avisos por correo, quien administra debe configurar el envío en Admin › Correo." },
+  "Os avisos por e-mail estão indisponíveis agora. Fale com o suporte.": { es: "Los avisos por correo no están disponibles ahora. Habla con soporte." },
   "Quando o assistente passa a conversa para alguém da equipe.": { es: "Cuando el asistente pasa la conversación a alguien del equipo." },
   "Não disponível por e-mail": { es: "No disponible por correo" },
   "Otis Coins": { es: "Otis Coins" },
@@ -15616,21 +15576,21 @@ export const DICIONARIO: Traducoes = {
   "Não foi possível gerar o link de pagamento.": { es: "No fue posible generar el enlace de pago." },
   "⚠ O teste usa a inteligência artificial de verdade.": { es: "⚠ La prueba usa la inteligencia artificial de verdad." },
   "O que a inteligência artificial custou para tudo isto acontecer.": { es: "Lo que costó la inteligencia artificial para que todo esto ocurriera." },
-  "A inteligência artificial não está configurada nesta instalação. Avise o administrador da plataforma.": { es: "La inteligencia artificial no está configurada en esta instalación. Avisa al administrador de la plataforma." },
+  "A inteligência artificial está indisponível agora. Fale com o suporte.": { es: "La inteligencia artificial no está disponible ahora. Habla con soporte." },
   "Como a intenção é identificada": { es: "Cómo se identifica la intención" },
-  "A inteligência artificial pode não estar disponível agora. Avise o administrador da plataforma. O que você montou está salvo.": { es: "Puede que la inteligencia artificial no esté disponible ahora. Avisa al administrador de la plataforma. Lo que armaste está guardado." },
+  "A inteligência artificial pode não estar disponível agora. O que você montou está salvo. Se continuar, fale com o suporte.": { es: "Es posible que la inteligencia artificial no esté disponible ahora. Lo que armaste está guardado. Si continúa, habla con soporte." },
   "Inteligência artificial pronta": { es: "Inteligencia artificial lista" },
   "Instruções": { es: "Instrucciones" },
   "1,0 é a velocidade padrão — abaixo disso fala mais devagar, acima fala mais rápido. Vale a partir da próxima ligação.": { es: "1,0 es la velocidad estándar: por debajo habla más despacio, por encima habla más rápido. Vale a partir de la próxima llamada." },
   "valores em dólar": { es: "valores en dólares" },
   "Escolha o que acontece quando o gasto do mês chega ao limite. Os valores são em dólar.": { es: "Elige qué pasa cuando el gasto del mes llega al límite. Los valores son en dólares." },
   "⚠️ Atenção: parte do gasto não está sendo medida, então esta parada pode não disparar.": { es: "⚠️ Atención: parte del gasto no se está midiendo, así que esta parada puede no activarse." },
-  "Material cadastrado. Ele fica esperando a inteligência artificial ser configurada nesta instalação.": { es: "Material registrado. Queda a la espera de que se configure la inteligencia artificial en esta instalación." },
-  "A inteligência artificial não está configurada nesta instalação: o material fica guardado e esperando. Avise o administrador da plataforma.": { es: "La inteligencia artificial no está configurada en esta instalación: el material queda guardado y en espera. Avisa al administrador de la plataforma." },
-  "Avise o administrador da plataforma que fotos e áudios não estão sendo lidos.": { es: "Avisa al administrador de la plataforma que las fotos y los audios no se están leyendo." },
-  "Avise o administrador da plataforma: as respostas saem sozinhas quando o serviço voltar.": { es: "Avisa al administrador de la plataforma: las respuestas salen solas cuando vuelva el servicio." },
+  "Material cadastrado. Ele fica esperando a inteligência artificial voltar.": { es: "Material registrado. Queda en espera hasta que la inteligencia artificial vuelva." },
+  "A inteligência artificial está indisponível agora: o material fica guardado e esperando. Fale com o suporte.": { es: "La inteligencia artificial no está disponible ahora: el material queda guardado y en espera. Habla con soporte." },
+  "Avise o suporte que fotos e áudios não estão sendo lidos.": { es: "Avisa a soporte que las fotos y los audios no se están leyendo." },
+  "Avise o suporte: as respostas saem sozinhas quando o serviço voltar.": { es: "Avisa a soporte: las respuestas salen solas cuando el servicio vuelva." },
   "A inteligência artificial está indisponível": { es: "La inteligencia artificial no está disponible" },
-  "As respostas aos clientes estão aguardando. Avise o administrador da plataforma: elas são enviadas automaticamente quando o serviço voltar, em até 6 horas. Depois disso, as conversas sem resposta aparecem aqui na Central.": { es: "Las respuestas a los clientes están en espera. Avisa al administrador de la plataforma: se envían automáticamente cuando vuelva el servicio, en hasta 6 horas. Después de eso, las conversaciones sin respuesta aparecen aquí en la Central." },
+  "As respostas aos clientes estão aguardando. Avise o suporte: elas são enviadas automaticamente quando o serviço voltar, em até 6 horas. Depois disso, as conversas sem resposta aparecem aqui na Central.": { es: "Las respuestas a los clientes están en espera. Avisa a soporte: se envían automáticamente cuando vuelva el servicio, en hasta 6 horas. Después de eso, las conversaciones sin respuesta aparecen aquí en la Central." },
   "o serviço de transcrição desta instalação ouve os áudios": { es: "el servicio de transcripción de esta instalación escucha los audios" },
   "a transcrição padrão desta instalação ouve os áudios": { es: "la transcripción estándar de esta instalación escucha los audios" },
   "a inteligência artificial desta instalação ouve os áudios": { es: "la inteligencia artificial de esta instalación escucha los audios" },

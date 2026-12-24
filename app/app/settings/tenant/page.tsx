@@ -1,10 +1,14 @@
 import { redirect } from "next/navigation";
 
+import {
+  NaSecao,
+  PaginaDeConfiguracao,
+  type SecaoDaPagina,
+} from "@/components/configuracoes/PaginaDeConfiguracao";
 import { CartaoDeMapas } from "@/components/mapas/CartaoDeMapas";
 import { requireAuth, resolveActiveOrg } from "@/lib/auth/server";
 import { ROLE_RANK } from "@/lib/auth/types";
 import { normalizarIdioma } from "@/lib/i18n/idiomas";
-import { traduzir } from "@/lib/i18n/dicionario";
 import { alineasDoArt15Visiveis, art15DoControlador } from "@/lib/legal/art15";
 import { moedaServidaOu } from "@/lib/money";
 import { createClient } from "@/lib/supabase/server";
@@ -33,6 +37,15 @@ interface OrgRow {
   settings: unknown;
 }
 
+const SECOES: readonly SecaoDaPagina[] = [
+  { id: "empresa", rotulo: "Dados da empresa", icone: "empresa" },
+  { id: "regiao", rotulo: "Região e moeda", icone: "regiao" },
+  { id: "privacidade", rotulo: "Privacidade e mídia", icone: "privacidade" },
+  { id: "menu", rotulo: "Menu lateral", icone: "menu" },
+  { id: "mapas", rotulo: "Mapas", icone: "mapas" },
+  { id: "perigo", rotulo: "Zona de perigo", icone: "perigo" },
+];
+
 export default async function TenantSettingsPage() {
   const user = await requireAuth();
   const activeOrg = await resolveActiveOrg(user);
@@ -51,20 +64,17 @@ export default async function TenantSettingsPage() {
     .maybeSingle();
 
   const row = (data ?? null) as OrgRow | null;
-  const idioma = user.idioma;
   // O bloco lido pela MESMA função que o relatório lê (`art15DoControlador`):
   // o que a tela mostra é o que o PDF vai imprimir, inclusive o `null` de quem
   // deixou a alínea em branco.
   const alineas = row ? art15DoControlador(row.settings) : null;
 
   return (
-    <div className="flex h-full flex-col gap-6 p-6">
-      <header>
-        <h1 className="es-page-title">{traduzir("Organização", idioma)}</h1>
-        <p className="text-sm text-muted-foreground">
-          {traduzir("Dados da empresa, retenção de mídia, DPO. Admin only.", idioma)}
-        </p>
-      </header>
+    <PaginaDeConfiguracao
+      titulo="Organização"
+      descricao="Os dados da sua empresa e as regras que valem para toda a equipe."
+      secoes={row ? SECOES : []}
+    >
       {row && (
         <TenantForm
           initial={{
@@ -90,22 +100,29 @@ export default async function TenantSettingsPage() {
         />
       )}
       {row && alineas && alineasDoArt15Visiveis(row.country) && (
-        <Art15Form
-          initial={{
-            finalidades: alineas.finalidades ?? "",
-            destinatarios: alineas.destinatarios ?? "",
-            prazo_conservacao: alineas.prazo_conservacao ?? "",
-          }}
-        />
+        <NaSecao id="privacidade">
+          <Art15Form
+            initial={{
+              finalidades: alineas.finalidades ?? "",
+              destinatarios: alineas.destinatarios ?? "",
+              prazo_conservacao: alineas.prazo_conservacao ?? "",
+            }}
+          />
+        </NaSecao>
       )}
       {row && (
-        <InterfaceDaEmpresaForm
-          initial={row.interface_settings}
-          role={activeOrg.role}
-        />
+        <>
+          <NaSecao id="menu">
+            <InterfaceDaEmpresaForm initial={row.interface_settings} role={activeOrg.role} />
+          </NaSecao>
+          <NaSecao id="mapas">
+            <CartaoDeMapas />
+          </NaSecao>
+          <NaSecao id="perigo">
+            <ZonaDePerigoDaOrganizacao displayName={row.display_name} />
+          </NaSecao>
+        </>
       )}
-      {row && <CartaoDeMapas />}
-      {row && <ZonaDePerigoDaOrganizacao displayName={row.display_name} />}
-    </div>
+    </PaginaDeConfiguracao>
   );
 }

@@ -95,7 +95,7 @@ test("sem a chave, nada da cobrança aparece e o que existia segue igual", async
     await expect(page.getByText(/teste grátis/i)).toHaveCount(0);
     await page.screenshot({ path: `${EVIDENCIA}/desligada-billing.png`, fullPage: true });
 
-    await page.goto("/app/settings/recursos");
+    await page.goto("/app/settings/recursos?secao=modulos");
     // Controle positivo: a tela da EMPRESA só renderiza os níveis instalacao+modulo,
     // organizacao e agente; "email" é nível "servidor" e só aparece em /admin/sistema.
     await expect(page.locator('[data-recurso="modulo:banco_externo"]')).toBeVisible();

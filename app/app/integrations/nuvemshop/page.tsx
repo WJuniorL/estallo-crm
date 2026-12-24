@@ -76,29 +76,8 @@ export default async function NuvemshopIntegrationPage() {
         <Card>
           <CardHeader>
             <CardTitle>{traduzir("Integração não configurada", idioma)}</CardTitle>
-            <CardDescription>
-              {traduzir("Configure", idioma)}{" "}
-              <code className="rounded-md bg-muted px-1 py-0.5 text-xs">NUVEMSHOP_APP_ID</code>,{" "}
-              <code className="rounded-md bg-muted px-1 py-0.5 text-xs">NUVEMSHOP_CLIENT_ID</code>{" "}
-              {traduzir("e", idioma)}{" "}
-              <code className="rounded-md bg-muted px-1 py-0.5 text-xs">NUVEMSHOP_CLIENT_SECRET</code>{" "}
-              {traduzir("em", idioma)}{" "}
-              <code className="rounded-md bg-muted px-1 py-0.5 text-xs">.env.local</code>{" "}
-              {traduzir("para ativar a integração.", idioma)}
-            </CardDescription>
+            <CardDescription>{traduzir("Fale com o suporte para liberar esta integração.", idioma)}</CardDescription>
           </CardHeader>
-          <CardContent className="text-sm text-muted-foreground">
-            {traduzir("Obtenha as credenciais em", idioma)}{" "}
-            <a
-              className="underline"
-              href="https://partners.tiendanube.com/"
-              target="_blank"
-              rel="noreferrer"
-            >
-              partners.tiendanube.com
-            </a>
-            .
-          </CardContent>
         </Card>
       ) : !integration || integration.status === "disconnected" ? (
         <Card>

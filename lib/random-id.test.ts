@@ -40,7 +40,7 @@ describe("randomId — UUID v4 dentro E fora de secure context", () => {
       "importa node:crypto; roda no worker do agente e nas rotas de envio",
     "lib/agent-engine/flywheel/live.ts": "importa pg; só o workers/agent-worker usa",
     "lib/branding/logo.ts":
-      "o módulo vai ao bundle (CampoDeLogo importa TAMANHO_MAXIMO_DO_LOGO), mas caminhoNovoDoLogo só é chamado em app/api/v1/marca/logo",
+      "caminhoNovoDoLogo só é chamado em app/api/v1/profile/avatar",
     "lib/channels/nome-da-sessao.ts":
       "nomeDaSessaoNovo só é chamado em lib/channels/connect-*, que cria a sessão pelo servidor",
     "lib/schemas/_validate.ts": "validação de body das rotas de app/api",

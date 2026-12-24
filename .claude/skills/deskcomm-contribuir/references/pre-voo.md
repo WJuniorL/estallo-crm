@@ -38,10 +38,8 @@ e rotacione a chave** — histórico de git não esquece. Se já deu push, rotac
 outra coisa.
 
 ### Marca ou config de instalação no diff
-`DEFAULT_APP_NAME`, `APP_NAME=`, cor, URL do app, `.env`. A marca vive no banco
-(`platform_branding`, `organizations.settings.branding`) e na tela Configurações › Marca; o `.env`
-é semente. Editar a constante muda o produto para o mundo inteiro e a sua marca some no próximo
-update. Receita: `docs/white-label.md`.
+`DEFAULT_APP_NAME`, `APP_NAME=`, cor, URL do app, `.env`. A marca do produto é fixa (Estallo CRM) e vale
+para todas as empresas; não existe tela nem variável de marca própria.
 
 ### `console.log` novo
 O `pnpm lint` só avisa (`no-console: warn`), então passa verde; a triagem reprova. Use

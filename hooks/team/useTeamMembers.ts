@@ -13,6 +13,7 @@ export interface TeamMember {
   created_at: string;
   email: string | null;
   full_name: string | null;
+  avatar_url?: string | null;
   last_sign_in_at: string | null;
 }
 

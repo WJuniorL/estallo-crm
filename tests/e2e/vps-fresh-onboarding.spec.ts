@@ -250,7 +250,7 @@ test.describe("J1 — onboarding do dono numa instalação fresca", () => {
     const orgDoDono = await orgRow();
     const aviso = page.getByRole("alert").filter({ hasText: /rascunho/i });
     await expect(aviso).toBeVisible({ timeout: 20_000 });
-    await expect(aviso).toContainText(/não está configurada nesta instalação/i);
+    await expect(aviso).toContainText(/inteligência artificial está indisponível agora/i);
     await expect(aviso).not.toContainText(/anthropic|openai|openrouter/i);
     await snap(page, "j1.7-sem-chave-rascunho");
 

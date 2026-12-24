@@ -4,8 +4,8 @@ import { useState, useTransition } from "react";
 import { toast } from "sonner";
 
 import { atualizarInterfaceDaEmpresa } from "@/app/actions/settings/atualizarInterfaceDaEmpresa";
+import { Grupo, Painel } from "@/components/configuracoes/PaginaDeConfiguracao";
 import { Button } from "@/components/ui/button";
-import { Card } from "@/components/ui/card";
 import { InterfaceEditor } from "@/components/team/InterfaceEditor";
 import { useT } from "@/hooks/i18n/useT";
 import type { Role } from "@/lib/auth/types";
@@ -40,22 +40,24 @@ export function InterfaceDaEmpresaForm({ initial, role }: Props) {
   }
 
   return (
-    <Card className="space-y-3 p-4">
-      <h2 className="text-sm font-medium">{t("Menu lateral")}</h2>
-      <p className="text-xs text-muted-foreground">
-        {t(
-          "Escolha as áreas que esta empresa mostra. Em Equipe, cada pessoa pode ter menos áreas que isto, nunca mais; as áreas essenciais aparecem sempre. As permissões não mudam: o que o papel permite continua acessível por link, aviso e busca.",
-        )}
-      </p>
-      <InterfaceEditor
-        value={value}
-        onChange={setValue}
-        role={role}
-        disabled={isPending}
-      />
-      <Button type="button" size="sm" disabled={isPending} carregando={isPending} onClick={salvar}>
-        {t("Aplicar interface")}
-      </Button>
-    </Card>
+    <Grupo
+      titulo="Menu lateral"
+      descricao="Escolha as áreas que esta empresa mostra. Em Equipe, cada pessoa pode ter menos áreas que isto, nunca mais; as áreas essenciais aparecem sempre. As permissões não mudam: o que o papel permite continua acessível por link, aviso e busca."
+    >
+      <Painel className="p-5">
+        <InterfaceEditor value={value} onChange={setValue} role={role} disabled={isPending} />
+      </Painel>
+      <div className="mt-5 flex justify-end">
+        <Button
+          type="button"
+          disabled={isPending}
+          carregando={isPending}
+          onClick={salvar}
+          className="w-full sm:w-auto"
+        >
+          {t("Aplicar interface")}
+        </Button>
+      </div>
+    </Grupo>
   );
 }

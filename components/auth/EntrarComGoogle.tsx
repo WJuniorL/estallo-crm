@@ -32,7 +32,7 @@ export function EntrarComGoogle({ next, convite }: { next?: string; convite?: st
       setErro(
         res.error === "google_indisponivel"
           ? t(
-              "O Google não está habilitado nesta instalação. Entre com e-mail e senha, ou peça a quem administra para habilitá-lo.",
+              "A entrada com o Google está indisponível agora. Entre com e-mail e senha.",
             )
           : t("Não foi possível falar com o Google agora. Tente novamente em instantes."),
       );

@@ -191,7 +191,7 @@ Estallo CRM é o SaaS comercial da Estallo para atendimento e vendas por WhatsAp
 - Banco, ambiente, organizações e extensões legadas não substituem a identidade do SaaS. Dados legais e identidade da empresa nos documentos comerciais continuam independentes.
 - O layout raiz entrega a mesma marca para títulos, CSS e contexto do navegador. `marcaDaSaida()` entrega a identidade do produto para e-mail e MFA, sem depender de uma consulta de branding.
 - O PDF de LGPD continua nomeando o controlador e o DPO, sem confundir a marca da plataforma com a empresa atendida.
-- Os resolvedores white-label herdados ficam como compatibilidade técnica; não usar suas telas ou contratos para habilitar personalização comercial.
+- Não existe white-label: as telas, rotas e resolvedores de marca própria saíram em 24/12/2026. As tabelas e colunas herdadas (`platform_branding`, `organizations.settings.branding`) continuam no banco sem tela que as escreva; não reabrir a personalização. O logo da empresa nos documentos comerciais (`lib/branding/organizacao.ts`) é dado do cliente, não marca do produto.
 - Tokens vivem em `app/globals.css`; a régua runtime é gerada por `extrairRegua()` e verificada por teste. A geometria oficial e as fontes são servidas pelo aplicativo.
 
 ### Doutrina DIRC (antes de adicionar campo)

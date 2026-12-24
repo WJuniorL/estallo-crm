@@ -628,7 +628,7 @@ const schema = z.object({
   META_GRAPH_BASE_URL: z.string().optional().default(""),
   META_ADS_GRAPH_BASE_URL: z.string().optional().default(""),
 
-  // Marca da instalação (white-label) — ver lib/branding.ts.
+  // Herdadas: a identidade do produto é fixa (lib/branding.ts) e nenhuma tela lê estes campos.
   // Sem prefixo NEXT_PUBLIC_ de propósito: essas seriam queimadas no bundle
   // durante o build da imagem, e o self-hoster roda uma imagem pré-buildada.
   // O <PublicEnvScript/> injeta os valores em runtime.

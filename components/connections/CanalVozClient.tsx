@@ -142,12 +142,8 @@ export function CanalVozClient({ wacallsConfigured }: { wacallsConfigured: boole
   if (!wacallsConfigured) {
     return (
       <div className="rounded-md border border-warning bg-warning-bg p-4 text-sm text-warning-fg">
-        <p className="font-medium">{t("A chamada de voz não está configurada.")}</p>
-        <p className="mt-1">
-          {t("Falta o endereço do serviço (")}
-          <code>WACALLS_API_BASE_URL</code>
-          {t(") nas variáveis de ambiente desta instalação.")}
-        </p>
+        <p className="font-medium">{t("A chamada de voz ainda não está disponível na sua conta.")}</p>
+        <p className="mt-1">{t("Fale com o suporte para liberar.")}</p>
       </div>
     );
   }

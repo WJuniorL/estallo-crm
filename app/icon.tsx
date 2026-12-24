@@ -56,8 +56,6 @@ export default async function Icon() {
     );
 }
 
-// 60s é deliberado, e o par com o TTL da marca: o operador que troca a cor em
-// `/admin/marca` vê a aba acompanhar dentro de um minuto. Um `immutable` de um
-// ano tornaria a tela de marca uma promessa que o ícone não cumpre; `no-store`
-// faria o satori rodar a cada navegação.
+// Curto para uma troca de ícone no deploy aparecer logo; `no-store` faria o
+// satori rodar a cada navegação.
 const CACHE = { "cache-control": "public, max-age=60, stale-while-revalidate=600" };

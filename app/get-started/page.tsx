@@ -73,15 +73,15 @@ export default async function GetStartedPage() {
             <p className="text-sm leading-relaxed text-muted-foreground">
               {pedido === "pending"
                 ? t(
-                    "Seu pedido para abrir a empresa está com quem administra esta instalação. Quando ele for aprovado, é só entrar de novo.",
+                    "Seu pedido para abrir a empresa está em análise pela nossa equipe. Quando ele for aprovado, é só entrar de novo.",
                   )
                 : pedido === "rejected"
                   ? t(
-                      "Quem administra esta instalação não aprovou o pedido. Se você recebeu um convite, use o link que chegou no seu e-mail.",
+                      "Nossa equipe não aprovou o pedido. Se você recebeu um convite, use o link que chegou no seu e-mail.",
                     )
                   : comAprovacao
                     ? t(
-                        "Sua conta foi confirmada. Nesta instalação, a empresa só é criada depois da aprovação de quem administra. Confira o nome da empresa e envie o pedido.",
+                        "Sua conta foi confirmada. A empresa só é criada depois da aprovação da nossa equipe. Confira o nome da empresa e envie o pedido.",
                       )
                     : t(
                         "Sua conta foi confirmada, mas a organização inicial ainda não foi criada. Informe o nome da sua empresa para concluir o primeiro acesso e começar a configurar o CRM.",

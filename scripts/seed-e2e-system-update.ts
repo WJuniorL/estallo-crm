@@ -19,7 +19,7 @@
  * `ROLE_RANK`), a promoção NÃO muda a navegação (`canSee` já devolvia `true` por
  * rank) nem os ~20 gates `!is_platform_admin && ROLE_RANK[role] < X`. Ela muda
  * só as superfícies EXCLUSIVAS do dono — `/app/settings/atualizacao`, `/admin/*`,
- * `updateBranding`, `setActiveOrg` fora das orgs de que a pessoa é membro.
+ * `setActiveOrg` fora das orgs de que a pessoa é membro.
  * Medido com `grep -ln '"/admin\|/app/settings/atualizacao' tests/e2e/*.spec.ts`:
  * a única spec que abre uma dessas é ESTA — as outras 10 que usam o admin
  * compartilhado, nenhuma. Ou seja: a contaminação é uma MINA, não um falso-verde

@@ -27,7 +27,7 @@ export type ResultadoDaGravacao =
 /**
  * Grava uma chave da instalação pela tela.
  *
- * ── O gate é `requirePlatformAdminEscrita()`, e a razão é a mesma de `updateBranding` ─
+ * ── O gate é `requirePlatformAdminEscrita()`, e a razão é a mesma de `updateGoogleOAuth` ─
  *
  * Server Action não é rota: não passa por `requireRole` nem pelo layout de
  * `/admin`. Um POST direto na action, com sessão de um platform admin, entraria

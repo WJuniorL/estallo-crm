@@ -72,6 +72,40 @@ export function EsqueletoDeFormulario() {
   );
 }
 
+/** Página de configuração com índice de seções (`PaginaDeConfiguracao`). */
+export function EsqueletoDeConfiguracao({ secoes = 4 }: { secoes?: number }) {
+  return (
+    <Moldura className={cn("mx-auto", secoes ? "max-w-[1040px]" : "max-w-[760px]")}>
+      <Cabecalho />
+      <div className={cn("grid gap-5 md:gap-8", secoes > 0 && "md:grid-cols-[208px_minmax(0,1fr)]")}>
+        {secoes > 0 && (
+          <div className="flex gap-1 overflow-hidden md:flex-col">
+            {vezes(secoes).map((i) => (
+              <Skeleton key={i} className="h-10 w-32 shrink-0 md:w-full" />
+            ))}
+          </div>
+        )}
+        <div className="flex flex-col gap-3">
+          <Skeleton className="h-5 w-40" />
+          <div className="divide-y rounded-[14px] border bg-card">
+            {vezes(4).map((i) => (
+              <div key={i} className="flex items-center justify-between gap-6 px-5 py-4">
+                <Skeleton className="h-4 w-40 max-w-full" />
+                <Skeleton className="h-10 w-1/3" />
+              </div>
+            ))}
+          </div>
+        </div>
+      </div>
+    </Moldura>
+  );
+}
+
+/** A mesma página em coluna única, sem índice de seções. */
+export function EsqueletoDeConfiguracaoSimples() {
+  return <EsqueletoDeConfiguracao secoes={0} />;
+}
+
 /** Grade de cartões (agentes, conexões, central de configurações). */
 export function EsqueletoDeCartoes() {
   return (

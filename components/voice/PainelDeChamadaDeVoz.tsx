@@ -131,7 +131,7 @@ export function PainelDeChamadaDeVoz() {
         <h2 className="text-sm font-semibold">{t("Chamada de voz pelo WhatsApp")}</h2>
         <p className="text-sm text-muted-foreground">
           {t(
-            "Não consegui verificar se a chamada de voz está ligada nesta empresa. Recarregue a página; se continuar, avise quem cuida da instalação.",
+            "Não consegui verificar se a chamada de voz está ligada nesta empresa. Recarregue a página; se continuar, fale com o suporte.",
           )}
         </p>
       </Card>
@@ -179,7 +179,7 @@ export function PainelDeChamadaDeVoz() {
         // oferecer o botão faria a pessoa tentar, falhar e não saber por quê.
         <p className="text-sm text-muted-foreground">
           {t(
-            "Este servidor não tem a chamada de voz instalada. Quem cuida da instalação precisa ligá-la antes — depois esta opção fica disponível aqui.",
+            "A chamada de voz ainda não está disponível na sua conta. Fale com o suporte para liberar.",
           )}
         </p>
       ) : !estado.podeEditar ? (

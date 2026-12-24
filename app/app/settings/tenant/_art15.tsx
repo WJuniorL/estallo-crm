@@ -18,9 +18,7 @@
 import { useState, useTransition } from "react";
 import { toast } from "sonner";
 
-import { Button } from "@/components/ui/button";
-import { Card } from "@/components/ui/card";
-import { Label } from "@/components/ui/label";
+import { Grupo, Linha, Painel, Salvar } from "@/components/configuracoes/PaginaDeConfiguracao";
 import { Textarea } from "@/components/ui/textarea";
 import { useT } from "@/hooks/i18n/useT";
 import { apiClient } from "@/lib/api/client";
@@ -89,40 +87,38 @@ export function Art15Form({ initial }: { initial: AlineasPreenchidas }) {
   }
 
   return (
-    <form onSubmit={salvar} className="max-w-2xl" data-testid="form-art15">
-      <Card className="space-y-4 p-6">
-        <div>
-          <h2 className="text-sm font-semibold">{t("Alíneas do art. 15.º do RGPD")}</h2>
-          <p className="text-xs text-muted-foreground">
-            {t(
-              "O relatório de acesso imprime estes três textos em nome da organização. Deixar em branco faz o documento mostrar «não informado pelo controlador» — nada é inventado no lugar do que falta.",
-            )}
-          </p>
-        </div>
-        {campos.map((campo) => (
-          <div key={campo.chave} className="space-y-2">
-            <Label htmlFor={`art15-${campo.chave}`}>{campo.rotulo}</Label>
-            <Textarea
-              id={`art15-${campo.chave}`}
-              data-testid={`art15-${campo.chave}`}
-              value={form[campo.chave]}
-              maxLength={campo.max}
-              disabled={isPending}
-              rows={campo.chave === "prazo_conservacao" ? 2 : 4}
-              onChange={(e) => setForm((f) => ({ ...f, [campo.chave]: e.target.value }))}
-            />
-            <p className="text-xs text-muted-foreground">
-              {campo.ajuda} {t("Máximo de {n} caracteres.").replace("{n}", String(campo.max))}
-            </p>
-          </div>
-        ))}
-        <div className="flex items-center gap-3 sm:justify-end">
-          <Button type="submit" disabled={isPending || !sujo} carregando={isPending}>
-            {isPending ? t("Salvando…") : t("Salvar alíneas")}
-          </Button>
-          {sujo ? <span className="text-xs text-muted-foreground">{t("Há mudanças não salvas.")}</span> : null}
-        </div>
-      </Card>
+    <form onSubmit={salvar} className="flex flex-col gap-5" data-testid="form-art15">
+      <Grupo
+        titulo="Alíneas do art. 15.º do RGPD"
+        descricao="O relatório de acesso imprime estes três textos em nome da organização. Deixar em branco faz o documento mostrar «não informado pelo controlador» — nada é inventado no lugar do que falta."
+      >
+        <Painel>
+          {campos.map((campo) => (
+            <Linha
+              key={campo.chave}
+              titulo={campo.rotulo}
+              ajuda={
+                <>
+                  {campo.ajuda} {t("Máximo de {n} caracteres.").replace("{n}", String(campo.max))}
+                </>
+              }
+              para={`art15-${campo.chave}`}
+              controle="largo"
+            >
+              <Textarea
+                id={`art15-${campo.chave}`}
+                data-testid={`art15-${campo.chave}`}
+                value={form[campo.chave]}
+                maxLength={campo.max}
+                disabled={isPending}
+                rows={campo.chave === "prazo_conservacao" ? 2 : 4}
+                onChange={(e) => setForm((f) => ({ ...f, [campo.chave]: e.target.value }))}
+              />
+            </Linha>
+          ))}
+        </Painel>
+      </Grupo>
+      <Salvar salvando={isPending} sujo={sujo} rotulo="Salvar alíneas" />
     </form>
   );
 }

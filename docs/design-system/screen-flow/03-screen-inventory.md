@@ -155,20 +155,11 @@ date: 2026-04-28
 | 67  | `/app/settings/security/sessions` | todos    | default, revoke-confirm                                               | `<ActiveSessionsList>`                              | —   | P1           |
 | 68  | `/app/settings/tenant`            | P3 admin | default, edit                                                         | `<TenantSettingsForm>`                              | —   | P1           |
 | 69  | `/app/settings/tenant/vocabulary` | manager+ | default, edit, propagating                                            | `<VocabularyEditor>`                                | —   | P1           |
-| 70  | `/app/settings/marca`             | P3 admin | default, prévia-ao-digitar, hex-inválido (Salvar desabilitado), salvo | `app/app/settings/marca/_form.tsx` + `<TiraDeTons>` | —   | **entregue** |
 | 71  | `/app/settings/api-tokens`        | P3 admin | default, create-once-shown, revoked                                   | `<APITokensList>`, `<TokenRevealDialog>`            | —   | P1           |
 | 72  | `/app/settings/billing`           | P3 admin | default (Fase 2)                                                      | `<BillingDashboard>`                                | —   | P2           |
 
-> **Correção de 2026-08-14 na linha 70.** Ela inventariava `/app/settings/tenant/branding` com
-> `<BrandingForm>` e upload de logo. **Essa rota nunca existiu**, e quem a procurasse concluiria
-> que a tela sumiu. O que foi entregue no épico de marca própria são **duas** telas, e elas
-> respondem a perguntas diferentes: `/app/settings/marca` (acima) é a marca da **organização** —
-> nome + cor, editável pelo admin do tenant; **`/admin/marca`** é a marca da **instalação**, é de
-> platform admin e por isso pertence à seção M, não a esta (linha **90**).
->
-> A dívida que essa nota declarava — "`/admin/marca` sem linha numerada porque a seção M diz 15
-> telas e tem 17" — **foi paga em 2026-08-14** (`214f47f0`), com a passada no inventário inteiro
-> que ela pedia. O que a passada achou está na [Reconciliação com o disco](#reconciliação-com-o-disco).
+> As telas de marca (`/app/settings/marca` e `/admin/marca`, linhas 70 e 90) foram removidas em
+> 24/12/2026: a marca do produto é fixa.
 
 ## M. Super-admin (`/admin`) (18 telas)
 
@@ -191,7 +182,6 @@ date: 2026-04-28
 | 87  | `/admin/usage`                  | P2      | default, top-consumers                                                                                    | `<PlatformUsage>`                                                       | —   | P1           |
 | 88  | `/admin/users`                  | P2      | default, search                                                                                           | `<UsersTable cross-tenant>`                                             | —   | P1           |
 | 89  | `/admin/platform-admins`        | P2      | default (read-only)                                                                                       | `<PlatformAdminsList>`                                                  | —   | P2           |
-| 90  | `/admin/marca`                  | P2      | default, prévia-ao-digitar, hex-inválido (Salvar desabilitado), salvo, degrade-registrado (`fallback_at`) | `app/admin/(protected)/marca/_form.tsx`, `_estado.tsx` + `<TiraDeTons>` | —   | **entregue** |
 
 ## N. Telas de erro globais (5 telas)
 

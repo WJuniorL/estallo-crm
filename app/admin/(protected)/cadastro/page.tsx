@@ -27,7 +27,7 @@ export const dynamic = "force-dynamic";
  *
  * O objeto é a INSTALAÇÃO. Num revendedor que hospeda várias empresas, deixar o
  * admin de um tenant fechar o cadastro impediria QUALQUER outra empresa de
- * entrar. Mesmo argumento de `/admin/marca` e `/admin/google`, e esta tela é
+ * entrar. Mesmo argumento de `/admin/google`, e esta tela é
  * irmã das duas.
  *
  * ── Por que `notFound()`, e não `redirect('/403')` ──────────────────────────

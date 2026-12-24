@@ -130,7 +130,7 @@ export async function afirmarAdminDeTenantPuro(email: string): Promise<void> {
     throw new Error(
       `PRECONDIÇÃO VIOLADA: ${email} é dono do servidor (platform_admins, ${count} linha(s) ativa(s)).\n` +
         `Esta spec mede o produto de um ADMIN DE TENANT. Promovido, o usuário ganha as ` +
-        `superfícies exclusivas do dono (/app/settings/atualizacao, /admin/*, updateBranding) ` +
+        `superfícies exclusivas do dono (/app/settings/atualizacao, /admin/*) ` +
         `e qualquer asserção que as toque passaria medindo o escape, não o papel.\n` +
         `Conserto: ${CONSERTO}`,
     );

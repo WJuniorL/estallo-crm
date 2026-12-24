@@ -24,12 +24,15 @@ export function OwnerBadge({
   ownerKind,
   ownerName,
   agentVersion,
+  foto,
   compacto = false,
 }: {
   ownerKind: OwnerKind;
   ownerName: string | null;
   /** Versão publicada do agente no momento da exibição (nunca congelada no lead). */
   agentVersion?: number | null;
+  /** A foto de perfil da pessoa; agente não tem. */
+  foto?: string | null;
   /**
    * Variante de 16px, para a linha do inbox — onde os selos vizinhos têm 16px e
    * um disco de 24px empurraria a altura da linha inteira.
@@ -80,7 +83,15 @@ export function OwnerBadge({
         }
         aria-hidden
       >
-        {ownerName ? ownerInitials(ownerName) : "?"}
+        {foto && !isAgent ? (
+          // Mesma origem das outras telas; se não abrir, a imagem some e o disco fica.
+          // eslint-disable-next-line @next/next/no-img-element
+          <img src={foto} alt="" className="size-full rounded-full object-cover" />
+        ) : ownerName ? (
+          ownerInitials(ownerName)
+        ) : (
+          "?"
+        )}
       </span>
       <span
         className={`truncate text-text-muted ${compacto ? "max-w-[7rem] text-[12px]" : "max-w-[9rem] text-xs"}`}

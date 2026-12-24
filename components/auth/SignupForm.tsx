@@ -123,7 +123,7 @@ export function SignupForm({ convite }: { convite?: ConviteDoSignup }) {
         // de novo nunca vai funcionar — é política, não falha transitória.
         setServerError(
           t(
-            "Esta instalação aceita cadastro apenas por convite. Se você foi convidado, use o link que chegou no seu e-mail.",
+            "O cadastro está disponível apenas por convite. Se você foi convidado, use o link que chegou no seu e-mail.",
           ),
         );
       } else {

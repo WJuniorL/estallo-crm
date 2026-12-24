@@ -40,6 +40,9 @@ mkdirSync(EVIDENCE, { recursive: true });
 test.describe.configure({ mode: "serial" });
 
 const CONFIGURACOES = "/app/settings/tenant";
+const SECAO_DO_MENU = `${CONFIGURACOES}?secao=menu`;
+/** O título da seção: "Menu lateral" também é o nome dela na navegação da página. */
+const tituloDoMenu = (page: Page) => page.getByRole("heading", { name: "Menu lateral", exact: true });
 
 /**
  * O login é o do projeto, não um escrito aqui.
@@ -71,8 +74,8 @@ async function itensDoMenu(page: Page): Promise<string[]> {
 }
 
 async function escolherPerfil(page: Page, perfil: "Completa" | "Simplificada"): Promise<void> {
-  await page.goto(CONFIGURACOES);
-  const cartao = page.getByText("Menu lateral", { exact: true });
+  await page.goto(SECAO_DO_MENU);
+  const cartao = tituloDoMenu(page);
   await expect(cartao, "o card do menu lateral não apareceu em Configurações → Organização").toBeVisible();
   await page.getByLabel(/perfil de interface/i).click();
   await page.getByRole("option", { name: perfil, exact: true }).click();
@@ -105,8 +108,8 @@ test("o menu da empresa encolhe pela tela — e a porta que desfaz continua lá"
   await page.screenshot({ path: `${EVIDENCE}/1359-1-menu-completo.png`, fullPage: true });
 
   // ── 2. A tela nova existe e é achável ──────────────────────────────────────
-  await page.goto(CONFIGURACOES);
-  await expect(page.getByText("Menu lateral", { exact: true })).toBeVisible();
+  await page.goto(SECAO_DO_MENU);
+  await expect(tituloDoMenu(page)).toBeVisible();
   await page.screenshot({ path: `${EVIDENCE}/1359-2-card-menu-lateral.png`, fullPage: true });
 
   // ── 3. Escolher menos áreas encolhe o menu de verdade ──────────────────────
@@ -141,8 +144,9 @@ test("o menu da empresa encolhe pela tela — e a porta que desfaz continua lá"
   await page.waitForURL(/\/app\/settings/);
   await page.getByRole("link", { name: /organização/i }).first().click();
   await page.waitForURL(new RegExp(CONFIGURACOES.replace(/\//g, "\\/")));
+  await page.getByRole("button", { name: "Menu lateral", exact: true }).click();
   await expect(
-    page.getByText("Menu lateral", { exact: true }),
+    tituloDoMenu(page),
     "chegou em Configurações → Organização e o card que desfaz a escolha não está lá",
   ).toBeVisible();
   await page.screenshot({ path: `${EVIDENCE}/1359-4-porta-de-volta.png`, fullPage: true });

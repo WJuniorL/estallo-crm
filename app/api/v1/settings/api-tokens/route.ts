@@ -9,6 +9,7 @@ import { requireSupportWrite } from "@/lib/impersonate/support";
 import { createHash, randomBytes, randomUUID } from "node:crypto";
 import type { NextRequest } from "next/server";
 
+import { PREFIXO_DA_CHAVE_DE_EXECUCAO } from "@/lib/ai/runtime/prefixo-da-chave";
 import { ok, fail } from "@/lib/api/wrappers";
 import { ApiError } from "@/lib/api/types";
 import { audit } from "@/lib/audit";
@@ -33,6 +34,9 @@ export async function GET(_req: NextRequest): Promise<Response> {
     .from("api_tokens")
     .select(SELECT_COLS)
     .eq("organization_id", activeOrg.orgId)
+    // Cada execução de agente cria a própria chave temporária (`lib/ai/runtime/mcp_token.ts`).
+    // Ninguém as criou nem as administra: mostrá-las enterrava as chaves da empresa.
+    .not("name", "like", `${PREFIXO_DA_CHAVE_DE_EXECUCAO}%`)
     .order("created_at", { ascending: false });
   if (error) return fail("internal_error", error.message, 500, { requestId });
   return ok(data ?? [], { requestId });

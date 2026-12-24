@@ -6,7 +6,7 @@ Decisões do proprietário em 13/10/2026. Este documento substitui o posicioname
 
 O Estallo CRM é um SaaS da Estallo para empresas que atendem e vendem por WhatsApp. Reúne atendimento, clientes, funil, agenda e automação com IA. A Estallo hospeda, administra e comercializa a plataforma; cada organização usa uma conta isolada por RLS e pelas permissões existentes.
 
-A identidade do aplicativo é sempre Estallo CRM. O cliente mantém seu nome, cadastro, dados legais e identidade nos documentos comerciais. Esses dados não substituem o logo, as cores, os títulos ou a navegação do produto. As estruturas de white-label herdadas permanecem como compatibilidade técnica, sem participação na identidade do SaaS.
+A identidade do aplicativo é sempre Estallo CRM. O cliente mantém seu nome, cadastro, dados legais e identidade nos documentos comerciais. Esses dados não substituem o logo, as cores, os títulos ou a navegação do produto. Não há white-label: as telas e rotas de marca própria foram removidas em 24/12/2026, e as tabelas herdadas ficaram no banco sem uso.
 
 ## Referência visual única
 

@@ -194,7 +194,7 @@ retry_interval=60`
             <Label htmlFor="from_domain">{t("From-domain (opcional)")}</Label>
             <Input
               id="from_domain"
-              placeholder={t("IP público da VPS, se o provedor exigir")}
+              placeholder={t("IP público, se o provedor exigir")}
               value={form.from_domain}
               disabled={!canWrite}
               onChange={(e) => setForm((f) => ({ ...f, from_domain: e.target.value }))}

@@ -91,7 +91,7 @@ describe("tela de Notificações — o que ela afirma sobre esta instalação", 
     ).toBe(false);
   });
 
-  it("⭐ SEM o par VAPID: diz o limite, e diz o que fazer", async () => {
+  it("⭐ SEM o par VAPID: diz o limite, sem mandar o cliente mexer em servidor", async () => {
     const html = await telaCom(false);
 
     expect(html).toContain("push-status-faltando-chaves");
@@ -100,11 +100,9 @@ describe("tela de Notificações — o que ela afirma sobre esta instalação", 
     // O limite, em português de gente — não «VAPID ausente».
     expect(html).toMatch(/só aparecem com o site aberto/i);
 
-    // E a saída. Um aviso que só informa a falta deixa o operador sabendo que
-    // está quebrado e sem saber o que fazer — que é quase o silêncio de antes.
-    expect(html).toContain("npx web-push generate-vapid-keys");
-    expect(html).toContain("VAPID_PUBLIC_KEY");
-    expect(html).toContain("VAPID_PRIVATE_KEY");
+    // Quem lê é a empresa assinante: chave e comando de servidor não são dela.
+    expect(html).not.toContain("web-push");
+    expect(html).not.toContain("VAPID_");
   });
 
   it("⭐ SEM o par VAPID: NÃO afirma que o Push já funciona", async () => {
@@ -136,7 +134,7 @@ describe("tela de Notificações — o que ela afirma sobre esta instalação", 
       expect(
         html,
         "a tela fala em aba fechada sem dizer que ela depende de configuração",
-      ).toMatch(/precisa gerar|para receber também/i);
+      ).toMatch(/indisponível agora/i);
     }
   });
 

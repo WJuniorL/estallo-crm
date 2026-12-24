@@ -104,7 +104,7 @@ export async function PATCH(req: NextRequest, ctx: RouteCtx): Promise<Response> 
     if (safeActions === null) {
       return fail(
         "encryption_unavailable",
-        t("Não foi possível guardar o segredo do webhook com segurança: a chave de cifra desta instalação não está ativa. Quem administra o servidor resolve rodando o update.sh, que gera e ativa a chave."),
+        t("Não foi possível guardar o segredo do webhook com segurança por uma falha do sistema. Fale com o suporte."),
         422,
         { requestId },
       );

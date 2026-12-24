@@ -11,7 +11,7 @@
  * DIFERENTES. Para quem já é `admin` de tenant, a promoção não muda navegação
  * nem os gates por rank (medido — ver `tests/e2e/utils/precondicao.ts`); ela
  * abre as superfícies EXCLUSIVAS do dono: `/app/settings/atualizacao`
- * (`page.tsx:16` faz `notFound()` sem a flag), `/admin/*`, `updateBranding`.
+ * (`page.tsx:16` faz `notFound()` sem a flag), `/admin/*`.
  *
  * Até aqui, `seed-e2e-system-update.ts` PROMOVIA o `e2e-admin` — o mesmo usuário
  * que 10 outras specs usam como *admin de tenant* — e nenhum seed revogava. As

@@ -1,4 +1,5 @@
 import { cache } from "react";
+import { fotoDoUsuario } from "@/lib/users/foto-do-usuario";
 import { combinarInterfaces } from "@/lib/navigation/interface";
 /**
  * Server-side auth helpers — load AuthUser, resolve active org, gate routes.
@@ -285,7 +286,6 @@ export const loadAuthUser = cache(async (): Promise<AuthUser | null> => {
 
   const support = await readSupportContext(supabase);
   const fullName = (user.user_metadata?.full_name as string | undefined) ?? null;
-  const avatarUrl = (user.user_metadata?.avatar_url as string | undefined) ?? null;
   const locale = (user.user_metadata?.locale as string | undefined) ?? null;
   // A cadeia inteira num lugar só: pessoa → organização ativa → padrão. Quem
   // consome pede `idioma` e não precisa saber que existe uma ordem.
@@ -303,7 +303,7 @@ export const loadAuthUser = cache(async (): Promise<AuthUser | null> => {
     id: user.id,
     email: user.email ?? "",
     full_name: fullName,
-    avatar_url: avatarUrl,
+    avatar_url: fotoDoUsuario(user.id, user.user_metadata),
     is_platform_admin: !!paRow,
     platform_admin_scope: paRow?.scope ?? null,
     locale,

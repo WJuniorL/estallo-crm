@@ -13,6 +13,7 @@
  *   3. first admin in user_organizations for the org
  * If none, throws — runtime aborts with `error_code='no_actor_user'`.
  */
+import { PREFIXO_DA_CHAVE_DE_EXECUCAO } from "@/lib/ai/runtime/prefixo-da-chave";
 import { createHash, randomBytes } from "node:crypto";
 
 import { createAdminClient } from "@/lib/supabase/admin";
@@ -106,7 +107,7 @@ export async function mintEphemeralToken(input: MintEphemeralTokenInput): Promis
     .insert({
       organization_id: input.organizationId,
       created_by: createdBy,
-      name: `agent-run:${input.runId}`,
+      name: `${PREFIXO_DA_CHAVE_DE_EXECUCAO}${input.runId}`,
       prefix,
       token_hash: `\\x${tokenHash.toString("hex")}`,
       scopes: [

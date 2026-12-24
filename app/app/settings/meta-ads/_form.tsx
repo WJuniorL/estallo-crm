@@ -28,7 +28,7 @@ const ERRO_EM_PORTUGUES: Record<string, string> = {
   forbidden_role: "Só um administrador da organização pode mudar esta conexão.",
   mfa_required: "Confirme o segundo fator para salvar esta mudança.",
   cifra_indisponivel:
-    "Esta instalação está sem a chave mestra de criptografia, e o token não foi gravado. Quem instalou o sistema precisa configurá-la — refazer o cadastro aqui não resolve.",
+    "O token não foi gravado por uma falha do sistema, e refazer o cadastro aqui não resolve. Fale com o suporte.",
   erro_ao_gravar: "Não consegui gravar agora. Tente de novo em instantes.",
 };
 

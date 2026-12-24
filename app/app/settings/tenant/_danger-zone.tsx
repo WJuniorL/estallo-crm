@@ -16,8 +16,8 @@ import {
   AlertDialogTitle,
   AlertDialogTrigger,
 } from "@/components/ui/alert-dialog";
+import { Grupo } from "@/components/configuracoes/PaginaDeConfiguracao";
 import { Button } from "@/components/ui/button";
-import { Card } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { useT } from "@/hooks/i18n/useT";
@@ -66,79 +66,77 @@ export function ZonaDePerigoDaOrganizacao({ displayName }: Props) {
   }
 
   return (
-    <Card
-      data-testid="zona-de-perigo"
-      className="max-w-2xl space-y-4 border-destructive/40 p-6"
-    >
-      <div>
-        <h2 className="text-base font-semibold tracking-tight text-destructive">
-          {t("Zona de perigo")}
-        </h2>
-        <p className="text-sm text-muted-foreground">
-          {t(
-            "Apaga de vez as mensagens, conversas, leads, contatos, agendamentos e pedidos desta organização. Serve para recomeçar os testes do zero antes de atender de verdade.",
-          )}
-        </p>
-        <p className="mt-2 text-sm text-muted-foreground">
-          {t(
-            "Continuam de pé: as pessoas da equipe, as configurações, os funis e etapas, os agentes de IA e os canais de WhatsApp já conectados.",
-          )}
-        </p>
+    <Grupo titulo="Zona de perigo" data-testid="zona-de-perigo">
+      <div className="space-y-4 rounded-[14px] border border-destructive/40 bg-card p-5">
+        <div>
+          <h3 className="text-sm font-semibold">{t("Apagar todos os dados de atendimento")}</h3>
+          <p className="mt-1 text-sm text-muted-foreground">
+            {t(
+              "Apaga de vez as mensagens, conversas, leads, contatos, agendamentos e pedidos desta organização. Serve para recomeçar os testes do zero antes de atender de verdade.",
+            )}
+          </p>
+          <p className="mt-2 text-sm text-muted-foreground">
+            {t(
+              "Continuam de pé: as pessoas da equipe, as configurações, os funis e etapas, os agentes de IA e os canais de WhatsApp já conectados.",
+            )}
+          </p>
+        </div>
+
+        <AlertDialog
+          open={open}
+          onOpenChange={(v) => {
+            setOpen(v);
+            if (!v) setDigitado("");
+          }}
+        >
+          <AlertDialogTrigger asChild>
+            <Button type="button" variant="destructive" data-testid="abrir-zona-de-perigo">
+              {t("Apagar todos os dados de atendimento")}
+            </Button>
+          </AlertDialogTrigger>
+
+          <AlertDialogContent>
+            <AlertDialogHeader>
+              <AlertDialogTitle>{t("Apagar todos os dados de atendimento?")}</AlertDialogTitle>
+              <AlertDialogDescription>
+                {t(
+                  "Esta ação é irreversível. Mensagens, conversas, leads, contatos, agendamentos e pedidos de",
+                )}{" "}
+                <strong>{displayName}</strong> {t("serão apagados de vez.")}
+              </AlertDialogDescription>
+            </AlertDialogHeader>
+
+            <div className="space-y-2 py-2">
+              <Label htmlFor="confirm_nome_organizacao">
+                {t("Digite")} <strong>{displayName}</strong> {t("para confirmar")}
+              </Label>
+              <Input
+                id="confirm_nome_organizacao"
+                data-testid="confirmar-nome-da-organizacao"
+                value={digitado}
+                onChange={(e) => setDigitado(e.target.value)}
+                autoComplete="off"
+              />
+            </div>
+
+            <AlertDialogFooter>
+              <AlertDialogCancel>{t("Cancelar")}</AlertDialogCancel>
+              <AlertDialogAction
+                data-testid="apagar-de-vez"
+                onClick={(e) => {
+                  e.preventDefault();
+                  handleConfirm();
+                }}
+                disabled={!confere || isPending}
+                carregando={isPending}
+                className="bg-destructive text-destructive-foreground hover:bg-destructive/90"
+              >
+                {isPending ? t("Apagando…") : t("Apagar de vez")}
+              </AlertDialogAction>
+            </AlertDialogFooter>
+          </AlertDialogContent>
+        </AlertDialog>
       </div>
-
-      <AlertDialog
-        open={open}
-        onOpenChange={(v) => {
-          setOpen(v);
-          if (!v) setDigitado("");
-        }}
-      >
-        <AlertDialogTrigger asChild>
-          <Button type="button" variant="destructive" data-testid="abrir-zona-de-perigo">
-            {t("Apagar todos os dados de atendimento")}
-          </Button>
-        </AlertDialogTrigger>
-
-        <AlertDialogContent>
-          <AlertDialogHeader>
-            <AlertDialogTitle>{t("Apagar todos os dados de atendimento?")}</AlertDialogTitle>
-            <AlertDialogDescription>
-              {t(
-                "Esta ação é irreversível. Mensagens, conversas, leads, contatos, agendamentos e pedidos de",
-              )}{" "}
-              <strong>{displayName}</strong> {t("serão apagados de vez.")}
-            </AlertDialogDescription>
-          </AlertDialogHeader>
-
-          <div className="space-y-2 py-2">
-            <Label htmlFor="confirm_nome_organizacao">
-              {t("Digite")} <strong>{displayName}</strong> {t("para confirmar")}
-            </Label>
-            <Input
-              id="confirm_nome_organizacao"
-              data-testid="confirmar-nome-da-organizacao"
-              value={digitado}
-              onChange={(e) => setDigitado(e.target.value)}
-              autoComplete="off"
-            />
-          </div>
-
-          <AlertDialogFooter>
-            <AlertDialogCancel>{t("Cancelar")}</AlertDialogCancel>
-            <AlertDialogAction
-              data-testid="apagar-de-vez"
-              onClick={(e) => {
-                e.preventDefault();
-                handleConfirm();
-              }}
-              disabled={!confere || isPending} carregando={isPending}
-              className="bg-destructive text-destructive-foreground hover:bg-destructive/90"
-            >
-              {isPending ? t("Apagando…") : t("Apagar de vez")}
-            </AlertDialogAction>
-          </AlertDialogFooter>
-        </AlertDialogContent>
-      </AlertDialog>
-    </Card>
+    </Grupo>
   );
 }

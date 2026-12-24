@@ -16,7 +16,7 @@ import { listarLinks, metricasLinks } from "@/lib/plataformas-de-anuncio/rastrei
  * comum dele (`sem_valor`) é ACIONÁVEL por quem opera. Sem esta lista, "a Meta
  * não recebe minhas vendas" não teria resposta em lugar nenhum do produto.
  *
- * ── Por que ADMIN CLIENT para ler, diferente de `settings/marca` ─────────────
+ * ── Por que ADMIN CLIENT para ler ─────────────
  *
  * A tela da marca lê `organizations` pelo client de sessão, porque a RLS
  * entrega essa linha a qualquer membro. Aqui não existe policy nenhuma:
@@ -29,7 +29,7 @@ import { listarLinks, metricasLinks } from "@/lib/plataformas-de-anuncio/rastrei
  * ── Por que `admin`, e não `manager` ────────────────────────────────────────
  *
  * O objeto é uma credencial que escreve na conta de anúncios da empresa, ao lado
- * de billing e API tokens na mesma prancheta. Mesmo gate de `settings/marca`.
+ * de billing e API tokens na mesma prancheta.
  */
 import { ScriptDoSite } from "./_scriptDoSite";
 import { redirect } from "next/navigation";
@@ -50,10 +50,7 @@ import {
   TAMANHO_MAXIMO_DO_CODIGO,
 } from "@/lib/leads/origem-do-site";
 import { formatCentsBRL } from "@/lib/money";
-import {
-  faltaParaConectarOGoogleAds,
-  googleAdsEstaConfigurado,
-} from "@/lib/plataformas-de-anuncio/google/config";
+import { googleAdsEstaConfigurado } from "@/lib/plataformas-de-anuncio/google/config";
 import { lerEstadoDaConexaoGoogle } from "@/lib/plataformas-de-anuncio/google/estado-da-conexao";
 import { lerEstadoDaCaptura } from "@/lib/plataformas-de-anuncio/landing-config";
 import { createAdminClient } from "@/lib/supabase/admin";
@@ -89,12 +86,12 @@ const ERRO_DO_GOOGLE_EM_PORTUGUES: Record<string, string> = {
     'O link de conexão expirou ou é inválido. Clique em "Conectar com Google" de novo.',
   sem_codigo: "O Google não devolveu o código esperado. Tente de novo.",
   google_ads_nao_configurado:
-    "Esta instalação ainda não tem as credenciais do Google Ads configuradas. Fale com quem administra o servidor.",
+    "A conexão com o Google Ads ainda não está disponível. Fale com o suporte.",
   troca_falhou: "Não consegui trocar o código pelo token de acesso. Tente conectar de novo.",
   sem_refresh_token:
     "O Google não devolveu a autorização de longa duração esperada. Tente conectar de novo.",
   cifra_indisponivel:
-    "Esta instalação está sem a chave mestra de criptografia, e o token não foi gravado. Quem instalou o sistema precisa configurá-la.",
+    "O token não foi gravado por uma falha do sistema. Fale com o suporte.",
   erro_ao_gravar: "Não consegui gravar a conexão agora. Tente de novo em instantes.",
 };
 
@@ -352,7 +349,6 @@ export default async function ConversoesPage({
             idioma={idioma}
             configurado={googleAdsEstaConfigurado(estadoGoogle.api)}
             dataManagerConfigurado={googleAdsEstaConfigurado("data_manager")}
-            falta={faltaParaConectarOGoogleAds(estadoGoogle.api)}
             podeCriarAcao={googleAdsEstaConfigurado("google_ads")}
           />
           {googleAdsEstaConfigurado(estadoGoogle.api) && !etapas.error && regrasGoogle && (
@@ -542,7 +538,7 @@ export default async function ConversoesPage({
             ) : (
               <div className="rounded-md border border-amber-500/40 bg-amber-500/10 p-4 text-sm">
                 {t(
-                  "Esta organização ainda não tem um apelido de URL, e o endereço de captura precisa de um. Fale com quem administra o servidor.",
+                  "Sua empresa ainda não tem um apelido de URL, e o endereço de captura precisa de um. Fale com o suporte.",
                 )}
               </div>
             )}

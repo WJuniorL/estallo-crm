@@ -127,7 +127,7 @@ export function NovoMaterialDialog({ aberto, onFechar, onCriado, podeIndexar }: 
       toast.success(
         podeIndexar
           ? t("Material cadastrado. Estou preparando — em instantes o agente já sabe.")
-          : t("Material cadastrado. Ele fica esperando a inteligência artificial ser configurada nesta instalação."),
+          : t("Material cadastrado. Ele fica esperando a inteligência artificial voltar."),
       );
       limpar();
       onCriado();
@@ -245,7 +245,7 @@ export function NovoMaterialDialog({ aberto, onFechar, onCriado, podeIndexar }: 
           {!podeIndexar ? (
             <p className="text-xs text-warning-fg" data-testid="material-aviso-sem-chave">
               {t(
-                "A inteligência artificial não está configurada nesta instalação: o material fica guardado e esperando. Avise o administrador da plataforma.",
+                "A inteligência artificial está indisponível agora: o material fica guardado e esperando. Fale com o suporte.",
               )}
             </p>
           ) : null}

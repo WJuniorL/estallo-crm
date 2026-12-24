@@ -46,10 +46,10 @@ const MENSAGEM_POR_CODIGO: Record<string, string> = {
   ads_limite_de_chamadas:
     "A plataforma limitou as chamadas por excesso de consultas. Espere alguns minutos antes de atualizar de novo.",
   ads_campo_invalido:
-    "A plataforma recusou um campo desta consulta. Isso é um problema do sistema, não da sua conta — avise quem mantém a instalação.",
+    "A plataforma recusou um campo desta consulta. Isso é um problema do sistema, não da sua conta. Fale com o suporte.",
   ads_sem_conexao: "Nenhuma conta de anúncios conectada.",
   ads_cifra_indisponivel:
-    "A chave de criptografia da instalação não está disponível, então o token guardado não pode ser lido. Isso é configuração do servidor.",
+    "O token guardado não pode ser lido agora por uma falha do sistema. Fale com o suporte.",
   upstream_unavailable: "Não consegui falar com a plataforma agora. Tente atualizar em instantes.",
   forbidden_role: "Seu papel não permite ver os dados de anúncios.",
 };

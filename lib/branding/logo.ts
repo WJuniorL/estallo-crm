@@ -88,9 +88,8 @@ export function caminhoBateComPrefixo(caminho: string, prefixo: string): boolean
  * Um caminho novo dentro de um prefixo. O nome é um uuid v4 — não-enumerável e
  * sem nenhum dado do cliente dentro.
  *
- * `crypto.randomUUID()` global (não `node:crypto`): este módulo é importado por
- * `lib/branding/resolve.ts`, que roda dos DOIS lados da fronteira. Um `import`
- * de `node:crypto` aqui arrastaria o módulo inteiro para o bundle do navegador.
+ * `crypto.randomUUID()` global (não `node:crypto`): o módulo pode ser
+ * importado dos DOIS lados da fronteira, e `node:crypto` o quebraria no navegador.
  */
 export function caminhoNovoDoLogo(prefixo: string, extensao: ExtensaoDeLogo): string {
   return `${prefixo}${crypto.randomUUID()}.${extensao}`;

@@ -28,9 +28,8 @@
  * ── O que este módulo NÃO faz, e por quê ─────────────────────────────────────
  *
  * Não decodifica a imagem, não mede luminância e não avisa que o logo escuro
- * some no tema escuro. A prévia de `components/branding/CampoDeLogo.tsx`
- * renderiza a imagem REAL sobre as duas superfícies, no navegador, com precisão
- * total e zero linha de parser — um analisador de bytes ao lado dela seria ~200
+ * some no tema escuro. A prévia de quem envia renderiza a imagem REAL no
+ * navegador, com precisão total e zero linha de parser — um analisador de bytes ao lado dela seria ~200
  * linhas de leitura de dados controlados pelo atacante (mais guarda de bomba de
  * descompressão) para escrever em português o que a pessoa já está vendo.
  */

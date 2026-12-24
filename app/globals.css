@@ -270,14 +270,8 @@
 
    As 11 paradas `--color-accent-NNN` ficam DE FORA de propósito. Elas são
    idênticas nos dois blocos do produto, então omiti-las não muda pixel algum
-   aqui; e, na instalação que trocou a cor, a subárvore clara passa a herdar a
-   rampa do `<html>` (a do revendedor) em vez de fixar a Sage. Pelo mesmo
+   aqui. Pelo mesmo
    motivo os papéis abaixo mantêm a forma `var(--color-accent-NNN)`.
-
-   Buraco conhecido: `--color-accent-fg` é literal `#ffffff` e, numa subárvore
-   clara sob página escura, ficaria preso ao branco mesmo quando a marca exige
-   preto. Fechar isso pede um bloco de escopo claro no CSS injetado
-   (lib/branding/css.ts), que só ganha consumidor com a tela de marca.
    ───────────────────────────────────────────────────────────────────────── */
 [data-theme="light"] {
   --color-interaction-border: rgba(67, 95, 0, 0.6);

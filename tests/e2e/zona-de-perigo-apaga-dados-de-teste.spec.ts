@@ -148,7 +148,7 @@ test("o admin zera os dados da sua organização pela tela — e a vizinha não 
   await expect(page.getByText(z.org_a_lead)).toBeVisible({ timeout: 30_000 });
 
   // ── A zona de perigo, com a confirmação por nome ────────────────────────
-  await page.goto("/app/settings/tenant");
+  await page.goto("/app/settings/tenant?secao=perigo");
   const zona = page.getByTestId("zona-de-perigo");
   await expect(zona).toBeVisible({ timeout: 30_000 });
   await page.getByTestId("abrir-zona-de-perigo").click();

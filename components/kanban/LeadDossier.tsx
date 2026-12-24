@@ -17,6 +17,7 @@ import { LeadTimeline } from "./LeadTimeline";
 import { PropostasDoNegocio } from "./PropostasDoNegocio";
 import { TarefasDoNegocio } from "./TarefasDoNegocio";
 import { OwnerBadge } from "./OwnerBadge";
+import { useFotoDaPessoa } from "@/hooks/team/useFotoDaPessoa";
 import { resolveLeadOwner } from "@/lib/kanban/owner";
 import type { Stage } from "@/lib/kanban/types";
 import { Button } from "@/components/ui/button";
@@ -97,6 +98,7 @@ export function LeadDossier({
   }, [open, focarCampos, lead.id]);
   const timeline = useLeadTimeline(open ? lead.id : null, lead.contact_id);
   const owner = resolveLeadOwner(lead, ownerNames);
+  const fotoDoDono = useFotoDaPessoa(open && owner.kind === "user" ? lead.owner_user_id : null);
   const score = lead.score ?? null;
   // N1 — o atalho "Nova proposta" é manager+ (mesmo gate do envio, mesma
   // régua do BulkActionBar). O dossiê não tinha nenhuma checagem de papel;
@@ -172,6 +174,7 @@ export function LeadDossier({
           ownerKind={owner.kind}
           ownerName={owner.name}
           agentVersion={owner.agentVersion}
+          foto={fotoDoDono}
         />
         {score && (
           // O MESMO componente do card, não uma cópia do medidor.

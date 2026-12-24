@@ -22,9 +22,9 @@ const FRASES: Record<string, string> = {
   channel_session_not_working:
     "O número escolhido não está conectado no momento. Reconecte em Conexões — a mensagem sai sozinha quando ele voltar.",
   // Credencial do transporte ausente no ambiente da instalação.
-  waha_not_configured: "A conexão de WhatsApp ainda não foi configurada nesta instalação.",
-  meta_not_configured: "A conexão de WhatsApp ainda não foi configurada nesta instalação.",
-  zernio_not_configured: "A conexão de WhatsApp ainda não foi configurada nesta instalação.",
+  waha_not_configured: "A conexão de WhatsApp está indisponível agora. Fale com o suporte.",
+  meta_not_configured: "A conexão de WhatsApp está indisponível agora. Fale com o suporte.",
+  zernio_not_configured: "A conexão de WhatsApp está indisponível agora. Fale com o suporte.",
   // Canal excluído da Central de Conexões (migration 0106).
   channel_archived:
     "Esse número foi excluído da Central de Conexões. Escolha outro número nesta automação.",

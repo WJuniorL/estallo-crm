@@ -98,7 +98,7 @@ const MOTIVO_DA_PARADA: Record<string, string> = {
   sem_agente_publicado:
     "O agente escolhido não tem versão publicada. Publique-o em Agentes de IA para a automação poder usá-lo.",
   ia_indisponivel:
-    "A IA não está configurada nesta instalação. Avise o administrador da plataforma.",
+    "A IA está indisponível agora. Fale com o suporte.",
   texto_vazio: "A IA não devolveu texto. Revise o contexto que você escreveu para ela.",
   /*
    * Os motivos abaixo chegam à tela pelos mesmos dois canais que os de cima
@@ -134,7 +134,7 @@ const MOTIVO_DA_PARADA: Record<string, string> = {
     "Não deu para saber se este número pode receber a mensagem da IA: a consulta falhou na hora (rede ou banco), e não é erro de configuração. Tente de novo em alguns minutos.",
   missing_url: "Esta ação de webhook não tem endereço configurado. Abra a automação e preencha.",
   unknown_action:
-    "A regra usa um tipo de ação que esta instalação não tem (pode ter saído em uma atualização). Abra a automação e escolha outra ação.",
+    "A regra usa um tipo de ação que não existe mais (pode ter saído em uma atualização). Abra a automação e escolha outra ação.",
   so_se_falso:
     "Esta etapa foi dispensada: a condição \"Só se\" dela não foi atendida.",
   interrompido_no_meio_do_passo:
@@ -176,7 +176,7 @@ const MOTIVO_DA_PARADA: Record<string, string> = {
   escolha_fora_do_conjunto:
     "A IA devolveu uma opção que não está na lista desta ação, então nada foi executado. Corrija a instrução da regra para deixar as opções mais claras.",
   acao_alvo_desconhecida:
-    "A opção escolhida aponta para uma ação que esta instalação não tem (pode ter saído em uma atualização). Abra a automação e escolha outra ação.",
+    "A opção escolhida aponta para uma ação que não existe mais (pode ter saído em uma atualização). Abra a automação e escolha outra ação.",
   /* #2367 — o interruptor POR EMPRESA: o quinto motivo que nasce no mesmo arquivo,
      e o único que a tela pode consertar por aqui (o caminho está na própria frase). */
   ai_decide_desligado_na_empresa:

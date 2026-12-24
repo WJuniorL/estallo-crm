@@ -115,7 +115,7 @@ export async function pushDoAvisoDaCentral(
   if (ehAvisoDeIaParada(item)) {
     return {
       title: truncar(item.title),
-      body: traduzir("Avise o administrador da plataforma: as respostas saem sozinhas quando o serviço voltar.", idioma),
+      body: traduzir("Avise o suporte: as respostas saem sozinhas quando o serviço voltar.", idioma),
       tag,
       href: USO_DE_IA,
     };

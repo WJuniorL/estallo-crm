@@ -3577,3 +3577,13 @@ Ambiente: banco fresco do `baseline.sql` (Postgres 15, CLI 2.117.0), `next build
 ### Não coberto por esta prova
 
 Canal Meta/Zernio (o gatilho de captura é do banco e vale para os três, mas a spec dirige só o WAHA), tema escuro e celular, e o WAHA real (o receiver prova o que o app pediu, não a entrega no aparelho).
+
+## J-config-secoes — Configurações por seção, foto de perfil e card automático `[P1]` (2026-12-24)
+
+Spec: `tests/e2e/configuracoes-por-secao.spec.ts`. Evidência: `evidence/configuracoes-por-secao/` (as cinco páginas no claro, no escuro e no celular, e o perfil com foto).
+
+- O índice da página abre uma seção por vez, o endereço guarda a seção e o que foi digitado em outra continua lá.
+- A chave "Criar card automaticamente no primeiro contato" grava por número e sobrevive ao recarregar.
+- A foto enviada no perfil toma o lugar das iniciais no menu do usuário; ao remover, as iniciais voltam.
+- A lista de tokens não mostra as chaves internas dos agentes, que continuam no banco.
+- `/app/settings/marca` responde "não encontrada".

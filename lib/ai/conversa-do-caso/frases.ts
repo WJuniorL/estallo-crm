@@ -55,9 +55,9 @@ export const FRASE_DA_FALHA: Record<CaseChatErrorCode, string> = {
   otis_coins_esgotados:
     "A IA parou porque os Otis Coins acabaram. Veja o saldo em Uso de IA; se você não administra a empresa, fale com o administrador.",
   modelo_indisponivel:
-    "A inteligência artificial desta instalação não está disponível. Avise o administrador da plataforma.",
+    "A inteligência artificial não está disponível agora. Fale com o suporte.",
   case_chat_unavailable:
-    "Não deu para responder agora. Tente de novo; se continuar, mande este código para quem instalou o sistema.",
+    "Não deu para responder agora. Tente de novo; se continuar, mande este código para o suporte.",
 };
 
 /** Há um gesto concreto de quem administra que resolve? */

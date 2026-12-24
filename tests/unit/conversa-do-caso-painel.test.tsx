@@ -415,7 +415,7 @@ describe("CaseChatPanel — falhas da pergunta", () => {
 
     expect(
       screen.getByText(
-        "Não deu para responder agora. Tente de novo; se continuar, mande este código para quem instalou o sistema.",
+        "Não deu para responder agora. Tente de novo; se continuar, mande este código para o suporte.",
       ),
     ).toBeInTheDocument();
   });

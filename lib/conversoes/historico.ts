@@ -272,7 +272,7 @@ export async function lerDiagnosticoGoogle(
       saude: "problema",
       titulo: "Google Ads indisponível",
       detalhe:
-        "Quem instalou o sistema precisa configurar GOOGLE_ADS_OAUTH_CLIENT_ID e GOOGLE_ADS_OAUTH_CLIENT_SECRET. Até lá, nada é enviado ao Google.",
+        "A integração com o Google ainda não foi liberada. Até lá, nada é enviado ao Google. Fale com o suporte.",
     });
   } else if (!entrada.temRefreshToken || !entrada.customerId) {
     itens.push({

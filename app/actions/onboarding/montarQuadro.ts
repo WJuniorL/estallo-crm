@@ -57,7 +57,7 @@ async function cerebroDoFuncionario(
   }
 
   const apiKey = chaveDaPlataforma();
-  if (!apiKey) return { erro: "a inteligência artificial não está configurada nesta instalação" };
+  if (!apiKey) return { erro: "a inteligência artificial não está disponível agora" };
   return { ...motorDaPlataforma(), apiKey };
 }
 

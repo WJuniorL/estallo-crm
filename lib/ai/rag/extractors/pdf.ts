@@ -204,12 +204,10 @@ function traduzirErro(err: unknown): PdfExtractError {
   const mensagem = err instanceof Error ? err.message : String(err);
   if (/DOMMatrix|@napi-rs\/canvas/.test(mensagem)) {
     return new PdfExtractError(
-      "Extração de PDF indisponível nesta instalação: falta o binário nativo " +
-        "@napi-rs/canvas, que o leitor de PDF usa. Não é o arquivo enviado — não há nada " +
-        "a corrigir nele. Atualize a instalação (`bash update.sh`); se o erro " +
-        "continuar, avise quem instalou o sistema, porque o binário ficou de fora da " +
-        "imagem. Enquanto isso, o mesmo conteúdo em texto (.txt), Markdown (.md) ou " +
-        "CSV (.csv) é lido normalmente.",
+      "A leitura de PDF está indisponível agora. Não é o arquivo enviado: não há nada a " +
+        "corrigir nele. Fale com o suporte e informe «leitor de PDF, @napi-rs/canvas». " +
+        "Enquanto isso, o mesmo conteúdo em texto (.txt), Markdown (.md) ou CSV (.csv) é " +
+        "lido normalmente.",
       err,
     );
   }

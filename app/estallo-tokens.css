@@ -291,7 +291,8 @@
   --ui-raised-shadow: 0 4px 16px #00000012;
   --ui-curtain: #01000fc7;
   --ui-option-fg: var(--color-text-muted);
-  --ui-option-hover: var(--color-surface-elevated);
+  /* Um degrau acima do `--ui-overlay-bg`: com o mesmo valor, o hover do menu some. */
+  --ui-option-hover: #292940;
   --ui-option-active-fg: var(--color-text);
   --ui-option-active-bg: var(--color-accent-soft);
   --ui-table-head-bg: var(--color-surface-elevated);

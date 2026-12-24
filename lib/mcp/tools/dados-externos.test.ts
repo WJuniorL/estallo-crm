@@ -126,7 +126,7 @@ describe("crm_describe_external_data", () => {
     vi.mocked(abrirAcesso).mockResolvedValue({ ok: false, motivo: "modulo_desligado" });
     const r = (await crmDescribeExternalData.handler({}, ctxFake())) as Record<string, unknown>;
     expect(r.erro).toBe("acesso_negado");
-    expect(String(r.mensagem)).toContain("módulo");
+    expect(String(r.mensagem)).toContain("desligado");
     expect(String(r.mensagem)).not.toBe("não foi possível abrir a conexão.");
   });
 });

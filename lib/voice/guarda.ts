@@ -115,7 +115,7 @@ export async function exigirVozLigada(
   if (estado.motivo === "instalacao_nao_oferece") {
     return fail(
       "voice_indisponivel_na_instalacao",
-      "A chamada de voz não está disponível neste servidor.",
+      "A chamada de voz não está disponível.",
       503,
       { requestId: opts.requestId },
     );

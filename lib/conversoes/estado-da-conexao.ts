@@ -165,7 +165,7 @@ export const MOTIVO_LEGIVEL: Record<string, string> = {
   credencial_incompleta:
     "Falta o identificador do destino ou o token. Complete o formulário acima.",
   cifra_indisponivel:
-    "Esta instalação está sem a chave mestra de criptografia — quem instalou o sistema precisa configurá-la. Reconectar pela tela não resolve.",
+    "Não foi possível abrir a credencial guardada. Reconectar pela tela não resolve: fale com o suporte.",
   plataforma_sem_transporte:
     "O lead veio de uma plataforma para a qual ainda não sabemos reportar conversão.",
   recusado_pela_plataforma: "A plataforma recusou o envio. O detalhe ao lado é a resposta dela.",

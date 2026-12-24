@@ -105,7 +105,7 @@ export async function saveSmtpConfig(input: Omit<SmtpConfig, "source"> & { updat
   if (input.password && !encrypted)
     return {
       ok: false as const,
-      error: "A cifra está indisponível nesta instalação; a senha não foi gravada.",
+      error: "Não foi possível proteger a senha agora, por isso ela não foi gravada. Fale com o suporte.",
     };
   const { error } = await admin.from("platform_smtp_settings").upsert(
     {

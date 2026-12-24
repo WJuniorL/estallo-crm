@@ -247,7 +247,7 @@ export async function trocarPlanoDaOrg(
       return recusa(
         422,
         "plano_invalido",
-        "Este plano não está disponível para troca. Fale com quem administra o sistema.",
+        "Este plano não está disponível para troca. Fale com o suporte.",
       );
     }
     // O acesso segue até o fim do que foi pago (§7f): subir agora daria o plano maior de graça até lá.
@@ -364,7 +364,7 @@ export async function trocarPlanoDaOrg(
     }
   };
   const divergiu =
-    "O preço no provedor de pagamento pode estar diferente do plano registrado; confira com quem administra o sistema.";
+    "O preço no provedor de pagamento pode estar diferente do plano registrado; confira com o suporte.";
 
   // #2609 — a sessão de pagamento aberta expira NO PROVEDOR antes da escrita,
   // como todo chamado ao provedor (fora de transação, §7). Se ele não confirmar,

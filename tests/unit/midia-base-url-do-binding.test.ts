@@ -370,7 +370,7 @@ describe("worker de mídia: o serviço de transcrição do .env", () => {
       expect(transcribeDoSvcMock, "a chave saiu para um endereço interno").not.toHaveBeenCalled();
       expect(texto).not.toContain("transcrição de mentira");
       expect(recusas()).toContainEqual(expect.stringContaining("unsafe_url:private_host"));
-      expect(corposDaCentral().some((b) => b.includes("avise o administrador da plataforma"))).toBe(true);
+      expect(corposDaCentral().some((b) => b.includes("fale com o suporte"))).toBe(true);
     });
 
     it("2. interno listado, e configurado pela INSTALAÇÃO, passa", async () => {

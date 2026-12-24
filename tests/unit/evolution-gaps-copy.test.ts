@@ -104,7 +104,7 @@ describe("lacuna de funil — o botão fecha o ciclo, e o ciclo tem guarda", () 
   it("promete «você mesmo escolhe» sem ressalva quando dá para escolher", () => {
     const l = lacunaDe(["new", "contacted"]);
     expect(l.texto).toContain("você mesmo escolhe");
-    expect(l.texto).not.toContain("é com quem instalou o sistema");
+    expect(l.texto).not.toContain("fale com o suporte");
   });
 
   it("ressalva ganho/perda, porque a tela pode não ter o que oferecer", () => {
@@ -113,7 +113,7 @@ describe("lacuna de funil — o botão fecha o ciclo, e o ciclo tem guarda", () 
     // marcar" — e o botão teria prometido que o usuário resolve.
     const l = lacunaDe(["new", "won", "lost"]);
     expect(l.texto).toContain("«Ganho» e «Perdido» são exceção");
-    expect(l.texto).toContain("é com quem instalou o sistema");
+    expect(l.texto).toContain("fale com o suporte");
   });
 });
 

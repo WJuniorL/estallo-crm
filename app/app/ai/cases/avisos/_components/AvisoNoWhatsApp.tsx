@@ -102,7 +102,7 @@ export function AvisoNoWhatsApp() {
         <WarningOctagon className="mt-0.5 h-5 w-5 shrink-0 text-destructive" weight="duotone" />
         <p className="text-sm">
           {t(
-            "Não foi possível abrir esta tela agora. Atualize a página; se continuar, avise quem instalou o sistema.",
+            "Não foi possível abrir esta tela agora. Atualize a página; se continuar, fale com o suporte.",
           )}
         </p>
       </Card>

@@ -124,7 +124,7 @@ export async function POST(req: NextRequest): Promise<NextResponse> {
     // operador precisa saber que falta configuração de servidor.
     return fail(
       "invalid_request",
-      t("cifra indisponível nesta instalação — a chave não foi gravada"),
+      t("Não foi possível proteger a chave agora, por isso ela não foi gravada. Fale com o suporte."),
       422,
       { requestId },
     );

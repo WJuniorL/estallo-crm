@@ -322,7 +322,7 @@ export function TelaDeConfiguracaoDoFunil({
           <h3 className="font-[family-name:var(--font-sora)] text-[17px] font-semibold">{funis.length === 0 ? t("Você ainda não tem nenhum funil.") : t("Nenhum funil ativo")}</h3>
           <p className="mt-1.5 text-[13px] leading-relaxed text-text-muted">
             {funis.length === 0
-              ? t("Enquanto isso, o agente atende normalmente, mas não move nenhum card, porque não há etapas. O funil é criado por quem instalou o sistema, direto no banco; depois ele aparece aqui para você escolher a etapa de cada passo.")
+              ? t("Enquanto isso, o agente atende normalmente, mas não move nenhum card, porque não há etapas. Crie o funil em Pipeline; depois ele aparece aqui para você escolher a etapa de cada passo.")
               : t("Abra o seletor de funis para consultar ou restaurar os arquivados.")}
           </p>
         </div>

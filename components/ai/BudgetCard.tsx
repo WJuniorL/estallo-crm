@@ -152,7 +152,7 @@ function avisoDaChave(status: BudgetStatus, t: (texto: string) => string = (text
  */
 const AVISO_DE_MEDICAO =
   "Parte do que a IA gastou este mês não entra nesta conta, então o número abaixo é " +
-  "MENOR que o real e a parada no limite pode não acontecer. Avise o administrador da plataforma.";
+  "MENOR que o real e a parada no limite pode não acontecer. Fale com o suporte.";
 
 export function BudgetCard({ initialData, isAdmin }: Props) {
   const tagDoIdioma = useTagDeIdioma();

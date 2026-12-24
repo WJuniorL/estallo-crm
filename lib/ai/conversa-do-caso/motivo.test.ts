@@ -15,7 +15,7 @@ describe("motivoDaConversaDoCaso", () => {
     // `llm_calls`, então a tela de Execuções também não conta.
     const m = motivoDaConversaDoCaso(new LlmNotConfiguredError());
     expect(m.codigo).toBe("llm_not_configured");
-    expect(m.texto).toContain("administrador da plataforma");
+    expect(m.texto).toContain("suporte");
     expect(m.texto).not.toMatch(/openai|anthropic|gpt|claude/i);
     expect(m.acionavel).toBe(true);
   });

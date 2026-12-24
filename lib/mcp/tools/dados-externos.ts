@@ -193,7 +193,7 @@ function mensagemDeAcesso(motivo: string): string {
     case "dns_falhou":
       return "não foi possível resolver o endereço dessa conexão agora.";
     case "modulo_desligado":
-      return "o banco de dados externo está desligado nesta instalação; quem administra o servidor precisa ligar o módulo em Admin › Sistema.";
+      return "o banco de dados externo está desligado. Fale com o suporte para liberar.";
     default:
       return "não foi possível abrir a conexão.";
   }

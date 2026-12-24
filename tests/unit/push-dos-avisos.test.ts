@@ -133,7 +133,7 @@ describe("aviso da Central → celular", () => {
     await webPushInboundHandler.handle(evento("central.aviso_criado", { item_id: "i4" }));
     expect(enviado()).toEqual({
       title: "La inteligencia artificial no está disponible",
-      body: "Avisa al administrador de la plataforma: las respuestas salen solas cuando vuelva el servicio.",
+      body: "Avisa a soporte: las respuestas salen solas cuando el servicio vuelva.",
       tag: "aviso:i4",
       href: "/app/ai/usage",
     });

@@ -38,7 +38,7 @@ export async function POST(
     return fail("invalid_request", t("Convite inválido."), 400, { requestId });
   }
   if (!isServiceRoleConfigured()) {
-    return fail("unavailable", t("Envio de e-mail não configurado nesta instalação."), 503, {
+    return fail("unavailable", t("O envio de e-mail está indisponível agora. Fale com o suporte."), 503, {
       requestId,
     });
   }

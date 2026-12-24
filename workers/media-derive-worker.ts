@@ -501,7 +501,7 @@ function buildDeriveDeps(
       await avisarMidiaNaoLida(
         orgId,
         "imagem",
-        "a leitura de imagem não está disponível nesta instalação",
+        "a leitura de imagem está indisponível agora",
       );
       return MARCADOR_NAO_LIDA;
     }
@@ -510,7 +510,7 @@ function buildDeriveDeps(
       await avisarMidiaNaoLida(
         orgId,
         "imagem",
-        "a leitura de imagem não está disponível nesta instalação",
+        "a leitura de imagem está indisponível agora",
       );
       return MARCADOR_NAO_LIDA;
     }
@@ -595,7 +595,7 @@ function buildDeriveDeps(
       await avisarMidiaNaoLida(
         orgId,
         "áudio",
-        "a transcrição de áudio não está configurada nesta instalação",
+        "a transcrição de áudio está indisponível agora",
       );
       return MARCADOR_NAO_LIDA;
     },
@@ -615,7 +615,7 @@ function buildDeriveDeps(
         await avisarMidiaNaoLida(
           orgId,
           "áudio",
-          "o endereço configurado para a transcrição não foi aceito como destino, então não enviei o áudio — avise o administrador da plataforma",
+          "o endereço configurado para a transcrição não foi aceito como destino, então não enviei o áudio — fale com o suporte",
         );
         logger.warn("[media-derive] TRANSCRIPTION_BASE_URL recusado como destino", { recusa });
         return MARCADOR_NAO_LIDA;
@@ -899,7 +899,7 @@ export function textoDoAvisoDeMidiaNaoLida(aviso: {
     title: `O agente não conseguiu ler ${aviso.tipo} que o cliente enviou`,
     body:
       `Motivo: ${aviso.motivo}. ${aviso.consequencia} ` +
-      (aviso.paraResolver ?? "Se continuar acontecendo, avise o administrador da plataforma.") +
+      (aviso.paraResolver ?? "Se continuar acontecendo, fale com o suporte.") +
       (aviso.detalheTecnico ? ` ${DETALHE_TECNICO} ${aviso.detalheTecnico}` : ""),
   };
 }

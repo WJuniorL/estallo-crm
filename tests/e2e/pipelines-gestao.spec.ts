@@ -160,6 +160,50 @@ test.describe("gestão de funis", () => {
     });
   });
 
+  test("funil fixado que foi apagado leva à lista, com menu, e sai do menu", async ({ page }) => {
+    const vivo = await idDoFunil(page, "Funil de vendas");
+    const apagado = "00000000-0000-4000-8000-00000000dead";
+    await page.getByTestId(`fixar-funil-${vivo}`).click();
+    await page.evaluate((id) => {
+      const chave = Object.keys(localStorage).find((k) => k.startsWith("sidebar-funis-fixados:"))!;
+      const lista = JSON.parse(localStorage.getItem(chave)!) as unknown[];
+      localStorage.setItem(chave, JSON.stringify([...lista, { id, nome: "teste" }]));
+    }, apagado);
+    await page.goto("/app/inbox");
+    await page.getByTestId(`funil-fixado-${apagado}`).click();
+
+    await page.waitForURL(/\/app\/kanban$/);
+    await expect(page.getByRole("heading", { name: "Funis" })).toBeVisible();
+    await expect(page.getByTestId(`funil-fixado-${vivo}`)).toBeVisible();
+    await expect(page.getByTestId(`funil-fixado-${apagado}`)).toHaveCount(0);
+  });
+
+  test("aba aberta antes de um deploy recarrega sozinha em vez de mostrar erro", async ({
+    page,
+  }) => {
+    await page.goto("/app/tasks");
+    await expect(page.locator('a.nav-item[href="/app/kanban"]').first()).toBeVisible();
+    await page.waitForLoadState("load");
+
+    // Depois do deploy os arquivos da versão antiga dão 404 — até o documento
+    // novo ser pedido, que é o que a recarga faz.
+    let versaoAntiga = true;
+    let negados = 0;
+    page.on("request", (r) => {
+      if (r.isNavigationRequest() && r.frame() === page.mainFrame()) versaoAntiga = false;
+    });
+    await page.route("**/_next/static/chunks/**", async (rota) => {
+      if (!versaoAntiga) return rota.continue();
+      negados++;
+      return rota.fulfill({ status: 404, body: "" });
+    });
+
+    await page.locator('a.nav-item[href="/app/kanban"]').first().click();
+    await expect(page.getByRole("heading", { name: "Funis" })).toBeVisible();
+    await expect(page.getByText("Algo deu errado")).toHaveCount(0);
+    expect(negados, "nenhum arquivo foi negado: o caso não mediu nada").toBeGreaterThan(0);
+    expect(versaoAntiga, "a página não recarregou").toBe(false);
+  });
 });
 
 /**

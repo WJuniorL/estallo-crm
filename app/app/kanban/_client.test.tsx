@@ -12,7 +12,7 @@ vi.mock("next/navigation", () => ({ useRouter: () => ({ push: vi.fn(), refresh: 
 vi.mock("@/hooks/i18n/useT", () => ({ useT: () => (s: string) => s }));
 vi.mock("@/hooks/auth/AuthProvider", () => ({
   useActiveOrg: () => ({ cliente_pela_agenda: false }),
-  useAuth: () => ({ user: { id: "u1", idioma: "pt-BR" } }),
+  useAuth: () => ({ user: { id: "u1", idioma: "pt-BR" }, activeOrg: { orgId: "org-1" } }),
   usePermission: () => true,
 }));
 vi.mock("@/hooks/pipelines/usePipelines", () => ({
@@ -157,4 +157,14 @@ describe("gaveta do arquivo (#979)", () => {
     tela({ podeGerenciar: false });
     expect(screen.queryByTestId("arquivados")).not.toBeInTheDocument();
   });
+});
+
+it("abrir a lista solta do menu o funil fixado que não existe mais", () => {
+  const chave = "sidebar-funis-fixados:org-1";
+  window.localStorage.setItem(
+    chave,
+    JSON.stringify([{ id: "a", nome: "a" }, { id: "apagado", nome: "teste" }]),
+  );
+  render(<FunisClient funis={[funil("a")]} arquivados={[]} podeGerenciar podeImportar />);
+  expect(JSON.parse(window.localStorage.getItem(chave)!)).toEqual([{ id: "a", nome: "a" }]);
 });

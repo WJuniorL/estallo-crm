@@ -108,5 +108,18 @@ export function useFunisFixados() {
     [chave],
   );
 
-  return { fixados, alternar, renomear };
+  /** Solta do menu o que não está mais entre os funis vivos (excluído ou arquivado). */
+  const manterSomente = useCallback(
+    (idsVivos: string[]) => {
+      // Toda organização tem funil padrão, que não se arquiva: lista vazia é
+      // leitura que falhou, e não motivo para apagar a preferência da pessoa.
+      if (idsVivos.length === 0) return;
+      const atual = ler(chave);
+      const vivos = atual.filter((f) => idsVivos.includes(f.id));
+      if (vivos.length !== atual.length) gravar(chave, vivos);
+    },
+    [chave],
+  );
+
+  return { fixados, alternar, renomear, manterSomente };
 }

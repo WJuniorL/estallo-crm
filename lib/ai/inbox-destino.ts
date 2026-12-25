@@ -86,15 +86,7 @@ export const POLITICAS_DE_AVISO = {
   promise_unfulfilled: { refs: ["conversation"], orientacao: "Confira o compromisso descrito e defina quem fica responsável." },
   contact_proposal_expired: { refs: ["organization"], orientacao: "A sugestão venceu. Se a informação ainda for relevante, confirme com o cliente antes de editar sua ficha." },
   conhecimento_nao_indexado: { refs: ["ai_knowledge_source"], orientacao: "Peça ao gestor para conferir o material e o motivo da falha na base de conhecimento." },
-  // Aponta para o CONTATO, e não para a chamada: a ficha do contato é onde mora
-  // o botão de ligar (`components/voice/DialButton.tsx`), então "abrir o
-  // contexto" e "fazer o que o aviso pede" viram o mesmo clique. Uma tela de
-  // detalhe da ligação mostraria o registro de algo que já acabou e deixaria a
-  // ação — retornar — a mais dois passos de distância.
-  //
-  // Chamada de número que não casou com contato nenhum entra sem referência e
-  // cai em "sem destino" com a orientação abaixo: o telefone está no corpo do
-  // aviso, escrito pelo worker.
+  // Nada mais emite este aviso: ele fica porque o CHECK do banco ainda o aceita.
   voice_call_missed: { refs: ["contact"], orientacao: "Retorne a ligação quando puder — quem ligou não foi atendido." },
   proposal_expired_notice: {
     refs: ["proposal"],

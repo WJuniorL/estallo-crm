@@ -147,8 +147,6 @@ export const CHANNEL_PROVIDER_SOCIAL: ChannelProvider = "zernio_social";
 export const CHANNEL_PROVIDER_ZERNIO: ChannelProvider = "zernio";
 /** Parceiro que espelha a Cloud API — canal opcional da instalação, desligado por padrão. */
 export const CHANNEL_PROVIDER_DATAFY: ChannelProvider = "datafy";
-/** Chamada de voz WhatsApp (spec 18). Não transporta mensagem — ver abaixo. */
-export const CHANNEL_PROVIDER_WACALLS: ChannelProvider = "wacalls";
 /** A conversa do usuário com o Otis (0734). Canal interno: nunca é opção de ninguém. */
 export const CHANNEL_PROVIDER_OTIS: ChannelProvider = "otis";
 

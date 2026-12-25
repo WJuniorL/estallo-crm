@@ -42,7 +42,6 @@ import { ConversaNoDossie } from "@/components/kanban/ConversaNoDossie";
 import { rotuloDoContato } from "@/lib/contacts/rotulo-do-contato";
 import { origemDoContato } from "@/lib/leads/origem-do-contato";
 import { phoneForDisplay } from "@/lib/channels/phone-variants";
-import { DialButton } from "@/components/voice/DialButton";
 
 interface Props {
   contactId: string;
@@ -274,7 +273,6 @@ export function ContactDetailClient({ contactId }: Props) {
                 </span>
               </Button>
             )}
-            <DialButton contactId={contactId} hasPhone={!!contact.phone_number} />
             <Button variant="outline" onClick={() => setEditOpen(true)} className="shrink-0">
               <PencilSimple size={16} weight="bold" aria-hidden />
               <span>{t("Editar")}</span>

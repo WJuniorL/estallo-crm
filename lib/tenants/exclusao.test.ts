@@ -6,7 +6,7 @@
  * `tests/invariants/exclusao-recusa-cobranca.test.ts`. Aqui se mede o que o
  * banco não vê: que as recusas acontecem ANTES de tocar em qualquer coisa
  * (inclusive a suspensão por cobrança), que as credenciais são LIDAS antes da
- * transação mas o mundo externo (WhatsApp, voz, loja) só é desligado DEPOIS do
+ * transação mas o mundo externo (WhatsApp, loja) só é desligado DEPOIS do
  * commit — se o banco recusar, nada lá fora caiu —, que Storage e logins vêm
  * depois, e que um login que o GoTrue recusa apagar fica registrado como
  * mantido em vez de derrubar a exclusão.
@@ -24,24 +24,16 @@ vi.mock("@/lib/channels/desligar-da-organizacao", () => ({
   // O mapeamento lápide → inventário mora (e é testado) na fronteira de canais.
   inventarioDaLapide: vi.fn((linhas: Array<{ id: string }>) => ({
     canais: linhas.map((l) => ({ id: l.id, provider: "p", wahaSessionName: `sessao-${l.id}`, meta: null })),
-    sessaoDeVoz: "voz-da-lapide",
   })),
   inventariarCanaisDaOrganizacao: vi.fn(async () => {
     passos.push("canais.inventario");
     return {
       canais: [{ id: "canal-1", provider: "qr", wahaSessionName: "s1", meta: null }],
-      sessaoDeVoz: "voz-1",
     };
   }),
   desligarCanaisInventariados: vi.fn(async () => {
     passos.push("canais.desligar");
     return [{ id: "canal-1", provedor: "qr", desfecho: "ok" }];
-  }),
-}));
-vi.mock("@/lib/wacalls/client", () => ({ getWacallsClient: () => ({}) }));
-vi.mock("@/lib/voice/desparear", () => ({
-  desligarSessaoDeVozNoTransporte: vi.fn(async (_w: unknown, id: string) => {
-    passos.push(`voz.desligar:${id}`);
   }),
 }));
 vi.mock("@/lib/nuvemshop/api-client", () => ({
@@ -188,7 +180,7 @@ beforeEach(() => {
   vi.clearAllMocks();
 });
 
-const TRANSPORTE = ["canais.desligar", "voz.desligar", "nuvemshop.desligar"];
+const TRANSPORTE = ["canais.desligar", "nuvemshop.desligar"];
 const tocouTransporte = () => passos.some((p) => TRANSPORTE.some((t) => p.startsWith(t)));
 
 describe("recusas — nada é tocado", () => {
@@ -233,7 +225,7 @@ describe("recusas — nada é tocado", () => {
 });
 
 describe("a ordem", () => {
-  it("credenciais lidas ANTES do banco; WhatsApp, voz e loja desligados DEPOIS do commit; Storage, logins e registro por último", async () => {
+  it("credenciais lidas ANTES do banco; WhatsApp e loja desligados DEPOIS do commit; Storage, logins e registro por último", async () => {
     const admin = adminFalso({
       status: "suspended",
       arquivos: [
@@ -257,9 +249,7 @@ describe("a ordem", () => {
     expect(i("auth.delete:u1")).toBeGreaterThan(banco);
     expect(passos.at(-1)).toBe("audit");
 
-    expect(passos).toContain("voz.desligar:voz-1");
     expect(passos).toContain("nuvemshop.desligar:77");
-    expect(r.voz).toBe("ok");
     expect(r.nuvemshop).toBe("ok");
     expect(r.arquivos).toEqual({ encontrados: 2, removidos: 2, falhas: 0 });
     expect(r.usuarios.removidos).toEqual(["u1"]);
@@ -353,7 +343,7 @@ describe("o banco recusou — nada lá fora caiu", () => {
     );
   });
 
-  it("erro qualquer da transação: lança, e o WhatsApp, a voz e a loja seguem ligados", async () => {
+  it("erro qualquer da transação: lança, e o WhatsApp e a loja seguem ligados", async () => {
     const admin = adminFalso({
       status: "suspended",
       rpcErro: { code: "P0001", message: "organizacao_exclusao_incompleta" },
@@ -397,7 +387,6 @@ describe("interrompida depois do commit — a nova tentativa retoma", () => {
     expect(inventarioDaLapide).toHaveBeenCalledWith([{ id: "c-1" }, { id: "c-2" }]);
     const inventario = vi.mocked(desligarCanaisInventariados).mock.calls[0]![0];
     expect(inventario.canais.map((c) => c.wahaSessionName)).toEqual(["sessao-c-1", "sessao-c-2"]);
-    expect(passos).toContain("voz.desligar:voz-da-lapide");
     // O token da loja só existia em memória: a loja vai para o registro como falha.
     expect(r.nuvemshop).toBe("falhou");
     expect(r.arquivos).toEqual({ encontrados: 1, removidos: 1, falhas: 0 });

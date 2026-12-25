@@ -3,24 +3,13 @@
 /**
  * O CONTRATO DE OCUPAÇÃO DO RODAPÉ (issue #1305).
  *
- * ─── O defeito que ele fecha, visto por quem usa ────────────────────────────
+ * ─── O defeito que ele fecha ───────────────────────────────────────────────
  *
- * Numa chamada, o painel de voz é `fixed bottom-4 right-4` e cobre o canto
- * inferior direito da tela. No detalhe do follow-up, quem está ali é o botão
- * "Excluir nó", no rodapé do painel de configuração: o clique não chega — o
- * painel de chamada está por cima dele.
- *
- * ─── A causa, e por que ela é estrutural ────────────────────────────────────
- *
- * O número que causava isso não estava errado: estava escrito em DOIS lugares.
- * O painel se posiciona a 16px do fundo (classe `bottom-4`, em
- * `components/voice/ActiveCallPanel.tsx`) e o `<main>` da casca reserva 24px
- * (`p-6`, em `app/app/_components/AppShell.tsx`). Enquanto as duas medidas
- * concordam ninguém vê nada; no dia em que uma peça de 64px de altura nasce
- * dentro dessa faixa de 24px, o canto fica coberto e a ação do rodapé fica
- * inclicável. É a mesma classe de defeito que a barra lateral teve — duas
- * medidas para a mesma coisa, em arquivos diferentes (ver o comentário em
- * `tests/unit/barra-lateral-nao-flutua.test.ts`).
+ * Uma peça `fixed` no fundo da janela cobre a ação que estiver no rodapé da
+ * tela, e o clique não chega. A causa era estrutural: a peça escrevia a própria
+ * posição num arquivo e a casca reservava o `p-6` dela em outro — duas medidas
+ * para a mesma coisa. Hoje quem usa é a barra de abas do celular
+ * (`components/shell/BarraInferior.tsx`).
  *
  * ─── O desenho: uma medida só, em três partes ───────────────────────────────
  *
@@ -29,17 +18,14 @@
  *   2. o `ProvedorDaOcupacaoDoRodape` guarda o que está declarado vivo e
  *      publica a reserva na variável `--rodape-ocupado` do `<html>`;
  *   3. a casca DESCONTA essa variável no `<main>`, e mais nada no produto
- *      precisa saber que existe um painel de chamada.
+ *      precisa saber que existe uma peça fixa.
  *
- * A reserva é o MAIOR alcance declarado, e não a soma: duas peças no mesmo
- * canto ocupam faixas que não se somam — o atalho flutuante do Inbox sobe para
- * 96px durante a chamada e o painel de voz fica a 16px; o que a tela precisa
- * descontar é a mais alta (152px), não 232px.
+ * A reserva é o MAIOR alcance declarado, e não a soma: peças no mesmo canto
+ * ocupam faixas que se sobrepõem.
  *
  * SEM peça registrada a reserva é ZERO e a casca não encolhe nada: o rodapé só
  * perde altura enquanto existe algo fixo nele. Reservar uma faixa permanente
- * seria cobrar de todas as telas por um painel que aparece em algumas — e é o
- * que o `<main>` já faz hoje quando não há chamada nenhuma.
+ * seria cobrar de todas as telas por um painel que aparece em algumas.
  *
  * ─── O que este contrato NÃO resolve ────────────────────────────────────────
  *
@@ -135,10 +121,7 @@ const ContratoCtx = createContext<ContratoDoRodape | null>(null);
 /**
  * Guarda o que cada peça viva declarou e publica a reserva.
  *
- * Monta UMA vez, em `app/app/layout.tsx`, e POR FORA do `VoiceCallProvider`:
- * as peças de voz são IRMÃS da casca (o provider desenha o painel depois dos
- * `children`), então o contrato precisa envolver as duas. Provedor dentro do
- * `VoiceCallProvider` deixaria o painel de fora e a reserva nunca apareceria.
+ * Monta UMA vez, em `app/app/layout.tsx`, em volta da casca.
  */
 export function ProvedorDaOcupacaoDoRodape({ children }: { children: ReactNode }) {
   const [ocupacoes, setOcupacoes] = useState<Record<string, number>>({});
@@ -161,7 +144,7 @@ export function ProvedorDaOcupacaoDoRodape({ children }: { children: ReactNode }
   const ocupacao = useMemo(() => reservaDoRodape(Object.values(ocupacoes)), [ocupacoes]);
 
   // A variável vive no `<html>` para alcançar QUALQUER peça fixa — inclusive as
-  // que não são filhas do `<main>` (o painel de chamada é irmão da casca) e as
+  // que não são filhas do `<main>` e as
   // que o React desenha em portal.
   useEffect(() => {
     document.documentElement.style.setProperty(VARIAVEL_DA_OCUPACAO, `${ocupacao}px`);
@@ -182,8 +165,7 @@ export function ProvedorDaOcupacaoDoRodape({ children }: { children: ReactNode }
  * O que o rodapé está ocupado agora — o número que a casca desconta.
  *
  * Erro alto fora do provedor: sem contrato a casca descontaria zero em silêncio,
- * e o defeito da #1305 voltaria sem nada indicando por quê. É o mesmo contrato
- * de `useVoiceCall` ("nunca fora de `VoiceCallProvider`").
+ * e o defeito da #1305 voltaria sem nada indicando por quê.
  */
 export function useOcupacaoDoRodape(): number {
   const contrato = useContext(ContratoCtx);

@@ -30,7 +30,6 @@ composer do Inbox: texto, áudio, anexos, emoji e respostas rápidas (`/`).
   publicada no `OpenConversationProvider`, então não gera aviso duplicado.
 - Tarefa cujo contato não tem conversa abre o fluxo de conversa nova (com
   escolha de canal quando há mais de um), e o resultado vai para o chat suspenso.
-- Com chamada de voz ativa, o chat sobe para não cobrir os controles da chamada.
 
 ## Living System Checklist
 

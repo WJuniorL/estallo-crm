@@ -1,11 +1,9 @@
 /**
- * A recusada de bloqueado na tela SIP e no histórico.
+ * A recusada de bloqueado na tela SIP.
  *
  * - `GET /api/v1/calls` lê `end_reason` mas não o expõe: a recusada
  *   (`ended` + `contact_blocked`) sai como `canceled` ("Cancelada", rótulo
- *   existente mais próximo de recusa), nunca "Concluída";
- * - `GET /api/v1/voice/calls/history` já devolve `end_reason` por linha: a
- *   recusada aparece nela com `contact_blocked`.
+ *   existente mais próximo de recusa), nunca "Concluída".
  *
  * SABOTAGEM (prova no CI, sem rodar nada local): remover o case
  * `contact_blocked` em `mapStatusParaApi` = recusada volta a `completed`

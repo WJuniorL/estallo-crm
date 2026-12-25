@@ -5,15 +5,12 @@ import type { SupabaseClient } from "@supabase/supabase-js";
 import { audit } from "@/lib/audit";
 import { consultarAcessoDaAssinatura } from "@/lib/cobranca/acesso-da-assinatura-db";
 import { logger } from "@/lib/logger";
-import { despareaVoz } from "@/lib/voice/desparear";
-import { getWacallsClient } from "@/lib/wacalls/client";
 import { getWahaClient } from "@/lib/waha/client";
 
 import {
   CHANNEL_PROVIDER_META,
   CHANNEL_PROVIDER_OTIS,
   CHANNEL_PROVIDER_SOCIAL,
-  CHANNEL_PROVIDER_WACALLS,
   CHANNEL_PROVIDER_WAHA,
 } from "./capabilities";
 import { fecharAvisoDePausaDoCanalArquivado } from "./central-de-pausa";
@@ -24,7 +21,7 @@ import { disconnectSocialAccount } from "./social/store";
 export async function desligarCanaisPorPlanoExpirado(admin: SupabaseClient, orgId: string): Promise<void> {
   const { data: ativos, error } = await admin
     .from("channel_sessions")
-    .select("id, provider, wacalls_session_id, zernio_account_id, updated_at")
+    .select("id, provider, zernio_account_id, updated_at")
     .eq("organization_id", orgId)
     .is("archived_at", null)
     .neq("provider", CHANNEL_PROVIDER_OTIS);
@@ -44,16 +41,12 @@ export async function desligarCanaisPorPlanoExpirado(admin: SupabaseClient, orgI
       if (ativo.provider === CHANNEL_PROVIDER_SOCIAL) {
         if (!ativo.zernio_account_id) throw new Error("conta_social_ausente");
         await disconnectSocialAccount(admin, orgId, ativo.zernio_account_id, true);
-      } else if (ativo.provider === CHANNEL_PROVIDER_WACALLS && ativo.wacalls_session_id) {
-        const voz = getWacallsClient();
-        if (!voz) throw new Error("transporte_de_voz_indisponivel");
-        await despareaVoz(admin, voz, orgId);
       } else {
         if (ativo.provider === CHANNEL_PROVIDER_WAHA || ativo.provider === CHANNEL_PROVIDER_META) {
           if (ativo.provider === CHANNEL_PROVIDER_WAHA && !getWahaClient()) {
             throw new Error("transporte_de_mensagem_indisponivel");
           }
-          const [desfecho] = await desligarCanaisInventariados({ canais: [canal], sessaoDeVoz: null });
+          const [desfecho] = await desligarCanaisInventariados({ canais: [canal] });
           if (desfecho?.desfecho === "falhou") throw new Error("transporte_recusou_desligamento");
         }
 

@@ -17,7 +17,6 @@ const linha = (over: Record<string, unknown>) => ({
   provider: "waha",
   waha_session_name: null,
   meta_phone_number_id: null,
-  wacalls_session_id: null,
   archived_at: null,
   ...over,
 });
@@ -35,18 +34,5 @@ describe("inventarioDaLapide", () => {
       token: null,
       motivo: "credencial_perdida_na_interrupcao",
     });
-  });
-
-  it("voz: a sessão da linha de voz não arquivada; a arquivada não conta", () => {
-    expect(
-      inventarioDaLapide([
-        linha({ id: "v-velha", provider: "wacalls", wacalls_session_id: "voz-velha", archived_at: "2026-01-01" }),
-        linha({ id: "v", provider: "wacalls", wacalls_session_id: "voz-atual" }),
-      ]).sessaoDeVoz,
-    ).toBe("voz-atual");
-    expect(
-      inventarioDaLapide([linha({ provider: "wacalls", wacalls_session_id: "x", archived_at: "2026-01-01" })])
-        .sessaoDeVoz,
-    ).toBeNull();
   });
 });

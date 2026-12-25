@@ -66,7 +66,7 @@ projeto. O dono de uma instalação que cobra as empresas dela é outro eixo
 | Custo medido por organização                                                              | `supabase/baseline.sql` — `llm_calls.cost_cents` e `ai_invocations`, agregados por `organization_id`                                                           |
 | Freio de gasto por organização                                                            | `lib/ai/budget/check.ts` e `docs/architecture/teto-de-orcamento.architecture.json`                                                                             |
 | Isolamento por cliente                                                                    | RLS e invariantes de banco no CI                                                                                                                               |
-| Agente que **fala**, não só conversa                                                      | `lib/wacalls/` e `lib/voice/`                                                                                                                                  |
+| Agente que **fala**, não só conversa                                                      | `workers/voice-agent/` e `lib/voip/`                                                                                                                           |
 | Canal agnóstico                                                                           | `lib/channels/capabilities.ts` e [`restricao-de-canal.md`](./restricao-de-canal.md)                                                                            |
 | Método de entrega já escrito                                                              | as skills `deskcomm-instalar`, `deskcomm-cliente-novo`, `deskcomm-prompt` e `deskcomm-metricas`                                                                |
 | Marca própria (o cliente revende)                                                         | `lib/branding/`, `platform_branding`, e o gate que proíbe o nome do produto em código que alcança o usuário                                                    |
@@ -77,7 +77,7 @@ Comandos de medição — **CONFIRMADO**, rodados contra este commit:
 git ls-files lib/mcp | wc -l                          # 40   — catálogo de tools
 git ls-files lib/agent-engine | wc -l                 # 135  — runtime
 git ls-files 'lib/ai/agents/*' | wc -l                # 17   — agente como entidade
-git ls-files lib/wacalls lib/voice | wc -l            # 12   — voz
+git ls-files workers/voice-agent lib/voip | wc -l      # voz (telefone por SIP)
 git ls-files '.agents/skills/*/SKILL.md' | wc -l      # 7    — método de entrega
 grep -c 'cost_cents' supabase/baseline.sql            # 15   — custo por organização
 pnpm test:db                                          # isolamento por cliente (RLS)

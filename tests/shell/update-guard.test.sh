@@ -833,11 +833,11 @@ check "o serviço 'app' declara image: e NÃO declara build: (o portão depende 
 
 # O outro lado da régua: `build:` é só das NOSSAS imagens. Ganhar build num
 # binário de terceiro seria construir na VPS do cliente algo que ninguém aqui
-# mantém — waha, redis, srh, caddy, asterisk e wacalls são upstream e continuam
+# mantém — waha, redis, srh, caddy e asterisk são upstream e continuam
 # só puxados do registro.
 nenhum_build_upstream() {
   local svc
-  for svc in waha redis srh caddy asterisk wacalls; do
+  for svc in waha redis srh caddy asterisk; do
     if tem_chave "$(bloco_do_servico "$svc")" "    build:"; then
       echo "serviço upstream ganhou build: $svc"
       return 1

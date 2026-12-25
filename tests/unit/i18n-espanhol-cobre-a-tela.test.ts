@@ -955,12 +955,6 @@ const DADO_DO_OPERADOR_CONGELADO: { arquivo: string; expressao: string; motivo: 
       "passo de p.comoFunciona, texto de produto do módulo de onboarding iterado na linha 128",
   },
   {
-    arquivo: "components/connections/CanalVozClient.tsx",
-    expressao: "fallback",
-    motivo:
-      "parâmetro fallback da função auxiliar errMsg (linha 37), texto de erro repassado por quem a chama",
-  },
-  {
     arquivo: "components/connections/ConnectionsClient.tsx",
     expressao: "fallback",
     motivo:

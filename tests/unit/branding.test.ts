@@ -135,12 +135,6 @@ const MARCA_CONGELADA: Record<string, EntradaDeMarca> = {
       "`X-Client-Info` enviado ao Supabase — identifica o cliente nos logs e na telemetria DELES. Não é texto de interface e nunca chega ao usuário",
     marcas: ["deskcomm-crm"],
   },
-  "lib/wacalls/events-bridge.ts": {
-    categoria: "PROTOCOLO",
-    motivo:
-      "X-Client-Id enviado ao processo WaCalls (spec 18) — identifica o worker como o operador dono da conexão SSE nos logs e na lógica de exclusividade de chamada dele. Não é texto de interface e nunca chega ao usuário",
-    marcas: ["deskcomm-worker"],
-  },
 
   // ─── INFRA — cookie/storage/contêiner. Renomear desloga ou perde estado. ───
   "app/layout.tsx": {
@@ -750,11 +744,6 @@ const HOSTS_DECLARADOS: Record<string, EntradaDeHost> = {
       "endpoint da plataforma que roda o crawler do Google Places (`lib/prospecting/provider.ts`). É o destino do request, com a chave da PRÓPRIA organização — trocar pelo domínio do revendedor quebraria a chamada, e esconder o nome não esconde para onde o dado vai.",
   },
   // ── identificador de fio: NÃO é destino de chamada nem texto de tela ──────
-  "s.whatsapp.net": {
-    categoria: "PROTOCOLO",
-    motivo:
-      "sufixo do JID do WhatsApp. Aparece em `lib/waha/resolve-contact-whatsapp-id.ts` desde antes desta régua existir, num `endsWith` que distingue `@lid`, `@c.us` e `@s.whatsapp.net` — é o protocolo do WhatsApp falando, não endereço que o produto chama nem palavra de interface. Trocar pela marca do revendedor faz o CRM deixar de reconhecer o identificador que o próprio WhatsApp manda.",
-  },
   "www.w3.org": {
     categoria: "PROTOCOLO",
     motivo:
@@ -1080,7 +1069,6 @@ describe("catraca de host de terceiro no código que embarca", () => {
       // WAHA, não com esse host) nem texto de tela — é o identificador que o
       // protocolo manda. Entrou aqui porque a régua nova do #914 passou a
       // enxergá-lo, e não porque o produto ganhou host novo.
-      "s.whatsapp.net",
       "tusitio.com",
       // Exemplo de link do WhatsApp gerado pela tela de Conversões (#924). Está
       // aqui, e não em FORNECEDOR, porque o produto NÃO fala com esse host: quem

@@ -1158,7 +1158,7 @@
    `slide-in-from-left` assumindo o plugin `tailwindcss-animate`, que NUNCA foi
    instalado aqui. Classe inexistente no Tailwind não é erro: ela simplesmente
    não gera CSS. Eram ~24 delas, em `sheet`, `dialog`, `alert-dialog`, `popover`,
-   `dropdown-menu`, `select`, `tooltip` e nos dois painéis de chamada — todas
+   `dropdown-menu`, `select`, `tooltip` — todas
    escritas, nenhuma com efeito, e o build verde o tempo todo. O comentário em
    `.agenda-coluna-horarios`, acima, já tinha registrado o diagnóstico.
 
@@ -1411,19 +1411,14 @@
   animation: ds-painel-sai var(--duration-fast) var(--ease-out) both;
 }
 
-/* ---- Peça que surge da borda (painéis de chamada) ----------------------
+/* ---- Peça que surge da borda (barra de abas do celular) ----------------
    Para peça que MONTA e DESMONTA sem passar pelo `Presence` do Radix: não há
    `data-state` para o CSS ler, então existe só a entrada. A saída seguiria
-   precisando de quem segure o nó na árvore até o `animationend`, e nem o painel
-   de chamada ativa nem o aviso de chamada entrando têm isso hoje — eles
-   simplesmente deixam de ser renderizados, que é o comportamento de antes.
-
-   `--ds-surge-de` diz de qual borda. O painel de chamada vem de baixo (ele mora
-   no canto inferior direito); o aviso de chamada entrando vem de cima. */
+   precisando de quem segure o nó na árvore até o `animationend`. */
 @keyframes ds-surge {
   from {
     opacity: 0;
-    translate: var(--ds-surge-de, 0 16px);
+    translate: 0 16px;
   }
   to {
     opacity: 1;
@@ -1433,9 +1428,6 @@
 
 .ds-surge {
   animation: ds-surge var(--duration-slow) var(--ease-out-slow) both;
-}
-.ds-surge[data-de="cima"] {
-  --ds-surge-de: 0 -16px;
 }
 
 /* ---- Entrada de rota: NÃO EXISTE, e a decisão está registrada ----------
@@ -1555,9 +1547,8 @@
       primeiro ciclo e sobraria uma faixa cinza imóvel.
 
    2. `.animate-spin` — **31 usos no produto**, e é o indicador de "carregando"
-      mais comum da casa (inclusive dentro do painel de chamada, onde ele
-      acompanha "Chamando…"). Um círculo de progresso imóvel ao lado da palavra
-      "Chamando…" é exatamente a leitura errada. Rotação pequena e contínua está
+      mais comum da casa. Um círculo de progresso imóvel ao lado da palavra
+      "Carregando…" é exatamente a leitura errada. Rotação pequena e contínua está
       na mesma categoria do shimmer: não é movimento de deslocamento, que é o
       que dispara desconforto vestibular.
 

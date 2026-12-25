@@ -3,7 +3,7 @@
  *
  * ─── O defeito, visto por quem usa ──────────────────────────────────────────
  *
- * Numa chamada de voz, o painel de chamada cobre o canto inferior direito da
+ * Numa chamada de voz (recurso já removido), o painel de chamada cobria o canto inferior direito da
  * tela. No detalhe do follow-up quem está ali é o "Excluir nó", no rodapé do
  * painel de configuração: o clique não chega.
  *
@@ -27,9 +27,8 @@
  *
  * Geometria. Ele lê TEXTO, não caixas: quem prova que o botão sai de baixo do
  * painel é a medição de `getBoundingClientRect` na tela, que um teste de
- * unidade não alcança. O comportamento está em
- * `tests/unit/rodape-ocupado-durante-a-chamada.test.tsx`, e a prova visual fica
- * com quem mantém.
+ * unidade não alcança.
+ * A prova visual fica com quem mantém.
  */
 import { existsSync, readFileSync } from "node:fs";
 import { resolve } from "node:path";
@@ -46,7 +45,6 @@ const LAYOUT = "app/app/layout.tsx";
  * mantém o número da peça rastreável até o arquivo que a desenha.
  */
 const PECAS = [
-  "components/voice/ActiveCallPanel.tsx",
   // A barra de abas do celular encosta na borda de baixo (`distancia: 0`) e é a
   // peça mais ALTA do rodapé — sem ela declarada, o fim de toda lista ficava por
   // baixo das abas, que é o mesmo defeito da #1305 numa peça nova.
@@ -94,16 +92,12 @@ describe("o contrato tem as três partes", () => {
     expect(contrato).toMatch(/if \(reserva <= 0\) return undefined/);
   });
 
-  it("o provedor envolve a casca E o painel de chamada", () => {
+  it("o provedor envolve a casca", () => {
     const layout = codigo(LAYOUT);
     const provedor = layout.indexOf("<ProvedorDaOcupacaoDoRodape>");
-    const voz = layout.indexOf("<VoiceCallProvider>");
+    const casca = layout.indexOf("<AppShell");
     expect(provedor, "o provedor não está montado no layout").toBeGreaterThan(-1);
-    expect(voz).toBeGreaterThan(-1);
-    // POR FORA do `VoiceCallProvider`: ele desenha o painel DEPOIS dos children,
-    // então o painel é IRMÃO da casca. Provedor por dentro deixaria o painel de
-    // fora — ele declararia o que ocupa e ninguém descontaria.
-    expect(provedor).toBeLessThan(voz);
+    expect(casca).toBeGreaterThan(provedor);
   });
 });
 

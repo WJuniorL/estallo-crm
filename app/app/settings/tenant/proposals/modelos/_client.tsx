@@ -1,4 +1,5 @@
 "use client";
+import { PaginaDeConfiguracao } from "@/components/configuracoes/PaginaDeConfiguracao";
 import { Carregando } from "@/components/carregamento/Carregando";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
@@ -47,7 +48,9 @@ export function ModelosDeProposta() {
   useEffect(() => {
     const controller = new AbortController();
     apiClient
-      .get<ApiSuccess<ModeloListado[]>>("/api/v1/settings/proposal-templates", { signal: controller.signal })
+      .get<ApiSuccess<ModeloListado[]>>("/api/v1/settings/proposal-templates", {
+        signal: controller.signal,
+      })
       .then((res) => !controller.signal.aborted && setModelos(res.data))
       .catch((e: unknown) => {
         if (controller.signal.aborted) return;
@@ -87,7 +90,11 @@ export function ModelosDeProposta() {
     try {
       const form = new FormData();
       form.append("file", file);
-      const res = await fetch("/api/v1/settings/proposal-templates/importar", { method: "POST", body: form, credentials: "same-origin" });
+      const res = await fetch("/api/v1/settings/proposal-templates/importar", {
+        method: "POST",
+        body: form,
+        credentials: "same-origin",
+      });
       // O proxy pode cortar a resposta por tempo e devolver corpo que não é
       // JSON: sem esta guarda o `res.json()` lançava e a tela ficava em
       // silêncio, com o botão preso em "ocupado".
@@ -96,7 +103,11 @@ export function ModelosDeProposta() {
         error?: { message: string };
       } | null;
       if (!corpo) {
-        setMensagem(t("A leitura demorou demais e foi interrompida. Tente de novo; se repetir, envie um arquivo menor."));
+        setMensagem(
+          t(
+            "A leitura demorou demais e foi interrompida. Tente de novo; se repetir, envie um arquivo menor.",
+          ),
+        );
         return;
       }
       if (!res.ok) {
@@ -127,37 +138,58 @@ export function ModelosDeProposta() {
 
   if (propostasDesligadas) {
     return (
-      <div className="mx-auto w-full max-w-3xl space-y-3 p-6">
-        <h1 className="es-page-title text-xl">{t("Modelos de proposta")}</h1>
-        <p>
-          {t("As propostas estão desligadas para esta organização. Para editar os modelos, ligue as propostas em Configurações › Propostas e salve.")}
-        </p>
-        <Button asChild variant="outline">
-          <Link href="/app/settings/tenant/proposals">{t("Ir para Configurações › Propostas")}</Link>
-        </Button>
-      </div>
+      <PaginaDeConfiguracao
+        titulo={t("Modelos de proposta")}
+        acima={{ href: "/app/settings/tenant/proposals", rotulo: t("Propostas") }}
+        descricao={t("Os textos prontos que a IA e a equipe usam para montar uma proposta.")}
+      >
+        <div className="space-y-3">
+          <p>
+            {t(
+              "As propostas estão desligadas para esta organização. Para editar os modelos, ligue as propostas em Configurações › Propostas e salve.",
+            )}
+          </p>
+          <Button asChild variant="outline">
+            <Link href="/app/settings/tenant/proposals">
+              {t("Ir para Configurações › Propostas")}
+            </Link>
+          </Button>
+        </div>
+      </PaginaDeConfiguracao>
     );
   }
 
-  if (!modelos) return <Carregando rotulo={t("Carregando…")} className="p-6" />;
+  if (!modelos) return <Carregando rotulo={t("Carregando…")} />;
 
   return (
-    <div className="mx-auto w-full max-w-3xl space-y-6 p-6">
-      <h1 className="es-page-title text-xl">{t("Modelos de proposta")}</h1>
-
+    <PaginaDeConfiguracao
+      titulo={t("Modelos de proposta")}
+      acima={{ href: "/app/settings/tenant/proposals", rotulo: t("Propostas") }}
+      descricao={t("Os textos prontos que a IA e a equipe usam para montar uma proposta.")}
+    >
       {salvo && !faixaFechada ? (
-        <p role="status" className="flex items-center justify-between gap-2 rounded-lg border border-green-200 bg-green-50 p-3 text-sm text-green-800">
+        <p
+          role="status"
+          className="flex items-center justify-between gap-2 rounded-lg border border-green-200 bg-green-50 p-3 text-sm text-green-800"
+        >
           <span>{t("Modelo «{nome}» salvo.").replace("{nome}", salvo)}</span>
-          <button type="button" aria-label={t("Fechar")} onClick={() => setFaixaFechada(true)} className="rounded-md px-2 py-0.5 hover:bg-green-100">
+          <button
+            type="button"
+            aria-label={t("Fechar")}
+            onClick={() => setFaixaFechada(true)}
+            className="rounded-md px-2 py-0.5 hover:bg-green-100"
+          >
             ×
           </button>
         </p>
       ) : null}
 
-      <section className="space-y-2 rounded-lg border p-4">
+      <section className="space-y-2 rounded-[14px] border bg-card p-5">
         <h2 className="font-medium">{t("Criar a partir da proposta que a empresa já usa")}</h2>
         <p className="text-sm text-muted-foreground">
-          {t("Envie um PDF, .md ou .txt de até 5 MB. A IA divide em seções, troca por campos o que muda de um cliente e de um projeto para outro, e você revisa antes de salvar.")}
+          {t(
+            "Envie um PDF, .md ou .txt de até 5 MB. A IA divide em seções, troca por campos o que muda de um cliente e de um projeto para outro, e você revisa antes de salvar.",
+          )}
         </p>
         <input
           ref={arquivo}
@@ -171,20 +203,36 @@ export function ModelosDeProposta() {
             e.target.value = "";
           }}
         />
-        {ocupado && andamento ? <p role="status" className="text-sm text-muted-foreground">{andamento}</p> : null}
-        {mensagem ? <p role="alert" className="text-sm text-red-700">{mensagem}</p> : null}
+        {ocupado && andamento ? (
+          <p role="status" className="text-sm text-muted-foreground">
+            {andamento}
+          </p>
+        ) : null}
+        {mensagem ? (
+          <p role="alert" className="text-sm text-red-700">
+            {mensagem}
+          </p>
+        ) : null}
       </section>
 
       <section className="flex flex-col gap-2 sm:flex-row sm:items-end">
         <label className="flex-1 space-y-1">
           <span className="text-sm font-medium">{t("Novo modelo em branco")}</span>
-          <Input value={nomeNovo} onChange={(e) => setNomeNovo(e.target.value)} placeholder={t("Ex.: Locação por temporada")} />
+          <Input
+            value={nomeNovo}
+            onChange={(e) => setNomeNovo(e.target.value)}
+            placeholder={t("Ex.: Locação por temporada")}
+          />
         </label>
         <Button
-          disabled={ocupado || nomeNovo.trim().length < 2} carregando={ocupado}
+          disabled={ocupado || nomeNovo.trim().length < 2}
+          carregando={ocupado}
           onClick={() =>
             acao(async () => {
-              const res = await apiClient.post<ApiSuccess<{ slug: string }>>("/api/v1/settings/proposal-templates", { acao: "novo", nome: nomeNovo.trim() });
+              const res = await apiClient.post<ApiSuccess<{ slug: string }>>(
+                "/api/v1/settings/proposal-templates",
+                { acao: "novo", nome: nomeNovo.trim() },
+              );
               router.push(`/app/settings/tenant/proposals/modelos/${res.data.slug}`);
             })
           }
@@ -193,7 +241,7 @@ export function ModelosDeProposta() {
         </Button>
       </section>
 
-      <ul className="divide-y rounded-lg border">
+      <ul className="divide-y rounded-[14px] border bg-card">
         {modelos.map((m) => (
           <li key={m.slug} className="flex flex-wrap items-center justify-between gap-2 p-3">
             <div>
@@ -209,37 +257,69 @@ export function ModelosDeProposta() {
             </div>
             <div className="flex gap-2">
               {(m.origem === "plataforma" || m.origem === "personalizado") && (
-                <Button size="sm" variant="outline" disabled={ocupado} carregando={ocupado}
-                  onClick={() => acao(() =>
-                    apiClient.post("/api/v1/settings/proposal-templates", {
-                      acao: m.oculto ? "mostrar" : "ocultar",
-                      slug: m.slug,
-                    }),
-                  )}>
+                <Button
+                  size="sm"
+                  variant="outline"
+                  disabled={ocupado}
+                  carregando={ocupado}
+                  onClick={() =>
+                    acao(() =>
+                      apiClient.post("/api/v1/settings/proposal-templates", {
+                        acao: m.oculto ? "mostrar" : "ocultar",
+                        slug: m.slug,
+                      }),
+                    )
+                  }
+                >
                   {m.oculto ? t("Usar") : t("Não usar")}
                 </Button>
               )}
               {m.origem === "plataforma" ? (
-                <Button size="sm" variant="outline" disabled={ocupado} carregando={ocupado}
-                  onClick={() => acao(async () => {
-                    await apiClient.post("/api/v1/settings/proposal-templates", { acao: "personalizar", base_slug: m.slug });
-                    router.push(`/app/settings/tenant/proposals/modelos/${m.slug}`);
-                  })}>
+                <Button
+                  size="sm"
+                  variant="outline"
+                  disabled={ocupado}
+                  carregando={ocupado}
+                  onClick={() =>
+                    acao(async () => {
+                      await apiClient.post("/api/v1/settings/proposal-templates", {
+                        acao: "personalizar",
+                        base_slug: m.slug,
+                      });
+                      router.push(`/app/settings/tenant/proposals/modelos/${m.slug}`);
+                    })
+                  }
+                >
                   {t("Personalizar")}
                 </Button>
               ) : (
                 <>
                   <Button size="sm" variant="outline" asChild>
-                    <Link href={`/app/settings/tenant/proposals/modelos/${m.slug}`}>{t("Editar")}</Link>
+                    <Link href={`/app/settings/tenant/proposals/modelos/${m.slug}`}>
+                      {t("Editar")}
+                    </Link>
                   </Button>
-                  <Button size="sm" variant="ghost" disabled={ocupado} carregando={ocupado}
+                  <Button
+                    size="sm"
+                    variant="ghost"
+                    disabled={ocupado}
+                    carregando={ocupado}
                     onClick={() => {
-                      const pergunta = m.origem === "personalizado"
-                        ? t("Voltar ao modelo da plataforma? As mudanças da empresa deixam de valer nas próximas propostas.")
-                        : t("Remover este modelo? As propostas já enviadas não mudam.");
-                      if (window.confirm(pergunta)) void acao(() => apiClient.delete(`/api/v1/settings/proposal-templates/${m.slug}`));
-                    }}>
-                    {m.origem === "personalizado" ? t("Voltar ao modelo da plataforma") : t("Remover")}
+                      const pergunta =
+                        m.origem === "personalizado"
+                          ? t(
+                              "Voltar ao modelo da plataforma? As mudanças da empresa deixam de valer nas próximas propostas.",
+                            )
+                          : t("Remover este modelo? As propostas já enviadas não mudam.");
+                      if (window.confirm(pergunta))
+                        void acao(() =>
+                          apiClient.delete(`/api/v1/settings/proposal-templates/${m.slug}`),
+                        );
+                    }}
+                  >
+                    {m.origem === "personalizado"
+                      ? t("Voltar ao modelo da plataforma")
+                      : t("Remover")}
                   </Button>
                 </>
               )}
@@ -247,6 +327,6 @@ export function ModelosDeProposta() {
           </li>
         ))}
       </ul>
-    </div>
+    </PaginaDeConfiguracao>
   );
 }

@@ -2,18 +2,16 @@
 
 import { useMemo, useState } from "react";
 import Link from "next/link";
+import { PaginaDeConfiguracao } from "@/components/configuracoes/PaginaDeConfiguracao";
 import { useRouter } from "@/hooks/navegacao/useRouter";
-import { ArrowLeft, Loader2, Search } from "lucide-react";
+import { Loader2, Search } from "lucide-react";
 
 import { showApiError } from "@/components/feedback/ApiErrorToast";
 import { Button } from "@/components/ui/button";
 import {
   Card,
   CardContent,
-  CardDescription,
   CardFooter,
-  CardHeader,
-  CardTitle,
 } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -47,10 +45,7 @@ interface NewProposalClientProps {
   preselectedLeadId?: string;
 }
 
-export function NewProposalClient({
-  initialLeads,
-  preselectedLeadId,
-}: NewProposalClientProps) {
+export function NewProposalClient({ initialLeads, preselectedLeadId }: NewProposalClientProps) {
   const t = useT();
   const router = useRouter();
 
@@ -83,9 +78,7 @@ export function NewProposalClient({
       const contactRotulo = rotuloDoContato(l.contact).toLowerCase();
       const contactPhone = (l.contact?.phone_number ?? "").toLowerCase();
       return (
-        leadTitle.includes(termo) ||
-        contactRotulo.includes(termo) ||
-        contactPhone.includes(termo)
+        leadTitle.includes(termo) || contactRotulo.includes(termo) || contactPhone.includes(termo)
       );
     });
   }, [initialLeads, buscaLead]);
@@ -129,26 +122,14 @@ export function NewProposalClient({
   }
 
   return (
-    <div className="mx-auto w-full max-w-3xl space-y-6 p-6">
-      <div className="flex items-center gap-3">
-        <Button variant="ghost" size="sm" asChild>
-          <Link href="/app/proposals" className="flex items-center gap-1.5 text-muted-foreground">
-            <ArrowLeft className="h-4 w-4" />
-            <span>{t("Voltar às propostas")}</span>
-          </Link>
-        </Button>
-      </div>
-
+    <PaginaDeConfiguracao
+      titulo={t("Nova Proposta Comercial")}
+      acima={{ href: "/app/proposals", rotulo: t("Propostas") }}
+      descricao={t(
+        "Preencha as informações básicas para iniciar o rascunho da proposta. Os itens, produtos e valores poderão ser adicionados no editor a seguir.",
+      )}
+    >
       <Card>
-        <CardHeader>
-          <CardTitle className="text-xl">{t("Nova Proposta Comercial")}</CardTitle>
-          <CardDescription>
-            {t(
-              "Preencha as informações básicas para iniciar o rascunho da proposta. Os itens, produtos e valores poderão ser adicionados no editor a seguir.",
-            )}
-          </CardDescription>
-        </CardHeader>
-
         <form onSubmit={handleSubmit}>
           <CardContent className="space-y-5">
             {initialLeads.length === 0 ? (
@@ -156,9 +137,7 @@ export function NewProposalClient({
                 role="alert"
                 className="rounded-lg border border-amber-200 bg-amber-50 p-4 text-sm text-amber-800 dark:border-amber-900/50 dark:bg-amber-950/30 dark:text-amber-300"
               >
-                <p className="font-medium">
-                  {t("Nenhum lead elegível encontrado")}
-                </p>
+                <p className="font-medium">{t("Nenhum lead elegível encontrado")}</p>
                 <p className="mt-1">
                   {t(
                     "Para criar uma proposta, é necessário ter pelo menos um lead ativo com um contato vinculado na organização.",
@@ -175,7 +154,7 @@ export function NewProposalClient({
 
               {initialLeads.length > 5 ? (
                 <div className="relative mb-2">
-                  <Search className="absolute left-2.5 top-2.5 h-4 w-4 text-muted-foreground" />
+                  <Search className="absolute top-2.5 left-2.5 h-4 w-4 text-muted-foreground" />
                   <Input
                     type="search"
                     placeholder={t("Filtrar lead por título, cliente ou telefone…")}
@@ -288,6 +267,6 @@ export function NewProposalClient({
           </CardFooter>
         </form>
       </Card>
-    </div>
+    </PaginaDeConfiguracao>
   );
 }

@@ -1,5 +1,6 @@
 import { redirect } from "next/navigation";
 
+import { PaginaDeConfiguracao } from "@/components/configuracoes/PaginaDeConfiguracao";
 import { requireAuth, resolveActiveOrg } from "@/lib/auth/server";
 import { ROLE_RANK } from "@/lib/auth/types";
 import { listSelectableChannels } from "@/lib/channels/selectable";
@@ -43,17 +44,14 @@ export default async function RoutersPage() {
   }));
 
   return (
-    <div className="flex h-full flex-col gap-6 p-6">
-      <header>
-        <h1 className="es-page-title">{traduzir("Roteadores", idioma)}</h1>
-        <p className="text-sm text-muted-foreground">
-          {traduzir(
-            "Um roteador entende o que o cliente quer e entrega a conversa para o agente certo — plugado em um número de WhatsApp.",
-            idioma,
-          )}
-        </p>
-      </header>
+    <PaginaDeConfiguracao
+      titulo={traduzir("Roteadores", idioma)}
+      descricao={traduzir(
+        "Um roteador entende o que o cliente quer e entrega a conversa para o agente certo — plugado em um número de WhatsApp.",
+        idioma,
+      )}
+    >
       <RoutersClient initialState={{ routers }} channelSessions={channelSessions} />
-    </div>
+    </PaginaDeConfiguracao>
   );
 }

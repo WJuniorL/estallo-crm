@@ -25,6 +25,7 @@
 import type { Metadata } from "next";
 import { redirect } from "next/navigation";
 
+import { PaginaDeConfiguracao } from "@/components/configuracoes/PaginaDeConfiguracao";
 import { requireAuth, resolveActiveOrg } from "@/lib/auth/server";
 import { ROLE_RANK } from "@/lib/auth/types";
 import { traduzir } from "@/lib/i18n/dicionario";
@@ -47,19 +48,14 @@ export default async function AvisoDeCasoPage() {
   const idioma = user.idioma;
 
   return (
-    <div className="flex h-full flex-col gap-6 p-6">
-      <header className="space-y-1">
-        <h1 className="es-page-title">
-          {traduzir("Aviso no WhatsApp", idioma)}
-        </h1>
-        <p className="text-sm text-muted-foreground">
-          {traduzir(
-            "Escolha um número da equipe para receber uma mensagem toda vez que o assistente travar e precisar de uma pessoa.",
-            idioma,
-          )}
-        </p>
-      </header>
+    <PaginaDeConfiguracao
+      titulo={traduzir("Aviso no WhatsApp", idioma)}
+      descricao={traduzir(
+        "Escolha um número da equipe para receber uma mensagem toda vez que o assistente travar e precisar de uma pessoa.",
+        idioma,
+      )}
+    >
       <AvisoNoWhatsApp />
-    </div>
+    </PaginaDeConfiguracao>
   );
 }

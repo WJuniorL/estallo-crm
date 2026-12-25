@@ -31,7 +31,7 @@ export function ListaDeCampanhas() {
   const campanhas = useMemo(() => q.data?.pages.flatMap((p) => p.data) ?? [], [q.data]);
 
   return (
-    <div className="space-y-4 p-6">
+    <div data-margem-estavel="" className="mx-auto w-full max-w-[1040px] space-y-4 pb-10">
       <header className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <div className="min-w-0">
           <h1 className="es-page-title">{t("Campanhas")}</h1>
@@ -124,7 +124,8 @@ export function ListaDeCampanhas() {
                 variant="outline"
                 size="sm"
                 onClick={() => q.fetchNextPage()}
-                disabled={q.isFetchingNextPage} carregando={q.isFetchingNextPage}
+                disabled={q.isFetchingNextPage}
+                carregando={q.isFetchingNextPage}
               >
                 {q.isFetchingNextPage ? t("Carregando…") : t("Carregar mais")}
               </Button>

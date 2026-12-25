@@ -1,5 +1,6 @@
 "use client";
 
+import { PaginaDeConfiguracao } from "@/components/configuracoes/PaginaDeConfiguracao";
 import { Carregando } from "@/components/carregamento/Carregando";
 import { useEffect, useState } from "react";
 import Link from "next/link";
@@ -74,16 +75,17 @@ export function ProposalsClient({ podeCriar }: { podeCriar: boolean }) {
   }, [tentativa]);
 
   return (
-    <div className="mx-auto w-full max-w-5xl space-y-4 p-6">
-      <header className="flex flex-wrap items-center justify-between gap-3">
-        <h1 className="es-page-title">{t("Propostas")}</h1>
-        {podeCriar ? (
+    <PaginaDeConfiguracao
+      titulo={t("Propostas")}
+      descricao={t("As propostas comerciais da empresa, do rascunho ao aceite.")}
+      acao={
+        podeCriar ? (
           <Button asChild>
             <Link href="/app/proposals/novo">{t("Nova proposta")}</Link>
           </Button>
-        ) : null}
-      </header>
-
+        ) : null
+      }
+    >
       {carregando ? (
         <Carregando rotulo={t("Carregando…")} />
       ) : erro ? (
@@ -109,16 +111,24 @@ export function ProposalsClient({ podeCriar }: { podeCriar: boolean }) {
           <table className="w-full text-sm">
             <thead>
               <tr className="border-b text-left">
-                <th scope="col" className="p-3">{t("Número")}</th>
-                <th scope="col" className="p-3">{t("Título")}</th>
-                <th scope="col" className="p-3">{t("Status")}</th>
-                <th scope="col" className="p-3 text-right">{t("Valor")}</th>
+                <th scope="col" className="p-3">
+                  {t("Número")}
+                </th>
+                <th scope="col" className="p-3">
+                  {t("Título")}
+                </th>
+                <th scope="col" className="p-3">
+                  {t("Status")}
+                </th>
+                <th scope="col" className="p-3 text-right">
+                  {t("Valor")}
+                </th>
               </tr>
             </thead>
             <tbody className="divide-y">
               {propostas.map((p) => (
                 <tr key={p.id}>
-                  <td className="whitespace-nowrap p-3">
+                  <td className="p-3 whitespace-nowrap">
                     {p.numero !== null && p.ano !== null
                       ? `${String(p.numero).padStart(4, "0")}/${p.ano} v${p.versao}`
                       : t("Rascunho")}
@@ -137,7 +147,7 @@ export function ProposalsClient({ podeCriar }: { podeCriar: boolean }) {
                       statusLabels[p.status]
                     )}
                   </td>
-                  <td className="whitespace-nowrap p-3 text-right tabular-nums">
+                  <td className="p-3 text-right whitespace-nowrap tabular-nums">
                     {formatCents(p.total_cents, p.moeda)}
                   </td>
                 </tr>
@@ -146,6 +156,6 @@ export function ProposalsClient({ podeCriar }: { podeCriar: boolean }) {
           </table>
         </div>
       )}
-    </div>
+    </PaginaDeConfiguracao>
   );
 }

@@ -1,5 +1,6 @@
 import { redirect } from "next/navigation";
 
+import { PaginaDeConfiguracao } from "@/components/configuracoes/PaginaDeConfiguracao";
 import { requireAuth, resolveActiveOrg } from "@/lib/auth/server";
 import { ROLE_RANK } from "@/lib/auth/types";
 import { createClient } from "@/lib/supabase/server";
@@ -67,20 +68,21 @@ export default async function AiUsagePage({ searchParams }: PageProps) {
     .select("organization_id")
     .eq("organization_id", activeOrg.orgId)
     .maybeSingle();
-  const modoDoPagamento = saldo && (await moduloLigado(createAdminClient(), "cobranca")) ? await modoDoProvedor("stripe") : null;
+  const modoDoPagamento =
+    saldo && (await moduloLigado(createAdminClient(), "cobranca"))
+      ? await modoDoProvedor("stripe")
+      : null;
   const retorno = singleParam(sp.recarga);
 
   return (
-    <div className="flex h-full flex-col gap-6 p-6">
-      <header>
-        <h1 className="es-page-title">{traduzir("Uso de IA", idioma)}</h1>
-        <p className="text-sm text-muted-foreground">
-          {traduzir(
-            "Quantos Otis Coins a inteligência artificial consumiu, quantas vezes foi chamada, quantos turnos o agente fez, quanto demora uma chamada e quantas vezes precisou chamar uma pessoa — nos últimos 30 dias.",
-            idioma,
-          )}
-        </p>
-      </header>
+    <PaginaDeConfiguracao
+      titulo={traduzir("Uso de IA", idioma)}
+      descricao={traduzir(
+        "Quantos Otis Coins a inteligência artificial consumiu, quantas vezes foi chamada, quantos turnos o agente fez, quanto demora uma chamada e quantas vezes precisou chamar uma pessoa — nos últimos 30 dias.",
+        idioma,
+      )}
+      larga
+    >
       {modoDoPagamento && (
         <RecargaDeCoins
           admin={isAdmin}
@@ -91,6 +93,6 @@ export default async function AiUsagePage({ searchParams }: PageProps) {
       )}
       {budget && <BudgetCard initialData={budget} isAdmin={isAdmin} />}
       <UsageDashboardClient agents={agents} initial={initial} />
-    </div>
+    </PaginaDeConfiguracao>
   );
 }

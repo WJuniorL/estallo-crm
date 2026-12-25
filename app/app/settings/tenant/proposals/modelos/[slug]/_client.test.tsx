@@ -13,7 +13,7 @@ const replace = vi.hoisted(() => vi.fn());
 vi.mock("@/lib/api/client", () => ({ apiClient: { get, post, patch } }));
 vi.mock("@/hooks/i18n/useT", () => ({ useT: () => (chave: string) => chave }));
 vi.mock("@/components/feedback/ApiErrorToast", () => ({ showApiError: vi.fn() }));
-vi.mock("next/navigation", () => ({ useRouter: () => ({ push, replace }) }));
+vi.mock("next/navigation", () => ({ useRouter: () => ({ push, replace }), usePathname: () => "/app/settings/tenant/proposals/modelos", useSearchParams: () => new URLSearchParams() }));
 
 const MODELO_EMPRESA = {
   nome: "E-commerce nosso",

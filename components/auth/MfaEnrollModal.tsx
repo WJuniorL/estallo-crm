@@ -6,6 +6,7 @@ import { useT } from "@/hooks/i18n/useT";
 import { Button } from "@/components/ui/button";
 import { TOTPInput } from "@/components/auth/TOTPInput";
 import { RecoveryCodesPanel } from "@/components/auth/RecoveryCodesPanel";
+import { X } from "@/lib/ui/icons";
 import { enrollMfa } from "@/app/actions/auth/enrollMfa";
 import { confirmMfaEnroll } from "@/app/actions/auth/confirmMfaEnroll";
 
@@ -26,7 +27,14 @@ interface EnrollState {
  *
  * On completion, reloads the page so the parent layout re-evaluates the gate.
  */
-export function MfaEnrollModal({ motivo = "obrigatorio" }: { motivo?: "obrigatorio" | "escolha" } = {}) {
+export function MfaEnrollModal({
+  motivo = "obrigatorio",
+  aoCancelar,
+}: {
+  motivo?: "obrigatorio" | "escolha";
+  /** Quem ativa por vontade própria pode desistir; no bloqueio da empresa, não há. */
+  aoCancelar?: () => void;
+} = {}) {
   const t = useT();
   const [step, setStep] = useState<Step>("intro");
   const [enrollState, setEnrollState] = useState<EnrollState | null>(null);
@@ -75,18 +83,45 @@ export function MfaEnrollModal({ motivo = "obrigatorio" }: { motivo?: "obrigator
     });
   };
 
+  // Depois de confirmado, os códigos de recuperação só aparecem uma vez: sair dali os
+  // perderia. Durante a conferência do código também não, pelo mesmo motivo. O fator
+  // que ficou pela metade é apagado na próxima tentativa (`enrollMfa`).
+  const conferindo = isPending && enrollState !== null;
+  const cancelar = step === "codes" || conferindo ? undefined : aoCancelar;
+
+  useEffect(() => {
+    if (!cancelar) return;
+    const aoTeclar = (e: KeyboardEvent) => e.key === "Escape" && cancelar();
+    window.addEventListener("keydown", aoTeclar);
+    return () => window.removeEventListener("keydown", aoTeclar);
+  }, [cancelar]);
+
   return (
     <div
       role="dialog"
       aria-modal="true"
       aria-labelledby="mfa-title"
       className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-4"
+      onMouseDown={(e) => e.target === e.currentTarget && cancelar?.()}
     >
-      <div className="w-full max-w-md rounded-lg border border-border bg-background p-6 shadow-xl">
+      <div className="relative w-full max-w-md rounded-lg border border-border bg-background p-6 shadow-xl">
+        {aoCancelar && step !== "codes" && (
+          <Button
+            type="button"
+            variant="ghost"
+            size="icon"
+            className="absolute top-3 right-3"
+            aria-label={t("Fechar")}
+            disabled={conferindo}
+            onClick={cancelar}
+          >
+            <X size={18} aria-hidden />
+          </Button>
+        )}
         {step === "intro" && (
           <div className="space-y-4">
             <div>
-              <h2 id="mfa-title" className="text-xl font-semibold">
+              <h2 id="mfa-title" className="pr-10 text-xl font-semibold">
                 {t("Configure a verificação em duas etapas")}
               </h2>
               {/*
@@ -118,7 +153,8 @@ export function MfaEnrollModal({ motivo = "obrigatorio" }: { motivo?: "obrigator
                 setError(null);
                 setStep("scan");
               }}
-              disabled={isPending} carregando={isPending}
+              disabled={isPending}
+              carregando={isPending}
             >
               {t("Iniciar configuração")}
             </Button>
@@ -128,11 +164,13 @@ export function MfaEnrollModal({ motivo = "obrigatorio" }: { motivo?: "obrigator
         {step === "scan" && (
           <div className="space-y-5">
             <div>
-              <h2 id="mfa-title" className="text-xl font-semibold">
+              <h2 id="mfa-title" className="pr-10 text-xl font-semibold">
                 {t("Escaneie o QR code")}
               </h2>
               <p className="mt-1 text-sm text-muted-foreground">
-                {t("Abra seu app autenticador, adicione uma nova conta e digite o código de 6 dígitos abaixo.")}
+                {t(
+                  "Abra seu app autenticador, adicione uma nova conta e digite o código de 6 dígitos abaixo.",
+                )}
               </p>
             </div>
 
@@ -156,7 +194,7 @@ export function MfaEnrollModal({ motivo = "obrigatorio" }: { motivo?: "obrigator
                   <summary className="cursor-pointer">
                     {t("Não consegue escanear? Digite o código manual")}
                   </summary>
-                  <code className="mt-2 block break-all rounded-md bg-muted p-2 font-mono">
+                  <code className="mt-2 block rounded-md bg-muted p-2 font-mono break-all">
                     {enrollState.secret}
                   </code>
                 </details>
@@ -181,7 +219,8 @@ export function MfaEnrollModal({ motivo = "obrigatorio" }: { motivo?: "obrigator
                   <Button
                     type="button"
                     className="w-full"
-                    disabled={isPending || code.length !== 6} carregando={isPending}
+                    disabled={isPending || code.length !== 6}
+                    carregando={isPending}
                     onClick={() => submitCode()}
                   >
                     {isPending ? t("Verificando...") : t("Confirmar")}
@@ -190,6 +229,18 @@ export function MfaEnrollModal({ motivo = "obrigatorio" }: { motivo?: "obrigator
               </>
             )}
           </div>
+        )}
+
+        {aoCancelar && step !== "codes" && (
+          <Button
+            type="button"
+            variant="outline"
+            className="mt-3 w-full"
+            disabled={conferindo}
+            onClick={cancelar}
+          >
+            {t("Cancelar")}
+          </Button>
         )}
 
         {step === "codes" && recoveryCodes && (

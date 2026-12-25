@@ -15,6 +15,8 @@
  * A prévia do público fica ao lado do filtro, e não depois: o número que o
  * operador precisa ver antes de apertar é "quantas pessoas isto pega".
  */
+import Link from "next/link";
+import { ArrowBendUpLeft } from "@/lib/ui/icons";
 import { useRouter } from "@/hooks/navegacao/useRouter";
 import { Combobox } from "@/components/ui/combobox";
 import { useMemo, useState } from "react";
@@ -113,7 +115,14 @@ export function NovaCampanha() {
   }
 
   return (
-    <div className="mx-auto max-w-3xl space-y-4 p-6">
+    <div data-margem-estavel="" className="mx-auto w-full max-w-[1040px] space-y-4 pb-10">
+      <Link
+        href="/app/campaigns"
+        className="inline-flex items-center gap-1 text-sm text-muted-foreground hover:text-text"
+      >
+        <ArrowBendUpLeft size={14} aria-hidden />
+        {t("Campanhas")}
+      </Link>
       <header>
         <h1 className="es-page-title">{t("Nova campanha")}</h1>
         <p className="text-sm text-muted-foreground">
@@ -309,7 +318,8 @@ export function NovaCampanha() {
           <Button
             type="button"
             variant="outline"
-            disabled={!temCriterio || previa.isPending} carregando={previa.isPending}
+            disabled={!temCriterio || previa.isPending}
+            carregando={previa.isPending}
             onClick={() => previa.mutate({ audience_filter: filtro, message_body: texto })}
           >
             {previa.isPending ? t("Contando…") : t("Ver quantas pessoas")}
@@ -500,7 +510,11 @@ export function NovaCampanha() {
         <Button variant="outline" onClick={() => router.push("/app/campaigns")}>
           {t("Cancelar")}
         </Button>
-        <Button disabled={!podeSalvar || criar.isPending} carregando={criar.isPending} onClick={() => void salvar()}>
+        <Button
+          disabled={!podeSalvar || criar.isPending}
+          carregando={criar.isPending}
+          onClick={() => void salvar()}
+        >
           {criar.isPending ? t("Salvando…") : t("Salvar rascunho")}
         </Button>
       </div>

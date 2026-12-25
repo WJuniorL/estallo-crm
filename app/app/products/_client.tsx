@@ -4,13 +4,20 @@ import * as React from "react";
 import { useRouter } from "next/navigation";
 import { toast } from "sonner";
 
+import { PaginaDeConfiguracao } from "@/components/configuracoes/PaginaDeConfiguracao";
 import { showApiError } from "@/components/feedback/ApiErrorToast";
 import { useT } from "@/hooks/i18n/useT";
 import { Button } from "@/components/ui/button";
 import { apiClient } from "@/lib/api/client";
 import { queryDaTela } from "@/lib/catalogo/busca-da-tela";
 import { useCategoriasDeProduto } from "@/hooks/catalogo/useCategoriasDeProduto";
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
 import { MAXIMO_DE_FOTOS } from "@/lib/catalogo/fotos";
 import { formatCents } from "@/lib/money";
 import { precoParaCentavos, type Produto } from "@/lib/schemas/produtos";
@@ -89,9 +96,14 @@ function FotosDoProduto({ produto, urls }: { produto: Produto; urls: Record<stri
     try {
       const form = new FormData();
       form.append("file", arquivo);
-      const res = await fetch(`/api/v1/products/${produto.id}/fotos`, { method: "POST", body: form });
+      const res = await fetch(`/api/v1/products/${produto.id}/fotos`, {
+        method: "POST",
+        body: form,
+      });
       if (!res.ok) {
-        const json = (await res.json().catch(() => null)) as { error?: { message?: string } } | null;
+        const json = (await res.json().catch(() => null)) as {
+          error?: { message?: string };
+        } | null;
         toast.error(json?.error?.message ?? t("Não consegui enviar a foto."));
         return;
       }
@@ -127,7 +139,9 @@ function FotosDoProduto({ produto, urls }: { produto: Produto; urls: Record<stri
   return (
     <div className="border-t bg-muted/30 p-3" data-testid={`fotos-${produto.codigo}`}>
       <p className="mb-2 text-xs text-muted-foreground">
-        {t("A primeira foto é a capa. O atendente de IA manda as fotos nesta ordem quando apresenta o produto.")}
+        {t(
+          "A primeira foto é a capa. O atendente de IA manda as fotos nesta ordem quando apresenta o produto.",
+        )}
       </p>
       <ul className="flex flex-wrap gap-3">
         {fotos.map((caminho, i) => (
@@ -149,7 +163,8 @@ function FotosDoProduto({ produto, urls }: { produto: Produto; urls: Record<stri
               <Button
                 variant="ghost"
                 size="sm"
-                disabled={ocupado || i === 0} carregando={ocupado}
+                disabled={ocupado || i === 0}
+                carregando={ocupado}
                 onClick={() => mover(i, -1)}
                 aria-label={t("Mover a foto para a esquerda")}
               >
@@ -158,8 +173,14 @@ function FotosDoProduto({ produto, urls }: { produto: Produto; urls: Record<stri
               <Button
                 variant="ghost"
                 size="sm"
-                disabled={ocupado} carregando={ocupado}
-                onClick={() => void gravarOrdem(fotos.filter((c) => c !== caminho), t("Foto removida"))}
+                disabled={ocupado}
+                carregando={ocupado}
+                onClick={() =>
+                  void gravarOrdem(
+                    fotos.filter((c) => c !== caminho),
+                    t("Foto removida"),
+                  )
+                }
                 aria-label={t("Remover a foto")}
                 data-testid="remover-foto"
               >
@@ -168,7 +189,8 @@ function FotosDoProduto({ produto, urls }: { produto: Produto; urls: Record<stri
               <Button
                 variant="ghost"
                 size="sm"
-                disabled={ocupado || i === fotos.length - 1} carregando={ocupado}
+                disabled={ocupado || i === fotos.length - 1}
+                carregando={ocupado}
                 onClick={() => mover(i, 1)}
                 aria-label={t("Mover a foto para a direita")}
               >
@@ -193,7 +215,8 @@ function FotosDoProduto({ produto, urls }: { produto: Produto; urls: Record<stri
         <Button
           variant="outline"
           size="sm"
-          disabled={ocupado || fotos.length >= MAXIMO_DE_FOTOS} carregando={ocupado}
+          disabled={ocupado || fotos.length >= MAXIMO_DE_FOTOS}
+          carregando={ocupado}
           onClick={() => entradaRef.current?.click()}
           data-testid="adicionar-foto"
         >
@@ -312,8 +335,7 @@ export function ProdutosClient({
       form.append("file", arquivo);
       const res = await fetch("/api/v1/products/import", { method: "POST", body: form });
       const json = (await res.json()) as
-        | { data: ResumoDaImportacao }
-        | { error?: { message?: string } };
+        { data: ResumoDaImportacao } | { error?: { message?: string } };
       if (!res.ok || !("data" in json)) {
         const msg = "error" in json ? json.error?.message : undefined;
         toast.error(msg ?? t("Não consegui ler essa planilha."));
@@ -342,42 +364,12 @@ export function ProdutosClient({
   }
 
   return (
-    <div className="mx-auto w-full max-w-5xl p-6" data-testid="tela-produtos">
-      <header className="mb-6">
-        <h1 className="es-page-title">{textos.titulo}</h1>
-        <p className="mt-1 text-sm text-muted-foreground">{textos.subtitulo}</p>
-      </header>
-
-      <div className="mb-4 flex items-center gap-3">
-        <input
-          value={busca}
-          onChange={(e) => setBusca(e.target.value)}
-          placeholder={t("Buscar por nome ou código")}
-          className="borda-interacao h-9 w-full max-w-sm rounded-md border px-3 text-sm"
-          data-testid="busca-produto"
-        />
-        <Select value={categoria || TODAS} onValueChange={filtrarCategoria}>
-          <SelectTrigger className="h-9 w-48 shrink-0" aria-label={t("Categoria")} data-testid="filtro-categoria">
-            <SelectValue />
-          </SelectTrigger>
-          <SelectContent>
-            <SelectItem value={TODAS}>{t("Todas as categorias")}</SelectItem>
-            {(categorias.data ?? []).map((c) => (
-              <SelectItem key={c.id} value={c.nome}>
-                {c.nome}
-              </SelectItem>
-            ))}
-            {/* Categoria da URL que não está (mais) no cadastro: segue escolhível. */}
-            {categoria && !(categorias.data ?? []).some((c) => c.nome === categoria) && (
-              <SelectItem value={categoria}>{categoria}</SelectItem>
-            )}
-          </SelectContent>
-        </Select>
-        {podeEditar ? (
+    <PaginaDeConfiguracao
+      titulo={textos.titulo}
+      descricao={textos.subtitulo}
+      acao={
+        podeEditar ? (
           <>
-            <Button onClick={() => setCriando((v) => !v)} data-testid="novo-produto">
-              {t(criando ? "Cancelar" : "Novo produto")}
-            </Button>
             <input
               ref={arquivoRef}
               type="file"
@@ -391,260 +383,325 @@ export function ProdutosClient({
             />
             <Button
               variant="outline"
-              disabled={importando} carregando={importando}
+              disabled={importando}
+              carregando={importando}
               onClick={() => arquivoRef.current?.click()}
               data-testid="importar-planilha"
             >
               {t(importando ? "Importando…" : "Importar planilha")}
             </Button>
-            <Button variant="outline" onClick={() => setCategoriasAbertas(true)} data-testid="abrir-categorias">
+            <Button
+              variant="outline"
+              onClick={() => setCategoriasAbertas(true)}
+              data-testid="abrir-categorias"
+            >
               {t("Categorias")}
             </Button>
-            <GerenciarCategorias
-              open={categoriasAbertas}
-              onOpenChange={setCategoriasAbertas}
-              onRenomeou={() => router.refresh()}
-            />
+            <Button onClick={() => setCriando((v) => !v)} data-testid="novo-produto">
+              {t(criando ? "Cancelar" : "Novo produto")}
+            </Button>
           </>
+        ) : null
+      }
+    >
+      <div data-testid="tela-produtos">
+        <div className="mb-4 flex flex-wrap items-center gap-3">
+          <input
+            value={busca}
+            onChange={(e) => setBusca(e.target.value)}
+            placeholder={t("Buscar por nome ou código")}
+            className="h-9 w-full max-w-sm rounded-md border borda-interacao px-3 text-sm"
+            data-testid="busca-produto"
+          />
+          <Select value={categoria || TODAS} onValueChange={filtrarCategoria}>
+            <SelectTrigger
+              className="h-9 w-48 shrink-0"
+              aria-label={t("Categoria")}
+              data-testid="filtro-categoria"
+            >
+              <SelectValue />
+            </SelectTrigger>
+            <SelectContent>
+              <SelectItem value={TODAS}>{t("Todas as categorias")}</SelectItem>
+              {(categorias.data ?? []).map((c) => (
+                <SelectItem key={c.id} value={c.nome}>
+                  {c.nome}
+                </SelectItem>
+              ))}
+              {/* Categoria da URL que não está (mais) no cadastro: segue escolhível. */}
+              {categoria && !(categorias.data ?? []).some((c) => c.nome === categoria) && (
+                <SelectItem value={categoria}>{categoria}</SelectItem>
+              )}
+            </SelectContent>
+          </Select>
+        </div>
+        {podeEditar ? (
+          <GerenciarCategorias
+            open={categoriasAbertas}
+            onOpenChange={setCategoriasAbertas}
+            onRenomeou={() => router.refresh()}
+          />
+        ) : null}
+
+        {podeEditar ? (
+          // Rota de API que devolve o arquivo com `content-disposition:
+          // attachment` — é download, não navegação de página, e `<Link>` do Next
+          // faria navegação de cliente para algo que não é tela.
+          <a
+            href="/api/v1/products/import"
+            download="modelo-catalogo.csv"
+            className="mb-4 inline-block text-xs text-muted-foreground underline"
+            data-testid="modelo-planilha"
+          >
+            {t("Baixar planilha modelo")}
+          </a>
+        ) : null}
+
+        {resumo ? (
+          <div className="mb-6 rounded-lg border p-4 text-sm" data-testid="resumo-importacao">
+            <p className="font-medium">
+              {resumo.criados} {t("novos")} · {resumo.atualizados} {t("atualizados")} ·{" "}
+              {resumo.total_linhas} {t("linhas na planilha")}
+            </p>
+            {resumo.colunas_ignoradas.length > 0 ? (
+              <p className="mt-2 text-muted-foreground">
+                {t("Não usei estas colunas:")} {resumo.colunas_ignoradas.join(", ")}.
+              </p>
+            ) : null}
+            {resumo.erros.length > 0 ? (
+              <div className="mt-3">
+                <p className="font-medium">{t("Linhas que não entraram:")}</p>
+                <ul className="mt-1 space-y-0.5 text-muted-foreground">
+                  {resumo.erros.slice(0, 20).map((e) => (
+                    <li key={`${e.linha}-${e.motivo}`}>
+                      {t("Linha")} {e.linha}: {e.motivo}
+                    </li>
+                  ))}
+                </ul>
+                {resumo.erros.length > 20 ? (
+                  <p className="mt-1 text-muted-foreground">
+                    {t("…e mais")} {resumo.erros.length - 20}.
+                  </p>
+                ) : null}
+              </div>
+            ) : null}
+            <button className="mt-3 text-xs underline" onClick={() => setResumo(null)}>
+              {t("Fechar")}
+            </button>
+          </div>
+        ) : null}
+
+        {criando && podeEditar ? (
+          <div className="mb-6 rounded-lg border p-4" data-testid="form-produto">
+            <div className="grid gap-3 sm:grid-cols-2">
+              <label className="text-sm">
+                {t("Código")}
+                <input
+                  value={rascunho.codigo}
+                  onChange={(e) => setRascunho({ ...rascunho, codigo: e.target.value })}
+                  className="mt-1 h-9 w-full rounded-md border borda-interacao px-3"
+                  data-testid="produto-codigo"
+                />
+              </label>
+              <label className="text-sm">
+                {t("Nome")}
+                <input
+                  value={rascunho.nome}
+                  onChange={(e) => setRascunho({ ...rascunho, nome: e.target.value })}
+                  className="mt-1 h-9 w-full rounded-md border borda-interacao px-3"
+                  data-testid="produto-nome"
+                />
+              </label>
+              <div className="text-sm">
+                {t("Categoria")}
+                <SeletorDeCategoria
+                  valor={rascunho.categoria}
+                  onChange={(categoria) => setRascunho({ ...rascunho, categoria })}
+                  testId="produto-categoria"
+                />
+              </div>
+              <label className="text-sm">
+                {t("Preço de venda")}
+                <CampoDeDinheiro
+                  value={rascunho.preco}
+                  onChange={(e) => setRascunho({ ...rascunho, preco: e.target.value })}
+                  containerClassName="mt-1 w-full"
+                  className="h-9 w-full rounded-md border px-3"
+                  data-testid="produto-preco"
+                />
+              </label>
+            </div>
+
+            <label className="mt-3 flex items-center gap-2 text-sm">
+              <input
+                type="checkbox"
+                checked={rascunho.controla_estoque}
+                onChange={(e) => setRascunho({ ...rascunho, controla_estoque: e.target.checked })}
+                data-testid="produto-controla-estoque"
+              />
+              {t("Controlar estoque deste produto")}
+            </label>
+            {rascunho.controla_estoque ? (
+              <label className="mt-2 block text-sm">
+                {t("Quantidade")}
+                <input
+                  value={rascunho.quantidade}
+                  onChange={(e) => setRascunho({ ...rascunho, quantidade: e.target.value })}
+                  className="mt-1 h-9 w-32 rounded-md border borda-interacao px-3"
+                />
+              </label>
+            ) : (
+              <p className="mt-2 text-xs text-muted-foreground">
+                {t(
+                  "Sem controle de estoque, este produto sempre aparece como disponível para o atendente — é o certo para item sob encomenda ou fracionado.",
+                )}
+              </p>
+            )}
+
+            <div className="mt-4">
+              <Button
+                onClick={salvar}
+                disabled={salvando}
+                carregando={salvando}
+                data-testid="salvar-produto"
+              >
+                {t(salvando ? "Salvando…" : "Salvar produto")}
+              </Button>
+            </div>
+          </div>
+        ) : null}
+
+        {inicial.length === 0 && (buscaInicial !== "" || categoria !== "") ? (
+          <div
+            className="rounded-lg border border-dashed p-8 text-center"
+            data-testid="produtos-busca-vazia"
+          >
+            <p className="font-medium">{t("Nenhum produto encontrado para essa busca")}</p>
+          </div>
+        ) : inicial.length === 0 ? (
+          <div
+            className="rounded-lg border border-dashed p-8 text-center"
+            data-testid="produtos-vazio"
+          >
+            <p className="font-medium">{textos.vazio}</p>
+            <p className="mt-1 text-sm text-muted-foreground">{textos.vazioDica}</p>
+          </div>
+        ) : (
+          <ul
+            className={`divide-y rounded-lg border ${carregando ? "opacity-60" : ""}`}
+            aria-busy={carregando}
+            data-testid="lista-produtos"
+          >
+            {inicial.map((p) => {
+              const capa = p.fotos?.[0] ? urlsDasFotos[p.fotos[0]] : undefined;
+              return (
+                <li key={p.id} data-testid={`produto-${p.codigo}`}>
+                  <div className="flex items-center gap-4 p-3">
+                    {capa ? (
+                      // eslint-disable-next-line @next/next/no-img-element
+                      <img
+                        src={capa}
+                        alt=""
+                        className="h-10 w-10 shrink-0 rounded-md object-cover"
+                      />
+                    ) : null}
+                    <div className="min-w-0 flex-1">
+                      <p
+                        className={`truncate font-medium ${p.ativo ? "" : "text-muted-foreground line-through"}`}
+                      >
+                        {p.nome}
+                      </p>
+                      <p className="text-xs text-muted-foreground">
+                        {p.codigo}
+                        {p.controla_estoque
+                          ? ` · ${p.quantidade} ${t("em estoque")}`
+                          : ` · ${t("sem controle de estoque")}`}
+                      </p>
+                    </div>
+                    <span className="shrink-0 font-medium tabular-nums">
+                      {formatCents(p.preco_cents, p.moeda)}
+                    </span>
+                    {podeEditar ? (
+                      <>
+                        <Button
+                          variant="ghost"
+                          size="sm"
+                          onClick={() => setEditando((v) => (v === p.id ? null : p.id))}
+                          aria-expanded={editando === p.id}
+                          data-testid={`editar-${p.codigo}`}
+                        >
+                          {t("Editar")}
+                        </Button>
+                        <Button
+                          variant="ghost"
+                          size="sm"
+                          onClick={() => setFotosAbertas((v) => (v === p.id ? null : p.id))}
+                          aria-expanded={fotosAbertas === p.id}
+                          data-testid={`abrir-fotos-${p.codigo}`}
+                        >
+                          {t("Fotos")} ({p.fotos?.length ?? 0})
+                        </Button>
+                        <Button
+                          variant="ghost"
+                          size="sm"
+                          onClick={() => void alternarAtivo(p)}
+                          data-testid={`alternar-${p.codigo}`}
+                        >
+                          {t(p.ativo ? "Desativar" : "Reativar")}
+                        </Button>
+                      </>
+                    ) : null}
+                  </div>
+                  {podeEditar && fotosAbertas === p.id ? (
+                    <FotosDoProduto produto={p} urls={urlsDasFotos} />
+                  ) : null}
+                  {podeEditar && editando === p.id ? (
+                    // `key` porque o painel fica na MESMA posição do DOM ao trocar de
+                    // produto: sem ela o React reaproveita o estado e o formulário
+                    // abriria preenchido com o produto anterior.
+                    <EdicaoDoProduto key={p.id} produto={p} aoFechar={() => setEditando(null)} />
+                  ) : null}
+                </li>
+              );
+            })}
+          </ul>
+        )}
+
+        {total > 0 ? (
+          <div
+            className="mt-3 flex items-center justify-between text-sm text-muted-foreground"
+            data-testid="paginacao-produtos"
+          >
+            <span className="tabular-nums" data-testid="contagem-produtos">
+              {primeiro}–{ultimo} {t("de")} {total}
+            </span>
+            {total > porPagina ? (
+              <div className="flex gap-2">
+                <Button
+                  variant="outline"
+                  size="sm"
+                  disabled={pagina <= 1 || carregando}
+                  carregando={carregando}
+                  onClick={() => irPara(busca, pagina - 1)}
+                  data-testid="pagina-anterior"
+                >
+                  {t("Página anterior")}
+                </Button>
+                <Button
+                  variant="outline"
+                  size="sm"
+                  disabled={ultimo >= total || carregando}
+                  carregando={carregando}
+                  onClick={() => irPara(busca, pagina + 1)}
+                  data-testid="proxima-pagina"
+                >
+                  {t("Próxima página")}
+                </Button>
+              </div>
+            ) : null}
+          </div>
         ) : null}
       </div>
-
-      {podeEditar ? (
-        // Rota de API que devolve o arquivo com `content-disposition:
-        // attachment` — é download, não navegação de página, e `<Link>` do Next
-        // faria navegação de cliente para algo que não é tela.
-        <a
-          href="/api/v1/products/import"
-          download="modelo-catalogo.csv"
-          className="mb-4 inline-block text-xs text-muted-foreground underline"
-          data-testid="modelo-planilha"
-        >
-          {t("Baixar planilha modelo")}
-        </a>
-      ) : null}
-
-      {resumo ? (
-        <div className="mb-6 rounded-lg border p-4 text-sm" data-testid="resumo-importacao">
-          <p className="font-medium">
-            {resumo.criados} {t("novos")} · {resumo.atualizados} {t("atualizados")} ·{" "}
-            {resumo.total_linhas} {t("linhas na planilha")}
-          </p>
-          {resumo.colunas_ignoradas.length > 0 ? (
-            <p className="mt-2 text-muted-foreground">
-              {t("Não usei estas colunas:")} {resumo.colunas_ignoradas.join(", ")}.
-            </p>
-          ) : null}
-          {resumo.erros.length > 0 ? (
-            <div className="mt-3">
-              <p className="font-medium">{t("Linhas que não entraram:")}</p>
-              <ul className="mt-1 space-y-0.5 text-muted-foreground">
-                {resumo.erros.slice(0, 20).map((e) => (
-                  <li key={`${e.linha}-${e.motivo}`}>
-                    {t("Linha")} {e.linha}: {e.motivo}
-                  </li>
-                ))}
-              </ul>
-              {resumo.erros.length > 20 ? (
-                <p className="mt-1 text-muted-foreground">
-                  {t("…e mais")} {resumo.erros.length - 20}.
-                </p>
-              ) : null}
-            </div>
-          ) : null}
-          <button className="mt-3 text-xs underline" onClick={() => setResumo(null)}>
-            {t("Fechar")}
-          </button>
-        </div>
-      ) : null}
-
-      {criando && podeEditar ? (
-        <div className="mb-6 rounded-lg border p-4" data-testid="form-produto">
-          <div className="grid gap-3 sm:grid-cols-2">
-            <label className="text-sm">
-              {t("Código")}
-              <input
-                value={rascunho.codigo}
-                onChange={(e) => setRascunho({ ...rascunho, codigo: e.target.value })}
-                className="borda-interacao mt-1 h-9 w-full rounded-md border px-3"
-                data-testid="produto-codigo"
-              />
-            </label>
-            <label className="text-sm">
-              {t("Nome")}
-              <input
-                value={rascunho.nome}
-                onChange={(e) => setRascunho({ ...rascunho, nome: e.target.value })}
-                className="borda-interacao mt-1 h-9 w-full rounded-md border px-3"
-                data-testid="produto-nome"
-              />
-            </label>
-            <div className="text-sm">
-              {t("Categoria")}
-              <SeletorDeCategoria
-                valor={rascunho.categoria}
-                onChange={(categoria) => setRascunho({ ...rascunho, categoria })}
-                testId="produto-categoria"
-              />
-            </div>
-            <label className="text-sm">
-              {t("Preço de venda")}
-              <CampoDeDinheiro
-                value={rascunho.preco}
-                onChange={(e) => setRascunho({ ...rascunho, preco: e.target.value })}
-                containerClassName="mt-1 w-full"
-                className="h-9 w-full rounded-md border px-3"
-                data-testid="produto-preco"
-              />
-            </label>
-          </div>
-
-          <label className="mt-3 flex items-center gap-2 text-sm">
-            <input
-              type="checkbox"
-              checked={rascunho.controla_estoque}
-              onChange={(e) => setRascunho({ ...rascunho, controla_estoque: e.target.checked })}
-              data-testid="produto-controla-estoque"
-            />
-            {t("Controlar estoque deste produto")}
-          </label>
-          {rascunho.controla_estoque ? (
-            <label className="mt-2 block text-sm">
-              {t("Quantidade")}
-              <input
-                value={rascunho.quantidade}
-                onChange={(e) => setRascunho({ ...rascunho, quantidade: e.target.value })}
-                className="borda-interacao mt-1 h-9 w-32 rounded-md border px-3"
-              />
-            </label>
-          ) : (
-            <p className="mt-2 text-xs text-muted-foreground">
-              {t(
-                "Sem controle de estoque, este produto sempre aparece como disponível para o atendente — é o certo para item sob encomenda ou fracionado.",
-              )}
-            </p>
-          )}
-
-          <div className="mt-4">
-            <Button onClick={salvar} disabled={salvando} carregando={salvando} data-testid="salvar-produto">
-              {t(salvando ? "Salvando…" : "Salvar produto")}
-            </Button>
-          </div>
-        </div>
-      ) : null}
-
-      {inicial.length === 0 && (buscaInicial !== "" || categoria !== "") ? (
-        <div className="rounded-lg border border-dashed p-8 text-center" data-testid="produtos-busca-vazia">
-          <p className="font-medium">{t("Nenhum produto encontrado para essa busca")}</p>
-        </div>
-      ) : inicial.length === 0 ? (
-        <div className="rounded-lg border border-dashed p-8 text-center" data-testid="produtos-vazio">
-          <p className="font-medium">{textos.vazio}</p>
-          <p className="mt-1 text-sm text-muted-foreground">{textos.vazioDica}</p>
-        </div>
-      ) : (
-        <ul
-          className={`divide-y rounded-lg border ${carregando ? "opacity-60" : ""}`}
-          aria-busy={carregando}
-          data-testid="lista-produtos"
-        >
-          {inicial.map((p) => {
-            const capa = p.fotos?.[0] ? urlsDasFotos[p.fotos[0]] : undefined;
-            return (
-            <li key={p.id} data-testid={`produto-${p.codigo}`}>
-            <div className="flex items-center gap-4 p-3">
-              {capa ? (
-                // eslint-disable-next-line @next/next/no-img-element
-                <img src={capa} alt="" className="h-10 w-10 shrink-0 rounded-md object-cover" />
-              ) : null}
-              <div className="min-w-0 flex-1">
-                <p className={`truncate font-medium ${p.ativo ? "" : "text-muted-foreground line-through"}`}>
-                  {p.nome}
-                </p>
-                <p className="text-xs text-muted-foreground">
-                  {p.codigo}
-                  {p.controla_estoque
-                    ? ` · ${p.quantidade} ${t("em estoque")}`
-                    : ` · ${t("sem controle de estoque")}`}
-                </p>
-              </div>
-              <span className="shrink-0 tabular-nums font-medium">
-                {formatCents(p.preco_cents, p.moeda)}
-              </span>
-              {podeEditar ? (
-                <>
-                  <Button
-                    variant="ghost"
-                    size="sm"
-                    onClick={() => setEditando((v) => (v === p.id ? null : p.id))}
-                    aria-expanded={editando === p.id}
-                    data-testid={`editar-${p.codigo}`}
-                  >
-                    {t("Editar")}
-                  </Button>
-                  <Button
-                    variant="ghost"
-                    size="sm"
-                    onClick={() => setFotosAbertas((v) => (v === p.id ? null : p.id))}
-                    aria-expanded={fotosAbertas === p.id}
-                    data-testid={`abrir-fotos-${p.codigo}`}
-                  >
-                    {t("Fotos")} ({p.fotos?.length ?? 0})
-                  </Button>
-                  <Button
-                    variant="ghost"
-                    size="sm"
-                    onClick={() => void alternarAtivo(p)}
-                    data-testid={`alternar-${p.codigo}`}
-                  >
-                    {t(p.ativo ? "Desativar" : "Reativar")}
-                  </Button>
-                </>
-              ) : null}
-            </div>
-            {podeEditar && fotosAbertas === p.id ? (
-              <FotosDoProduto produto={p} urls={urlsDasFotos} />
-            ) : null}
-            {podeEditar && editando === p.id ? (
-              // `key` porque o painel fica na MESMA posição do DOM ao trocar de
-              // produto: sem ela o React reaproveita o estado e o formulário
-              // abriria preenchido com o produto anterior.
-              <EdicaoDoProduto key={p.id} produto={p} aoFechar={() => setEditando(null)} />
-            ) : null}
-            </li>
-            );
-          })}
-        </ul>
-      )}
-
-      {total > 0 ? (
-        <div className="mt-3 flex items-center justify-between text-sm text-muted-foreground" data-testid="paginacao-produtos">
-          <span className="tabular-nums" data-testid="contagem-produtos">
-            {primeiro}–{ultimo} {t("de")} {total}
-          </span>
-          {total > porPagina ? (
-            <div className="flex gap-2">
-              <Button
-                variant="outline"
-                size="sm"
-                disabled={pagina <= 1 || carregando} carregando={carregando}
-                onClick={() => irPara(busca, pagina - 1)}
-                data-testid="pagina-anterior"
-              >
-                {t("Página anterior")}
-              </Button>
-              <Button
-                variant="outline"
-                size="sm"
-                disabled={ultimo >= total || carregando} carregando={carregando}
-                onClick={() => irPara(busca, pagina + 1)}
-                data-testid="proxima-pagina"
-              >
-                {t("Próxima página")}
-              </Button>
-            </div>
-          ) : null}
-        </div>
-      ) : null}
-    </div>
+    </PaginaDeConfiguracao>
   );
 }

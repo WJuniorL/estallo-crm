@@ -14037,6 +14037,12 @@ export const DICIONARIO: Traducoes = {
   "Faltam {n} campo(s) do documento antes de enviar: {lista}. Abra a proposta e preencha.": {
     es: "Faltan {n} campo(s) del documento antes de enviar: {lista}. Abre la propuesta y complétalos.",
   },
+  "As propostas comerciais da empresa, do rascunho ao aceite.": { es: "Las propuestas comerciales de la empresa, del borrador a la aceptación." },
+  "Os dados extras do lead e do contato: onde aparecem e quando são obrigatórios.": { es: "Los datos adicionales del lead y del contacto: dónde aparecen y cuándo son obligatorios." },
+  "As etiquetas do lead e do contato: nome, cor e onde estão em uso.": { es: "Las etiquetas del lead y del contacto: nombre, color y dónde se usan." },
+  "O que vale para toda proposta comercial: validade, condições e avisos.": { es: "Lo que vale para toda propuesta comercial: validez, condiciones y avisos." },
+  "Os textos prontos que a IA e a equipe usam para montar uma proposta.": { es: "Los textos listos que la IA y el equipo usan para armar una propuesta." },
+  "As seções do documento, na ordem em que aparecem para o cliente.": { es: "Las secciones del documento, en el orden en que las ve el cliente." },
   "Ligar propostas comerciais para esta organização": {"es": "Activar propuestas comerciales para esta organización"},
   "Validade padrão (dias)": {"es": "Validez predeterminada (días)"},
   "Avisar no WhatsApp da equipe quando a IA rascunhar uma proposta": {

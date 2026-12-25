@@ -15,8 +15,8 @@ import {
  * Três coisas aqui são contrato, não detalhe:
  *
  *  1. Vazio (o caso de TODA instalação que não configurou `JITSI_SERVER_URL`)
- *     devolve `null`, e é esse `null` que esconde o botão. Padrão de
- *     `WACALLS_API_BASE_URL`: esconde, nunca erro.
+ *     devolve `null`, e é esse `null` que esconde o botão. Esconde,
+ *     nunca erro.
  *  2. Barra no fim é aparada — `.env` escrito à mão traz `https://meet.jit.si/`
  *     e a sala viraria `...si//sala-...`, que é uma sala DIFERENTE no Jitsi
  *     (a parte depois do host muda o nome). Medido na escrita do PR, não

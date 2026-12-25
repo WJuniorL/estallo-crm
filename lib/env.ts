@@ -212,24 +212,9 @@ const schema = z.object({
   // verificação passa a ser obrigatória.
   WAHA_WEBHOOK_REQUIRE_SIGNATURE: z.string().optional().default("false"),
 
-  // ─── Chamada de voz WhatsApp (WaCalls, spec 18) ───
-  //
-  // NUNCA `required()`: o serviço `wacalls` vive num profile do compose que
-  // nasce DESLIGADO, então a instalação normal não o tem. Exigir aqui
-  // derrubaria o boot de todo self-host que não usa a feature.
-  //
-  // Vazio = a instalação não oferece a chamada de voz. É essa string vazia que
-  // `instalacaoOfereceVoz()` lê para dizer à tela que nenhum clique resolve.
-  WACALLS_API_BASE_URL: z.string().optional().default(""),
-  // O upstream autenticado NÃO tem modo aberto: sem este Bearer, a API só é
-  // alcançável pelo cookie de login do navegador, e um processo
-  // server-to-server não tem cookie. URL sem token dá um cliente que constrói e
-  // devolve 401 em toda chamada — por isso `getWacallsClient()` exige os dois.
-  WACALLS_API_TOKEN: z.string().optional().default(""),
-
   // ─── Videochamada (Jitsi Meet, #2440) — OPCIONAL, DESLIGADA POR PADRÃO ───
   //
-  // Mesmo desenho de WACALLS_API_BASE_URL: NUNCA `required()`. Vazio = a
+  // NUNCA `required()`. Vazio = a
   // instalação não oferece videochamada e o botão "Vídeo" não aparece no
   // header da conversa (esconde, nunca erro). Quem lê é `servidorDeVideo()`
   // em `lib/video/jitsi.ts`.

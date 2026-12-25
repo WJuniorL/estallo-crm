@@ -84,7 +84,7 @@ Detalham schema SQL e payloads exatos. **Consulte antes de modelar qualquer cois
 | [`specs/16`](specs/16-spec-tres-papeis-do-agente.md)                       | **Três papéis do agente** — Conversador / Operador / Segurança                                                                            |
 | [`specs/17`](specs/17-spec-conversa-vira-lead.md)                          | **A conversa vira lead** — o elo entre atendimento e CRM                                                                                  |
 | [`specs/17`](specs/17-spec-indice-de-atrito.md)                            | **Índice de Atrito** — medir o propósito (menor atrito p/ os dois lados), não a atividade                                                 |
-| [`specs/18`](specs/18-spec-voice-calls-wacalls.md)                         | Chamada de voz WhatsApp (WaCalls) — rascunho, sem sub-PRD dedicado                                                                        |
+| [`specs/18`](specs/18-spec-voice-calls-wacalls.md)                         | Chamada de voz WhatsApp (WaCalls) — **removida em 25/12/2026**, histórico                                                                  |
 | [`integracao/webhooks-de-saida.md`](integracao/webhooks-de-saida.md)       | Webhook de saída do lado de quem recebe: cabeçalhos, assinatura com carimbo de tempo, id de entrega, exemplos em Node e Python            |
 | [`specs/RECONCILIATION-LOG.md`](specs/RECONCILIATION-LOG.md)               | Log de reconciliação entre specs                                                                                                          |
 

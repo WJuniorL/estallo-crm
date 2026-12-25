@@ -80,20 +80,13 @@ const servicos = lerServicos(compose);
 const NOSSOS = ["app", "worker", "scheduler", "voice-agent"] as const;
 
 describe("packaging — o artefato que o cliente instala", () => {
-  it("o parser enxerga os 10 serviços de produção", () => {
+  it("o parser enxerga os 9 serviços de produção", () => {
     // Guarda do próprio instrumento: se o parser parar de enxergar os serviços,
     // todos os testes abaixo passariam vazios — verde por não ter medido nada.
     //
-    // `wacalls` (chamada de voz, spec 18) está aqui e NÃO está em `NOSSOS`, e a
-    // distinção é a doutrina, não um detalhe de lista: WaCalls é peça UPSTREAM
-    // (github.com/JotaDev66/WaCalls, MIT), então nós a REFERENCIAMOS por digest
-    // e nunca a republicamos — "a regra vale para todas, não só a licenciada,
-    // porque a exceção é o que apaga a regra" (docs/doctrine/packaging.md).
-    // Movê-lo para `NOSSOS` seria assumir o build de um binário de terceiro
-    // dentro de uma imagem nossa.
-    //
-    // O par da telefonia por SIP (#677, profile `telefonia`) segue a mesma
-    // divisão: `asterisk` é upstream, pinado por digest e fora de `NOSSOS`;
+    // O par da telefonia por SIP (#677, profile `telefonia`): `asterisk` é peça
+    // UPSTREAM, referenciada por digest e fora de `NOSSOS` (a doutrina proíbe
+    // republicar binário de terceiro — docs/doctrine/packaging.md);
     // `voice-agent` é código nosso, publicado pelo CI, e está em `NOSSOS`.
     expect([...servicos.keys()].sort()).toEqual(
       [
@@ -104,7 +97,6 @@ describe("packaging — o artefato que o cliente instala", () => {
         "scheduler",
         "srh",
         "voice-agent",
-        "wacalls",
         "waha",
         "worker",
       ].sort(),

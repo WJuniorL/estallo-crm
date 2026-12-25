@@ -42,7 +42,8 @@ const ROTAS: Array<[string, () => Promise<Response>]> = [
   ["channel-sessions", async () => (await import("@/app/api/v1/channel-sessions/route")).GET()],
   ["mcp/tools", async () => (await import("@/app/api/v1/mcp/tools/route")).GET(
     new Request("http://x/api/v1/mcp/tools") as never)],
-  ["voice/sessions/status", async () => (await import("@/app/api/v1/voice/sessions/status/route")).GET()],
+  ["calls", async () => (await import("@/app/api/v1/calls/route")).GET(
+    new Request("http://x/api/v1/calls") as never)],
 ];
 
 beforeEach(() => {

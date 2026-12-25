@@ -126,7 +126,6 @@ export const ApiErrorCodes = {
   next_action_changed: "next_action_changed", // o agente reescreveu a proposta entre o render e o clique
   channel_archived: "channel_archived", // ação sobre canal que o usuário excluiu (a linha só sobrevive como âncora das FKs)
   knowledge_source_type_in_use: "knowledge_source_type_in_use", // fonte ATIVA do mesmo tipo no agente — era o índice ai_knowledge_sources_unique_per_agent, que a 0181 derrubou; nenhuma rota emite mais este código
-  voice_already_paired: "voice_already_paired", // POST /voice/sessions/pair com aparelho já vinculado — a saída é DELETE /voice/sessions, nunca re-parear por cima (ver a rota)
 
   // 422 — semântica
   unprocessable_entity: "unprocessable_entity",
@@ -205,27 +204,6 @@ export const ApiErrorCodes = {
   external_db_label_em_uso: "external_db_label_em_uso",
   external_db_desativada: "external_db_desativada",
   external_db_sem_chave: "external_db_sem_chave",
-
-  // ─── CHAMADA DE VOZ (spec 18, migration 0234) ───
-  //
-  // Três recusas que pedem TRÊS ações diferentes de quem lê, e por isso não
-  // podem colapsar num genérico. A tela e a IA precisam distinguir:
-  //
-  //   • a organização não ligou a feature      → um admin liga em Segurança;
-  //   • o admin tentou ligar sem aceitar o risco → ler o aviso e confirmar;
-  //   • a instalação não oferece o serviço      → falar com quem administra a
-  //     VPS; nenhum clique na tela resolve.
-  //
-  // O terceiro é 503 (dependência de instalação, como `waha_not_configured`);
-  // os dois primeiros são 422 (recurso desligado por configuração da própria
-  // organização, como `agenda_tipo_desativado`).
-  voice_desligada_na_organizacao: "voice_desligada_na_organizacao",
-  voice_risco_nao_aceito: "voice_risco_nao_aceito",
-  voice_indisponivel_na_instalacao: "voice_indisponivel_na_instalacao",
-  // 503: a leitura do estado não voltou. Separado dos dois acima de propósito —
-  // "não sei" não pode se disfarçar de "está desligada", que mandaria a pessoa
-  // procurar um interruptor quando o problema é o banco.
-  voice_estado_indeterminado: "voice_estado_indeterminado",
 
   // ─── NEGÓCIOS E FUNIL (issues #917 e #922) ───
   //
@@ -323,8 +301,6 @@ export const ApiErrorCodes = {
   unavailable: "unavailable", // 503: dependência de config ausente (ex.: pool do engine sem SUPABASE_DB_URL)
   waha_error: "waha_error",
   channel_unavailable: "channel_unavailable", // 502: o transporte do canal não respondeu (ex.: listar grupos com a sessão fora de WORKING)
-  wacalls_error: "wacalls_error", // 502: o serviço de chamada de voz recusou ou não respondeu
-  wacalls_not_connected: "wacalls_not_connected", // 503 + Retry-After: sessão pareada cujo socket com o WhatsApp caiu por um instante (ver `wacallsSemConexao`)
   ai_provider_error: "ai_provider_error",
   nuvemshop_error: "nuvemshop_error",
 } as const;

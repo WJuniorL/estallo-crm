@@ -10,7 +10,7 @@ import { VideoCallButton } from "@/components/inbox/VideoCallButton";
  *
  * Os quatro contratos aqui vieram todos do review do #2441:
  *
- *  1. **Sem servidor, `null`** — padrão da casa (`WACALLS_API_BASE_URL`):
+ *  1. **Sem servidor, `null`** — padrão da casa:
  *     esconde, nunca erro. Um dialog vazio seria pior que nada.
  *  2. **Nova aba, não iframe** — o `Permissions-Policy` de produção
  *     (`camera=(), microphone=(self)`) nega câmera e microfone em iframe de

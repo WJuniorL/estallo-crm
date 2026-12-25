@@ -1981,7 +1981,6 @@ export const DICIONARIO: Traducoes = {
   },
   "O envio de conversões para o Google Ads ainda não está disponível. Fale com o suporte para liberar.": { es: "El envío de conversiones a Google Ads todavía no está disponible. Habla con soporte para habilitarlo." },
   "Fale com o suporte para liberar.": { es: "Habla con soporte para habilitarla." },
-  "A chamada de voz ainda não está disponível na sua conta.": { es: "La llamada de voz todavía no está disponible en tu cuenta." },
   "Fale com o suporte para liberar esta integração.": { es: "Habla con soporte para habilitar esta integración." },
   "Integração indisponível agora. Fale com o suporte.": { es: "Integración no disponible ahora. Habla con soporte." },
   "Credenciais de registro do seu provedor SIP. Depois de salvar, fale com o suporte para ativar o tronco.": { es: "Credenciales de registro de tu proveedor SIP. Después de guardar, habla con soporte para activar el troncal." },
@@ -2077,7 +2076,6 @@ export const DICIONARIO: Traducoes = {
   "Seções desta página": { es: "Secciones de esta página" },
   "O Google recusou a chave. Confira se ela está inteira e se as restrições permitem a Geocoding API.": { es: "Google rechazó la clave. Revisa que esté completa y que las restricciones permitan la Geocoding API." },
   "Crie a chave no Google Cloud com a Geocoding API habilitada e restrinja-a a essa API.": { es: "Crea la clave en Google Cloud con la Geocoding API habilitada y restríngela a esa API." },
-  "A empresa aceita o risco e liga a chamada de voz pelo WhatsApp.": { es: "La empresa acepta el riesgo y activa la llamada de voz por WhatsApp." },
   "As credenciais do provedor de telefonia da empresa.": { es: "Las credenciales del proveedor de telefonía de la empresa." },
   "A empresa liga as propostas comerciais para a equipe dela.": { es: "La empresa activa las propuestas comerciales para su equipo." },
   "Equipe Estallo": { es: "Equipo Estallo" },
@@ -6499,9 +6497,6 @@ export const DICIONARIO: Traducoes = {
   "Para usar este número de novo, será preciso conectá-lo outra vez.": {
     es: "Para volver a usar este número, tendrás que conectarlo de nuevo.",
   },
-  "No celular: WhatsApp → Aparelhos conectados → Conectar um aparelho → escaneie o código.": {
-    es: "En el celular: WhatsApp → Dispositivos vinculados → Vincular un dispositivo → escanea el código.",
-  },
   "QR Code para conectar WhatsApp": { es: "Código QR para conectar WhatsApp" },
   "Conectado!": { es: "¡Conectado!" },
   "Este número foi desvinculado do WhatsApp. Para usá-lo de novo é preciso parear outra vez.": {
@@ -7095,69 +7090,10 @@ export const DICIONARIO: Traducoes = {
   // O aviso de risco é a peça mais importante desta tela, e traduzi-lo pela
   // metade seria pior que não traduzir: quem lê espanhol veria o botão em
   // espanhol e o RISCO em português — a parte que precisa ser entendida.
-  "Chamada de voz pelo WhatsApp": { es: "Llamadas de voz por WhatsApp" },
-  "Ligada. Sua equipe pode ligar e receber chamadas pelo número conectado.": {
-    es: "Activada. Tu equipo puede hacer y recibir llamadas por el número conectado.",
-  },
-  "Desligada. Ninguém consegue ligar nem receber chamadas por aqui.": {
-    es: "Desactivada. Nadie puede hacer ni recibir llamadas por aquí.",
-  },
-  "A chamada de voz está desligada nesta empresa.": {
-    es: "Las llamadas de voz están desactivadas en esta empresa.",
-  },
-  "Conectar o aparelho exige ligá-la antes, em Configurações › Segurança — é lá que está o aviso sobre o risco de o WhatsApp bloquear a conta, e quem liga precisa ter lido.":
-    {
-      es: "Para conectar el dispositivo, primero hay que activar las llamadas de voz en Configuración › Seguridad. Ahí está el aviso sobre el riesgo de que WhatsApp bloquee la cuenta, y quien las activa debe haberlo leído.",
-    },
-  "Leia antes de ligar": { es: "Lee antes de activar" },
-  "Para fazer chamadas, o sistema precisa conectar um segundo aparelho ao mesmo número de WhatsApp que você já usa para atender. Essa conexão não é feita pelo caminho oficial do WhatsApp.":
-    {
-      es: "Para hacer llamadas, el sistema necesita conectar un segundo dispositivo al mismo número de WhatsApp que ya usas para atender. Esa conexión no se hace por la vía oficial de WhatsApp.",
-    },
-  "O WhatsApp pode entender isso como uso indevido e bloquear a CONTA — não só a chamada. Se isso acontecer, você perde também as mensagens desse número, e recuperar depende do WhatsApp, não de nós.":
-    {
-      es: "WhatsApp puede considerarlo un uso indebido y bloquear la CUENTA, no solo la llamada. Si eso ocurre, también pierdes los mensajes de ese número, y recuperarlo depende de WhatsApp, no de nosotros.",
-    },
-  "Ligue apenas se a chamada de voz valer esse risco para o seu negócio. Você pode desligar a qualquer momento aqui mesmo — e o aparelho é desconectado na hora.":
-    {
-      es: "Actívalas solo si las llamadas de voz valen ese riesgo para tu negocio. Puedes desactivarlas en cualquier momento aquí mismo, y el dispositivo se desconecta al instante.",
-    },
-  "A chamada de voz ainda não está disponível na sua conta. Fale com o suporte para liberar.": { es: "La llamada de voz todavía no está disponible en tu cuenta. Habla con soporte para habilitarla." },
-  "Só quem é administrador desta empresa pode mudar isto.": {
-    es: "Solo un administrador de esta empresa puede cambiar esto.",
-  },
-  "Risco aceito em": { es: "Riesgo aceptado el" },
-  "Não consegui verificar se a chamada de voz está ligada nesta empresa. Recarregue a página; se continuar, fale com o suporte.":
-    {
-      es: "No pude verificar si las llamadas de voz están activadas en esta empresa. Recarga la página; si continúa, habla con soporte.",
-    },
-  "Desligar e desconectar o aparelho": { es: "Desactivar y desconectar el dispositivo" },
   "Desligando…": { es: "Desactivando…" },
-  "Eu li o aviso acima e aceito o risco de o WhatsApp bloquear esta conta.": {
-    es: "He leído el aviso de arriba y acepto el riesgo de que WhatsApp bloquee esta cuenta.",
-  },
-  "Ligar chamada de voz": { es: "Activar llamadas de voz" },
   "Ligando…": { es: "Activando…" },
   // Mensagens que as rotas de voz devolvem traduzidas (`traduzir(..., idioma)`).
-  "Chamada de voz ligada.": { es: "Llamadas de voz activadas." },
-  "Chamada de voz desligada.": { es: "Llamadas de voz desactivadas." },
-  "O número de voz está sem conexão com o WhatsApp neste momento. Aguarde alguns segundos e tente de novo; se continuar, desconecte o número e pareie de novo em Configurações › Canais.":
-    {
-      es: "El número de voz no tiene conexión con WhatsApp en este momento. Espera unos segundos y vuelve a intentarlo. Si el problema continúa, desconecta el número y vincúlalo de nuevo en Configuración › Canales.",
-    },
-  "Chamada de voz desligada e aparelho desconectado.": {
-    es: "Llamadas de voz desactivadas y dispositivo desconectado.",
-  },
   "Não foi possível salvar.": { es: "No se pudo guardar." },
-  "Para ligar a chamada de voz é preciso aceitar o risco de vincular um segundo aparelho ao seu número.":
-    {
-      es: "Para activar las llamadas de voz hay que aceptar el riesgo de vincular un segundo dispositivo a tu número.",
-    },
-  "A chamada de voz ainda não está disponível na sua conta. Fale com o suporte.": { es: "La llamada de voz todavía no está disponible en tu cuenta. Habla con soporte." },
-  "A chamada de voz está indisponível agora — sem ela o aparelho não pode ser desconectado.":
-    {
-      es: "Las llamadas de voz no están disponibles ahora. Sin ellas, el dispositivo no se puede desconectar.",
-    },
   "Listagem de sessões — em breve. Por enquanto, deslogue todos os dispositivos:": {
     es: "Listado de sesiones — próximamente. Por ahora, cierra sesión en todos los dispositivos:",
   },
@@ -10891,56 +10827,10 @@ export const DICIONARIO: Traducoes = {
   "em estoque": { es: "en inventario" },
   "sem controle de estoque": { es: "sin control de inventario" },
 
-  // Chamada de voz WhatsApp (WaCalls, spec 18)
-  // "Chamar", não "Ligar" — a chave já existe com outro sentido (ativar/toggle,
-  // linha ~3725: "Ligar" -> "Activar"). Mesma palavra em PT, contextos
-  // diferentes; o dicionário é chaveado pelo texto, não por significado, então
-  // a colisão vira TS1117 (chave duplicada) se as duas usarem a mesma string.
-  "Chamar": { es: "Llamar" },
-  "Em ligação": { es: "En llamada" },
-  "Chamada de voz recebida": { es: "Llamada de voz recibida" },
-  "Recusar chamada": { es: "Rechazar llamada" },
-  "Atender chamada": { es: "Atender llamada" },
-  "Chamando…": { es: "Llamando…" },
-  // "Conectando…" já existe (linha ~3708, saúde do canal) com a MESMA
-  // tradução — reaproveitado, não duplicado aqui.
-  "Chamada em andamento": { es: "Llamada en curso" },
-  "Reativar microfone": { es: "Reactivar micrófono" },
-  "Silenciar microfone": { es: "Silenciar micrófono" },
-  "Encerrar chamada": { es: "Finalizar llamada" },
-  // Estado do TRANSPORTE de áudio, não da ligação — ver
-  // `hooks/voice/useVoiceCallSession.ts` (`EstadoDaMidia`).
-  "Abrindo o áudio…": { es: "Abriendo el audio…" },
-  "Sem áudio: o canal de voz não abriu": { es: "Sin audio: el canal de voz no se abrió" },
-  "O áudio desta ligação está em outra aba": { es: "El audio de esta llamada está en otra pestaña" },
-  "Ouvir aqui": { es: "Escuchar aquí" },
-  "O áudio caiu": { es: "El audio se cayó" },
-  "Não consegui abrir o áudio. Confira o microfone.": { es: "No pude abrir el audio. Revisa el micrófono." },
-  "Reconectar o áudio": { es: "Reconectar el audio" },
-  "Chamada de voz": { es: "Llamada de voz" },
-  "Chamada de voz sem resposta": { es: "Llamada de voz sin respuesta" },
-  "A chamada de voz não está configurada.": { es: "La llamada de voz no está configurada." },
   "Falta o endereço do serviço (": { es: "Falta la dirección del servicio (" },
   ") nas variáveis de ambiente desta instalação.": {
     es: ") en las variables de entorno de esta instalación.",
   },
-  "Chamada de voz por WhatsApp": { es: "Llamada de voz por WhatsApp" },
-  "Um segundo aparelho vinculado ao mesmo número já conectado, só para ligar e atender chamadas. Escaneie uma vez para ativar.":
-    {
-      es: "Un segundo dispositivo vinculado al mismo número ya conectado, solo para hacer y recibir llamadas. Escanea una vez para activarlo.",
-    },
-  "Não pareado": { es: "No emparejado" },
-  "Aparelho pareado": { es: "Dispositivo emparejado" },
-  "QR Code para parear chamada de voz": { es: "Código QR para emparejar llamada de voz" },
-  "Parear chamada de voz": { es: "Emparejar llamada de voz" },
-  "Risco aceito: um segundo aparelho vinculado ao mesmo número pode ser sinalizado pelo WhatsApp.":
-    {
-      es: "Riesgo aceptado: WhatsApp podría señalar un segundo dispositivo vinculado al mismo número.",
-    },
-  "Pronto para ligar — o botão de chamar aparece nos contatos com telefone.": {
-    es: "Listo para llamar. El botón de llamada aparece en los contactos que tienen teléfono.",
-  },
-  "Chamada de voz pareada!": { es: "¡Llamada de voz emparejada!" },
   // Central de avisos: o RÓTULO DO KIND e a ORIENTAÇÃO passam por `t()`; o
   // título e o corpo do aviso NÃO — são linha de `agent_inbox_items`, escrita
   // pelo worker com dado de gente dentro (o telefone de quem ligou), e o
@@ -10985,13 +10875,6 @@ export const DICIONARIO: Traducoes = {
   // Diálogo de exclusão de canal (`frasesDoImpacto`): singular e plural.
   "chamada de voz": { es: "llamada de voz" },
   "chamadas de voz": { es: "llamadas de voz" },
-  "Não foi possível iniciar o pareamento.": { es: "No se pudo iniciar el emparejamiento." },
-  "O código de pareamento venceu. Clique em parear para gerar outro.": {
-    es: "El código de emparejamiento venció. Haz clic en Emparejar para generar otro.",
-  },
-  "Não foi possível receber o código de pareamento. Tente novamente.": {
-    es: "No se pudo obtener el código de emparejamiento. Inténtalo de nuevo.",
-  },
 
   // Mensajes de error de importación de planilha (lib/catalogo/planilha.ts)
   "A planilha está vazia.": { es: "La hoja de cálculo está vacía." },
@@ -14339,8 +14222,6 @@ export const DICIONARIO: Traducoes = {
   "WhatsApp oficial por parceiro": { es: "WhatsApp oficial por socio" },
   "Um segundo fornecedor de WhatsApp oficial, numa aba própria em Conexões.": { es: "Un segundo proveedor de WhatsApp oficial, en una pestaña propia en Conexiones." },
   "No arquivo de ambiente do servidor, ligue o canal do parceiro (bloco do parceiro no .env.example) e reinicie o app.": { es: "En el archivo de entorno del servidor, activa el canal del socio (bloque del socio en .env.example) y reinicia la app." },
-  "Fazer e receber chamada de voz pelo número. Depois, cada empresa aceita o risco e liga.": { es: "Hacer y recibir llamadas de voz por el número. Después, cada empresa acepta el riesgo y la activa." },
-  "No arquivo de ambiente, WACALLS_API_BASE_URL e WACALLS_API_TOKEN, e voz em COMPOSE_PROFILES.": { es: "En el archivo de entorno, WACALLS_API_BASE_URL y WACALLS_API_TOKEN, y voz en COMPOSE_PROFILES." },
   "Telefonia por SIP": { es: "Telefonía por SIP" },
   "Atender e ligar por telefone de verdade, com agente de voz.": { es: "Atender y llamar por teléfono de verdad, con agente de voz." },
   "No servidor, telefonia em COMPOSE_PROFILES e os arquivos do Asterisk. Este app não enxerga isso.": { es: "En el servidor, telefonia en COMPOSE_PROFILES y los archivos de Asterisk. Esta app no lo puede ver." },
@@ -14379,7 +14260,6 @@ export const DICIONARIO: Traducoes = {
   "Em cada número, escolhe quais grupos do WhatsApp aparecem nas conversas.": { es: "En cada número, elige qué grupos de WhatsApp aparecen en las conversaciones." },
   "Verificação em duas etapas obrigatória": { es: "Verificación en dos pasos obligatoria" },
   "Exige a verificação em duas etapas de quem administra a empresa.": { es: "Exige la verificación en dos pasos a quien administra la empresa." },
-  "Chamada de voz da empresa": { es: "Llamada de voz de la empresa" },
   "A empresa aceita o risco e liga a chamada de voz pelo WhatsApp, se o servidor oferecer.": { es: "La empresa acepta el riesgo y activa la llamada de voz por WhatsApp, si el servidor la ofrece." },
   "Tronco SIP": { es: "Troncal SIP" },
   "As credenciais do provedor de telefonia da empresa, se o servidor tiver telefonia.": { es: "Las credenciales del proveedor de telefonía de la empresa, si el servidor tiene telefonía." },

@@ -12,7 +12,7 @@ renderiza: a tela fica igual a de antes, sem aviso e sem erro (`lib/video/jitsi.
 
 ## Para que serve, medido
 
-A base já liga para o contato (chamada de voz: WaCalls #628/#697 e SIP #677), mas
+A base já liga para o contato (telefone por SIP, #677), mas
 só se ouve. Os usos que aparecem nos clientes desta instalação:
 
 - **Telemedicina e teleatendimento** — o paciente chega pelo WhatsApp, o
@@ -130,7 +130,7 @@ passa pelo Zod de novo.
 ## Onde aparece para o dono do servidor
 
 `lib/recursos-opcionais/catalogo.ts` — linha **Videochamada (Jitsi Meet)**,
-nível `servidor`, ao lado de "Chamada de voz pelo WhatsApp". Desligado por
+nível `servidor`. Desligado por
 padrão; `lib/recursos-opcionais/estado.ts` marca como ligado quando
 `JITSI_SERVER_URL` resolve para uma origem `http(s)`. O mesmo valor que liga o
 botão é o que a tela de Recursos opcionais mostra, então não há como as duas

@@ -232,19 +232,8 @@ const DO_SERVIDOR: RecursoOpcional[] = [
     ler: peloServidor("graph_parceiro"),
   },
   {
-    id: "voz_whatsapp",
-    nome: "Chamada de voz pelo WhatsApp",
-    oQueFaz: "Fazer e receber chamada de voz pelo número. Depois, cada empresa aceita o risco e liga.",
-    nivel: "servidor",
-    padrao: "desligado",
-    quemDecide: "dono_do_servidor",
-    href: null,
-    comoLigar: "No arquivo de ambiente, WACALLS_API_BASE_URL e WACALLS_API_TOKEN, e voz em COMPOSE_PROFILES.",
-    ler: peloServidor("voz_whatsapp"),
-  },
-  {
     // Entra aqui pelo review do #2441: a feature passa a ser visível ao dono
-    // do servidor do mesmo jeito que a voz — `JITSI_SERVER_URL` no `.env`,
+    // do servidor — `JITSI_SERVER_URL` no `.env`,
     // liga ou não, sem rebuild. A linha existe mesmo o teste não cobrando
     // recurso que vive só em env: quem chega nesta tela é justamente para
     // saber o que está ligado, e a videochamada não pode ser a uma que só
@@ -457,15 +446,6 @@ const DA_EMPRESA: RecursoOpcional[] = [
     quemDecide: "admin",
     href: "/app/settings/security",
     ler: peloSettings((s) => objeto(s.security)?.mfa_required === true),
-  },
-  {
-    id: "voz_da_empresa",
-    nome: "Chamada de voz da empresa",
-    oQueFaz: "A empresa aceita o risco e liga a chamada de voz pelo WhatsApp.",
-    nivel: "organizacao",
-    padrao: "desligado",
-    quemDecide: "admin",
-    href: "/app/settings/security",
   },
   {
     id: "tronco_sip",

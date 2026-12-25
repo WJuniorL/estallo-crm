@@ -118,6 +118,8 @@ const REMOVIDOS_DE_PROPOSITO = new Set([
   "tests/invariants/publicar-com-provedor-personalizado.test.ts",
   "lib/agent-engine/agent/aviso-de-escalacao.test.ts",
   "tests/unit/janela-de-resposta-nos-tres-caminhos.test.ts",
+  // Chamada de voz pelo WhatsApp removida (25/12/2026): o MANIFEST histórico ainda cita.
+  "hooks/voice/useVoiceCallSession.ts",
   // O Jev (segunda camada de decisão) saiu do produto na migration 0726, e levou
   // o módulo e os invariantes das migrations 0421-0500 que o MANIFEST histórico cita.
   "lib/ai/decisao/aviso.ts",

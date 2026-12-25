@@ -45,19 +45,16 @@ vi.mock("@/lib/audit", () => ({
 vi.mock("@/lib/channels/desligar-da-organizacao", () => ({
   inventarioDaLapide: vi.fn((linhas: Array<{ id: string }>) => ({
     canais: linhas.map((l) => ({ id: l.id, provider: "p", wahaSessionName: `sessao-${l.id}`, meta: null })),
-    sessaoDeVoz: null,
   })),
   inventariarCanaisDaOrganizacao: vi.fn(async () => {
     h.ordem.push("canais.inventario");
-    return { canais: [{ id: "canal-1", provider: "qr", wahaSessionName: "s1", meta: null }], sessaoDeVoz: null };
+    return { canais: [{ id: "canal-1", provider: "qr", wahaSessionName: "s1", meta: null }] };
   }),
   desligarCanaisInventariados: vi.fn(async () => {
     h.ordem.push("canais.desligar");
     return [{ id: "canal-1", provedor: "qr", desfecho: "ok" }];
   }),
 }));
-vi.mock("@/lib/wacalls/client", () => ({ getWacallsClient: () => null }));
-vi.mock("@/lib/voice/desparear", () => ({ desligarSessaoDeVozNoTransporte: vi.fn(async () => undefined) }));
 vi.mock("@/lib/nuvemshop/api-client", () => ({ NuvemshopApiClient: class {} }));
 vi.mock("@/lib/webhooks/secrets", () => ({ decryptWebhookSecret: vi.fn(async () => "tok") }));
 vi.mock("@/lib/logger", () => ({ logger: { warn: vi.fn(), error: vi.fn(), info: vi.fn(), debug: vi.fn() } }));

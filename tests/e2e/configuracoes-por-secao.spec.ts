@@ -17,13 +17,12 @@ import { randomUUID } from "node:crypto";
 import { mkdirSync } from "node:fs";
 import * as path from "node:path";
 
-import { chromium } from "@playwright/test";
 import { createClient } from "@supabase/supabase-js";
 
 import { CHAVE_DO_MODULO } from "../../lib/instalacao/modulos";
 import { credenciaisSupabaseDeTeste } from "../../scripts/lib/env-de-teste";
 import { lerCreds, loginComoAdmin } from "./helpers/login-admin";
-import { expect, test, type Page } from "./helpers/test";
+import { chromium, expect, test, type Page } from "./helpers/test";
 
 const EVIDENCIA = path.join(process.cwd(), "evidence", "configuracoes-por-secao");
 mkdirSync(EVIDENCIA, { recursive: true });

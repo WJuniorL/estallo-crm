@@ -176,6 +176,9 @@ export const PUBLIC_PATHS: RegExp[] = [
   // dois nomes de propósito: `/^\/legal/` deixaria qualquer sub-path futuro
   // nascer público de carona.
   /^\/legal\/(terms|privacy)$/,
+  // Documentação da API: quem integra é um desenvolvedor de fora, sem conta no CRM. Só texto fixo,
+  // nenhum dado de empresa. Ancorada, como as de cima.
+  /^\/developer\/documentation$/,
 ];
 
 export function isPublicPath(pathname: string): boolean {

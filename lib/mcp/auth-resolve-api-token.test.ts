@@ -373,7 +373,7 @@ const TABELA_DE_TRADUCAO: Array<{
     resposta: falhou,
     mcpCode: -32603,
     httpStatus: 500,
-    message: "Token lookup failed: connection reset",
+    message: "Token lookup failed. Try again shortly.",
   },
 ];
 

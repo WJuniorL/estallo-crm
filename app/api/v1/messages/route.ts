@@ -57,7 +57,7 @@ export async function POST(req: NextRequest): Promise<Response> {
     requestId,
     resource: "messages",
     role: "agent",
-    scope: "mcp:write",
+    scope: ["mcp:write", "messages:write"],
   });
   if (!authz.ok) return authz.response;
   const { supabase, organizationId, actor, idioma } = authz;

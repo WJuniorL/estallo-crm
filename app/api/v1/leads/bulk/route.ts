@@ -176,6 +176,7 @@ export async function POST(req: NextRequest): Promise<Response> {
         .from("crm_stages")
         .select("id, name, is_lost, is_won, pipeline_id")
         .eq("id", input.params.stage_id)
+        .eq("organization_id", organizationId)
         .maybeSingle();
       if (etapaErr) return fail("internal_error", etapaErr.message, 500, { requestId });
       if (!etapaDeDestino) {
@@ -438,6 +439,7 @@ export async function POST(req: NextRequest): Promise<Response> {
       const { data, error } = await supabase
         .from("crm_leads")
         .update(patch)
+        .eq("organization_id", organizationId)
         .in("id", visibleIds)
         .select("id");
       if (error) return fail("internal_error", error.message, 500, { requestId });
@@ -457,7 +459,8 @@ export async function POST(req: NextRequest): Promise<Response> {
         const { error } = await supabase
           .from("crm_leads")
           .update({ tags: next, updated_at: nowIso })
-          .eq("id", row.id);
+          .eq("id", row.id)
+          .eq("organization_id", organizationId);
         if (error) return fail("internal_error", error.message, 500, { requestId });
         updatedCount += 1;
 
@@ -486,6 +489,7 @@ export async function POST(req: NextRequest): Promise<Response> {
       const { data, error } = await supabase
         .from("crm_leads")
         .delete()
+        .eq("organization_id", organizationId)
         .in("id", visibleIds)
         .select("id");
       if (error) return fail("internal_error", error.message, 500, { requestId });

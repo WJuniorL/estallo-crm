@@ -11,6 +11,7 @@ import { randomUUID } from "node:crypto";
 import { type NextRequest } from "next/server";
 import { z } from "zod";
 
+import { recusaReferenciaDeFora } from "@/lib/api/referencia-da-org";
 import { ok, fail } from "@/lib/api/wrappers";
 import { audit } from "@/lib/audit";
 import { requireRole } from "@/lib/auth/require-role";
@@ -145,6 +146,14 @@ export async function PATCH(req: NextRequest, ctx: RouteCtx): Promise<Response> 
   if (Object.keys(update).length === 0) {
     return ok({ id }, { requestId });
   }
+
+  const deFora = await recusaReferenciaDeFora(
+    admin,
+    org.orgId,
+    [{ tabela: "ai_agents", id: patch.fallback_agent_id, mensagem: t("O agente escolhido não existe nesta organização.") }],
+    requestId,
+  );
+  if (deFora) return deFora;
 
   const { error: updErr } = await admin
     .from("ai_routers")

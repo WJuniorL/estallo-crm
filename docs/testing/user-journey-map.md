@@ -3601,3 +3601,15 @@ Spec: `tests/e2e/configuracoes-por-secao.spec.ts`. Evidência: `evidence/configu
   tentar de novo. Evidência: `evidence/configuracoes-por-secao/duas-etapas-cancelar.png`.
 - Toda página de ajuste mostra "‹ Configurações" acima do título e tem as mesmas margens (medidas com
   `getBoundingClientRect`); página filha mostra também a de cima. Evidência: `evidence/configuracoes-por-secao/margens-departamentos.png`, `evidence/configuracoes-por-secao/margens-convidar.png`, `evidence/configuracoes-por-secao/margens-permissoes.png`, `evidence/configuracoes-por-secao/margens-automacoes.png`, `evidence/configuracoes-por-secao/margens-conversoes.png`, `evidence/configuracoes-por-secao/margens-meta-ads.png`, `evidence/configuracoes-por-secao/plano-claro.png`, `evidence/configuracoes-por-secao/plano-escuro.png`, `evidence/configuracoes-por-secao/plano-celular.png`, `evidence/configuracoes-por-secao/equipe-claro.png`, `evidence/configuracoes-por-secao/equipe-escuro.png`, `evidence/configuracoes-por-secao/equipe-celular.png`, `evidence/configuracoes-por-secao/seguranca-claro.png`, `evidence/configuracoes-por-secao/seguranca-escuro.png`, `evidence/configuracoes-por-secao/seguranca-celular.png`, `evidence/configuracoes-por-secao/notificacoes-claro.png`, `evidence/configuracoes-por-secao/notificacoes-escuro.png`, `evidence/configuracoes-por-secao/notificacoes-celular.png`, `evidence/configuracoes-por-secao/lgpd-claro.png`, `evidence/configuracoes-por-secao/lgpd-escuro.png`, `evidence/configuracoes-por-secao/lgpd-celular.png`, `evidence/configuracoes-por-secao/dados-externos-claro.png`, `evidence/configuracoes-por-secao/dados-externos-escuro.png`, `evidence/configuracoes-por-secao/dados-externos-celular.png`.
+
+## J-api-publica — Criar um token, ler a documentação e chamar a API `[P1]` (2026-12-25)
+
+Spec: `tests/e2e/api-tokens-e-documentacao.spec.ts`. Evidência: `evidence/api-tokens-e-documentacao/tokens.png`, `evidence/api-tokens-e-documentacao/modal-criar.png`, `evidence/api-tokens-e-documentacao/token-criado.png`, `evidence/api-tokens-e-documentacao/documentacao-claro.png`, `evidence/api-tokens-e-documentacao/documentacao-escuro.png`, `evidence/api-tokens-e-documentacao/documentacao-celular.png`, `evidence/api-tokens-e-documentacao/endpoint-claro.png`, `evidence/api-tokens-e-documentacao/endpoint-escuro.png`, `evidence/api-tokens-e-documentacao/endpoint-celular.png`.
+
+- Da tela de API Tokens se chega à documentação, que abre sem sessão, cabe no celular e tem os dois temas.
+- O modal recusa token sem permissão e avisa a combinação que a API não aceitaria; a chave criada não some com Esc nem clique fora.
+- O token criado pela tela lê contatos e edita leads desta empresa, recebe 403 no que não foi marcado e 401 assim que é revogado.
+- Com duas empresas no banco, todo identificador da outra responde 404 (ou lista vazia), e nada dela muda.
+- Sem chave, com chave inventada, vencida ou na URL: 401. A mesma chave inventada repetida: 429.
+- Cada rota documentada é chamada de verdade, e o exemplo da página é comparado com a resposta.
+- A paginação percorre tudo mesmo com vírgula, aspas e parêntese no nome.

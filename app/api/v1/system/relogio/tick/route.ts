@@ -2,7 +2,7 @@ import { requireSupportWrite } from "@/lib/impersonate/support";
 /**
  * POST /api/v1/system/relogio/tick — uma batida do relógio.
  *
- * Auth: sessão admin OU Bearer INTERNAL_SECRET (GitHub Actions / cron externo).
+ * Auth: administrador da PLATAFORMA OU Bearer INTERNAL_SECRET (GitHub Actions / cron externo).
  */
 import { randomUUID, timingSafeEqual } from "node:crypto";
 import type { NextRequest } from "next/server";
@@ -10,7 +10,7 @@ import type { NextRequest } from "next/server";
 import { fail, ok } from "@/lib/api/wrappers";
 import { audit } from "@/lib/audit";
 import { loadAuthUser } from "@/lib/auth/server";
-import { requireRole } from "@/lib/auth/require-role";
+import { requirePlatformAdminEscrita } from "@/lib/auth/requirePlatformAdmin";
 import { env } from "@/lib/env";
 import { executarTickDoRelogio } from "@/lib/relogio/executar";
 
@@ -44,18 +44,16 @@ function bearerValido(req: NextRequest): boolean {
 }
 
 /**
- * Via `requireRole`, e não a comparação manual de antes: ganha o gate de MFA
- * de graça — uma sessão admin `aal1` não deve conseguir disparar manualmente
- * um tick de produção só porque tem o rank. `allowPlatformAdmin` replica o
- * bypass que já existia aqui.
+ * A batida roda as tarefas de TODAS as empresas e devolve o resumo delas, então
+ * quem a dispara pela sessão é o administrador da plataforma. O administrador de
+ * UMA empresa não basta. `requirePlatformAdminEscrita` já cobra a verificação em
+ * duas etapas pendente e o escopo de escrita.
  */
-async function sessaoAdmin(requestId: string): Promise<boolean> {
-  const authz = await requireRole("admin", {
-    requestId,
-    resource: "system_relogio_tick",
-    allowPlatformAdmin: true,
-  });
-  return authz.ok;
+async function sessaoDaPlataforma(): Promise<boolean> {
+  return requirePlatformAdminEscrita().then(
+    () => true,
+    () => false,
+  );
 }
 
 export async function POST(req: NextRequest): Promise<Response> {
@@ -64,7 +62,7 @@ export async function POST(req: NextRequest): Promise<Response> {
 
   const requestId = randomUUID();
   const porSegredo = bearerValido(req);
-  if (!porSegredo && !(await sessaoAdmin(requestId))) {
+  if (!porSegredo && !(await sessaoDaPlataforma())) {
     return fail("forbidden", "Cron secret missing or invalid.", 403, { requestId });
   }
 

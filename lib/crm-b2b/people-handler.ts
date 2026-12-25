@@ -40,7 +40,8 @@ export async function listPeopleHandler(
     .limit(limit);
 
   if (opts.search?.trim()) {
-    const s = `%${opts.search.trim()}%`;
+    // Vírgula, parêntese e aspas são gramática do `.or()`: um nome com eles virava outra cláusula.
+    const s = `%${opts.search.replace(/[%\\,()"*]/g, " ").trim().replace(/\s+/g, "%")}%`;
     q = q.or(`full_name.ilike.${s},email.ilike.${s}`);
   }
 

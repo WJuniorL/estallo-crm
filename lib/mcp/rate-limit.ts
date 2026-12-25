@@ -44,6 +44,11 @@ import type { McpToolCategory } from "./types";
 export const TETO_POR_TOKEN = 60;
 export const TETO_POR_ORGANIZACAO = 600;
 export const TETO_DE_ESCRITA = 30;
+/**
+ * Toda chamada REST por token, leitura inclusive (`resolveAuthDual`). Maior que o do MCP porque
+ * quem lê por REST pagina: 120 páginas de 100 contatos por minuto cobrem uma sincronização.
+ */
+export const TETO_REST_POR_TOKEN = 120;
 export const JANELA_SEGUNDOS = 60;
 
 /** MCP error code para 429 (Spec 11 §2.3). */

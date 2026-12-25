@@ -53,7 +53,7 @@ export async function POST(req: NextRequest, ctx: Ctx): Promise<Response> {
     requestId,
     resource: "conversations",
     role: "agent",
-    scope: "mcp:write",
+    scope: ["mcp:write", "messages:write"],
   });
   if (!authz.ok) return authz.response;
   // O ramo do token não traz idioma: cai no padrão do produto.

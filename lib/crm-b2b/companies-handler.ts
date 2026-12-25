@@ -49,7 +49,8 @@ export async function listCompaniesHandler(
     .limit(limit + 1);
 
   if (opts.search?.trim()) {
-    const s = `%${opts.search.trim()}%`;
+    // Vírgula, parêntese e aspas são gramática do `.or()`: um nome com eles virava outra cláusula.
+    const s = `%${opts.search.replace(/[%\\,()"*]/g, " ").trim().replace(/\s+/g, "%")}%`;
     q = q.or(`trade_name.ilike.${s},legal_name.ilike.${s},cnpj.ilike.${s},normalized_cnpj.ilike.${s}`);
   }
 

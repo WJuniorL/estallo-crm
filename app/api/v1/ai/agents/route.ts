@@ -160,6 +160,8 @@ export async function POST(req: NextRequest): Promise<Response> {
     .insert({ ...records.agent, created_by: authUserId })
     .select(AGENT_COLUMNS)
     .single();
+  if (agentError?.code === "23505")
+    return fail("conflict", t("Já existe um agente com este nome."), 409, { requestId });
   if (agentError || !agentRow)
     return fail("internal_error", "Erro ao criar agent.", 500, { requestId });
   const { data: versionRow, error: versionError } = await admin

@@ -10,7 +10,8 @@ export interface Contact {
   email: string | null;
   email_normalized: string | null;
   phone_number: string | null;
-  cpf_hash: string | null;
+  /** Só existe na linha do banco: a API nunca o devolve (ver `semHashDoCpf`). */
+  cpf_hash?: string | null;
   birthdate: string | null;
   is_blocked: boolean;
   blocked_reason: string | null;

@@ -58,6 +58,10 @@ function tokenOk(): void {
   });
 }
 
+/** Só este balde está cheio; se a rota não o consultar, ninguém barra. */
+const barrarNoBalde = (balde: string) =>
+  vi.mocked(checkRateLimit).mockImplementation(async (chave) => ({ allowed: chave !== balde }) as never);
+
 beforeEach(() => {
   vi.clearAllMocks();
   admin = clientSemConversa();
@@ -74,27 +78,23 @@ describe("POST /api/v1/conversations/[id]/media — teto de escrita do Bearer", 
 
   it("acima do teto do token → 429 com Retry-After, a conversa nem é consultada", async () => {
     tokenOk();
-    vi.mocked(checkRateLimit).mockResolvedValueOnce({ allowed: false } as never);
+    barrarNoBalde("conversation_media:tok:tok-1");
     const { POST } = await import("./route");
     const res = await POST(postReq({ authorization: "Bearer dsk_abc_def" }), ctx);
 
     expect(res.status).toBe(429);
     expect(res.headers.get("Retry-After")).toBeTruthy();
     expect(admin.from).not.toHaveBeenCalled();
-    expect(vi.mocked(checkRateLimit).mock.calls[0]?.[0]).toBe("conversation_media:tok:tok-1");
   });
 
   it("acima do teto da organização → 429, a conversa nem é consultada", async () => {
     tokenOk();
-    vi.mocked(checkRateLimit)
-      .mockResolvedValueOnce({ allowed: true } as never)
-      .mockResolvedValueOnce({ allowed: false } as never);
+    barrarNoBalde(`conversation_media:org:${ORG_ID}`);
     const { POST } = await import("./route");
     const res = await POST(postReq({ authorization: "Bearer dsk_abc_def" }), ctx);
 
     expect(res.status).toBe(429);
     expect(admin.from).not.toHaveBeenCalled();
-    expect(vi.mocked(checkRateLimit).mock.calls[1]?.[0]).toBe(`conversation_media:org:${ORG_ID}`);
   });
 
   it("dentro do teto → segue para o handler", async () => {

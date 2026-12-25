@@ -19,6 +19,7 @@ import type { Actor } from "@/lib/api/handlers/types";
 import { registrarFalhaDeToken, tokenFailureLimited } from "@/lib/auth/rate-limit";
 import type { Role } from "@/lib/auth/types";
 import { ROLE_RANK } from "@/lib/auth/types";
+import { logger } from "@/lib/logger";
 import { ehOperante } from "@/lib/organizacao/operante";
 import { createAdminClient } from "@/lib/supabase/admin";
 
@@ -260,24 +261,23 @@ export async function validateBearerToken(
     resolved = await resolveApiToken(plaintext, opcoes);
   } catch (err) {
     if (err instanceof ApiTokenError) {
+      if (err.reason === "lookup_failed") {
+        // Falha NOSSA, não do token: não debita o balde, e o texto do banco fica no log.
+        logger.error("[mcp.auth] leitura do token falhou", { detalhe: err.message });
+        throw new McpAuthError(-32603, 500, "Token lookup failed. Try again shortly.", "internal_error");
+      }
       if (err.reason === "org_suspended" || err.reason === "plan_feature_unavailable") {
         // Token VÁLIDO: nem chute nem token morto. Debitar o balde trancaria a
         // integração do cliente por minutos depois da reativação (ou do upgrade).
         throw new McpAuthError(-32002, 403, err.message, err.reason);
       }
-      if (err.reason !== "lookup_failed") {
-        // Chute (malformado/desconhecido) debita o balde por ORIGEM; token real
-        // e morto (revogado/expirado) debita só o do valor apresentado — ver
-        // `registrarFalhaDeToken`. `lookup_failed` é falha NOSSA: não debita.
-        await registrarFalhaDeToken(plaintext, {
-          contaNoIp: err.reason === "malformed" || err.reason === "not_found",
-        });
-      }
-      throw new McpAuthError(
-        err.reason === "lookup_failed" ? -32603 : -32001,
-        err.reason === "lookup_failed" ? 500 : 401,
-        err.message,
-      );
+      // Chute (malformado/desconhecido) debita o balde por ORIGEM; token real
+      // e morto (revogado/expirado) debita só o do valor apresentado — ver
+      // `registrarFalhaDeToken`.
+      await registrarFalhaDeToken(plaintext, {
+        contaNoIp: err.reason === "malformed" || err.reason === "not_found",
+      });
+      throw new McpAuthError(-32001, 401, err.message);
     }
     throw err;
   }
@@ -305,8 +305,14 @@ export function ensureRole(actual: Role, minimum: Role): void {
   }
 }
 
-export function ensureScope(scopes: string[], required: string): void {
-  if (!scopes.includes(required)) {
-    throw new McpAuthError(-32002, 403, `Token missing required scope '${required}'.`);
+/** Com uma lista, basta UM dos escopos: o amplo (`mcp:write`) ou o da área (`leads:write`). */
+export function ensureScope(scopes: string[], required: string | readonly string[]): void {
+  const aceitos = typeof required === "string" ? [required] : required;
+  if (!aceitos.some((escopo) => scopes.includes(escopo))) {
+    throw new McpAuthError(
+      -32002,
+      403,
+      `Token missing required scope ${aceitos.map((escopo) => `'${escopo}'`).join(" or ")}.`,
+    );
   }
 }

@@ -12,6 +12,7 @@ import { randomUUID } from "node:crypto";
 import { type NextRequest } from "next/server";
 import { z } from "zod";
 
+import { recusaReferenciaDeFora } from "@/lib/api/referencia-da-org";
 import { ok, fail } from "@/lib/api/wrappers";
 import { audit } from "@/lib/audit";
 import { requireRole } from "@/lib/auth/require-role";
@@ -133,6 +134,14 @@ export async function POST(req: NextRequest): Promise<Response> {
       requestId,
     });
   }
+
+  const deFora = await recusaReferenciaDeFora(
+    admin,
+    org.orgId,
+    [{ tabela: "ai_agents", id: input.fallback_agent_id, mensagem: t("O agente escolhido não existe nesta organização.") }],
+    requestId,
+  );
+  if (deFora) return deFora;
 
   const { data: created, error: insErr } = await admin
     .from("ai_routers")

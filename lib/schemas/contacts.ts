@@ -26,11 +26,13 @@ const PHONE_REGEX = /^\+\d{8,15}$/;
  */
 const CUSTOM_FIELDS_MAX_BYTES = 32_768;
 
+export const cabeNosCamposPersonalizados = (value: unknown): boolean =>
+  JSON.stringify(value).length <= CUSTOM_FIELDS_MAX_BYTES;
+export const CAMPOS_PERSONALIZADOS_GRANDES = "Campos personalizados excedem o limite de 32 KB";
+
 const customFieldsSchema = z
   .record(z.string().min(1).max(80), z.unknown())
-  .refine((value) => JSON.stringify(value).length <= CUSTOM_FIELDS_MAX_BYTES, {
-    message: "Campos personalizados excedem o limite de 32 KB",
-  });
+  .refine(cabeNosCamposPersonalizados, { message: CAMPOS_PERSONALIZADOS_GRANDES });
 
 /**
  * O mod-11 da Receita Federal mora no PERFIL do país

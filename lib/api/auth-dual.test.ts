@@ -21,6 +21,7 @@ import { isPublicPath } from "@/lib/auth/public-paths";
 import { requireRole } from "@/lib/auth/require-role";
 import type { AuthUser } from "@/lib/auth/types";
 import { McpAuthError } from "@/lib/mcp/auth";
+import { TETO_REST_POR_TOKEN } from "@/lib/mcp/rate-limit";
 
 import { resolveAuthDual } from "./auth-dual";
 
@@ -170,6 +171,53 @@ describe("resolveAuthDual", () => {
     if (!r.ok) return;
     expect(r.scopes).toBeUndefined();
     expect(r.apiTokenId).toBeUndefined();
+  });
+});
+
+describe("permissões e limites da chave", () => {
+  const chave = (scopes: string[], apiTokenId: string) =>
+    vi.mocked(validateBearerToken).mockResolvedValue({
+      organizationId: ORG_DO_TOKEN,
+      scopes,
+      role: "agent",
+      apiTokenId,
+      actor: { type: "api_token", id: apiTokenId },
+    } as never);
+  const chamar = (scope: string | readonly string[]) =>
+    resolveAuthDual(req({ authorization: "Bearer dsk_abc" }), { ...OPCOES, scope });
+
+  it("basta uma das permissões aceitas pela rota, e nenhuma outra serve", async () => {
+    chave(["messages:write"], "tok-any");
+    expect((await chamar(["mcp:write", "messages:write"])).ok).toBe(true);
+    expect((await chamar("mcp:write")).ok).toBe(false);
+    chave(["contacts:read"], "tok-any");
+    const recusada = await chamar(["mcp:write", "messages:write"]);
+    expect(recusada.ok).toBe(false);
+    if (!recusada.ok) expect(recusada.response.status).toBe(403);
+  });
+
+  it("leitura também tem teto, e o 429 diz o limite e quanto esperar", async () => {
+    chave(["mcp:read"], "tok-em-laco");
+    const respostas = [];
+    for (let i = 0; i < TETO_REST_POR_TOKEN + 1; i++) respostas.push(await chamar("mcp:read"));
+    expect(respostas.slice(0, -1).every((r) => r.ok)).toBe(true);
+    const barrada = respostas.at(-1)!;
+    expect(barrada.ok).toBe(false);
+    if (barrada.ok) return;
+    expect(barrada.response.status).toBe(429);
+    expect(barrada.response.headers.get("Retry-After")).toBe("60");
+    expect(barrada.response.headers.get("X-RateLimit-Limit")).toBe(String(TETO_REST_POR_TOKEN));
+    expect((await barrada.response.json()).error.code).toBe("rate_limited");
+  });
+
+  it("muitas chaves erradas: 429 com código próprio, não 403", async () => {
+    vi.mocked(validateBearerToken).mockRejectedValue(new McpAuthError(-32004, 429, "Too many attempts."));
+    const r = await chamar("mcp:read");
+    expect(r.ok).toBe(false);
+    if (r.ok) return;
+    expect(r.response.status).toBe(429);
+    expect((await r.response.json()).error.code).toBe("rate_limited");
+    expect(Number(r.response.headers.get("Retry-After"))).toBeGreaterThan(0);
   });
 });
 

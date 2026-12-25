@@ -21,6 +21,7 @@ import {
 } from "@/components/ui/alert-dialog";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
+import { Combobox } from "@/components/ui/combobox";
 import {
   Dialog,
   DialogContent,
@@ -41,9 +42,21 @@ import {
   type CreatedApiToken,
 } from "@/hooks/team/useApiTokens";
 import { copyToClipboard } from "@/lib/clipboard";
-import { CaretDown, Key } from "@/lib/ui/icons";
+import { ENDERECO_DA_DOCUMENTACAO, type EscopoDePermissao } from "@/lib/api/escopos";
+import { BookOpen, CaretDown, Key } from "@/lib/ui/icons";
+import { cn } from "@/lib/utils";
 
-import { AREAS, NIVEIS, resumoDasPermissoes } from "./permissoes";
+import { AREAS, faltaNaChave, NIVEIS, resumoDasPermissoes } from "./permissoes";
+
+/** Em dias, como a API recebe (1 a 365). Vazio: sem vencimento. */
+const VALIDADES = [
+  { dias: "30", rotulo: "30 dias" },
+  { dias: "90", rotulo: "90 dias" },
+  { dias: "180", rotulo: "180 dias" },
+  { dias: "365", rotulo: "1 ano" },
+  { dias: "", rotulo: "Sem vencimento" },
+] as const;
+const VALIDADE_PADRAO: string = "365";
 
 export function ApiTokensClient() {
   const t = useT();
@@ -75,7 +88,16 @@ export function ApiTokensClient() {
   return (
     <PaginaDeConfiguracao
       titulo={t("API Tokens")}
-      descricao={t("Chaves para outro sistema conversar com o seu CRM. Cada integração deve ter a sua.")}
+      descricao={
+        <>
+          <p>
+            {t(
+              "Chaves para outro sistema conversar com o seu CRM. Cada integração deve ter a sua.",
+            )}
+          </p>
+          <LinkDaDocumentacao className="mt-2" />
+        </>
+      }
       acao={
         <Button onClick={() => setCriando(true)} className="w-full shrink-0 sm:w-auto">
           {t("Criar token")}
@@ -178,38 +200,83 @@ export function ApiTokensClient() {
         </AlertDialogContent>
       </AlertDialog>
 
-      <Dialog open={!!created} onOpenChange={(o) => !o && setCreated(null)}>
-        <DialogContent>
-          <DialogHeader>
-            <DialogTitle>{t("Token criado")}</DialogTitle>
-            <DialogDescription>
-              {t("Copie e guarde agora — não conseguiremos exibir novamente.")}
-            </DialogDescription>
-          </DialogHeader>
-          {created ? (
-            <code className="block rounded-[10px] border bg-muted p-3 text-sm break-all">
-              {created.plaintext}
-            </code>
-          ) : null}
-          <DialogFooter>
-            <Button variant="outline" onClick={() => setCreated(null)}>
-              {t("Fechar")}
-            </Button>
-            <Button
-              type="button"
-              onClick={() => {
-                void copyToClipboard(created?.plaintext ?? "").then((ok) => {
-                  if (ok) toast.success(t("Token copiado."));
-                  else toast.error(t("Não foi possível copiar — selecione o token acima."));
-                });
-              }}
-            >
-              {t("Copiar token")}
-            </Button>
-          </DialogFooter>
-        </DialogContent>
-      </Dialog>
+      {created && <TokenCriado token={created} aoFechar={() => setCreated(null)} />}
     </PaginaDeConfiguracao>
+  );
+}
+
+function LinkDaDocumentacao({ className }: { className?: string }) {
+  const t = useT();
+  return (
+    <a
+      href={ENDERECO_DA_DOCUMENTACAO}
+      target="_blank"
+      rel="noopener"
+      className={cn(
+        "inline-flex min-h-8 items-center gap-1.5 text-sm font-semibold text-(--ui-link) underline-offset-4 hover:underline",
+        className,
+      )}
+    >
+      <BookOpen size={18} aria-hidden />
+      {t("Ver a documentação da API")}
+      <span className="sr-only">{t("(abre em outra aba)")}</span>
+    </a>
+  );
+}
+
+/** A única vez que a chave aparece: clicar fora ou apertar Esc não pode jogá-la fora. */
+function TokenCriado({ token, aoFechar }: { token: CreatedApiToken; aoFechar: () => void }) {
+  const t = useT();
+  const tag = useTagDeIdioma();
+  const segura = (e: Event) => e.preventDefault();
+  return (
+    <Dialog open onOpenChange={(o) => !o && aoFechar()}>
+      <DialogContent onInteractOutside={segura} onEscapeKeyDown={segura}>
+        <DialogHeader>
+          <DialogTitle>{t("Token criado")}</DialogTitle>
+          <DialogDescription>
+            {t(
+              "Copie a chave agora. Depois de fechar esta janela, ninguém consegue vê-la de novo, nem a nossa equipe.",
+            )}
+          </DialogDescription>
+        </DialogHeader>
+        <code
+          data-testid="chave-criada"
+          className="block rounded-[10px] border bg-muted p-3 text-sm break-all"
+        >
+          {token.plaintext}
+        </code>
+        <ul className="list-disc space-y-1.5 pl-5 text-[13px] text-muted-foreground">
+          <li>
+            {t("Guarde num cofre de senhas ou na configuração protegida do sistema que vai usar.")}
+          </li>
+          <li>{t("Não cole em e-mail, chat, planilha nem no código do seu site.")}</li>
+          <li>{t("Se perder ou vazar, revogue este token e crie outro.")}</li>
+          <li>
+            {token.expires_at
+              ? `${t("Para de funcionar em")} ${new Date(token.expires_at).toLocaleDateString(tag)}. ${t("Crie o próximo antes disso.")}`
+              : t("Não vence. Vale até você revogar.")}
+          </li>
+        </ul>
+        <LinkDaDocumentacao />
+        <DialogFooter>
+          <Button variant="outline" onClick={aoFechar}>
+            {t("Já guardei, fechar")}
+          </Button>
+          <Button
+            type="button"
+            onClick={() => {
+              void copyToClipboard(token.plaintext).then((ok) => {
+                if (ok) toast.success(t("Token copiado."));
+                else toast.error(t("Não foi possível copiar — selecione o token acima."));
+              });
+            }}
+          >
+            {t("Copiar token")}
+          </Button>
+        </DialogFooter>
+      </DialogContent>
+    </Dialog>
   );
 }
 
@@ -249,14 +316,17 @@ function CriarToken({
   const t = useT();
   const create = useCreateApiToken();
   const [name, setName] = useState("");
-  const [nivel, setNivel] = useState("");
-  const [escopos, setEscopos] = useState<string[]>([]);
-  const [dias, setDias] = useState("");
+  const [nivel, setNivel] = useState<(typeof NIVEIS)[number]["id"]>("");
+  const [escopos, setEscopos] = useState<EscopoDePermissao[]>([]);
+  const [dias, setDias] = useState(VALIDADE_PADRAO);
+  // O aviso só aparece depois de tentar: antes disso a pessoa ainda está marcando.
+  const [tentou, setTentou] = useState(false);
+  const falta = faltaNaChave(escopos, nivel, t);
 
   async function criar(e: React.FormEvent) {
     e.preventDefault();
-    if (escopos.length === 0) {
-      toast.error(t("Marque ao menos uma permissão."));
+    if (falta) {
+      setTentou(true);
       return;
     }
     try {
@@ -268,7 +338,8 @@ function CriarToken({
       setName("");
       setNivel("");
       setEscopos([]);
-      setDias("");
+      setDias(VALIDADE_PADRAO);
+      setTentou(false);
       aoCriar(res.data);
     } catch {
       /* o hook já mostrou o erro */
@@ -282,12 +353,12 @@ function CriarToken({
           <DialogTitle>{t("Criar novo token")}</DialogTitle>
           <DialogDescription>
             {t(
-              "Marque só o que a integração precisa. A chave aparece uma única vez, no próximo passo.",
+              "O token é a senha que outro sistema usa para entrar no CRM da sua empresa. Quem tiver a chave faz tudo o que você marcar aqui.",
             )}
           </DialogDescription>
         </DialogHeader>
         <form onSubmit={criar} className="flex flex-col gap-5">
-          <div className="grid gap-4 sm:grid-cols-[minmax(0,1fr)_180px]">
+          <div className="grid gap-4 sm:grid-cols-[minmax(0,1fr)_220px]">
             <div className="space-y-2">
               <Label htmlFor="t-name">{t("Nome")}</Label>
               <Input
@@ -298,24 +369,39 @@ function CriarToken({
                 minLength={2}
                 maxLength={100}
                 required
+                aria-describedby="t-name-ajuda"
               />
+              <p id="t-name-ajuda" className="text-xs text-muted-foreground">
+                {t(
+                  "Diga qual sistema vai usar. É por este nome que você o reconhece na hora de revogar.",
+                )}
+              </p>
             </div>
             <div className="space-y-2">
-              <Label htmlFor="t-exp">{t("Vence em quantos dias")}</Label>
-              <Input
+              <Label htmlFor="t-exp">{t("Validade")}</Label>
+              <Combobox
                 id="t-exp"
-                type="number"
-                min={1}
-                max={365}
                 value={dias}
-                onChange={(e) => setDias(e.target.value)}
-                placeholder={t("Sem vencimento")}
+                onValueChange={setDias}
+                placeholder={t("Validade")}
+                aria-describedby="t-exp-ajuda"
+                options={VALIDADES.map((v) => ({ value: v.dias, label: t(v.rotulo) }))}
               />
+              <p id="t-exp-ajuda" className="text-xs text-muted-foreground">
+                {dias
+                  ? t("No fim do prazo a integração para. Crie o próximo token antes.")
+                  : t("Vale até você revogar. Use só se não puder trocar a chave.")}
+              </p>
             </div>
           </div>
 
           <fieldset>
             <legend className="mb-2 text-sm font-semibold">{t("O que ele pode fazer")}</legend>
+            <p className="mb-2 text-[13px] text-muted-foreground">
+              {t(
+                "Marque só o que a integração precisa. As permissões não mudam depois: para trocar, crie outro token.",
+              )}
+            </p>
             <Painel>
               {AREAS.map((area) => (
                 <div
@@ -373,6 +459,16 @@ function CriarToken({
               ))}
             </Painel>
           </fieldset>
+
+          {tentou && falta && (
+            <p role="alert" className="text-sm font-medium text-destructive">
+              {falta}
+            </p>
+          )}
+
+          <p className="text-[13px] text-muted-foreground">
+            {t("A chave aparece uma única vez, no próximo passo.")}
+          </p>
 
           <DialogFooter>
             <Button type="button" variant="ghost" onClick={aoFechar}>

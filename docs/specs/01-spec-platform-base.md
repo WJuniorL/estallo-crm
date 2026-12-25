@@ -195,7 +195,7 @@ create table public.api_tokens (
   prefix          text not null, -- ex: 'dsk_a3f9b2c4' (mostrado na UI; primeiros 12 chars)
   token_hash      bytea not null, -- sha256(plaintext) — plaintext NUNCA volta após criação
   scopes          jsonb not null default '[]'::jsonb,
-                  -- ex: ["leads:read","leads:write","contacts:read","lgpd:execute"]
+                  -- vocabulário em lib/api/escopos.ts; ex: ["contacts:read","leads:write"]
   last_used_at    timestamptz,
   last_used_ip    inet,
   expires_at      timestamptz, -- nullable = não expira
@@ -720,8 +720,8 @@ $$;
 ### 4.4 Bearer token (server-to-server)
 
 ```
-POST /api/v1/auth/tokens (admin-only)
-Body: { name, scopes: ["leads:read","leads:write"], expires_at: "2026-12-31T00:00:00Z" }
+POST /api/v1/settings/api-tokens (admin-only)
+Body: { name, scopes: ["contacts:read","leads:write"], expires_in_days: 365 }
 → Backend:
   1. Gera plaintext: `dsk_${randomBytes(4).toString("hex")}_${randomBytes(32).toString("base64url")}`
   2. prefix = plaintext.slice(0, 12) // "dsk_a3f9b2c4"

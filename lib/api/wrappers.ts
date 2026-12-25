@@ -11,6 +11,7 @@
 import { NextResponse } from "next/server";
 import { randomUUID } from "node:crypto";
 import type { ApiErrorCode } from "@/lib/api/errors";
+import { logger } from "@/lib/logger";
 
 // -----------------------------------------------------------------------------
 // Tipos públicos
@@ -63,22 +64,53 @@ type FailOptions = {
   headers?: HeadersInit;
 };
 
+/**
+ * O jeito de falar do Postgres, do PostgREST, do Node e do fetch, sempre em inglês. As rotas repassam
+ * `error.message` em centenas de `fail(..., 500)`, e o texto entrega nome de tabela, coluna,
+ * restrição e host a quem chamou. O que o time escreveu em português passa.
+ * ponytail: reconhece por texto; se um erro novo escapar, some a expressão aqui (o teste lista os casos).
+ */
+const TEXTO_DE_MAQUINA =
+  /\b(relation|column|constraint|violates|schema cache|syntax error|permission denied|row-level security|duplicate key|invalid input|null value|does not exist|could not|cannot|canceling statement|statement timeout|deadlock|connection|password authentication|fetch failed|socket|timed? ?out|unexpected (token|end)|is not (a function|defined|valid)|JWT|JWS|E(CONN|NOTFOUND|HOSTUNREACH|PIPE|AI_AGAIN)\w*|PGRST\d+)\b/i;
+
+export const ERRO_INTERNO = "Erro interno. Tente novamente em instantes.";
+
 export function fail(
   code: ApiErrorCode | (string & {}),
   message: string,
   status: number,
   opts: FailOptions = {},
 ): NextResponse<ApiError> {
+  const requestId = opts.requestId ?? randomUUID();
+  let { details } = opts;
+  if (status >= 500) {
+    // Troca só o texto de máquina: as contagens e nomes que a rota pôs em `details` seguem inteiros.
+    const limpo = <V>(valor: V): V =>
+      valor === undefined
+        ? valor
+        : (JSON.parse(
+            JSON.stringify(valor, (_, v: unknown) =>
+              typeof v === "string" && TEXTO_DE_MAQUINA.test(v) ? ERRO_INTERNO : v,
+            ),
+          ) as V);
+    const [mensagemLimpa, detalhesLimpos] = [limpo(message), limpo(details)];
+    if (mensagemLimpa !== message || JSON.stringify(detalhesLimpos) !== JSON.stringify(details)) {
+      // A causa fica no log, achável pelo `X-Request-Id` que quem chamou recebeu.
+      logger.error("[api] falha interna", { requestId, code, status, mensagem: message, details });
+      message = mensagemLimpa;
+      details = detalhesLimpos;
+    }
+  }
   const body: ApiError = {
     error: {
       code,
       message,
-      ...(opts.details !== undefined ? { details: opts.details } : {}),
+      ...(details !== undefined ? { details } : {}),
     },
   };
 
   const res = NextResponse.json(body, { status, headers: opts.headers });
-  res.headers.set("X-Request-Id", opts.requestId ?? randomUUID());
+  res.headers.set("X-Request-Id", requestId);
   return res;
 }
 

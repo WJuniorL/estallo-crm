@@ -16,6 +16,7 @@ import { randomUUID } from "node:crypto";
 import { type NextRequest } from "next/server";
 import { z } from "zod";
 
+import { recusaReferenciaDeFora } from "@/lib/api/referencia-da-org";
 import { ok, fail } from "@/lib/api/wrappers";
 import { audit, isServiceRoleConfigured } from "@/lib/audit";
 import { requireRole } from "@/lib/auth/require-role";
@@ -86,6 +87,18 @@ export async function PATCH(req: NextRequest, ctx: Contexto): Promise<Response> 
   }
 
   const supabase = await createClient();
+
+  const vinculoInvalido = t("O lead ou contato vinculado não existe.");
+  const deFora = await recusaReferenciaDeFora(
+    supabase,
+    authz.org.orgId,
+    [
+      { tabela: "crm_leads", id: parsed.data.lead_id, mensagem: vinculoInvalido },
+      { tabela: "contacts", id: parsed.data.contact_id, mensagem: vinculoInvalido },
+    ],
+    requestId,
+  );
+  if (deFora) return deFora;
 
   // A situação ANTES da edição decide se esta é a vez em que a tarefa fechou.
   // Sem ler antes, marcar "concluída" duas vezes emitiria duas linhas na

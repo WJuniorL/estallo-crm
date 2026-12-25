@@ -16,7 +16,7 @@ import { describe, expect, it } from "vitest";
 const RAIZ = process.cwd();
 
 /** Páginas estáticas, sem dado nenhum do servidor para esperar. */
-const SEM_ESPERA = ["app/403", "app/500", "app/503", "app/support-ended", "app/legal/privacy", "app/legal/terms", "app/design"];
+const SEM_ESPERA = ["app/403", "app/500", "app/503", "app/support-ended", "app/legal/privacy", "app/legal/terms", "app/developer/documentation", "app/design"];
 
 function arquivos(dir: string, casa: (nome: string) => boolean): string[] {
   return fs

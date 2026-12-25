@@ -223,6 +223,9 @@ export async function PATCH(req: NextRequest, ctx: RouteCtx): Promise<Response> 
     .select(AGENT_COLUMNS)
     .single();
 
+  if (updErr?.code === "23505") {
+    return fail("conflict", t("Já existe um agente com este nome."), 409, { requestId });
+  }
   if (updErr || !updated) {
     return fail("internal_error", "Erro ao atualizar agent.", 500, { requestId });
   }

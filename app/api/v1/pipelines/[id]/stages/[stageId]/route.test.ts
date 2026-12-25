@@ -2,7 +2,7 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 import { NextRequest } from "next/server";
 
 import { audit } from "@/lib/audit";
-import { fail } from "@/lib/api/wrappers";
+import { ERRO_INTERNO, fail } from "@/lib/api/wrappers";
 import { requireRole } from "@/lib/auth/require-role";
 
 vi.mock("@/lib/auth/require-role", () => ({ requireRole: vi.fn() }));
@@ -669,13 +669,13 @@ describe("DELETE /api/v1/pipelines/[id]/stages/[stageId]", () => {
     expect(db.escritas.map((e) => e.table)).toEqual(["crm_leads"]);
     expect(db.tabelas.crm_stages.find((e) => e.id === "e2")?.is_archived).toBe(false);
 
-    // A frase é escrita para leigo — o texto do banco vai em `details`, nunca
+    // A frase é escrita para leigo — o texto do banco vai para o log, nunca
     // colado nela. Sem esta metade, `${error.message}` no meio da mensagem
     // passa despercebido.
     const body = (await res.json()) as { error: { message: string; details: { erro: string } } };
     expect(body.error.message).toContain("«Proposta»");
     expect(body.error.message).not.toContain("connection failure");
-    expect(body.error.details.erro).toBe("connection failure");
+    expect(body.error.details.erro, "o texto do banco vai para o log, não para quem chamou").toBe(ERRO_INTERNO);
   });
 });
 

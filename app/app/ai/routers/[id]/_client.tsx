@@ -1,9 +1,9 @@
 "use client";
 import * as React from "react";
-import Link from "next/link";
 import { useRouter as useNextRouter } from "next/navigation";
 import { toast } from "sonner";
 
+import { PaginaDeConfiguracao } from "@/components/configuracoes/PaginaDeConfiguracao";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
@@ -29,7 +29,7 @@ import {
 import { Switch } from "@/components/ui/switch";
 import { Textarea } from "@/components/ui/textarea";
 import { showApiError } from "@/components/feedback/ApiErrorToast";
-import { ArrowRight, CaretLeft, Info, Plus, Trash } from "@/lib/ui/icons";
+import { ArrowRight, Info, Plus, Trash } from "@/lib/ui/icons";
 import { randomId } from "@/lib/random-id";
 import { useAuth, usePermission } from "@/hooks/auth/AuthProvider";
 import {
@@ -94,12 +94,7 @@ function camposDoMembro(m: {
   };
 }
 
-export function RouterEditorClient({
-  routerId,
-  initialState,
-  agents,
-  channelSessions,
-}: Props) {
+export function RouterEditorClient({ routerId, initialState, agents, channelSessions }: Props) {
   const t = useT();
   const nextRouter = useNextRouter();
   const canManage = usePermission("ai.routers.manage");
@@ -114,7 +109,10 @@ export function RouterEditorClient({
   const [isActive, setIsActive] = React.useState(router.is_active);
   const [fallbackAgentId, setFallbackAgentId] = React.useState(router.fallback_agent_id ?? "");
   const [contextMessageCount, setContextMessageCount] = React.useState(() =>
-    typeof router.config?.context_message_count === "number" ? router.config.context_message_count : 4);
+    typeof router.config?.context_message_count === "number"
+      ? router.config.context_message_count
+      : 4,
+  );
   const [draftMembers, setDraftMembers] = React.useState<DraftMember[]>(() =>
     members.map((m) => ({ ...m, key: m.id })),
   );
@@ -162,7 +160,10 @@ export function RouterEditorClient({
       name: router.name,
       isActive: router.is_active,
       fallbackAgentId: router.fallback_agent_id ?? "",
-      contextMessageCount: typeof router.config?.context_message_count === "number" ? router.config.context_message_count : 4,
+      contextMessageCount:
+        typeof router.config?.context_message_count === "number"
+          ? router.config.context_message_count
+          : 4,
       members: members.map(camposDoMembro),
     }),
     [router, members],
@@ -266,26 +267,28 @@ export function RouterEditorClient({
   }
 
   return (
-    <div className="flex flex-col gap-4">
-      <div className="flex flex-wrap items-center justify-between gap-2">
-        <div className="flex items-center gap-3">
-          <Link
-            href="/app/ai/routers"
-            className="flex items-center gap-1 text-sm text-muted-foreground hover:text-foreground"
+    <PaginaDeConfiguracao
+      larga
+      titulo={router.name}
+      acima={{ href: "/app/ai/routers", rotulo: t("Roteadores") }}
+      descricao={
+        <Badge variant={router.is_active ? "success" : "neutral"} className="text-xs">
+          {router.is_active ? t("ativo") : t("inativo")}
+        </Badge>
+      }
+      acao={
+        canManage && (
+          <Button
+            variant="ghost"
+            size="sm"
+            onClick={() => setDeleteOpen(true)}
+            className="text-destructive"
           >
-            <CaretLeft size={14} aria-hidden /> {t("Roteadores")}
-          </Link>
-          <Badge variant={router.is_active ? "success" : "neutral"} className="text-xs">
-            {router.is_active ? t("ativo") : t("inativo")}
-          </Badge>
-        </div>
-        {canManage && (
-          <Button variant="ghost" size="sm" onClick={() => setDeleteOpen(true)} className="text-destructive">
             <Trash /> {t("Excluir roteador")}
           </Button>
-        )}
-      </div>
-
+        )
+      }
+    >
       <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
         <div className="space-y-4">
           <Card className="space-y-3 p-4">
@@ -331,13 +334,29 @@ export function RouterEditorClient({
           <Card className="space-y-3 p-4">
             <h3 className="text-sm font-medium">{t("Como a intenção é identificada")}</h3>
             <div className="space-y-1">
-              <Label htmlFor="router-context-count">{t("Mensagens anteriores para o roteamento")}</Label>
-              <Input id="router-context-count" type="number" min={0} max={16} step={1}
-                value={contextMessageCount} disabled={!canManage}
-                onChange={(e) => setContextMessageCount(Math.max(0, Math.min(16, Number(e.target.value) || 0)))} />
-              <p className="text-xs text-muted-foreground">{t("Além da mensagem atual; inclui cliente e atendente.")}</p>
-              <details className="text-xs text-muted-foreground"><summary className="cursor-pointer">{t("Como funciona")}</summary>
-                {t("Vale para a IA que classifica com estas mensagens anteriores. Mais mensagens podem aumentar custo e demora.")}
+              <Label htmlFor="router-context-count">
+                {t("Mensagens anteriores para o roteamento")}
+              </Label>
+              <Input
+                id="router-context-count"
+                type="number"
+                min={0}
+                max={16}
+                step={1}
+                value={contextMessageCount}
+                disabled={!canManage}
+                onChange={(e) =>
+                  setContextMessageCount(Math.max(0, Math.min(16, Number(e.target.value) || 0)))
+                }
+              />
+              <p className="text-xs text-muted-foreground">
+                {t("Além da mensagem atual; inclui cliente e atendente.")}
+              </p>
+              <details className="text-xs text-muted-foreground">
+                <summary className="cursor-pointer">{t("Como funciona")}</summary>
+                {t(
+                  "Vale para a IA que classifica com estas mensagens anteriores. Mais mensagens podem aumentar custo e demora.",
+                )}
               </details>
             </div>
           </Card>
@@ -355,7 +374,9 @@ export function RouterEditorClient({
                   <SelectValue />
                 </SelectTrigger>
                 <SelectContent>
-                  <SelectItem value={NONE}>{t("Nenhum — responde com o atendimento padrão")}</SelectItem>
+                  <SelectItem value={NONE}>
+                    {t("Nenhum — responde com o atendimento padrão")}
+                  </SelectItem>
                   {agents.map((a) => (
                     <SelectItem key={a.id} value={a.id}>
                       {a.name}
@@ -428,7 +449,12 @@ export function RouterEditorClient({
 
           {canManage && (
             <div className="flex sm:justify-end">
-              <Button onClick={handleSave} disabled={!dirty || !isValid || saving} carregando={saving} className="w-full sm:w-auto">
+              <Button
+                onClick={handleSave}
+                disabled={!dirty || !isValid || saving}
+                carregando={saving}
+                className="w-full sm:w-auto"
+              >
                 {saving ? t("Salvando…") : t("Salvar")}
               </Button>
             </div>
@@ -454,10 +480,9 @@ export function RouterEditorClient({
           </AlertDialogFooter>
         </AlertDialogContent>
       </AlertDialog>
-    </div>
+    </PaginaDeConfiguracao>
   );
 }
-
 
 /**
  * #2155 — para onde o CARD vai quando a intenção casa. Sem destino, o agente é
@@ -489,7 +514,11 @@ function DestinoDoCard({
           value={pipelineId ?? NONE}
           onValueChange={(v) =>
             // trocar de funil invalida a etapa: ela não pertence ao funil novo.
-            onChange(v === NONE ? { pipeline_id: null, stage_id: null } : { pipeline_id: v, stage_id: null })
+            onChange(
+              v === NONE
+                ? { pipeline_id: null, stage_id: null }
+                : { pipeline_id: v, stage_id: null },
+            )
           }
           disabled={disabled}
         >
@@ -569,7 +598,11 @@ function IntentRow({
         </div>
         <div className="flex-1 space-y-1">
           <Label>{t("Agente que atende")}</Label>
-          <Select value={member.agent_id || undefined} onValueChange={(v) => onChange({ agent_id: v })} disabled={disabled}>
+          <Select
+            value={member.agent_id || undefined}
+            onValueChange={(v) => onChange({ agent_id: v })}
+            disabled={disabled}
+          >
             <SelectTrigger>
               <SelectValue placeholder={t("Selecione o agente")} />
             </SelectTrigger>
@@ -608,31 +641,31 @@ function IntentRow({
         />
       </div>
       {flows !== null && (
-      <div className="space-y-1" data-testid="seletor-de-roteiro">
-        <Label>{t("Fluxo de atendimento (opcional)")}</Label>
-        <Select
-          value={member.flow_pointer_id ?? NONE}
-          onValueChange={(v) => onChange({ flow_pointer_id: v === NONE ? null : v })}
-          disabled={disabled}
-        >
-          <SelectTrigger>
-            <SelectValue placeholder={t("Nenhum — só roteia o agente")} />
-          </SelectTrigger>
-          <SelectContent>
-            <SelectItem value={NONE}>{t("Nenhum — só roteia o agente")}</SelectItem>
-            {flows.map((f) => (
-              <SelectItem key={f.id} value={f.id}>
-                {f.name}
-              </SelectItem>
-            ))}
-          </SelectContent>
-        </Select>
-        <p className="text-xs text-muted-foreground">
-          {t(
-            "Quando a intenção casar, este fluxo começa e as perguntas dele guiam o atendimento até o cliente completar.",
-          )}
-        </p>
-      </div>
+        <div className="space-y-1" data-testid="seletor-de-roteiro">
+          <Label>{t("Fluxo de atendimento (opcional)")}</Label>
+          <Select
+            value={member.flow_pointer_id ?? NONE}
+            onValueChange={(v) => onChange({ flow_pointer_id: v === NONE ? null : v })}
+            disabled={disabled}
+          >
+            <SelectTrigger>
+              <SelectValue placeholder={t("Nenhum — só roteia o agente")} />
+            </SelectTrigger>
+            <SelectContent>
+              <SelectItem value={NONE}>{t("Nenhum — só roteia o agente")}</SelectItem>
+              {flows.map((f) => (
+                <SelectItem key={f.id} value={f.id}>
+                  {f.name}
+                </SelectItem>
+              ))}
+            </SelectContent>
+          </Select>
+          <p className="text-xs text-muted-foreground">
+            {t(
+              "Quando a intenção casar, este fluxo começa e as perguntas dele guiam o atendimento até o cliente completar.",
+            )}
+          </p>
+        </div>
       )}
       <DestinoDoCard
         pipelineId={member.pipeline_id ?? null}
@@ -792,15 +825,20 @@ function TestPanel({
           variant="outline"
           size="sm"
           onClick={onTest}
-          disabled={!canTest || !isActive || pending || !message.trim()} carregando={pending}
+          disabled={!canTest || !isActive || pending || !message.trim()}
+          carregando={pending}
         >
           {pending ? t("Testando…") : t("Testar classificação")}
           {!pending && <ArrowRight />}
         </Button>
         {result && (
-          <div className="rounded-md border border-border/60 p-3 text-sm" data-testid="teste-resultado">
+          <div
+            className="rounded-md border border-border/60 p-3 text-sm"
+            data-testid="teste-resultado"
+          >
             <p>
-              {t("Intenção")}: <span className="font-medium">{result.intent_name ?? t("nenhuma casou")}</span>
+              {t("Intenção")}:{" "}
+              <span className="font-medium">{result.intent_name ?? t("nenhuma casou")}</span>
               {confianca !== null && (
                 <span className="ml-2 text-xs text-muted-foreground">
                   {t("confiança")} {(confianca * 100).toFixed(0)}%
@@ -810,7 +848,8 @@ function TestPanel({
             {abaixoDoMinimo && confianca !== null && (
               <p className="text-xs text-amber-600">
                 {t("Confiança")} {(confianca * 100).toFixed(0)}% — {t("abaixo do mínimo de")}{" "}
-                {(result.min_confidence * 100).toFixed(0)}%, {t("cairia no atendimento padrão em produção.")}
+                {(result.min_confidence * 100).toFixed(0)}%,{" "}
+                {t("cairia no atendimento padrão em produção.")}
               </p>
             )}
             <p>
@@ -825,4 +864,3 @@ function TestPanel({
     </Card>
   );
 }
-

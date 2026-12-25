@@ -1,4 +1,5 @@
 "use client";
+import { PaginaDeConfiguracao } from "@/components/configuracoes/PaginaDeConfiguracao";
 import { Carregando } from "@/components/carregamento/Carregando";
 import { useRef, useState } from "react";
 import { Combobox } from "@/components/ui/combobox";
@@ -280,19 +281,16 @@ export function ProspectingClient() {
     if (excluiu) setConfirmandoExclusao(false);
   }
   return (
-    <main className="mx-auto flex w-full max-w-7xl flex-col gap-6 p-4 md:p-8">
-      <header className="flex flex-wrap items-start justify-between gap-4">
-        <div>
-          <p className="text-xs font-medium tracking-widest text-muted-foreground uppercase">CRM</p>
-          <h1 className="es-page-title mt-1">{t("Prospecção")}</h1>
-          <p className="mt-2 max-w-2xl text-sm text-muted-foreground">
-            {t("Encontre empresas, aborde aos poucos e acompanhe quem avança na conversa.")}
-          </p>
-        </div>
+    <PaginaDeConfiguracao
+      larga
+      titulo={t("Prospecção")}
+      descricao={t("Encontre empresas, aborde aos poucos e acompanhe quem avança na conversa.")}
+      acao={
         <Button variant="outline" onClick={() => setSettings((s) => !s)}>
           {t("Configurar busca")}
         </Button>
-      </header>
+      }
+    >
       {(error || query.error) && (
         <div
           role="alert"
@@ -444,7 +442,12 @@ export function ProspectingClient() {
                   "A pesquisa usa seu saldo da Apify. A quantidade encontrada pode ser menor que o limite. Nenhuma abordagem começa nesta etapa.",
                 )}
               </p>
-              <Button className="w-full" type="submit" disabled={busy || !data?.configured} carregando={busy}>
+              <Button
+                className="w-full"
+                type="submit"
+                disabled={busy || !data?.configured}
+                carregando={busy}
+              >
                 {busy ? t("Aguarde…") : t("Buscar empresas")}
               </Button>
             </form>
@@ -535,7 +538,8 @@ export function ProspectingClient() {
                       {campaign.status === "running" ? (
                         <Button
                           variant="outline"
-                          disabled={busy} carregando={busy}
+                          disabled={busy}
+                          carregando={busy}
                           onClick={() =>
                             perform(
                               { action: "pause", id: campaign.id },
@@ -549,13 +553,15 @@ export function ProspectingClient() {
                         <div className="flex flex-wrap gap-2">
                           <Button
                             variant="outline"
-                            disabled={busy} carregando={busy}
+                            disabled={busy}
+                            carregando={busy}
                             onClick={() => alternarEdicaoDoRitmo(campaign)}
                           >
                             {t("Editar ritmo")}
                           </Button>
                           <Button
-                            disabled={busy} carregando={busy}
+                            disabled={busy}
+                            carregando={busy}
                             onClick={() =>
                               perform(
                                 { action: "resume", id: campaign.id },
@@ -624,7 +630,8 @@ export function ProspectingClient() {
                           <Button
                             type="button"
                             variant="outline"
-                            disabled={busy} carregando={busy}
+                            disabled={busy}
+                            carregando={busy}
                             onClick={() => setRitmo(null)}
                           >
                             {t("Cancelar")}
@@ -983,7 +990,8 @@ export function ProspectingClient() {
                             busy ||
                             !agents.length ||
                             !data?.channels.some((c) => c.status === "WORKING")
-                          } carregando={busy}
+                          }
+                          carregando={busy}
                         >
                           {t("Iniciar abordagens com IA")}
                         </Button>
@@ -1018,7 +1026,8 @@ export function ProspectingClient() {
                             type="button"
                             variant="outline"
                             size="sm"
-                            disabled={busy || elegiveis.length === 0 || allSelected} carregando={busy}
+                            disabled={busy || elegiveis.length === 0 || allSelected}
+                            carregando={busy}
                             onClick={() =>
                               setSelection(
                                 elegiveis.map((c) => c.id),
@@ -1032,7 +1041,8 @@ export function ProspectingClient() {
                             type="button"
                             variant="outline"
                             size="sm"
-                            disabled={busy || noneSelected} carregando={busy}
+                            disabled={busy || noneSelected}
+                            carregando={busy}
                             onClick={() =>
                               setSelection(
                                 elegiveis.map((c) => c.id),
@@ -1065,7 +1075,8 @@ export function ProspectingClient() {
                                   type="button"
                                   variant="destructive"
                                   size="sm"
-                                  disabled={busy} carregando={busy}
+                                  disabled={busy}
+                                  carregando={busy}
                                   onClick={() => void excluirDesmarcadas()}
                                 >
                                   {t("Confirmar exclusão")}
@@ -1074,7 +1085,8 @@ export function ProspectingClient() {
                                   type="button"
                                   variant="outline"
                                   size="sm"
-                                  disabled={busy} carregando={busy}
+                                  disabled={busy}
+                                  carregando={busy}
                                   onClick={() => setConfirmandoExclusao(false)}
                                 >
                                   {t("Cancelar")}
@@ -1085,7 +1097,8 @@ export function ProspectingClient() {
                                 type="button"
                                 variant="outline"
                                 size="sm"
-                                disabled={busy} carregando={busy}
+                                disabled={busy}
+                                carregando={busy}
                                 onClick={() => setConfirmandoExclusao(true)}
                               >
                                 {`${t("Excluir desmarcadas")} (${descartaveis.length})`}
@@ -1207,6 +1220,6 @@ export function ProspectingClient() {
           )}
         </div>
       </div>
-    </main>
+    </PaginaDeConfiguracao>
   );
 }

@@ -1,4 +1,5 @@
 "use client";
+import { PaginaDeConfiguracao } from "@/components/configuracoes/PaginaDeConfiguracao";
 import { useTagDeIdioma } from "@/hooks/i18n/useLocaleDeData";
 import { useState, type FormEvent } from "react";
 
@@ -99,7 +100,9 @@ function DialerDialog() {
           <DialogHeader>
             <DialogTitle>{t("Nova ligação")}</DialogTitle>
             <DialogDescription>
-              {t("A IA liga pra esse número e conduz a chamada — falar você mesmo ainda não está disponível.")}
+              {t(
+                "A IA liga pra esse número e conduz a chamada — falar você mesmo ainda não está disponível.",
+              )}
             </DialogDescription>
           </DialogHeader>
           <div className="grid gap-2 py-4">
@@ -116,7 +119,11 @@ function DialerDialog() {
             />
           </div>
           <DialogFooter>
-            <Button type="submit" disabled={dial.isPending || toNumber.trim().length < 8} carregando={dial.isPending}>
+            <Button
+              type="submit"
+              disabled={dial.isPending || toNumber.trim().length < 8}
+              carregando={dial.isPending}
+            >
               {dial.isPending ? t("Ligando…") : t("Ligar com IA")}
             </Button>
           </DialogFooter>
@@ -135,17 +142,11 @@ export function CallsClient() {
   const [selected, setSelected] = useState<CallRow | null>(null);
 
   return (
-    <div className="flex h-full flex-col gap-6 p-6">
-      <header className="flex items-start justify-between gap-4">
-        <div>
-          <h1 className="es-page-title">{t("Chamadas")}</h1>
-          <p className="text-sm text-muted-foreground">
-            {t("Histórico de ligações (voz por IA) com transcrição.")}
-          </p>
-        </div>
-        <DialerDialog />
-      </header>
-
+    <PaginaDeConfiguracao
+      titulo={t("Chamadas")}
+      descricao={t("Histórico de ligações (voz por IA) com transcrição.")}
+      acao={<DialerDialog />}
+    >
       <Card className="overflow-hidden">
         {isLoading ? (
           <div className="space-y-2 p-4">
@@ -217,15 +218,15 @@ export function CallsClient() {
                         className={`max-w-[85%] rounded-lg px-3 py-2 text-sm ${
                           turn.speaker === "agent"
                             ? "self-start bg-muted"
-                            : "self-end bg-primary dark:bg-accent-700 text-primary-foreground"
+                            : "self-end bg-primary text-primary-foreground dark:bg-accent-700"
                         }`}
                       >
                         <div className="mb-1 text-xs opacity-70">
-                          {turn.speaker === "agent"
-                            ? "Iara"
-                            : counterpartLabel(selected)}
+                          {turn.speaker === "agent" ? "Iara" : counterpartLabel(selected)}
                         </div>
-                        {turn.text || <span className="italic opacity-60">{t("(sem áudio detectado)")}</span>}
+                        {turn.text || (
+                          <span className="italic opacity-60">{t("(sem áudio detectado)")}</span>
+                        )}
                       </div>
                     ))}
                   </div>
@@ -239,6 +240,6 @@ export function CallsClient() {
           )}
         </DialogContent>
       </Dialog>
-    </div>
+    </PaginaDeConfiguracao>
   );
 }

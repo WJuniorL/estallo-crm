@@ -824,6 +824,18 @@
     overflow-x: hidden;
     overflow-x: clip;
   }
+  /* Página centralizada: reserva o lugar da barra de rolagem mesmo sem ela, senão a
+     página curta e a comprida ficam 5px fora de alinhamento uma da outra. Em tela
+     estreita a página ocupa tudo e não há centro para desviar. */
+  @media (min-width: 1024px) {
+    html:has([data-margem-estavel]) {
+      scrollbar-gutter: stable;
+    }
+    /* O diálogo aberto compensa a barra que sumiria; aqui ela (ou o lugar dela) fica. */
+    html:has([data-margem-estavel]) body[data-scroll-locked] {
+      margin-right: 0 !important;
+    }
+  }
   [data-theme="dark"] {
     color-scheme: dark;
   }

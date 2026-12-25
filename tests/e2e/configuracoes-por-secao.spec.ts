@@ -7,7 +7,9 @@
  *  - o menu do usuário destaca a opção sob o mouse nos dois temas;
  *  - a lista de API Tokens não mostra as chaves internas dos agentes;
  *  - a tela de marca não existe mais;
- *  - toda página tem o caminho de volta e a mesma largura.
+ *  - toda página tem o caminho de volta e a mesma largura, nas cinco abas;
+ *  - com a barra de rolagem à mostra, página curta e comprida têm a mesma margem;
+ *  - quem abre a verificação em duas etapas por vontade própria consegue desistir.
  *
  * Pré-requisito: `.e2e-creds.json` (scripts/seed-e2e-credentials.ts).
  */
@@ -20,7 +22,7 @@ import { createClient } from "@supabase/supabase-js";
 import { CHAVE_DO_MODULO } from "../../lib/instalacao/modulos";
 import { credenciaisSupabaseDeTeste } from "../../scripts/lib/env-de-teste";
 import { lerCreds, loginComoAdmin } from "./helpers/login-admin";
-import { expect, test, type Page } from "./helpers/test";
+import { chromium, expect, test, type Page } from "./helpers/test";
 
 const EVIDENCIA = path.join(process.cwd(), "evidence", "configuracoes-por-secao");
 mkdirSync(EVIDENCIA, { recursive: true });
@@ -30,13 +32,19 @@ const db = createClient(url, serviceRole, { auth: { persistSession: false } });
 
 let creds = lerCreds() as ReturnType<typeof lerCreds> & { org_id: string };
 const NUMERO = `Loja Centro ${Date.now().toString(36)}`;
-const MODULO = CHAVE_DO_MODULO.banco_externo;
+// Módulos da instalação, desligados por padrão: ligados só durante esta spec.
+const MODULOS = [
+  CHAVE_DO_MODULO.banco_externo,
+  CHAVE_DO_MODULO.crm_b2b,
+  CHAVE_DO_MODULO.fluxos_atendimento,
+  CHAVE_DO_MODULO.propostas,
+];
 let canal = "";
 let pessoa = "";
-let moduloAntes: string | null | undefined;
+let modulosAntes: { chave: string; valor: string | null }[] = [];
 const tokens: string[] = [];
 
-test.describe.configure({ mode: "serial", timeout: 120_000 });
+test.describe.configure({ mode: "serial", timeout: 150_000 });
 
 async function entrar(page: Page): Promise<void> {
   creds = { ...creds, ...(await loginComoAdmin(page, creds)) };
@@ -67,11 +75,12 @@ test.beforeAll(async () => {
   if (dono.error) throw dono.error;
   pessoa = dono.data.user_id;
 
-  // "Dados externos" é módulo da instalação, desligado por padrão: ligado só durante esta spec.
-  const antes = await db.from("platform_config").select("valor").eq("chave", MODULO).maybeSingle();
+  const antes = await db.from("platform_config").select("chave, valor").in("chave", MODULOS);
   if (antes.error) throw antes.error;
-  moduloAntes = antes.data?.valor;
-  const ligar = await db.from("platform_config").upsert({ chave: MODULO, valor: "ligado" });
+  modulosAntes = antes.data;
+  const ligar = await db
+    .from("platform_config")
+    .upsert(MODULOS.map((chave) => ({ chave, valor: "ligado" })));
   if (ligar.error) throw ligar.error;
 
   for (const nome of ["Site da empresa", `agent-run:${randomUUID()}`]) {
@@ -95,11 +104,13 @@ test.beforeAll(async () => {
 test.afterAll(async () => {
   if (canal) await db.from("channel_sessions").delete().eq("id", canal);
   if (tokens.length) await db.from("api_tokens").delete().in("id", tokens);
-  if (moduloAntes === undefined) await db.from("platform_config").delete().eq("chave", MODULO);
-  else await db.from("platform_config").update({ valor: moduloAntes }).eq("chave", MODULO);
+  await db.from("platform_config").delete().in("chave", MODULOS);
+  if (modulosAntes.length) await db.from("platform_config").insert(modulosAntes);
 });
 
-test("o índice abre uma seção por vez, o endereço guarda e o digitado continua lá", async ({ page }) => {
+test("o índice abre uma seção por vez, o endereço guarda e o digitado continua lá", async ({
+  page,
+}) => {
   await entrar(page);
   await page.goto("/app/settings/tenant");
   const indice = page.getByRole("navigation", { name: "Seções desta página" });
@@ -146,7 +157,9 @@ test("a foto enviada substitui as iniciais e sai quando a pessoa remove", async 
   const noMenu = page.getByRole("button", { name: "Menu do usuário" }).locator("img");
   await expect(noMenu).toBeVisible();
   // Imagem que não carrega também é "visível": o tamanho real é a prova.
-  await expect.poll(() => noMenu.evaluate((i: HTMLImageElement) => i.naturalWidth)).toBeGreaterThan(0);
+  await expect
+    .poll(() => noMenu.evaluate((i: HTMLImageElement) => i.naturalWidth))
+    .toBeGreaterThan(0);
   await page.screenshot({ path: path.join(EVIDENCIA, "perfil-com-foto.png") });
 
   await page.getByRole("button", { name: "Remover foto" }).click();
@@ -154,7 +167,9 @@ test("a foto enviada substitui as iniciais e sai quando a pessoa remove", async 
   await expect(noMenu).toHaveCount(0);
 });
 
-test("no menu do usuário a opção se destaca e o cursor é de clique, nos dois temas", async ({ page }) => {
+test("no menu do usuário a opção se destaca e o cursor é de clique, nos dois temas", async ({
+  page,
+}) => {
   await entrar(page);
   const corDeFundo = (el: Element) => getComputedStyle(el).backgroundColor;
   for (const tema of ["light", "dark"]) {
@@ -197,35 +212,24 @@ test("a tela de marca não existe mais", async ({ page }) => {
   await expect(page.locator('main a[href*="marca"]')).toHaveCount(0);
 });
 
-test("toda página de ajuste tem o caminho de volta e as mesmas margens", async ({ page }) => {
-  await entrar(page);
+type Pagina = readonly [nome: string, rota: string, larga?: "larga"];
+
+/** O caminho de volta e as margens, em tela larga e no celular. */
+async function conferirMargens(
+  page: Page,
+  paginas: readonly Pagina[],
+  retratos: readonly string[],
+) {
   await page.setViewportSize({ width: 1440, height: 900 });
-  const paginas = [
-    ["organizacao", "/app/settings/tenant"],
-    ["plano", "/app/settings/billing"],
-    ["equipe", "/app/team"],
-    ["departamentos", "/app/team/departments"],
-    ["convidar", "/app/team/invite"],
-    ["permissoes", `/app/team/${pessoa}/permissions`],
-    ["perfil", "/app/settings/profile"],
-    ["seguranca", "/app/settings/security"],
-    ["notificacoes", "/app/settings/notifications"],
-    ["lgpd", "/app/lgpd/requests"],
-    ["tokens", "/app/settings/api-tokens"],
-    ["dados-externos", "/app/integracao-dados"],
-    ["recursos", "/app/settings/recursos"],
-    ["automacoes", "/app/settings/automacoes"],
-    ["conversoes", "/app/settings/conversoes"],
-    ["meta-ads", "/app/settings/meta-ads"],
-  ] as const;
-  const margens: Record<string, string> = {};
-  for (const [nome, rota] of paginas) {
+  for (const [nome, rota, larga] of paginas) {
     await page.goto(rota);
     const titulo = page.getByRole("heading", { level: 1 });
-    await expect(titulo).toBeVisible();
+    await expect(titulo, nome).toBeVisible();
     await expect(page.locator("main [data-esqueleto]")).toHaveCount(0);
     await expect(
-      page.getByRole("navigation", { name: "Caminho" }).getByRole("link", { name: "Configurações" }),
+      page
+        .getByRole("navigation", { name: "Caminho" })
+        .getByRole("link", { name: "Configurações" }),
       `${nome} sem o caminho de volta`,
     ).toHaveAttribute("href", /^\/app\/settings(\?aba=\w+)?$/);
     // Tela larga pega largura máxima diferente; tela estreita pega margem interna a mais.
@@ -234,22 +238,198 @@ test("toda página de ajuste tem o caminho de volta e as mesmas margens", async 
         const r = h1.closest("header")!.parentElement!.getBoundingClientRect();
         return `${Math.round(r.left)}–${Math.round(r.right)}`;
       });
-    margens[nome] = await medir();
-    await page.setViewportSize({ width: 390, height: 900 });
-    margens[nome] += ` | ${await medir()}`;
-    await page.setViewportSize({ width: 1440, height: 900 });
-    // As demais já saem no retrato, nos dois temas e no celular.
-    if (["departamentos", "convidar", "permissoes", "automacoes", "conversoes", "meta-ads"].includes(nome)) {
+    // `poll`, e não uma leitura só: logo após o redimensionamento o CI já mediu, uma vez, a margem
+    // de tela larga numa janela de 390px. Defeito de verdade não passa com o tempo.
+    await expect
+      .poll(medir, { message: `margens de ${nome} em 1440px` })
+      .toBe(larga ? "96–1416" : "231–1271");
+    if (retratos.includes(nome)) {
       await page.screenshot({ path: path.join(EVIDENCIA, `margens-${nome}.png`), fullPage: true });
     }
+    await page.setViewportSize({ width: 390, height: 900 });
+    await expect.poll(medir, { message: `margens de ${nome} em 390px` }).toBe("16–374");
+    const sobra = await page.evaluate(
+      () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
+    );
+    expect(sobra, `${nome} no celular rola para o lado`).toBeLessThanOrEqual(0);
+    await page.setViewportSize({ width: 1440, height: 900 });
   }
-  expect(margens).toEqual(Object.fromEntries(paginas.map(([n]) => [n, margens.organizacao])));
+}
+
+test("toda página de ajuste tem o caminho de volta e as mesmas margens", async ({ page }) => {
+  await entrar(page);
+  await conferirMargens(
+    page,
+    [
+      ["organizacao", "/app/settings/tenant"],
+      ["plano", "/app/settings/billing"],
+      ["equipe", "/app/team"],
+      ["departamentos", "/app/team/departments"],
+      ["convidar", "/app/team/invite"],
+      ["permissoes", `/app/team/${pessoa}/permissions`],
+      ["perfil", "/app/settings/profile"],
+      ["seguranca", "/app/settings/security"],
+      ["notificacoes", "/app/settings/notifications"],
+      ["lgpd", "/app/lgpd/requests"],
+      ["tokens", "/app/settings/api-tokens"],
+      ["dados-externos", "/app/integracao-dados"],
+      ["recursos", "/app/settings/recursos"],
+      ["automacoes", "/app/settings/automacoes"],
+      ["conversoes", "/app/settings/conversoes"],
+      ["meta-ads", "/app/settings/meta-ads"],
+    ],
+    // As demais já saem no retrato, nos dois temas e no celular.
+    ["departamentos", "convidar", "permissoes", "automacoes", "conversoes", "meta-ads"],
+  );
   // Página filha: volta para a de cima e para a central.
   await page.goto("/app/team/invite");
-  await page.getByRole("navigation", { name: "Caminho" }).getByRole("link", { name: "Equipe" }).click();
+  await page
+    .getByRole("navigation", { name: "Caminho" })
+    .getByRole("link", { name: "Equipe" })
+    .click();
   await page.waitForURL("**/app/team");
-  await page.getByRole("navigation", { name: "Caminho" }).getByRole("link", { name: "Configurações" }).click();
+  await page
+    .getByRole("navigation", { name: "Caminho" })
+    .getByRole("link", { name: "Configurações" })
+    .click();
   await page.waitForURL(/\/app\/settings$/);
+});
+
+// As telas do menu principal (Funis, Campanhas, Tarefas…) também aparecem na central, mas não são
+// filhas dela: não têm caminho de volta.
+const ABAS: Record<string, readonly Pagina[]> = {
+  CRM: [
+    ["prospeccao", "/app/prospecting", "larga"],
+    ["chamadas", "/app/calls"],
+    ["empresas", "/app/companies"],
+    ["pessoas", "/app/people"],
+    ["importacoes", "/app/imports"],
+    ["planos-de-tarefa", "/app/tasks/planos"],
+    ["respostas-rapidas", "/app/templates"],
+    ["campos", "/app/crm/campos"],
+    ["tags", "/app/crm/tags"],
+    ["produtos", "/app/products"],
+    ["propostas", "/app/settings/tenant/proposals"],
+    ["modelos-de-proposta", "/app/settings/tenant/proposals/modelos"],
+  ],
+  "Inteligência Artificial": [
+    ["roteadores", "/app/ai/routers"],
+    ["fluxos", "/app/ai/atendimento"],
+    ["uso-de-ia", "/app/ai/usage", "larga"],
+    ["conhecimento", "/app/ai/knowledge/sources"],
+    ["memoria", "/app/ai/memory"],
+    ["skills", "/app/ai/skills"],
+    ["sugestoes", "/app/ai/proposals"],
+    ["casos", "/app/ai/cases", "larga"],
+    ["alertas", "/app/ai/inbox"],
+    ["aviso-no-whatsapp", "/app/ai/cases/avisos"],
+    ["execucoes", "/app/ai/runs"],
+    ["roteamento", "/app/ai/runs?tab=roteamento"],
+  ],
+  "Canais e Central de dados": [
+    ["webhooks", "/app/webhooks"],
+    ["nuvemshop", "/app/integrations/nuvemshop"],
+    ["desempenho", "/app/metrics", "larga"],
+    ["nps", "/app/analise/nps"],
+    ["anuncios", "/app/ads/meta"],
+    ["atividades", "/app/activities", "larga"],
+    ["evolucao", "/app/ai/evolution", "larga"],
+    ["auditoria", "/app/audit", "larga"],
+  ],
+};
+const RETRATOS = [
+  "campos",
+  "propostas",
+  "produtos",
+  "prospeccao",
+  "roteadores",
+  "uso-de-ia",
+  "webhooks",
+  "nps",
+];
+
+for (const [aba, paginas] of Object.entries(ABAS)) {
+  test(`caminho de volta e margens na aba ${aba}`, async ({ page }) => {
+    await entrar(page);
+    await conferirMargens(page, paginas, RETRATOS);
+  });
+}
+
+test("com a barra de rolagem à mostra, página curta e comprida se alinham", async ({ page }) => {
+  await entrar(page);
+  // O Playwright esconde a barra, e sem ela o desvio não existe.
+  const navegador = await chromium.launch({ ignoreDefaultArgs: ["--hide-scrollbars"] });
+  try {
+    const contexto = await navegador.newContext({
+      baseURL: new URL(page.url()).origin,
+      storageState: await page.context().storageState(),
+      viewport: { width: 1440, height: 900 },
+    });
+    const visivel = await contexto.newPage();
+    const medir = async (rota: string) => {
+      await visivel.goto(rota);
+      const titulo = visivel.getByRole("heading", { level: 1 });
+      await expect(titulo).toBeVisible();
+      return {
+        esquerda: await titulo.evaluate((h1) => h1.getBoundingClientRect().left),
+        barra: await visivel.evaluate(() => document.documentElement.scrollHeight > innerHeight),
+      };
+    };
+    const curta = await medir("/app/crm/tags");
+    const comprida = await medir("/app/settings/security");
+    expect([curta.barra, comprida.barra], "uma sem barra e a outra com").toEqual([false, true]);
+    expect(comprida.esquerda).toBe(curta.esquerda);
+
+    // Abrir um diálogo não pode empurrar a página.
+    await visivel.goto("/app/crm/tags");
+    await visivel.getByTestId("nova-tag").click();
+    await expect(visivel.getByRole("dialog")).toBeVisible();
+    const comDialogo = await visivel
+      .locator("h1")
+      .evaluate((h1) => h1.getBoundingClientRect().left);
+    expect(comDialogo).toBe(curta.esquerda);
+  } finally {
+    await navegador.close();
+  }
+});
+
+test("em Equipe › Atendimento o botão do horário não invade o texto ao lado", async ({ page }) => {
+  await entrar(page);
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.goto("/app/team?aba=atendimento");
+  const botao = page.getByRole("button", { name: /^Editar horário de/ }).first();
+  await expect(botao).toBeVisible();
+  const estouro = await botao.evaluate((b) => b.scrollWidth - b.clientWidth);
+  expect(estouro).toBeLessThanOrEqual(0);
+  await page.screenshot({ path: path.join(EVIDENCIA, "equipe-atendimento-horario.png") });
+});
+
+test("quem abre a verificação em duas etapas consegue desistir", async ({ page }) => {
+  // O admin do teste já tem o segundo fator; o atendente, não.
+  await page.goto("/login");
+  await page.getByLabel(/e-?mail/i).fill(creds.users.agent!.email);
+  await page.locator('input[type="password"]').first().fill(creds.password);
+  await page.getByRole("button", { name: "Entrar", exact: true }).click();
+  await page.waitForURL(/\/app/);
+  await page.goto("/app/settings/security");
+  const modal = page.getByRole("dialog");
+  const abrir = () => page.getByRole("button", { name: "Ativar", exact: true }).click();
+
+  await abrir();
+  await modal.getByRole("button", { name: "Cancelar" }).click();
+  await expect(modal).toHaveCount(0);
+
+  // No passo do QR code, e duas vezes: a tentativa largada não trava a seguinte.
+  for (const sair of ["fechar", "esc"]) {
+    await abrir();
+    await modal.getByRole("button", { name: "Iniciar configuração" }).click();
+    await expect(modal.getByAltText("QR code para configurar autenticador")).toBeVisible();
+    if (sair === "fechar") {
+      await page.screenshot({ path: path.join(EVIDENCIA, "duas-etapas-cancelar.png") });
+      await modal.getByRole("button", { name: "Fechar" }).click();
+    } else await page.keyboard.press("Escape");
+    await expect(modal).toHaveCount(0);
+  }
 });
 
 test("retrato das páginas nos dois temas e no celular", async ({ page }) => {

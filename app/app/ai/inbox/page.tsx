@@ -1,5 +1,6 @@
 import { redirect } from "next/navigation";
 
+import { PaginaDeConfiguracao } from "@/components/configuracoes/PaginaDeConfiguracao";
 import { requireAuth, resolveActiveOrg } from "@/lib/auth/server";
 import { ROLE_RANK } from "@/lib/auth/types";
 import { traduzir } from "@/lib/i18n/dicionario";
@@ -16,17 +17,14 @@ export default async function AgentInboxPage() {
   const idioma = user.idioma;
 
   return (
-    <div className="flex h-full flex-col gap-6 p-6">
-      <header>
-        <h1 className="es-page-title">{traduzir("Central de avisos", idioma)}</h1>
-        <p className="text-sm text-muted-foreground">
-          {traduzir(
-            "O que o assistente precisou escalar para a equipe: conexões caídas, tarefas que falharam, atendimentos passados para pessoas.",
-            idioma,
-          )}
-        </p>
-      </header>
+    <PaginaDeConfiguracao
+      titulo={traduzir("Central de avisos", idioma)}
+      descricao={traduzir(
+        "O que o assistente precisou escalar para a equipe: conexões caídas, tarefas que falharam, atendimentos passados para pessoas.",
+        idioma,
+      )}
+    >
       <AgentInboxList canResolve={canResolve} />
-    </div>
+    </PaginaDeConfiguracao>
   );
 }

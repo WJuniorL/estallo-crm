@@ -1,5 +1,6 @@
 "use client";
 
+import { CaminhoDeVolta } from "@/components/configuracoes/PaginaDeConfiguracao";
 import { Carregando } from "@/components/carregamento/Carregando";
 import { useCallback, useEffect, useState } from "react";
 import Link from "next/link";
@@ -27,12 +28,10 @@ export function PersonDetailClient({ id }: { id: string }) {
   if (!data) return <Carregando rotulo={t("Carregando…")} className="p-6" />;
 
   return (
-    <div className="flex flex-col gap-4 p-4 md:p-6">
+    <div data-margem-estavel="" className="mx-auto flex w-full max-w-[1040px] flex-col gap-4 pb-10">
       <div>
-        <Link href="/app/people" className="text-sm text-muted-foreground hover:underline">
-          ← {t("Pessoas")}
-        </Link>
-        <h1 className="es-page-title text-xl">{(data.person.full_name as string)}</h1>
+        <CaminhoDeVolta acima={{ href: "/app/people", rotulo: t("Pessoas") }} />
+        <h1 className="es-page-title text-xl">{data.person.full_name as string}</h1>
         <p className="text-sm text-muted-foreground">{(data.person.email as string) || "—"}</p>
       </div>
 
@@ -52,7 +51,10 @@ export function PersonDetailClient({ id }: { id: string }) {
                 return (
                   <li key={l.id as string}>
                     {co ? (
-                      <Link href={`/app/companies/${co.id}`} className="font-medium hover:underline">
+                      <Link
+                        href={`/app/companies/${co.id}`}
+                        className="font-medium hover:underline"
+                      >
                         {co.trade_name || co.legal_name || co.id}
                       </Link>
                     ) : (

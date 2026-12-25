@@ -19,7 +19,13 @@ import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
 import { Switch } from "@/components/ui/switch";
 import { Textarea } from "@/components/ui/textarea";
 import { useT } from "@/hooks/i18n/useT";
@@ -51,7 +57,11 @@ const ROTULO_DO_TIPO: Record<(typeof TIPOS_DE_CAMPO)[number], string> = {
   cpf: "CPF",
 };
 
-const ROTULO_DO_STATUS: Record<string, string> = { draft: "Rascunho", active: "Ativo", disabled: "Desativado" };
+const ROTULO_DO_STATUS: Record<string, string> = {
+  draft: "Rascunho",
+  active: "Ativo",
+  disabled: "Desativado",
+};
 
 const novoId = () => `p${Math.random().toString(36).slice(2, 8)}`;
 
@@ -67,7 +77,13 @@ function chaveDoRotulo(rotulo: string): string {
   return /^[a-z]/.test(base) ? base : base === "" ? "" : `campo_${base}`.slice(0, 60);
 }
 
-export function EditorDeRoteiro({ inicial, canWrite }: { inicial: RoteiroCompleto; canWrite: boolean }) {
+export function EditorDeRoteiro({
+  inicial,
+  canWrite,
+}: {
+  inicial: RoteiroCompleto;
+  canWrite: boolean;
+}) {
   const t = useT();
   const router = useRouter();
   const alterar = useAlterarRoteiro(inicial.id);
@@ -78,7 +94,9 @@ export function EditorDeRoteiro({ inicial, canWrite }: { inicial: RoteiroComplet
   const [nome, setNome] = useState(inicial.name);
   const [roteiro, setRoteiro] = useState<Roteiro>(() => {
     const lido = roteiroSchema.safeParse(inicial.draft);
-    return lido.success ? lido.data : { passos: [], max_tentativas_pergunta: MAX_TENTATIVAS_PADRAO };
+    return lido.success
+      ? lido.data
+      : { passos: [], max_tentativas_pergunta: MAX_TENTATIVAS_PADRAO };
   });
   const [status, setStatus] = useState(inicial.status);
   const [temVersao, setTemVersao] = useState(inicial.active_version_id !== null);
@@ -99,7 +117,10 @@ export function EditorDeRoteiro({ inicial, canWrite }: { inicial: RoteiroComplet
     setSujo(true);
   };
   const mudarPasso = (i: number, patch: Partial<Pergunta> | Partial<Passo>) =>
-    mudar((r) => ({ ...r, passos: r.passos.map((p, j) => (j === i ? ({ ...p, ...patch } as Passo) : p)) }));
+    mudar((r) => ({
+      ...r,
+      passos: r.passos.map((p, j) => (j === i ? ({ ...p, ...patch } as Passo) : p)),
+    }));
   const mover = (i: number, d: -1 | 1) =>
     mudar((r) => {
       const passos = [...r.passos];
@@ -110,7 +131,10 @@ export function EditorDeRoteiro({ inicial, canWrite }: { inicial: RoteiroComplet
       return { ...r, passos };
     });
 
-  const outros = useMemo(() => (todos ?? []).filter((r) => r.id !== inicial.id), [todos, inicial.id]);
+  const outros = useMemo(
+    () => (todos ?? []).filter((r) => r.id !== inicial.id),
+    [todos, inicial.id],
+  );
   const somentePerguntas = roteiro.passos.filter((p): p is Pergunta => p.tipo === "pergunta");
   const ocupado = alterar.isPending || publicar.isPending;
 
@@ -137,7 +161,8 @@ export function EditorDeRoteiro({ inicial, canWrite }: { inicial: RoteiroComplet
       setStatus("active");
       setTemVersao(true);
     } catch (err) {
-      const detalhes = (err as { details?: { errors?: Array<{ message: string }> } })?.details?.errors;
+      const detalhes = (err as { details?: { errors?: Array<{ message: string }> } })?.details
+        ?.errors;
       if (detalhes?.length) setErros(detalhes.map((e) => e.message));
     }
   }
@@ -151,18 +176,25 @@ export function EditorDeRoteiro({ inicial, canWrite }: { inicial: RoteiroComplet
   const desabilitado = !canWrite || ocupado;
 
   return (
-    <div className="mx-auto flex w-full max-w-3xl flex-col gap-5 p-4 sm:p-6" data-testid="editor-de-roteiro">
+    <div
+      data-margem-estavel=""
+      className="mx-auto flex w-full max-w-[1040px] flex-col gap-5 pb-10"
+      data-testid="editor-de-roteiro"
+    >
       <div className="flex flex-wrap items-center gap-3">
         <Link
           href="/app/ai/atendimento"
           className="inline-flex items-center gap-1 text-sm text-text-muted hover:text-text"
           onClick={(e) => {
-            if (sujo && !window.confirm(t("Há alterações sem salvar. Sair mesmo assim?"))) e.preventDefault();
+            if (sujo && !window.confirm(t("Há alterações sem salvar. Sair mesmo assim?")))
+              e.preventDefault();
           }}
         >
           <CaretLeft size={14} aria-hidden /> {t("Roteiros")}
         </Link>
-        <Badge variant={status === "active" ? "success" : "neutral"}>{t(ROTULO_DO_STATUS[status] ?? status)}</Badge>
+        <Badge variant={status === "active" ? "success" : "neutral"}>
+          {t(ROTULO_DO_STATUS[status] ?? status)}
+        </Badge>
         {sujo && <span className="text-xs text-text-muted">{t("Alterações sem salvar")}</span>}
       </div>
 
@@ -195,7 +227,9 @@ export function EditorDeRoteiro({ inicial, canWrite }: { inicial: RoteiroComplet
                   type="button"
                   aria-label={`${t("Remover")} ${g}`}
                   className="text-text-muted hover:text-text"
-                  onClick={() => mudar((r) => ({ ...r, gatilhos: (r.gatilhos ?? []).filter((x) => x !== g) }))}
+                  onClick={() =>
+                    mudar((r) => ({ ...r, gatilhos: (r.gatilhos ?? []).filter((x) => x !== g) }))
+                  }
                 >
                   ×
                 </button>
@@ -212,7 +246,8 @@ export function EditorDeRoteiro({ inicial, canWrite }: { inicial: RoteiroComplet
                 if (e.key !== "Enter") return;
                 e.preventDefault();
                 const v = gatilho.trim();
-                if (v && !(roteiro.gatilhos ?? []).includes(v)) mudar((r) => ({ ...r, gatilhos: [...(r.gatilhos ?? []), v] }));
+                if (v && !(roteiro.gatilhos ?? []).includes(v))
+                  mudar((r) => ({ ...r, gatilhos: [...(r.gatilhos ?? []), v] }));
                 setGatilho("");
               }}
               placeholder={t("Escreva uma palavra e tecle Enter")}
@@ -227,12 +262,16 @@ export function EditorDeRoteiro({ inicial, canWrite }: { inicial: RoteiroComplet
         <div className="flex items-end justify-between gap-2">
           <div>
             <h2 className="font-medium">{t("Passos")}</h2>
-            <p className="text-sm text-text-muted">{t("A IA segue esta ordem, uma pergunta por vez.")}</p>
+            <p className="text-sm text-text-muted">
+              {t("A IA segue esta ordem, uma pergunta por vez.")}
+            </p>
           </div>
         </div>
 
         {roteiro.passos.length === 0 && (
-          <Card className="p-6 text-center text-sm text-text-muted">{t("Nenhum passo ainda. Adicione a primeira pergunta.")}</Card>
+          <Card className="p-6 text-center text-sm text-text-muted">
+            {t("Nenhum passo ainda. Adicione a primeira pergunta.")}
+          </Card>
         )}
 
         <ol className="flex flex-col gap-3">
@@ -245,7 +284,14 @@ export function EditorDeRoteiro({ inicial, canWrite }: { inicial: RoteiroComplet
                   </span>
                   {canWrite && (
                     <div className="flex items-center gap-1">
-                      <Button type="button" variant="ghost" size="icon" aria-label={t("Subir")} disabled={i === 0} onClick={() => mover(i, -1)}>
+                      <Button
+                        type="button"
+                        variant="ghost"
+                        size="icon"
+                        aria-label={t("Subir")}
+                        disabled={i === 0}
+                        onClick={() => mover(i, -1)}
+                      >
                         <CaretUp aria-hidden />
                       </Button>
                       <Button
@@ -263,7 +309,9 @@ export function EditorDeRoteiro({ inicial, canWrite }: { inicial: RoteiroComplet
                         variant="ghost"
                         size="icon"
                         aria-label={t("Remover passo")}
-                        onClick={() => mudar((r) => ({ ...r, passos: r.passos.filter((_, j) => j !== i) }))}
+                        onClick={() =>
+                          mudar((r) => ({ ...r, passos: r.passos.filter((_, j) => j !== i) }))
+                        }
                       >
                         <Trash aria-hidden />
                       </Button>
@@ -292,7 +340,10 @@ export function EditorDeRoteiro({ inicial, canWrite }: { inicial: RoteiroComplet
                         onChange={(e) => {
                           const label = e.target.value;
                           const automatica = p.key === "" || p.key === chaveDoRotulo(p.label);
-                          mudarPasso(i, { label, ...(automatica ? { key: chaveDoRotulo(label) } : {}) });
+                          mudarPasso(i, {
+                            label,
+                            ...(automatica ? { key: chaveDoRotulo(label) } : {}),
+                          });
                         }}
                         placeholder={t("Ex.: Cidade")}
                         maxLength={80}
@@ -332,7 +383,11 @@ export function EditorDeRoteiro({ inicial, canWrite }: { inicial: RoteiroComplet
                     <div className="flex flex-col justify-end gap-2">
                       <label className="flex items-center justify-between gap-2 text-sm">
                         {t("Obrigatória")}
-                        <Switch checked={p.required} onCheckedChange={(v) => mudarPasso(i, { required: v })} disabled={desabilitado} />
+                        <Switch
+                          checked={p.required}
+                          onCheckedChange={(v) => mudarPasso(i, { required: v })}
+                          disabled={desabilitado}
+                        />
                       </label>
                       <label className="flex items-center justify-between gap-2 text-sm">
                         {t("O cliente pode corrigir")}
@@ -350,7 +405,12 @@ export function EditorDeRoteiro({ inicial, canWrite }: { inicial: RoteiroComplet
                           id={`opcoes-${p.id}`}
                           value={(p.options ?? []).join("\n")}
                           onChange={(e) =>
-                            mudarPasso(i, { options: e.target.value.split("\n").map((o) => o.trim()).filter(Boolean) })
+                            mudarPasso(i, {
+                              options: e.target.value
+                                .split("\n")
+                                .map((o) => o.trim())
+                                .filter(Boolean),
+                            })
                           }
                           rows={3}
                           disabled={desabilitado}
@@ -362,7 +422,11 @@ export function EditorDeRoteiro({ inicial, canWrite }: { inicial: RoteiroComplet
                       <Textarea
                         id={`pergunta-${p.id}`}
                         value={p.question ?? ""}
-                        onChange={(e) => mudarPasso(i, { question: e.target.value === "" ? undefined : e.target.value })}
+                        onChange={(e) =>
+                          mudarPasso(i, {
+                            question: e.target.value === "" ? undefined : e.target.value,
+                          })
+                        }
                         rows={2}
                         maxLength={400}
                         placeholder={t("A IA pode reescrever com as palavras dela.")}
@@ -386,7 +450,15 @@ export function EditorDeRoteiro({ inicial, canWrite }: { inicial: RoteiroComplet
                   ...r,
                   passos: [
                     ...r.passos,
-                    { id: novoId(), tipo: "pergunta", key: "", label: "", type: "text", required: true, permite_correcao: true },
+                    {
+                      id: novoId(),
+                      tipo: "pergunta",
+                      key: "",
+                      label: "",
+                      type: "text",
+                      required: true,
+                      permite_correcao: true,
+                    },
                   ],
                 }))
               }
@@ -397,7 +469,12 @@ export function EditorDeRoteiro({ inicial, canWrite }: { inicial: RoteiroComplet
             <Button
               type="button"
               variant="outline"
-              onClick={() => mudar((r) => ({ ...r, passos: [...r.passos, { id: novoId(), tipo: "skill", skill_name: "" }] }))}
+              onClick={() =>
+                mudar((r) => ({
+                  ...r,
+                  passos: [...r.passos, { id: novoId(), tipo: "skill", skill_name: "" }],
+                }))
+              }
             >
               <Plus aria-hidden /> {t("Adicionar skill")}
             </Button>
@@ -408,7 +485,9 @@ export function EditorDeRoteiro({ inicial, canWrite }: { inicial: RoteiroComplet
       <Card className="space-y-3 p-4">
         <div>
           <h2 className="font-medium">{t("Ao concluir")}</h2>
-          <p className="text-sm text-text-muted">{t("O que acontece quando todas as perguntas foram respondidas ou encerradas.")}</p>
+          <p className="text-sm text-text-muted">
+            {t("O que acontece quando todas as perguntas foram respondidas ou encerradas.")}
+          </p>
         </div>
         <Select
           value={fim.tipo}
@@ -441,7 +520,9 @@ export function EditorDeRoteiro({ inicial, canWrite }: { inicial: RoteiroComplet
         {fim.tipo === "ia" && (
           <Textarea
             value={fim.prompt ?? ""}
-            onChange={(e) => mudar((r) => ({ ...r, ao_finalizar: { tipo: "ia", prompt: e.target.value } }))}
+            onChange={(e) =>
+              mudar((r) => ({ ...r, ao_finalizar: { tipo: "ia", prompt: e.target.value } }))
+            }
             rows={3}
             maxLength={1000}
             placeholder={t("O que a IA deve fazer agora que o roteiro terminou?")}
@@ -452,7 +533,9 @@ export function EditorDeRoteiro({ inicial, canWrite }: { inicial: RoteiroComplet
         {fim.tipo === "skill" && (
           <Input
             value={fim.skill_name}
-            onChange={(e) => mudar((r) => ({ ...r, ao_finalizar: { tipo: "skill", skill_name: e.target.value } }))}
+            onChange={(e) =>
+              mudar((r) => ({ ...r, ao_finalizar: { tipo: "skill", skill_name: e.target.value } }))
+            }
             placeholder={t("Nome da skill")}
             aria-label={t("Nome da skill")}
             disabled={desabilitado}
@@ -461,7 +544,9 @@ export function EditorDeRoteiro({ inicial, canWrite }: { inicial: RoteiroComplet
         {fim.tipo === "proximo_fluxo" && (
           <Select
             value={fim.fluxo}
-            onValueChange={(v) => mudar((r) => ({ ...r, ao_finalizar: { tipo: "proximo_fluxo", fluxo: v } }))}
+            onValueChange={(v) =>
+              mudar((r) => ({ ...r, ao_finalizar: { tipo: "proximo_fluxo", fluxo: v } }))
+            }
             disabled={desabilitado}
           >
             <SelectTrigger aria-label={t("Próximo roteiro")}>
@@ -482,7 +567,9 @@ export function EditorDeRoteiro({ inicial, canWrite }: { inicial: RoteiroComplet
         <h2 className="font-medium">{t("Ajustes")}</h2>
         <div className="grid gap-3 sm:grid-cols-2">
           <div className="space-y-2">
-            <Label htmlFor="max-tentativas">{t("Vezes que a mesma pergunta pode ficar sem resposta")}</Label>
+            <Label htmlFor="max-tentativas">
+              {t("Vezes que a mesma pergunta pode ficar sem resposta")}
+            </Label>
             <Input
               id="max-tentativas"
               type="number"
@@ -490,13 +577,18 @@ export function EditorDeRoteiro({ inicial, canWrite }: { inicial: RoteiroComplet
               max={10}
               value={roteiro.max_tentativas_pergunta}
               onChange={(e) =>
-                mudar((r) => ({ ...r, max_tentativas_pergunta: Math.min(10, Math.max(1, Number(e.target.value) || 1)) }))
+                mudar((r) => ({
+                  ...r,
+                  max_tentativas_pergunta: Math.min(10, Math.max(1, Number(e.target.value) || 1)),
+                }))
               }
               disabled={desabilitado}
             />
           </div>
           <div className="space-y-2">
-            <Label htmlFor="expira-horas">{t("Horas sem mensagem do cliente até o roteiro expirar")}</Label>
+            <Label htmlFor="expira-horas">
+              {t("Horas sem mensagem do cliente até o roteiro expirar")}
+            </Label>
             <Input
               id="expira-horas"
               type="number"
@@ -504,7 +596,10 @@ export function EditorDeRoteiro({ inicial, canWrite }: { inicial: RoteiroComplet
               max={720}
               value={roteiro.expira_em_horas ?? EXPIRA_EM_HORAS_PADRAO}
               onChange={(e) =>
-                mudar((r) => ({ ...r, expira_em_horas: Math.min(720, Math.max(1, Number(e.target.value) || 1)) }))
+                mudar((r) => ({
+                  ...r,
+                  expira_em_horas: Math.min(720, Math.max(1, Number(e.target.value) || 1)),
+                }))
               }
               disabled={desabilitado}
             />
@@ -521,7 +616,11 @@ export function EditorDeRoteiro({ inicial, canWrite }: { inicial: RoteiroComplet
       </Card>
 
       {erros.length > 0 && (
-        <div role="alert" className="rounded-md border border-error-fg/40 bg-error-bg p-3 text-sm text-error-fg" data-testid="roteiro-erros">
+        <div
+          role="alert"
+          className="rounded-md border border-error-fg/40 bg-error-bg p-3 text-sm text-error-fg"
+          data-testid="roteiro-erros"
+        >
           <ul className="list-disc space-y-1 pl-5">
             {erros.map((e, i) => (
               <li key={i}>{e}</li>
@@ -532,22 +631,42 @@ export function EditorDeRoteiro({ inicial, canWrite }: { inicial: RoteiroComplet
 
       {canWrite && (
         <div className="sticky bottom-0 -mx-4 flex flex-wrap items-center justify-between gap-2 border-t border-border bg-surface/95 px-4 py-3 backdrop-blur sm:-mx-6 sm:px-6">
-          <Button type="button" variant="ghost" onClick={() => setConfirmaApagar(true)} disabled={ocupado} carregando={ocupado}>
+          <Button
+            type="button"
+            variant="ghost"
+            onClick={() => setConfirmaApagar(true)}
+            disabled={ocupado}
+            carregando={ocupado}
+          >
             <Trash aria-hidden /> {t("Apagar")}
           </Button>
           <div className="flex flex-wrap gap-2">
             {temVersao && !sujo && (
-              <Button type="button" variant="outline" onClick={() => void ligarDesligar()} disabled={ocupado} carregando={ocupado}>
+              <Button
+                type="button"
+                variant="outline"
+                onClick={() => void ligarDesligar()}
+                disabled={ocupado}
+                carregando={ocupado}
+              >
                 {status === "active" ? t("Desativar") : t("Ativar")}
               </Button>
             )}
-            <Button type="button" variant="outline" onClick={() => void salvar()} disabled={ocupado || !sujo} carregando={ocupado} data-testid="roteiro-salvar">
+            <Button
+              type="button"
+              variant="outline"
+              onClick={() => void salvar()}
+              disabled={ocupado || !sujo}
+              carregando={ocupado}
+              data-testid="roteiro-salvar"
+            >
               {t("Salvar rascunho")}
             </Button>
             <Button
               type="button"
               onClick={() => void salvarEPublicar()}
-              disabled={ocupado || (somentePerguntas.length === 0 && roteiro.passos.length === 0)} carregando={ocupado}
+              disabled={ocupado || (somentePerguntas.length === 0 && roteiro.passos.length === 0)}
+              carregando={ocupado}
               data-testid="roteiro-publicar"
             >
               {publicar.isPending ? t("Publicando…") : t("Publicar")}
@@ -561,13 +680,17 @@ export function EditorDeRoteiro({ inicial, canWrite }: { inicial: RoteiroComplet
           <AlertDialogHeader>
             <AlertDialogTitle>{t("Apagar este roteiro?")}</AlertDialogTitle>
             <AlertDialogDescription>
-              {t("As versões e o histórico de execuções dele também somem. Os dados que os clientes já responderam ficam no cadastro de cada um.")}
+              {t(
+                "As versões e o histórico de execuções dele também somem. Os dados que os clientes já responderam ficam no cadastro de cada um.",
+              )}
             </AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>
             <AlertDialogCancel>{t("Cancelar")}</AlertDialogCancel>
             <AlertDialogAction
-              onClick={() => apagar.mutate(inicial.id, { onSuccess: () => router.push("/app/ai/atendimento") })}
+              onClick={() =>
+                apagar.mutate(inicial.id, { onSuccess: () => router.push("/app/ai/atendimento") })
+              }
             >
               {t("Apagar")}
             </AlertDialogAction>

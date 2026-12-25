@@ -27,6 +27,8 @@ vi.mock("@/hooks/auth/AuthProvider", () => ({
 
 const push = vi.fn();
 vi.mock("next/navigation", () => ({
+  usePathname: () => "/app",
+  useSearchParams: () => new URLSearchParams(),
   useRouter: () => ({ push, prefetch: vi.fn(), replace: vi.fn() }),
 }));
 

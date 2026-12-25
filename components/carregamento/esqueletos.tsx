@@ -16,7 +16,12 @@ import { cn } from "@/lib/utils";
  */
 function Moldura({ children, className }: { children: ReactNode; className?: string }) {
   return (
-    <div role="status" aria-busy="true" className={cn("flex w-full flex-col gap-6", className)}>
+    <div
+      role="status"
+      aria-busy="true"
+      data-margem-estavel={className?.includes("max-w-[1040px]") ? "" : undefined}
+      className={cn("flex w-full flex-col gap-6", className)}
+    >
       {children}
     </div>
   );
@@ -77,7 +82,9 @@ export function EsqueletoDeConfiguracao({ secoes = 4 }: { secoes?: number }) {
   return (
     <Moldura className="mx-auto max-w-[1040px]">
       <Cabecalho />
-      <div className={cn("grid gap-5 md:gap-8", secoes > 0 && "md:grid-cols-[208px_minmax(0,1fr)]")}>
+      <div
+        className={cn("grid gap-5 md:gap-8", secoes > 0 && "md:grid-cols-[208px_minmax(0,1fr)]")}
+      >
         {secoes > 0 && (
           <div className="flex gap-1 overflow-hidden md:flex-col">
             {vezes(secoes).map((i) => (

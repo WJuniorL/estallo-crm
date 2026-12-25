@@ -67,7 +67,7 @@ export default async function PipelinesSettingsPage({
   const abaInicial = ABAS.find((a) => a === params.aba) ?? "etapas";
 
   return (
-    <div className="flex h-full min-h-0 flex-col p-4 sm:p-6">
+    <div className="flex h-full min-h-0 flex-col">
       <h1 className="sr-only">{traduzir("Etapas do funil", user.idioma)}</h1>
       <TelaDeConfiguracaoDoFunil
         funis={funis}

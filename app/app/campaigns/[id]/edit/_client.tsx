@@ -123,7 +123,7 @@ export function EditarCampanha({ id }: { id: string }) {
 
   if (c.status !== "draft") {
     return (
-      <div className="mx-auto max-w-3xl space-y-4 p-6">
+      <div data-margem-estavel="" className="mx-auto w-full max-w-[1040px] space-y-4 pb-10">
         <h1 className="es-page-title">{t("Editar campanha")}</h1>
         <Card className="space-y-3 p-4">
           <p className="text-sm">
@@ -150,7 +150,7 @@ export function EditarCampanha({ id }: { id: string }) {
     (baseLegal !== "legitimate_interest" || liaRef.trim() !== "");
 
   return (
-    <div className="mx-auto max-w-3xl space-y-4 p-6">
+    <div data-margem-estavel="" className="mx-auto w-full max-w-[1040px] space-y-4 pb-10">
       <header>
         <h1 className="es-page-title">{t("Editar campanha")}</h1>
         <p className="text-sm text-muted-foreground">
@@ -251,7 +251,8 @@ export function EditarCampanha({ id }: { id: string }) {
           <Button
             type="button"
             variant="outline"
-            disabled={!temCriterio || previa.isPending} carregando={previa.isPending}
+            disabled={!temCriterio || previa.isPending}
+            carregando={previa.isPending}
             onClick={() =>
               previa.mutate({ audience_filter: filtro, message_body: texto, campaign_id: id })
             }
@@ -359,7 +360,8 @@ export function EditarCampanha({ id }: { id: string }) {
           {t("Cancelar")}
         </Button>
         <Button
-          disabled={!podeSalvar || salvar.isPending} carregando={salvar.isPending}
+          disabled={!podeSalvar || salvar.isPending}
+          carregando={salvar.isPending}
           onClick={async () => {
             await salvar.mutateAsync({
               name: nome.trim(),

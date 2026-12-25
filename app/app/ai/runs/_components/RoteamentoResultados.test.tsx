@@ -2,6 +2,7 @@ import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { RoteamentoResultados } from './RoteamentoResultados';
 
+vi.mock("next/navigation", () => ({ usePathname: () => "/app/ai/runs", useSearchParams: () => new URLSearchParams() }));
 vi.mock('next/link', () => ({ default: ({ href, children, ...props }: { href: string; children: React.ReactNode }) => <a href={href} {...props}>{children}</a> }));
 const caso = {
   id: '33333333-3333-4333-8333-333333333333', router_id: '44444444-4444-4444-8444-444444444444',

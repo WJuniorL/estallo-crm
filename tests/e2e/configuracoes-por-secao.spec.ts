@@ -218,7 +218,6 @@ test("toda página de ajuste tem o caminho de volta e as mesmas margens", async 
     ["conversoes", "/app/settings/conversoes"],
     ["meta-ads", "/app/settings/meta-ads"],
   ] as const;
-  const margens: Record<string, string> = {};
   for (const [nome, rota] of paginas) {
     await page.goto(rota);
     const titulo = page.getByRole("heading", { level: 1 });
@@ -234,16 +233,17 @@ test("toda página de ajuste tem o caminho de volta e as mesmas margens", async 
         const r = h1.closest("header")!.parentElement!.getBoundingClientRect();
         return `${Math.round(r.left)}–${Math.round(r.right)}`;
       });
-    margens[nome] = await medir();
+    // `poll`, e não uma leitura só: logo após o redimensionamento o CI já mediu, uma vez, a margem
+    // de tela larga numa janela de 390px. Defeito de verdade não passa com o tempo.
+    await expect.poll(medir, { message: `margens de ${nome} em 1440px` }).toBe("236–1276");
     await page.setViewportSize({ width: 390, height: 900 });
-    margens[nome] += ` | ${await medir()}`;
+    await expect.poll(medir, { message: `margens de ${nome} em 390px` }).toBe("16–374");
     await page.setViewportSize({ width: 1440, height: 900 });
     // As demais já saem no retrato, nos dois temas e no celular.
     if (["departamentos", "convidar", "permissoes", "automacoes", "conversoes", "meta-ads"].includes(nome)) {
       await page.screenshot({ path: path.join(EVIDENCIA, `margens-${nome}.png`), fullPage: true });
     }
   }
-  expect(margens).toEqual(Object.fromEntries(paginas.map(([n]) => [n, margens.organizacao])));
   // Página filha: volta para a de cima e para a central.
   await page.goto("/app/team/invite");
   await page.getByRole("navigation", { name: "Caminho" }).getByRole("link", { name: "Equipe" }).click();

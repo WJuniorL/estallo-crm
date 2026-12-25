@@ -725,6 +725,12 @@ const HOSTS_DECLARADOS: Record<string, EntradaDeHost> = {
     motivo:
       "endpoint oficial da Google Data Manager API: recebe conversões e consulta o processamento na conta autorizada pela própria organização. O destino pertence ao fornecedor e não à instalação do CRM.",
   },
+  // ── documentação da API: o endereço que o integrador chama ──
+  "crm.estallo.com.br": {
+    categoria: "PLATAFORMA",
+    motivo:
+      "endereço público do próprio produto (`lib/api/catalogo-da-api.ts`), mostrado nos exemplos de `/developer/documentation`. É para onde o integrador aponta o sistema dele; o código não chama o host.",
+  },
   // ── localização compartilhada: o link que abre o pino do cliente ──
   "maps.google.com": {
     categoria: "PLATAFORMA",
@@ -1055,6 +1061,9 @@ describe("catraca de host de terceiro no código que embarca", () => {
       // Codex), e quem fala com o host é FORNECEDOR — a categoria fechada
       // perde o host no mesmo diff em que a lista de call sites o ganha.
       "console.anthropic.com",
+      // Decisão escrita: o endereço do próprio SaaS, único, nos exemplos da documentação
+      // pública da API. Quem chama é o sistema do integrador, nunca o nosso código.
+      "crm.estallo.com.br",
       // Link que abre o pino que o CLIENTE mandou (`lib/messaging/localizacao.ts`).
       // Mesma natureza do `wa.me` abaixo: o produto não fala com o host, quem
       // abre é o celular do atendente. Crescimento escrito, como a regra pede.

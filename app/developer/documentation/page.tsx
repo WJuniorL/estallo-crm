@@ -29,6 +29,7 @@ import {
   TETO_REST_POR_TOKEN,
 } from "@/lib/mcp/rate-limit";
 import { createClient } from "@/lib/supabase/server";
+import { HEADER_ASSINATURA_DE_ENTRADA } from "@/lib/webhooks/assinatura";
 
 import { BlocoDeCodigo } from "./_components/BlocoDeCodigo";
 
@@ -36,8 +37,7 @@ export const dynamic = "force-dynamic";
 
 export const metadata: Metadata = {
   title: "Documentação da API",
-  description:
-    "Referência da API REST do Estallo CRM: autenticação, endpoints, erros, limites e exemplos.",
+  description: `Referência da API REST do ${DEFAULT_APP_NAME}: autenticação, endpoints, erros, limites e exemplos.`,
 };
 
 type T = (texto: string) => string;
@@ -149,7 +149,7 @@ function Tabela({
 }
 
 const Codigo = ({ children }: { children: ReactNode }) => (
-  <code className="rounded bg-muted px-1 py-0.5 font-mono text-[0.92em] break-words">
+  <code className="rounded-sm bg-muted px-1 py-0.5 font-mono text-[0.92em] break-words">
     {children}
   </code>
 );
@@ -325,7 +325,7 @@ const res = await fetch(\`${URL_DA_API}/api/v1/webhooks/in/\${process.env.TOKEN_
   headers: {
     "Content-Type": "application/json",
     // Só quando a fonte tem segredo.
-    "x-deskcomm-signature": createHmac("sha256", process.env.SEGREDO_DA_FONTE)
+    "${HEADER_ASSINATURA_DE_ENTRADA}": createHmac("sha256", process.env.SEGREDO_DA_FONTE)
       .update(corpo)
       .digest("hex"),
   },
@@ -387,8 +387,8 @@ export default async function DocumentacaoDaApiPage() {
             <Secao id="introducao" titulo={t("Introdução")}>
               <p className="max-w-[68ch]">
                 {t(
-                  "A API do Estallo CRM permite que outro sistema consulte contatos, atualize leads, envie mensagens e configure os agentes de IA da sua empresa. Ela usa HTTPS e JSON e foi feita para chamadas de servidor para servidor.",
-                )}
+                  "A API do {marca} permite que outro sistema consulte contatos, atualize leads, envie mensagens e configure os agentes de IA da sua empresa. Ela usa HTTPS e JSON e foi feita para chamadas de servidor para servidor.",
+                ).replace("{marca}", DEFAULT_APP_NAME)}
               </p>
               <ol className="list-decimal space-y-1 pl-5">
                 <li>
@@ -665,8 +665,8 @@ export default async function DocumentacaoDaApiPage() {
                 </li>
                 <li>
                   {t(
-                    "Se a fonte tiver segredo, assine o corpo com HMAC-SHA256 em hexadecimal no cabeçalho x-deskcomm-signature. Sem a assinatura certa, a resposta é 401.",
-                  )}
+                    "Se a fonte tiver segredo, assine o corpo com HMAC-SHA256 em hexadecimal no cabeçalho {header}. Sem a assinatura certa, a resposta é 401.",
+                  ).replace("{header}", HEADER_ASSINATURA_DE_ENTRADA)}
                 </li>
                 <li>{t("Limite de 60 envios por minuto em cada fonte.")}</li>
               </ul>

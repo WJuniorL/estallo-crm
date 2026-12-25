@@ -193,6 +193,8 @@ const SITES: { arquivo: string; fronteira: string; papel?: "gerador" | "validado
   { arquivo: "hooks/contacts/useImportContacts.ts", fronteira: "api.idempotency-key", papel: "gerador" },
   { arquivo: "lib/api/client.ts", fronteira: "api.idempotency-key", papel: "gerador" },
   { arquivo: "lib/api/idempotency.ts", fronteira: "api.idempotency-key", papel: "validador" },
+  // A documentação da API só cita o cabeçalho no exemplo: não gera nem valida.
+  { arquivo: "lib/api/catalogo-da-api.ts", fronteira: "api.idempotency-key" },
   // Requisição HTTP das automações: a chave vai a um TERCEIRO; sai como UUID derivado da identidade do efeito
   // (`chaveExterna`), estável entre tentativas — nem aleatória (deduplicaria nada) nem a chave interna em JSON.
   { arquivo: "app/api/v1/admin/tenants/route.ts", fronteira: "api.idempotency-key", papel: "validador" },

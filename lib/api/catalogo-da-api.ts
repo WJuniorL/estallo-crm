@@ -490,8 +490,8 @@ export const GRUPOS: readonly {
           {
             nome: "type",
             local: "corpo",
-            tipo: "string",
-            descricao: "text (padrão), image, video, audio, document, contact ou template.",
+            tipo: "text | image | video | audio | document | contact | template",
+            descricao: "Tipo da mensagem. Sem este campo, vale text.",
           },
           {
             nome: "body",

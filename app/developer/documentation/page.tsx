@@ -118,8 +118,8 @@ function Tabela({
       role="region"
       aria-label={colunas.join(", ")}
     >
-      <table className="w-full min-w-[560px] text-left text-[13px] leading-5">
-        <thead className="border-b text-muted-foreground">
+      <table className="w-full text-left text-[13px] leading-5 max-sm:block sm:min-w-[560px]">
+        <thead className="border-b text-muted-foreground max-sm:sr-only">
           <tr>
             {colunas.map((coluna) => (
               <th key={coluna} scope="col" className="px-4 py-2.5 font-medium whitespace-nowrap">
@@ -128,11 +128,15 @@ function Tabela({
             ))}
           </tr>
         </thead>
-        <tbody className="divide-y">
+        <tbody className="divide-y max-sm:block">
           {linhas.map((linha, i) => (
-            <tr key={i} className="align-top">
+            // No celular a linha vira um cartão: a descrição desce em vez de sumir para o lado.
+            <tr
+              key={i}
+              className="align-top max-sm:flex max-sm:flex-wrap max-sm:items-baseline max-sm:gap-x-3 max-sm:gap-y-1 max-sm:px-4 max-sm:py-3"
+            >
               {linha.map((celula, j) => (
-                <td key={j} className="px-4 py-2.5">
+                <td key={j} className="max-sm:last:basis-full sm:px-4 sm:py-2.5">
                   {celula}
                 </td>
               ))}

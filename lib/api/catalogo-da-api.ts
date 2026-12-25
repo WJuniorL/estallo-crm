@@ -85,6 +85,11 @@ const LIMITE_DO_PLANO = {
   codigo: "plan_limit_reached",
   quando: "O valor pedido passa do limite do plano da empresa.",
 };
+const NOME_REPETIDO = {
+  status: 409,
+  codigo: "conflict",
+  quando: "Já existe um agente com este nome.",
+};
 const CHAVE_REPETIDA = [
   {
     status: 409,
@@ -758,7 +763,7 @@ export const GRUPOS: readonly {
             },
           },
         },
-        erros: [LIMITE_DO_PLANO, CORPO_INVALIDO],
+        erros: [NOME_REPETIDO, LIMITE_DO_PLANO, CORPO_INVALIDO],
       },
       {
         id: "ver-agente",
@@ -827,6 +832,7 @@ export const GRUPOS: readonly {
             codigo: "state_conflict",
             quando: "As instruções de um agente publicado só mudam por uma nova versão.",
           },
+          NOME_REPETIDO,
           LIMITE_DO_PLANO,
           CORPO_INVALIDO,
         ],
@@ -1010,6 +1016,31 @@ export const GRUPOS: readonly {
             status: 422,
             codigo: "channel_session_not_found",
             quando: "A versão não tem um número de atendimento válido.",
+          },
+          {
+            status: 422,
+            codigo: "agent_archived",
+            quando: "O agente está arquivado.",
+          },
+          {
+            status: 422,
+            codigo: "version_invalid_state",
+            quando: "A versão já está publicada ou foi descartada.",
+          },
+          {
+            status: 422,
+            codigo: "channel_session_offline",
+            quando: "O número de atendimento da versão está desconectado.",
+          },
+          {
+            status: 422,
+            codigo: "tool_id_invalid",
+            quando: "A versão usa uma ferramenta que não existe mais.",
+          },
+          {
+            status: 422,
+            codigo: "credential_missing",
+            quando: "A inteligência artificial está indisponível no momento. Tente mais tarde.",
           },
           CORPO_INVALIDO,
         ],

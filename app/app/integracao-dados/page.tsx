@@ -13,6 +13,7 @@
 import { redirect } from "next/navigation";
 
 import { ListaDeConexoes } from "./_components/ListaDeConexoes";
+import { PaginaDeConfiguracao } from "@/components/configuracoes/PaginaDeConfiguracao";
 import type { ConexaoExternaRow } from "@/hooks/external-db/useConexoesExternas";
 import { requireAuth, resolveActiveOrg } from "@/lib/auth/server";
 import { ROLE_RANK } from "@/lib/auth/types";
@@ -43,17 +44,14 @@ export default async function IntegracaoDeDadosPage() {
     (user.is_platform_admin && !user.support) || ROLE_RANK[activeOrg.role] >= ROLE_RANK.admin;
 
   return (
-    <div className="flex h-full flex-col gap-6 overflow-y-auto p-6">
-      <header>
-        <h1 className="es-page-title">{traduzir("Dados externos", idioma)}</h1>
-        <p className="max-w-2xl text-sm text-muted-foreground">
-          {traduzir(
-            "Conecte o banco de dados de outro sistema (outro CRM, um ERP, uma planilha em PostgreSQL) e o agente passa a consultá-lo em tempo real. A conexão é só de leitura: o agente nunca altera o banco de origem.",
-            idioma,
-          )}
-        </p>
-      </header>
+    <PaginaDeConfiguracao
+      titulo={traduzir("Dados externos", idioma)}
+      descricao={traduzir(
+        "Conecte o banco de dados de outro sistema (outro CRM, um ERP, uma planilha em PostgreSQL) e o agente passa a consultá-lo em tempo real. A conexão é só de leitura: o agente nunca altera o banco de origem.",
+        idioma,
+      )}
+    >
       <ListaDeConexoes initialData={conexoes} canWrite={canWrite} />
-    </div>
+    </PaginaDeConfiguracao>
   );
 }

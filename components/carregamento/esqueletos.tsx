@@ -75,7 +75,7 @@ export function EsqueletoDeFormulario() {
 /** Página de configuração com índice de seções (`PaginaDeConfiguracao`). */
 export function EsqueletoDeConfiguracao({ secoes = 4 }: { secoes?: number }) {
   return (
-    <Moldura className={cn("mx-auto", secoes ? "max-w-[1040px]" : "max-w-[760px]")}>
+    <Moldura className="mx-auto max-w-[1040px]">
       <Cabecalho />
       <div className={cn("grid gap-5 md:gap-8", secoes > 0 && "md:grid-cols-[208px_minmax(0,1fr)]")}>
         {secoes > 0 && (
@@ -189,7 +189,7 @@ export function EsqueletoDeConversas() {
 /** Plano e cobrança: o plano atual, o uso e a vitrine de três planos. */
 export function EsqueletoDoPlano() {
   return (
-    <Moldura className="mx-auto max-w-6xl">
+    <Moldura className="mx-auto max-w-[1040px]">
       <Cabecalho />
       <Skeleton className="h-44 w-full" />
       <Skeleton className="h-52 w-full" />

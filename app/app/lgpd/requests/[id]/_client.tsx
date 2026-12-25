@@ -6,6 +6,7 @@ import Link from "next/link";
 import { format } from "date-fns";
 import { useT } from "@/hooks/i18n/useT";
 import { CaretLeft } from "@/lib/ui/icons";
+import { CaminhoDeVolta } from "@/components/configuracoes/PaginaDeConfiguracao";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -49,7 +50,9 @@ const STATUS_VARIANT: Record<
   pending_review: "secondary",
 };
 
-export function LgpdRequestDetail({ id, hrefDaLista = "/app/lgpd/requests" }: Props) {
+const LISTA_NO_APP = "/app/lgpd/requests";
+
+export function LgpdRequestDetail({ id, hrefDaLista = LISTA_NO_APP }: Props) {
   const localeDaData = useLocaleDeData();
   const t = useT();
   const { data, isLoading, error } = useLgpdRequest(id);
@@ -84,15 +87,17 @@ export function LgpdRequestDetail({ id, hrefDaLista = "/app/lgpd/requests" }: Pr
     <div className="flex flex-col gap-6">
       {/* Header */}
       <div className="flex flex-col gap-1">
-        <div className="flex items-center gap-2">
-          <Button variant="ghost" size="sm" asChild className="-ml-2 gap-1 text-muted-foreground">
+        {hrefDaLista === LISTA_NO_APP ? (
+          <CaminhoDeVolta acima={{ href: hrefDaLista, rotulo: t("Solicitações") }} />
+        ) : (
+          // Conta suspensa: a central de Configurações não abre, só a lista do próprio hub.
+          <Button variant="ghost" size="sm" asChild className="-ml-2 gap-1 self-start text-muted-foreground">
             <Link href={hrefDaLista}>
               <CaretLeft size={14} aria-hidden />
               {t("Solicitações")}
             </Link>
           </Button>
-        </div>
-
+        )}
         <div className="flex flex-wrap items-center gap-3">
           <h1 className="text-xl font-semibold tracking-tight font-mono">
             #{shortId}

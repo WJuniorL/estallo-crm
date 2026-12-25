@@ -1,5 +1,5 @@
 import { renderToStaticMarkup } from "react-dom/server";
-import { beforeEach, describe, expect, it, vi } from "vitest";
+import { beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 
 /**
  * A TELA DE NOTIFICAÇÕES CONTA A VERDADE SOBRE A INSTALAÇÃO — nos DOIS estados.
@@ -56,6 +56,10 @@ const vapidPronto = vi.hoisted(() => vi.fn<() => boolean>());
 // árvore do servidor sem o QueryClientProvider que o app tem no layout. O que
 // este arquivo mede é o texto sobre Push; a seção de sons tem teste próprio.
 vi.mock("@/app/app/settings/notifications/_sons", () => ({ SonsDosAvisos: () => null }));
+vi.mock("next/navigation", () => ({
+  usePathname: () => "/app/settings/notifications",
+  useSearchParams: () => new URLSearchParams(),
+}));
 vi.mock("@/lib/notifications/vapid", () => ({ vapidPronto }));
 vi.mock("@/lib/email/roteador", () => ({ emailConfigurado: vi.fn().mockResolvedValue(true) }));
 vi.mock("@/lib/auth/server", () => ({ requireAuth: vi.fn().mockResolvedValue({}) }));
@@ -72,6 +76,11 @@ async function telaCom(chaves: boolean): Promise<string> {
 }
 
 describe("tela de Notificações — o que ela afirma sobre esta instalação", () => {
+  // A primeira carga traz a biblioteca de ícones da moldura (segundos, sob carga): fora do prazo dos casos.
+  beforeAll(async () => {
+    await import("@/app/app/settings/notifications/page");
+  }, 60_000);
+
   beforeEach(() => {
     vi.clearAllMocks();
     vi.resetModules();

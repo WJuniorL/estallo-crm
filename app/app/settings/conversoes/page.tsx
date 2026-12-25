@@ -34,6 +34,7 @@ import { listarLinks, metricasLinks } from "@/lib/plataformas-de-anuncio/rastrei
 import { ScriptDoSite } from "./_scriptDoSite";
 import { redirect } from "next/navigation";
 
+import { PaginaDeConfiguracao } from "@/components/configuracoes/PaginaDeConfiguracao";
 import { requireAuth, resolveActiveOrg } from "@/lib/auth/server";
 import { ROLE_RANK } from "@/lib/auth/types";
 import {
@@ -236,16 +237,12 @@ export default async function ConversoesPage({
   )}`;
 
   return (
-    <div className="flex h-full flex-col gap-6 overflow-y-auto p-6">
-      <header>
-        <h1 className="es-page-title">{t("Conversões")}</h1>
-        <p className="max-w-2xl text-sm text-muted-foreground">
-          {t(
-            "Quando um lead vindo de anúncio é marcado como ganho, o valor da venda é enviado à plataforma de anúncios. Esse retorno ensina o anúncio a buscar mais pessoas parecidas com quem comprou.",
-          )}
-        </p>
-      </header>
-
+    <PaginaDeConfiguracao
+      titulo={t("Conversões")}
+      descricao={t(
+        "Quando um lead vindo de anúncio é marcado como ganho, o valor da venda é enviado à plataforma de anúncios. Esse retorno ensina o anúncio a buscar mais pessoas parecidas com quem comprou.",
+      )}
+    >
       <nav className="flex gap-1 border-b" aria-label={t("Seções de conversões")}>
         {(
           [
@@ -569,6 +566,6 @@ export default async function ConversoesPage({
           </section>
         </>
       )}
-    </div>
+    </PaginaDeConfiguracao>
   );
 }

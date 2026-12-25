@@ -12,6 +12,7 @@
 import { notFound, redirect } from "next/navigation";
 
 import { ExploradorDeDados } from "./_components/ExploradorDeDados";
+import { CaminhoDeVolta } from "@/components/configuracoes/PaginaDeConfiguracao";
 import { requireAuth, resolveActiveOrg } from "@/lib/auth/server";
 import { traduzir } from "@/lib/i18n/dicionario";
 import { createClient } from "@/lib/supabase/server";
@@ -47,8 +48,11 @@ export default async function ConexaoExternaPage({ params }: { params: Promise<{
   };
 
   return (
-    <div className="flex h-full min-h-0 flex-col gap-4 p-6">
+    <div className="flex h-full min-h-0 flex-col gap-4">
       <header>
+        <CaminhoDeVolta
+          acima={{ href: "/app/integracao-dados", rotulo: traduzir("Dados externos", idioma) }}
+        />
         <h1 className="es-page-title">{conexao.label}</h1>
         <p className="text-sm text-muted-foreground">
           {conexao.host}:{conexao.port}/{conexao.database_name} · {conexao.username} ·{" "}

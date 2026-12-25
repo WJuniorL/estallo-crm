@@ -6,7 +6,8 @@
  *  - a foto enviada toma o lugar das iniciais no menu da conta, e sai de novo;
  *  - o menu do usuário destaca a opção sob o mouse nos dois temas;
  *  - a lista de API Tokens não mostra as chaves internas dos agentes;
- *  - a tela de marca não existe mais.
+ *  - a tela de marca não existe mais;
+ *  - toda página tem o caminho de volta e a mesma largura.
  *
  * Pré-requisito: `.e2e-creds.json` (scripts/seed-e2e-credentials.ts).
  */
@@ -16,6 +17,7 @@ import * as path from "node:path";
 
 import { createClient } from "@supabase/supabase-js";
 
+import { CHAVE_DO_MODULO } from "../../lib/instalacao/modulos";
 import { credenciaisSupabaseDeTeste } from "../../scripts/lib/env-de-teste";
 import { lerCreds, loginComoAdmin } from "./helpers/login-admin";
 import { expect, test, type Page } from "./helpers/test";
@@ -28,7 +30,10 @@ const db = createClient(url, serviceRole, { auth: { persistSession: false } });
 
 let creds = lerCreds() as ReturnType<typeof lerCreds> & { org_id: string };
 const NUMERO = `Loja Centro ${Date.now().toString(36)}`;
+const MODULO = CHAVE_DO_MODULO.banco_externo;
 let canal = "";
+let pessoa = "";
+let moduloAntes: string | null | undefined;
 const tokens: string[] = [];
 
 test.describe.configure({ mode: "serial", timeout: 120_000 });
@@ -60,6 +65,14 @@ test.beforeAll(async () => {
     .limit(1)
     .single();
   if (dono.error) throw dono.error;
+  pessoa = dono.data.user_id;
+
+  // "Dados externos" é módulo da instalação, desligado por padrão: ligado só durante esta spec.
+  const antes = await db.from("platform_config").select("valor").eq("chave", MODULO).maybeSingle();
+  if (antes.error) throw antes.error;
+  moduloAntes = antes.data?.valor;
+  const ligar = await db.from("platform_config").upsert({ chave: MODULO, valor: "ligado" });
+  if (ligar.error) throw ligar.error;
 
   for (const nome of ["Site da empresa", `agent-run:${randomUUID()}`]) {
     const { data: token, error: falha } = await db
@@ -82,6 +95,8 @@ test.beforeAll(async () => {
 test.afterAll(async () => {
   if (canal) await db.from("channel_sessions").delete().eq("id", canal);
   if (tokens.length) await db.from("api_tokens").delete().in("id", tokens);
+  if (moduloAntes === undefined) await db.from("platform_config").delete().eq("chave", MODULO);
+  else await db.from("platform_config").update({ valor: moduloAntes }).eq("chave", MODULO);
 });
 
 test("o índice abre uma seção por vez, o endereço guarda e o digitado continua lá", async ({ page }) => {
@@ -182,7 +197,62 @@ test("a tela de marca não existe mais", async ({ page }) => {
   await expect(page.locator('main a[href*="marca"]')).toHaveCount(0);
 });
 
-test("retrato das cinco páginas nos dois temas e no celular", async ({ page }) => {
+test("toda página de ajuste tem o caminho de volta e as mesmas margens", async ({ page }) => {
+  await entrar(page);
+  await page.setViewportSize({ width: 1440, height: 900 });
+  const paginas = [
+    ["organizacao", "/app/settings/tenant"],
+    ["plano", "/app/settings/billing"],
+    ["equipe", "/app/team"],
+    ["departamentos", "/app/team/departments"],
+    ["convidar", "/app/team/invite"],
+    ["permissoes", `/app/team/${pessoa}/permissions`],
+    ["perfil", "/app/settings/profile"],
+    ["seguranca", "/app/settings/security"],
+    ["notificacoes", "/app/settings/notifications"],
+    ["lgpd", "/app/lgpd/requests"],
+    ["tokens", "/app/settings/api-tokens"],
+    ["dados-externos", "/app/integracao-dados"],
+    ["recursos", "/app/settings/recursos"],
+    ["automacoes", "/app/settings/automacoes"],
+    ["conversoes", "/app/settings/conversoes"],
+    ["meta-ads", "/app/settings/meta-ads"],
+  ] as const;
+  const margens: Record<string, string> = {};
+  for (const [nome, rota] of paginas) {
+    await page.goto(rota);
+    const titulo = page.getByRole("heading", { level: 1 });
+    await expect(titulo).toBeVisible();
+    await expect(page.locator("main [data-esqueleto]")).toHaveCount(0);
+    await expect(
+      page.getByRole("navigation", { name: "Caminho" }).getByRole("link", { name: "Configurações" }),
+      `${nome} sem o caminho de volta`,
+    ).toHaveAttribute("href", /^\/app\/settings(\?aba=\w+)?$/);
+    // Tela larga pega largura máxima diferente; tela estreita pega margem interna a mais.
+    const medir = () =>
+      titulo.evaluate((h1) => {
+        const r = h1.closest("header")!.parentElement!.getBoundingClientRect();
+        return `${Math.round(r.left)}–${Math.round(r.right)}`;
+      });
+    margens[nome] = await medir();
+    await page.setViewportSize({ width: 390, height: 900 });
+    margens[nome] += ` | ${await medir()}`;
+    await page.setViewportSize({ width: 1440, height: 900 });
+    // As demais já saem no retrato, nos dois temas e no celular.
+    if (["departamentos", "convidar", "permissoes", "automacoes", "conversoes", "meta-ads"].includes(nome)) {
+      await page.screenshot({ path: path.join(EVIDENCIA, `margens-${nome}.png`), fullPage: true });
+    }
+  }
+  expect(margens).toEqual(Object.fromEntries(paginas.map(([n]) => [n, margens.organizacao])));
+  // Página filha: volta para a de cima e para a central.
+  await page.goto("/app/team/invite");
+  await page.getByRole("navigation", { name: "Caminho" }).getByRole("link", { name: "Equipe" }).click();
+  await page.waitForURL("**/app/team");
+  await page.getByRole("navigation", { name: "Caminho" }).getByRole("link", { name: "Configurações" }).click();
+  await page.waitForURL(/\/app\/settings$/);
+});
+
+test("retrato das páginas nos dois temas e no celular", async ({ page }) => {
   await entrar(page);
   const paginas = [
     ["organizacao", "/app/settings/tenant"],
@@ -190,6 +260,12 @@ test("retrato das cinco páginas nos dois temas e no celular", async ({ page }) 
     ["perfil", "/app/settings/profile"],
     ["tokens", "/app/settings/api-tokens"],
     ["recursos", "/app/settings/recursos"],
+    ["plano", "/app/settings/billing"],
+    ["equipe", "/app/team"],
+    ["seguranca", "/app/settings/security"],
+    ["notificacoes", "/app/settings/notifications"],
+    ["lgpd", "/app/lgpd/requests"],
+    ["dados-externos", "/app/integracao-dados"],
   ] as const;
   for (const [vista, largura, tema] of [
     ["claro", 1440, "light"],

@@ -4,6 +4,7 @@ import { Carregando } from "@/components/carregamento/Carregando";
 import Link from "next/link";
 import { useState } from "react";
 
+import { PaginaDeConfiguracao } from "@/components/configuracoes/PaginaDeConfiguracao";
 import { EditorDePermissoes } from "@/components/team/EditorDePermissoes";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -39,8 +40,8 @@ export function PermissoesDaPessoaClient({ userId }: { userId: string }) {
   const membro = membros?.data?.find((m) => m.user_id === userId);
   const nome = membro?.full_name ?? membro?.email ?? t("Pessoa");
 
-  if (isLoading) return <Carregando rotulo={t("Carregando…")} className="p-6" />;
-  if (isError || !data) return <p className="p-6 text-sm text-destructive">{t("Não foi possível carregar as permissões.")}</p>;
+  if (isLoading) return <Carregando rotulo={t("Carregando…")} />;
+  if (isError || !data) return <p className="text-sm text-destructive">{t("Não foi possível carregar as permissões.")}</p>;
 
   const admin = data.role === "admin";
   const depEscolhido = deps?.find((d) => d.id === depId) ?? null;
@@ -49,17 +50,15 @@ export function PermissoesDaPessoaClient({ userId }: { userId: string }) {
   const temAjuste = Object.keys(ajuste).length > 0;
 
   return (
-    <div className="flex flex-col gap-6 p-4 sm:p-6">
-      <header className="flex flex-col gap-1">
-        <p className="text-sm text-muted-foreground">
-          <Link href="/app/team" className="underline-offset-4 hover:underline">{t("Equipe")}</Link> › {nome}
-        </p>
-        <h1 className="es-page-title">{t("Permissões")}</h1>
-        <p className="text-sm text-muted-foreground">
-          {t("Papel")}: <Badge variant="secondary">{t(rotuloDoPapel(data.role))}</Badge>
-        </p>
-      </header>
-
+    <PaginaDeConfiguracao
+      acima={{ href: "/app/team", rotulo: t("Equipe") }}
+      titulo={t("Permissões")}
+      descricao={
+        <>
+          {nome} · {t("Papel")}: <Badge variant="secondary">{t(rotuloDoPapel(data.role))}</Badge>
+        </>
+      }
+    >
       {admin ? (
         <div className="rounded-md border bg-muted/40 p-4 text-sm">
           {t("Administradores têm acesso total. Departamento e ajustes não se aplicam a quem tem esse papel.")}
@@ -113,6 +112,6 @@ export function PermissoesDaPessoaClient({ userId }: { userId: string }) {
           {t("Salvar permissões")}
         </Button>
       </div>
-    </div>
+    </PaginaDeConfiguracao>
   );
 }

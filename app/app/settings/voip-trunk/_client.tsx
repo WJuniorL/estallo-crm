@@ -137,7 +137,7 @@ retry_interval=60`
     : null;
 
   return (
-    <div className="flex max-w-2xl flex-col gap-6">
+    <div className="flex flex-col gap-6">
       <Card>
         <CardHeader>
           <CardTitle>{t("Provedor SIP")}</CardTitle>

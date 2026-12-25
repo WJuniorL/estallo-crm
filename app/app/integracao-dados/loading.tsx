@@ -1,1 +1,1 @@
-export { EsqueletoDeCartoes as default } from "@/components/carregamento/esqueletos";
+export { EsqueletoDeConfiguracaoSimples as default } from "@/components/carregamento/esqueletos";

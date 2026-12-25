@@ -6,6 +6,7 @@ import { requireSupportWrite } from "@/lib/impersonate/support";
 import { randomUUID } from "node:crypto";
 import type { NextRequest } from "next/server";
 
+import { recusaReferenciaDeFora } from "@/lib/api/referencia-da-org";
 import { ok, fail, noContent } from "@/lib/api/wrappers";
 import { audit } from "@/lib/audit";
 import { requireRole } from "@/lib/auth/require-role";
@@ -61,6 +62,25 @@ export async function PATCH(req: NextRequest, ctx: RouteCtx): Promise<Response> 
   if (assinaturaObrigatoriaAusente(existing, parsed.data)) {
     return fail("signature_required", t("Configure a assinatura da fonte antes de autorizar IA. Para remover a assinatura, desligue primeiro a autorização de IA."), 422, { requestId });
   }
+
+  const deFora = await recusaReferenciaDeFora(
+    supabase,
+    activeOrg.orgId,
+    [
+      {
+        tabela: "crm_pipelines",
+        id: parsed.data.default_pipeline_id,
+        mensagem: t("Esse funil não existe aqui. Escolha um funil da sua empresa para receber os contatos."),
+      },
+      {
+        tabela: "crm_stages",
+        id: parsed.data.default_stage_id,
+        mensagem: t("Essa etapa não pertence ao funil escolhido. Escolha uma etapa do mesmo funil."),
+      },
+    ],
+    requestId,
+  );
+  if (deFora) return deFora;
 
   // secret plaintext do input vira secret_encrypted (migration 0041); a coluna
   // em claro não existe mais. `secret: null` remove o segredo da fonte.
@@ -135,7 +155,11 @@ export async function DELETE(_req: NextRequest, ctx: RouteCtx): Promise<Response
   if (fetchErr) return fail("internal_error", fetchErr.message, 500, { requestId });
   if (!existing) return fail("not_found", t("Fonte não encontrada."), 404, { requestId });
 
-  const { error: delErr } = await supabase.from("webhook_sources").delete().eq("id", id);
+  const { error: delErr } = await supabase
+    .from("webhook_sources")
+    .delete()
+    .eq("id", id)
+    .eq("organization_id", activeOrg.orgId);
   if (delErr) return fail("internal_error", delErr.message, 500, { requestId });
 
   void audit({

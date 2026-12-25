@@ -36,7 +36,7 @@ export async function PATCH(
     requestId,
     resource: "crm_leads",
     role: "agent",
-    scope: "mcp:write",
+    scope: ["mcp:write", "leads:write"],
   });
   if (!authz.ok) return authz.response;
   const { supabase, organizationId, actor, idioma } = authz;

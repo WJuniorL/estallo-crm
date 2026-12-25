@@ -12,6 +12,7 @@ import { resolveAuthDual, tetoDeEscritaDoToken } from "@/lib/api/auth-dual";
 import { ApiError } from "@/lib/api/types";
 import { audit } from "@/lib/audit";
 import { ok, fail } from "@/lib/api/wrappers";
+import { logger } from "@/lib/logger";
 import { openSharedContactConversation } from "@/lib/messaging/open-shared-contact-conversation";
 import { openConversationWithContactSchema, validateRequest } from "@/lib/schemas";
 import { minhaPermissao } from "@/lib/permissoes/servidor";
@@ -33,7 +34,7 @@ export async function POST(req: NextRequest): Promise<Response> {
     requestId,
     resource: "conversations",
     role: "agent",
-    scope: "mcp:write",
+    scope: ["mcp:write", "messages:write"],
   });
   if (!authz.ok) return authz.response;
   // Rota que aceita Bearer (PUBLIC_PATHS): sem estrangulamento a montante, o
@@ -97,6 +98,7 @@ export async function POST(req: NextRequest): Promise<Response> {
     if (msg === "contact_personal") {
       return fail("forbidden", t("Contato marcado como pessoal."), 403, { requestId });
     }
-    return fail("internal_error", msg, 500, { requestId });
+    logger.error("[open-with-contact] falhou", { requestId, detalhe: msg });
+    return fail("internal_error", t("Não foi possível abrir a conversa. Tente novamente."), 500, { requestId });
   }
 }

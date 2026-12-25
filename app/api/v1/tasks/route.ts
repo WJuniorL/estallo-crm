@@ -27,6 +27,7 @@ import { randomUUID } from "node:crypto";
 import { type NextRequest } from "next/server";
 import { z } from "zod";
 
+import { recusaReferenciaDeFora } from "@/lib/api/referencia-da-org";
 import { ok, fail } from "@/lib/api/wrappers";
 import { audit, isServiceRoleConfigured } from "@/lib/audit";
 import { requireRole } from "@/lib/auth/require-role";
@@ -165,6 +166,18 @@ export async function POST(req: NextRequest): Promise<Response> {
   }
 
   const supabase = await createClient();
+  const vinculoInvalido = t("O lead ou contato vinculado não existe.");
+  const deFora = await recusaReferenciaDeFora(
+    supabase,
+    authz.org.orgId,
+    [
+      { tabela: "crm_leads", id: parsed.data.lead_id, mensagem: vinculoInvalido },
+      { tabela: "contacts", id: parsed.data.contact_id, mensagem: vinculoInvalido },
+    ],
+    requestId,
+  );
+  if (deFora) return deFora;
+
   const { data, error } = await supabase
     .from("crm_tasks")
     .insert({
@@ -176,7 +189,7 @@ export async function POST(req: NextRequest): Promise<Response> {
     .single();
 
   if (error) {
-    // 23503 = lead ou contato de outra organização (ou apagado no meio). A
+    // 23503 = lead ou contato apagado no meio (o de outra empresa já parou acima). A
     // recusa nomeia o campo porque quem lê é quem escolheu na tela.
     if (error.code === "23503") {
       return fail("validation_failed", t("O lead ou contato vinculado não existe."), 422, {

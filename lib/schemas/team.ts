@@ -6,6 +6,9 @@
  * with the DB constraint when adding/removing roles.
  */
 import { z } from "zod";
+
+import { PREFIXO_DA_CHAVE_DE_EXECUCAO } from "@/lib/ai/runtime/prefixo-da-chave";
+import { ESCOPOS_ACEITOS } from "@/lib/api/escopos";
 import { interfaceSettingsSchema, interfaceTemDestino } from "@/lib/navigation/interface";
 
 export const ROLES = ["viewer", "agent", "manager", "admin"] as const;
@@ -41,8 +44,22 @@ export const changeRoleSchema = z.object({
 export type ChangeRoleInput = z.infer<typeof changeRoleSchema>;
 
 export const createApiTokenSchema = z.object({
-  name: z.string().min(2).max(100),
-  scopes: z.array(z.string()).min(1),
+  name: z
+    .string()
+    .trim()
+    .min(2)
+    .max(100)
+    // A listagem esconde as chaves com este prefixo: uma chave da empresa com ele nasceria invisível.
+    .refine((nome) => !nome.startsWith(PREFIXO_DA_CHAVE_DE_EXECUCAO), {
+      message: "Escolha outro nome: este início é reservado ao sistema.",
+    }),
+  scopes: z
+    .array(z.enum(ESCOPOS_ACEITOS))
+    .min(1)
+    .max(ESCOPOS_ACEITOS.length)
+    .refine((escopos) => escopos.some((escopo) => !escopo.startsWith("role:")), {
+      message: "Marque ao menos uma permissão.",
+    }),
   expires_in_days: z.coerce.number().int().min(1).max(365).optional(),
 });
 export type CreateApiTokenInput = z.infer<typeof createApiTokenSchema>;

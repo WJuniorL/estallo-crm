@@ -36,6 +36,9 @@ const TETO_POR_OUTRO_CAMINHO: Record<string, string> = {
   // #1491: o teto de `/messages` nasceu antes do helper e chama `checkRateLimit`
   // direto, com os mesmos números (por token e por organização).
   "app/api/v1/messages/route.ts": "checkRateLimit",
+  // Só o GET aceita Bearer: leitura já é contada dentro do próprio `resolveAuthDual`
+  // (`TETO_REST_POR_TOKEN`, provado em `lib/api/auth-dual.test.ts`).
+  "app/api/v1/contacts/route.ts": "resolveAuthDual",
 };
 
 // O que se cobra é o PAR chamada + `return`, não o nome das variáveis: a

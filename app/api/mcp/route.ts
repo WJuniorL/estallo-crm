@@ -16,6 +16,7 @@ import { WebStandardStreamableHTTPServerTransport } from "@modelcontextprotocol/
 import { createMcpServer } from "@/lib/mcp/server";
 import { McpAuthError, validateBearerToken } from "@/lib/mcp/auth";
 import { modulosLigados } from "@/lib/instalacao/modulos";
+import { logger } from "@/lib/logger";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { capacidadesDaOrganizacao } from "@/lib/organizacao/capacidades";
 import { chaveDaRequisicao } from "@/lib/api/idempotency";
@@ -39,6 +40,17 @@ function jsonRpcError(code: number, message: string, status: number): Response {
   );
 }
 
+/** A causa vai para o log; quem chamou recebe o id para citar ao suporte. */
+function falhaInterna(err: unknown, requestId: string): Response {
+  logger.error("[mcp] falha interna", {
+    requestId,
+    detalhe: err instanceof Error ? err.message : String(err),
+  });
+  const res = jsonRpcError(-32603, "Internal error.", 500);
+  res.headers.set("X-Request-Id", requestId);
+  return res;
+}
+
 async function handle(req: NextRequest): Promise<Response> {
   const requestId = randomUUID();
   let auth;
@@ -50,8 +62,7 @@ async function handle(req: NextRequest): Promise<Response> {
     if (err instanceof McpAuthError) {
       return jsonRpcError(err.mcpCode, err.message, err.httpStatus);
     }
-    const msg = err instanceof Error ? err.message : "auth_failed";
-    return jsonRpcError(-32603, msg, 500);
+    return falhaInterna(err, requestId);
   }
 
   const idempotencyKey = chaveDaRequisicao(req);
@@ -75,8 +86,7 @@ async function handle(req: NextRequest): Promise<Response> {
     response.headers.set("X-Request-Id", requestId);
     return response;
   } catch (err) {
-    const msg = err instanceof Error ? err.message : "transport_error";
-    return jsonRpcError(-32603, msg, 500);
+    return falhaInterna(err, requestId);
   }
 }
 

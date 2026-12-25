@@ -10,6 +10,7 @@ import { requireSupportWrite } from "@/lib/impersonate/support";
 import { randomUUID } from "node:crypto";
 import type { NextRequest } from "next/server";
 
+import { recusaReferenciaDeFora } from "@/lib/api/referencia-da-org";
 import { ok, fail } from "@/lib/api/wrappers";
 import { ApiError } from "@/lib/api/types";
 import { audit } from "@/lib/audit";
@@ -81,6 +82,14 @@ export async function POST(req: NextRequest): Promise<Response> {
   }
 
   const supabase = await createClient();
+  const deFora = await recusaReferenciaDeFora(
+    supabase,
+    activeOrg.orgId,
+    [{ tabela: "ai_agents", id: input.default_ai_agent_id, mensagem: "O agente escolhido não existe nesta organização." }],
+    requestId,
+  );
+  if (deFora) return deFora;
+
   const { data: row, error } = await supabase
     .from("phone_numbers")
     .insert({

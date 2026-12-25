@@ -30,6 +30,7 @@ import { type NextRequest } from "next/server";
 import { checkRateLimit } from "@/lib/ai/dispatcher/rate-limit";
 import type { Actor } from "@/lib/api/handlers/types";
 import { fail } from "@/lib/api/wrappers";
+import { TOKEN_FAILURE_LIMITS } from "@/lib/auth/rate-limit";
 import { requireRole } from "@/lib/auth/require-role";
 import type { Role } from "@/lib/auth/types";
 import type { Idioma } from "@/lib/i18n/idiomas";
@@ -40,7 +41,12 @@ import {
   extractBearer,
   validateBearerToken,
 } from "@/lib/mcp/auth";
-import { JANELA_SEGUNDOS, TETO_DE_ESCRITA, TETO_POR_ORGANIZACAO } from "@/lib/mcp/rate-limit";
+import {
+  JANELA_SEGUNDOS,
+  TETO_DE_ESCRITA,
+  TETO_POR_ORGANIZACAO,
+  TETO_REST_POR_TOKEN,
+} from "@/lib/mcp/rate-limit";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { createClient } from "@/lib/supabase/server";
 
@@ -75,8 +81,11 @@ export interface AuthDualOptions {
   resource: string;
   /** Rank mínimo exigido nos DOIS modos (salvo `tokenRole`). */
   role: Role;
-  /** Scope exigido do token. Rotas de escrita usam `mcp:write`. */
-  scope: string;
+  /**
+   * Scope exigido do token. Rotas de escrita usam `mcp:write`. Com uma lista, basta UM deles:
+   * o amplo ou o da área (`leads:write`), para a chave poder nascer com o mínimo necessário.
+   */
+  scope: string | readonly string[];
   /**
    * Rank mínimo do TOKEN, quando a tool MCP da mesma escrita exige mais que a
    * sessão. Sem isto a rota REST vira atalho: o token que leva 403 pela tool
@@ -84,6 +93,8 @@ export interface AuthDualOptions {
    */
   tokenRole?: Role;
 }
+
+const CODIGO_POR_STATUS: Record<number, string> = { 401: "unauthenticated", 429: "rate_limited" };
 
 /**
  * Aceita sessão OU token de servidor, devolvendo sempre a mesma forma para o
@@ -104,10 +115,15 @@ export async function resolveAuthDual(
         return {
           ok: false,
           response: fail(
-            err.codigo ?? (err.httpStatus === 401 ? "unauthenticated" : "forbidden"),
+            err.codigo ?? CODIGO_POR_STATUS[err.httpStatus] ?? "forbidden",
             err.message,
             err.httpStatus,
-            { requestId },
+            {
+              requestId,
+              ...(err.httpStatus === 429
+                ? { headers: { "Retry-After": String(TOKEN_FAILURE_LIMITS.windowSec) } }
+                : {}),
+            },
           ),
         };
       }
@@ -126,6 +142,10 @@ export async function resolveAuthDual(
       }
       throw err;
     }
+
+    // Antes de qualquer consulta da rota. As de escrita ainda somam o teto próprio, menor.
+    const barrado = await tetoDoToken("api", TETO_REST_POR_TOKEN, auth, requestId);
+    if (barrado) return { ok: false, response: barrado };
 
     // organization_id vem do TOKEN (fonte confiável), nunca do cliente.
     return {
@@ -170,27 +190,39 @@ export async function tetoDeEscritaDoToken(
 ): Promise<Response | null> {
   if (authz.via !== "token") return null;
   const { actor, organizationId } = authz;
-  const tokenId = actor.type === "ai_agent" ? (actor.api_token_id ?? actor.id) : actor.id;
+  const apiTokenId = actor.type === "ai_agent" ? (actor.api_token_id ?? actor.id) : actor.id;
+  return tetoDoToken(recurso, TETO_DE_ESCRITA, { apiTokenId, organizationId }, requestId);
+}
 
+async function tetoDoToken(
+  recurso: string,
+  porToken: number,
+  { apiTokenId, organizationId }: { apiTokenId: string; organizationId: string },
+  requestId: string,
+): Promise<Response | null> {
   // Sequencial de propósito: `checkRateLimit` INCREMENTA ao consultar, e a
   // chamada já recusada pelo teto do token não deve gastar a cota da org.
-  const teto = await checkRateLimit(`${recurso}:tok:${tokenId}`, TETO_DE_ESCRITA, JANELA_SEGUNDOS);
-  if (!teto.allowed) {
-    return fail("rate_limited", "Too many requests.", 429, {
-      requestId,
-      headers: { "Retry-After": String(JANELA_SEGUNDOS) },
-    });
-  }
+  const teto = await checkRateLimit(`${recurso}:tok:${apiTokenId}`, porToken, JANELA_SEGUNDOS);
+  if (!teto.allowed) return excedeu("Too many requests.", porToken, requestId);
+
   const tetoOrg = await checkRateLimit(
     `${recurso}:org:${organizationId}`,
     TETO_POR_ORGANIZACAO,
     JANELA_SEGUNDOS,
   );
   if (!tetoOrg.allowed) {
-    return fail("rate_limited", "Too many requests for organization.", 429, {
-      requestId,
-      headers: { "Retry-After": String(JANELA_SEGUNDOS) },
-    });
+    return excedeu("Too many requests for organization.", TETO_POR_ORGANIZACAO, requestId);
   }
   return null;
+}
+
+function excedeu(mensagem: string, limite: number, requestId: string): Response {
+  return fail("rate_limited", mensagem, 429, {
+    requestId,
+    headers: {
+      "Retry-After": String(JANELA_SEGUNDOS),
+      "X-RateLimit-Limit": String(limite),
+      "X-RateLimit-Remaining": "0",
+    },
+  });
 }

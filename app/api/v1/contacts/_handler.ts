@@ -37,6 +37,15 @@ type SB = SupabaseClient;
 const SELECT_COLS =
   "id, organization_id, name, display_name, email, email_normalized, phone_number, cpf_hash, birthdate, is_blocked, blocked_reason, is_personal, is_anonymized, anonymized_at, is_merged_into, merged_at, consent, tags, source, source_metadata, custom_fields, created_at, updated_at, last_activity_at, first_service_at, won_total_cents, won_avg_cents, last_won_at";
 
+/** Resumo SHA-256 sem sal: com 10^11 CPFs possíveis, dá para refazer a conta. Só o servidor lê. */
+const SELECT_PUBLICO = SELECT_COLS.replace("cpf_hash, ", "");
+
+function semHashDoCpf<T extends Contact>({ cpf_hash: _hash, ...publico }: T): Omit<T, "cpf_hash"> {
+  return publico;
+}
+
+const UUID_RX = /^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i;
+
 interface CursorPayload {
   // número nas colunas de ganho (bigint); `0` é um valor, não ausência.
   sort: string | number | null;
@@ -53,9 +62,11 @@ function decodeCursor(raw: string): CursorPayload | null {
       last_activity_at?: string | null;
       created_at?: string | null;
     };
-    if (typeof parsed.id !== "string") return null;
+    // O cursor volta do cliente e entra no `.or()` do PostgREST: o id é uuid e o valor vai entre aspas no filtro.
+    if (!UUID_RX.test(parsed.id)) return null;
     // Cursores legados (só created_at) ou do formato anterior (last_activity_at).
     const sort = parsed.sort ?? parsed.last_activity_at ?? parsed.created_at ?? null;
+    if (sort !== null && typeof sort !== "string" && !Number.isFinite(sort)) return null;
     return { sort, id: parsed.id };
   } catch {
     return null;
@@ -132,7 +143,7 @@ export async function listContactsHandler(
 
   let query = supabase
     .from("contacts")
-    .select(SELECT_COLS)
+    .select(SELECT_PUBLICO)
     .eq("organization_id", ctx.organization_id)
     // O placeholder de GRUPO (`kind='whatsapp_group'`) não é uma pessoa da
     // base: é o registro técnico que a conversa do grupo pendura para caber no
@@ -282,24 +293,26 @@ export async function listContactsHandler(
   if (q.pessoais) query = query.eq("is_personal", true);
   else query = query.eq("is_personal", false);
 
+  const cursorInvalido = () =>
+    new ApiError(
+      400,
+      "invalid_cursor",
+      undefined,
+      ctx.requestId,
+      traduzir("Cursor inválido.", ctx.idioma ?? "pt-BR"),
+    );
   if (q.cursor) {
     const c = decodeCursor(q.cursor);
-    if (!c) {
-      throw new ApiError(
-        400,
-        "invalid_cursor",
-        undefined,
-        ctx.requestId,
-        traduzir("Cursor inválido.", ctx.idioma ?? "pt-BR"),
-      );
-    }
+    if (!c) throw cursorInvalido();
     const op = asc ? "gt" : "lt";
     if (c.sort !== null) {
+      // Entre aspas: nome com vírgula ou parêntese é valor, nunca outra cláusula do filtro.
+      const valor = `"${String(c.sort).replace(/[\\"]/g, "\\$&")}"`;
       query = query.or(
         // `.is.null` por último: a ordenação põe os nulos DEPOIS dos valores nos dois sentidos, então
         // a página que termina na última linha com valor continua pelos nulos (sem isto, quem nunca
         // ganhou — a maioria — sumia ao ordenar por último ganho).
-        `${sortCol}.${op}.${c.sort},and(${sortCol}.eq.${c.sort},id.${op}.${c.id}),${sortCol}.is.null`,
+        `${sortCol}.${op}.${valor},and(${sortCol}.eq.${valor},id.${op}.${c.id}),${sortCol}.is.null`,
       );
     } else {
       // Página na região de sort NULL (nulls last): pagina só por id.
@@ -310,10 +323,12 @@ export async function listContactsHandler(
 
   const { data, error } = await query;
   if (error) {
+    // Cursor de uma ordenação usado em outra: data onde a coluna é número (22P02) e vice-versa (22007).
+    if (q.cursor && (error.code === "22P02" || error.code === "22007")) throw cursorInvalido();
     throw new ApiError(500, "internal_error", undefined, ctx.requestId, error.message);
   }
 
-  const rows = (data ?? []) as Contact[];
+  const rows = (data ?? []) as unknown as Contact[];
   const hasMore = rows.length > q.limit;
   const page = hasMore ? rows.slice(0, q.limit) : rows;
   const last = page[page.length - 1];
@@ -470,7 +485,7 @@ export async function getContactHandler(
   const contactWithConversa = enriched[0] ?? contact;
 
   return {
-    ...contactWithConversa,
+    ...semHashDoCpf(contactWithConversa),
     cpf_available: !!contact.cpf_hash,
     cpf_decrypted: cpfDecrypted,
     cpf_decrypt_denied: cpfDecryptDenied || undefined,
@@ -588,7 +603,7 @@ export async function createContactHandler(
     metadata: { ...a.metadataActor, source: contact.source },
   });
 
-  return { contact, action: "created" };
+  return { contact: semHashDoCpf(contact), action: "created" };
 }
 
 // ---------------------------------------------------------------------------
@@ -794,7 +809,7 @@ export async function patchContactHandler(
     metadata: { ...a.metadataActor, fields, ...sensiveis },
   });
 
-  return contact;
+  return semHashDoCpf(contact);
 }
 
 // ---------------------------------------------------------------------------

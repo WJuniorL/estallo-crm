@@ -40,7 +40,7 @@ export async function POST(req: NextRequest, ctx: RouteCtx): Promise<Response> {
     requestId,
     resource: "conversation_media",
     role: "agent",
-    scope: "mcp:write",
+    scope: ["mcp:write", "messages:write"],
   });
   if (!authz.ok) return authz.response;
   // Rota que aceita Bearer (PUBLIC_PATHS): o que não for contado aqui não é

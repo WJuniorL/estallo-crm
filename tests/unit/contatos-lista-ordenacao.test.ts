@@ -75,7 +75,7 @@ describe("lista de contatos — ordenação e cursor", () => {
         limit: 25,
       },
     );
-    expect(cap.orFilters[0]).toContain("last_activity_at.lt.2026-01-15T12:00:00.000Z");
+    expect(cap.orFilters[0]).toContain('last_activity_at.lt."2026-01-15T12:00:00.000Z"');
     expect(cap.orFilters[0]).toContain("id.lt.cccccccc-cccc-4ccc-8ccc-cccccccccccc");
   });
 
@@ -103,5 +103,23 @@ describe("lista de contatos — ordenação e cursor", () => {
       op: "gt",
       val: "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa",
     });
+  });
+
+  it("cursor adulterado não vira cláusula do filtro", async () => {
+    const { client, cap } = supabaseEspiao();
+    const listar = (cursor: string) =>
+      listContactsHandler(
+        client,
+        { organization_id: ORG, actor: { type: "user", id: "u-1" }, requestId: "req" },
+        { order_by: "display_name", order_dir: "asc", cursor, limit: 25 },
+      );
+    // O identificador vem do cliente: só UUID passa.
+    await expect(listar(encodeCursor("a", "x),email.not.is.null,and(id.gt.0"))).rejects.toMatchObject({
+      status: 400,
+      code: "invalid_cursor",
+    });
+    // O valor pode ser qualquer nome: vai entre aspas, com as aspas dele escapadas.
+    await listar(encodeCursor('Ana", x),or(y', "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa"));
+    expect(cap.orFilters.at(-1)).toContain('display_name.gt."Ana\\", x),or(y"');
   });
 });

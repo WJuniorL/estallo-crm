@@ -23,15 +23,15 @@
  *      sem ninguém aqui para cancelar.
  *   1. ANTES do banco, só LER o que o desligamento vai precisar — as linhas dos
  *      canais (`inventariarCanaisDaOrganizacao`, em
- *      `lib/channels/desligar-da-organizacao.ts`), a sessão de voz e a conexão
+ *      `lib/channels/desligar-da-organizacao.ts`) e a conexão
  *      da loja, com as credenciais já decifradas, em memória. Precisa ser
  *      antes: depois da cascata as linhas não existem mais. Nada externo é
  *      tocado neste passo.
  *   2. O banco, numa transação. Se falhar, nada foi apagado e NADA lá fora
- *      caiu: o WhatsApp, a voz e a loja da empresa seguem funcionando, e o
+ *      caiu: o WhatsApp e a loja da empresa seguem funcionando, e o
  *      tenant fica suspenso e intacto para o admin tentar de novo.
  *   3. DEPOIS do commit, desligar o que fala com o mundo, só com o inventário:
- *      os canais de mensagem, a voz e os webhooks da loja. Best-effort: um
+ *      os canais de mensagem e os webhooks da loja. Best-effort: um
  *      serviço fora do ar não desfaz a exclusão — o desfecho de cada passo vai
  *      para o registro final, e um `falhou` aqui é sessão órfã no provedor.
  *      Desligar antes e o banco recusar era pior: a empresa ficava sem
@@ -48,7 +48,7 @@
  * requisição: se a resposta da rpc se perde (gateway, rede, restart) ou o
  * processo morre no meio, nada do que estava em memória sobra. Por isso a
  * lápide guarda os identificadores sem segredo do que fala com o mundo
- * (sessões, números, voz, loja) e os membros, e uma nova tentativa sobre a
+ * (sessões, números, loja) e os membros, e uma nova tentativa sobre a
  * organização já apagada — lápide `organization.deleted` sem
  * `organization.deletion_completed` — RETOMA dos passos 3 a 6 a partir dela.
  * O que precisava de credencial (o webhook do número oficial, os webhooks da
@@ -77,8 +77,6 @@ import {
 import { sincronizar } from "@/lib/cobranca/sincronizar";
 import { logger } from "@/lib/logger";
 import { NuvemshopApiClient } from "@/lib/nuvemshop/api-client";
-import { desligarSessaoDeVozNoTransporte } from "@/lib/voice/desparear";
-import { getWacallsClient } from "@/lib/wacalls/client";
 import { decryptWebhookSecret } from "@/lib/webhooks/secrets";
 
 export type DesfechoExterno = "ok" | "falhou" | "nao_se_aplica";
@@ -88,7 +86,6 @@ export interface ResultadoDaExclusao {
   slug: string;
   contagens: Record<string, number>;
   canais: Array<{ id: string; provedor: string; desfecho: DesfechoExterno; motivo?: string }>;
-  voz: DesfechoExterno;
   nuvemshop: DesfechoExterno;
   arquivos: { encontrados: number; removidos: number; falhas: number };
   usuarios: { removidos: string[]; mantidos: Array<{ id: string; motivo: string }> };
@@ -170,22 +167,6 @@ const MENSAGEM_DE_PROVEDOR_INDISPONIVEL =
  */
 const MENSAGEM_DE_ASSINATURA_VIVA =
   "Esta empresa ainda tem assinatura ativa no provedor de cobrança. Cancele a assinatura antes de excluir: excluí-la agora deixaria o provedor cobrando sem ninguém aqui para cancelar.";
-
-/** Passo 3 — a voz é por organização, não por canal; o id veio do inventário. */
-async function desligarVoz(orgId: string, sessaoDeVoz: string | null): Promise<DesfechoExterno> {
-  const wacalls = getWacallsClient();
-  if (!wacalls || !sessaoDeVoz) return "nao_se_aplica";
-  try {
-    await desligarSessaoDeVozNoTransporte(wacalls, sessaoDeVoz);
-    return "ok";
-  } catch (err) {
-    logger.warn("[exclusao] falha ao desligar a voz", {
-      organization_id: orgId,
-      erro: mensagemDe(err),
-    });
-    return "falhou";
-  }
-}
 
 interface LojaInventariada {
   storeId: string;
@@ -481,7 +462,6 @@ async function concluirDepoisDoCommit(
   try {
     // 3. Depois do commit, o que fala com o mundo — só com o inventário.
     const canais = await desligarCanaisInventariados(depois.inventario);
-    const voz = await desligarVoz(entrada.orgId, depois.inventario.sessaoDeVoz);
     const nuvemshop = await desligarNuvemshop(entrada.orgId, depois.loja);
 
     // 4 e 5. Registrados.
@@ -493,7 +473,6 @@ async function concluirDepoisDoCommit(
       slug: depois.slug,
       contagens: depois.contagens,
       canais,
-      voz,
       nuvemshop,
       arquivos,
       usuarios,
@@ -516,7 +495,6 @@ async function concluirDepoisDoCommit(
         slug: saida.slug,
         retomada: depois.retomada,
         canais: saida.canais,
-        voz: saida.voz,
         nuvemshop: saida.nuvemshop,
         arquivos: saida.arquivos,
         usuarios_removidos: saida.usuarios.removidos.length,

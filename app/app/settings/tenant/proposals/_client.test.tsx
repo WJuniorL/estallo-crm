@@ -9,7 +9,7 @@ const patch = vi.hoisted(() => vi.fn());
 vi.mock("@/lib/api/client", () => ({ apiClient: { get, patch } }));
 vi.mock("@/hooks/i18n/useT", () => ({ useT: () => (chave: string) => chave }));
 vi.mock("@/components/feedback/ApiErrorToast", () => ({ showApiError: vi.fn() }));
-vi.mock("next/navigation", () => ({ useRouter: () => ({ refresh: vi.fn(), push: vi.fn() }) }));
+vi.mock("next/navigation", () => ({ useRouter: () => ({ refresh: vi.fn(), push: vi.fn() }), usePathname: () => "/app/settings/tenant/proposals", useSearchParams: () => new URLSearchParams() }));
 
 // O Radix Switch exige polyfills que o jsdom não tem.
 window.HTMLElement.prototype.scrollIntoView = vi.fn();

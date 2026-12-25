@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useState } from "react";
 import Link from "next/link";
+import { PaginaDeConfiguracao } from "@/components/configuracoes/PaginaDeConfiguracao";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import {
@@ -66,14 +67,10 @@ export function ImportsListClient() {
   }
 
   return (
-    <div className="flex flex-col gap-4 p-4 md:p-6">
-      <div>
-        <h1 className="es-page-title text-xl">{t("Importações")}</h1>
-        <p className="text-sm text-muted-foreground">
-          {t("CSV ou XLSX com empresa, CNPJ, pessoa, cargo, telefone e e-mail.")}
-        </p>
-      </div>
-
+    <PaginaDeConfiguracao
+      titulo={t("Importações")}
+      descricao={t("CSV ou XLSX com empresa, CNPJ, pessoa, cargo, telefone e e-mail.")}
+    >
       <Card className="flex flex-wrap items-end gap-3 p-4">
         <div className="grid gap-1.5">
           <label className="text-sm font-medium">{t("Arquivo")}</label>
@@ -131,6 +128,6 @@ export function ImportsListClient() {
           </TableBody>
         </Table>
       </Card>
-    </div>
+    </PaginaDeConfiguracao>
   );
 }

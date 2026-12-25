@@ -20,6 +20,7 @@
  */
 import { redirect } from "next/navigation";
 
+import { PaginaDeConfiguracao } from "@/components/configuracoes/PaginaDeConfiguracao";
 import { requireAuth, resolveActiveOrg } from "@/lib/auth/server";
 import { ROLE_RANK } from "@/lib/auth/types";
 import { traduzir } from "@/lib/i18n/dicionario";
@@ -47,27 +48,17 @@ export default async function MetaAdsPage() {
   // Quem NÃO pode conectar não deve ler "vá em Configurações" — a tela lá é
   // `admin`, e mandar um manager para uma porta que devolve 403 é pior que
   // dizer a verdade: ele precisa pedir para alguém.
-  const podeConectar = (user.is_platform_admin && !user.support) || ROLE_RANK[activeOrg.role] >= ROLE_RANK.admin;
+  const podeConectar =
+    (user.is_platform_admin && !user.support) || ROLE_RANK[activeOrg.role] >= ROLE_RANK.admin;
 
   return (
-    /*
-      Superfície clara — mesmo escopo de Desempenho, a vizinha no menu. `-m-6`
-      cancela o respiro do `<main>` do AppShell para o Paper alcançar a borda, e
-      o `p-6` o repõe.
-    */
-    <div
-      data-superficie="clara"
-      className="-m-6 flex min-h-[calc(100%+3rem)] flex-col gap-6 bg-bg p-6 text-text"
+    <PaginaDeConfiguracao
+      larga={conexao.conectada}
+      titulo={t("Meta Ads")}
+      descricao={t(
+        "O desempenho das campanhas que estão trazendo gente para cá. Os números vêm da plataforma no momento em que você clica em Atualizar — nada fica guardado aqui.",
+      )}
     >
-      <header>
-        <h1 className="es-page-title">{t("Meta Ads")}</h1>
-        <p className="max-w-3xl text-sm text-muted-foreground">
-          {t(
-            "O desempenho das campanhas que estão trazendo gente para cá. Os números vêm da plataforma no momento em que você clica em Atualizar — nada fica guardado aqui.",
-          )}
-        </p>
-      </header>
-
       {conexao.conectada ? (
         <MetaAdsClient contaPadrao={conexao.contaPadrao} idioma={idioma} />
       ) : (
@@ -92,6 +83,6 @@ export default async function MetaAdsPage() {
           )}
         </div>
       )}
-    </div>
+    </PaginaDeConfiguracao>
   );
 }

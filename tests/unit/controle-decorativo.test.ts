@@ -51,7 +51,7 @@ import { describe, expect, it } from "vitest";
  * rota, a rota grava, a tela reflete — e mesmo assim o controle é decorativo,
  * porque **ninguém LÊ o que foi gravado**.
  *
- * Foi o caso do interruptor de chamada de voz (11/09/2026): a tela pedia um
+ * Foi o caso do interruptor de chamada de voz (11/09/2026, recurso já removido): a tela pedia um
  * consentimento com caixa obrigatória, o `PUT` gravava `org_voice_calls.enabled`,
  * e a função que deveria exigi-lo — `exigirVozLigada` — tinha **zero
  * chamadores** no repositório inteiro. Dava para parear o segundo aparelho indo
@@ -60,8 +60,7 @@ import { describe, expect, it } from "vitest";
  * Esta varredura é cega para isso **por construção**: ela olha JSX, e aqui o JSX
  * está certo. Prender a terceira forma exige perguntar, por valor persistido,
  * "quem lê isto fora do caminho que escreve?" — e não há gate genérico para
- * isso hoje. A instância da voz está presa por
- * `tests/unit/voz-consentimento-e-portao-de-verdade.test.ts`.
+ * isso hoje.
  *
  * O escopo está escrito aqui de propósito: um comentário que defende bem uma
  * ausência incompleta impede a próxima pessoa de questioná-la.

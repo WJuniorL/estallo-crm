@@ -1,10 +1,10 @@
 "use client";
 import { useCallback, useEffect, useMemo, useRef, useState, useTransition } from "react";
-import Link from "next/link";
 import { useRouter } from "@/hooks/navegacao/useRouter";
 import { useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
 
+import { CaminhoDeVolta } from "@/components/configuracoes/PaginaDeConfiguracao";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
@@ -20,7 +20,6 @@ import {
   Archive,
   ArrowSquareOut,
   CaretDown,
-  CaretRight,
   Check,
   CircleNotch,
   FlowArrow,
@@ -275,13 +274,7 @@ export function TelaDeConfiguracaoDoFunil({
 
   return (
     <div className="flex min-h-0 flex-1 flex-col" data-testid="config-do-funil">
-      <nav aria-label={t("Você está em")} className="mb-3 flex items-center gap-1.5 text-[13px] text-text-muted">
-        <Link href="/app/settings" className="hover:underline">{t("Configurações")}</Link>
-        <CaretRight size={13} aria-hidden />
-        <Link href="/app/settings" className="hover:underline">CRM</Link>
-        <CaretRight size={13} aria-hidden />
-        <span className="font-bold text-text" aria-current="page">{t("Etapas do funil")}</span>
-      </nav>
+      <CaminhoDeVolta />
 
       <div className="flex flex-wrap items-center gap-2.5" data-testid="barra-do-funil">
         <Button variant="secondary" className="h-11 max-w-full min-w-0 font-[family-name:var(--font-sora)] text-xl font-semibold sm:max-w-[50%]" data-testid="seletor-de-funil" onClick={() => setSeletor(true)} aria-haspopup="dialog">

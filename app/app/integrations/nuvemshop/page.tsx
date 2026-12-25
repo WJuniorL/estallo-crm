@@ -10,7 +10,7 @@
  * lives at /api/v1/integrations/nuvemshop/callback.
  */
 
-import { Storefront } from "@/lib/ui/icons";
+import { PaginaDeConfiguracao } from "@/components/configuracoes/PaginaDeConfiguracao";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { loadAuthUser, resolveActiveOrg } from "@/lib/auth/server";
@@ -49,34 +49,27 @@ export default async function NuvemshopIntegrationPage() {
   const configured = isConfigured();
   const idioma = normalizarIdioma(user?.locale ?? null);
 
-  const integration =
-    activeOrg && configured ? await loadIntegration(activeOrg.orgId) : null;
+  const integration = activeOrg && configured ? await loadIntegration(activeOrg.orgId) : null;
 
-  const isAdmin = activeOrg?.role === "admin" || (user?.is_platform_admin === true && !user.support);
+  const isAdmin =
+    activeOrg?.role === "admin" || (user?.is_platform_admin === true && !user.support);
 
   return (
-    <div className="mx-auto max-w-3xl space-y-6 p-6">
+    <PaginaDeConfiguracao
+      titulo="Nuvemshop"
+      descricao={traduzir("Sincroniza pedidos, produtos e clientes via OAuth + webhooks.", idioma)}
+    >
       <Suspense fallback={null}>
         <StatusToast />
       </Suspense>
-
-      <header className="flex items-start gap-4">
-        <div className="rounded-md border border-border bg-surface p-3">
-          <Storefront size={28} weight="duotone" className="text-muted-foreground" />
-        </div>
-        <div>
-          <h1 className="es-page-title text-xl">Nuvemshop</h1>
-          <p className="mt-1 text-sm text-muted-foreground">
-            {traduzir("Sincroniza pedidos, produtos e clientes via OAuth + webhooks.", idioma)}
-          </p>
-        </div>
-      </header>
 
       {!configured ? (
         <Card>
           <CardHeader>
             <CardTitle>{traduzir("Integração não configurada", idioma)}</CardTitle>
-            <CardDescription>{traduzir("Fale com o suporte para liberar esta integração.", idioma)}</CardDescription>
+            <CardDescription>
+              {traduzir("Fale com o suporte para liberar esta integração.", idioma)}
+            </CardDescription>
           </CardHeader>
         </Card>
       ) : !integration || integration.status === "disconnected" ? (
@@ -137,6 +130,6 @@ export default async function NuvemshopIntegrationPage() {
           </CardContent>
         </Card>
       )}
-    </div>
+    </PaginaDeConfiguracao>
   );
 }

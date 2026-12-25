@@ -41,7 +41,7 @@ import { crmStartConversationAndSend } from "@/lib/mcp/tools/start-conversation"
  * `lib/mcp/tools/start-conversation.ts`, `app/api/v1/leads/_handler.ts`,
  * `lib/messaging/open-shared-contact-conversation.ts`,
  * `app/api/v1/conversations/open-with-contact/route.ts`,
- * `app/api/v1/calls/route.ts`, `app/api/v1/voice/calls/history/route.ts`.
+ * `app/api/v1/calls/route.ts`.
  */
 
 const RAIZ = process.cwd();
@@ -530,15 +530,10 @@ describe("envio e chamadas: herança e cercas no código", () => {
     expect(src).toMatch(/forbidden/);
   });
 
-  it("GET /api/v1/calls e o histórico de voz escondem pessoal (mesma primitiva do inbox)", () => {
-    for (const partes of [
-      ["app", "api", "v1", "calls", "route.ts"],
-      ["app", "api", "v1", "voice", "calls", "history", "route.ts"],
-    ] as Array<string[]>) {
-      const src = semComentarios(fonte(...partes));
-      expect(src).toMatch(/idsDeContatosPessoais/);
-      expect(src).toMatch(/\.not\("contact_id",\s*"in"/);
-    }
+  it("GET /api/v1/calls esconde pessoal (mesma primitiva do inbox)", () => {
+    const src = semComentarios(fonte("app", "api", "v1", "calls", "route.ts"));
+    expect(src).toMatch(/idsDeContatosPessoais/);
+    expect(src).toMatch(/\.not\("contact_id",\s*"in"/);
   });
 });
 

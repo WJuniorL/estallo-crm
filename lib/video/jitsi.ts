@@ -1,8 +1,7 @@
 /**
  * Servidor de videochamada (Jitsi Meet, #2440) — resolução em runtime.
  *
- * Por que existe: o produto já liga para o contato (chamada de voz, spec 18),
- * mas não tem como ver a cara de quem atende. O Jitsi é a rota curta: sala por
+ * Por que existe: sem ela o produto não tem como ver a cara de quem atende. O Jitsi é a rota curta: sala por
  * URL; o contato entra sem conta e sem instalar nada — o link chega pelo
  * WhatsApp e abre no navegador do celular.
  *
@@ -14,8 +13,8 @@
  * que ensinou a regra.
  *
  * Vazio = a instalação não oferece videochamada. É esse "não tem" que o
- * botão do header lê para se esconder (padrão `WACALLS_API_BASE_URL`:
- * esconde, nunca erro).
+ * botão do header lê para se esconder (esconde,
+ * nunca erro).
  */
 
 import { randomId } from "@/lib/random-id";

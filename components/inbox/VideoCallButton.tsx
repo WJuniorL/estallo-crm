@@ -45,8 +45,7 @@ interface Props {
  * O BOTÃO "VÍDEO" DO HEADER (#2440) — videochamada por Jitsi Meet.
  *
  * A feature é OPT-IN: sem `JITSI_SERVER_URL` no `.env`, `servidorDeVideo()`
- * devolve `null` e este componente NÃO RENDERIZA (padrão `DialButton` para a
- * voz: esconde, nunca erro).
+ * devolve `null` e este componente NÃO RENDERIZA (esconde, nunca erro).
  *
  * ─── Por que NOVA ABA e não iframe ──────────────────────────────────────────
  *

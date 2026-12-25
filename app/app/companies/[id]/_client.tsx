@@ -1,5 +1,6 @@
 "use client";
 
+import { CaminhoDeVolta } from "@/components/configuracoes/PaginaDeConfiguracao";
 import { Carregando } from "@/components/carregamento/Carregando";
 import { useCallback, useEffect, useState } from "react";
 import Link from "next/link";
@@ -118,7 +119,9 @@ export function CompanyDetailClient({ id }: Props) {
     setSaving(false);
     if (!res.ok) {
       const dica = json?.error?.details?.dica;
-      setEditError([json?.error?.message, dica].filter(Boolean).join(" ") || t("Não foi possível salvar."));
+      setEditError(
+        [json?.error?.message, dica].filter(Boolean).join(" ") || t("Não foi possível salvar."),
+      );
       return;
     }
     setEditOpen(false);
@@ -157,12 +160,10 @@ export function CompanyDetailClient({ id }: Props) {
   const c = data.company;
 
   return (
-    <div className="flex flex-col gap-4 p-4 md:p-6">
+    <div data-margem-estavel="" className="mx-auto flex w-full max-w-[1040px] flex-col gap-4 pb-10">
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div>
-          <Link href="/app/companies" className="text-sm text-muted-foreground hover:underline">
-            ← {t("Empresas")}
-          </Link>
+          <CaminhoDeVolta acima={{ href: "/app/companies", rotulo: t("Empresas") }} />
           <h1 className="es-page-title text-xl">
             {(c.trade_name as string) || (c.legal_name as string) || t("Empresa")}
           </h1>
@@ -254,7 +255,7 @@ export function CompanyDetailClient({ id }: Props) {
               {t("Nenhum telefone ligado às pessoas desta empresa.")}
             </p>
           ) : (
-            <ul className="grid gap-2 sm:grid-cols-2 text-sm">
+            <ul className="grid gap-2 text-sm sm:grid-cols-2">
               {data.contacts.map((ct) => (
                 <li key={ct.id as string} className="rounded-md border px-3 py-2">
                   <Link href={`/app/contacts/${ct.id}`} className="font-mono hover:underline">
@@ -427,7 +428,10 @@ export function CompanyDetailClient({ id }: Props) {
               {c.cnpj ? ` — ${c.cnpj as string}` : ""}
             </p>
             {deleteError ? (
-              <p className="rounded-md border border-destructive/40 bg-destructive/10 p-3 text-destructive" role="alert">
+              <p
+                className="rounded-md border border-destructive/40 bg-destructive/10 p-3 text-destructive"
+                role="alert"
+              >
                 {deleteError}
               </p>
             ) : null}
@@ -436,7 +440,12 @@ export function CompanyDetailClient({ id }: Props) {
             <Button variant="outline" onClick={() => setDeleteOpen(false)}>
               {t("Cancelar")}
             </Button>
-            <Button variant="destructive" onClick={() => void excluir()} disabled={deleting} carregando={deleting}>
+            <Button
+              variant="destructive"
+              onClick={() => void excluir()}
+              disabled={deleting}
+              carregando={deleting}
+            >
               {deleting ? t("Excluindo…") : t("Excluir")}
             </Button>
           </DialogFooter>

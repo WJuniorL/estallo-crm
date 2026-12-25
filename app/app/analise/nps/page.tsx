@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { redirect } from "next/navigation";
 
+import { PaginaDeConfiguracao } from "@/components/configuracoes/PaginaDeConfiguracao";
 import { requireAuth, resolveActiveOrg } from "@/lib/auth/server";
 import { ROLE_RANK } from "@/lib/auth/types";
 import { traduzir } from "@/lib/i18n/dicionario";
@@ -22,16 +23,13 @@ export default async function NpsPage() {
   const t = (texto: string) => traduzir(texto, user.idioma);
 
   return (
-    <div className="flex h-full flex-col gap-6 p-6">
-      <header>
-        <h1 className="es-page-title">{t("NPS")}</h1>
-        <p className="text-sm text-muted-foreground">
-          {t(
-            "A nota que os clientes dão ao atendimento e a pesquisa enviada depois que a conversa fecha.",
-          )}
-        </p>
-      </header>
+    <PaginaDeConfiguracao
+      titulo={t("NPS")}
+      descricao={t(
+        "A nota que os clientes dão ao atendimento e a pesquisa enviada depois que a conversa fecha.",
+      )}
+    >
       <NpsClient />
-    </div>
+    </PaginaDeConfiguracao>
   );
 }

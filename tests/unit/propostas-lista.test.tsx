@@ -16,6 +16,8 @@ vi.mock("@/lib/auth/server", () => ({
 vi.mock("@/components/feedback/ApiErrorToast", () => ({ showApiError: mocks.showApiError }));
 vi.mock("@/hooks/i18n/useT", () => ({ useT: () => (text: string) => text }));
 vi.mock("next/navigation", () => ({
+  usePathname: () => "/app",
+  useSearchParams: () => new URLSearchParams(),
   redirect: (href: string) => { throw new Error(`redirect:${href}`); },
 }));
 

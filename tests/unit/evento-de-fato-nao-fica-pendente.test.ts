@@ -159,12 +159,6 @@ const NASCE_DONE_NA_ORIGEM: Record<string, { onde: string[]; porque: string }> =
       "inserido com `status='done'` no mesmo statement (o turno do Operador é registro " +
       "por decisão explícita, documentada no cabeçalho do módulo).",
   },
-  "voice_call.ended": {
-    onde: ["lib/wacalls/events-bridge.ts"],
-    porque:
-      "inserido com `status='done'` no mesmo statement, com o comentário dizendo que a " +
-      "linha nascia `pending` e ficava pendurada para sempre — o defeito da issue #753.",
-  },
 };
 
 /**

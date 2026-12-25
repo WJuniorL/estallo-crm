@@ -15,7 +15,7 @@
  *
  * Em DUAS metades, e a separação é o desenho (decisão do dono, recorte do
  * #1967): `inventariarCanaisDaOrganizacao` LÊ do banco — inclusive a credencial
- * do número oficial, já decifrada, e a sessão de voz — ANTES da transação que
+ * do número oficial, já decifrada — ANTES da transação que
  * apaga as linhas; `desligarCanaisInventariados` só fala com o transporte, sem
  * banco, e roda DEPOIS do commit. Se a transação falhar, nada lá fora caiu: o
  * WhatsApp da empresa segue funcionando e o tenant fica suspenso e intacto. O
@@ -25,8 +25,8 @@
  * Se a tentativa MORRE depois do commit (resposta perdida, processo
  * reiniciado), o inventário em memória some junto. A lápide da exclusão
  * guarda os identificadores sem segredo de cada canal (migration 0614), e
- * `inventarioDaLapide` os devolve para a nova tentativa: a sessão por QR e a
- * voz voltam a ser desligáveis; o número oficial não — o token só existia na
+ * `inventarioDaLapide` os devolve para a nova tentativa: a sessão por QR volta
+ * a ser desligável; o número oficial não — o token só existia na
  * memória da tentativa que morreu —, e vai para o registro como `falhou`, com
  * o `phone_number_id` na lápide para quem for desfazer à mão.
  *
@@ -55,19 +55,11 @@ export interface CanalNaLapide {
   provider: string;
   waha_session_name: string | null;
   meta_phone_number_id: string | null;
-  wacalls_session_id: string | null;
   archived_at: string | null;
 }
 
 interface LinhaDoCanal extends CanalNaLapide {
   meta_token_encrypted: string | null;
-}
-
-/** A sessão de voz (WaCalls) é a da linha `provider='wacalls'` não arquivada. */
-function sessaoDeVozDa(linha: CanalNaLapide): string | null {
-  return linha.provider === "wacalls" && !linha.archived_at && linha.wacalls_session_id
-    ? linha.wacalls_session_id
-    : null;
 }
 
 /** O que o desligamento precisa saber de um canal, lido antes da transação. */
@@ -81,8 +73,6 @@ export interface CanalInventariado {
 
 export interface InventarioDeCanais {
   canais: CanalInventariado[];
-  /** A sessão de voz (WaCalls) da linha `provider='wacalls'` não arquivada. */
-  sessaoDeVoz: string | null;
 }
 
 function mensagemDe(err: unknown): string {
@@ -97,15 +87,13 @@ export async function inventariarCanaisDaOrganizacao(
   const { data, error } = await admin
     .from("channel_sessions")
     .select(
-      "id, provider, waha_session_name, meta_phone_number_id, meta_token_encrypted, wacalls_session_id, archived_at",
+      "id, provider, waha_session_name, meta_phone_number_id, meta_token_encrypted, archived_at",
     )
     .eq("organization_id", orgId);
   if (error) throw new Error(`inventariar_canais: ${error.message}`);
 
   const canais: CanalInventariado[] = [];
-  let sessaoDeVoz: string | null = null;
   for (const linha of (data ?? []) as LinhaDoCanal[]) {
-    sessaoDeVoz = sessaoDeVozDa(linha) ?? sessaoDeVoz;
     let meta: CanalInventariado["meta"] = null;
     if (linha.provider !== CHANNEL_PROVIDER_WAHA && linha.meta_token_encrypted && linha.meta_phone_number_id) {
       try {
@@ -119,14 +107,12 @@ export async function inventariarCanaisDaOrganizacao(
     }
     canais.push({ id: linha.id, provider: linha.provider, wahaSessionName: linha.waha_session_name, meta });
   }
-  return { canais, sessaoDeVoz };
+  return { canais };
 }
 
 /** Metade 1 da RETOMADA — o inventário a partir da lápide, sem banco nem credencial. */
 export function inventarioDaLapide(linhas: CanalNaLapide[]): InventarioDeCanais {
-  let sessaoDeVoz: string | null = null;
   const canais = linhas.map((linha): CanalInventariado => {
-    sessaoDeVoz = sessaoDeVozDa(linha) ?? sessaoDeVoz;
     return {
       id: linha.id,
       provider: linha.provider,
@@ -137,7 +123,7 @@ export function inventarioDaLapide(linhas: CanalNaLapide[]): InventarioDeCanais 
           : null,
     };
   });
-  return { canais, sessaoDeVoz };
+  return { canais };
 }
 
 /** Metade 2 — só transporte, sem banco. Roda DEPOIS do commit. */

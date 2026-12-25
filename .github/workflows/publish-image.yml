@@ -709,7 +709,7 @@ jobs:
         run: |
           set -euo pipefail
           # Por que este passo existe se a sonda já provou o laço: a sonda importa a
-          # cadeia do DRAIN; o boot importa bem mais (playbook-seed, waha, wacalls,
+          # cadeia do DRAIN; o boot importa bem mais (playbook-seed, waha,
           # cron, observabilidade). A #648 foi um `import` que estourava só sob `tsx`
           # — a classe de defeito que só um boot de verdade pega.
           #

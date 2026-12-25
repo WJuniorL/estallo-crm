@@ -565,8 +565,8 @@ export function AttendantsClient({ canManage, organizationTimezone }: Props) {
                         {canManage ? (
                           <Button
                             variant="ghost"
-                            size="icon"
-                            className="h-7 w-7"
+                            size="sm"
+                            className="h-7 px-2"
                             aria-label={`Editar horário de ${a.name}`}
                             onClick={() => setScheduleFor(a)}
                           >
@@ -574,8 +574,8 @@ export function AttendantsClient({ canManage, organizationTimezone }: Props) {
                                 editor era o primeiro problema — ele era só um
                                 ícone solto na coluna. O `aria-label` fica, é ele
                                 que a automação e o leitor de tela usam. */}
-                            <Clock size={16} />
-                            <span className="ml-1 hidden lg:inline">{t("Editar")}</span>
+                            <Clock size={16} aria-hidden />
+                            <span className="hidden lg:inline">{t("Editar")}</span>
                           </Button>
                         ) : null}
                       </div>

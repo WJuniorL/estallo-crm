@@ -1,5 +1,6 @@
 import { redirect } from "next/navigation";
 
+import { PaginaDeConfiguracao } from "@/components/configuracoes/PaginaDeConfiguracao";
 import { requireAuth, resolveActiveOrg } from "@/lib/auth/server";
 import { ROLE_RANK } from "@/lib/auth/types";
 import { traduzir } from "@/lib/i18n/dicionario";
@@ -32,17 +33,14 @@ export default async function AtendimentoRoteirosPage() {
   const canWrite = ROLE_RANK[activeOrg.role] >= ROLE_RANK.manager;
 
   return (
-    <div className="flex h-full flex-col gap-6 p-6">
-      <header>
-        <h1 className="es-page-title">{t("Fluxos de atendimento")}</h1>
-        <p className="text-sm text-text-muted">
-          {t(
-            "Perguntas que a IA faz durante a conversa, em ordem, e o que fazer ao concluir — os dados ficam guardados por cliente.",
-          )}
-        </p>
-      </header>
+    <PaginaDeConfiguracao
+      titulo={t("Fluxos de atendimento")}
+      descricao={t(
+        "Perguntas que a IA faz durante a conversa, em ordem, e o que fazer ao concluir — os dados ficam guardados por cliente.",
+      )}
+    >
       <ComoUsar t={t} />
       <ListaDeRoteiros initialData={roteiros} canWrite={canWrite} />
-    </div>
+    </PaginaDeConfiguracao>
   );
 }

@@ -1,5 +1,6 @@
 "use client";
 
+import { PaginaDeConfiguracao } from "@/components/configuracoes/PaginaDeConfiguracao";
 import { Carregando } from "@/components/carregamento/Carregando";
 import { useTagDeIdioma } from "@/hooks/i18n/useLocaleDeData";
 
@@ -84,7 +85,9 @@ export function ExecucoesDeIa() {
       }
       if (!res.ok) {
         setErro(
-          json?.error?.message ? t(json.error.message) : `${t("não consegui carregar")} (${res.status})`,
+          json?.error?.message
+            ? t(json.error.message)
+            : `${t("não consegui carregar")} (${res.status})`,
         );
         return;
       }
@@ -104,7 +107,7 @@ export function ExecucoesDeIa() {
 
   if (erro) {
     return (
-      <div className="p-6">
+      <div>
         <Card className="border-destructive/40 p-6">
           <h2 className="font-medium">{t("Não consegui carregar as execuções")}</h2>
           <p className="mt-2 text-sm text-muted-foreground">{erro}</p>
@@ -121,116 +124,123 @@ export function ExecucoesDeIa() {
   }
 
   return (
-    <div className="mx-auto w-full max-w-5xl p-6" data-testid="execucoes-de-ia">
-      <header className="mb-6">
-        <h1 className="es-page-title">{t("Execuções de IA")}</h1>
-        <div className="mt-2 flex gap-3 text-sm"><span aria-current="page" className="font-medium">{t("Execuções")}</span><a href="/app/ai/runs?tab=roteamento" className="underline">{t("Roteamento")}</a></div>
-        <p className="mt-1 max-w-2xl text-sm text-muted-foreground">
-          {t(
-            "Tudo que a inteligência artificial fez por aqui — e, quando algo falhou, o que aconteceu e o que fazer.",
-          )}
-        </p>
-      </header>
+    <PaginaDeConfiguracao
+      titulo={t("Execuções de IA")}
+      descricao={t(
+        "Tudo que a inteligência artificial fez por aqui — e, quando algo falhou, o que aconteceu e o que fazer.",
+      )}
+    >
+      <div data-testid="execucoes-de-ia">
+        <div className="mb-6 flex gap-3 text-sm">
+          <span aria-current="page" className="font-medium">
+            {t("Execuções")}
+          </span>
+          <a href="/app/ai/runs?tab=roteamento" className="underline">
+            {t("Roteamento")}
+          </a>
+        </div>
 
-      {/* O resumo responde "está tudo bem?" antes da lista. */}
-      <Card className="mb-6 p-4" data-testid="resumo">
-        {resumo.erros === 0 ? (
-          <p className="text-sm">
-            <span className="font-medium text-emerald-600 dark:text-emerald-500">
-              {t("Nenhuma falha")}
-            </span>{" "}
-            {t("nas últimas")} {resumo.total} {t("execuções.")}
-          </p>
-        ) : (
-          <div>
-            <p className="text-sm font-medium text-destructive" data-testid="tem-falhas">
-              {resumo.erros} {t("de")} {resumo.total} {t("execuções falharam.")}
+        {/* O resumo responde "está tudo bem?" antes da lista. */}
+        <Card className="mb-6 p-4" data-testid="resumo">
+          {resumo.erros === 0 ? (
+            <p className="text-sm">
+              <span className="font-medium text-emerald-600 dark:text-emerald-500">
+                {t("Nenhuma falha")}
+              </span>{" "}
+              {t("nas últimas")} {resumo.total} {t("execuções.")}
             </p>
-            <ul className="mt-3 space-y-2">
-              {resumo.porCodigo.map((c) => (
-                <li key={c.codigo} className="text-sm">
-                  <Badge variant="outline" className="mr-2 font-mono text-xs">
-                    {c.quantas}×
-                  </Badge>
-                  {c.oQueFazer ? t(c.oQueFazer) : c.codigo}
-                </li>
-              ))}
-            </ul>
-          </div>
-        )}
-      </Card>
-
-      <div className="mb-3 flex flex-wrap gap-2">
-        <Button
-          size="sm"
-          variant={soErros ? "default" : "outline"}
-          onClick={() => setSoErros((v) => !v)}
-          data-testid="filtro-erros"
-        >
-          {soErros ? t("Mostrando só as falhas") : t("Ver só as falhas")}
-        </Button>
-      </div>
-
-      {execucoes.length === 0 ? (
-        <Card className="p-6 text-sm text-muted-foreground" data-testid="lista-vazia">
-          {soErros
-            ? t("Nenhuma falha registrada.")
-            : t("Nenhuma execução ainda. Assim que o agente atender alguém, aparece aqui.")}
-        </Card>
-      ) : (
-        <div className="space-y-2">
-          {execucoes.map((e) => (
-            <Card
-              key={e.id}
-              className={e.status === "erro" ? "border-destructive/40 p-4" : "p-4"}
-              data-testid={`execucao-${e.id}`}
-            >
-              <div className="flex flex-wrap items-baseline justify-between gap-2">
-                <div className="flex items-center gap-2">
-                  <span className="font-medium">{t(e.pontoRotulo)}</span>
-                  {e.status === "erro" && (
-                    <Badge variant="destructive" className="text-xs">
-                      {t("falhou")}
+          ) : (
+            <div>
+              <p className="text-sm font-medium text-destructive" data-testid="tem-falhas">
+                {resumo.erros} {t("de")} {resumo.total} {t("execuções falharam.")}
+              </p>
+              <ul className="mt-3 space-y-2">
+                {resumo.porCodigo.map((c) => (
+                  <li key={c.codigo} className="text-sm">
+                    <Badge variant="outline" className="mr-2 font-mono text-xs">
+                      {c.quantas}×
                     </Badge>
-                  )}
-                </div>
-              </div>
+                    {c.oQueFazer ? t(c.oQueFazer) : c.codigo}
+                  </li>
+                ))}
+              </ul>
+            </div>
+          )}
+        </Card>
 
-              {e.status === "erro" ? (
-                <div className="mt-2 space-y-2 text-sm">
-                  {/* 1º: o que o CLIENTE viu. */}
-                  {e.consequencia && (
-                    <p data-testid="consequencia">
-                      <span className="font-medium">{t("O que aconteceu:")}</span> {t(e.consequencia)}
-                    </p>
-                  )}
-                  {/* 2º: o que fazer. */}
-                  {e.oQueFazer && (
-                    <p className="text-muted-foreground" data-testid="o-que-fazer">
-                      <span className="font-medium">{t("O que fazer:")}</span> {t(e.oQueFazer)}
-                    </p>
-                  )}
+        <div className="mb-3 flex flex-wrap gap-2">
+          <Button
+            size="sm"
+            variant={soErros ? "default" : "outline"}
+            onClick={() => setSoErros((v) => !v)}
+            data-testid="filtro-erros"
+          >
+            {soErros ? t("Mostrando só as falhas") : t("Ver só as falhas")}
+          </Button>
+        </div>
+
+        {execucoes.length === 0 ? (
+          <Card className="p-6 text-sm text-muted-foreground" data-testid="lista-vazia">
+            {soErros
+              ? t("Nenhuma falha registrada.")
+              : t("Nenhuma execução ainda. Assim que o agente atender alguém, aparece aqui.")}
+          </Card>
+        ) : (
+          <div className="space-y-2">
+            {execucoes.map((e) => (
+              <Card
+                key={e.id}
+                className={e.status === "erro" ? "border-destructive/40 p-4" : "p-4"}
+                data-testid={`execucao-${e.id}`}
+              >
+                <div className="flex flex-wrap items-baseline justify-between gap-2">
+                  <div className="flex items-center gap-2">
+                    <span className="font-medium">{t(e.pontoRotulo)}</span>
+                    {e.status === "erro" && (
+                      <Badge variant="destructive" className="text-xs">
+                        {t("falhou")}
+                      </Badge>
+                    )}
+                  </div>
                 </div>
-              ) : (
-                <p className="mt-2 text-xs text-muted-foreground">
-                  {e.input_tokens + e.output_tokens} {t("tokens")}
-                  {e.latency_ms !== null ? ` · ${e.latency_ms} ms` : ""}
-                  {/* `cost_cents` está em CENTAVOS: dividir por 100 dá REAIS, e o
+
+                {e.status === "erro" ? (
+                  <div className="mt-2 space-y-2 text-sm">
+                    {/* 1º: o que o CLIENTE viu. */}
+                    {e.consequencia && (
+                      <p data-testid="consequencia">
+                        <span className="font-medium">{t("O que aconteceu:")}</span>{" "}
+                        {t(e.consequencia)}
+                      </p>
+                    )}
+                    {/* 2º: o que fazer. */}
+                    {e.oQueFazer && (
+                      <p className="text-muted-foreground" data-testid="o-que-fazer">
+                        <span className="font-medium">{t("O que fazer:")}</span> {t(e.oQueFazer)}
+                      </p>
+                    )}
+                  </div>
+                ) : (
+                  <p className="mt-2 text-xs text-muted-foreground">
+                    {e.input_tokens + e.output_tokens} {t("tokens")}
+                    {e.latency_ms !== null ? ` · ${e.latency_ms} ms` : ""}
+                    {/* `cost_cents` está em CENTAVOS: dividir por 100 dá REAIS, e o
                       rótulo dizia "centavos" — uma execução de 25 centavos
                       aparecia como "0.2500 centavos", 100× menor que o mesmo
                       evento na tela de Uso, sem nenhuma das duas dizer qual
                       estava certa. Aqui vale o mesmo formato de lá: reais. */}
-                  {e.cost_cents != null ? ` · ${usd.format(e.cost_cents / 100)}` : ""}
-                </p>
-              )}
+                    {e.cost_cents != null ? ` · ${usd.format(e.cost_cents / 100)}` : ""}
+                  </p>
+                )}
 
-              <p className="mt-2 text-xs text-muted-foreground">
-                {new Date(e.created_at).toLocaleString(tagDoIdioma)}
-              </p>
-            </Card>
-          ))}
-        </div>
-      )}
-    </div>
+                <p className="mt-2 text-xs text-muted-foreground">
+                  {new Date(e.created_at).toLocaleString(tagDoIdioma)}
+                </p>
+              </Card>
+            ))}
+          </div>
+        )}
+      </div>
+    </PaginaDeConfiguracao>
   );
 }

@@ -18,10 +18,10 @@
  * decide o momento — misturar os dois ensinaria o operador a aplicar plano na
  * mão e a confiar na marca de idempotência só metade das vezes.
  */
-import Link from "next/link";
 import { useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 
+import { PaginaDeConfiguracao } from "@/components/configuracoes/PaginaDeConfiguracao";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
@@ -39,7 +39,6 @@ import { useAssignableMembers } from "@/hooks/inbox/useAssignableMembers";
 import { useT } from "@/hooks/i18n/useT";
 import { apiClient } from "@/lib/api/client";
 import { randomId } from "@/lib/random-id";
-import { ArrowBendUpLeft } from "@/lib/ui/icons";
 import type { PassoDePlano, PlanoDeTarefas } from "@/lib/tarefas/plano";
 import { PRIORIDADES_DA_TAREFA, type PrioridadeDaTarefa } from "@/lib/tarefas/tipos";
 
@@ -76,9 +75,8 @@ export function PlanosDeTarefa() {
   const q = useQuery({
     queryKey: CHAVE_DA_CONSULTA,
     queryFn: async () =>
-      (await apiClient.get<{ data: { planos: PlanoDeTarefas[] } }>(
-        "/api/v1/settings/task-plans",
-      )).data,
+      (await apiClient.get<{ data: { planos: PlanoDeTarefas[] } }>("/api/v1/settings/task-plans"))
+        .data,
   });
 
   const salvar = useMutation({
@@ -123,7 +121,9 @@ export function PlanosDeTarefa() {
       passos: rascunho.passos.map((p, i) => ({ ...p, ordem: i + 1 })),
     };
     const outraVez = planos.some((p) => p.id === pronto.id);
-    salvar.mutate(outraVez ? planos.map((p) => (p.id === pronto.id ? pronto : p)) : [...planos, pronto]);
+    salvar.mutate(
+      outraVez ? planos.map((p) => (p.id === pronto.id ? pronto : p)) : [...planos, pronto],
+    );
   }
 
   function excluir(plano: PlanoDeTarefas) {
@@ -131,26 +131,13 @@ export function PlanosDeTarefa() {
   }
 
   return (
-    <div className="mx-auto max-w-3xl space-y-4 p-6">
-      <div>
-        <Link
-          href="/app/tasks"
-          className="inline-flex items-center gap-1 text-sm text-muted-foreground hover:text-text"
-        >
-          <ArrowBendUpLeft size={14} aria-hidden />
-          {t("Tarefas")}
-        </Link>
-      </div>
-
-      <header className="flex flex-wrap items-start justify-between gap-3">
-        <div>
-          <h1 className="es-page-title">{t("Planos de tarefa")}</h1>
-          <p className="text-sm text-muted-foreground">
-            {t(
-              "Monte a sequência uma vez; a ação Aplicar um plano de tarefas aplica o plano ao lead.",
-            )}
-          </p>
-        </div>
+    <PaginaDeConfiguracao
+      titulo={t("Planos de tarefa")}
+      acima={{ href: "/app/tasks", rotulo: t("Tarefas") }}
+      descricao={t(
+        "Monte a sequência uma vez; a ação Aplicar um plano de tarefas aplica o plano ao lead.",
+      )}
+      acao={
         <Button
           type="button"
           onClick={() => {
@@ -160,10 +147,13 @@ export function PlanosDeTarefa() {
         >
           {t("Novo plano")}
         </Button>
-      </header>
-
+      }
+    >
       {erro ? (
-        <p role="alert" className="rounded-md border border-destructive/40 bg-destructive/10 p-3 text-sm">
+        <p
+          role="alert"
+          className="rounded-md border border-destructive/40 bg-destructive/10 p-3 text-sm"
+        >
           {erro}
         </p>
       ) : null}
@@ -204,7 +194,11 @@ export function PlanosDeTarefa() {
                 variant="ghost"
                 onClick={() => {
                   setErro(null);
-                  setRascunho({ ...plano, descricao: plano.descricao, passos: plano.passos.map((p) => ({ ...p })) });
+                  setRascunho({
+                    ...plano,
+                    descricao: plano.descricao,
+                    passos: plano.passos.map((p) => ({ ...p })),
+                  });
                 }}
               >
                 {t("Editar")}
@@ -223,7 +217,7 @@ export function PlanosDeTarefa() {
           </ol>
         </Card>
       ))}
-    </div>
+    </PaginaDeConfiguracao>
   );
 }
 
@@ -336,7 +330,9 @@ function Editor({
                 <Label>{t("Atribuir a")}</Label>
                 <Select
                   value={
-                    typeof passo.atribuir_a === "object" ? passo.atribuir_a.usuario_id : "dono_do_lead"
+                    typeof passo.atribuir_a === "object"
+                      ? passo.atribuir_a.usuario_id
+                      : "dono_do_lead"
                   }
                   onValueChange={(v) =>
                     mudarPasso(indice, {

@@ -22,7 +22,6 @@ import { signOutEverywhere } from "@/app/actions/settings/signOutEverywhere";
 import { definirExigenciaDeMfa, desativarMfaDaConta } from "@/app/actions/auth/politicaDeMfa";
 import { ROTULO_DO_PAPEL } from "@/lib/auth/types";
 import type { PapelMinimoDeMfa } from "@/lib/auth/politica-mfa";
-import { PainelDeChamadaDeVoz } from "@/components/voice/PainelDeChamadaDeVoz";
 import { useT } from "@/hooks/i18n/useT";
 
 export function SecurityClient({
@@ -94,7 +93,7 @@ export function SecurityClient({
     <div className="flex flex-col gap-4">
       {/* O modal é o MESMO do bloqueador de tela cheia — reusado, não copiado.
           Ele recarrega a página ao terminar, e o servidor reavalia o estado. */}
-      {ativando ? <MfaEnrollModal motivo="escolha" /> : null}
+      {ativando ? <MfaEnrollModal motivo="escolha" aoCancelar={() => setAtivando(false)} /> : null}
 
       <Card className="space-y-3 p-6">
         <div className="flex items-start justify-between gap-4">
@@ -179,7 +178,7 @@ export function SecurityClient({
                 type="number"
                 min={0}
                 max={30}
-                className="borda-interacao h-9 w-24 rounded-md border border-input bg-background px-2 text-sm"
+                className="h-9 w-24 rounded-md border borda-interacao border-input bg-background px-2 text-sm"
                 value={novosDias}
                 disabled={mexendo || novoPapel === "none"}
                 onChange={(e) =>
@@ -216,7 +215,8 @@ export function SecurityClient({
         ) : (
           <Button
             variant="outline"
-            disabled={!mfaEnrolled || isPending} carregando={isPending}
+            disabled={!mfaEnrolled || isPending}
+            carregando={isPending}
             onClick={() => setConfirmRegenerar(true)}
           >
             {isPending ? t("Gerando…") : t("Regenerar códigos de recuperação")}
@@ -228,11 +228,6 @@ export function SecurityClient({
           </p>
         )}
       </Card>
-
-      {/* Chamada de voz: a outra decisão de RISCO da organização que vive
-          nesta tela. Ele mesmo decide se aparece — some quando a instalação
-          não tem a feature ou quem lê não pode enxergá-la. */}
-      <PainelDeChamadaDeVoz />
 
       <Card className="space-y-3 p-6">
         <h2 className="text-sm font-semibold">{t("Sessões ativas")}</h2>

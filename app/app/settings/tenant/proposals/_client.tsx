@@ -1,11 +1,16 @@
 "use client";
+import {
+  Linha,
+  PaginaDeConfiguracao,
+  Painel,
+  Salvar,
+} from "@/components/configuracoes/PaginaDeConfiguracao";
 import { Carregando } from "@/components/carregamento/Carregando";
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { Button } from "@/components/ui/button";
 import { Switch } from "@/components/ui/switch";
-import { Label } from "@/components/ui/label";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { showApiError } from "@/components/feedback/ApiErrorToast";
@@ -13,7 +18,12 @@ import { useT } from "@/hooks/i18n/useT";
 import { apiClient } from "@/lib/api/client";
 import type { ApiSuccess } from "@/lib/api/wrappers";
 
-interface Config { enabled: boolean; default_valid_days: number; default_conditions: string | null; avisar_no_whatsapp?: boolean }
+interface Config {
+  enabled: boolean;
+  default_valid_days: number;
+  default_conditions: string | null;
+  avisar_no_whatsapp?: boolean;
+}
 
 export function ProposalsSettingsClient() {
   const t = useT();
@@ -49,57 +59,77 @@ export function ProposalsSettingsClient() {
     }
   }
 
-  if (!cfg) return <Carregando rotulo={t("Carregando…")} className="p-6" />;
+  const conteudo = !cfg ? (
+    <Carregando rotulo={t("Carregando…")} />
+  ) : (
+    <form
+      className="flex flex-col gap-4"
+      onSubmit={(e) => {
+        e.preventDefault();
+        void salvar();
+      }}
+    >
+      <Painel>
+        <Linha
+          titulo={t("Ligar propostas comerciais para esta organização")}
+          para="proposals_enabled"
+          controle="chave"
+        >
+          <Switch
+            id="proposals_enabled"
+            checked={cfg.enabled}
+            onCheckedChange={(v) => setCfg({ ...cfg, enabled: v })}
+          />
+        </Linha>
+        <Linha
+          titulo={t("Avisar no WhatsApp da equipe quando a IA rascunhar uma proposta")}
+          ajuda={t(
+            "Usa o número configurado em Aviso no WhatsApp. Sem ele configurado e ligado, nada é enviado.",
+          )}
+          para="proposals_avisar_whatsapp"
+          controle="chave"
+        >
+          <Switch
+            id="proposals_avisar_whatsapp"
+            checked={cfg.avisar_no_whatsapp !== false}
+            onCheckedChange={(v) => setCfg({ ...cfg, avisar_no_whatsapp: v })}
+          />
+        </Linha>
+        <Linha titulo={t("Validade padrão (dias)")} para="proposals_valid_days">
+          <Input
+            id="proposals_valid_days"
+            type="number"
+            min={1}
+            value={cfg.default_valid_days}
+            onChange={(e) => setCfg({ ...cfg, default_valid_days: Number(e.target.value) })}
+          />
+        </Linha>
+        <Linha titulo={t("Condições padrão")} para="proposals_conditions" controle="largo">
+          <Textarea
+            id="proposals_conditions"
+            rows={4}
+            value={cfg.default_conditions ?? ""}
+            onChange={(e) => setCfg({ ...cfg, default_conditions: e.target.value || null })}
+          />
+        </Linha>
+      </Painel>
+      <Salvar salvando={salvando} sujo={false} travarLimpo={false} />
+    </form>
+  );
 
   return (
-    <div className="mx-auto w-full max-w-2xl space-y-4 p-6">
-      <h1 className="es-page-title text-xl">{t("Propostas")}</h1>
-      {enabledSalvo ? (
-        <p className="text-sm">
-          <Link href="/app/settings/tenant/proposals/modelos" className="underline underline-offset-4">
-            {t("Modelos de proposta")}
-          </Link>
-        </p>
-      ) : null}
-      <div className="flex items-center gap-2">
-        <Switch id="proposals_enabled" checked={cfg.enabled} onCheckedChange={(v) => setCfg({ ...cfg, enabled: v })} />
-        <Label htmlFor="proposals_enabled">{t("Ligar propostas comerciais para esta organização")}</Label>
-      </div>
-      <div className="space-y-1">
-        <Label htmlFor="proposals_valid_days">{t("Validade padrão (dias)")}</Label>
-        <Input
-          id="proposals_valid_days"
-          type="number"
-          min={1}
-          value={cfg.default_valid_days}
-          onChange={(e) => setCfg({ ...cfg, default_valid_days: Number(e.target.value) })}
-        />
-      </div>
-      <div className="space-y-1">
-        <Label htmlFor="proposals_conditions">{t("Condições padrão")}</Label>
-        <Textarea
-          id="proposals_conditions"
-          rows={4}
-          value={cfg.default_conditions ?? ""}
-          onChange={(e) => setCfg({ ...cfg, default_conditions: e.target.value || null })}
-        />
-      </div>
-      <div className="flex items-start gap-2">
-        <Switch
-          id="proposals_avisar_whatsapp"
-          checked={cfg.avisar_no_whatsapp !== false}
-          onCheckedChange={(v) => setCfg({ ...cfg, avisar_no_whatsapp: v })}
-        />
-        <div className="space-y-1">
-          <Label htmlFor="proposals_avisar_whatsapp">
-            {t("Avisar no WhatsApp da equipe quando a IA rascunhar uma proposta")}
-          </Label>
-          <p className="text-xs text-muted-foreground">
-            {t("Usa o número configurado em Aviso no WhatsApp. Sem ele configurado e ligado, nada é enviado.")}
-          </p>
-        </div>
-      </div>
-      <Button onClick={salvar} disabled={salvando} carregando={salvando}>{salvando ? t("Salvando…") : t("Salvar")}</Button>
-    </div>
+    <PaginaDeConfiguracao
+      titulo={t("Propostas")}
+      descricao={t("O que vale para toda proposta comercial: validade, condições e avisos.")}
+      acao={
+        enabledSalvo ? (
+          <Button asChild variant="outline">
+            <Link href="/app/settings/tenant/proposals/modelos">{t("Modelos de proposta")}</Link>
+          </Button>
+        ) : null
+      }
+    >
+      {conteudo}
+    </PaginaDeConfiguracao>
   );
 }

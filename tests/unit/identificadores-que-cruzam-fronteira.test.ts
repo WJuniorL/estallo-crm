@@ -28,7 +28,6 @@ import { describe, expect, it } from "vitest";
 import { ALFABETO_DO_NOME_NO_STORAGE } from "@/lib/ai/skills/package";
 import { TETO_NOME_DE_SESSAO_WAHA, nomeCurtoDaSessao, nomeDaSessaoNovo } from "@/lib/channels/nome-da-sessao";
 import { randomId } from "@/lib/random-id";
-import { nomeDaSessaoDeVoz } from "@/lib/wacalls/nome-da-sessao";
 
 const RAIZ = process.cwd();
 const ORG = "20000000-0000-4000-8000-000000000001";
@@ -62,16 +61,6 @@ const FRONTEIRAS: Fronteira[] = [
     fonte:
       "lib/channels/nome-da-sessao.ts:27-34 — o @MaxLength(54) e o @Matches do DTO do WAHA; o mesmo 54 é o do teste de banco",
     medir: () => [nomeCurtoDaSessao(ORG), nomeDaSessaoNovo(ORG, VERSAO)],
-  },
-  {
-    id: "wacalls.nome-da-sessao",
-    terceiro: "WaCalls (relay de voz)",
-    teto: null,
-    forma: null,
-    fonte: "lib/wacalls/nome-da-sessao.ts — o upstream não publica limite de `name` nesta página",
-    lacuna:
-      "é o segundo gerador de nome de sessão do produto e vai para um terceiro diferente do WAHA. O que sai hoje é `org_` + uuid (40). Sem documento do WaCalls dizendo o teto, o teto não é inventado: fica medido aqui, pendente de número.",
-    medir: () => [nomeDaSessaoDeVoz(ORG)],
   },
   {
     id: "storage.chave-de-objeto",

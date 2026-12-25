@@ -1,4 +1,5 @@
 "use client";
+import { PaginaDeConfiguracao } from "@/components/configuracoes/PaginaDeConfiguracao";
 import { Carregando } from "@/components/carregamento/Carregando";
 import { useRouter } from "@/hooks/navegacao/useRouter";
 import { useEffect, useMemo, useState } from "react";
@@ -13,8 +14,20 @@ import type { ApiSuccess } from "@/lib/api/wrappers";
 import { rotuloDaVariavel } from "@/lib/propostas/documento/rotulos-das-variaveis";
 import { CHAVE_DO_MODELO_IMPORTADO } from "../_client";
 
-interface Secao { id: string; title: string; body: string; required: boolean; conditional: boolean }
-interface Modelo { nome: string; descricao: string | null; sections: Secao[]; sectionOrder: string[]; origem?: string }
+interface Secao {
+  id: string;
+  title: string;
+  body: string;
+  required: boolean;
+  conditional: boolean;
+}
+interface Modelo {
+  nome: string;
+  descricao: string | null;
+  sections: Secao[];
+  sectionOrder: string[];
+  origem?: string;
+}
 
 const VARIAVEL = /\{\{([a-zA-Z0-9_.]+)\}\}/g;
 
@@ -49,7 +62,12 @@ export function EditorDeModelo({ slug }: { slug: string }) {
         const bruto = window.sessionStorage.getItem(CHAVE_DO_MODELO_IMPORTADO);
         if (bruto) {
           const m = JSON.parse(bruto) as Modelo;
-          setModelo({ ...m, descricao: m.descricao ?? null, sections: m.sections.map((s) => ({ ...s })), sectionOrder: m.sectionOrder });
+          setModelo({
+            ...m,
+            descricao: m.descricao ?? null,
+            sections: m.sections.map((s) => ({ ...s })),
+            sectionOrder: m.sectionOrder,
+          });
           return;
         }
       } catch {
@@ -60,7 +78,9 @@ export function EditorDeModelo({ slug }: { slug: string }) {
     }
     const controller = new AbortController();
     apiClient
-      .get<ApiSuccess<Modelo>>(`/api/v1/settings/proposal-templates/${slug}`, { signal: controller.signal })
+      .get<ApiSuccess<Modelo>>(`/api/v1/settings/proposal-templates/${slug}`, {
+        signal: controller.signal,
+      })
       .then((res) => !controller.signal.aborted && setModelo(res.data))
       .catch((e: unknown) => !controller.signal.aborted && showApiError(e));
     return () => controller.abort();
@@ -68,7 +88,8 @@ export function EditorDeModelo({ slug }: { slug: string }) {
 
   const variaveisUsadas = useMemo(() => {
     const achadas = new Set<string>();
-    for (const s of modelo?.sections ?? []) for (const m of s.body.matchAll(VARIAVEL)) achadas.add(m[1]!);
+    for (const s of modelo?.sections ?? [])
+      for (const m of s.body.matchAll(VARIAVEL)) achadas.add(m[1]!);
     return [...achadas];
   }, [modelo]);
 
@@ -82,11 +103,13 @@ export function EditorDeModelo({ slug }: { slug: string }) {
     [variaveisUsadas],
   );
 
-  if (!modelo) return <Carregando rotulo={t("Carregando…")} className="p-6" />;
+  if (!modelo) return <Carregando rotulo={t("Carregando…")} />;
   const somenteLeitura = modelo.origem === "plataforma";
 
   const mudarSecao = (i: number, patch: Partial<Secao>) =>
-    setModelo((m) => m && { ...m, sections: m.sections.map((s, j) => (j === i ? { ...s, ...patch } : s)) });
+    setModelo(
+      (m) => m && { ...m, sections: m.sections.map((s, j) => (j === i ? { ...s, ...patch } : s)) },
+    );
   const mover = (i: number, delta: -1 | 1) =>
     setModelo((m) => {
       if (!m) return m;
@@ -109,15 +132,27 @@ export function EditorDeModelo({ slug }: { slug: string }) {
     };
     try {
       if (importado) {
-        await apiClient.post<ApiSuccess<{ slug: string }>>("/api/v1/settings/proposal-templates", { acao: "novo", ...corpo });
-        try { window.sessionStorage.removeItem(CHAVE_DO_MODELO_IMPORTADO); } catch { /* ignore */ }
-        router.push(`/app/settings/tenant/proposals/modelos?salvo=${encodeURIComponent(modelo.nome)}`);
+        await apiClient.post<ApiSuccess<{ slug: string }>>("/api/v1/settings/proposal-templates", {
+          acao: "novo",
+          ...corpo,
+        });
+        try {
+          window.sessionStorage.removeItem(CHAVE_DO_MODELO_IMPORTADO);
+        } catch {
+          /* ignore */
+        }
+        router.push(
+          `/app/settings/tenant/proposals/modelos?salvo=${encodeURIComponent(modelo.nome)}`,
+        );
       } else {
         await apiClient.patch(`/api/v1/settings/proposal-templates/${slug}`, corpo);
-        router.push(`/app/settings/tenant/proposals/modelos?salvo=${encodeURIComponent(modelo.nome)}`);
+        router.push(
+          `/app/settings/tenant/proposals/modelos?salvo=${encodeURIComponent(modelo.nome)}`,
+        );
       }
     } catch (e) {
-      const detalhes = (e as { details?: { erros?: Array<{ campo: string; mensagem: string }> } }).details;
+      const detalhes = (e as { details?: { erros?: Array<{ campo: string; mensagem: string }> } })
+        .details;
       if (detalhes?.erros) setErros(detalhes.erros);
       showApiError(e);
     } finally {
@@ -126,89 +161,199 @@ export function EditorDeModelo({ slug }: { slug: string }) {
   }
 
   return (
-    <div className="mx-auto grid w-full max-w-5xl gap-6 p-6 lg:grid-cols-[1fr_16rem]">
-      <div className="space-y-4">
-        {importado && modelo.sections.length === 0 ? (
-          <p role="alert" className="text-sm text-amber-800">{t("O modelo importado não está mais disponível. Envie o arquivo de novo.")}</p>
-        ) : null}
-        {somenteLeitura ? (
-          <p className="text-sm text-muted-foreground">{t("Este é um modelo da plataforma. Personalize-o na lista para editar.")}</p>
-        ) : null}
-        <label className="block space-y-1">
-          <span className="text-sm font-medium">{t("Nome do modelo")}</span>
-          <Input value={modelo.nome} disabled={somenteLeitura} onChange={(e) => setModelo({ ...modelo, nome: e.target.value })} />
-        </label>
-        <label className="block space-y-1">
-          <span className="text-sm font-medium">{t("Para que serve (opcional)")}</span>
-          <Input value={modelo.descricao ?? ""} disabled={somenteLeitura} onChange={(e) => setModelo({ ...modelo, descricao: e.target.value || null })} />
-        </label>
+    <PaginaDeConfiguracao
+      titulo={modelo.nome || t("Novo modelo em branco")}
+      acima={{ href: "/app/settings/tenant/proposals/modelos", rotulo: t("Modelos de proposta") }}
+      descricao={t("As seções do documento, na ordem em que aparecem para o cliente.")}
+    >
+      <div className="grid gap-6 lg:grid-cols-[1fr_16rem]">
+        <div className="space-y-4">
+          {importado && modelo.sections.length === 0 ? (
+            <p role="alert" className="text-sm text-amber-800">
+              {t("O modelo importado não está mais disponível. Envie o arquivo de novo.")}
+            </p>
+          ) : null}
+          {somenteLeitura ? (
+            <p className="text-sm text-muted-foreground">
+              {t("Este é um modelo da plataforma. Personalize-o na lista para editar.")}
+            </p>
+          ) : null}
+          <label className="block space-y-1">
+            <span className="text-sm font-medium">{t("Nome do modelo")}</span>
+            <Input
+              value={modelo.nome}
+              disabled={somenteLeitura}
+              onChange={(e) => setModelo({ ...modelo, nome: e.target.value })}
+            />
+          </label>
+          <label className="block space-y-1">
+            <span className="text-sm font-medium">{t("Para que serve (opcional)")}</span>
+            <Input
+              value={modelo.descricao ?? ""}
+              disabled={somenteLeitura}
+              onChange={(e) => setModelo({ ...modelo, descricao: e.target.value || null })}
+            />
+          </label>
 
-        {erros.length > 0 ? (
-          <ul role="alert" className="rounded-md border border-red-200 bg-red-50 p-3 text-sm text-red-800">
-            {erros.map((e, i) => <li key={i}>{t(e.mensagem)}</li>)}
-          </ul>
-        ) : null}
-
-        {pedidasAoCliente.length > 1 ? (
-          <div className="rounded-md border border-sky-200 bg-sky-50 p-3 text-sm text-sky-900">
-            <p className="font-medium">{t("Este modelo vai pedir ao cliente:")}</p>
-            <ul className="mt-1 list-disc space-y-1 pl-5">
-              {pedidasAoCliente.map((v) => (
-                <li key={v}><code className="text-xs">{`{{${v}}}`}</code> — {t(rotuloDaVariavel(v))}</li>
+          {erros.length > 0 ? (
+            <ul
+              role="alert"
+              className="rounded-md border border-red-200 bg-red-50 p-3 text-sm text-red-800"
+            >
+              {erros.map((e, i) => (
+                <li key={i}>{t(e.mensagem)}</li>
               ))}
             </ul>
-          </div>
-        ) : (
-          <p role="alert" className="rounded-md border border-amber-200 bg-amber-50 p-3 text-sm text-amber-800">
-            {t("Este modelo quase não pede nada ao cliente: a IA não saberá o que perguntar. Troque por {{campo}} o que muda de um projeto para outro.")}
-          </p>
-        )}
+          ) : null}
 
-        {modelo.sections.map((s, i) => (
-          <div key={`${s.id}-${i}`} className="space-y-2 rounded-lg border p-3">
-            <div className="flex flex-wrap items-center gap-2">
-              <Input aria-label={t("Título da seção")} value={s.title} disabled={somenteLeitura} onChange={(e) => mudarSecao(i, { title: e.target.value })} className="flex-1" />
-              {!somenteLeitura ? (
-                <>
-                  <Button size="sm" variant="ghost" onClick={() => mover(i, -1)} aria-label={t("Subir seção")}>↑</Button>
-                  <Button size="sm" variant="ghost" onClick={() => mover(i, 1)} aria-label={t("Descer seção")}>↓</Button>
-                  <Button size="sm" variant="ghost" onClick={() => setModelo({ ...modelo, sections: modelo.sections.filter((_, j) => j !== i) })}>{t("Remover")}</Button>
-                </>
-              ) : null}
+          {pedidasAoCliente.length > 1 ? (
+            <div className="rounded-md border border-sky-200 bg-sky-50 p-3 text-sm text-sky-900">
+              <p className="font-medium">{t("Este modelo vai pedir ao cliente:")}</p>
+              <ul className="mt-1 list-disc space-y-1 pl-5">
+                {pedidasAoCliente.map((v) => (
+                  <li key={v}>
+                    <code className="text-xs">{`{{${v}}}`}</code> — {t(rotuloDaVariavel(v))}
+                  </li>
+                ))}
+              </ul>
             </div>
-            <Textarea aria-label={t("Texto da seção")} value={s.body} disabled={somenteLeitura} rows={4} onChange={(e) => mudarSecao(i, { body: e.target.value })} />
-            <div className="flex gap-4 text-sm">
-              <label className="flex items-center gap-1">
-                <input type="checkbox" checked={s.required} disabled={somenteLeitura} onChange={(e) => mudarSecao(i, { required: e.target.checked, conditional: e.target.checked ? false : s.conditional })} />
-                {t("Obrigatória")}
-              </label>
-              <label className="flex items-center gap-1">
-                <input type="checkbox" checked={s.conditional} disabled={somenteLeitura} onChange={(e) => mudarSecao(i, { conditional: e.target.checked, required: e.target.checked ? false : s.required })} />
-                {t("Só aparece se tiver dado")}
-              </label>
+          ) : (
+            <p
+              role="alert"
+              className="rounded-md border border-amber-200 bg-amber-50 p-3 text-sm text-amber-800"
+            >
+              {t(
+                "Este modelo quase não pede nada ao cliente: a IA não saberá o que perguntar. Troque por {{campo}} o que muda de um projeto para outro.",
+              )}
+            </p>
+          )}
+
+          {modelo.sections.map((s, i) => (
+            <div key={`${s.id}-${i}`} className="space-y-2 rounded-lg border p-3">
+              <div className="flex flex-wrap items-center gap-2">
+                <Input
+                  aria-label={t("Título da seção")}
+                  value={s.title}
+                  disabled={somenteLeitura}
+                  onChange={(e) => mudarSecao(i, { title: e.target.value })}
+                  className="flex-1"
+                />
+                {!somenteLeitura ? (
+                  <>
+                    <Button
+                      size="sm"
+                      variant="ghost"
+                      onClick={() => mover(i, -1)}
+                      aria-label={t("Subir seção")}
+                    >
+                      ↑
+                    </Button>
+                    <Button
+                      size="sm"
+                      variant="ghost"
+                      onClick={() => mover(i, 1)}
+                      aria-label={t("Descer seção")}
+                    >
+                      ↓
+                    </Button>
+                    <Button
+                      size="sm"
+                      variant="ghost"
+                      onClick={() =>
+                        setModelo({
+                          ...modelo,
+                          sections: modelo.sections.filter((_, j) => j !== i),
+                        })
+                      }
+                    >
+                      {t("Remover")}
+                    </Button>
+                  </>
+                ) : null}
+              </div>
+              <Textarea
+                aria-label={t("Texto da seção")}
+                value={s.body}
+                disabled={somenteLeitura}
+                rows={4}
+                onChange={(e) => mudarSecao(i, { body: e.target.value })}
+              />
+              <div className="flex gap-4 text-sm">
+                <label className="flex items-center gap-1">
+                  <input
+                    type="checkbox"
+                    checked={s.required}
+                    disabled={somenteLeitura}
+                    onChange={(e) =>
+                      mudarSecao(i, {
+                        required: e.target.checked,
+                        conditional: e.target.checked ? false : s.conditional,
+                      })
+                    }
+                  />
+                  {t("Obrigatória")}
+                </label>
+                <label className="flex items-center gap-1">
+                  <input
+                    type="checkbox"
+                    checked={s.conditional}
+                    disabled={somenteLeitura}
+                    onChange={(e) =>
+                      mudarSecao(i, {
+                        conditional: e.target.checked,
+                        required: e.target.checked ? false : s.required,
+                      })
+                    }
+                  />
+                  {t("Só aparece se tiver dado")}
+                </label>
+              </div>
             </div>
-          </div>
-        ))}
-
-        {!somenteLeitura ? (
-          <div className="flex gap-2">
-            <Button variant="outline" onClick={() => setModelo({ ...modelo, sections: [...modelo.sections, { id: idLivre(modelo.sections), title: "", body: "", required: true, conditional: false }] })}>
-              {t("+ Seção")}
-            </Button>
-            <Button onClick={salvar} disabled={ocupado} carregando={ocupado}>{ocupado ? t("Salvando…") : t("Salvar modelo")}</Button>
-          </div>
-        ) : null}
-      </div>
-
-      <aside className="space-y-2 text-sm">
-        <h2 className="font-medium">{t("Campos usados")}</h2>
-        <p className="text-xs text-muted-foreground">{t("Escreva {{campo}} no texto; a proposta troca pelo valor de cada cliente.")}</p>
-        <ul className="space-y-1">
-          {variaveisUsadas.map((v) => (
-            <li key={v}><code className="text-xs">{`{{${v}}}`}</code> — {t(rotuloDaVariavel(v))}</li>
           ))}
-        </ul>
-      </aside>
-    </div>
+
+          {!somenteLeitura ? (
+            <div className="flex gap-2">
+              <Button
+                variant="outline"
+                onClick={() =>
+                  setModelo({
+                    ...modelo,
+                    sections: [
+                      ...modelo.sections,
+                      {
+                        id: idLivre(modelo.sections),
+                        title: "",
+                        body: "",
+                        required: true,
+                        conditional: false,
+                      },
+                    ],
+                  })
+                }
+              >
+                {t("+ Seção")}
+              </Button>
+              <Button onClick={salvar} disabled={ocupado} carregando={ocupado}>
+                {ocupado ? t("Salvando…") : t("Salvar modelo")}
+              </Button>
+            </div>
+          ) : null}
+        </div>
+
+        <aside className="space-y-2 text-sm">
+          <h2 className="font-medium">{t("Campos usados")}</h2>
+          <p className="text-xs text-muted-foreground">
+            {t("Escreva {{campo}} no texto; a proposta troca pelo valor de cada cliente.")}
+          </p>
+          <ul className="space-y-1">
+            {variaveisUsadas.map((v) => (
+              <li key={v}>
+                <code className="text-xs">{`{{${v}}}`}</code> — {t(rotuloDaVariavel(v))}
+              </li>
+            ))}
+          </ul>
+        </aside>
+      </div>
+    </PaginaDeConfiguracao>
   );
 }

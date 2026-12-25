@@ -37,6 +37,8 @@ vi.mock("@/hooks/catalogo/useCategoriasDeProduto", () => ({
 }));
 vi.mock("@/components/feedback/ApiErrorToast", () => ({ showApiError: vi.fn() }));
 vi.mock("next/navigation", () => ({
+  usePathname: () => "/app",
+  useSearchParams: () => new URLSearchParams(),
   useRouter: () => ({ refresh: vi.fn(), push: vi.fn() }),
 }));
 // A tradução não é o assunto deste arquivo: a chave em português é o texto.

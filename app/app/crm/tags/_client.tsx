@@ -1,5 +1,6 @@
 "use client";
 
+import { PaginaDeConfiguracao } from "@/components/configuracoes/PaginaDeConfiguracao";
 import { Carregando } from "@/components/carregamento/Carregando";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useMemo, useState } from "react";
@@ -90,7 +91,12 @@ export function TagsClient() {
       } else if (editando) {
         let atual = editando.tag;
         if (nome !== editando.tag) {
-          await operar.mutateAsync({ acao: "renomear", entidade, tag: editando.tag, destino: nome });
+          await operar.mutateAsync({
+            acao: "renomear",
+            entidade,
+            tag: editando.tag,
+            destino: nome,
+          });
           atual = nome;
         }
         if ((cor ?? null) !== (editando.cor ?? null) || !editando.no_vocabulario) {
@@ -123,148 +129,157 @@ export function TagsClient() {
     .filter((l) => !termo || l.tag.toLowerCase().includes(termo));
 
   return (
-    <div className="flex flex-col gap-4 p-6">
-      <div className="flex flex-wrap items-center gap-3">
-        <h1 className="es-page-title">{t("Tags")}</h1>
-        <div className="relative min-w-60 flex-1">
-          <MagnifyingGlass
-            size={16}
-            className="absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground"
-            aria-hidden
-          />
-          <Input
-            value={busca}
-            onChange={(e) => setBusca(e.target.value)}
-            placeholder={t("Buscar tags")}
-            aria-label={t("Buscar tags")}
-            className="rounded-full pl-9"
-          />
-        </div>
+    <PaginaDeConfiguracao
+      titulo={t("Tags")}
+      descricao={t("As etiquetas do lead e do contato: nome, cor e onde estão em uso.")}
+      acao={
         <Button onClick={() => setEditando("nova")} data-testid="nova-tag">
           <Plus size={16} className="mr-1" aria-hidden /> {t("Nova Tag")}
         </Button>
-      </div>
+      }
+    >
+      <div className="flex flex-col gap-4">
+        <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+          <div className="flex gap-2" role="tablist">
+            {(["lead", "contact"] as const).map((e) => (
+              <button
+                key={e}
+                type="button"
+                role="tab"
+                aria-selected={aba === e}
+                onClick={() => setAba(e)}
+                data-testid={`aba-tags-${e}`}
+                className={cn(
+                  "flex items-center gap-2 rounded-full px-3 py-1.5 text-sm font-medium",
+                  aba === e
+                    ? "bg-accent/15 text-accent-text"
+                    : "text-muted-foreground hover:bg-muted",
+                )}
+              >
+                {e === "lead" ? <Target size={14} aria-hidden /> : <User size={14} aria-hidden />}
+                {e === "lead" ? t("Lead") : t("Contato")}
+                <span
+                  className={cn(
+                    "rounded-full px-1.5 text-xs",
+                    aba === e ? "bg-accent text-accent-foreground dark:bg-accent-700" : "bg-muted",
+                  )}
+                >
+                  {contagem(e)}
+                </span>
+              </button>
+            ))}
+          </div>
+          <div className="relative w-full sm:max-w-xs">
+            <MagnifyingGlass
+              size={16}
+              className="absolute top-1/2 left-3 -translate-y-1/2 text-muted-foreground"
+              aria-hidden
+            />
+            <Input
+              value={busca}
+              onChange={(e) => setBusca(e.target.value)}
+              placeholder={t("Buscar tags")}
+              aria-label={t("Buscar tags")}
+              className="rounded-full pl-9"
+            />
+          </div>
+        </div>
 
-      <div className="flex gap-2" role="tablist">
-        {(["lead", "contact"] as const).map((e) => (
-          <button
-            key={e}
-            type="button"
-            role="tab"
-            aria-selected={aba === e}
-            onClick={() => setAba(e)}
-            data-testid={`aba-tags-${e}`}
-            className={cn(
-              "flex items-center gap-2 rounded-full px-3 py-1.5 text-sm font-medium",
-              aba === e ? "bg-accent/15 text-accent-text" : "text-muted-foreground hover:bg-muted",
-            )}
-          >
-            {e === "lead" ? <Target size={14} aria-hidden /> : <User size={14} aria-hidden />}
-            {e === "lead" ? t("Lead") : t("Contato")}
-            <span
-              className={cn(
-                "rounded-full px-1.5 text-xs",
-                aba === e ? "bg-accent dark:bg-accent-700 text-accent-foreground" : "bg-muted",
-              )}
-            >
-              {contagem(e)}
-            </span>
-          </button>
-        ))}
-      </div>
-
-      <div className="overflow-x-auto rounded-lg border border-border bg-card">
-        <table className="w-full text-sm">
-          <thead className="bg-muted/40 text-left text-xs uppercase text-muted-foreground">
-            <tr>
-              <th className="px-4 py-2.5">{t("Tag")}</th>
-              <th className="px-4 py-2.5">{t("Cor")}</th>
-              <th className="px-4 py-2.5 text-right">{t("Ações")}</th>
-            </tr>
-          </thead>
-          <tbody>
-            {lista.isLoading ? (
+        <div className="overflow-x-auto rounded-lg border border-border bg-card">
+          <table className="w-full text-sm">
+            <thead className="bg-muted/40 text-left text-xs text-muted-foreground uppercase">
               <tr>
-                <td colSpan={3} className="px-4 py-6 text-center text-muted-foreground">
-                  <Carregando rotulo={t("Carregando…")} />
-                </td>
+                <th className="px-4 py-2.5">{t("Tag")}</th>
+                <th className="px-4 py-2.5">{t("Cor")}</th>
+                <th className="px-4 py-2.5 text-right">{t("Ações")}</th>
               </tr>
-            ) : lista.isError ? (
-              <tr>
-                <td colSpan={3} className="px-4 py-6 text-center text-destructive">
-                  {t("Não foi possível carregar as etiquetas agora. Recarregue a página.")}
-                </td>
-              </tr>
-            ) : visiveis.length === 0 ? (
-              <tr>
-                <td colSpan={3} className="px-4 py-6 text-center text-muted-foreground">
-                  {t("Nenhuma tag ainda. Crie a primeira em “Nova Tag”.")}
-                </td>
-              </tr>
-            ) : (
-              visiveis.map((l) => {
-                const nome = nomeDaCor(l.cor);
-                return (
-                  <tr
-                    key={`${l.entidade}:${l.tag}`}
-                    className="border-t border-border"
-                    data-testid={`tag-${l.entidade}-${l.tag}`}
-                  >
-                    <td className="px-4 py-3">
-                      <div className="flex items-center gap-3">
-                        <span
-                          className="size-4 shrink-0 rounded-full border border-border"
-                          style={l.cor ? { backgroundColor: l.cor, borderColor: l.cor } : undefined}
-                          aria-hidden
-                        />
-                        <div className="min-w-0">
-                          <div className="truncate font-medium">{l.tag}</div>
-                          <div className="text-xs text-muted-foreground">
-                            {l.uso} {l.uso === 1 ? t("registro") : t("registros")}
-                            {l.em_regras > 0 &&
-                              ` · ${l.em_regras} ${l.em_regras === 1 ? t("regra de automação") : t("regras de automação")}`}
-                            {!l.no_vocabulario && ` · ${t("em uso, fora do cadastro")}`}
+            </thead>
+            <tbody>
+              {lista.isLoading ? (
+                <tr>
+                  <td colSpan={3} className="px-4 py-6 text-center text-muted-foreground">
+                    <Carregando rotulo={t("Carregando…")} />
+                  </td>
+                </tr>
+              ) : lista.isError ? (
+                <tr>
+                  <td colSpan={3} className="px-4 py-6 text-center text-destructive">
+                    {t("Não foi possível carregar as etiquetas agora. Recarregue a página.")}
+                  </td>
+                </tr>
+              ) : visiveis.length === 0 ? (
+                <tr>
+                  <td colSpan={3} className="px-4 py-6 text-center text-muted-foreground">
+                    {t("Nenhuma tag ainda. Crie a primeira em “Nova Tag”.")}
+                  </td>
+                </tr>
+              ) : (
+                visiveis.map((l) => {
+                  const nome = nomeDaCor(l.cor);
+                  return (
+                    <tr
+                      key={`${l.entidade}:${l.tag}`}
+                      className="border-t border-border"
+                      data-testid={`tag-${l.entidade}-${l.tag}`}
+                    >
+                      <td className="px-4 py-3">
+                        <div className="flex items-center gap-3">
+                          <span
+                            className="size-4 shrink-0 rounded-full border border-border"
+                            style={
+                              l.cor ? { backgroundColor: l.cor, borderColor: l.cor } : undefined
+                            }
+                            aria-hidden
+                          />
+                          <div className="min-w-0">
+                            <div className="truncate font-medium">{l.tag}</div>
+                            <div className="text-xs text-muted-foreground">
+                              {l.uso} {l.uso === 1 ? t("registro") : t("registros")}
+                              {l.em_regras > 0 &&
+                                ` · ${l.em_regras} ${l.em_regras === 1 ? t("regra de automação") : t("regras de automação")}`}
+                              {!l.no_vocabulario && ` · ${t("em uso, fora do cadastro")}`}
+                            </div>
                           </div>
                         </div>
-                      </div>
-                    </td>
-                    <td className="px-4 py-3">
-                      {nome ? (
-                        <ChipDeEtiqueta
-                          tag={nome}
-                          cor={l.cor}
-                          className="rounded-full px-3 py-1 text-xs font-semibold"
-                        />
-                      ) : (
-                        <span className="text-xs text-muted-foreground">{t("Sem cor")}</span>
-                      )}
-                    </td>
-                    <td className="px-4 py-3 text-right">
-                      <Button
-                        size="icon"
-                        variant="ghost"
-                        className="h-8 w-8"
-                        aria-label={`${t("Editar")} ${l.tag}`}
-                        onClick={() => setEditando(l)}
-                      >
-                        <PencilSimple size={16} aria-hidden />
-                      </Button>
-                      <Button
-                        size="icon"
-                        variant="ghost"
-                        className="h-8 w-8"
-                        aria-label={`${t("Excluir")} ${l.tag}`}
-                        onClick={() => setApagando(l)}
-                      >
-                        <Trash size={16} aria-hidden />
-                      </Button>
-                    </td>
-                  </tr>
-                );
-              })
-            )}
-          </tbody>
-        </table>
+                      </td>
+                      <td className="px-4 py-3">
+                        {nome ? (
+                          <ChipDeEtiqueta
+                            tag={nome}
+                            cor={l.cor}
+                            className="rounded-full px-3 py-1 text-xs font-semibold"
+                          />
+                        ) : (
+                          <span className="text-xs text-muted-foreground">{t("Sem cor")}</span>
+                        )}
+                      </td>
+                      <td className="px-4 py-3 text-right">
+                        <Button
+                          size="icon"
+                          variant="ghost"
+                          className="h-8 w-8"
+                          aria-label={`${t("Editar")} ${l.tag}`}
+                          onClick={() => setEditando(l)}
+                        >
+                          <PencilSimple size={16} aria-hidden />
+                        </Button>
+                        <Button
+                          size="icon"
+                          variant="ghost"
+                          className="h-8 w-8"
+                          aria-label={`${t("Excluir")} ${l.tag}`}
+                          onClick={() => setApagando(l)}
+                        >
+                          <Trash size={16} aria-hidden />
+                        </Button>
+                      </td>
+                    </tr>
+                  );
+                })
+              )}
+            </tbody>
+          </table>
+        </div>
       </div>
       {linhas.length >= TETO_DA_LISTA && (
         <p className="text-sm text-muted-foreground">
@@ -297,7 +312,8 @@ export function TagsClient() {
             <AlertDialogCancel>{t("Cancelar")}</AlertDialogCancel>
             <AlertDialogAction
               onClick={() => apagando && void excluir(apagando)}
-              disabled={operar.isPending} carregando={operar.isPending}
+              disabled={operar.isPending}
+              carregando={operar.isPending}
             >
               {t("Excluir")}
             </AlertDialogAction>
@@ -315,6 +331,6 @@ export function TagsClient() {
           aoSalvar={salvar}
         />
       )}
-    </div>
+    </PaginaDeConfiguracao>
   );
 }

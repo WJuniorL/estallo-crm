@@ -1,5 +1,6 @@
 import { redirect } from "next/navigation";
 
+import { PaginaDeConfiguracao } from "@/components/configuracoes/PaginaDeConfiguracao";
 import { requireAuth, resolveActiveOrg } from "@/lib/auth/server";
 import { ROLE_RANK } from "@/lib/auth/types";
 import { traduzir } from "@/lib/i18n/dicionario";
@@ -16,17 +17,15 @@ export default async function CasesPage() {
   const idioma = user.idioma;
 
   return (
-    <div className="flex h-full flex-col gap-6 p-6">
-      <header>
-        <h1 className="es-page-title">{traduzir("Casos", idioma)}</h1>
-        <p className="text-sm text-muted-foreground">
-          {traduzir(
-            "Quando a IA trava em algo que só uma pessoa resolve, ela abre um caso aqui — e continua conversando com o cliente enquanto espera sua resposta.",
-            idioma,
-          )}
-        </p>
-      </header>
+    <PaginaDeConfiguracao
+      titulo={traduzir("Casos", idioma)}
+      descricao={traduzir(
+        "Quando a IA trava em algo que só uma pessoa resolve, ela abre um caso aqui — e continua conversando com o cliente enquanto espera sua resposta.",
+        idioma,
+      )}
+      larga
+    >
       <CaseList />
-    </div>
+    </PaginaDeConfiguracao>
   );
 }

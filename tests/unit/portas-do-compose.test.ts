@@ -14,15 +14,9 @@ import { describe, expect, it } from "vitest";
  * voltava VAZIO (controle positivo, na mesma varredura: `readFileSync.*docker-
  * compose` acha dois testes — logo a sonda enxergava o repo).
  *
- * O caso que forçou a régua foi a chamada de voz. A versão anterior daquele
- * serviço rodava um build cujo README dizia, textualmente: *"The API has no
- * authentication — anyone with HTTP access can create accounts, place calls,
- * and read history. Run it only on a trusted LAN."* Uma linha `ports:` num
- * arquivo YAML transformava isso em "qualquer um na internet pareia o WhatsApp
- * da empresa e lê o histórico de chamadas". O serviço hoje é o upstream
- * autenticado, o que é a defesa de verdade — mas a lição não é sobre um
- * serviço: é que a fronteira de rede do produto estava presa a ninguém errar
- * uma linha, e nada media isso.
+ * O caso que forçou a régua foi um serviço de chamada de voz (já removido) cuja
+ * API não tinha autenticação: uma linha `ports:` num arquivo YAML a entregaria
+ * à internet, e nada media isso.
  *
  * ─── As três formas de furar a fronteira, e por que as três estão aqui ───────
  *
@@ -61,13 +55,12 @@ const PROXY = ["caddy"] as const;
  * para vigiar.
  */
 /*
- * `asterisk` (telefonia por SIP, #677, profile `telefonia`) entra pelo mesmo
- * motivo: sinalização SIP (5060) e mídia RTP não falam HTTP e o tronco do
+ * `asterisk` (telefonia por SIP, #677, profile `telefonia`): sinalização SIP (5060) e mídia RTP não falam HTTP e o tronco do
  * provedor precisa alcançá-las de fora. A ARI dele (TCP 8088, o controle total
  * das chamadas) continua só na rede interna — e a regra de só-UDP abaixo é o
  * que reprova quem colar a 8088 ali por hábito.
  */
-const PODE_PUBLICAR_UDP = ["wacalls", "asterisk"] as const;
+const PODE_PUBLICAR_UDP = ["asterisk"] as const;
 
 /**
  * Serviço que pode ganhar label de roteamento. Só o `app` — é o único com uma
@@ -149,7 +142,6 @@ describe("a fronteira de rede do que o cliente instala", () => {
         "scheduler",
         "srh",
         "voice-agent",
-        "wacalls",
         "waha",
         "worker",
       ].sort(),
@@ -178,7 +170,7 @@ describe("a fronteira de rede do que o cliente instala", () => {
           // recebe, e um remap faria a mídia ir para uma porta que o host não
           // escuta, com tudo parecendo certo nos logs.
           // Só as linhas DENTRO do bloco `ports:` — sem este recorte o parser
-          // pegava `- wacalls-data:/data` do `volumes:` e acusava o volume de
+          // pegava `- asterisk-data:/data` do `volumes:` e acusava o volume de
           // não ser UDP. E `${VAR:-7881}` precisa virar `7881` antes da
           // comparação, senão host e contêiner nunca batem por causa do `:-`.
           const trecho = /^\s{4}ports:\s*$\n((?:\s{6}-.*\n)+)/m.exec(limpo)?.[1] ?? "";
@@ -207,7 +199,7 @@ describe("a fronteira de rede do que o cliente instala", () => {
       publicando,
       `serviço publicando porta no host: ${publicando.join(", ")}.\n` +
         `Só o proxy reverso (${PROXY.join(", ")}) pode. Todo o resto — transporte de\n` +
-        `mensagens, chamada de voz, Redis, o próprio app — é alcançável apenas pela rede\n` +
+        `mensagens, telefonia, Redis, o próprio app — é alcançável apenas pela rede\n` +
         `interna do compose; publicar uma porta entrega esse serviço à internet do dia\n` +
         `para a noite, e nenhum deles foi desenhado para receber tráfego de fora.\n` +
         `Se um serviço precisar MESMO de UDP (mídia WebRTC), publique só o UDP e ponha\n` +
@@ -257,37 +249,34 @@ describe("a fronteira de rede do que o cliente instala", () => {
     ).toEqual([]);
   });
 
-  it("o serviço de chamada de voz nasce num profile desligado", () => {
+  it("o serviço de telefonia nasce num profile desligado", () => {
     // Não é sobre porta, e é a razão de o serviço ser seguro por padrão: sem
-    // profile ativo o compose NEM CRIA o contêiner. Medido com o compose
-    // v2.38.2 — `config --services` sem COMPOSE_PROFILES não lista `wacalls`;
-    // com `COMPOSE_PROFILES=voz`, lista.
+    // profile ativo o compose NEM CRIA o contêiner. 
     //
     // Sem esta asserção, alguém que apagasse a linha `profiles:` passaria nos
     // quatro casos acima (o serviço continua sem `ports:`) e teria devolvido ao
     // parque um contêiner a mais em toda instalação, ligado por padrão.
-    const bloco = SERVICOS.get("docker-compose.prod.yml")!.get("wacalls");
-    expect(bloco, "o serviço 'wacalls' sumiu do compose de produção").toBeDefined();
+    const bloco = SERVICOS.get("docker-compose.prod.yml")!.get("asterisk");
+    expect(bloco, "o serviço 'asterisk' sumiu do compose de produção").toBeDefined();
     expect(
       semComentarios(bloco!),
-      `'wacalls' perdeu o \`profiles:\`. Sem ele o serviço sobe em TODA instalação — e a\n` +
-        `chamada de voz vincula um segundo aparelho ao número que já atende, com risco de\n` +
-        `bloqueio da CONTA. Ninguém ganha essa capacidade por atualizar.`,
-    ).toMatch(/^\s{4}profiles:\s*\[?["']?voz/m);
+      `'asterisk' perdeu o \`profiles:\`. Sem ele o serviço sobe em TODA instalação, com\n` +
+        `portas UDP abertas. Ninguém ganha essa capacidade por atualizar.`,
+    ).toMatch(/^\s{4}profiles:\s*\[?["']?telefonia/m);
   });
 
   it("app e worker não dependem de um serviço que vive em profile", () => {
     // Armadilha medida do Compose: `depends_on` de um serviço cujo profile está
-    // inativo impede o dependente de subir. Um `depends_on: wacalls` no `app`
-    // não quebraria a chamada de voz — quebraria o CRM INTEIRO de toda
-    // instalação que não a usa, e o sintoma não aponta para a voz.
+    // inativo impede o dependente de subir. Um `depends_on: asterisk` no `app`
+    // não quebraria a telefonia — quebraria o CRM INTEIRO de toda
+    // instalação que não a usa, e o sintoma não aponta para ela.
     const servicos = SERVICOS.get("docker-compose.prod.yml")!;
     const emProfile = [...servicos.entries()]
       .filter(([, b]) => /^\s{4}profiles:/m.test(semComentarios(b)))
       .map(([nome]) => nome);
 
     expect(emProfile, "nenhum serviço em profile — a régua deste caso está vazia").toContain(
-      "wacalls",
+      "asterisk",
     );
 
     const quebrados: string[] = [];

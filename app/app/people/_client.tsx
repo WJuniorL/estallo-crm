@@ -1,5 +1,6 @@
 "use client";
 
+import { PaginaDeConfiguracao } from "@/components/configuracoes/PaginaDeConfiguracao";
 import { Carregando } from "@/components/carregamento/Carregando";
 import { useCallback, useEffect, useState } from "react";
 import Link from "next/link";
@@ -78,70 +79,70 @@ export function PeopleListClient() {
   }
 
   return (
-    <div className="flex flex-col gap-4 p-4 md:p-6">
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <div>
-          <h1 className="es-page-title text-xl">{t("Pessoas")}</h1>
-          <p className="text-sm text-muted-foreground">
-            {t("Decisores e contatos — telefones ficam em Contatos.")}
-          </p>
-        </div>
+    <PaginaDeConfiguracao
+      titulo={t("Pessoas")}
+      descricao={t("Decisores e contatos — telefones ficam em Contatos.")}
+      acao={
         <Button onClick={() => setCreateOpen(true)}>
           <Plus className="mr-2 size-4" />
           {t("Nova pessoa")}
         </Button>
-      </div>
+      }
+    >
+      <div className="flex flex-col gap-4">
+        <div className="relative max-w-sm">
+          <MagnifyingGlass className="absolute top-2.5 left-2.5 size-4 text-muted-foreground" />
+          <Input
+            className="pl-8"
+            value={searchInput}
+            onChange={(e) => setSearchInput(e.target.value)}
+            placeholder={t("Buscar por nome ou e-mail")}
+            autoComplete="new-password"
+          />
+        </div>
 
-      <div className="relative max-w-sm">
-        <MagnifyingGlass className="absolute left-2.5 top-2.5 size-4 text-muted-foreground" />
-        <Input
-          className="pl-8"
-          value={searchInput}
-          onChange={(e) => setSearchInput(e.target.value)}
-          placeholder={t("Buscar por nome ou e-mail")}
-          autoComplete="new-password"
-        />
-      </div>
-
-      <Card className="overflow-hidden">
-        <Table>
-          <TableHeader>
-            <TableRow>
-              <TableHead>{t("Nome")}</TableHead>
-              <TableHead>E-mail</TableHead>
-              <TableHead>{t("Atualizado")}</TableHead>
-            </TableRow>
-          </TableHeader>
-          <TableBody>
-            {loading ? (
+        <Card className="overflow-hidden">
+          <Table>
+            <TableHeader>
               <TableRow>
-                <TableCell colSpan={3}><Carregando rotulo={t("Carregando…")} /></TableCell>
+                <TableHead>{t("Nome")}</TableHead>
+                <TableHead>E-mail</TableHead>
+                <TableHead>{t("Atualizado")}</TableHead>
               </TableRow>
-            ) : rows.length === 0 ? (
-              <TableRow>
-                <TableCell colSpan={3} className="py-10 text-center text-muted-foreground">
-                  <UserCircle className="mx-auto mb-2 size-8 opacity-40" />
-                  {t("Nenhuma pessoa ainda.")}
-                </TableCell>
-              </TableRow>
-            ) : (
-              rows.map((p) => (
-                <TableRow key={p.id}>
-                  <TableCell>
-                    <Link className="font-medium hover:underline" href={`/app/people/${p.id}`}>
-                      {p.full_name}
-                    </Link>
-                  </TableCell>
-                  <TableCell>{p.email || "—"}</TableCell>
-                  <TableCell className="text-xs text-muted-foreground">
-                    {new Date(p.updated_at).toLocaleString()}
+            </TableHeader>
+            <TableBody>
+              {loading ? (
+                <TableRow>
+                  <TableCell colSpan={3}>
+                    <Carregando rotulo={t("Carregando…")} />
                   </TableCell>
                 </TableRow>
-              ))
-            )}
-          </TableBody>
-        </Table>
-      </Card>
+              ) : rows.length === 0 ? (
+                <TableRow>
+                  <TableCell colSpan={3} className="py-10 text-center text-muted-foreground">
+                    <UserCircle className="mx-auto mb-2 size-8 opacity-40" />
+                    {t("Nenhuma pessoa ainda.")}
+                  </TableCell>
+                </TableRow>
+              ) : (
+                rows.map((p) => (
+                  <TableRow key={p.id}>
+                    <TableCell>
+                      <Link className="font-medium hover:underline" href={`/app/people/${p.id}`}>
+                        {p.full_name}
+                      </Link>
+                    </TableCell>
+                    <TableCell>{p.email || "—"}</TableCell>
+                    <TableCell className="text-xs text-muted-foreground">
+                      {new Date(p.updated_at).toLocaleString()}
+                    </TableCell>
+                  </TableRow>
+                ))
+              )}
+            </TableBody>
+          </Table>
+        </Card>
+      </div>
 
       <Dialog open={createOpen} onOpenChange={setCreateOpen}>
         <DialogContent>
@@ -162,12 +163,16 @@ export function PeopleListClient() {
             <Button variant="outline" onClick={() => setCreateOpen(false)}>
               {t("Cancelar")}
             </Button>
-            <Button disabled={!fullName.trim() || saving} carregando={saving} onClick={() => void create()}>
+            <Button
+              disabled={!fullName.trim() || saving}
+              carregando={saving}
+              onClick={() => void create()}
+            >
               {t("Criar")}
             </Button>
           </DialogFooter>
         </DialogContent>
       </Dialog>
-    </div>
+    </PaginaDeConfiguracao>
   );
 }

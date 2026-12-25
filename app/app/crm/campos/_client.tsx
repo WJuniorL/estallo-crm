@@ -1,5 +1,6 @@
 "use client";
 
+import { PaginaDeConfiguracao } from "@/components/configuracoes/PaginaDeConfiguracao";
 import { Carregando } from "@/components/carregamento/Carregando";
 import { useMemo, useState } from "react";
 
@@ -14,7 +15,16 @@ import {
   type FunilDosCampos,
 } from "@/hooks/campos/useCamposPersonalizados";
 import type { DefinicaoDeCampo, EntidadeDeCampo } from "@/lib/campos/definicao";
-import { CaretDown, EyeSlash, Funnel, MagnifyingGlass, PencilSimple, Plus, Trash, Users } from "@/lib/ui/icons";
+import {
+  CaretDown,
+  EyeSlash,
+  Funnel,
+  MagnifyingGlass,
+  PencilSimple,
+  Plus,
+  Trash,
+  Users,
+} from "@/lib/ui/icons";
 import {
   AlertDialog,
   AlertDialogAction,
@@ -99,12 +109,20 @@ export function CamposPersonalizadosClient() {
       data-testid={`campo-${d.key}`}
     >
       <td className="w-8 px-3 py-3 text-muted-foreground">
-        {!d.hidden && <span className="cursor-grab select-none" aria-hidden>⋮⋮</span>}
+        {!d.hidden && (
+          <span className="cursor-grab select-none" aria-hidden>
+            ⋮⋮
+          </span>
+        )}
       </td>
       <td className="px-3 py-3 font-medium">{d.label}</td>
-      <td className="px-3 py-3 text-xs uppercase text-muted-foreground">{t(ROTULO_DO_TIPO[d.type])}</td>
+      <td className="px-3 py-3 text-xs text-muted-foreground uppercase">
+        {t(ROTULO_DO_TIPO[d.type])}
+      </td>
       <td className="px-3 py-3">
-        <Badge variant={d.visivel_global ? "secondary" : "outline"}>{rotuloDaVisibilidade(d)}</Badge>
+        <Badge variant={d.visivel_global ? "secondary" : "outline"}>
+          {rotuloDaVisibilidade(d)}
+        </Badge>
       </td>
       <td className="px-3 py-3">
         <Badge variant="secondary">{rotuloDoObrigatorio(d)}</Badge>
@@ -124,7 +142,8 @@ export function CamposPersonalizadosClient() {
           variant="ghost"
           className="h-8 w-8"
           aria-label={`${t("Apagar")} ${d.label}`}
-          disabled={apagar.isPending} carregando={apagar.isPending}
+          disabled={apagar.isPending}
+          carregando={apagar.isPending}
           onClick={() => setApagando(d)}
         >
           <Trash size={16} aria-hidden />
@@ -134,96 +153,109 @@ export function CamposPersonalizadosClient() {
   );
 
   return (
-    <div className="flex flex-col gap-4 p-6">
-      <div className="flex flex-wrap items-center gap-3">
-        <h1 className="es-page-title">{t("Campos personalizados")}</h1>
-        <div className="relative min-w-60 flex-1">
-          <MagnifyingGlass
-            size={16}
-            className="absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground"
-            aria-hidden
-          />
-          <Input
-            value={busca}
-            onChange={(e) => setBusca(e.target.value)}
-            placeholder={t("Buscar campos")}
-            aria-label={t("Buscar campos")}
-            className="rounded-full pl-9"
-          />
-        </div>
+    <PaginaDeConfiguracao
+      titulo={t("Campos personalizados")}
+      descricao={t(
+        "Os dados extras do lead e do contato: onde aparecem e quando são obrigatórios.",
+      )}
+      acao={
         <Button onClick={() => setEditando("novo")} data-testid="novo-campo">
           <Plus size={16} className="mr-1" aria-hidden /> {t("Novo Campo")}
         </Button>
-      </div>
+      }
+    >
+      <div className="flex flex-col gap-4">
+        <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+          <div className="flex gap-2" role="tablist">
+            {(["lead", "contact"] as const).map((e) => (
+              <button
+                key={e}
+                type="button"
+                role="tab"
+                aria-selected={aba === e}
+                onClick={() => setAba(e)}
+                className={cn(
+                  "flex items-center gap-2 rounded-full px-3 py-1.5 text-sm font-medium",
+                  aba === e
+                    ? "bg-accent/15 text-accent-text"
+                    : "text-muted-foreground hover:bg-muted",
+                )}
+              >
+                {e === "lead" ? <Funnel size={14} aria-hidden /> : <Users size={14} aria-hidden />}
+                {e === "lead" ? t("Lead") : t("Contato")}
+                <span className="rounded-full bg-muted px-1.5 text-xs">{contagem(e)}</span>
+              </button>
+            ))}
+          </div>
+          <div className="relative w-full sm:max-w-xs">
+            <MagnifyingGlass
+              size={16}
+              className="absolute top-1/2 left-3 -translate-y-1/2 text-muted-foreground"
+              aria-hidden
+            />
+            <Input
+              value={busca}
+              onChange={(e) => setBusca(e.target.value)}
+              placeholder={t("Buscar campos")}
+              aria-label={t("Buscar campos")}
+              className="rounded-full pl-9"
+            />
+          </div>
+        </div>
 
-      <div className="flex gap-2" role="tablist">
-        {(["lead", "contact"] as const).map((e) => (
-          <button
-            key={e}
-            type="button"
-            role="tab"
-            aria-selected={aba === e}
-            onClick={() => setAba(e)}
-            className={cn(
-              "flex items-center gap-2 rounded-full px-3 py-1.5 text-sm font-medium",
-              aba === e ? "bg-accent/15 text-accent-text" : "text-muted-foreground hover:bg-muted",
-            )}
-          >
-            {e === "lead" ? <Funnel size={14} aria-hidden /> : <Users size={14} aria-hidden />}
-            {e === "lead" ? t("Lead") : t("Contato")}
-            <span className="rounded-full bg-muted px-1.5 text-xs">{contagem(e)}</span>
-          </button>
-        ))}
-      </div>
-
-      <div className="overflow-x-auto rounded-lg border border-border">
-        <table className="w-full text-sm">
-          <thead className="bg-muted/40 text-left text-xs uppercase text-muted-foreground">
-            <tr>
-              <th className="px-3 py-2" />
-              <th className="px-3 py-2">{t("Nome")}</th>
-              <th className="px-3 py-2">{t("Tipo")}</th>
-              <th className="px-3 py-2">{t("Visibilidade")}</th>
-              <th className="px-3 py-2">{t("Obrigatório")}</th>
-              <th className="px-3 py-2 text-right">{t("Ações")}</th>
-            </tr>
-          </thead>
-          <tbody>
-            {lista.isLoading ? (
+        <div className="overflow-x-auto rounded-lg border border-border">
+          <table className="w-full text-sm">
+            <thead className="bg-muted/40 text-left text-xs text-muted-foreground uppercase">
               <tr>
-                <td colSpan={6} className="px-3 py-6 text-center text-muted-foreground">
-                  <Carregando rotulo={t("Carregando…")} />
-                </td>
+                <th className="px-3 py-2" />
+                <th className="px-3 py-2">{t("Nome")}</th>
+                <th className="px-3 py-2">{t("Tipo")}</th>
+                <th className="px-3 py-2">{t("Visibilidade")}</th>
+                <th className="px-3 py-2">{t("Obrigatório")}</th>
+                <th className="px-3 py-2 text-right">{t("Ações")}</th>
               </tr>
-            ) : visiveis.length === 0 ? (
-              <tr>
-                <td colSpan={6} className="px-3 py-6 text-center text-muted-foreground">
-                  {t("Nenhum campo ainda. Crie o primeiro em “Novo Campo”.")}
-                </td>
-              </tr>
-            ) : (
-              visiveis.map(linha)
-            )}
-            {ocultas.length > 0 && (
-              <tr className="border-t border-border bg-muted/40">
-                <td colSpan={6} className="px-3 py-2">
-                  <button
-                    type="button"
-                    onClick={() => setOcultosAbertos((v) => !v)}
-                    aria-expanded={ocultosAbertos}
-                    className="flex items-center gap-2 text-sm text-muted-foreground"
-                  >
-                    <CaretDown size={14} className={cn(!ocultosAbertos && "-rotate-90")} aria-hidden />
-                    <EyeSlash size={14} aria-hidden />
-                    {t("Campos Ocultos")}
-                    <span className="rounded-full bg-muted px-1.5 text-xs">{ocultas.length}</span>
-                  </button>
-                </td>
-              </tr>
-            )}
-            {ocultosAbertos && ocultas.map(linha)}
-          </tbody>
-        </table>
+            </thead>
+            <tbody>
+              {lista.isLoading ? (
+                <tr>
+                  <td colSpan={6} className="px-3 py-6 text-center text-muted-foreground">
+                    <Carregando rotulo={t("Carregando…")} />
+                  </td>
+                </tr>
+              ) : visiveis.length === 0 ? (
+                <tr>
+                  <td colSpan={6} className="px-3 py-6 text-center text-muted-foreground">
+                    {t("Nenhum campo ainda. Crie o primeiro em “Novo Campo”.")}
+                  </td>
+                </tr>
+              ) : (
+                visiveis.map(linha)
+              )}
+              {ocultas.length > 0 && (
+                <tr className="border-t border-border bg-muted/40">
+                  <td colSpan={6} className="px-3 py-2">
+                    <button
+                      type="button"
+                      onClick={() => setOcultosAbertos((v) => !v)}
+                      aria-expanded={ocultosAbertos}
+                      className="flex items-center gap-2 text-sm text-muted-foreground"
+                    >
+                      <CaretDown
+                        size={14}
+                        className={cn(!ocultosAbertos && "-rotate-90")}
+                        aria-hidden
+                      />
+                      <EyeSlash size={14} aria-hidden />
+                      {t("Campos Ocultos")}
+                      <span className="rounded-full bg-muted px-1.5 text-xs">{ocultas.length}</span>
+                    </button>
+                  </td>
+                </tr>
+              )}
+              {ocultosAbertos && ocultas.map(linha)}
+            </tbody>
+          </table>
+        </div>
       </div>
 
       <AlertDialog open={apagando !== null} onOpenChange={(v) => !v && setApagando(null)}>
@@ -231,7 +263,9 @@ export function CamposPersonalizadosClient() {
           <AlertDialogHeader>
             <AlertDialogTitle>{t("Apagar este campo?")}</AlertDialogTitle>
             <AlertDialogDescription>
-              {t("Ele some dos formulários. Os valores já preenchidos continuam guardados — para só esconder, use “Ocultar”.")}
+              {t(
+                "Ele some dos formulários. Os valores já preenchidos continuam guardados — para só esconder, use “Ocultar”.",
+              )}
             </AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>
@@ -252,6 +286,6 @@ export function CamposPersonalizadosClient() {
           funis={funis}
         />
       )}
-    </div>
+    </PaginaDeConfiguracao>
   );
 }

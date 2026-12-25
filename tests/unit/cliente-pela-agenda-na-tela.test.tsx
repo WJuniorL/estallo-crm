@@ -39,7 +39,6 @@ vi.mock("@/components/contacts/EditContactDialog", () => ({ EditContactDialog: (
 vi.mock("@/components/contacts/AnonymizeDialog", () => ({ AnonymizeDialog: () => null }));
 vi.mock("@/components/contacts/PropostasDeDado", () => ({ PropostasDeDado: () => null }));
 vi.mock("@/components/kanban/ConversaNoDossie", () => ({ ConversaNoDossie: () => null }));
-vi.mock("@/components/voice/DialButton", () => ({ DialButton: () => null }));
 vi.mock("@/hooks/contacts/useContactList", () => ({
   useContactList: () => ({
     isLoading: false,

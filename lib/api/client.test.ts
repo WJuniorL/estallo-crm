@@ -202,11 +202,7 @@ describe("apiClient", () => {
   });
 
   it("t11b: 503 com Retry-After num POST também repete, esperando o que o servidor pediu", async () => {
-    // Contrato do discador: `POST /api/v1/voice/calls` responde 503
-    // `wacalls_not_connected` + `Retry-After` quando o WaCalls diz "websocket
-    // not connected" (o erro nasce ANTES de qualquer <call> sair, então repetir
-    // é seguro). O comportamento do cliente já existia; este caso o PRENDE,
-    // para a rota não depender de um retry que alguém poderia tirar.
+    // 503 com `Retry-After`: o servidor diz quanto esperar, e o cliente honra.
     //
     // `Retry-After: "1"`, e não "0": `parseRetryAfterSeconds` descarta zero e
     // cai no backoff, e o caminho que honra o valor do servidor ficaria sem
@@ -216,13 +212,13 @@ describe("apiClient", () => {
       .mockResolvedValueOnce(
         jsonResponse(
           503,
-          { error: { code: "wacalls_not_connected", message: "sem conexão" } },
+          { error: { code: "unavailable", message: "sem conexão" } },
           { "Retry-After": "1" },
         ),
       )
       .mockResolvedValueOnce(jsonResponse(201, { data: { id: "c1" } }));
 
-    const pendente = apiClient.post<{ data: { id: string } }>("/api/v1/voice/calls", {
+    const pendente = apiClient.post<{ data: { id: string } }>("/api/v1/qualquer", {
       contactId: "x",
     });
 

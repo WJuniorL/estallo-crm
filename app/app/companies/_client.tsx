@@ -1,5 +1,6 @@
 "use client";
 
+import { PaginaDeConfiguracao } from "@/components/configuracoes/PaginaDeConfiguracao";
 import { Carregando } from "@/components/carregamento/Carregando";
 import { useCallback, useEffect, useState } from "react";
 import Link from "next/link";
@@ -168,80 +169,79 @@ export function CompaniesListClient() {
   }
 
   return (
-    <div className="flex flex-col gap-4 p-4 md:p-6">
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <div>
-          <h1 className="es-page-title text-xl">{t("Empresas")}</h1>
-          <p className="text-sm text-muted-foreground">
-            {t("Cadastro B2B com CNPJ e enriquecimento via BrasilAPI.")}
-          </p>
-        </div>
+    <PaginaDeConfiguracao
+      titulo={t("Empresas")}
+      descricao={t("Cadastro B2B com CNPJ e enriquecimento via BrasilAPI.")}
+      acao={
         <Button onClick={() => setCreateOpen(true)}>
           <Plus className="mr-2 size-4" />
           {t("Nova empresa")}
         </Button>
-      </div>
+      }
+    >
+      <div className="flex flex-col gap-4">
+        <div className="relative max-w-sm">
+          <MagnifyingGlass className="absolute top-2.5 left-2.5 size-4 text-muted-foreground" />
+          <Input
+            className="pl-8"
+            placeholder={t("Buscar por nome ou CNPJ")}
+            value={searchInput}
+            onChange={(e) => setSearchInput(e.target.value)}
+            autoComplete="new-password"
+          />
+        </div>
 
-      <div className="relative max-w-sm">
-        <MagnifyingGlass className="absolute left-2.5 top-2.5 size-4 text-muted-foreground" />
-        <Input
-          className="pl-8"
-          placeholder={t("Buscar por nome ou CNPJ")}
-          value={searchInput}
-          onChange={(e) => setSearchInput(e.target.value)}
-          autoComplete="new-password"
-        />
-      </div>
-
-      <Card className="overflow-hidden">
-        <Table>
-          <TableHeader>
-            <TableRow>
-              <TableHead>{t("Nome fantasia")}</TableHead>
-              <TableHead>{t("Razão social")}</TableHead>
-              <TableHead>CNPJ</TableHead>
-              <TableHead>{t("Cidade/UF")}</TableHead>
-              <TableHead>{t("Situação")}</TableHead>
-              <TableHead>{t("Atualizado")}</TableHead>
-            </TableRow>
-          </TableHeader>
-          <TableBody>
-            {loading ? (
+        <Card className="overflow-hidden">
+          <Table>
+            <TableHeader>
               <TableRow>
-                <TableCell colSpan={6} className="text-muted-foreground">
-                  <Carregando rotulo={t("Carregando…")} />
-                </TableCell>
+                <TableHead>{t("Nome fantasia")}</TableHead>
+                <TableHead>{t("Razão social")}</TableHead>
+                <TableHead>CNPJ</TableHead>
+                <TableHead>{t("Cidade/UF")}</TableHead>
+                <TableHead>{t("Situação")}</TableHead>
+                <TableHead>{t("Atualizado")}</TableHead>
               </TableRow>
-            ) : rows.length === 0 ? (
-              <TableRow>
-                <TableCell colSpan={6} className="py-10 text-center text-muted-foreground">
-                  <Buildings className="mx-auto mb-2 size-8 opacity-40" />
-                  {t("Nenhuma empresa ainda.")}
-                </TableCell>
-              </TableRow>
-            ) : (
-              rows.map((c) => (
-                <TableRow key={c.id}>
-                  <TableCell>
-                    <Link className="font-medium underline-offset-2 hover:underline" href={`/app/companies/${c.id}`}>
-                      {c.trade_name || c.legal_name || "—"}
-                    </Link>
-                  </TableCell>
-                  <TableCell>{c.legal_name || "—"}</TableCell>
-                  <TableCell className="font-mono text-xs">{c.cnpj || "—"}</TableCell>
-                  <TableCell>
-                    {[c.city, c.state].filter(Boolean).join("/") || "—"}
-                  </TableCell>
-                  <TableCell>{c.registration_status || c.enrichment_status}</TableCell>
-                  <TableCell className="text-xs text-muted-foreground">
-                    {new Date(c.updated_at).toLocaleString()}
+            </TableHeader>
+            <TableBody>
+              {loading ? (
+                <TableRow>
+                  <TableCell colSpan={6} className="text-muted-foreground">
+                    <Carregando rotulo={t("Carregando…")} />
                   </TableCell>
                 </TableRow>
-              ))
-            )}
-          </TableBody>
-        </Table>
-      </Card>
+              ) : rows.length === 0 ? (
+                <TableRow>
+                  <TableCell colSpan={6} className="py-10 text-center text-muted-foreground">
+                    <Buildings className="mx-auto mb-2 size-8 opacity-40" />
+                    {t("Nenhuma empresa ainda.")}
+                  </TableCell>
+                </TableRow>
+              ) : (
+                rows.map((c) => (
+                  <TableRow key={c.id}>
+                    <TableCell>
+                      <Link
+                        className="font-medium underline-offset-2 hover:underline"
+                        href={`/app/companies/${c.id}`}
+                      >
+                        {c.trade_name || c.legal_name || "—"}
+                      </Link>
+                    </TableCell>
+                    <TableCell>{c.legal_name || "—"}</TableCell>
+                    <TableCell className="font-mono text-xs">{c.cnpj || "—"}</TableCell>
+                    <TableCell>{[c.city, c.state].filter(Boolean).join("/") || "—"}</TableCell>
+                    <TableCell>{c.registration_status || c.enrichment_status}</TableCell>
+                    <TableCell className="text-xs text-muted-foreground">
+                      {new Date(c.updated_at).toLocaleString()}
+                    </TableCell>
+                  </TableRow>
+                ))
+              )}
+            </TableBody>
+          </Table>
+        </Card>
+      </div>
 
       <Dialog
         open={createOpen}
@@ -303,11 +303,7 @@ export function CompaniesListClient() {
             <div className="grid gap-3 sm:grid-cols-[2fr_1fr]">
               <div className="grid gap-1.5">
                 <Label>{t("Rua")}</Label>
-                <Input
-                  value={street}
-                  maxLength={300}
-                  onChange={(e) => setStreet(e.target.value)}
-                />
+                <Input value={street} maxLength={300} onChange={(e) => setStreet(e.target.value)} />
               </div>
               <div className="grid gap-1.5">
                 <Label>{t("Número")}</Label>
@@ -339,11 +335,7 @@ export function CompaniesListClient() {
               </div>
               <div className="grid gap-1.5">
                 <Label>UF</Label>
-                <Input
-                  value={state}
-                  maxLength={2}
-                  onChange={(e) => setState(e.target.value)}
-                />
+                <Input value={state} maxLength={2} onChange={(e) => setState(e.target.value)} />
               </div>
               <div className="grid gap-1.5">
                 <Label>CEP</Label>
@@ -372,12 +364,16 @@ export function CompaniesListClient() {
             <Button variant="outline" onClick={() => setCreateOpen(false)}>
               {t("Cancelar")}
             </Button>
-            <Button onClick={() => void create()} disabled={saving || (!legalName && !tradeName && !cnpj)} carregando={saving}>
+            <Button
+              onClick={() => void create()}
+              disabled={saving || (!legalName && !tradeName && !cnpj)}
+              carregando={saving}
+            >
               {saving ? t("Salvando…") : t("Criar")}
             </Button>
           </DialogFooter>
         </DialogContent>
       </Dialog>
-    </div>
+    </PaginaDeConfiguracao>
   );
 }

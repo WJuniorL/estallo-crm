@@ -101,6 +101,7 @@ export function PaginaDeConfiguracao({
   secoes = [],
   acao,
   acima,
+  larga = false,
   children,
 }: {
   titulo: string;
@@ -110,6 +111,8 @@ export function PaginaDeConfiguracao({
   acao?: ReactNode;
   /** Página filha (ex.: Convidar, dentro de Equipe). */
   acima?: PaginaAcima;
+  /** Tabela, painel ou duas colunas: usa a largura toda. Formulário e lista curta, não. */
+  larga?: boolean;
   children: ReactNode;
 }) {
   const t = useT();
@@ -129,7 +132,14 @@ export function PaginaDeConfiguracao({
   };
 
   return (
-    <div className="mx-auto flex w-full max-w-[1040px] flex-col gap-6 pb-10">
+    <div
+      data-margem-estavel={larga ? undefined : ""}
+      className={cn(
+        "flex w-full flex-col gap-6",
+        // `h-full` deixa uma tela de duas colunas rolar por dentro.
+        larga ? "h-full" : "mx-auto max-w-[1040px] pb-10",
+      )}
+    >
       <header className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
         <div className="min-w-0">
           <CaminhoDeVolta acima={acima} />
@@ -172,6 +182,8 @@ export function PaginaDeConfiguracao({
             <SecaoAtiva.Provider value={{ ativa, abrir }}>{children}</SecaoAtiva.Provider>
           </div>
         </div>
+      ) : larga ? (
+        children
       ) : (
         <div className="flex flex-col gap-8">{children}</div>
       )}

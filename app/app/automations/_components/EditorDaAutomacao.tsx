@@ -10,22 +10,33 @@ import { RuleEditor } from "@/app/app/webhooks/_components/RuleEditor";
 import { modeloPorId } from "./templates";
 
 /** A tela cheia de criar/editar: migalhas, o editor em modo página e o resumo ao lado. */
-export function EditorDaAutomacao({ ruleId, modeloId }: { ruleId: string | null; modeloId: string | null }) {
+export function EditorDaAutomacao({
+  ruleId,
+  modeloId,
+}: {
+  ruleId: string | null;
+  modeloId: string | null;
+}) {
   const t = useT();
   const router = useRouter();
   const { data, isLoading } = useAutomationRules();
-  const rule = ruleId ? (data?.data ?? []).find((r) => r.id === ruleId) ?? null : null;
+  const rule = ruleId ? ((data?.data ?? []).find((r) => r.id === ruleId) ?? null) : null;
   const modelo = modeloId ? (modeloPorId(modeloId)?.modelo ?? null) : null;
   const naoAchou = !!ruleId && !isLoading && !rule;
 
   return (
-    <div className="flex h-full flex-col gap-6 p-6">
-      <nav aria-label={t("Você está em")} className="flex items-center gap-2 text-sm text-muted-foreground">
+    <div className="flex h-full flex-col gap-6">
+      <nav
+        aria-label={t("Você está em")}
+        className="flex items-center gap-2 text-sm text-muted-foreground"
+      >
         <Link href="/app/automations" className="underline-offset-4 hover:underline">
           {t("Automações")}
         </Link>
         <span aria-hidden>/</span>
-        <span className="font-medium text-text">{ruleId ? t("Editar automação") : t("Nova automação")}</span>
+        <span className="font-medium text-text">
+          {ruleId ? t("Editar automação") : t("Nova automação")}
+        </span>
       </nav>
       <h1 className="es-page-title">
         {ruleId ? (rule?.name ?? t("Editar automação")) : t("Nova automação")}

@@ -38,7 +38,6 @@ import {
 } from "@/lib/ui/icons";
 import { cn } from "@/lib/utils";
 import { SnoozeButton } from "@/components/inbox/SnoozeButton";
-import { DialButton } from "@/components/voice/DialButton";
 import { servidorDeVideo } from "@/lib/video/jitsi";
 import { useAuth } from "@/hooks/auth/AuthProvider";
 import { useClaimConversation } from "@/hooks/inbox/useClaimConversation";
@@ -473,11 +472,6 @@ export function ConversationHeader({
               </DropdownMenuItem>
             )}
             <div className="ibx-menu-separator" role="separator" />
-            {/* A chamada usa o telefone da ficha; grupos não têm uma pessoa
-                para ligar. A régua (sessão de voz pareada) mora no DialButton. */}
-            {!conversation.is_group && c?.id && (
-              <DialButton contactId={c.id} hasPhone={!!c.phone_number} comoItemDeMenu />
-            )}
             {temVideo && (
               <DropdownMenuItem
                 className="ibx-menu-item"

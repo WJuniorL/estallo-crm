@@ -15,7 +15,6 @@ import { alinharFioComAPrevia } from "@/hooks/inbox/recargaDasConversas";
 import { useRealtimeChannel } from "@/hooks/realtime/useRealtimeChannel";
 import { OpenConversationProvider } from "@/hooks/notifications/OpenConversationContext";
 import type { ConversationWithContact } from "@/hooks/inbox/useConversationsRealtime";
-import { useVoiceCall } from "@/components/voice/VoiceCallContext";
 import { ChannelLogo } from "@/components/inbox/ChannelLogo";
 import { corDoAvatar } from "@/components/inbox/ConversationListItem";
 import { RetentionNotice } from "@/components/inbox/RetentionNotice";
@@ -52,8 +51,6 @@ const Composer = dynamic(() => import("@/components/inbox/Composer").then((m) =>
  * reserva encolhia a tela de baixo — no funil virava uma faixa vazia na frente
  * dos cards (relatado em 17/10/2026).
  */
-/** Com chamada de voz no ar o canto de baixo é do painel da chamada: o chat sobe. */
-const ACIMA_DA_CHAMADA = 96;
 
 function iniciais(nome: string): string {
   const partes = nome.trim().split(/\s+/).filter(Boolean);
@@ -110,8 +107,6 @@ function Doca({ chat }: { chat: ChatSuspensoApi }) {
   const t = useT();
   const orgId = useAuth().activeOrg?.orgId ?? null;
   const qc = useQueryClient();
-  const { call, minha } = useVoiceCall();
-  const elevado = Boolean(minha && call && call.status !== "ended");
   const { abertos, ativo, minimizado } = chat;
 
   // Uma busca por conversa aberta — a MESMA chave do Inbox, então os dois
@@ -159,7 +154,7 @@ function Doca({ chat }: { chat: ChatSuspensoApi }) {
   return (
     <aside
       aria-label={t("Chats suspensos")}
-      style={{ bottom: elevado ? ACIMA_DA_CHAMADA : "var(--chat-suspenso-base)" }}
+      style={{ bottom: "var(--chat-suspenso-base)" }}
       className="ibx fixed right-2 z-40 flex items-end gap-2 [--chat-suspenso-base:5rem] md:right-4 md:[--chat-suspenso-base:4.75rem]"
       onKeyDown={(e) => {
         if (e.key === "Escape" && !e.defaultPrevented && !minimizado) {

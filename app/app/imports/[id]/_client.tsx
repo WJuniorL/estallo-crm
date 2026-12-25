@@ -1,8 +1,8 @@
 "use client";
 
+import { CaminhoDeVolta } from "@/components/configuracoes/PaginaDeConfiguracao";
 import { Carregando } from "@/components/carregamento/Carregando";
 import { useCallback, useEffect, useState } from "react";
-import Link from "next/link";
 import { Card } from "@/components/ui/card";
 import {
   Table,
@@ -37,15 +37,14 @@ export function ImportDetailClient({ id }: { id: string }) {
   if (!batch) return <Carregando rotulo={t("Carregando…")} className="p-6" />;
 
   return (
-    <div className="flex flex-col gap-4 p-4 md:p-6">
+    <div data-margem-estavel="" className="mx-auto flex w-full max-w-[1040px] flex-col gap-4 pb-10">
       <div>
-        <Link href="/app/imports" className="text-sm text-muted-foreground hover:underline">
-          ← {t("Importações")}
-        </Link>
+        <CaminhoDeVolta acima={{ href: "/app/imports", rotulo: t("Importações") }} />
         <h1 className="es-page-title text-xl">{batch.filename as string}</h1>
         <p className="text-sm text-muted-foreground">
           {batch.status as string} · {batch.successful_rows as number} {t("certas")} ·{" "}
-          {batch.conflict_rows as number} {t("conflitos")} · {batch.failed_rows as number} {t("falhas")}
+          {batch.conflict_rows as number} {t("conflitos")} · {batch.failed_rows as number}{" "}
+          {t("falhas")}
         </p>
       </div>
 
@@ -75,10 +74,18 @@ export function ImportDetailClient({ id }: { id: string }) {
               <TableRow key={r.id as string}>
                 <TableCell>{r.row_number as number}</TableCell>
                 <TableCell>{r.status as string}</TableCell>
-                <TableCell className="max-w-xs truncate text-xs">{(r.error as string) || "—"}</TableCell>
-                <TableCell className="font-mono text-xs">{(r.company_id as string)?.slice(0, 8) || "—"}</TableCell>
-                <TableCell className="font-mono text-xs">{(r.person_id as string)?.slice(0, 8) || "—"}</TableCell>
-                <TableCell className="font-mono text-xs">{(r.contact_id as string)?.slice(0, 8) || "—"}</TableCell>
+                <TableCell className="max-w-xs truncate text-xs">
+                  {(r.error as string) || "—"}
+                </TableCell>
+                <TableCell className="font-mono text-xs">
+                  {(r.company_id as string)?.slice(0, 8) || "—"}
+                </TableCell>
+                <TableCell className="font-mono text-xs">
+                  {(r.person_id as string)?.slice(0, 8) || "—"}
+                </TableCell>
+                <TableCell className="font-mono text-xs">
+                  {(r.contact_id as string)?.slice(0, 8) || "—"}
+                </TableCell>
               </TableRow>
             ))}
           </TableBody>

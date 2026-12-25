@@ -11,14 +11,6 @@ const ORG = "20000000-0000-4000-8000-000000000001";
 const AJUDANTE = join("lib", "channels", "nome-da-sessao.ts");
 /** Montagem à mão do formato curto: `org_${…slice(0, 8)}` fora do helper. */
 const MONTAGEM_A_MAO = /`org_\$\{[^}]*slice\(\s*0\s*,\s*8\s*\)/;
-/** Construções à mão que ficam de fora, com o motivo escrito. */
-const EXCECOES: Record<string, string> = {
-  // Mesmo formato curto, mas para o WaCalls (voz), não para o WAHA: o nome já
-  // nasce com 12 caracteres e não tem o defeito da #667. Trocar o motor de voz
-  // não é assunto desta correção.
-  [join("app", "api", "v1", "voice", "sessions", "pair", "route.ts")]: "WaCalls, não WAHA",
-};
-
 function varrer(dir: string, achados: string[] = []): string[] {
   for (const entrada of readdirSync(dir, { withFileTypes: true })) {
     const caminho = join(dir, entrada.name);
@@ -69,8 +61,7 @@ describe("nome da sessão do WAHA cabe no teto de 54", () => {
     // a varredura só vale alguma coisa se tiver varrido a árvore de verdade
     expect(arquivos.length).toBeGreaterThan(200);
     expect(arquivos.some((a) => a.endsWith(join("app", "onboarding", "connect-whatsapp", "page.tsx")))).toBe(true);
-    const permitido = (a: string) => a.endsWith(AJUDANTE) || Object.keys(EXCECOES).some((e) => a.endsWith(e));
-    expect(arquivos.filter((a) => !permitido(a) && MONTAGEM_A_MAO.test(readFileSync(a, "utf8")))).toEqual([]);
+    expect(arquivos.filter((a) => !a.endsWith(AJUDANTE) && MONTAGEM_A_MAO.test(readFileSync(a, "utf8")))).toEqual([]);
   });
   it("as duas superfícies derivam do helper", () => {
     const tela = readFileSync(join(RAIZ, "app", "onboarding", "connect-whatsapp", "page.tsx"), "utf8");

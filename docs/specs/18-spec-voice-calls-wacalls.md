@@ -3,13 +3,17 @@ title: Spec Técnica 18 — Chamada de Voz WhatsApp (WaCalls)
 parent: 00-prd-master.md
 depends_on: 01-spec-platform-base.md, 03-spec-whatsapp-waha.md, 07-spec-events-workers.md
 version: 0.1
-status: rascunho
+status: removida
 date: 2026-09-02
 owner: Daniel Henrique
 related_rules: (nenhuma regra de negócio formal ainda — decisões de produto capturadas na §1.2 desta spec, não existe sub-PRD dedicado)
 ---
 
 # Spec Técnica 18 — Chamada de Voz WhatsApp (WaCalls)
+
+> **REMOVIDA em 25/12/2026, por decisão do dono do produto.** Telas, rotas, ponte do worker e serviço
+> do compose saíram do código. No banco ficam, sem uso, `org_voice_calls`, as colunas `wacalls_*` e o
+> provider `wacalls`; `voice_calls` continua em uso pelo telefone por SIP. Este arquivo é histórico.
 
 > Capacidade nova, fora do escopo original do MVP (`00-prd-master.md` §4). Não existe sub-PRD dedicado — as decisões de produto que normalmente estariam lá foram tomadas diretamente com o dono do produto e estão registradas na §1.2. Se a feature crescer (gravação, IVR, discador em massa), promover pra sub-PRD próprio.
 

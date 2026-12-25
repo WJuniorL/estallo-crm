@@ -57,7 +57,7 @@ export function RoutersClient({ initialState, channelSessions }: Props) {
   return (
     <div className="flex flex-col gap-4">
       <div className="flex sm:justify-end">
-        {canManagePerm && (
+        {canManagePerm && routers.length > 0 && (
           <Button onClick={() => setCreateOpen(true)} className="w-full sm:w-auto">
             <Plus /> {t("Novo roteador")}
           </Button>
@@ -88,7 +88,10 @@ export function RoutersClient({ initialState, channelSessions }: Props) {
                     <h3 className="truncate font-medium" title={r.name}>
                       {r.name}
                     </h3>
-                    <Badge variant={r.is_active ? "success" : "neutral"} className="shrink-0 text-xs">
+                    <Badge
+                      variant={r.is_active ? "success" : "neutral"}
+                      className="shrink-0 text-xs"
+                    >
                       {r.is_active ? t("ativo") : t("inativo")}
                     </Badge>
                   </div>
@@ -204,7 +207,11 @@ function CreateRouterDialog({
             <Button type="button" variant="outline" onClick={() => onOpenChange(false)}>
               {t("Cancelar")}
             </Button>
-            <Button type="submit" disabled={!valid || create.isPending} carregando={create.isPending}>
+            <Button
+              type="submit"
+              disabled={!valid || create.isPending}
+              carregando={create.isPending}
+            >
               {create.isPending ? t("Criando…") : t("Criar roteador")}
             </Button>
           </DialogFooter>

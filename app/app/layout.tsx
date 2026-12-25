@@ -25,7 +25,6 @@ import { acessoDaAssinatura } from "@/lib/cobranca/acesso-da-assinatura";
 import { logger } from "@/lib/logger";
 import { IdiomaProvider } from "@/lib/i18n/IdiomaProvider";
 import { listarConexoesCaidas, type ConexaoCaida } from "@/lib/channels/health";
-import { VoiceCallProvider } from "@/components/voice/VoiceCallContext";
 import { ProvedorDaOcupacaoDoRodape } from "@/lib/ui/rodape-ocupado";
 import { acessoFoiRevogado } from "@/lib/auth/vinculo-revogado";
 import { env } from "@/lib/env";
@@ -199,23 +198,17 @@ export default async function AppLayout({ children }: { children: React.ReactNod
       }
     : null;
 
-  // O CONTRATO DE OCUPAÇÃO DO RODAPÉ (issue #1305) envolve a casca E as peças de
-  // voz. O `VoiceCallProvider` desenha o painel de chamada DEPOIS dos children,
-  // ou seja: o painel é IRMÃO do `AppShell`, não filho dele. Um provedor por
-  // dentro do `VoiceCallProvider` deixaria o painel de fora — ele declararia o
-  // que ocupa e ninguém descontaria, que é exatamente o defeito da #1305.
+  // O contrato de ocupação do rodapé (issue #1305) envolve a casca.
   const shell = (
     <ProvedorDaOcupacaoDoRodape>
-      <VoiceCallProvider>
-        <AppShell
-          podeAtender={Boolean(activeOrg && roleAtLeast(activeOrg.role, "agent"))}
-          semCoins={semCoins}
-          // Uma vez por pessoa, só durante o teste grátis da empresa (components/tour).
-          abrirTour={emTeste && !user.support && !user.tour_visto}
-        >
-          {children}
-        </AppShell>
-      </VoiceCallProvider>
+      <AppShell
+        podeAtender={Boolean(activeOrg && roleAtLeast(activeOrg.role, "agent"))}
+        semCoins={semCoins}
+        // Uma vez por pessoa, só durante o teste grátis da empresa (components/tour).
+        abrirTour={emTeste && !user.support && !user.tour_visto}
+      >
+        {children}
+      </AppShell>
     </ProvedorDaOcupacaoDoRodape>
   );
 

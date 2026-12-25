@@ -64,8 +64,8 @@ export function AppShell({ podeAtender, semCoins = false, abrirTour = false, chi
     };
   }, []);
   // O que as peças fixas do rodapé declararam ocupar agora (issue #1305). Sem
-  // chamada nenhuma é ZERO, e aí o `<main>` fica exatamente como sempre foi —
-  // o `p-6` inteiro é rodapé. Com o painel de chamada na tela, é ele que
+  // peça nenhuma é ZERO, e aí o `<main>` fica exatamente como sempre foi —
+  // o `p-6` inteiro é rodapé. Com uma peça na tela, é ela que
   // decide a faixa que o conteúdo perde, e ninguém mais mede isso por fora.
   const ocupacaoDoRodape = useOcupacaoDoRodape();
   // Módulo com "Sem acesso": a página não abre nem por URL digitada (o dado já é barrado no banco).

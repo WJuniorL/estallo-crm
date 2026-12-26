@@ -11652,6 +11652,7 @@ export type Database = {
           captured_name: string | null
           captured_phone: string | null
           contact_id: string | null
+          external_webhook_status: string | null
           fields: NonNullable<Json>
           id: string
           lead_id: string | null
@@ -11662,6 +11663,7 @@ export type Database = {
           reject_reason: string | null
           remote_ip: unknown
           request_id: string | null
+          source_kind: string
           source_name: string
           user_agent: string | null
           utm: NonNullable<Json>
@@ -11673,6 +11675,7 @@ export type Database = {
           captured_name?: string | null
           captured_phone?: string | null
           contact_id?: string | null
+          external_webhook_status?: string | null
           fields?: NonNullable<Json>
           id?: string
           lead_id?: string | null
@@ -11683,6 +11686,7 @@ export type Database = {
           reject_reason?: string | null
           remote_ip?: unknown
           request_id?: string | null
+          source_kind?: string
           source_name: string
           user_agent?: string | null
           utm?: NonNullable<Json>
@@ -11693,6 +11697,7 @@ export type Database = {
           captured_name?: string | null
           captured_phone?: string | null
           contact_id?: string | null
+          external_webhook_status?: string | null
           fields?: NonNullable<Json>
           id?: string
           lead_id?: string | null
@@ -11703,6 +11708,7 @@ export type Database = {
           reject_reason?: string | null
           remote_ip?: unknown
           request_id?: string | null
+          source_kind?: string
           source_name?: string
           user_agent?: string | null
           utm?: NonNullable<Json>
@@ -11744,9 +11750,10 @@ export type Database = {
           authorize_ai_on_capture: boolean
           created_at: string
           created_by_user_id: string | null
-          default_pipeline_id: string
-          default_stage_id: string
+          default_pipeline_id: string | null
+          default_stage_id: string | null
           field_map: NonNullable<Json>
+          form_config: NonNullable<Json>
           form_fields: NonNullable<Json>
           id: string
           is_active: boolean
@@ -11766,9 +11773,10 @@ export type Database = {
           authorize_ai_on_capture?: boolean
           created_at?: string
           created_by_user_id?: string | null
-          default_pipeline_id: string
-          default_stage_id: string
+          default_pipeline_id?: string | null
+          default_stage_id?: string | null
           field_map?: NonNullable<Json>
+          form_config?: NonNullable<Json>
           form_fields?: NonNullable<Json>
           id?: string
           is_active?: boolean
@@ -11787,9 +11795,10 @@ export type Database = {
           authorize_ai_on_capture?: boolean
           created_at?: string
           created_by_user_id?: string | null
-          default_pipeline_id?: string
-          default_stage_id?: string
+          default_pipeline_id?: string | null
+          default_stage_id?: string | null
           field_map?: NonNullable<Json>
+          form_config?: NonNullable<Json>
           form_fields?: NonNullable<Json>
           id?: string
           is_active?: boolean
@@ -13154,6 +13163,16 @@ export type Database = {
           configuration_valid: boolean
           metadata_days: number
           payload_days: number
+        }[]
+      }
+      fn_forms_resumo: {
+        Args: { p_org: string }
+        Returns: {
+          campanha_top: string | null
+          envios: number
+          form_id: string
+          oportunidades: number
+          ultimo_envio: string | null
         }[]
       }
       fn_gasto_de_ia_do_mes: { Args: { p_org: string }; Returns: number }

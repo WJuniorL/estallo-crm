@@ -26,7 +26,8 @@ export const dynamic = "force-dynamic";
 
 const COLUNAS =
   "id, received_at, source_name, webhook_source_id, lead_id, contact_id, outcome, reject_reason, " +
-  "captured_name, captured_phone, captured_email, fields, utm, remote_ip, user_agent, origin";
+  "captured_name, captured_phone, captured_email, fields, utm, remote_ip, user_agent, origin, " +
+  "source_kind, external_webhook_status";
 
 export async function GET(req: NextRequest): Promise<Response> {
   const requestId = randomUUID();
@@ -59,6 +60,7 @@ export async function GET(req: NextRequest): Promise<Response> {
     .limit(q.limit + 1);
 
   if (q.source_id) query = query.eq("webhook_source_id", q.source_id);
+  if (q.source_kind) query = query.eq("source_kind", q.source_kind);
   if (q.outcome) query = query.eq("outcome", q.outcome);
   if (q.from) query = query.gte("received_at", q.from);
   if (q.to) query = query.lte("received_at", q.to);

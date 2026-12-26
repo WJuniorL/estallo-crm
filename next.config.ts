@@ -107,10 +107,14 @@ const nextConfig: NextConfig = {
         ],
       },
       {
+        // Tudo, menos o formulário público (`/f/<token>`): ele existe para abrir dentro do site do cliente.
+        source: "/((?!f/).*)",
+        headers: [{ key: "X-Frame-Options", value: "DENY" }],
+      },
+      {
         source: "/(.*)",
         headers: [
           { key: "X-Content-Type-Options", value: "nosniff" },
-          { key: "X-Frame-Options", value: "DENY" },
           { key: "Referrer-Policy", value: "strict-origin-when-cross-origin" },
           // microphone=(self): o gravador de voz do composer (PTT estilo WhatsApp)
           // usa getUserMedia({audio}); microphone=() bloquearia em TODA origem,

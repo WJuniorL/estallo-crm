@@ -20,7 +20,7 @@ export default async function WebhooksPage() {
     <PaginaDeConfiguracao
       titulo="Webhooks"
       descricao={traduzir(
-        "Receba contatos de fora (landing pages, formulários). As automações agora ficam na página Automações.",
+        "Receba contatos de outras ferramentas (Elementor, n8n, Zapier) por um endereço. Para criar um formulário aqui, use Formulários.",
         idioma,
       )}
     >

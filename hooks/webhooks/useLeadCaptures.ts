@@ -25,10 +25,13 @@ export interface LeadCaptureRow {
   remote_ip: string | null;
   user_agent: string | null;
   origin: string | null;
+  /** Só em formulário com webhook externo configurado. */
+  external_webhook_status?: "pendente" | "entregue" | "falhou" | null;
 }
 
 export interface LeadCaptureFilters {
   source_id?: string;
+  source_kind?: "lead_capture" | "form";
   outcome?: DesfechoDaCaptacao;
   q?: string;
   from?: string;
@@ -49,6 +52,7 @@ export function useLeadCaptures(filters: LeadCaptureFilters) {
     queryFn: async ({ pageParam }) => {
       const qs = new URLSearchParams();
       if (filters.source_id) qs.set("source_id", filters.source_id);
+      if (filters.source_kind) qs.set("source_kind", filters.source_kind);
       if (filters.outcome) qs.set("outcome", filters.outcome);
       if (filters.q) qs.set("q", filters.q);
       if (filters.from) qs.set("from", filters.from);

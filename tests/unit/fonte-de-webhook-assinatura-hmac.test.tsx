@@ -60,7 +60,6 @@ const FONTE: WebhookSourceRow = {
   default_stage_id: "s-1",
   redirect_to: null,
   field_map: {},
-  form_fields: [],
   has_secret: false,
   created_at: "2026-09-30T10:00:00Z",
   updated_at: "2026-09-30T10:00:00Z",
@@ -277,7 +276,7 @@ describe("autorização de IA por fonte de formulário", () => {
   it("abre desligada e só confirma a mudança depois da resposta persistida", async () => {
     patch.mockResolvedValue({ data: { ...FONTE, authorize_ai_on_capture: true } });
     renderPainel({ has_secret: true });
-    const control = screen.getByRole("switch", { name: "Autorizar IA para leads deste formulário" });
+    const control = screen.getByRole("switch", { name: "Autorizar IA para leads desta fonte" });
     expect(control.getAttribute("aria-checked")).toBe("false");
     await userEvent.setup().click(control);
     await waitFor(() => expect(patch).toHaveBeenCalledWith("/api/v1/webhook-sources/src-1", { authorize_ai_on_capture: true }));
@@ -286,12 +285,12 @@ describe("autorização de IA por fonte de formulário", () => {
   it("respeita permissão de gestão da fonte", () => {
     permissao.mockReturnValue(false);
     renderPainel({ has_secret: true });
-    expect((screen.getByRole("switch", { name: "Autorizar IA para leads deste formulário" }) as HTMLButtonElement).disabled).toBe(true);
+    expect((screen.getByRole("switch", { name: "Autorizar IA para leads desta fonte" }) as HTMLButtonElement).disabled).toBe(true);
   });
   it("falha de gravação mantém a opção desligada", async () => {
     patch.mockRejectedValue(new Error("synthetic failure"));
     renderPainel({ has_secret: true });
-    const control = screen.getByRole("switch", { name: "Autorizar IA para leads deste formulário" });
+    const control = screen.getByRole("switch", { name: "Autorizar IA para leads desta fonte" });
     await userEvent.setup().click(control);
     await waitFor(() => expect(patch).toHaveBeenCalledTimes(1));
     await waitFor(() => expect((control as HTMLButtonElement).disabled).toBe(false));
@@ -301,5 +300,5 @@ describe("autorização de IA por fonte de formulário", () => {
 
 it("a fonte sem assinatura não permite habilitar autorização de IA", () => {
   renderPainel({ has_secret: false });
-  expect((screen.getByRole("switch", { name: "Autorizar IA para leads deste formulário" }) as HTMLButtonElement).disabled).toBe(true);
+  expect((screen.getByRole("switch", { name: "Autorizar IA para leads desta fonte" }) as HTMLButtonElement).disabled).toBe(true);
 });

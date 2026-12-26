@@ -38,11 +38,12 @@ Uma linha de `automation_rules`: **QUANDO** (gatilho) → **SE** (condições) �
 
 Operadores de condição: `eq`, `neq`, `contains`, `gte`, `lte`, `exists`, `not_exists`.
 
-### Gatilhos (21)
+### Gatilhos (22)
 
-`lead.created`, `lead.stage_changed`, `lead.won`, `lead.lost`, `lead.reopened`, `lead.assigned`, `lead.tag_added`, `lead.date_field_due` (data do funil), `lead.silent_for` (silêncio em **dias**), `lead.stage_stale` (etapa parada), `message.received`, `message.failed`, `contact.tag_added`, `contact.birthday`, `appointment.created`, `appointment.confirmed`, `appointment.rescheduled`, `appointment.cancelled`, `appointment.completed`, `appointment.no_show`, `conversation.silent_for` (cliente sem responder, em **minutos**) e `automation.manual` (só roda quando um agente de IA ou outra regra a inicia).
+`lead.created`, `lead.stage_changed`, `lead.won`, `lead.lost`, `lead.reopened`, `lead.assigned`, `lead.tag_added`, `lead.date_field_due` (data do funil), `lead.silent_for` (silêncio em **dias**), `lead.stage_stale` (etapa parada), `message.received`, `message.failed`, `contact.tag_added`, `contact.birthday`, `form.submitted`, `appointment.created`, `appointment.confirmed`, `appointment.rescheduled`, `appointment.cancelled`, `appointment.completed`, `appointment.no_show`, `conversation.silent_for` (cliente sem responder, em **minutos**) e `automation.manual` (só roda quando um agente de IA ou outra regra a inicia).
 
 - `conversation.silent_for`: `trigger_config = { minutos (mín. 5), maximo_minutos?, pausa_minutos?, pausa_base?, segmentos? }`. Âncora = **última mensagem do cliente**; dispara **uma vez por episódio**. Quem varre é o cron `automation-worker` (`lib/automation/silencio-de-conversa.ts`). Fica de fora, sem consumir o episódio: conversa com pessoa da equipe no comando, retorno já agendado, compromisso que protege a agenda, pausa de reentrada e — para regra que espera — contato ocupado em outra regra. **`maximo_minutos` é a janela de segurança**: sem ele, ligar a regra dispara para toda conversa parada há dias.
+- `form.submitted`: um envio aceito de formulário (`lib/forms/receber.ts`), com ou sem lead. `trigger_config.form_id` recorta por formulário; vazio vale para qualquer um. A entidade é o contato, o evento leva só ids, e só o servidor o emite. Formulário com funil também gera `lead.created`.
 - `lead.silent_for` e `lead.stage_stale` (dias) nascem da varredura `cron/lead-time-triggers`; `lead.date_field_due`, de `lead-date-field-due`.
 - Gatilhos de lead que regravam status/dono (`lead.won/lost/reopened/assigned`) **recusam** as ações `assign_owner` e `create_or_move_lead` (veto de laço: `acoesQueFechamLaco`).
 

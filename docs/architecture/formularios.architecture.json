@@ -1,0 +1,235 @@
+{
+  "schema_version": 1,
+  "diagram_type": "fluxo",
+  "meta": {
+    "titulo": "Formulários: do editor ao lead, e do lead à automação",
+    "pergunta": "Quem cria o formulário, por onde o visitante responde, o que cada envio grava e o que ele dispara?",
+    "resumo": "O gerente monta o formulário e o compartilha por link ou HTML. O visitante responde sem login; a empresa sai do token do endereço. Cada envio vira contato, lead (quando há funil) e uma linha em Envios, e emite form.submitted, que as automações ouvem. O que deu errado aparece na mesma aba Envios."
+  },
+  "lanes": [
+    {
+      "id": "equipe",
+      "label": "O que a equipe faz"
+    },
+    {
+      "id": "visitante",
+      "label": "O que o visitante vê"
+    },
+    {
+      "id": "servidor",
+      "label": "O que o servidor faz"
+    },
+    {
+      "id": "dados",
+      "label": "Onde fica guardado"
+    },
+    {
+      "id": "uso",
+      "label": "O que o envio dispara"
+    }
+  ],
+  "mainPath": [
+    "editor",
+    "fonte",
+    "pagina",
+    "rota",
+    "receber",
+    "captacao",
+    "evento",
+    "motor",
+    "envios"
+  ],
+  "nodes": [
+    {
+      "id": "editor",
+      "lane": "equipe",
+      "col": 1,
+      "type": "screen",
+      "label": "/app/forms",
+      "sublabel": "editor com prévia, link público e HTML"
+    },
+    {
+      "id": "envios",
+      "lane": "equipe",
+      "col": 2,
+      "type": "screen",
+      "label": "aba Envios",
+      "sublabel": "total, campanha, respostas, motivo da falha e link do lead"
+    },
+    {
+      "id": "site",
+      "lane": "visitante",
+      "col": 1,
+      "type": "external",
+      "label": "Site do cliente",
+      "sublabel": "public/embed/formulario.js: iframe ou popup de WhatsApp"
+    },
+    {
+      "id": "pagina",
+      "lane": "visitante",
+      "col": 2,
+      "type": "screen",
+      "label": "/f/[token]",
+      "sublabel": "FormularioPublico, o mesmo componente da prévia"
+    },
+    {
+      "id": "rota",
+      "lane": "servidor",
+      "col": 1,
+      "type": "route",
+      "label": "POST /api/v1/public/forms/[token]",
+      "sublabel": "limite por IP e por formulário, campo-isca e validação"
+    },
+    {
+      "id": "receber",
+      "lane": "servidor",
+      "col": 2,
+      "type": "lib",
+      "label": "lib/forms/receber.ts",
+      "sublabel": "contato existente só ganha o que estava em branco"
+    },
+    {
+      "id": "externo",
+      "lane": "servidor",
+      "col": 3,
+      "type": "lib",
+      "label": "lib/forms/webhook-externo.ts",
+      "sublabel": "3 tentativas, nunca para endereço interno"
+    },
+    {
+      "id": "fonte",
+      "lane": "dados",
+      "col": 1,
+      "type": "table",
+      "label": "webhook_sources (kind = form)",
+      "sublabel": "campos em form_fields, aparência e pós-envio em form_config"
+    },
+    {
+      "id": "lead",
+      "lane": "dados",
+      "col": 2,
+      "type": "table",
+      "label": "contacts e crm_leads",
+      "sublabel": "sem funil, só o contato"
+    },
+    {
+      "id": "captacao",
+      "lane": "dados",
+      "col": 3,
+      "type": "table",
+      "label": "webhook_lead_captures (source_kind = form)",
+      "sublabel": "as respostas, com CPF mascarado"
+    },
+    {
+      "id": "evento",
+      "lane": "uso",
+      "col": 1,
+      "type": "event",
+      "label": "form.submitted",
+      "sublabel": "só ids; reservado ao servidor"
+    },
+    {
+      "id": "motor",
+      "lane": "uso",
+      "col": 2,
+      "type": "service",
+      "label": "lib/automation/engine.ts",
+      "sublabel": "trigger_config.form_id recorta; vazio vale para todos"
+    },
+    {
+      "id": "ia",
+      "lane": "uso",
+      "col": 3,
+      "type": "lib",
+      "label": "dados-do-formulario.ts",
+      "sublabel": "a IA lê as respostas daquele envio"
+    }
+  ],
+  "edges": [
+    {
+      "id": "e1",
+      "from": "editor",
+      "to": "fonte",
+      "label": "salva, pela API de gerente ou acima"
+    },
+    {
+      "id": "e2",
+      "from": "site",
+      "to": "pagina",
+      "label": "abre em iframe, com utm e página"
+    },
+    {
+      "id": "e3",
+      "from": "fonte",
+      "to": "pagina",
+      "label": "campos, textos e aparência"
+    },
+    {
+      "id": "e4",
+      "from": "pagina",
+      "to": "rota",
+      "label": "respostas e o id da abertura"
+    },
+    {
+      "id": "e5",
+      "from": "rota",
+      "to": "receber",
+      "label": "empresa resolvida pelo token"
+    },
+    {
+      "id": "e6",
+      "from": "receber",
+      "to": "lead",
+      "label": "cria, completa ou atualiza"
+    },
+    {
+      "id": "e7",
+      "from": "receber",
+      "to": "captacao",
+      "label": "registra todo envio, também o que ficou sem lead"
+    },
+    {
+      "id": "e8",
+      "from": "receber",
+      "to": "externo",
+      "label": "depois da resposta ao visitante"
+    },
+    {
+      "id": "e9",
+      "from": "externo",
+      "to": "captacao",
+      "label": "entregue ou falhou"
+    },
+    {
+      "id": "e10",
+      "from": "receber",
+      "to": "evento",
+      "label": "todo envio aceito"
+    },
+    {
+      "id": "e11",
+      "from": "evento",
+      "to": "motor",
+      "label": "dreno do event_log"
+    },
+    {
+      "id": "e12",
+      "from": "captacao",
+      "to": "ia",
+      "label": "pelo id que veio no evento"
+    },
+    {
+      "id": "e13",
+      "from": "captacao",
+      "to": "envios",
+      "label": "lista com o motivo"
+    },
+    {
+      "id": "e14",
+      "from": "envios",
+      "to": "editor",
+      "label": "LAÇO: o motivo da falha leva a corrigir etapa, webhook ou limite do plano"
+    }
+  ],
+  "cards": []
+}

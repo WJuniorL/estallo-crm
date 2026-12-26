@@ -104,6 +104,18 @@ describe("0718 — limites do CRM", () => {
     teto("max_webhooks", null);
   });
 
+  it("⭐ formulários e webhooks somam no mesmo teto", () => {
+    const agora = contar(`select count(*) from public.webhook_sources where organization_id = '${ORG}'`);
+    const formulario = (id: string) =>
+      `insert into public.webhook_sources (id, organization_id, name, path_token, kind)
+         values ('${id}', '${ORG}', 'Formulário', 'tok-${id}', 'form')`;
+    teto("max_webhooks", agora + 1);
+    expect(erroDe(`${formulario(uuid(P, 504))};`)).toBe("");
+    expect(erroDe(`${webhook(uuid(P, 505))};`)).toContain(`limite_do_plano:webhooks:${agora + 1}`);
+    expect(erroDe(`${formulario(uuid(P, 506))};`)).toContain(`limite_do_plano:webhooks:${agora + 1}`);
+    teto("max_webhooks", null);
+  });
+
   it("cobrança desligada: nenhum teto novo confere, mesmo com o plano cheio", () => {
     teto("max_webhooks", 1);
     chaveDeCobranca("desligado");

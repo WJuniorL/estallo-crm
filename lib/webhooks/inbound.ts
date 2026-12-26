@@ -5,18 +5,13 @@
 import { createHmac, timingSafeEqual } from "node:crypto";
 
 import { canonicalPhoneBR } from "@/lib/channels/phone-variants";
+import { DEFAULT_FIELD_MAP } from "@/lib/webhooks/campos-reconhecidos";
 
 export interface FieldMap {
   name?: string[];
   phone?: string[];
   email?: string[];
 }
-
-const DEFAULT_FIELD_MAP: Required<FieldMap> = {
-  name: ["name", "nome", "full_name", "fullname"],
-  phone: ["phone", "telefone", "whatsapp", "celular", "phone_number", "tel"],
-  email: ["email", "e-mail", "mail"],
-};
 
 /**
  * Chaves que a PLATAFORMA do formulário põe no envio e que não são resposta de

@@ -320,6 +320,12 @@ export const AUDIT_ACTIONS = [
   "webhook.source_deleted",
   "webhook.lead_received",
   "webhook.inbound_invalid_signature",
+  // Formulários de captação (`webhook_sources` com kind=form, migration 0763).
+  "form.created",
+  "form.updated",
+  "form.deleted",
+  "form.logo_uploaded",
+  "form.submission_received",
   "automation.rule_created",
   "automation.rule_updated",
   "automation.rule_deleted",

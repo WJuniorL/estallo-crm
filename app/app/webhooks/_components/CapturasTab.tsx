@@ -40,12 +40,16 @@ export const DESFECHO_LABEL: Record<DesfechoDaCaptacao, string> = {
   criado: "Virou lead",
   duplicado: "Reenvio",
   recusado: "Não entrou",
+  atualizado: "Atualizou o lead",
+  contato: "Virou contato",
 };
 
 const DESFECHO_VARIANTE: Record<DesfechoDaCaptacao, "success" | "neutral" | "error"> = {
   criado: "success",
   duplicado: "neutral",
   recusado: "error",
+  atualizado: "success",
+  contato: "success",
 };
 
 /**
@@ -91,6 +95,7 @@ export function CapturasTab() {
 
   const filtros: LeadCaptureFilters = React.useMemo(
     () => ({
+      source_kind: "lead_capture",
       ...(fonte !== TODAS ? { source_id: fonte } : {}),
       ...(desfecho !== TODAS ? { outcome: desfecho as DesfechoDaCaptacao } : {}),
       ...(buscaAplicada ? { q: buscaAplicada } : {}),
@@ -103,7 +108,7 @@ export function CapturasTab() {
   const { data, isLoading, isError, refetch, fetchNextPage, hasNextPage, isFetchingNextPage } =
     useLeadCaptures(filtros);
   const linhas = data?.pages.flatMap((p) => p.data) ?? [];
-  const temFiltro = Object.keys(filtros).length > 0;
+  const temFiltro = Object.keys(filtros).length > 1; // `source_kind` está sempre lá
 
   return (
     <div className="space-y-4 pt-4">

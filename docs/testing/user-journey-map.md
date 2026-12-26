@@ -3615,3 +3615,16 @@ Spec: `tests/e2e/api-tokens-e-documentacao.spec.ts`. Evidência: `evidence/api-t
 - Sem chave, com chave inventada, vencida ou na URL: 401. A mesma chave inventada repetida: 429.
 - Cada rota documentada é chamada de verdade, e o exemplo da página é comparado com a resposta.
 - A paginação percorre tudo mesmo com vírgula, aspas e parêntese no nome.
+
+## J-formularios — Criar um formulário, compartilhar e receber leads `[P1]` (2026-12-26)
+
+Spec: `tests/e2e/forms.spec.ts`. Evidência: `evidence/formularios/`.
+
+- Chega-se pelo menu: Configurações › Canais › Integrações › Formulários.
+- Nome vazio, etapa por escolher, lista sem opção e webhook para endereço interno: a tela abre a aba do erro e diz o que corrigir.
+- A prévia muda junto com campos e tema. Salvar abre o link público e o HTML.
+- O visitante responde sem login, no celular, e vê o erro embaixo de cada campo.
+- O envio aparece em Envios com campanha e leva ao lead. Roda a automação daquele formulário, e a de outro formulário não.
+- Num site de outra origem: iframe com altura ajustada, aviso ao `dataLayer` e, com "Rastrear links WhatsApp", popup antes da conversa.
+- Pausado, o link diz que não recebe respostas. O resto do CRM segue com `X-Frame-Options: DENY`.
+- Apagar lista as automações que vão parar.

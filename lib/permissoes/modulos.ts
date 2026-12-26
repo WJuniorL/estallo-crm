@@ -23,7 +23,7 @@ export const MODULO_DO_RESOURCE: Record<string, Recurso | null> = {
   pipeline_agent_mapping: "agentes", ai_budget: "agentes",
 
   automation_rules: "automacoes", automation_retornos: "automacoes", automation_returns: "automacoes", automation_http_connections: "automacoes",
-  webhook_sources: "automacoes",
+  webhook_sources: "automacoes", forms: "automacoes",
 
   metrics: "relatorios", reports: "relatorios", ai_usage: "relatorios", ai_operator_metrics: "relatorios",
   ads_insights: "relatorios", nps: "relatorios",
@@ -64,7 +64,7 @@ const TELAS_DO_MODULO: Record<Recurso, readonly string[]> = {
   negocios: ["/app/kanban", "/app/crm", "/app/leads", "/app/pipelines", "/app/proposals", "/app/tasks", "/app/ai/proposals", "/app/settings/tenant/pipelines", "/app/settings/tenant/proposals"],
   contatos: ["/app/contacts", "/app/companies", "/app/people", "/app/imports", "/app/prospecting"],
   agentes: ["/app/ai/agents", "/app/ai/atendimento", "/app/ai/routers", "/app/ai/knowledge", "/app/ai/memory", "/app/ai/skills", "/app/ai/runs", "/app/ai/evolution"],
-  automacoes: ["/app/automations", "/app/webhooks", "/app/settings/automacoes"],
+  automacoes: ["/app/automations", "/app/webhooks", "/app/forms", "/app/settings/automacoes"],
   relatorios: ["/app/dashboard", "/app/metrics", "/app/activities", "/app/analise", "/app/ai/usage"],
   configuracoes: ["/app/settings"],
 };

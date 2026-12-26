@@ -116,3 +116,24 @@ describe("dadosDoFormularioDoContexto — rótulo do funil no lugar da chave cru
     expect(r.dados.Nome).toBe("Maria Teste");
   });
 });
+
+describe("dadosDoFormularioDoContexto — gatilho de formulário enviado", () => {
+  it("lê o envio do evento, mesmo sem lead, com os rótulos do formulário", async () => {
+    const filtros: Array<[string, string, unknown]> = [];
+    const admin = adminFalso(
+      {
+        webhook_lead_captures: { fields: { cidade: "Goiânia" }, utm: {}, source_name: "Site", webhook_source_id: "f1" },
+        webhook_sources: { form_fields: [{ key: "cidade", label: "Onde você mora" }] },
+      },
+      filtros,
+    );
+    const r = await dadosDoFormularioDoContexto({
+      ...ctx(admin, undefined),
+      event: { event_type: "form.submitted", payload: { capture_id: "cap-9" } },
+    } as unknown as ActionCtx);
+    expect(r.dados["Onde você mora"]).toBe("Goiânia");
+    expect(r.origemDaAbordagem).toBe("formulario");
+    expect(filtros).toContainEqual(["webhook_lead_captures", "id", "cap-9"]);
+    expect(filtros).toContainEqual(["webhook_lead_captures", "organization_id", ORG]);
+  });
+});

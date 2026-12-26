@@ -20,6 +20,7 @@ export type ActionType =
   | "finish";
 
 export const TRIGGER_LABELS: Record<TriggerEvent, string> = {
+  "form.submitted": "Quando um formulário for enviado",
   "lead.created": "Quando entrar um contato novo (webhook)",
   "lead.stage_changed": "Quando um lead mudar de etapa",
   // #1528 — os quatro que nascem do trigger do banco e valem para todo caminho
@@ -103,6 +104,7 @@ export const SINONIMOS_DE_ACAO: Partial<Record<ActionType, string>> = {
 };
 
 export const SINONIMOS_DE_GATILHO: Partial<Record<TriggerEvent, string>> = {
+  "form.submitted": "form resposta landing page site inscrição cadastro captação preenchido envio",
   "lead.created": "novo cadastro contato oportunidade entrada prospect formulário",
   "lead.stage_changed": "funil pipeline mudança mover movimentação estágio fase kanban",
   "lead.won": "venda ganho fechado conversão concluída",

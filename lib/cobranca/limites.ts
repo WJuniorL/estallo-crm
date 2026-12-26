@@ -63,8 +63,8 @@ const FRASE_DO_LIMITE: Record<RecursoComLimite, { um: string; varios: string }> 
     varios: "Seu plano permite {n} automações. Exclua uma automação ou troque de plano em Configurações › Plano e cobrança.",
   },
   webhooks: {
-    um: "Seu plano permite 1 webhook. Exclua um webhook ou troque de plano em Configurações › Plano e cobrança.",
-    varios: "Seu plano permite {n} webhooks. Exclua um webhook ou troque de plano em Configurações › Plano e cobrança.",
+    um: "Seu plano permite 1 webhook ou formulário. Exclua um deles ou troque de plano em Configurações › Plano e cobrança.",
+    varios: "Seu plano permite {n} webhooks e formulários, somados. Exclua um deles ou troque de plano em Configurações › Plano e cobrança.",
   },
   canais: {
     um: "Seu plano permite 1 número conectado. Exclua um número em Conexões ou troque de plano em Configurações › Plano e cobrança.",

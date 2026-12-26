@@ -155,7 +155,7 @@ function Estilo({ form, mudarConfig, erro, logoUrl, aoTrocarLogo }: Omit<Props, 
 
   return (
     <div className="space-y-7">
-      <Secao titulo={t("Temas prontos")} ajuda={t("Um clique troca as cores, a fonte, a sombra e o acabamento. Depois você ajusta o que quiser.")}>
+      <Secao titulo={t("Temas prontos")} ajuda={t("Escolha um ponto de partida. Cores, fontes e cantos mudam juntos, e você ajusta cada um abaixo.")}>
         <div className="grid grid-cols-2 gap-3 xl:grid-cols-4">
           {TEMAS_DO_FORMULARIO.map((tema) => {
             const atual = estilo.tema === tema.id;
@@ -167,10 +167,12 @@ function Estilo({ form, mudarConfig, erro, logoUrl, aoTrocarLogo }: Omit<Props, 
                 onClick={() => mudar(estiloDoTema(tema.id, estilo))}
                 className={cn("flex flex-col overflow-hidden rounded-lg border text-left", atual && "border-(--color-interaction-border) ring-2 ring-(--color-interaction-border)")}
               >
-                <span aria-hidden className="block w-full space-y-1.5 p-3" style={{ background: tema.cores.fundo }}>
-                  <span className="block h-1.5 w-3/4 rounded-full" style={{ background: tema.cores.texto }} />
-                  <span className="block h-1.5 w-1/2 rounded-full" style={{ background: tema.cores.destaque }} />
-                  <span className="block h-3 w-2/3" style={{ background: tema.cores.botao, borderRadius: Math.min(tema.raio, 6) }} />
+                <span aria-hidden className="flex w-full items-center gap-2 px-3 py-4" style={{ background: tema.cores.fundo }}>
+                  <span className="text-lg leading-none font-bold" style={{ color: tema.cores.texto }}>
+                    Aa
+                  </span>
+                  <span className="h-6 min-w-0 flex-1 border" style={{ borderColor: tema.cores.bordas, borderRadius: tema.raio / 2 }} />
+                  <span className="h-6 w-8" style={{ background: tema.cores.botao, borderRadius: tema.raio / 2 }} />
                 </span>
                 <span className="flex w-full items-center gap-1 border-t px-3 py-2 text-[13px] font-medium">
                   {t(tema.nome)} {atual && <Check size={14} aria-hidden />}
@@ -181,7 +183,7 @@ function Estilo({ form, mudarConfig, erro, logoUrl, aoTrocarLogo }: Omit<Props, 
         </div>
       </Secao>
 
-      <Secao titulo={t("Logo")} ajuda={t("Aparece no topo do cartão, acima do título. PNG com fundo transparente é o que fica melhor sobre fundo colorido.")}>
+      <Secao titulo={t("Logo")} ajuda={t("Fica acima do título. Prefira um PNG sem fundo, que combina com qualquer cor.")}>
         <Logo
           url={logoUrl}
           aoTrocar={(caminho, url) => {
@@ -251,7 +253,7 @@ function Estilo({ form, mudarConfig, erro, logoUrl, aoTrocarLogo }: Omit<Props, 
 
       <Secao titulo={t("Acabamento")}>
         <div className="divide-y">
-          <Chave id="botao-largo" nome={t("Botão na largura inteira")} ajuda={t("Alvo maior no celular, e deixa claro que é o próximo passo.")} valor={estilo.botao_largo} aoMudar={(botao_largo) => mudar({ botao_largo })} />
+          <Chave id="botao-largo" nome={t("Botão na largura inteira")} ajuda={t("Ocupa toda a linha e fica mais fácil de tocar no celular.")} valor={estilo.botao_largo} aoMudar={(botao_largo) => mudar({ botao_largo })} />
           <Chave id="seta" nome={t("Seta no botão")} valor={estilo.seta} aoMudar={(seta) => mudar({ seta })} />
           <Chave id="icones" nome={t("Ícone no começo do campo")} valor={estilo.icones} aoMudar={(icones) => mudar({ icones })} />
           <Chave id="creditos" nome={t("Exibir “Feito com {marca}”").replace("{marca}", DEFAULT_APP_NAME)} valor={estilo.creditos} aoMudar={(creditos) => mudar({ creditos })} />

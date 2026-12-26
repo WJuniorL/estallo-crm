@@ -27,7 +27,8 @@
 .fp-rotulo { display: block; margin-bottom: 6px; padding: 0; font-size: 14px; font-weight: 600; color: var(--fp-rotulos); }
 .fp-obrigatorio { color: var(--fp-destaque); }
 
-.fp input:not([type="checkbox"]):not([type="radio"]),
+/* `:where()` não soma peso: sem ele esta regra vencia o espaço do ícone e o texto ficava por baixo dele. */
+.fp input:where(:not([type="checkbox"], [type="radio"])),
 .fp textarea,
 .fp select,
 .fp button[aria-haspopup="dialog"] {

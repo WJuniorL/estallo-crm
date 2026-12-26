@@ -12,6 +12,8 @@ audited_against: origin/main @ 789dfa6 (v1.0.0, 2026-07-29)
 
 # Estado atual — DeskcommCRM
 
+A Estallo administra a IA de todas as empresas. Todas usam Luna nas conversas. A equipe configura seus agentes sem escolher modelo ou cadastrar chave. O Otis ajuda a consultar dados e criar funis, agentes e automações mediante confirmação. [Guia do Otis e dos Otis Coins](otis.md)
+
 > # ⚠️ ESTE DOCUMENTO É UM RETRATO, NÃO O ESTADO DE HOJE
 >
 > **Ele descreve `origin/main` no commit `789dfa6` (v1.0.0, 2026-07-29).** Os números,

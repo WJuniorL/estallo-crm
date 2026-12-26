@@ -1,5 +1,7 @@
 # O teto de orçamento que vincula
 
+> **Estallo — atualização de dezembro de 2026.** As referências a seleção de modelos, catálogo e credenciais de IA por empresa são históricas. Para configurar a IA ou orientar clientes, siga o [guia atual do Otis](../otis.md).
+
 > Plano de implementação. **Nada aqui foi implementado nem commitado.**
 
 ## RÉGUA DA MEDIÇÃO (leia antes de qualquer número)

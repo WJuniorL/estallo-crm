@@ -1,5 +1,7 @@
 # Estallo CRM — visão e direção do produto
 
+A Estallo administra a IA de todas as empresas. Todas usam Luna nas conversas. A equipe configura seus agentes sem escolher modelo ou cadastrar chave. O Otis ajuda a consultar dados e criar funis, agentes e automações mediante confirmação. [Guia do Otis e dos Otis Coins](otis.md)
+
 Decisões do proprietário em 13/10/2026. Este documento substitui o posicionamento comercial herdado do upstream.
 
 ## Produto e público

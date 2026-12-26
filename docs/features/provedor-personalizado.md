@@ -1,5 +1,7 @@
 # Provedor personalizado (compatível com OpenAI)
 
+> **Estallo — atualização de dezembro de 2026.** As referências a seleção de modelos, catálogo e credenciais de IA por empresa são históricas. Para configurar a IA ou orientar clientes, siga o [guia atual do Otis](../otis.md).
+
 Quem roteia a própria IA — **OmniRouter**, **9Router**, **FreellmAPI**, um
 LiteLLM hospedado, um proxy corporativo — pode apontar o CRM para o seu
 endpoint sem abrir mão de nada: a opção **"Provedor personalizado

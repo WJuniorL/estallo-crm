@@ -9,14 +9,11 @@
 - Todas as rotas de configuração (`/api/v1/ai/**`, `/api/v1/pipelines/**`) exigem **sessão de admin
   por cookie** — a mesma que a tela usa — e recusam sessão sem o segundo fator quando a pessoa tem
   verificação em duas etapas ligada.
-- Publicar um agente é uma função do banco que só o `service_role` executa, e que valida:
-  credencial ativa e validada do mesmo provedor (ou chave da instalação, com uma flag explícita),
-  número com status WORKING, modelo existente no catálogo e sem depreciação. Versão publicada é
+- A plataforma fornece o modelo e a chave de IA. Confira a conexão do número antes de publicar.
+  A versão publicada é
   **imutável**.
 - Fonte de conhecimento criada por SQL **nunca indexa**: a indexação nasce de um evento que só a
   rota emite, e precisa do worker de pé e da chave de embeddings.
-- Credencial de IA não nasce por SQL: é cifrada com a chave da instalação (`AI_CRED_AES_KEY`) e só
-  vira "validada" quando a validação em segundo plano roda.
 
 Por isso o guia aplica **pela tela**. SQL serve para **ler** (auditar o que foi montado), não para
 configurar.
@@ -36,7 +33,7 @@ configurar.
 Um script `pnpm cliente:montar <pacote.json>` que, rodando numa máquina com o repositório,
 `node_modules` e um `.env` apontado para a instalação do cliente (service role), chame as mesmas
 funções internas que a tela chama — criar funil e etapas com o mapa do agente, subir fontes e
-emitir o evento de indexação, publicar memória, guardar credencial e esperar a validação, criar
+emitir o evento de indexação, publicar memória, criar
 agente e versão, publicar pela função do banco com a flag certa, criar roteador e membros,
 publicar fluxos depois da validação semântica do grafo. O desenho existe (as funções estão
 nomeadas na investigação de 10/set/2026 registrada em "Decisão Implementações/DEC-003"); a

@@ -63,7 +63,7 @@ agora. Apresente em uma tabela por bloco, com a régua embaixo.
 | "vende menos" | funil por origem; motivos de perda; estagnação por etapa; fluxo entre etapas por ator | etapa gargalo; motivo de perda concentrado (preço, sumiu); origem que caiu |
 | "demora / cliente reclama" | 1ª resposta por hora do dia (IA × humano); conversas esperando agora; horários de pico × janela do agente | agente fora da janela nos horários de pico; humano assume e demora |
 | "o agente passa tudo para pessoa" | handoffs por agente; vetos por portão; casos por desfecho | prompt manda encaminhar demais; portão de promessa/vocabulário vetando |
-| "gasta muito com IA" | custo por propósito/modelo; custo por contato qualificado e por ganho; chamadas sem preço | classificadores em modelo caro; turno com prompt gigante; custo desconhecido em modelo fora da tabela de preços |
+| "gasta muito com IA" | consumo em Otis Coins por período e atividade | confira as operações mais frequentes e o saldo do plano. Custos em dinheiro são restritos à administração da plataforma. |
 | "a automação não funciona" | desfecho por regra (`automation_rule_runs`); promessas de retorno com resposta em 48 h | esperas longas demais; mensagem genérica; muitos `esgotado` |
 | "a base não responde" | consultas ao conhecimento: acertos, quase-acertos, limiar | material não cobre; limiar apertado |
 

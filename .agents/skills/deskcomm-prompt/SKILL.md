@@ -84,7 +84,7 @@ anterior em segundos.
 
 - Não edita a tabela do agente no banco (o motor ignora; a rota barra).
 - Não publica sem a pessoa ver o antes/depois.
-- Não troca modelo, provedor ou credencial "de brinde" — é outra mudança, medida à parte.
+- A Estallo administra o modelo e a chave de IA. Ajuste as instruções do agente.
 - Não escreve no prompt regra que é portão do motor, nem nome de ferramenta, nem placeholder
   `{{assim}}`.
 - Não conclui pela conversa de um cliente só. Uma frase ruim é anedota; padrão é dado.

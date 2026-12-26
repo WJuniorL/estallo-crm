@@ -317,7 +317,7 @@ envelhecer. Quem precisar da verdade de hoje roda o script.
 | `/app/ai/cases`, `/app/ai/proposals`, `/app/ai/runs`, `/app/ai/evolution`           | o harness de vendas: casos, propostas, execuções, evolução     |
 | `/app/automations`, `/app/automations/new`, `/app/automations/[id]`                 | Automações: o motor único de regras (`/app/ai/followups/*` redireciona para cá) |
 | `/app/ai/routers`, `/app/ai/routers/[id]`, `/app/ai/skills`, `/app/ai/memory`       | roteamento, habilidades e memória do agente                    |
-| `/app/ai/providers`, `/app/ai/credentials`                                          | provedores de LLM e credenciais                                |
+| `/app/ai/usage` | Uso de IA, saldo e recarga de Otis Coins |
 | `/app/settings`                                                                     | hub de Configurações                                           |
 | `/app/settings/atendimento`                                                         | governança de atendimento                                      |
 | `/app/settings/atualizacao`                                                         | atualização self-service (só dono do servidor)                 |

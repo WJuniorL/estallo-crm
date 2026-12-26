@@ -64,7 +64,7 @@ export function EmptyContacts({ primary, secondary }: VariantProps = {}) {
     <EmptyState
       icon={UsersThree}
       headline={t("Nenhum contato ainda")}
-      subcopy={t("Contatos chegam automaticamente via WhatsApp ou Nuvemshop.")}
+      subcopy={t("Contatos chegam automaticamente pelo WhatsApp.")}
       primary={primary}
       secondary={secondary}
     />

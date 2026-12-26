@@ -302,7 +302,6 @@ export const ApiErrorCodes = {
   waha_error: "waha_error",
   channel_unavailable: "channel_unavailable", // 502: o transporte do canal não respondeu (ex.: listar grupos com a sessão fora de WORKING)
   ai_provider_error: "ai_provider_error",
-  nuvemshop_error: "nuvemshop_error",
 } as const;
 
 export type ApiErrorCode = (typeof ApiErrorCodes)[keyof typeof ApiErrorCodes];

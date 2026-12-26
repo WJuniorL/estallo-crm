@@ -125,7 +125,7 @@ describe("NovoMaterialDialog — o tipo escolhido é o tipo enviado", () => {
     expect(corpoEnviado(spy)).toMatchObject({ source_type: "documento" });
   });
 
-  for (const tipo of ["conversas", "catalogo"] as const) {
+  for (const tipo of ["conversas"] as const) {
     it(`"${tipo}" não pode ser cadastrado à mão — ele é preenchido por rotina`, () => {
       render(
         <NovoMaterialDialog aberto onFechar={() => {}} onCriado={() => {}} podeIndexar />,
@@ -200,7 +200,7 @@ describe("KnowledgeSourceCard — só oferece controle onde existe ação", () =
     expect(screen.getByTestId("material-ver-ks-1")).toBeInTheDocument();
   });
 
-  for (const tipo of ["conversas", "catalogo"] as const) {
+  for (const tipo of ["conversas"] as const) {
     it(`"${tipo}" NÃO oferece editar conteúdo — não há o que colar`, () => {
       render(
         <KnowledgeSourceCard

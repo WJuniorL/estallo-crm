@@ -210,12 +210,7 @@ describe("o dicionário acompanha o registro de navegação", () => {
     // chave ausente como português e o espanhol daquele item some da barra
     // lateral sem aviso. Foi o risco real ao renomear "Kanban"→"Funis" e
     // "Funis"→"Etapas do funil" nesta rodada.
-    // Nome próprio não se traduz: cair para o português É o comportamento
-    // certo para eles. A lista é curta de propósito — cada entrada aqui é uma
-    // renúncia consciente, não um lugar para esconder rótulo esquecido.
-    const NOMES_PROPRIOS = ["Nuvemshop"];
     const semTraducao = NAV_DESTINATIONS.filter((d) => d.sidebar)
-      .filter((d) => !NOMES_PROPRIOS.includes(d.label))
       .filter((d) => !(d.label in DICIONARIO));
     expect(
       semTraducao.map((d) => d.label),

@@ -2270,8 +2270,6 @@ export const DICIONARIO: Traducoes = {
   },
   "O envio de conversões para o Google Ads ainda não está disponível. Fale com o suporte para liberar.": { es: "El envío de conversiones a Google Ads todavía no está disponible. Habla con soporte para habilitarlo." },
   "Fale com o suporte para liberar.": { es: "Habla con soporte para habilitarla." },
-  "Fale com o suporte para liberar esta integração.": { es: "Habla con soporte para habilitar esta integración." },
-  "Integração indisponível agora. Fale com o suporte.": { es: "Integración no disponible ahora. Habla con soporte." },
   "Credenciais de registro do seu provedor SIP. Depois de salvar, fale com o suporte para ativar o tronco.": { es: "Credenciales de registro de tu proveedor SIP. Después de guardar, habla con soporte para activar el troncal." },
   "IP público, se o provedor exigir": { es: "IP público, si el proveedor lo exige" },
   "Enquanto isso, não dá para conectar, reconectar nem excluir os números pareados por QR. Tente de novo em alguns minutos; se continuar, fale com o suporte.": { es: "Mientras tanto, no se puede conectar, reconectar ni eliminar los números vinculados por QR. Vuelve a intentarlo en unos minutos; si continúa, habla con soporte." },
@@ -5350,14 +5348,8 @@ export const DICIONARIO: Traducoes = {
   "Não foi possível carregar os dados do tenant. Tente recarregar a página.": {
     es: "No se pudieron cargar los datos del tenant. Intenta recargar la página.",
   },
-  Conectando: { es: "Conectando" },
   Conectado: { es: "Conectado" },
-  "Token expirado": { es: "Token expirado" },
-  "Permissão faltando": { es: "Permiso faltante" },
   Desconectado: { es: "Desconectado" },
-  "Limitado (rate limit)": { es: "Limitado (rate limit)" },
-  "Com erro": { es: "Con error" },
-  "Não integrado": { es: "No integrado" },
   Informações: { es: "Información" },
   "Onboarding concluído": { es: "Onboarding concluido" },
   "Suspenso em": { es: "Suspendido el" },
@@ -5367,7 +5359,6 @@ export const DICIONARIO: Traducoes = {
   Leads: { es: "Leads" },
   Pedidos: { es: "Pedidos" },
   Integrações: { es: "Integraciones" },
-  "Conectado em": { es: "Conectado el" },
   "Compliance & IA": { es: "Compliance y IA" },
   "Solicitações LGPD pendentes": { es: "Solicitudes LGPD pendientes" },
   "Pendências LGPD": { es: "Pendientes LGPD" },
@@ -5463,9 +5454,7 @@ export const DICIONARIO: Traducoes = {
   conectada: { es: "conectada" },
   conectadas: { es: "conectadas" },
   "Não conectado": { es: "No conectado" },
-  "Última sync": { es: "Última sincronización" },
   "Expira em": { es: "Expira en" },
-  "Token expira": { es: "Token expira" },
   usado: { es: "usado" },
   "Sem orçamento": { es: "Sin presupuesto" },
   Consumido: { es: "Consumido" },
@@ -6395,30 +6384,11 @@ export const DICIONARIO: Traducoes = {
   "Por onde seu negócio fala com o cliente. Conecte números por QR ou o número oficial da Meta, e acompanhe a saúde de cada um.": {
     es: "Los canales por los que tu negocio habla con tus clientes. Conecta números por QR o el número oficial de Meta, y da seguimiento a la salud de cada uno.",
   },
-  "Redirecionando…": { es: "Redirigiendo…" },
-  "Conectar com Nuvemshop": { es: "Conectar con Nuvemshop" },
-  "Nuvemshop desconectada.": { es: "Nuvemshop desconectada." },
-  "Desconectando…": { es: "Desconectando…" },
-  "Nuvemshop conectada com sucesso.": { es: "Nuvemshop conectada con éxito." },
-  "Sincroniza pedidos, produtos e clientes via OAuth + webhooks.": {
-    es: "Sincroniza pedidos, productos y clientes vía OAuth + webhooks.",
-  },
-  "Integração não configurada": { es: "Integración no configurada" },
   Configure: { es: "Configura" },
   e: { es: "y" },
   "para ativar a integração.": { es: "para activar la integración." },
   "Obtenha as credenciais em": { es: "Obtén las credenciales en" },
-  "Conectar Nuvemshop": { es: "Conectar Nuvemshop" },
-  "Você será redirecionado para autorizar o app na sua loja.": {
-    es: "Te redirigiremos para que autorices la app en tu tienda.",
-  },
-  "Somente administradores podem conectar integrações.": {
-    es: "Solo los administradores pueden conectar integraciones.",
-  },
   Loja: { es: "Tienda" },
-  "última sync:": { es: "última sincronización:" },
-  "Escopos:": { es: "Permisos:" },
-  "Webhooks registrados:": { es: "Webhooks registrados:" },
   "Proteção de envio atualizada.": { es: "Protección de envío actualizada." },
   "Proteção de envio —": { es: "Protección de envío —" },
   "Estes limites protegem o número contra bloqueio do WhatsApp. Campo vazio usa o padrão seguro do sistema (mostrado no campo).": {
@@ -8085,20 +8055,6 @@ export const DICIONARIO: Traducoes = {
   "Detalhe técnico:": { es: "Detalle técnico:" },
   "Tentando…": { es: "Intentando…" },
 
-  // ─── Onboarding: connect-nuvemshop ───
-  "Importe pedidos, clientes e produtos da sua loja Nuvemshop.": {
-    es: "Importa pedidos, clientes y productos de tu tienda Nuvemshop.",
-  },
-  "Ao clicar em": { es: "Al hacer clic en" },
-  "você será redirecionado para autorizar o": { es: "serás redirigido para autorizar a" },
-  "na sua conta Nuvemshop.": { es: "en tu cuenta Nuvemshop." },
-  "Nuvemshop ainda não configurado neste ambiente.": {
-    es: "Nuvemshop todavía no está configurado en este entorno.",
-  },
-  "Pule por enquanto e configure depois em Integrações.": {
-    es: "Omítelo por ahora y configúralo después en Integraciones.",
-  },
-  "Já conectei": { es: "Ya conecté" },
 
   // ─── Onboarding: setup-ai ───
   "Treine seu funcionário": { es: "Entrena a tu empleado" },
@@ -8477,7 +8433,6 @@ export const DICIONARIO: Traducoes = {
   // ─── Onboarding: rótulos do Stepper (lib/onboarding/passos.ts) ───
   "Seu negócio": { es: "Tu negocio" },
   "O telefone dele": { es: "Su teléfono" },
-  "Sua loja": { es: "Tu tienda" },
   "Treinar": { es: "Entrenar" },
   "Onde ele organiza": { es: "Dónde organiza" },
   "Ver ele atender": { es: "Verlo atender" },
@@ -8492,9 +8447,7 @@ export const DICIONARIO: Traducoes = {
     es: "Todavía no hay ningún cliente aquí. En cuanto empiece la primera conversación, su tarjeta aparecerá en esta columna.",
   },
   "Nenhum contato ainda": { es: "Ningún contacto todavía" },
-  "Contatos chegam automaticamente via WhatsApp ou Nuvemshop.": {
-    es: "Los contactos llegan automáticamente vía WhatsApp o Nuvemshop.",
-  },
+  "Contatos chegam automaticamente pelo WhatsApp.": { es: "Los contactos llegan automáticamente por WhatsApp." },
   "Sem eventos no período": { es: "Sin eventos en el período" },
   "Ajuste o filtro de datas ou a busca pra ver eventos.": {
     es: "Ajusta el filtro de fechas o la búsqueda para ver eventos.",
@@ -10855,7 +10808,6 @@ export const DICIONARIO: Traducoes = {
   "Conversas anteriores": { es: "Conversaciones anteriores" },
   "Atendimentos já resolvidos que alguém marcou como aproveitáveis, com os dados pessoais removidos.": { es: "Conversaciones ya resueltas que alguien marcó como aprovechables, con los datos personales eliminados." },
   "Entra sozinha: conversas resolvidas que alguém marcar como aproveitáveis pela IA são anonimizadas e indexadas em lote.": { es: "Entra sola: las conversaciones resueltas que alguien marque como aprovechables por la IA se anonimizan y se indexan en lote." },
-  "Catálogo de produtos": { es: "Catálogo de productos" },
 
   // ─── Moeda da organização (Configurações › Organização, migration 0206) ───
   //
@@ -10874,8 +10826,6 @@ export const DICIONARIO: Traducoes = {
   "Vale para todo preço do catálogo. Produto já cadastrado guarda a moeda com que nasceu.": {
     es: "Se aplica a todos los precios del catálogo. Un producto ya registrado conserva la moneda con la que se creó.",
   },
-  "Os produtos sincronizados da sua loja, com preço, descrição e disponibilidade.": { es: "Los productos sincronizados de tu tienda, con precio, descripción y disponibilidad." },
-  "Entra sozinho: os produtos vêm da sincronização com a sua loja, não de conteúdo digitado aqui.": { es: "Entra solo: los productos vienen de la sincronización con tu tienda, no de contenido escrito aquí." },
   "Usando o gateway de IA configurado nesta instalação.": { es: "Usando el gateway de IA configurado en esta instalación." },
 
   // ─── Acervo: perguntar pelo operador (components/inbox/AcervoSearch.tsx,
@@ -11203,8 +11153,7 @@ export const DICIONARIO: Traducoes = {
   "Nenhuma conta de anúncios conectada.": { es: "Ninguna cuenta publicitaria conectada." },
   "Conecte um token de acesso com permissão de leitura de anúncios para ver as campanhas aqui.":
     { es: "Conecta un token de acceso con permiso de lectura de anuncios para ver las campañas aquí." },
-  "Peça a quem administra a organização para conectar a conta de anúncios em Configurações.":
-    { es: "Pide a quien administra la organización que conecte la cuenta publicitaria en Configuración." },
+  "Peça a quem administra a organização para conectar a conta de anúncios.": { es: "Pide a quien administra la organización que conecte la cuenta publicitaria." },
   "Conectar conta de anúncios": { es: "Conectar cuenta publicitaria" },
 
   // Seletores e rodapé da tela
@@ -11281,8 +11230,7 @@ export const DICIONARIO: Traducoes = {
   "Instalações do app": { es: "Instalaciones de la app" },
 
   // Falhas da plataforma — chegam por variável (MENSAGEM_POR_CODIGO)
-  "A plataforma recusou o token de acesso — ele expirou ou foi revogado. Gere um novo em Configurações › Meta Ads.":
-    { es: "La plataforma rechazó el token de acceso porque expiró o fue revocado. Genera uno nuevo en Configuración › Meta Ads." },
+  "A plataforma recusou o token de acesso — ele expirou ou foi revogado. Gere um novo na aba Conexão.": { es: "La plataforma rechazó el token de acceso porque expiró o fue revocado. Genera uno nuevo en la pestaña Conexión." },
   "O token não tem permissão de leitura de anúncios (ads_read), ou não alcança esta conta. Refaça o token no Meta for Developers marcando essa permissão.":
     { es: "El token no tiene permiso de lectura de anuncios (ads_read) o no tiene acceso a esta cuenta. Vuelve a generarlo en Meta for Developers y marca ese permiso." },
   "A plataforma limitou as chamadas por excesso de consultas. Espere alguns minutos antes de atualizar de novo.":
@@ -11296,8 +11244,7 @@ export const DICIONARIO: Traducoes = {
     { es: "Tu rol no permite ver los datos de anuncios." },
 
   // Configurações → Meta Ads
-  "Conecte um token de acesso para o sistema ler o desempenho das suas campanhas em Análise › Meta Ads. A conexão é só de leitura: nada é criado, pausado ou alterado na sua conta de anúncios.":
-    { es: "Conecta un token de acceso para que el sistema lea el rendimiento de tus campañas y lo muestre en Análisis › Meta Ads. Es una conexión solo de lectura: nada se crea, pausa ni modifica en tu cuenta publicitaria." },
+  "Conecte um token de acesso para o sistema ler o desempenho das suas campanhas. A conexão é só de leitura: nada é criado, pausado ou alterado na sua conta de anúncios.": { es: "Conecta un token de acceso para que el sistema lea el rendimiento de tus campañas. Es una conexión solo de lectura: nada se crea, pausa ni modifica en tu cuenta publicitaria." },
   "O token precisa da permissão ads_read. Gere-o no Meta for Developers, na sua conta de aplicativo, e cole abaixo — ele fica guardado criptografado e nunca é mostrado de volta.":
     { es: "El token necesita el permiso ads_read. Genéralo en Meta for Developers, en tu aplicación, y pégalo abajo. Se guarda cifrado y nunca se vuelve a mostrar." },
   "Para trocar apenas a conta padrão, deixe o campo do token em branco — o token guardado é mantido.":
@@ -12491,19 +12438,16 @@ export const DICIONARIO: Traducoes = {
   "Regex input block": { es: "Bloqueo de entrada por regex" },
   "Contact flag": { es: "Marca de contacto" },
   "Falha ao avançar:": { es: "Error al avanzar:" },
-  "Nuvemshop": { es: "Nuvemshop" },
   "Billing": { es: "Facturación" },
   "API Tokens": { es: "Tokens de API" },
   "As colunas de cada funil, o vocabulário do negócio e os motivos de perda.": { es: "Las columnas de cada embudo, el vocabulario del negocio y los motivos de pérdida." },
   "As conversas de WhatsApp, com você e a IA atendendo lado a lado.": { es: "Las conversaciones de WhatsApp, donde tú y la IA atienden lado a lado." },
   "As pessoas do outro lado da conversa e seu histórico.": { es: "Las personas del otro lado de la conversación y su historial." },
-  "Conectar a conta de anúncios para ler o desempenho das campanhas.": { es: "Conectar la cuenta de anuncios para leer el rendimiento de las campañas." },
-  "Conecte a loja para trazer pedidos e clientes para dentro do CRM.": { es: "Conecta la tienda para traer pedidos y clientes al CRM." },
   "Devolver ao anúncio as vendas que ele trouxe, e marcar a origem de quem chega pelo site.": { es: "Devolver al anuncio las ventas que trajo, y marcar el origen de quien llega por el sitio." },
   "Funil e performance por atendente nos últimos 30 dias.": { es: "Embudo y rendimiento por asesor en los últimos 30 días." },
   "O catálogo da loja, com o preço que o atendente de IA responde.": { es: "El catálogo de la tienda, con el precio que responde el agente de IA." },
   "O que se pode marcar, quanto dura, onde acontece e quem atende.": { es: "Qué se puede programar, cuánto dura, dónde se realiza y quién atiende." },
-  "Quanto custou cada resultado das campanhas que trazem gente para cá.": { es: "Cuánto costó cada resultado de las campañas que traen gente aquí." },
+  "Quanto custou cada resultado das campanhas, e a conexão da conta de anúncios.": { es: "Cuánto costó cada resultado de las campañas, y la conexión de la cuenta publicitaria." },
   "Quem esfriou e ainda está aberto — o que corre risco de morrer sem resposta.": { es: "Quiénes se enfriaron y siguen abiertos: lo que corre el riesgo de perderse sin respuesta." },
   "Quem fez o quê, quando — o histórico que não se apaga.": { es: "Quién hizo qué y cuándo: el historial que no se borra." },
   "Relatório do que a equipe e os agentes fizeram no período: quanto, quem e de que tipo.": { es: "Informe de lo que el equipo y los agentes hicieron en el período: cuánto, quién y de qué tipo." },
@@ -14481,8 +14425,6 @@ export const DICIONARIO: Traducoes = {
   "Telefonia por SIP": { es: "Telefonía por SIP" },
   "Atender e ligar por telefone de verdade, com agente de voz.": { es: "Atender y llamar por teléfono de verdad, con agente de voz." },
   "No servidor, telefonia em COMPOSE_PROFILES e os arquivos do Asterisk. Este app não enxerga isso.": { es: "En el servidor, telefonia en COMPOSE_PROFILES y los archivos de Asterisk. Esta app no lo puede ver." },
-  "Conecta a loja Nuvemshop da empresa: pedidos e clientes.": { es: "Conecta la tienda Nuvemshop de la empresa: pedidos y clientes." },
-  "No arquivo de ambiente, NUVEMSHOP_APP_ID, NUVEMSHOP_CLIENT_ID e NUVEMSHOP_CLIENT_SECRET.": { es: "En el archivo de entorno, NUVEMSHOP_APP_ID, NUVEMSHOP_CLIENT_ID y NUVEMSHOP_CLIENT_SECRET." },
   "Permite às empresas devolver a venda ao anúncio do Google.": { es: "Permite a las empresas devolver la venta al anuncio de Google." },
   "No arquivo de ambiente, as três variáveis GOOGLE_ADS_*.": { es: "En el archivo de entorno, las tres variables GOOGLE_ADS_*." },
   "Notificação com a aba fechada": { es: "Notificación con la pestaña cerrada" },

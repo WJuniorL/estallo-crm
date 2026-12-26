@@ -6,7 +6,7 @@
  * `tests/invariants/exclusao-recusa-cobranca.test.ts`. Aqui se mede o que o
  * banco não vê: que as recusas acontecem ANTES de tocar em qualquer coisa
  * (inclusive a suspensão por cobrança), que as credenciais são LIDAS antes da
- * transação mas o mundo externo (WhatsApp, loja) só é desligado DEPOIS do
+ * transação mas o mundo externo (WhatsApp) só é desligado DEPOIS do
  * commit — se o banco recusar, nada lá fora caiu —, que Storage e logins vêm
  * depois, e que um login que o GoTrue recusa apagar fica registrado como
  * mantido em vez de derrubar a exclusão.
@@ -36,14 +36,6 @@ vi.mock("@/lib/channels/desligar-da-organizacao", () => ({
     return [{ id: "canal-1", provedor: "qr", desfecho: "ok" }];
   }),
 }));
-vi.mock("@/lib/nuvemshop/api-client", () => ({
-  NuvemshopApiClient: class {
-    async deleteWebhook(id: number) {
-      passos.push(`nuvemshop.desligar:${id}`);
-    }
-  },
-}));
-vi.mock("@/lib/webhooks/secrets", () => ({ decryptWebhookSecret: vi.fn(async () => "tok") }));
 vi.mock("@/lib/logger", () => ({ logger: { warn: vi.fn(), error: vi.fn(), info: vi.fn() } }));
 
 import { audit } from "@/lib/audit";
@@ -98,14 +90,6 @@ function adminFalso(c: Cenario) {
         b.then = (r: (v: unknown) => unknown) =>
           Promise.resolve({ data: c.auditoria ?? [], error: null }).then(r);
         return b;
-      }
-      if (tabela === "tenant_integrations") {
-        passos.push("nuvemshop.inventario");
-        return leituraSimples({
-          oauth_access_token_encrypted: "enc",
-          store_metadata: { store_id: 9 },
-          webhook_subscriptions: { "order/created": { id: 77 } },
-        });
       }
       if (tabela === "cobranca_assinaturas") {
         // Empresa sem linha de cobrança (isenta): a releitura de #2626 lê a
@@ -180,7 +164,7 @@ beforeEach(() => {
   vi.clearAllMocks();
 });
 
-const TRANSPORTE = ["canais.desligar", "nuvemshop.desligar"];
+const TRANSPORTE = ["canais.desligar"];
 const tocouTransporte = () => passos.some((p) => TRANSPORTE.some((t) => p.startsWith(t)));
 
 describe("recusas — nada é tocado", () => {
@@ -243,14 +227,11 @@ describe("a ordem", () => {
     };
     const banco = i("rpc:fn_excluir_organizacao");
     expect(i("canais.inventario")).toBeLessThan(banco);
-    expect(i("nuvemshop.inventario")).toBeLessThan(banco);
     for (const t of TRANSPORTE) expect(i(t)).toBeGreaterThan(banco);
     expect(i("storage:")).toBeGreaterThan(i("canais.desligar"));
     expect(i("auth.delete:u1")).toBeGreaterThan(banco);
     expect(passos.at(-1)).toBe("audit");
 
-    expect(passos).toContain("nuvemshop.desligar:77");
-    expect(r.nuvemshop).toBe("ok");
     expect(r.arquivos).toEqual({ encontrados: 2, removidos: 2, falhas: 0 });
     expect(r.usuarios.removidos).toEqual(["u1"]);
     expect(r.canais[0]).toMatchObject({ id: "canal-1", desfecho: "ok" });
@@ -343,7 +324,7 @@ describe("o banco recusou — nada lá fora caiu", () => {
     );
   });
 
-  it("erro qualquer da transação: lança, e o WhatsApp e a loja seguem ligados", async () => {
+  it("erro qualquer da transação: lança, e o WhatsApp segue ligado", async () => {
     const admin = adminFalso({
       status: "suspended",
       rpcErro: { code: "P0001", message: "organizacao_exclusao_incompleta" },
@@ -362,7 +343,6 @@ describe("interrompida depois do commit — a nova tentativa retoma", () => {
       membros: ["u1", "u2"],
       inventario_externo: {
         canais: [{ id: "c-1" }, { id: "c-2" }],
-        nuvemshop_store_id: "9",
       },
     },
   };
@@ -387,8 +367,6 @@ describe("interrompida depois do commit — a nova tentativa retoma", () => {
     expect(inventarioDaLapide).toHaveBeenCalledWith([{ id: "c-1" }, { id: "c-2" }]);
     const inventario = vi.mocked(desligarCanaisInventariados).mock.calls[0]![0];
     expect(inventario.canais.map((c) => c.wahaSessionName)).toEqual(["sessao-c-1", "sessao-c-2"]);
-    // O token da loja só existia em memória: a loja vai para o registro como falha.
-    expect(r.nuvemshop).toBe("falhou");
     expect(r.arquivos).toEqual({ encontrados: 1, removidos: 1, falhas: 0 });
     expect(admin.rpc).toHaveBeenCalledWith("fn_logins_sem_vinculo", { p_users: ["u1", "u2"] });
     expect(r.usuarios.removidos).toEqual(["u1"]);

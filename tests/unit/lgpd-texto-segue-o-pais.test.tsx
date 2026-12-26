@@ -297,7 +297,7 @@ describe("alarme ao encarregado", () => {
   });
 
   it("Portugal: o apagamento da loja não é pedido de titular nem leva o prazo do RGPD", async () => {
-    // `store_redact` é a Nuvemshop avisando que o lojista desinstalou o app; o
+    // `store_redact` apaga a organização inteira, não atende um titular; o
     // art. 12.º, n.º 3 rege só os pedidos dos arts. 15.º a 22.º.
     for (const { subject, html, text } of await alarmesPara("PT", "store_redact")) {
       const tudo = `${subject}\n${html}\n${text}`;

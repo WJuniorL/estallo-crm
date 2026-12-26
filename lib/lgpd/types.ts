@@ -33,11 +33,11 @@ export interface LgpdRequest {
   id: string;
   organization_id: string;
   request_type: LgpdRequestType;
-  /** Origin channel that triggered the request. */
-  source: "nuvemshop" | "admin_panel" | "api";
+  /** De onde veio o pedido — subconjunto de `lgpd_requests_source_check`. */
+  source: "manual" | "api" | "support";
   /** Internal contact id (may be null if contact not yet in CRM — L-03). */
   contact_id: string | null;
-  /** Nuvemshop customer id or other external platform identifier. */
+  /** Identificador do titular num sistema externo. */
   external_customer_id: string | null;
   status: LgpdRequestStatus;
   attempts: number;

@@ -151,7 +151,7 @@ async function retrato(page: Page, nome: string, relatorio: Record<string, unkno
   ]);
 
   // Instalação fresca cai no onboarding — é a primeira impressão, o P0 da
-  // doutrina de QA Visual. Percorre o que não depende de WAHA/Resend/Nuvemshop.
+  // doutrina de QA Visual. Percorre o que não depende de WAHA/Resend.
   const PASSOS = [
     ["02-onboarding-welcome", "/onboarding/welcome"],
     ["03-onboarding-funil", "/onboarding/funil"],

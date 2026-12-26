@@ -72,8 +72,8 @@ const yml = readFileSync(WORKFLOW, "utf8");
 const chavesDasPartes = [...yml.matchAll(/^ {6}(SPECS_PARTE_\d+):/gm)].map((m) => m[1]!);
 const partes = new Map(chavesDasPartes.map((k) => [k, listaDoWorkflow(yml, k)]));
 const todasAsPartes = [...partes.values()].flat();
-// PARTE_4 — a parte que depende de serviço externo (WAHA + Redis + dublês de
-// Resend/Nuvemshop, issue #179). Listada aqui como as outras: sem isto, a spec
+// PARTE_4 — a parte que depende de serviço externo (WAHA + Redis + dublê do
+// Resend, issue #179). Listada aqui como as outras: sem isto, a spec
 // que roda SÓ ali apareceria como "sem lista" e o gate acusaria o contrário do
 // que aconteceu.
 const parte4 = partes.get("SPECS_PARTE_4") ?? [];

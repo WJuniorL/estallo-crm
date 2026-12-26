@@ -19,7 +19,7 @@
  * ── Exceções da suspensão administrativa (spec §4, D-11 e D-12) ─────────────
  * - webhooks de entrada de canal (as rotas `<canal>/[token]` e `channel/[token]`,
  *   e a rota global do canal, sem token),
- *   in/[token], channels/official/webhook, nuvemshop/[event] e
+ *   in/[token], channels/official/webhook e
  *   lib/channels/inbound.ts — a mensagem que CHEGA continua gravada;
  * - landings anuncios/{google,meta}/[org] e rastreio/[id] (D-11);
  * - recover-stuck-messages; sync/push do Google Agenda; contact-avatars;

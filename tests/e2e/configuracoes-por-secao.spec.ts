@@ -276,10 +276,9 @@ test("toda página de ajuste tem o caminho de volta e as mesmas margens", async 
       ["recursos", "/app/settings/recursos"],
       ["automacoes", "/app/settings/automacoes"],
       ["conversoes", "/app/settings/conversoes"],
-      ["meta-ads", "/app/settings/meta-ads"],
     ],
     // As demais já saem no retrato, nos dois temas e no celular.
-    ["departamentos", "convidar", "permissoes", "automacoes", "conversoes", "meta-ads"],
+    ["departamentos", "convidar", "permissoes", "automacoes", "conversoes"],
   );
   // Página filha: volta para a de cima e para a central.
   await page.goto("/app/team/invite");
@@ -328,10 +327,10 @@ const ABAS: Record<string, readonly Pagina[]> = {
   ],
   "Canais e Central de dados": [
     ["webhooks", "/app/webhooks"],
-    ["nuvemshop", "/app/integrations/nuvemshop"],
     ["desempenho", "/app/metrics", "larga"],
     ["nps", "/app/analise/nps"],
     ["anuncios", "/app/ads/meta"],
+    ["anuncios-conexao", "/app/ads/meta?aba=conexao"],
     ["atividades", "/app/activities", "larga"],
     ["evolucao", "/app/ai/evolution", "larga"],
     ["auditoria", "/app/audit", "larga"],
@@ -466,4 +465,30 @@ test("retrato das páginas nos dois temas e no celular", async ({ page }) => {
       await page.screenshot({ path: path.join(EVIDENCIA, `${nome}-${vista}.png`), fullPage: true });
     }
   }
+});
+
+test("Meta Ads é uma página só: desempenho e conexão em abas", async ({ page }) => {
+  await entrar(page);
+  await page.goto("/app/settings/meta-ads");
+  await page.waitForURL("**/app/ads/meta?aba=conexao");
+  await expect(page.getByRole("tab", { name: "Conexão" })).toHaveAttribute("aria-selected", "true");
+  await expect(page.getByText("O token precisa da permissão ads_read")).toBeVisible();
+  await page.screenshot({ path: path.join(EVIDENCIA, "meta-ads-conexao.png"), fullPage: true });
+
+  await page.getByRole("tab", { name: "Desempenho" }).click();
+  await expect(page.getByText("Nenhuma conta de anúncios conectada.")).toBeVisible();
+  await page.screenshot({ path: path.join(EVIDENCIA, "meta-ads-desempenho.png"), fullPage: true });
+
+  // O botão leva à outra aba, mesmo depois de já ter passado por ela.
+  await page.getByRole("link", { name: "Conectar conta de anúncios" }).click();
+  await expect(page.getByRole("tab", { name: "Conexão" })).toHaveAttribute("aria-selected", "true");
+
+  // Na central, um atalho só para Meta Ads e nenhum para a loja.
+  await page.goto("/app/settings?aba=dados");
+  await expect(page.locator('main a[href^="/app/ads/meta"]')).toHaveCount(1);
+  await page.screenshot({ path: path.join(EVIDENCIA, "central-dados-sem-duplicata.png"), fullPage: true });
+  await page.goto("/app/settings?aba=canais");
+  await expect(page.locator('main a[href="/app/webhooks"]')).toHaveCount(1);
+  await expect(page.locator("body")).not.toContainText(/nuvemshop/i);
+  await page.screenshot({ path: path.join(EVIDENCIA, "central-canais-sem-loja.png"), fullPage: true });
 });

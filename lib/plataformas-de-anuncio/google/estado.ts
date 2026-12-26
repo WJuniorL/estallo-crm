@@ -6,8 +6,7 @@
  * curto, comparação em tempo constante) — duplicada aqui em vez de
  * importada de propósito: são dois eixos sem relação (agenda de pessoa vs.
  * conta de anúncios de organização), e uma dependência cruzada entre eles
- * surpreenderia quem for mexer num sem saber que existe o outro. É a mesma
- * decisão que já separa `lib/nuvemshop/state.ts` do irmão da Agenda.
+ * surpreenderia quem for mexer num sem saber que existe o outro.
  *
  * A carga é só `organizationId` — a conexão de Ads é da ORGANIZAÇÃO, não da
  * pessoa (mesmo desenho de `ad_platform_connections`): duas pessoas admin da

@@ -17,7 +17,7 @@ import type { LgpdRequest, LgpdRequestType, LgpdScope } from "./types";
 export interface CreateLgpdRequestInput {
   organizationId: string;
   requestType: LgpdRequestType;
-  source: "nuvemshop" | "admin_panel" | "api";
+  source: LgpdRequest["source"];
   contactId?: string | null;
   externalCustomerId?: string | null;
   receivedAt: Date;
@@ -31,6 +31,11 @@ export interface CreateLgpdRequestInput {
   scope?: LgpdScope;
 }
 
+/**
+ * Sem chamador hoje: os pedidos vinham só da integração de loja, que saiu do
+ * produto. Continua sendo o único escritor da tabela — quem ligar um caminho novo
+ * passa por aqui e por `tests/unit/ninguem-cria-pedido-de-titular-ainda.test.ts`.
+ */
 export async function createLgpdRequest(
   input: CreateLgpdRequestInput,
 ): Promise<{ id: string; due_at: string }> {
@@ -91,64 +96,4 @@ export async function findLgpdRequest(
   }
 
   return (data as LgpdRequest | null) ?? null;
-}
-
-// ---------------------------------------------------------------------------
-// findContactByExternalId
-// ---------------------------------------------------------------------------
-
-/**
- * Find an internal contact by Nuvemshop customer ID stored in source_metadata.
- *
- * Nuvemshop contacts are synced with source='nuvemshop' and their customer ID
- * is stored in `source_metadata->>'nuvemshop_customer_id'`. If that lookup
- * yields nothing (contact never imported), we fall back to email match via
- * the payload (caller provides email if available).
- *
- * L-03: returning null is valid — request is still logged.
- */
-export async function findContactByExternalId(
-  organizationId: string,
-  externalCustomerId: string,
-  fallbackEmail?: string | null,
-): Promise<{ id: string } | null> {
-  const admin = createAdminClient();
-
-  // Primary: match by Nuvemshop customer ID stored in source_metadata
-  const { data: bySourceMeta, error: err1 } = await admin
-    .from("contacts")
-    .select("id")
-    .eq("organization_id", organizationId) // programmatic tenant filter
-    .eq("source", "nuvemshop")
-    .eq("source_metadata->>nuvemshop_customer_id", externalCustomerId)
-    .maybeSingle();
-
-  if (err1) {
-    console.warn(
-      `[lgpd-customer-redact] findContactByExternalId (source_metadata) error: ${err1.message}`,
-    );
-  }
-
-  if (bySourceMeta) return { id: bySourceMeta.id };
-
-  // Fallback: match by normalized email if provided
-  if (fallbackEmail) {
-    const normalizedEmail = fallbackEmail.trim().toLowerCase();
-    const { data: byEmail, error: err2 } = await admin
-      .from("contacts")
-      .select("id")
-      .eq("organization_id", organizationId) // programmatic tenant filter
-      .eq("email_normalized", normalizedEmail)
-      .maybeSingle();
-
-    if (err2) {
-      console.warn(
-        `[lgpd-customer-redact] findContactByExternalId (email fallback) error: ${err2.message}`,
-      );
-    }
-
-    if (byEmail) return { id: byEmail.id };
-  }
-
-  return null;
 }

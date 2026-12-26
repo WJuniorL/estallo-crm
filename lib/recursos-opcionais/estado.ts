@@ -20,7 +20,6 @@ import { env } from "@/lib/env";
 import { modulosLigados } from "@/lib/instalacao/modulos";
 import { logger } from "@/lib/logger";
 import { vapidPronto } from "@/lib/notifications/vapid";
-import { isConfigured as nuvemshopConfigurada } from "@/lib/nuvemshop/config";
 import { googleAdsEstaConfigurado } from "@/lib/plataformas-de-anuncio/google/config";
 import { resolveServidorDeVideo } from "@/lib/video/jitsi";
 
@@ -53,7 +52,6 @@ export async function detectarServidor(): Promise<Record<string, boolean | null>
     // botão. Reusa `resolveServidorDeVideo` (não `servidorDeVideo()`) para não
     // depender de `window` num arquivo de servidor.
     detectar("videochamada_jitsi", () => resolveServidorDeVideo(env.JITSI_SERVER_URL) !== null),
-    detectar("nuvemshop", nuvemshopConfigurada),
     detectar("google_ads", () => googleAdsEstaConfigurado()),
     detectar("web_push", vapidPronto),
     detectar("transcricao", () => env.TRANSCRIPTION_BASE_URL.trim().length > 0),

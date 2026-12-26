@@ -21,7 +21,7 @@
  * gerente, que clica nele.
  *
  * Pré-requisito: `.e2e-creds.json` (o helper roda o seed se faltar). Sem WAHA,
- * Resend, Nuvemshop nem Redis.
+ * Resend nem Redis.
  */
 import * as zlib from "node:zlib";
 

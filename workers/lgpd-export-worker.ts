@@ -165,7 +165,7 @@ export async function processLgpdExport(event: EventRow): Promise<HandlerResult>
 
   // ─── REIVINDICAÇÃO ATÔMICA (issue #2751) ───────────────────────────────────
   //
-  // O webhook da Nuvemshop e a aprovação emitem `lgpd.data_request_received`
+  // A criação do pedido e a aprovação emitem `lgpd.data_request_received`
   // cada um; com dois drenos (o laço do worker e o cron) os dois eventos rodam
   // em paralelo, os dois leem o pedido fora de `completed` — e, antes desta
   // reivindicação, os dois exportavam (`attempts=2`, dois

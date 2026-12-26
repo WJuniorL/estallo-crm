@@ -21,7 +21,6 @@ import type { Queryable } from "../../queue/queue";
 const TIPOS_QUE_PROVAM_OFERTA: ReadonlySet<TipoDeFonteId> = new Set([
   "faq",
   "documento",
-  "catalogo",
 ]);
 
 export function fontesQueProvamOferta(

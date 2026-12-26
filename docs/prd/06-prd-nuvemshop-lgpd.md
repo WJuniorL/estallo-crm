@@ -9,6 +9,8 @@ owner: Rafael Melgaço
 referencia_arquitetural: docs/research/reference-synthesis.md
 ---
 
+> **Histórico.** A integração com a Nuvemshop foi removida do produto em 26/12/2026 (migration 0764). As telas e o prazo de LGPD continuam.
+
 # Sub-PRD 06 — Integração Nuvemshop + Webhooks LGPD
 
 > Camada que conecta o DeskcommCRM ao backend de e-commerce do tenant. No MVP, o único provedor é a Nuvemshop. Toda a integração foi pensada por trás de um adapter abstrato (`EcommercePlatformAdapter`) pra que VTEX e Shopify entrem em fases posteriores sem alterar a camada de domínio (`crm_leads`, `contacts`, `orders`). Aqui também moram os 3 webhooks LGPD obrigatórios (`customer/redact`, `customer/data_request`, `store/redact`) — contrato regulatório de primeira classe, não afterthought.

@@ -1,6 +1,5 @@
 /**
- * O retorno do OAuth vale UMA vez — nos dois callbacks que não queimavam o
- * nonce do `state` (Google Ads e Nuvemshop). O irmão da Agenda já queimava
+ * O retorno do OAuth do Google Ads vale UMA vez. O irmão da Agenda já queimava
  * (`app/api/v1/agenda/google/callback/route.ts`); aqui a régua é a mesma: o
  * mesmo `state` apresentado de novo, dentro do prazo, é recusado ANTES de
  * qualquer troca de código.
@@ -17,7 +16,6 @@ const SEGREDO = "um-segredo-de-instalacao-bem-comprido";
 const fake = vi.hoisted(() => ({
   nonces: new Set<string>(),
   trocasAds: 0,
-  trocasNuvemshop: 0,
 }));
 
 vi.mock("@/lib/env", () => ({
@@ -37,18 +35,6 @@ vi.mock("@/lib/plataformas-de-anuncio/google/token", () => ({
     return { ok: true, token: { refresh_token: "r" } };
   },
 }));
-vi.mock("@/lib/nuvemshop/config", () => ({
-  getConfig: () => ({ clientSecret: "local" }),
-  SUBSCRIBED_EVENTS: [],
-  eventToSlug: () => "x",
-}));
-vi.mock("@/lib/nuvemshop/oauth", () => ({
-  exchangeCodeForToken: async () => {
-    fake.trocasNuvemshop += 1;
-    return { ok: true, accessToken: "local", storeId: "12345", scope: "read_orders" };
-  },
-}));
-vi.mock("@/lib/nuvemshop/api-client", () => ({ NuvemshopApiClient: class {} }));
 vi.mock("@/lib/supabase/admin", () => ({
   createAdminClient: () => ({
     rpc: async () => ({ data: "\\x00", error: null }),
@@ -71,7 +57,6 @@ vi.mock("@/lib/supabase/admin", () => ({
 beforeEach(() => {
   fake.nonces.clear();
   fake.trocasAds = 0;
-  fake.trocasNuvemshop = 0;
 });
 
 describe("o retorno do OAuth vale uma vez", () => {
@@ -96,20 +81,5 @@ describe("o retorno do OAuth vale uma vez", () => {
     const segunda = await GET(pedido());
     expect(new URL(segunda.headers.get("location")!).searchParams.get("erro")).toBe("estado_invalido");
     expect(fake.trocasAds, "a segunda volta não pode chegar à troca do código").toBe(1);
-  });
-
-  it("Nuvemshop: o mesmo state na segunda volta é recusado sem trocar código", async () => {
-    const { issueState } = await import("@/lib/nuvemshop/state");
-    const { GET } = await import("@/app/api/v1/integrations/nuvemshop/callback/route");
-    const state = issueState(randomUUID(), { userId: randomUUID(), authSessionId: randomUUID() });
-    const pedido = () =>
-      new NextRequest(`http://localhost/api/v1/integrations/nuvemshop/callback?code=c&state=${encodeURIComponent(state)}`);
-
-    const primeira = await GET(pedido());
-    expect(primeira.headers.get("location")).not.toContain("error=");
-
-    const segunda = await GET(pedido());
-    expect(segunda.headers.get("location")).toContain("error=invalid_state");
-    expect(fake.trocasNuvemshop, "a segunda volta não pode chegar à troca do código").toBe(1);
   });
 });

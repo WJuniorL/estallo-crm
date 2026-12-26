@@ -16,7 +16,7 @@
  *
  * `b)` e `g)` ficaram de fora de propósito: o relatório já os entrega em outro
  * lugar. Este módulo é só a parte que faltava — a issue #2340 é a pré-condição
- * travada por `tests/unit/so-a-nuvemshop-cria-pedido-de-titular`.
+ * travada por `tests/unit/ninguem-cria-pedido-de-titular-ainda`.
  *
  * ─── Por que `settings.art15`, e não três colunas ────────────────────────────
  *

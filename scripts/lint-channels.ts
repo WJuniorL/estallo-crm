@@ -123,7 +123,6 @@ const KNOWN_DEBT: { reason: string; files: string[] }[] = [
       "components/admin/tenants/HealthGrid.tsx",
       // (#118) Fixture do teste do componente logo abaixo, que já é dívida:
       // sai junto com ele, pelo mesmo motivo.
-      "components/admin/tenants/TenantOverview.test.tsx",
       "components/admin/tenants/TenantOverview.tsx",
       "components/connections/ConnectionsClient.tsx",
       // (#118) `waha_error` no catálogo de códigos de erro da API pública.
@@ -194,7 +193,6 @@ const KNOWN_DEBT: { reason: string; files: string[] }[] = [
       "lib/schemas/channels.ts",
       "lib/supabase/admin.ts",
       "lib/types/messaging.ts",
-      "lib/webhooks/secrets.ts",
       "workers/agent-worker/main.ts",
       "workers/ai-response-worker.ts",
     ],

@@ -1,13 +1,12 @@
 // @vitest-environment node
 /**
- * SÓ OS 3 WEBHOOKS DA NUVEMSHOP CRIAM PEDIDO DE TITULAR — até o PDF de acesso
+ * NENHUM CAMINHO DO PRODUTO CRIA PEDIDO DE TITULAR — até o PDF de acesso
  * cumprir o art. 15.º do RGPD (doc 88).
  *
  * Portugal entrou no seletor (doc 88) com um argumento que depende de uma
- * propriedade do código: hoje nenhum caminho cria pedido de titular para uma
- * organização portuguesa, porque o único escritor de `lgpd_requests` é
- * `createLgpdRequest`, chamado só pelos webhooks da Nuvemshop — e a Nuvemshop
- * não abre loja em Portugal (reconferido em 2026-10-05).
+ * propriedade do código: nenhum caminho cria pedido de titular para uma
+ * organização portuguesa. O único escritor de `lgpd_requests` é
+ * `createLgpdRequest`, e quem o chamava era a integração de loja, que saiu.
  *
  * O PDF de acesso ainda não traz o que o art. 15.º, n.º 1 do RGPD exige
  * (alíneas a) a h): finalidades, destinatários, conservação, direitos,
@@ -30,11 +29,7 @@ const RAIZ = join(__dirname, "..", "..");
 /** Código que roda na instalação. `scripts/` fica de fora: é seed de e2e, não produto. */
 const AREAS = ["app", "lib", "workers", "components", "hooks"];
 
-const CHAMADORES_PERMITIDOS = [
-  "app/api/v1/webhooks/nuvemshop/customer-data-request/route.ts",
-  "app/api/v1/webhooks/nuvemshop/customer-redact/route.ts",
-  "app/api/v1/webhooks/nuvemshop/store-redact/route.ts",
-];
+const CHAMADORES_PERMITIDOS: string[] = [];
 
 const AVISO =
   "caminho novo de pedido de titular: antes, o PDF de acesso precisa cumprir o art. 15.º, n.º 1 " +
@@ -83,7 +78,7 @@ function chamadoresDe(nome: string, arquivosLidos: typeof fontes): string[] {
 }
 
 describe("quem cria pedido de titular (doc 88)", () => {
-  it("createLgpdRequest é chamado exatamente pelos 3 webhooks da Nuvemshop", () => {
+  it("createLgpdRequest não tem chamador", () => {
     expect(chamadoresDe("createLgpdRequest", fontes), AVISO).toEqual(CHAMADORES_PERMITIDOS);
   });
 

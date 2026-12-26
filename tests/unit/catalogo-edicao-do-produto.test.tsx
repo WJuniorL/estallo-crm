@@ -114,13 +114,12 @@ describe("o corpo do PATCH leva só o que mudou", () => {
 });
 
 describe("origem externa não se edita aqui", () => {
-  it("manual e planilha são do CRM; nuvemshop e origem desconhecida são da integração", () => {
+  it("manual e planilha são do CRM; origem desconhecida é de uma integração", () => {
     expect(sincronizadoDeOrigem("manual")).toBe(false);
     expect(sincronizadoDeOrigem("planilha")).toBe(false);
     // Linha antiga sem origem: não indica fonte nenhuma, e trancar catálogo
     // legado por campo em branco seria pior que deixar editar.
     expect(sincronizadoDeOrigem("")).toBe(false);
-    expect(sincronizadoDeOrigem("nuvemshop")).toBe(true);
     expect(sincronizadoDeOrigem("mercado_livre")).toBe(true);
   });
 });
@@ -146,11 +145,11 @@ describe("o botão Editar", () => {
   });
 
   it("produto sincronizado abre somente leitura, com o aviso da origem", () => {
-    tela([produto({ origem: "nuvemshop" })]);
+    tela([produto({ origem: "loja_externa" })]);
 
     fireEvent.click(screen.getByTestId("editar-IP15"));
 
-    expect(screen.getByTestId("aviso-sincronizado").textContent).toContain("nuvemshop");
+    expect(screen.getByTestId("aviso-sincronizado").textContent).toContain("loja_externa");
     expect((screen.getByTestId("edicao-preco") as HTMLInputElement).disabled).toBe(true);
     expect((screen.getByTestId("edicao-nome") as HTMLInputElement).disabled).toBe(true);
     // Sem botão de salvar não existe caminho para gravar pela API.

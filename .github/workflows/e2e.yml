@@ -726,7 +726,7 @@ jobs:
         api-tokens-e-documentacao.spec.ts
       # `moeda-da-organizacao` entrou na PARTE_2 em 2026-09-04, ao lado de
       # `navegacao` — mesmo domínio (Configurações) e a mesma ausência de
-      # dependência: sem WAHA, Resend, Nuvemshop ou Redis. Toca a organização
+      # dependência: sem WAHA, Resend ou Redis. Toca a organização
       # única do banco do CI (troca a moeda e devolve para BRL no afterEach),
       # o mesmo cuidado que `troca-de-organizacao-tem-volta` já toma.
       #
@@ -734,7 +734,7 @@ jobs:
       # cuidado a mais: ela APAGA dados, e por isso NÃO toca a organização
       # compartilhada do banco do CI — o seed dela cria duas organizações
       # próprias e descartáveis, e o caso zera uma para provar que a outra
-      # sai inteira. Sem WAHA, Resend, Nuvemshop ou Redis.
+      # sai inteira. Sem WAHA, Resend ou Redis.
       # Cada item aqui tem o motivo MEDIDO, não presumido — e o gate cobra que a
       # lista exista e some com as outras duas.
       #
@@ -746,8 +746,7 @@ jobs:
       # escrita — com o número errado, contradito 8 linhas abaixo neste mesmo
       # arquivo, que já usava 17 como controle positivo:
       #
-      #   (1) 17 linhas dependem de WAHA/Resend/Nuvemshop/Redis
-      #       (`grep -ciE "waha|resend|nuvemshop|redis"` → 17 linhas, 22 ocorrências).
+      #   (1) 17 linhas dependem de WAHA/Resend/Redis.
       #
       #   (2) `orgRow()` resolvia a organização com `.limit(1).single()` em
       #       `organizations`, SEM `where` — pressupondo banco de UMA organização
@@ -773,7 +772,7 @@ jobs:
       #       classe inteira virou gate: `tests/unit/e2e-nao-escolhe-a-primeira-linha`.
       #       A razão (1) — dependência externa — era a que ainda a segurava, e
       #       foi a que a PARTE_4 resolveu: WAHA e o par Redis sobem por
-      #       `docker run` só nela, e Resend/Nuvemshop falam com um dublê HTTP real.
+      #       `docker run` só nela, e o Resend fala com um dublê HTTP real.
       #
       # Ela é a P0 da doutrina de QA Visual, e é por isso que o limite da prova
       # fica escrito onde ela roda: o WAHA do CI é o CORE, não o Plus (ver o
@@ -783,7 +782,7 @@ jobs:
       # As CINCO specs da missão "Follow-up Vivo" (`followup-linguagem`,
       # `followup-ramos`, `followup-dossie`, `followup-tempo-adaptativo`,
       # `gatilho-de-etapa`) entraram nas listas de execução, e não aqui, porque a
-      # medição não dá motivo para excluí-las: grep de waha/resend/nuvemshop/redis
+      # medição não dá motivo para excluí-las: grep de waha/resend/redis
       # devolve **0 em todas as cinco** (controle positivo: `vps-fresh-onboarding`
       # devolve 17). Usam o endpoint de cron, como a `followup-journey` que já roda.
       #
@@ -952,8 +951,8 @@ jobs:
       #    `docker-compose.prod.yml` — `redis:7-alpine` + o
       #    `hiett/serverless-redis-http` que fala o REST do Upstash;
       #  * `scripts/duble-saas-e2e.mjs`: dublê HTTP REAL (recebe requisição de
-      #    verdade, na porta, com processo separado) do Resend e do handshake
-      #    OAuth da Nuvemshop. Não é mock em processo — a doutrina de QA visual
+      #    verdade, na porta, com processo separado) do Resend.
+      #    Não é mock em processo — a doutrina de QA visual
       #    pede receiver real para efeito colateral externo.
       #
       # Ela veio para cá por um motivo que não é relógio: as partes 1 a 3
@@ -969,7 +968,7 @@ jobs:
       # existência do usuário.
       #
       # `funil-arquivado-volta-pela-tela` entrou aqui, e ela NÃO precisa de WAHA,
-      # Redis, Resend nem Nuvemshop — o critério desta parte deixou de ser só
+      # Redis nem Resend — o critério desta parte deixou de ser só
       # "depende de serviço externo" e passou a incluir "onde cabe no relógio".
       # Medido no run 35448173547: as fatias deram 25, 24, (cortada pelo teto) e
       # 6 minutos, contra `timeout-minutes` de 30 e orçamento de 24. A parte 4 é
@@ -1728,7 +1727,7 @@ jobs:
         run: |
           set -euo pipefail
 
-          # 1. O dublê de Resend/Nuvemshop: processo separado, porta de verdade.
+          # 1. O dublê do Resend: processo separado, porta de verdade.
           nohup node scripts/duble-saas-e2e.mjs >/tmp/duble-saas.log 2>&1 &
           for _ in $(seq 1 30); do
             if curl -sf http://127.0.0.1:3997/__duble/saude >/dev/null; then break; fi
@@ -1750,10 +1749,6 @@ jobs:
             echo "UPSTASH_REDIS_REST_TOKEN=e2e-token-nao-e-segredo"
             echo "RESEND_API_BASE_URL=http://127.0.0.1:3997"
             echo "RESEND_API_KEY="
-            echo "NUVEMSHOP_AUTH_BASE=http://127.0.0.1:3997"
-            echo "NUVEMSHOP_API_BASE=http://127.0.0.1:3997"
-            echo "NUVEMSHOP_CLIENT_ID=e2e-app-id"
-            echo "NUVEMSHOP_CLIENT_SECRET=e2e-placeholder-nao-e-segredo"
           } > /tmp/vps-fresca.env
 
           #    ⚠️ Estes valores vão para DENTRO do `.env.e2e`, não só para o

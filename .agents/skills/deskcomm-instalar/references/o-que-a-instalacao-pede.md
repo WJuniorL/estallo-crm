@@ -43,8 +43,8 @@ projeto** e preenche as quatro sozinho (`vps-setup-kit/supabase-provision.sh`).
 
 ## O que o instalador gera sozinho (não peça)
 
-`INTERNAL_SECRET`, `INTERNAL_CRON_SECRET`, chaves de cifra (CPF, credenciais de IA, WAHA próprio,
-Nuvemshop), `IMPERSONATE_COOKIE_SECRET`, `LGPD_SIGNING_KEY`, segredo e chave do WAHA (com o hash
+`INTERNAL_SECRET`, `INTERNAL_CRON_SECRET`, chaves de cifra (CPF, credenciais de IA, WAHA próprio
+e a chave-mestra das credenciais), `IMPERSONATE_COOKIE_SECRET`, `LGPD_SIGNING_KEY`, segredo e chave do WAHA (com o hash
 SHA-512 que o contêiner exige), token do Redis. Vazios mas preservados: Google Calendar, VAPID (push),
 `APP_LOGO_URL`, gateway de IA.
 

@@ -144,8 +144,7 @@ export async function triggerSlaAlarm(
       const requestUrl = `${appUrl}/lgpd/pedido/${request.id}`;
 
       // O Brasil fica byte a byte igual; fora dele, o rótulo não nomeia lei.
-      // `store_redact` é a Nuvemshop avisando que o lojista desinstalou o app
-      // (`webhooks/nuvemshop/store-redact`): não é pedido de titular, e o prazo
+      // `store_redact` apaga a organização inteira: não é pedido de titular, e o prazo
       // do art. 12.º, n.º 3 do RGPD não o rege.
       const daLoja = !noBrasil && request.request_type === "store_redact";
       const etiqueta = noBrasil ? "[LGPD]" : daLoja ? "[Apagamento da loja]" : "[Pedido de titular]";

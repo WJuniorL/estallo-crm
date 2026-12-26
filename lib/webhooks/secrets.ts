@@ -1,7 +1,7 @@
 /**
  * Cifra/decifra de secrets de webhooks (at-rest) — retrofit da spec §10.
  *
- * Reusa a infra do Nuvemshop/WAHA: RPCs `fn_encrypt_oauth`/`fn_decrypt_oauth`
+ * Reusa a cifra do banco: RPCs `fn_encrypt_oauth`/`fn_decrypt_oauth`
  * (pgp_sym AES-256 com a chave na GUC `app.nuvemshop_oauth_key`). As RPCs têm
  * GRANT apenas para service_role — sempre chame com o admin client.
  *

@@ -64,7 +64,7 @@
       "dot": "rose",
       "title": "Não-ligações declaradas: o que a suspensão NÃO corta",
       "items": [
-        "webhooks de entrada (waha, meta, channel, in/[token], nuvemshop) continuam gravando: a mensagem chega e fica, e nada responde",
+        "webhooks de entrada (waha, meta, channel, in/[token]) continuam gravando: a mensagem chega e fica, e nada responde",
         "landings anuncios/*/[org] e rastreio/[id] seguem de pé (decisão D-11): cortá-las desperdiçaria a verba de anúncio do cliente final",
         "escrita de dados de negócio pelo PostgREST, por membro da org suspensa, segue pela RLS (decisão D-12). Nada que custe ou saia passa por aí",
         "fn_support_write_allowed e emit_event NÃO olham o status: derrubariam a LGPD e a própria entrada de mensagens"

@@ -207,7 +207,7 @@ export const CENTRAL: readonly AbaDaCentral[] = [
       {
         titulo: "Integrações",
         icon: "ShareNetwork",
-        hrefs: ["/app/forms", "/app/webhooks", "/app/settings/conversoes", "/app/integrations/nuvemshop"],
+        hrefs: ["/app/forms", "/app/webhooks", "/app/settings/conversoes"],
       },
     ],
   },
@@ -224,7 +224,7 @@ export const CENTRAL: readonly AbaDaCentral[] = [
       {
         titulo: "Campanhas",
         icon: "Megaphone",
-        hrefs: ["/app/ads/meta", "/app/settings/meta-ads"],
+        hrefs: ["/app/ads/meta"],
       },
       {
         titulo: "Histórico",
@@ -617,17 +617,6 @@ export const NAV_CATALOG = [
     sidebar: true,
   },
   {
-    // Não tinha link nenhum no app inteiro: só se chegava digitando a URL.
-    href: "/app/integrations/nuvemshop",
-    label: "Nuvemshop",
-    description: "Conecte a loja para trazer pedidos e clientes para dentro do CRM.",
-    icon: "Storefront",
-    group: "canais",
-    // A página não filtra por papel, mas as Server Actions de conectar e
-    // desconectar exigem admin — mostrar a um viewer seria oferecer botão morto.
-    minRole: "admin",
-  },
-  {
     href: "/app/forms",
     label: "Formulários",
     description: "Crie formulários para captar leads e compartilhe por link ou no seu site.",
@@ -671,7 +660,7 @@ export const NAV_CATALOG = [
     // trazê-la. Ler as duas juntas é o que fecha a conta do custo por cliente.
     href: "/app/ads/meta",
     label: "Meta Ads",
-    description: "Quanto custou cada resultado das campanhas que trazem gente para cá.",
+    description: "Quanto custou cada resultado das campanhas, e a conexão da conta de anúncios.",
     icon: "Megaphone",
     group: "analise",
     // `manager`, e não o `viewer` de Desempenho: aqui não há recorte por
@@ -823,24 +812,6 @@ export const NAV_CATALOG = [
     // `admin` pelo mesmo critério das vizinhas: o token grava na conta de
     // anúncios da empresa, e quem o troca decide para onde vai o dinheiro de
     // mídia. Um `manager` ficaria acima de billing na mesma prancheta.
-    minRole: "admin",
-  },
-  {
-    // Vizinha de Conversões, e SEPARADA dela de propósito. As duas conectam "a
-    // Meta" e a tentação de fundi-las é real — mas são credenciais de escopos
-    // diferentes, em tabelas diferentes (0214), com consequências opostas
-    // quando vencem: o token de leitura vencido deixa uma tela vazia, o de
-    // conversões vencido faz a empresa parar de reportar vendas sem sintoma.
-    // Uma tela só, com dois campos de token parecidos, é como se cola o token
-    // errado no campo errado e se perde uma semana achando que quebrou.
-    href: "/app/settings/meta-ads",
-    label: "Meta Ads",
-    description: "Conectar a conta de anúncios para ler o desempenho das campanhas.",
-    icon: "Megaphone",
-    group: "organizacao",
-    // `admin` pelo mesmo critério da vizinha, mesmo o token sendo só de
-    // leitura: ele expõe orçamento e performance da conta inteira, e quem
-    // apenas LÊ a tela (`manager`) não precisa poder trocar a credencial.
     minRole: "admin",
   },
   {

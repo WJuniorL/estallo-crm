@@ -6,7 +6,6 @@ import { Warning } from "@/lib/ui/icons";
 import type {
   TenantOrganization,
   TenantCounts,
-  TenantIntegrations,
 } from "@/hooks/useTenantDetail";
 import { useT } from "@/hooks/i18n/useT";
 
@@ -24,35 +23,6 @@ function formatDate(iso: string | null, idioma: string): string {
     minute: "2-digit",
   }).format(new Date(iso));
 }
-
-// Vocabulário real de `tenant_integrations.status` (CHECK no schema). A tela
-// comparava com "active", que não existe nele: a integração saudável escrita
-// pelo callback do OAuth ('healthy') caía no ramo final e a tela imprimia a
-// string crua do banco.
-//
-// Exportados para o teste conferir a COBERTURA contra o CHECK do
-// `supabase/baseline.sql` (TenantOverview.test.tsx): status novo que uma
-// migration acrescente ao banco sem entrar nestes mapas volta a vazar cru para
-// a tela, e é isso que o teste reprova.
-export const NUVEMSHOP_LABEL: Record<string, string> = {
-  connecting: "Conectando",
-  healthy: "Conectado",
-  token_expired: "Token expirado",
-  scope_missing: "Permissão faltando",
-  disconnected: "Desconectado",
-  rate_limited: "Limitado (rate limit)",
-  error: "Com erro",
-};
-
-export const NUVEMSHOP_VARIANT: Record<string, "success" | "warning" | "error" | "neutral"> = {
-  connecting: "neutral",
-  healthy: "success",
-  token_expired: "error",
-  scope_missing: "error",
-  disconnected: "warning",
-  rate_limited: "warning",
-  error: "error",
-};
 
 function InfoRow({ label, value }: { label: string; value: React.ReactNode }) {
   return (
@@ -86,7 +56,6 @@ function StatCard({ label, value, warning }: { label: string; value: number; war
 interface TenantOverviewProps {
   organization: TenantOrganization;
   counts: TenantCounts;
-  integrations: TenantIntegrations;
   /** Chave `cobranca` ligada: o card Cobrança mostra plano e "Rótulo antigo"; o badge daqui some (spec §9). */
   cobrancaLigada?: boolean;
 }
@@ -95,20 +64,10 @@ interface TenantOverviewProps {
 // Component
 // ---------------------------------------------------------------------------
 
-export function TenantOverview({ organization, counts, integrations, cobrancaLigada = false }: TenantOverviewProps) {
+export function TenantOverview({ organization, counts, cobrancaLigada = false }: TenantOverviewProps) {
   const tagDoIdioma = useTagDeIdioma();
   const t = useT();
   const plan = (organization.settings as { plan?: string } | null)?.plan ?? "—";
-
-  const nuvemshopStatus = integrations.nuvemshop_status;
-  // Valor fora do vocabulário conhecido continua aparecendo cru de propósito:
-  // esconder um estado que a tela não sabe nomear é pior que mostrá-lo.
-  const nuvemshopLabel = nuvemshopStatus
-    ? t(NUVEMSHOP_LABEL[nuvemshopStatus] ?? nuvemshopStatus)
-    : t("Não integrado");
-  const nuvemshopVariant = nuvemshopStatus
-    ? (NUVEMSHOP_VARIANT[nuvemshopStatus] ?? "warning")
-    : "neutral";
 
   return (
     <div className="space-y-6">
@@ -152,18 +111,6 @@ export function TenantOverview({ organization, counts, integrations, cobrancaLig
             {t("Integrações")}
           </h2>
           <div>
-            <InfoRow
-              label="Nuvemshop"
-              value={
-                <Badge variant={nuvemshopVariant}>{nuvemshopLabel}</Badge>
-              }
-            />
-            {integrations.nuvemshop_connected_at && (
-              <InfoRow
-                label={t("Conectado em")}
-                value={formatDate(integrations.nuvemshop_connected_at, tagDoIdioma)}
-              />
-            )}
             <InfoRow label="WAHA sessions" value={counts.waha_sessions_count} />
           </div>
         </div>

@@ -167,7 +167,8 @@ const schema = z.object({
 
   // Encryption keys (pgcrypto)
   CPF_ENCRYPTION_KEY: required("CPF_ENCRYPTION_KEY"),
-  // Opcional (template genérico) — só necessária ao ligar NUVEMSHOP_ENABLED.
+  // A chave-mestra de `fn_encrypt_oauth`: cifra SMTP, webhooks, canais e Meta. O
+  // nome é herança — trocá-lo exige recifrar tudo o que já foi gravado com ela.
   NUVEMSHOP_OAUTH_ENCRYPTION_KEY: z.string().optional().default(""),
   WAHA_BYO_ENCRYPTION_KEY: required("WAHA_BYO_ENCRYPTION_KEY"),
   /**
@@ -571,17 +572,6 @@ const schema = z.object({
   GOOGLE_ADS_DEVELOPER_TOKEN: z.string().optional().default(""),
   GOOGLE_ADS_OAUTH_CLIENT_ID: z.string().optional().default(""),
   GOOGLE_ADS_OAUTH_CLIENT_SECRET: z.string().optional().default(""),
-
-  // Nuvemshop — opcional (template genérico open-source). Só exigidas quando
-  // NUVEMSHOP_ENABLED=true; o runtime já degrada via getConfig()==null.
-  NUVEMSHOP_APP_ID: z.string().optional().default(""),
-  NUVEMSHOP_CLIENT_ID: z.string().optional().default(""),
-  NUVEMSHOP_CLIENT_SECRET: z.string().optional().default(""),
-  NUVEMSHOP_ENABLED: z
-    .enum(["true", "false"])
-    .optional()
-    .default("false")
-    .transform((v) => v === "true"),
 
   // App URLs
   NEXT_PUBLIC_APP_URL: z

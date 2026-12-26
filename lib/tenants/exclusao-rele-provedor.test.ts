@@ -55,8 +55,6 @@ vi.mock("@/lib/channels/desligar-da-organizacao", () => ({
     return [{ id: "canal-1", provedor: "qr", desfecho: "ok" }];
   }),
 }));
-vi.mock("@/lib/nuvemshop/api-client", () => ({ NuvemshopApiClient: class {} }));
-vi.mock("@/lib/webhooks/secrets", () => ({ decryptWebhookSecret: vi.fn(async () => "tok") }));
 vi.mock("@/lib/logger", () => ({ logger: { warn: vi.fn(), error: vi.fn(), info: vi.fn(), debug: vi.fn() } }));
 // A releitura passa pelo adaptador de produção — só o que ela RESPONDE é do
 // teste. O passo "releitura" é registrado aqui: é ele que a ordem mede.

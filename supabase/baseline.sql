@@ -61883,6 +61883,9 @@ begin
 end
 $pol0752$;
 
+-- ---- sai o espelho de produtos da Nuvemshop (migration 0764) ----
+drop table if exists public.nuvemshop_products cascade;
+
 -- ---- o recorte de permissões alcança toda tabela, inclusive as criadas abaixo da varredura (migration 0751) ----
 do $$
 begin

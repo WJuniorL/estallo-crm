@@ -189,8 +189,8 @@ describe("evidências comerciais do turno", () => {
 });
 
 describe("qual material do agente pode provar uma oferta", () => {
-  it("aceita perguntas e respostas, documento e catálogo, inclusive com nome legado", () => {
-    const aceitos = ["faq", "documento", "policy", "catalogo", "catalog", "nuvemshop_catalog"];
+  it("aceita perguntas e respostas e documento, inclusive com nome legado", () => {
+    const aceitos = ["faq", "documento", "policy"];
     expect(fontesQueProvamOferta(aceitos.map((tipo) => ({ id: tipo, source_type: tipo })))).toEqual(
       aceitos,
     );

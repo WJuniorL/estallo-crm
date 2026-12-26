@@ -147,11 +147,23 @@ test.describe("Formulários", () => {
       await page.getByRole("tab", { name: "Estilo" }).click();
       const corDoBotao = () => previa.locator(".fp-botao").evaluate((e) => getComputedStyle(e).backgroundColor);
       const antes = await corDoBotao();
-      await page.getByRole("button", { name: /Esmeralda e ouro/ }).click();
+      await page.getByRole("button", { name: /Obsidiana/ }).click();
       expect(await corDoBotao()).not.toBe(antes);
+      // O texto do campo começa depois do ícone, nunca por baixo dele.
+      await page.getByRole("switch", { name: "Ícone no começo do campo" }).click();
+      const folgas = await previa.locator(".fp-com-icone").evaluateAll((caixas) =>
+        caixas.map((c) => {
+          const campo = c.querySelector("input, textarea, select")!;
+          const inicio = campo.getBoundingClientRect().left + parseFloat(getComputedStyle(campo).paddingLeft);
+          return inicio - c.querySelector("svg")!.getBoundingClientRect().right;
+        }),
+      );
+      expect(folgas.length).toBeGreaterThan(2);
+      for (const folga of folgas) expect(folga).toBeGreaterThanOrEqual(6);
       await foto(page, "aparencia-claro");
 
       await page.getByRole("tab", { name: "Após o envio" }).click();
+      await expect(page.locator("main h2, main h3").last()).toHaveText("Captura via WhatsApp");
       const webhook = page.locator("#form-webhook");
       await webhook.fill("https://127.0.0.1/coleta");
       await salvar.click();

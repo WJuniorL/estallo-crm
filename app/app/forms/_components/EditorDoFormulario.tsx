@@ -246,7 +246,7 @@ function Editor({ inicial }: { inicial: Formulario | null }) {
                 onChange={(e) => mudar({ name: e.target.value })}
               />
               <p id="form-nome-ajuda" className={erroDoNome ? "text-[13px] text-error-fg" : "text-[13px] text-muted-foreground"}>
-                {erroDoNome ?? t("Nome de uso interno, não aparece para o visitante.")}
+                {erroDoNome ?? t("Só a sua equipe vê este nome.")}
               </p>
             </div>
             <div className="flex items-center gap-3 sm:pt-7">

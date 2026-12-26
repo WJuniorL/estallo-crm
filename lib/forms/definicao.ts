@@ -143,7 +143,7 @@ export const camposDoFormSchema = z
     }
   });
 
-const cor = z.string().regex(/^#[0-9a-fA-F]{6}$/, "Use uma cor no formato #1d4ed8.");
+const cor = z.string().regex(/^#[0-9a-fA-F]{6}$/, "Use uma cor no formato #435f00.");
 const FONTES = ["sistema", "manrope", "sora", "serifada"] as const;
 
 /**
@@ -176,7 +176,8 @@ const urlHttp = z
 
 export const estiloDoFormSchema = z
   .object({
-    tema: z.enum(TEMAS_DO_FORMULARIO.map((t) => t.id) as [string, ...string[]]),
+    /** Só diz qual cartão fica marcado. Tema aposentado continua valendo: recusar jogaria fora a configuração inteira. */
+    tema: z.string().max(40),
     logo: z.string().max(200).nullable().default(null),
     cores: z.object({ botao: cor, fundo: cor, texto: cor, rotulos: cor, bordas: cor, destaque: cor }).strict(),
     raio: z.number().int().min(0).max(24),

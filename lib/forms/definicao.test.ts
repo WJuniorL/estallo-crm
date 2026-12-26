@@ -19,6 +19,8 @@ import {
   type CampoDoForm,
   type FormularioInput,
 } from "./definicao";
+import { lerDefinicao } from "./operacao";
+import { contraste, TEMAS_DO_FORMULARIO, textoSobre } from "./temas";
 
 const FUNIL = "11111111-1111-4111-8111-111111111111";
 const ETAPA = "22222222-2222-4222-8222-222222222222";
@@ -78,6 +80,22 @@ describe("erros do editor", () => {
   ];
   it.each(casos)("%s", (_nome, mudar, caminho, mensagem) => {
     expect(erros(mudar)[caminho]).toMatch(mensagem);
+  });
+});
+
+describe("temas", () => {
+  it("formulário salvo com um tema aposentado mantém a configuração inteira", () => {
+    const { config } = valido();
+    config.estilo = { ...config.estilo, tema: "meia_noite", cores: { ...config.estilo.cores, fundo: "#0b1220" } };
+    config.etiquetas = ["site"];
+    const lida = lerDefinicao({ id: "f", form_fields: [], form_config: config }).config;
+    expect(lida).toEqual(config);
+  });
+
+  it.each(TEMAS_DO_FORMULARIO.map((t) => [t.nome, t.cores] as const))("%s é legível", (_nome, c) => {
+    for (const texto of [c.texto, c.rotulos]) expect(contraste(texto, c.fundo)).toBeGreaterThanOrEqual(4.5);
+    for (const peca of [c.botao, c.destaque]) expect(contraste(peca, c.fundo)).toBeGreaterThanOrEqual(3);
+    expect(contraste(textoSobre(c.botao), c.botao)).toBeGreaterThanOrEqual(4.5);
   });
 });
 

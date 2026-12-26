@@ -9,7 +9,7 @@ instala não é quem vai usar:
 |---|---|---|
 | **VPS** | do cliente (contratada no nome dele), ou da agência com uma VPS **por cliente** | o WhatsApp roda 24h ali; misturar clientes numa VPS mistura número, marca e risco |
 | **Projeto Supabase** | do cliente — token **dele**, ou ele cria o projeto e manda as 4 credenciais | o token é chave mestra da conta; o plano grátis permite **2 projetos por usuário** — a agência não hospeda N clientes numa conta |
-| **Chave de IA** | do cliente (conta dele no provedor) | é ele quem paga o consumo, e dá para trocar pela tela depois |
+| **Chave de IA** | da plataforma | a Estallo administra o acesso ao Luna |
 | **Domínio** | do cliente (`crm.clientedele.com.br`), com o registro A criado no painel dele | marca própria e independência da agência |
 | **E-mail do dono (`OWNER_EMAIL`)** | do cliente | é o primeiro admin; a agência entra depois por convite, como membro |
 | **Resend** (e-mails) | conta e domínio verificado do cliente, ou da agência se ela opera os envios | o remetente precisa ser de domínio verificado |

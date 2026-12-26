@@ -1,5 +1,7 @@
 # Runbook — Rotação da AES key (`AI_CRED_AES_KEY`)
 
+> **Estallo — atualização de dezembro de 2026.** As referências a seleção de modelos, catálogo e credenciais de IA por empresa são históricas. Para configurar a IA ou orientar clientes, siga o [guia atual do Otis](../otis.md).
+
 Aplica-se a `ai_provider_credentials.api_key_encrypted` (cifragem AES-256-GCM).
 Plaintext da key BYO **nunca** sai do DB cifrado depois do POST de criação;
 o que rotacionamos aqui é a **master key** que cifra essas BYO keys.

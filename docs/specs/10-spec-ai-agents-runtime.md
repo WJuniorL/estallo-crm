@@ -12,6 +12,8 @@ owner: Rafael Melgaço
 
 # Spec 10 — AI Agents Module (Runtime, Schema, Endpoints)
 
+> **Estallo — atualização de dezembro de 2026.** As referências a seleção de modelos, catálogo e credenciais de IA por empresa são históricas. Para configurar a IA ou orientar clientes, siga o [guia atual do Otis](../otis.md).
+
 > Camada de **agentes configuráveis por tenant** que processam mensagens WhatsApp inbound usando LLM + tools MCP. Estende o módulo IA-RAG existente (Spec 05): onde a Spec 05 define **um bot single-tenant com RAG sobre KB**, esta spec define **N agentes por tenant com tool-calling sobre MCP server interno** (Spec 11), versionamento Save/Publish, gatilhos configuráveis, prioridade, e UI de gestão (Spec 12).
 >
 > A Spec 05 e a Spec 10 **coexistem**: o bot RAG da 05 é uma forma especializada (com KB) do que a 10 generaliza. O dispatcher decide qual caminho ativar — se há agente publicado matching o gatilho, usa Spec 10; senão, fallback Spec 05 se `ai_agents.is_default` ainda apontar para o bot legado.

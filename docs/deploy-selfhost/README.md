@@ -64,8 +64,7 @@ Edite o `.env` e preencha (mínimo):
   `WAHA_BYO_ENCRYPTION_KEY`, `IMPERSONATE_COOKIE_SECRET`, `LGPD_SIGNING_KEY`, `SRH_TOKEN`
 - **WAHA**: `WAHA_API_KEY` (invente uma), `WAHA_API_KEY_SHA512`
   (`echo -n "$WAHA_API_KEY" | shasum -a 512 | awk '{print $1}'`), `WAHA_HMAC_SECRET`
-- **IA**: `ANTHROPIC_API_KEY` (ou deixe vazio e cadastre a chave depois em
-  `/app/ai/credentials` — fica cifrada no banco)
+- **IA na Estallo** — a plataforma configura `AI_PROVIDER=openai`, `AI_MODEL=gpt-6-luna` e `OPENAI_API_KEY` no servidor para aplicativo e worker. Consulte o [guia do Otis](../otis.md).
 
 ## 2. Aplicar o schema no Supabase
 

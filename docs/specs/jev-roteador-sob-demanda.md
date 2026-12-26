@@ -1,5 +1,7 @@
 # O Jev no roteador, sob demanda
 
+> **Histórico.** O Jev foi removido. A Estallo usa o modelo central da plataforma. Consulte o [guia do Otis](../otis.md).
+
 Autor: @vitorlacerdadigital (PR #2061). Recorte e regra R2 aplicados pela triagem, por
 decisão do mantenedor (doc 89, resposta B).
 

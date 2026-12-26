@@ -1,7 +1,7 @@
 # Tela a tela — a ordem que o sistema impõe, os campos e o que cada um faz
 
 Os rótulos abaixo são os do menu **Agente de IA** (v1.17.0). Cada peça exige a anterior: o
-schema recusa publicar agente sem número conectado e sem credencial validada; fluxo só roda
+schema recusa publicar agente sem número conectado; fluxo só roda
 publicado; material só vale com indexação pronta.
 
 ## 1. Conexões — o número (pré-requisito de tudo)
@@ -11,20 +11,13 @@ Número novo em modo de teste (lista de telefones autorizados) fica assim até a
 Central de avisos — o agente não responde a estranhos até lá. Proteção de envio (janela, ritmo,
 aquecimento) fica no próprio número.
 
-## 2. IA › Credenciais
+## 2. IA da plataforma
 
-**Adicionar** → provedor (Anthropic, OpenAI, Google, OpenRouter), um nome ("Chave principal") e a
-chave. A validação roda em segundo plano contra o provedor; só credencial **validada** publica um
-agente. Sem credencial, o agente pode usar a chave da instalação (a do `.env`) para Anthropic,
-OpenAI e OpenRouter — Google só funciona como credencial daqui. A chave da OpenAI para áudio e
-base de conhecimento entra aqui também.
+A Estallo configura Luna para todas as empresas. Não solicite chaves de IA ao cliente.
 
-## 3. IA › Provedores
+## 3. Saldo de Otis Coins
 
-Um modelo por **ponto de uso**: atendimento (precisa usar ferramentas), roteador (classificador —
-um modelo barato basta), retornos agendados, transcrição de áudio, embeddings (fixo: `text-embedding-3-small`
-da OpenAI). "Automático" usa o provedor padrão da organização. É aqui que se troca de provedor
-depois da instalação.
+Gerentes e administradores consultam o saldo no topo da tela ou em Configurações → Inteligência Artificial → Uso e orçamento. O administrador pode recarregar.
 
 ## 4. Funil — Configurações › Funis e Etapas do funil
 
@@ -80,8 +73,7 @@ atendimento** (roteiros, em *IA › Atendimento*) são outra coisa e não são a
 ## 7. IA › Agentes
 
 **Novo agente** → aba **Configuração**: nome, descrição, prioridade (desempata quando dois agentes
-publicados atendem o mesmo número); o **prompt**; provedor, modelo e credencial (ou "chave desta
-instalação"); o **número** que atende; **funis** em que pode mover leads (nenhum = só conversa);
+publicados atendem o mesmo número); o **prompt**; o **número** que atende; **funis** em que pode mover leads (nenhum = só conversa);
 **materiais** que consulta; se pode **marcar retornos** por conta própria; palavras de passagem para humano (padrão:
 "falar com humano", "atendente", "pessoa real"); casos (abrir demanda para o time); dividir
 mensagens longas; horário de atendimento (fora dele, adia). Aba **Capacidades**: os pacotes
@@ -99,8 +91,7 @@ Consome crédito da IA. Sem histórico nem memória do lead — é o teste da pr
 
 ## 9. Publicar
 
-Botão **Publicar** com confirmação. O sistema recusa com motivo claro quando falta credencial
-validada, o número não está WORKING, o modelo saiu do catálogo ou uma capacidade não existe. A
+Botão **Publicar** com confirmação. Confira o canal conectado e as instruções. A
 publicação vale no próximo atendimento, sem reiniciar nada.
 
 ## 10. IA › Roteadores (só com dois ou mais agentes no mesmo número)
@@ -108,8 +99,7 @@ publicação vale no próximo atendimento, sem reiniciar nada.
 **Novo roteador** → nome, **Número de WhatsApp** (só um roteador ativo por número). Depois,
 **Intenções**: para cada uma, **Nome da intenção** ("quer agendar"), **Agente que atende**,
 **Quando escolher esta intenção** (a descrição é o que o classificador lê — escreva como o cliente
-fala) e **Frases de exemplo**. **Agente de fallback** para quando nenhuma casa; **Modelo do
-classificador** ("Automático" usa o provedor da organização). Ative. Roteador sem intenções e sem
+fala) e **Frases de exemplo**. **Agente de fallback** para quando nenhuma casa. Ative. Roteador sem intenções e sem
 fallback não sequestra o número; membro sem versão publicada cai no fallback.
 
 ## 11. IA › Memória

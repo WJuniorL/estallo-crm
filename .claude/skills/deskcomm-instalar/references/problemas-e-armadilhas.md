@@ -126,11 +126,7 @@ o baseline de hoje deduplica sozinho ao atualizar (`update.sh`), depois reinicie
 
 ## Instalação e atualização
 
-**Instalador exigia chave de IA "válida" e parava** (issue #670, **resolvida**): a documentação
-dizia que dava para deixar vazia e cadastrar depois, mas o instalador não aceitava — era preciso
-conseguir a chave antes (OpenRouter é o caminho mais rápido de criar). Agora a chave é opcional:
-dá para instalar sem ela e cadastrar depois em IA › Credenciais; a tela final lembra quem pulou.
-Vale para quem atualizar para a versão seguinte.
+**IA indisponível após a instalação.** A chave é opcional na instalação. Para ativar o serviço, a equipe da plataforma configura a chave no servidor para o aplicativo e o worker.
 
 **Telemetria ligada sem ninguém escolher** (issue #668): acontece quando o `.env` foi copiado do
 exemplo. Para desligar: `SENTRY_DSN=off` no `.env` e `docker compose -f docker-compose.prod.yml up -d`.

@@ -1,5 +1,7 @@
 # CLAUDE.md — Estallo CRM
 
+A Estallo administra a IA de todas as empresas. Todas usam Luna nas conversas. A equipe configura seus agentes sem escolher modelo ou cadastrar chave. O Otis ajuda a consultar dados e criar funis, agentes e automações mediante confirmação. [Guia do Otis e dos Otis Coins](docs/otis.md)
+
 > Instruções pra futuras sessões Claude trabalhando neste repo. Leitura obrigatória antes de qualquer task de código.
 
 **Este arquivo é a doutrina — a autoridade final sobre convenção e anti-pattern.** Complementos, na ordem em que ajudam:

@@ -12,6 +12,8 @@ audited_against: origin/main @ 789dfa6 (v1.0.0, 2026-07-27)
 
 # Índice da documentação — Estallo CRM
 
+A Estallo administra a IA de todas as empresas. Todas usam Luna nas conversas. A equipe configura seus agentes sem escolher modelo ou cadastrar chave. O Otis ajuda a consultar dados e criar funis, agentes e automações mediante confirmação. [Guia do Otis e dos Otis Coins](otis.md)
+
 Mapa dos **154** arquivos `.md` de `docs/`, espalhados por **20** subpastas — medido em
 2026-08-14, com as réguas ao lado: `git ls-files 'docs/**/*.md' | wc -l` e
 `git ls-files 'docs/**/*.md' | sed 's|^docs/||;s|/.*||' | sort -u | wc -l`. Os dois números
@@ -139,7 +141,7 @@ Numerados `00`–`09`: princípios, fundamentos, paleta, tipografia, densidade, 
 | [`runbooks/waha-em-vps.md`](runbooks/waha-em-vps.md)                       | Runbook do WAHA em produção                                                                                                                           |
 | [`runbooks/cloudpanel.md`](runbooks/cloudpanel.md)                               | **VPS que já tem CloudPanel/Nginx nas portas 80/443** — o modo proxy externo do kit, o endereço fixo para o Nginx do host e o 403 do webhook global   |
 | [`saas/coolify.md`](saas/coolify.md)                                             | **VPS com Coolify** — CRM e banco (Supabase self-hosted) na mesma VPS, atrás do proxy do Coolify; painel fechado e acessado por túnel; consumo medido |
-| [`runbooks/ai-credentials-rotation.md`](runbooks/ai-credentials-rotation.md)     | Rotação de credenciais de IA                                                                                                                          |
+| [`runbooks/ai-credentials-rotation.md`](runbooks/ai-credentials-rotation.md)     | Histórico da cifra de credenciais antigas de IA                                                                                                       |
 | [`../SECURITY.md`](../SECURITY.md)                                               | Política de reporte de vulnerabilidade                                                                                                                |
 
 ## 7. Testes e QA

@@ -2,6 +2,8 @@
 
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 
+import { apiClient } from "@/lib/api/client";
+import { ApiError } from "@/lib/api/types";
 import {
   proximoEstadoAoAlternar,
   type EdicaoDaTarefa,
@@ -66,10 +68,14 @@ export function useTasks(filtros: FiltrosDeTarefa = {}, opcoes: OpcoesDeTarefas 
 
   const query = useQuery({
     queryKey: [...CHAVE, qs],
-    queryFn: async () => {
-      const res = await fetch(qs ? `${BASE}?${qs}` : BASE);
-      return leJson<{ tasks: Tarefa[] }>(res, "Não foi possível carregar as tarefas.");
-    },
+    queryFn: async () =>
+      (await apiClient.get<{ data: { tasks: Tarefa[] } }>(qs ? `${BASE}?${qs}` : BASE)).data,
+    // Servidor trocando de versão devolve erro por alguns segundos: o `fetch` cru daqui
+    // desistia no primeiro e a lista ficava em erro (26/12/2026). Recusa (4xx) não se repete,
+    // e prazo estourado também não — o `apiClient` já esperou três vezes.
+    retry: (tentativas, erro) =>
+      tentativas < 3 &&
+      (erro instanceof ApiError ? erro.status >= 500 : erro.name !== "TimeoutError"),
     staleTime: 10_000,
     refetchOnWindowFocus: true,
     enabled: opcoes.enabled ?? true,

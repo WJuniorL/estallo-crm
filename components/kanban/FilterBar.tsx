@@ -217,8 +217,24 @@ export function FilterBar({
     }
     return Array.from(set).sort((a, b) => a.localeCompare(b, "pt-BR"));
   }, [motivosPerdidos, settings]);
-  /** Só com a aba em Perdidos: fora dela os dois filtros esconderiam tudo. */
-  const mostraPerda = (filters.status ?? "all") === "lost" && motivosPerdidos.length > 0;
+  /** Escolher um motivo é pedir perdas: com "Abertos" ou "Ganhos" a lista viria vazia. */
+  const escolherMotivo = (motivo: string) =>
+    onChange({
+      ...filters,
+      lostReason: motivo,
+      status: filters.status === "open" || filters.status === "won" ? "lost" : filters.status,
+    });
+  /** O caminho de volta da mesma regra: "Abertos"/"Ganhos" soltam o motivo e a categoria. */
+  const escolherStatus = (status: NonNullable<LeadFilters["status"]>) =>
+    onChange({
+      ...filters,
+      status,
+      ...(status === "open" || status === "won"
+        ? { lostReason: undefined, lostCategory: undefined }
+        : {}),
+    });
+  const mostraCategoria =
+    !!filters.lostCategory || (filters.status === "lost" && categoriasPerdidas.length > 0);
   // Canônico vira o rótulo traduzido; motivo próprio do funil é dado e sai como está.
   const rotuloDoMotivo = (motivo: string) => {
     const rotulo = rotuloDoMotivoDePerda(motivo);
@@ -356,7 +372,7 @@ export function FilterBar({
                 {STATUS_OPTIONS.map((o) => (
                   <DropdownMenuItem
                     key={o.value}
-                    onClick={() => onChange({ ...filters, status: o.value })}
+                    onClick={() => escolherStatus(o.value)}
                   >
                     {t(o.label)}
                   </DropdownMenuItem>
@@ -364,58 +380,61 @@ export function FilterBar({
               </DropdownMenuContent>
             </DropdownMenu>
 
-            {mostraPerda ? (
-              <>
-                <DropdownMenu>
-                  <DropdownMenuTrigger asChild>
-                    <Button variant="outline" size="sm">
-                      {t("Motivo")}: {motivoLabel}
-                    </Button>
-                  </DropdownMenuTrigger>
-                  <DropdownMenuContent align="start">
-                    <DropdownMenuItem
-                      onClick={() => onChange({ ...filters, lostReason: undefined })}
-                    >
-                      {t("Todos")}
-                    </DropdownMenuItem>
-                    <DropdownMenuSeparator />
-                    {motivosPerdidos.map((motivo) => (
-                      <DropdownMenuItem
-                        key={motivo}
-                        onClick={() => onChange({ ...filters, lostReason: motivo })}
-                      >
-                        {rotuloDoMotivo(motivo)}
-                      </DropdownMenuItem>
-                    ))}
-                  </DropdownMenuContent>
-                </DropdownMenu>
+            <DropdownMenu>
+              <DropdownMenuTrigger asChild>
+                <Button
+                  variant="outline"
+                  size="sm"
+                  disabled={motivosPerdidos.length === 0 && !filters.lostReason}
+                  data-testid="filtro-motivo-da-perda"
+                >
+                  <span className="truncate">
+                    {t("Motivo da perda")}: {motivoLabel}
+                  </span>
+                </Button>
+              </DropdownMenuTrigger>
+              <DropdownMenuContent align="start">
+                <DropdownMenuItem
+                  onClick={() => onChange({ ...filters, lostReason: undefined })}
+                >
+                  {t("Todos")}
+                </DropdownMenuItem>
+                <DropdownMenuSeparator />
+                {motivosPerdidos.map((motivo) => (
+                  <DropdownMenuItem
+                    key={motivo}
+                    onClick={() => escolherMotivo(motivo)}
+                  >
+                    {rotuloDoMotivo(motivo)}
+                  </DropdownMenuItem>
+                ))}
+              </DropdownMenuContent>
+            </DropdownMenu>
 
-                {categoriasPerdidas.length > 0 ? (
-                  <DropdownMenu>
-                    <DropdownMenuTrigger asChild>
-                      <Button variant="outline" size="sm">
-                        {t("Categoria")}: {categoriaLabel}
-                      </Button>
-                    </DropdownMenuTrigger>
-                    <DropdownMenuContent align="start">
-                      <DropdownMenuItem
-                        onClick={() => onChange({ ...filters, lostCategory: undefined })}
-                      >
-                        {t("Todas")}
-                      </DropdownMenuItem>
-                      <DropdownMenuSeparator />
-                      {categoriasPerdidas.map((categoria) => (
-                        <DropdownMenuItem
-                          key={categoria}
-                          onClick={() => onChange({ ...filters, lostCategory: categoria })}
-                        >
-                          {categoria}
-                        </DropdownMenuItem>
-                      ))}
-                    </DropdownMenuContent>
-                  </DropdownMenu>
-                ) : null}
-              </>
+            {mostraCategoria ? (
+              <DropdownMenu>
+                <DropdownMenuTrigger asChild>
+                  <Button variant="outline" size="sm">
+                    {t("Categoria")}: {categoriaLabel}
+                  </Button>
+                </DropdownMenuTrigger>
+                <DropdownMenuContent align="start">
+                  <DropdownMenuItem
+                    onClick={() => onChange({ ...filters, lostCategory: undefined })}
+                  >
+                    {t("Todas")}
+                  </DropdownMenuItem>
+                  <DropdownMenuSeparator />
+                  {categoriasPerdidas.map((categoria) => (
+                    <DropdownMenuItem
+                      key={categoria}
+                      onClick={() => onChange({ ...filters, lostCategory: categoria })}
+                    >
+                      {categoria}
+                    </DropdownMenuItem>
+                  ))}
+                </DropdownMenuContent>
+              </DropdownMenu>
             ) : null}
 
             <DropdownMenu>

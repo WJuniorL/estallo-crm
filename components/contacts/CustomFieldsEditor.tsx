@@ -46,6 +46,9 @@ export interface CustomFieldDef {
   etapas_visiveis?: string[];
 }
 
+/** Radix recusa `value=""` num item; este é o item que zera o campo. */
+const LIMPAR_SELECAO = "__limpar__";
+
 interface Props {
   fields: CustomFieldDef[];
   value: Record<string, unknown>;
@@ -158,13 +161,18 @@ export function CustomFieldsEditor({ fields, value, onChange, disabled, classNam
                 {labelEl}
                 <Select
                   value={typeof v === "string" ? v : ""}
-                  onValueChange={(val) => set(f.key, val)}
+                  onValueChange={(val) => set(f.key, val === LIMPAR_SELECAO ? null : val)}
                   disabled={disabled}
                 >
                   <SelectTrigger id={id}>
                     <SelectValue placeholder={t("Selecione…")} />
                   </SelectTrigger>
                   <SelectContent>
+                    {typeof v === "string" && v !== "" && (
+                      <SelectItem value={LIMPAR_SELECAO} className="text-muted-foreground">
+                        {t("Limpar seleção")}
+                      </SelectItem>
+                    )}
                     {f.options?.map((o) => (
                       <SelectItem key={o.value} value={o.value}>
                         {o.label}

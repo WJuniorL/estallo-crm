@@ -58,6 +58,7 @@ import { BlocoRecolhivel } from "@/components/ui/bloco-recolhivel";
 import { ROLE_RANK } from "@/lib/auth/types";
 import { useWinLead } from "@/hooks/kanban/useUpdateLead";
 import { LoseLeadDialog } from "@/components/kanban/LoseLeadDialog";
+import { MotivoDaPerdaNoCard } from "@/components/kanban/MotivoDaPerdaNoCard";
 import { apiClient } from "@/lib/api/client";
 import { toast } from "sonner";
 import type { ConversationWithContact } from "@/hooks/inbox/useConversationsRealtime";
@@ -80,6 +81,7 @@ interface LeadRow {
   id: string;
   title: string;
   status: string;
+  lost_reason?: string | null;
   value_cents: number | null;
   currency: string | null;
   updated_at: string;
@@ -318,6 +320,11 @@ function CardDoNegocio({
             {formatMoney(l.value_cents, l.currency)}
           </span>
         </div>
+        <MotivoDaPerdaNoCard
+          etapaDePerda={l.status === "lost"}
+          motivo={l.lost_reason}
+          className="break-words"
+        />
       </button>
       {(podeExcluir || podeFechar) && (
         <div className="flex flex-col items-center justify-start gap-1 border-l border-border px-1.5 py-1.5">

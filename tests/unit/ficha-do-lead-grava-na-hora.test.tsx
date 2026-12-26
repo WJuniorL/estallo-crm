@@ -11,8 +11,8 @@ import type { ItemDoRascunho } from "@/lib/leads/rascunho-de-produtos";
 /**
  * A ficha do lead GRAVA NA HORA (30/10/2026) — antes era um rascunho com
  * "Salvar" no pé, e a operação reclamava que produto, tag e campo demoravam a
- * "pegar". Cada ação muda a tela antes do servidor responder; erro desfaz e
- * avisa. O dossiê aberto pelo Inbox continua abrindo na hora.
+ * "pegar". Cada ação muda a tela antes do servidor responder; falha
+ * mantém o digitado e oferece "Salvar agora". O dossiê aberto pelo Inbox continua abrindo na hora.
  */
 
 const api = vi.hoisted(() => ({ get: vi.fn(), post: vi.fn(), patch: vi.fn(), delete: vi.fn() }));
@@ -127,8 +127,8 @@ describe("ficha do lead — cada ação grava na hora", () => {
     expect(api.patch.mock.calls[0]?.[1]).toEqual({ title: "Lead editado" });
   });
 
-  it("título que o servidor recusa volta ao valor anterior", async () => {
-    api.patch.mockRejectedValue(new Error("recusado"));
+  it("falha ao gravar mantém o que foi digitado, avisa e 'Salvar agora' grava", async () => {
+    api.patch.mockRejectedValueOnce(new Error("rede"));
     const user = userEvent.setup();
     comQuery(<LeadFieldsForm lead={NEGOCIO} pipelineId="p-1" />);
     await screen.findByText("Coleta");
@@ -136,7 +136,91 @@ describe("ficha do lead — cada ação grava na hora", () => {
     await user.type(screen.getByLabelText("Título"), " editado");
     await user.tab();
 
-    await waitFor(() => expect((screen.getByLabelText("Título") as HTMLInputElement).value).toBe("Lead"));
+    const alerta = await screen.findByRole("alert");
+    expect(alerta.textContent).toContain("Algumas alterações não foram salvas.");
+    expect((screen.getByLabelText("Título") as HTMLInputElement).value).toBe("Lead editado");
+
+    await user.click(screen.getByRole("button", { name: "Salvar agora" }));
+
+    expect(await screen.findByText("Alterações salvas")).toBeTruthy();
+    expect(screen.queryByRole("alert")).toBeNull();
+    expect(api.patch).toHaveBeenCalledTimes(2);
+    expect(api.patch.mock.calls[1]?.[1]).toEqual({ title: "Lead editado" });
+  });
+
+  it("voltar ao valor gravado depois da falha tira o aviso, sem gravar o valor velho", async () => {
+    api.patch.mockRejectedValueOnce(new Error("rede"));
+    const user = userEvent.setup();
+    comQuery(<LeadFieldsForm lead={NEGOCIO} pipelineId="p-1" />);
+    await screen.findByText("Coleta");
+    await user.type(screen.getByLabelText("Título"), "X");
+    await user.tab();
+    await screen.findByRole("alert");
+
+    await user.type(screen.getByLabelText("Título"), "{Backspace}");
+    await user.tab();
+
+    expect(screen.queryByRole("alert")).toBeNull();
+    expect(api.patch).toHaveBeenCalledTimes(1);
+  });
+
+  it("campo de seleção pode voltar a ficar vazio", async () => {
+    const user = userEvent.setup();
+    comQuery(
+      <LeadFieldsForm
+        lead={{ ...(NEGOCIO as object), custom_fields: { origem: "site" } } as never}
+        pipelineId="p-1"
+        fieldDefs={[
+          {
+            key: "origem",
+            label: "Origem",
+            type: "select",
+            options: [
+              { value: "site", label: "Site" },
+              { value: "loja", label: "Loja" },
+            ],
+          },
+        ]}
+      />,
+    );
+
+    await user.click(screen.getByRole("combobox", { name: "Origem" }));
+    await user.click(await screen.findByRole("option", { name: "Limpar seleção" }));
+
+    expect(screen.getByRole("combobox", { name: "Origem" }).textContent).toContain("Selecione…");
+    await waitFor(() => expect(api.patch).toHaveBeenCalledTimes(1), { timeout: 3000 });
+    expect(api.patch.mock.calls[0]?.[1]).toEqual({ custom_fields: { origem: null } });
+    // Vazio, não há mais o que limpar.
+    await user.click(screen.getByRole("combobox", { name: "Origem" }));
+    expect(screen.queryByRole("option", { name: "Limpar seleção" })).toBeNull();
+  });
+
+  it("dois campos gravando ao mesmo tempo: a falha do primeiro não some com o segundo", async () => {
+    let recusar: (e: Error) => void = () => {};
+    api.patch.mockImplementationOnce(() => new Promise((_, r) => (recusar = r)));
+    const user = userEvent.setup();
+    comQuery(
+      <LeadFieldsForm
+        lead={NEGOCIO}
+        pipelineId="p-1"
+        fieldDefs={[
+          { key: "a", label: "Campo A", type: "text" },
+          { key: "b", label: "Campo B", type: "text" },
+        ]}
+      />,
+    );
+
+    await user.type(screen.getByLabelText("Campo A"), "um");
+    await waitFor(() => expect(api.patch).toHaveBeenCalledTimes(1), { timeout: 3000 });
+    await user.type(screen.getByLabelText("Campo B"), "dois");
+    await waitFor(() => expect(api.patch).toHaveBeenCalledTimes(2), { timeout: 3000 });
+    recusar(new Error("rede"));
+
+    await user.click(await screen.findByRole("button", { name: "Salvar agora" }));
+
+    await waitFor(() => expect(api.patch).toHaveBeenCalledTimes(3));
+    expect(api.patch.mock.calls[2]?.[1]).toEqual({ custom_fields: { a: "um" } });
+    expect((screen.getByLabelText("Campo B") as HTMLInputElement).value).toBe("dois");
   });
 });
 

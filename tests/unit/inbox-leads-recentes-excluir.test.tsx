@@ -71,6 +71,25 @@ beforeEach(() => {
   }));
 });
 
+it("lead perdido mostra o motivo da perda no card", async () => {
+  get.mockImplementation(async (url: string) => (!url.includes("crm-summary") ? { data: [] } : {
+    data: {
+      leads: [
+        {
+          id: LEAD_GANHO, title: "Felipe", status: "lost", lost_reason: "Produto indisponível em estoque",
+          value_cents: null, currency: "BRL", updated_at: "2026-10-15T12:00:00Z", pipeline_id: "p-1",
+          custom_fields: {}, field_defs: [], funil_nome: "Funil de Vendas", etapa_nome: "Venda perdida",
+        },
+      ],
+      orders: [], activities: [], demandas: [], fatos: [], historico: [],
+    },
+  }));
+  renderPainel();
+  expect((await screen.findByTestId(`inbox-lead-${LEAD_GANHO}`)).textContent).toContain(
+    "Motivo da perda: Produto indisponível em estoque",
+  );
+});
+
 describe("Leads recentes — excluir pelo próprio card", () => {
   it("lead ganho tem os três pontos, e excluir só acontece depois de confirmar", async () => {
     const user = userEvent.setup();

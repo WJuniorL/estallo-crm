@@ -10,6 +10,7 @@ import { useT } from "@/hooks/i18n/useT";
 import { useTasks } from "@/hooks/tasks/useTasks";
 import { resumoDasTarefas, type NovaTarefa, type Tarefa } from "@/lib/tarefas/tipos";
 import { Plus } from "@/lib/ui/icons";
+import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 
 interface Props {
@@ -43,8 +44,16 @@ export function TarefasDoNegocio({ leadId, contactId, podeEditar, aberto }: Prop
   // A chave de remontagem do formulário — o motivo está no `TarefasClient`.
   const [aberturas, setAberturas] = useState(0);
 
-  const { tarefas, carregando, falhou, criarTarefa, editarTarefa, apagarTarefa, alternarConcluida } =
-    useTasks({ lead_id: leadId }, { enabled: aberto });
+  const {
+    tarefas,
+    carregando,
+    falhou,
+    recarregar,
+    criarTarefa,
+    editarTarefa,
+    apagarTarefa,
+    alternarConcluida,
+  } = useTasks({ lead_id: leadId }, { enabled: aberto });
 
   const resumo = resumoDasTarefas(tarefas);
 
@@ -106,7 +115,12 @@ export function TarefasDoNegocio({ leadId, contactId, podeEditar, aberto }: Prop
 
       <div className="p-3">
       {falhou ? (
-        <p className="text-xs text-destructive">{t("Não foi possível carregar as tarefas.")}</p>
+        <div className="space-y-2">
+          <p className="text-xs text-destructive">{t("Não foi possível carregar as tarefas.")}</p>
+          <Button size="sm" variant="outline" onClick={() => void recarregar()}>
+            {t("Tentar de novo")}
+          </Button>
+        </div>
       ) : carregando ? (
         <div aria-busy="true" aria-label={t("Carregando…")} className="space-y-2">
           <Skeleton className="h-4 w-3/4" />

@@ -82,7 +82,7 @@ export const TEMAS_DO_FORMULARIO = [
     id: "faisca",
     nome: "Faísca",
     cores: { botao: "#01000f", fundo: "#ffffff", texto: "#01000f", rotulos: "#3f3f55", bordas: "#bdbdd0", destaque: "#587800" },
-    fonte: "sora",
+    fonte: "manrope",
     fonte_titulo: "sora",
     sombra: "media",
     raio: 24,

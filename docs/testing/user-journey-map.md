@@ -3618,7 +3618,15 @@ Spec: `tests/e2e/api-tokens-e-documentacao.spec.ts`. Evidência: `evidence/api-t
 
 ## J-formularios — Criar um formulário, compartilhar e receber leads `[P1]` (2026-12-26)
 
-Spec: `tests/e2e/forms.spec.ts`. Evidência: `evidence/formularios/`.
+Spec: `tests/e2e/forms.spec.ts`. Evidência:
+
+- Editor: `evidence/formularios/campos-claro.png`, `evidence/formularios/campos-escuro.png`, `evidence/formularios/campos-celular.png`, `evidence/formularios/aparencia-claro.png`, `evidence/formularios/apos-o-envio-escuro.png`.
+- Erros do editor: `evidence/formularios/erro-no-destino.png`, `evidence/formularios/apos-o-envio-erro.png`.
+- Lista, compartilhar e apagar: `evidence/formularios/lista-claro.png`, `evidence/formularios/compartilhar.png`, `evidence/formularios/apagar.png`.
+- Envios e automações: `evidence/formularios/envios-claro.png`, `evidence/formularios/automacoes.png`.
+- O que o visitante vê: `evidence/formularios/publico-celular-erros.png`, `evidence/formularios/publico-celular-sucesso.png`, `evidence/formularios/embed-no-site.png`, `evidence/formularios/popup-do-whatsapp.png`.
+
+O que a jornada prova:
 
 - Chega-se pelo menu: Configurações › Canais › Integrações › Formulários.
 - Nome vazio, etapa por escolher, lista sem opção e webhook para endereço interno: a tela abre a aba do erro e diz o que corrigir.

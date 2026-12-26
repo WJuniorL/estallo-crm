@@ -13,6 +13,8 @@ owner: Rafael Melgaço
 
 # Spec 12 — AI Agents UI (Telas, Fluxos, Wireframes)
 
+> **Estallo — atualização de dezembro de 2026.** As referências a seleção de modelos, catálogo e credenciais de IA por empresa são históricas. Para configurar a IA ou orientar clientes, siga o [guia atual do Otis](../otis.md).
+
 > Mapa completo de telas, fluxos de navegação, wireframes ASCII, componentes shadcn, validação de formulário, estados de erro e interação com endpoints (Spec 10) e MCP catalog (Spec 11). Mantém o design system locked do projeto (Sage + Atkinson Hyperlegible + Aerada + Phosphor — ver memória `project_design_system_locked`).
 
 ---

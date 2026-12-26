@@ -44,7 +44,7 @@ Playwright 1 · Sentry 11 · WAHA 2026.11.1 (engine NOWEB) · Upstash Redis · V
   `lib/auth/politica-mfa.ts`.
 - **Filas** — event sourcing leve: `event_log` + workers drenados por cron. Trigger Postgres
   **nunca** faz HTTP.
-- **IA** — motor único da plataforma com a chave da instalação (`lib/ai/modelo-da-plataforma.ts`; a organização não cadastra chave nem escolhe modelo), embeddings pela OpenAI, RAG por tenant,
+- **IA** — motor único da plataforma (Luna, `gpt-6-luna`) com a chave da instalação (`lib/ai/modelo-da-plataforma.ts`; a organização não cadastra chave nem escolhe modelo), embeddings pela OpenAI, RAG por tenant,
   guardrails before-send.
 - **Tempo real** — Supabase Realtime (`postgres_changes` para inbox/kanban, `broadcast` para
   sinais leves). **Storage** — bucket privado `whatsapp-media`, URL assinada.
@@ -101,7 +101,7 @@ disparar. Entrada do turno em `lib/agent-engine/agent/inbound-turn.ts`; diagrama
 | `app/admin/`            | UI de plataforma (platform admin)                                                                               |
 | `app/actions/`          | Server Actions (auth, onboarding, team, settings)                                                               |
 | `lib/agent-engine/`     | Runtime do agente: turno inbound/outbound, playbooks, handoff, memória da org                                    |
-| `lib/ai/`               | Modelos, custo, orçamento, RAG, dispatcher, catálogo de providers                                               |
+| `lib/ai/`               | Modelos, custo, orçamento, RAG, dispatcher, configuração central do modelo                                      |
 | `lib/automation/`       | **O** motor de automação (Regras): gatilhos, executor durável, worker. Contrato: `docs/specs/automacoes-crm.md`. Não existe mais motor de Follow-up |
 | `lib/retornos/`         | Retornos agendados pela IA ("te chamo dia 30") — `cron_jobs`, não é motor de automação                          |
 | `lib/roteiros/`         | Fluxos de atendimento (`service_scripts*`, `/app/ai/atendimento`) — não é automação                              |

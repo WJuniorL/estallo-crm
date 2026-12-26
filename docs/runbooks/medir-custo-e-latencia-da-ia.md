@@ -1,5 +1,7 @@
 # Runbook — quanto a IA custa e quanto ela demora
 
+> **Estallo — atualização de dezembro de 2026.** As referências a seleção de modelos, catálogo e credenciais de IA por empresa são históricas. Para configurar a IA ou orientar clientes, siga o [guia atual do Otis](../otis.md).
+
 Para quem opera uma VPS e quer **número**, não impressão: quanto cada parte da IA
 gasta, quantos atendimentos ela fez, e quanto o cliente espera entre mandar a
 mensagem e receber a primeira resposta — com as esperas deliberadas separadas da

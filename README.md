@@ -1,5 +1,7 @@
 # Estallo CRM
 
+A Estallo administra a IA de todas as empresas. Todas usam Luna nas conversas. A equipe configura seus agentes sem escolher modelo ou cadastrar chave. O Otis ajuda a consultar dados e criar funis, agentes e automações mediante confirmação. [Guia do Otis e dos Otis Coins](docs/otis.md)
+
 CRM SaaS da Estallo para empresas que atendem e vendem por WhatsApp. Atendimento, clientes, funil, agenda e automação com IA em uma plataforma administrada pela Estallo.
 
 [Visão do produto](VISION.md) · [Direção e pendências](docs/estallo-produto.md) · [Documentação técnica](docs/index.md) · [Operação da VPS](docs/estallo-vps.md)

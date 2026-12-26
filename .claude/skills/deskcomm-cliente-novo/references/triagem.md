@@ -24,8 +24,7 @@ o "por quê" está ao lado para você explicar quando a pessoa hesitar. Registre
 
 | pergunta | por quê |
 |---|---|
-| Qual provedor (OpenRouter, Anthropic, OpenAI, Google) e a chave | credencial precisa ser **validada** para publicar; Google só funciona como credencial da organização |
-| Tem chave da OpenAI para áudio e base de conhecimento? | sem ela o agente não ouve áudio nem consulta documentos — e não avisa |
+| Quem acompanha os Otis Coins? | Gerentes e administradores consultam o saldo. A Estallo administra o modelo e a chave. |
 | Teto de gasto mensal com IA | o produto pausa o agente ao estourar; sem teto, não pausa |
 
 ## 4. O funil
@@ -92,5 +91,5 @@ conversas se distribuem (manual ou rodízio).
 
 ## O que você não pergunta
 
-Nada técnico (modelo exato, temperatura, tokens): você escolhe pelo pacote e explica em uma
-frase. Nada que esteja nos documentos que a pessoa entregou — leia antes de perguntar.
+A plataforma define o modelo de IA. Pergunte apenas pelas informações que faltam.
+Leia antes os documentos que a pessoa entregou.

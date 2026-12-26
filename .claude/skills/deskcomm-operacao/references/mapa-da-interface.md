@@ -21,12 +21,12 @@
 - **Agentes** — configuração e publicação dos agentes.
 - **Automações** — regras QUANDO / SE / ENTÃO que agem sozinhas (com espera, resposta do cliente e histórico); absorveram o antigo Follow-up.
 - **Roteadores** — distribuição/intenção quando há mais de um agente.
-- **Provedores / Credenciais** — modelos e chaves de IA.
+- **Otis** — abra pelo rosto no canto inferior direito ou pela barra do celular. Consulte vendas e atendimentos. Confirme propostas para criar funis, agentes em rascunho ou automações desativadas.
 - **Conhecimento** — FAQ/documentos usados no RAG.
 - **Memória** — regras e contexto persistente da organização.
 - **Skills** — capacidades reutilizáveis do agente.
 - **Casos / Alertas / Propostas / Execuções** — supervisão e operação do motor.
-- **Uso e orçamento** — consumo/custo configurado para IA.
+- **Configurações → Inteligência Artificial → Uso e orçamento** — gerentes e administradores veem saldo, consumo e renovação de Otis Coins. Administradores podem recarregar. A Estallo configura a IA para todas as empresas.
 
 ## Canais
 

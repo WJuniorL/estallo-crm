@@ -55,18 +55,12 @@ ss -tlnp | grep sshd     # a porta do SSH: alguns VPS usam uma que não é a 22
 - Já existe algo nas portas 80/443 (Traefik do Coolify/Dokploy, Nginx do CloudPanel, painel da
   Hostinger)? Leia `references/dominio-e-dns.md`, seção "proxy que já existe", **antes** de rodar.
 
-### 2. Qual IA vai atender
+### 2. IA da plataforma
 
-O instalador pergunta isso **antes** das chaves, porque a resposta decide qual chave ele pede:
+Na Estallo, todas as empresas usam Luna. A equipe de operação configura o aplicativo e o worker com o mesmo modelo e a mesma chave no servidor.
 
-- **OpenRouter** — uma chave, centenas de modelos; o caminho mais simples para experimentar.
-- **Anthropic** (Claude) — o que melhor segue instruções longas e usa as ferramentas do CRM. É o
-  padrão do `Enter`.
-- **OpenAI** (GPT).
-
-Se a escolha não for OpenAI, o instalador pede a chave da OpenAI **à parte e opcional**: ela serve
-para ouvir áudios e indexar a base de conhecimento. Dá para cadastrar depois em IA › Credenciais.
-Dá para trocar de provedor depois pela tela, em Agente de IA › Provedores.
+O instalador genérico pode oferecer outros provedores ao operador da instalação.
+A empresa atendida configura os agentes sem cadastrar uma chave ou escolher modelo.
 
 ### 3. O banco (Supabase) — prefira o token
 
@@ -110,9 +104,7 @@ Se precisar do modo sem perguntas (`--yes` com `.env` pronto), duas armadilhas m
   `SENTRY_DSN=off`. Só deixe `SENTRY_DSN=` vazio quando a pessoa já tiver aceitado explicitamente
   o Sentry da comunidade; nas reexecuções essa escolha é preservada.
 
-A chave de IA é **opcional** (issue #670, resolvida): dá para instalar sem conta em provedor de IA
-e cadastrar depois em IA › Credenciais — a tela final da instalação lembra quem pulou, com o
-caminho. Se a pessoa já tiver a chave em mãos, ótimo: ela é validada na hora.
+A instalação pode começar sem chave. Para ativar a IA, a equipe da plataforma deve configurar a chave no servidor.
 
 ### 6. Depois do "Instalação concluída!"
 

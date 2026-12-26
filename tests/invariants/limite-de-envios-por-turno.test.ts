@@ -18,6 +18,10 @@ import type * as ObsLogger from "@/lib/agent-engine/obs/logger";
  * real, modelo fake via `createFakeRegistry`, canal que CAPTURA em vez de
  * enviar. `sleep` é no-op — o throttle de `pacing` "espera" sem esperar de
  * verdade, então não interfere na contagem que este arquivo mede.
+ *
+ * Desde 2026-12-26 quem segura a repetição é `uma-resposta-por-turno.ts`: depois de
+ * uma resposta aceita, outra não sai. O teto daqui continua como última rede, para a
+ * sequência que aquela régua libera (aviso provisório → ferramenta → nova mensagem).
  */
 
 const container = process.env.TEST_DB_CONTAINER;
@@ -75,8 +79,9 @@ const USO = {
  * conversa/sessão, e o gate `spinning` (mass_identical) veta corpo REPETIDO entre
  * turnos — sem o rótulo, o 2º e 3º teste mandariam os MESMOS textos do 1º e o gate
  * (corretamente) bloquearia por um motivo que não é o desta suíte. */
-function modeloQueInsisteEmMandar(n: number, rotulo: string) {
+function modeloQueInsisteEmMandar(n: number, rotulo: string, comConsulta = false) {
   let chamadas = 0;
+  let consultar = false;
   return async (opts: { prompt?: unknown }) => {
     const msgs = (opts.prompt ?? []) as Array<{ role: string; content?: unknown }>;
     for (const msg of msgs) {
@@ -85,15 +90,31 @@ function modeloQueInsisteEmMandar(n: number, rotulo: string) {
         if (parte.type === "tool-result") resultadosVistos.push(parte.output ?? parte);
       }
     }
+    if (consultar) {
+      consultar = false;
+      return {
+        content: [
+          { type: "tool-call" as const, toolCallId: `l${chamadas}`, toolName: "get_lead_context", input: "{}" },
+        ],
+        finishReason: { unified: "tool-calls" as const, raw: undefined },
+        usage: USO,
+        warnings: [],
+      };
+    }
     if (chamadas < n) {
       chamadas += 1;
+      consultar = comConsulta;
       return {
         content: [
           {
             type: "tool-call" as const,
             toolCallId: `c${chamadas}`,
             toolName: "send_message",
-            input: JSON.stringify({ body: `pergunta de qualificação número ${chamadas} (${rotulo})` }),
+            input: JSON.stringify({
+              body: comConsulta
+                ? `Vou confirmar o item ${chamadas} (${rotulo})`
+                : `pergunta de qualificação número ${chamadas} (${rotulo})`,
+            }),
           },
         ],
         finishReason: { unified: "tool-calls" as const, raw: undefined },
@@ -229,37 +250,32 @@ beforeEach(() => {
 });
 
 describe("turno completo — send_message chamado repetidamente pelo modelo", () => {
-  it("o modelo insiste 5x e só as 2 primeiras (o teto) saem pro canal", async () => {
-    const erro = await rodaTurno(montaHandler(modeloQueInsisteEmMandar(5, "caso-a"), 2));
+  it("o modelo responde 5x e o cliente recebe UMA resposta", async () => {
+    const erro = await rodaTurno(montaHandler(modeloQueInsisteEmMandar(5, "caso-a"), 3));
     expect(erro).toBeNull();
-
-    // O teto é o que decide QUANTAS mensagens físicas chegam ao lead — não o modelo.
-    expect(enviados).toHaveLength(2);
-    expect(enviados.map((e) => e.body)).toEqual([
-      "pergunta de qualificação número 1 (caso-a)",
-      "pergunta de qualificação número 2 (caso-a)",
-    ]);
+    expect(enviados.map((e) => e.body)).toEqual(["pergunta de qualificação número 1 (caso-a)"]);
 
     // E o modelo RECEBEU o motivo do bloqueio — sem isto, "bloqueou" não distingue de
     // "engoliu em silêncio", que é o mesmo defeito medido em produção com outra cara.
     const vistos = JSON.stringify(resultadosVistos);
-    expect(vistos).toMatch(/max_sends_per_turn/);
+    expect(vistos).toMatch(/resposta_ja_enviada/);
     expect(vistos).toMatch(/encerre o turno/);
   });
 
-  it("sem o knob explícito, o teto padrão (DEFAULT_MAX_SENDS_PER_TURN) ainda protege", async () => {
+  it("depois de um aviso provisório e de uma ferramenta, a resposta de verdade sai", async () => {
+    const erro = await rodaTurno(montaHandler(modeloQueInsisteEmMandar(2, "caso-b", true), 3));
+    expect(erro).toBeNull();
+    expect(enviados).toHaveLength(2);
+    expect(JSON.stringify(resultadosVistos)).not.toMatch(/resposta_ja_enviada|max_sends_per_turn/);
+  });
+
+  it("o teto por turno continua como última rede para essa sequência", async () => {
     const { DEFAULT_MAX_SENDS_PER_TURN } = await import("@/lib/agent-engine/agent/inbound-turn");
     const erro = await rodaTurno(
-      montaHandler(modeloQueInsisteEmMandar(DEFAULT_MAX_SENDS_PER_TURN + 3, "caso-b")),
+      montaHandler(modeloQueInsisteEmMandar(DEFAULT_MAX_SENDS_PER_TURN + 1, "caso-c", true)),
     );
     expect(erro).toBeNull();
     expect(enviados).toHaveLength(DEFAULT_MAX_SENDS_PER_TURN);
-  });
-
-  it("dentro do teto, nada é bloqueado — a rede não aperta quem manda pouco", async () => {
-    const erro = await rodaTurno(montaHandler(modeloQueInsisteEmMandar(2, "caso-c"), 3));
-    expect(erro).toBeNull();
-    expect(enviados).toHaveLength(2);
-    expect(JSON.stringify(resultadosVistos)).not.toMatch(/max_sends_per_turn/);
+    expect(JSON.stringify(resultadosVistos)).toMatch(/max_sends_per_turn/);
   });
 });

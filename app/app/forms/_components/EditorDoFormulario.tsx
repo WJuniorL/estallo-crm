@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useRouter, useSearchParams } from "next/navigation";
+import { useSearchParams } from "next/navigation";
 import { useEffect, useMemo, useState, type MouseEvent } from "react";
 import { toast } from "sonner";
 
@@ -25,6 +25,7 @@ import { Switch } from "@/components/ui/switch";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { useForm, useSaveForm } from "@/hooks/forms/useForms";
 import { useT } from "@/hooks/i18n/useT";
+import { useRouter } from "@/hooks/navegacao/useRouter";
 import { ApiError } from "@/lib/api/types";
 import {
   comChavesFinais,
@@ -63,6 +64,12 @@ function abaDoProblema(path: Problema["path"]): Aba | null {
   if (path[0] !== "config") return null;
   if (path[1] === "apos") return "apos";
   return path[1] === "textos" || path[1] === "estilo" ? "aparencia" : "destino";
+}
+
+/** O problema da aba que vem antes; o nome fica acima de todas. O Zod devolve na ordem dele, não na da tela. */
+function primeiroNaTela(problemas: Problema[]): Problema {
+  const ordem: Array<Aba | null> = [null, "destino", "campos", "aparencia", "apos"];
+  return problemas.toSorted((a, b) => ordem.indexOf(abaDoProblema(a.path)) - ordem.indexOf(abaDoProblema(b.path)))[0]!;
 }
 
 const paraEdicao = ({ name, is_active, pipeline_id, stage_id, fields, config }: Formulario): FormularioInput => ({
@@ -107,6 +114,7 @@ function Editor({ inicial }: { inicial: Formulario | null }) {
   const [aba, setAba] = useState<Aba>(abaDaUrl && (abaDaUrl !== "envios" || inicial) ? abaDaUrl : "destino");
   const [tentou, setTentou] = useState(false);
   const [doServidor, setDoServidor] = useState<Problema[]>([]);
+  const [campoAberto, setCampoAberto] = useState<string | null>(null);
   const [compartilhar, setCompartilhar] = useState(false);
   const [saida, setSaida] = useState<string | null>(null);
   const sujo = JSON.stringify(form) !== limpo;
@@ -150,6 +158,7 @@ function Editor({ inicial }: { inicial: Formulario | null }) {
     if (destino) abrir(destino);
     const [raiz, indice] = problema.path;
     const campo = raiz === "fields" && typeof indice === "number" ? f.fields[indice] : null;
+    if (campo) setCampoAberto(campo.key);
     const mensagem = t(problema.message);
     toast.error(campo?.label ? `“${campo.label}”: ${mensagem}` : mensagem);
     if (!destino) document.getElementById("form-nome")?.focus();
@@ -160,8 +169,11 @@ function Editor({ inicial }: { inicial: Formulario | null }) {
     setDoServidor([]);
     const pronto = { ...form, name: form.name.trim(), fields: comChavesFinais(form.fields, chavesGravadas) };
     setForm(pronto);
+    // Campo novo troca a chave provisória pela definitiva ao salvar: o que estava aberto continua aberto.
+    const indiceAberto = form.fields.findIndex((c) => c.key === campoAberto);
+    if (indiceAberto >= 0) setCampoAberto(pronto.fields[indiceAberto]!.key);
     const lido = formularioSchema.safeParse(pronto);
-    if (!lido.success) return levarAo(lido.error.issues[0] as Problema, pronto);
+    if (!lido.success) return levarAo(primeiroNaTela(lido.error.issues as Problema[]), pronto);
     try {
       const salvo = await salvar.mutateAsync({ id: gravado?.id ?? null, input: lido.data });
       const novo = paraEdicao(salvo);
@@ -177,7 +189,7 @@ function Editor({ inicial }: { inicial: Formulario | null }) {
       const lista = err instanceof ApiError ? (err.details?.problemas as Problema[] | undefined) : undefined;
       if (!lista?.length) return showApiError(err);
       setDoServidor(lista);
-      levarAo(lista[0]!, pronto);
+      levarAo(primeiroNaTela(lista), pronto);
     }
   }
 
@@ -258,7 +270,7 @@ function Editor({ inicial }: { inicial: Formulario | null }) {
               <AbaDestino {...props} />
             </TabsContent>
             <TabsContent value="campos">
-              <AbaCampos {...props} logoUrl={logoUrl} chavesGravadas={chavesGravadas} aoContinuar={() => abrir("aparencia")} />
+              <AbaCampos {...props} logoUrl={logoUrl} chavesGravadas={chavesGravadas} aberto={campoAberto} setAberto={setCampoAberto} aoContinuar={() => abrir("aparencia")} />
             </TabsContent>
             <TabsContent value="aparencia">
               <AbaAparencia {...props} logoUrl={logoUrl} aoTrocarLogo={setLogoUrl} aoContinuar={() => abrir("apos")} />

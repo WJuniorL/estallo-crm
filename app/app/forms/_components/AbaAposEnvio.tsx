@@ -43,7 +43,7 @@ export function AbaAposEnvio({ form, mudarConfig, erro }: PropsDaAba) {
               id="form-redirecionar"
               type="url"
               value={apos.redirecionar_para ?? ""}
-              placeholder="https://seusite.com/obrigado"
+              placeholder="https://meusistema.com/obrigado"
               aria-invalid={erro("config", "apos", "redirecionar_para") ? true : undefined}
               onChange={(e) => mudar({ redirecionar_para: e.target.value.trim() || null })}
             />

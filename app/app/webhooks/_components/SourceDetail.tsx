@@ -45,9 +45,9 @@ import { DEFAULT_FIELD_MAP } from "@/lib/webhooks/campos-reconhecidos";
 import { useT } from "@/hooks/i18n/useT";
 
 const CAMPOS_RECONHECIDOS = [
-  ["Nome", DEFAULT_FIELD_MAP.name],
-  ["Telefone", DEFAULT_FIELD_MAP.phone],
-  ["E-mail", DEFAULT_FIELD_MAP.email],
+  { rotulo: "Nome", nomes: DEFAULT_FIELD_MAP.name },
+  { rotulo: "Telefone", nomes: DEFAULT_FIELD_MAP.phone },
+  { rotulo: "E-mail", nomes: DEFAULT_FIELD_MAP.email },
 ] as const;
 
 interface Props {
@@ -348,11 +348,11 @@ export function SourceDetail({ source, open, onOpenChange }: Props) {
               {t("Vale para qualquer ferramenta. Envie nome, telefone ou e-mail com um destes nomes; maiúsculas não fazem diferença. É preciso chegar pelo menos um dos três.")}
             </p>
             <dl className="divide-y divide-border rounded-sm border border-border px-3 text-sm">
-              {CAMPOS_RECONHECIDOS.map(([rotulo, nomes]) => (
-                <div key={rotulo} className="grid grid-cols-[6rem_minmax(0,1fr)] gap-3 py-2">
-                  <dt className="text-muted-foreground">{t(rotulo)}</dt>
+              {CAMPOS_RECONHECIDOS.map((campo) => (
+                <div key={campo.rotulo} className="grid grid-cols-[6rem_minmax(0,1fr)] gap-3 py-2">
+                  <dt className="text-muted-foreground">{t(campo.rotulo)}</dt>
                   <dd className="flex flex-wrap gap-1">
-                    {nomes.map((nome) => (
+                    {campo.nomes.map((nome) => (
                       <code key={nome} className="rounded-sm bg-muted px-1.5 py-0.5 text-xs">
                         {nome}
                       </code>

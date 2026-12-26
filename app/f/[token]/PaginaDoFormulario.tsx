@@ -92,7 +92,7 @@ export function PaginaDoFormulario({
         // O fundo é do site do cliente: o do CRM pintaria uma moldura em volta do cartão.
         <style>{"html,body{background:transparent!important;color-scheme:normal!important;min-height:0!important}"}</style>
       )}
-      <div ref={caixa} className={embutido ? "p-1" : "w-full"}>
+      <div ref={caixa} className={embutido ? "px-1 pt-1 pb-6" : "w-full"}>
         <FormularioPublico
           dados={dados}
           onEnviar={enviar}

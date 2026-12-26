@@ -132,7 +132,8 @@ test.describe("Formulários", () => {
       await page.getByRole("option").first().click();
       await salvar.click();
       await expect(page.getByRole("tab", { name: /^Campos/ })).toHaveAttribute("data-state", "active");
-      await expect(page.getByText("Adicione pelo menos uma opção.").first()).toBeVisible();
+      // O campo com problema já vem aberto, com o motivo junto dele.
+      await expect(page.getByTestId("campo-do-formulario").getByText("Adicione pelo menos uma opção.")).toBeVisible();
       await page.getByRole("button", { name: "Adicionar opção" }).click();
       await page.getByRole("textbox", { name: /^Opção/ }).last().fill("Quero comprar");
 
@@ -143,6 +144,7 @@ test.describe("Formulários", () => {
       await foto(page, "campos-claro");
 
       await page.getByRole("tab", { name: "Aparência" }).click();
+      await page.getByRole("tab", { name: "Estilo" }).click();
       const corDoBotao = () => previa.locator(".fp-botao").evaluate((e) => getComputedStyle(e).backgroundColor);
       const antes = await corDoBotao();
       await page.getByRole("button", { name: /Esmeralda e ouro/ }).click();
@@ -215,6 +217,7 @@ test.describe("Formulários", () => {
       const linha = page.getByRole("row").filter({ hasText: VISITANTE });
       await expect(linha).toContainText("Quero comprar");
       await expect(linha).toContainText("natal");
+      await expect(linha).toContainText("Link público");
       await expect(linha).toContainText("Lead criado");
       await foto(page, "envios-claro");
       await linha.getByRole("link", { name: "Ver" }).click();

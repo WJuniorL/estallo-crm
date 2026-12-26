@@ -8,7 +8,7 @@ export async function recusaDaOrigemDoGatilho(
   supabase: SupabaseClient,
   organizationId: string,
   config: Record<string, unknown> | undefined,
-): Promise<string | null> {
+): Promise<{ mensagem: string } | null> {
   const origens = [
     { id: config?.webhook_source_id, kind: "lead_capture", mensagem: "A fonte escolhida não pertence a esta empresa." },
     { id: config?.form_id, kind: "form", mensagem: "O formulário escolhido não existe mais. Escolha outro." },
@@ -23,7 +23,7 @@ export async function recusaDaOrigemDoGatilho(
       .eq("kind", kind)
       .maybeSingle();
     if (error) throw new Error(error.message);
-    if (!data) return mensagem;
+    if (!data) return { mensagem };
   }
   return null;
 }

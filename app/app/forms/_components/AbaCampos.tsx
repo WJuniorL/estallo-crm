@@ -48,11 +48,19 @@ export function AbaCampos({
   erro,
   logoUrl,
   chavesGravadas,
+  aberto,
+  setAberto,
   aoContinuar,
-}: PropsDaAba & { logoUrl: string | null; chavesGravadas: ReadonlySet<string>; aoContinuar: () => void }) {
+}: PropsDaAba & {
+  logoUrl: string | null;
+  chavesGravadas: ReadonlySet<string>;
+  /** Chave do campo aberto. Mora no editor para o Salvar abrir o campo que tem o erro. */
+  aberto: string | null;
+  setAberto: (chave: string | null) => void;
+  aoContinuar: () => void;
+}) {
   const t = useT();
   const { fields } = form;
-  const [aberto, setAberto] = useState<string | null>(null);
   const [escolhendo, setEscolhendo] = useState(false);
   const { data: cadastro } = useCamposPersonalizados();
   const cheio = fields.length >= MAX_CAMPOS_DO_FORM;

@@ -19,6 +19,7 @@ import {
   type FormularioPublicoDados,
   type TipoDeCampoDoForm,
 } from "@/lib/forms/definicao";
+import { DEFAULT_APP_NAME } from "@/lib/branding";
 import { contraste, luminancia, textoSobre, type FonteDoFormulario } from "@/lib/forms/temas";
 import { randomId } from "@/lib/random-id";
 import {
@@ -110,7 +111,7 @@ export function FormularioPublico({
   const base = useId();
   const [valores, setValores] = useState<Record<string, unknown>>({});
   const [erros, setErros] = useState<Record<string, string>>({});
-  const [aviso, setAviso] = useState<string | null>(null);
+  const [aviso, setAviso] = useState<{ texto: string } | null>(null);
   const [enviando, setEnviando] = useState(false);
   const [enviado, setEnviado] = useState(false);
   // Um id por abertura: o clique duplo e a nova tentativa depois de uma queda não duplicam o lead.
@@ -142,12 +143,12 @@ export function FormularioPublico({
     }
     const lidas = lerRespostas(campos, respostas);
     if (Object.keys(lidas.erros).length) {
-      setAviso("Confira os campos marcados.");
+      setAviso({ texto: "Confira os campos marcados." });
       mostrarErros(lidas.erros);
       return;
     }
     if (!campos.some((c) => (c.type === "phone" || c.type === "email") && lidas.valores[c.key] !== undefined)) {
-      setAviso(ERRO_SEM_CONTATO);
+      setAviso({ texto: ERRO_SEM_CONTATO });
       return;
     }
     setAviso(null);
@@ -160,7 +161,7 @@ export function FormularioPublico({
       onEnviado?.();
       return;
     }
-    setAviso(r.mensagem ?? "Não foi possível enviar agora. Tente de novo em instantes.");
+    setAviso({ texto: r.mensagem ?? "Não foi possível enviar agora. Tente de novo em instantes." });
     if (r.campos) mostrarErros(r.campos);
   }
 
@@ -172,7 +173,7 @@ export function FormularioPublico({
       {textos.subtitulo && !enviado && <p className="fp-subtitulo">{textos.subtitulo}</p>}
     </div>
   );
-  const rodape = estilo.creditos && <p className="fp-creditos">{t("Feito com Estallo CRM")}</p>;
+  const rodape = estilo.creditos && <p className="fp-creditos">{t("Feito com {marca}").replace("{marca}", DEFAULT_APP_NAME)}</p>;
 
   if (enviado) {
     return (
@@ -220,7 +221,7 @@ export function FormularioPublico({
           );
           const linhaDeErro = erro && (
             <p id={`${id}-erro`} className="fp-erro">
-              {t(erro)}
+              {t(erros[campo.key] ?? "")}
             </p>
           );
 
@@ -273,7 +274,7 @@ export function FormularioPublico({
               controle = <textarea {...entrada} rows={4} maxLength={2000} />;
               break;
             case "phone":
-              controle = <TelefoneInternacional id={id} value={texto} onChange={(v) => mudar(campo.key, v)} />;
+              controle = <TelefoneInternacional id={id} erroId={comum["aria-describedby"]} value={texto} onChange={(v) => mudar(campo.key, v)} />;
               break;
             case "currency":
               controle = <CampoDeDinheiro {...entrada} />;
@@ -340,7 +341,7 @@ export function FormularioPublico({
         </label>
       </div>
 
-      <div aria-live="polite">{aviso && <p className="fp-erro" style={{ marginTop: 16 }}>{t(aviso)}</p>}</div>
+      <div aria-live="polite">{aviso && <p className="fp-erro" style={{ marginTop: 16 }}>{t(aviso.texto)}</p>}</div>
       <button
         type="submit"
         className="fp-botao"

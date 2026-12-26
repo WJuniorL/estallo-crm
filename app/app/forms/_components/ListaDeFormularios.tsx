@@ -16,7 +16,7 @@ import {
   AlertDialogTitle,
 } from "@/components/ui/alert-dialog";
 import { Badge } from "@/components/ui/badge";
-import { Button } from "@/components/ui/button";
+import { Button, buttonVariants } from "@/components/ui/button";
 import { SegmentedControl } from "@/components/ui/segmented-control";
 import { Skeleton } from "@/components/ui/skeleton";
 import { useDeleteForm, useForms } from "@/hooks/forms/useForms";
@@ -205,7 +205,9 @@ function ConfirmarExclusao({ form, onOpenChange }: { form: Formulario | null; on
         <AlertDialogFooter>
           <AlertDialogCancel>{t("Cancelar")}</AlertDialogCancel>
           <AlertDialogAction
+            className={buttonVariants({ variant: "destructive" })}
             disabled={apagar.isPending}
+            carregando={apagar.isPending}
             onClick={(e) => {
               e.preventDefault();
               if (form) apagar.mutate(form.id, { onSuccess: () => onOpenChange(false) });

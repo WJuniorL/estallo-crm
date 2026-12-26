@@ -129,7 +129,7 @@ function Envio({ linha, form }: { linha: LeadCaptureRow; form: Formulario }) {
         </dl>
       </TableCell>
       <TableCell className="max-w-64 text-sm break-words text-muted-foreground">
-        {linha.origin ?? "—"}
+        {linha.origin?.endsWith(`/f/${form.token}`) ? t("Link público") : (linha.origin ?? "—")}
         {campanha && <span className="mt-0.5 block">{t("Campanha")}: {campanha}</span>}
       </TableCell>
       <TableCell className="max-w-64">

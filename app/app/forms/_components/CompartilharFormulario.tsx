@@ -56,7 +56,7 @@ export function CompartilharFormulario({
                 <Copy /> {t("Copiar")}
               </Button>
             </div>
-            <Button asChild variant="link">
+            <Button asChild variant="link" className="px-0">
               <a href={link} target="_blank" rel="noopener noreferrer">
                 {t("Abrir formulário em nova aba")} <ArrowSquareOut />
               </a>

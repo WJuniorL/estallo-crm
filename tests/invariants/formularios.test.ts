@@ -133,8 +133,8 @@ describe("automação recortada por formulário", () => {
   it("aceita o da empresa; recusa o de outra e o webhook no lugar de formulário", async () => {
     expect(await recusaDaOrigemDoGatilho(banco, GOV_ORG, {})).toBeNull();
     expect(await recusaDaOrigemDoGatilho(banco, GOV_ORG, { form_id: FORM_A })).toBeNull();
-    expect(await recusaDaOrigemDoGatilho(banco, GOV_ORG, { form_id: FORM_B })).toMatch(/não existe mais/);
-    expect(await recusaDaOrigemDoGatilho(banco, GOV_ORG, { form_id: WEBHOOK_A })).toMatch(/não existe mais/);
-    expect(await recusaDaOrigemDoGatilho(banco, GOV_ORG, { webhook_source_id: FORM_A })).toMatch(/não pertence/);
+    expect((await recusaDaOrigemDoGatilho(banco, GOV_ORG, { form_id: FORM_B }))?.mensagem).toMatch(/não existe mais/);
+    expect((await recusaDaOrigemDoGatilho(banco, GOV_ORG, { form_id: WEBHOOK_A }))?.mensagem).toMatch(/não existe mais/);
+    expect((await recusaDaOrigemDoGatilho(banco, GOV_ORG, { webhook_source_id: FORM_A }))?.mensagem).toMatch(/não pertence/);
   });
 });

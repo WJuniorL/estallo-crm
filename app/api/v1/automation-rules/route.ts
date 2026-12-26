@@ -76,7 +76,7 @@ export async function POST(req: NextRequest): Promise<Response> {
 
   const supabase = await createClient();
   const recusa = await recusaDaOrigemDoGatilho(supabase, activeOrg.orgId, parsed.data.trigger_config);
-  if (recusa) return fail("invalid_request", t(recusa), 422, { requestId });
+  if (recusa) return fail("invalid_request", t(recusa.mensagem), 422, { requestId });
   const { data: created, error: insErr } = await supabase
     .from("automation_rules")
     .insert({

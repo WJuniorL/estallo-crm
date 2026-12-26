@@ -11,6 +11,7 @@ import { Switch } from "@/components/ui/switch";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Textarea } from "@/components/ui/textarea";
 import { useT } from "@/hooks/i18n/useT";
+import { DEFAULT_APP_NAME } from "@/lib/branding";
 import { estiloDoTema, INFO_DO_TIPO, type ConfigDoForm, type EstiloDoForm } from "@/lib/forms/definicao";
 import { contraste, TEMAS_DO_FORMULARIO, temaPorId, type CoresDoFormulario } from "@/lib/forms/temas";
 import { ArrowCounterClockwise, ArrowRight, Check, Trash, UploadSimple, Warning } from "@/lib/ui/icons";
@@ -164,14 +165,14 @@ function Estilo({ form, mudarConfig, erro, logoUrl, aoTrocarLogo }: Omit<Props, 
                 type="button"
                 aria-pressed={atual}
                 onClick={() => mudar(estiloDoTema(tema.id, estilo))}
-                className={cn("overflow-hidden rounded-lg border text-left", atual && "border-(--color-interaction-border) ring-2 ring-(--color-interaction-border)")}
+                className={cn("flex flex-col overflow-hidden rounded-lg border text-left", atual && "border-(--color-interaction-border) ring-2 ring-(--color-interaction-border)")}
               >
-                <span aria-hidden className="block space-y-1.5 p-3" style={{ background: tema.cores.fundo }}>
+                <span aria-hidden className="block w-full space-y-1.5 p-3" style={{ background: tema.cores.fundo }}>
                   <span className="block h-1.5 w-3/4 rounded-full" style={{ background: tema.cores.texto }} />
                   <span className="block h-1.5 w-1/2 rounded-full" style={{ background: tema.cores.destaque }} />
                   <span className="block h-3 w-2/3" style={{ background: tema.cores.botao, borderRadius: Math.min(tema.raio, 6) }} />
                 </span>
-                <span className="flex items-center gap-1 border-t px-3 py-2 text-[13px] font-medium">
+                <span className="flex w-full items-center gap-1 border-t px-3 py-2 text-[13px] font-medium">
                   {t(tema.nome)} {atual && <Check size={14} aria-hidden />}
                 </span>
               </button>
@@ -200,15 +201,16 @@ function Estilo({ form, mudarConfig, erro, logoUrl, aoTrocarLogo }: Omit<Props, 
         }
       >
         <div className="grid gap-4 sm:grid-cols-2">
-          {CORES.map(({ id, nome }) => {
+          {CORES.map((cor) => {
+            const { id } = cor;
             const problema = erro("config", "estilo", "cores", id);
             return (
               <div key={id} className="space-y-1.5">
-                <Label htmlFor={`cor-${id}`}>{t(nome)}</Label>
+                <Label htmlFor={`cor-${id}`}>{t(cor.nome)}</Label>
                 <div className="flex gap-2">
                   <input
                     type="color"
-                    aria-label={`${t("Escolher cor")}: ${t(nome)}`}
+                    aria-label={`${t("Escolher cor")}: ${t(cor.nome)}`}
                     value={/^#[0-9a-f]{6}$/i.test(cores[id]) ? cores[id] : "#000000"}
                     onChange={(e) => mudar({ cores: { ...cores, [id]: e.target.value } })}
                     className="h-10 min-h-11 w-12 shrink-0 cursor-pointer rounded-md border bg-transparent p-1 lg:min-h-0"
@@ -252,7 +254,7 @@ function Estilo({ form, mudarConfig, erro, logoUrl, aoTrocarLogo }: Omit<Props, 
           <Chave id="botao-largo" nome={t("Botão na largura inteira")} ajuda={t("Alvo maior no celular, e deixa claro que é o próximo passo.")} valor={estilo.botao_largo} aoMudar={(botao_largo) => mudar({ botao_largo })} />
           <Chave id="seta" nome={t("Seta no botão")} valor={estilo.seta} aoMudar={(seta) => mudar({ seta })} />
           <Chave id="icones" nome={t("Ícone no começo do campo")} valor={estilo.icones} aoMudar={(icones) => mudar({ icones })} />
-          <Chave id="creditos" nome={t("Exibir “Feito com Estallo CRM”")} valor={estilo.creditos} aoMudar={(creditos) => mudar({ creditos })} />
+          <Chave id="creditos" nome={t("Exibir “Feito com {marca}”").replace("{marca}", DEFAULT_APP_NAME)} valor={estilo.creditos} aoMudar={(creditos) => mudar({ creditos })} />
         </div>
       </Secao>
     </div>

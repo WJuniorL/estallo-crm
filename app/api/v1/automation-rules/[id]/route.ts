@@ -77,7 +77,7 @@ export async function PATCH(req: NextRequest, ctx: RouteCtx): Promise<Response> 
   }
 
   const recusa = await recusaDaOrigemDoGatilho(supabase, activeOrg.orgId, parsed.data.trigger_config);
-  if (recusa) return fail("invalid_request", t(recusa), 422, { requestId });
+  if (recusa) return fail("invalid_request", t(recusa.mensagem), 422, { requestId });
 
   // Secrets de call_webhook nunca ficam em claro no jsonb (migration 0041);
   // secret_enc existente (round-trip do editor) passa intacto.

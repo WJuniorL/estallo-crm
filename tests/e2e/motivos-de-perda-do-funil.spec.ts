@@ -31,6 +31,7 @@
  *   pnpm exec playwright test tests/e2e/motivos-de-perda-do-funil.spec.ts
  */
 import { execFileSync } from "node:child_process";
+import { randomInt, randomUUID } from "node:crypto";
 import * as fs from "node:fs";
 import * as path from "node:path";
 
@@ -64,6 +65,9 @@ const MOTIVOS = ["Sem orçamento", "Fora do perfil"];
 let pipelineId = "";
 let etapaAbertaId = "";
 let leadId = "";
+let canalId = "";
+let contatoId = "";
+let conversaId = "";
 
 async function login(page: Page, email: string, senha: string): Promise<void> {
   await page.goto("/login");
@@ -83,6 +87,12 @@ async function valoresOferecidos(page: Page): Promise<string[]> {
   return page.locator('input[name="lost-reason"]').evaluateAll((els) =>
     els.map((el) => (el as HTMLInputElement).value),
   );
+}
+
+async function insere(tabela: string, linha: Record<string, unknown>): Promise<string> {
+  const { data, error } = await admin.from(tabela).insert(linha).select("id").single();
+  if (error) throw new Error(`${tabela}: ${error.message}`);
+  return (data as { id: string }).id;
 }
 
 async function limparFixtures(): Promise<void> {
@@ -117,7 +127,20 @@ test.describe("Janela de perder — os motivos são os do funil", () => {
         slug: `perda-e2e-${SUFIXO}`,
         // O cadastro que a janela tem de ler. É o MESMO caminho da tela de
         // Funis: aquela tela grava exatamente esta chave.
-        settings: { lost_reasons: MOTIVOS },
+        settings: {
+          lost_reasons: MOTIVOS,
+          fields: [
+            {
+              key: "origem_e2e",
+              label: "Origem E2E",
+              type: "select",
+              options: [
+                { value: "site", label: "Site" },
+                { value: "loja", label: "Loja" },
+              ],
+            },
+          ],
+        },
       })
       .select("id")
       .single();
@@ -144,12 +167,33 @@ test.describe("Janela de perder — os motivos são os do funil", () => {
       if (nome === "Aberto") etapaAbertaId = (data as { id: string }).id;
     }
 
+    // A conversa do contato: é por ela que o lead aparece em "Leads recentes" do Inbox.
+    canalId = await insere("channel_sessions", {
+      organization_id: creds.org_id,
+      waha_session_name: `perda-e2e-${randomUUID()}`,
+      display_name: "Canal Perda E2E",
+      status: "WORKING",
+      webhook_secret_encrypted: "\\x00",
+    });
+    contatoId = await insere("contacts", {
+      organization_id: creds.org_id,
+      name: `Cliente Perda ${SUFIXO}`,
+      phone_number: `+5511${randomInt(100000000, 1000000000)}`,
+    });
+    conversaId = await insere("conversations", {
+      organization_id: creds.org_id,
+      contact_id: contatoId,
+      channel_session_id: canalId,
+      status: "open",
+    });
+
     const { data: lead, error: erroLead } = await admin
       .from("crm_leads")
       .insert({
         organization_id: creds.org_id,
         pipeline_id: pipelineId,
         stage_id: etapaAbertaId,
+        contact_id: contatoId,
         title: TITULO,
         position_in_stage: 1000,
         source: "manual",
@@ -162,6 +206,9 @@ test.describe("Janela de perder — os motivos são os do funil", () => {
 
   test.afterAll(async () => {
     await limparFixtures();
+    if (conversaId) await admin.from("conversations").delete().eq("id", conversaId);
+    if (contatoId) await admin.from("contacts").delete().eq("id", contatoId);
+    if (canalId) await admin.from("channel_sessions").delete().eq("id", canalId);
   });
 
   test("a janela oferece os motivos do funil, recusa o que o banco negaria e grava o escolhido", async ({
@@ -222,5 +269,137 @@ test.describe("Janela de perder — os motivos são os do funil", () => {
       .single();
     expect(data).toMatchObject({ lost_reason: MOTIVOS[1], status: "lost" });
     await captura(page, "03-perdido-com-o-motivo-do-funil");
+  });
+
+  test("o motivo filtra o funil sem mexer no Status, e aparece no dossiê e no Inbox", async ({
+    page,
+  }) => {
+    // Um segundo card, aberto, para o filtro ter o que esconder.
+    const outro = `Perda ${SUFIXO} aberto`;
+    await insere("crm_leads", {
+      organization_id: creds.org_id,
+      pipeline_id: pipelineId,
+      stage_id: etapaAbertaId,
+      title: outro,
+      position_in_stage: 2000,
+      source: "manual",
+    });
+
+    await login(page, creds.users.manager!.email, creds.password);
+    await page.goto(`/app/pipelines/${pipelineId}`);
+    await expect(page.getByText(outro, { exact: true })).toBeVisible({ timeout: 30_000 });
+
+    await page.getByTestId("botao-filtros").click();
+    await page.getByTestId("filtro-motivo-da-perda").click();
+    await captura(page, "04-filtro-por-motivo");
+    await page.getByRole("menuitem", { name: MOTIVOS[1] }).click();
+    await page.keyboard.press("Escape");
+    await expect(page.getByText(outro, { exact: true })).toHaveCount(0);
+    await captura(page, "05-funil-filtrado");
+
+    // ── O DOSSIÊ: o motivo logo abaixo da etapa, e as tarefas carregadas. ──
+    // A primeira leitura das tarefas cai num 502 (servidor trocando de versão): a tela se recupera.
+    let falhas = 0;
+    await page.route(/\/api\/v1\/tasks\?/, async (rota) => {
+      if (falhas++ === 0) return rota.fulfill({ status: 502, body: "Bad Gateway" });
+      return rota.continue();
+    });
+    await page.getByText(TITULO, { exact: true }).click();
+    const dossie = page.getByRole("dialog");
+    await expect(dossie.getByTestId("card-motivo-da-perda")).toHaveText(
+      `Motivo da perda: ${MOTIVOS[1]}`,
+    );
+    await expect(dossie.getByText(/Nenhuma tarefa neste lead/)).toBeVisible({ timeout: 20_000 });
+    expect(falhas, "a leitura que falhou foi repetida").toBeGreaterThan(1);
+    await captura(page, "06-dossie-com-o-motivo");
+
+    // Com a linha do tempo aberta e a gaveta no fim, o último bloco não encosta na borda.
+    await expect(dossie.getByRole("button", { name: "Linha do tempo" })).toHaveAttribute(
+      "aria-expanded",
+      "true",
+    );
+    await page.setViewportSize({ width: 1280, height: 480 });
+    const respiro = await dossie.evaluate((gaveta) => {
+      gaveta.scrollTop = gaveta.scrollHeight;
+      const blocos = [...gaveta.children].filter((el) => el.getBoundingClientRect().height > 60);
+      const ultimo = Math.max(...blocos.map((el) => el.getBoundingClientRect().bottom));
+      return gaveta.getBoundingClientRect().bottom - ultimo;
+    });
+    expect(respiro, "respiro no pé da gaveta").toBeGreaterThanOrEqual(20);
+    await captura(page, "08-dossie-com-respiro-no-pe");
+    // Tela larga: abaixo disso o painel do CRM fica recolhido atrás de um botão.
+    await page.setViewportSize({ width: 1720, height: 900 });
+
+    // ── O INBOX: "Leads recentes" diz por que o lead se perdeu. ──
+    await page.goto(`/app/inbox?id=${conversaId}`);
+    const card = page.getByTestId(`inbox-lead-${leadId}`);
+    await expect(card).toBeVisible({ timeout: 30_000 });
+    await expect(card).toContainText(`Motivo da perda: ${MOTIVOS[1]}`, { timeout: 30_000 });
+    await captura(page, "07-inbox-leads-recentes");
+  });
+
+  test("a ficha limpa o campo de seleção, diz que salvou e deixa salvar de novo o que falhou", async ({
+    page,
+  }) => {
+    const titulo = `Perda ${SUFIXO} ficha`;
+    const id = await insere("crm_leads", {
+      organization_id: creds.org_id,
+      pipeline_id: pipelineId,
+      stage_id: etapaAbertaId,
+      title: titulo,
+      position_in_stage: 3000,
+      source: "manual",
+      custom_fields: { origem_e2e: "site" },
+    });
+    const gravado = async () => {
+      const { data } = await admin
+        .from("crm_leads")
+        .select("title, custom_fields")
+        .eq("id", id)
+        .single();
+      return data as { title: string; custom_fields: Record<string, unknown> };
+    };
+
+    await login(page, creds.users.manager!.email, creds.password);
+    await page.goto(`/app/pipelines/${pipelineId}`);
+    await page.getByText(titulo, { exact: true }).click();
+    const dossie = page.getByRole("dialog");
+    const estado = dossie.getByTestId("estado-da-gravacao");
+
+    // ── Escolheu por engano: dá para zerar. ──
+    const origem = dossie.getByRole("combobox", { name: "Origem E2E" });
+    await expect(origem).toContainText("Site", { timeout: 30_000 });
+    await origem.click();
+    await captura(page, "09-select-com-limpar");
+    await page.getByRole("option", { name: "Limpar seleção" }).click();
+    await expect(origem).toContainText("Selecione…");
+    await expect(estado).toHaveText("Alterações salvas", { timeout: 20_000 });
+    expect((await gravado()).custom_fields.origem_e2e ?? null).toBeNull();
+    await expect(estado, "o aviso está à vista, sem rolar a gaveta").toBeInViewport();
+    await captura(page, "10-alteracoes-salvas");
+
+    // ── O servidor cai na hora de gravar: nada se perde e há como tentar de novo. ──
+    const rota = new RegExp(`/api/v1/leads/${id}$`);
+    await page.route(rota, (r) =>
+      r.request().method() === "PATCH"
+        ? r.fulfill({ status: 503, body: "Service Unavailable" })
+        : r.fallback(),
+    );
+    const campo = dossie.getByLabel("Título");
+    await campo.fill(`${titulo} novo`);
+    await campo.press("Enter");
+    await expect(estado).toContainText("Algumas alterações não foram salvas.", { timeout: 30_000 });
+    await expect(estado).toBeInViewport();
+    await expect(campo, "o digitado continua na tela").toHaveValue(`${titulo} novo`);
+    expect((await gravado()).title).toBe(titulo);
+    // O aviso de erro do sistema sai no canto de baixo e não pode cobrir o botão.
+    const salvarAgora = estado.getByRole("button", { name: "Salvar agora" });
+    await salvarAgora.click({ trial: true, timeout: 2_000 });
+    await captura(page, "11-nao-salvou");
+
+    await page.unroute(rota);
+    await salvarAgora.click();
+    await expect(estado).toHaveText("Alterações salvas", { timeout: 20_000 });
+    expect((await gravado()).title).toBe(`${titulo} novo`);
   });
 });

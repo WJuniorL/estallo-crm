@@ -15,6 +15,7 @@ import { LeadFieldsForm } from "./LeadFieldsForm";
 import { ScoreSlot } from "./ScoreSlot";
 import { LeadTimeline } from "./LeadTimeline";
 import { PropostasDoNegocio } from "./PropostasDoNegocio";
+import { MotivoDaPerdaNoCard } from "./MotivoDaPerdaNoCard";
 import { TarefasDoNegocio } from "./TarefasDoNegocio";
 import { OwnerBadge } from "./OwnerBadge";
 import { useFotoDaPessoa } from "@/hooks/team/useFotoDaPessoa";
@@ -50,8 +51,7 @@ interface Props {
 
 /** A gaveta do dossiê — a mesma medida aberta pelo quadro e pelo Inbox. */
 export const CLASSE_DA_GAVETA_DO_LEAD =
-  // Sem padding EMBAIXO: o rodapé fixo do "Salvar" encosta na borda da gaveta.
-  "painel-do-lead flex w-full flex-col gap-3 overflow-y-auto px-4 pt-5 pb-0 sm:max-w-2xl sm:px-6 sm:pt-6 sm:pb-0";
+  "painel-do-lead flex w-full flex-col gap-3 overflow-y-auto px-4 py-5 sm:max-w-2xl sm:px-6 sm:py-6";
 
 function formatValor(cents: number | null, currency: string | null): string {
   // Mesma régua e mesmo locale do card e do total da coluna (`formatValorDoNegocio`).
@@ -198,6 +198,11 @@ export function LeadDossier({
         >
           {t("Editar campos")}
         </button>
+        <MotivoDaPerdaNoCard
+          etapaDePerda={lead.status === "lost"}
+          motivo={lead.lost_reason}
+          className="mt-0 basis-full break-words"
+        />
       </div>
 
       {/* O score NÃO aparece na timeline: recálculo é telemetria e não emite
@@ -225,8 +230,17 @@ export function LeadDossier({
           icone={<ListChecks size={14} aria-hidden />}
           // Recolher a ficha não desmonta o campo em edição (a gravação dele sai no blur).
           manterMontado
+          // `clip` e não `hidden`: hidden vira área de rolagem e o estado da
+          // gravação deixaria de grudar no topo da gaveta.
+          className="overflow-clip"
         >
-          <LeadFieldsForm lead={lead} pipelineId={pipelineId} fieldDefs={fieldDefs} />
+          {/* `key`: outro negócio na mesma gaveta é outra ficha, com o próprio estado. */}
+          <LeadFieldsForm
+            key={lead.id}
+            lead={lead}
+            pipelineId={pipelineId}
+            fieldDefs={fieldDefs}
+          />
         </BlocoRecolhivel>
       </div>
 

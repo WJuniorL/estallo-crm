@@ -5583,5 +5583,9 @@
   "Recarregar OC": "充值 OC",
   "Saldo de OC": "OC 余额",
   "OC no período": "本期 OC",
-  "O segredo de assinatura desta fonte não pôde ser lido, então nada entra por ela. Cadastre a assinatura de novo na fonte.": "无法读取此来源的签名密钥，因此没有任何内容能从它进入。请在来源中重新登记签名。"
+  "O segredo de assinatura desta fonte não pôde ser lido, então nada entra por ela. Cadastre a assinatura de novo na fonte.": "无法读取此来源的签名密钥，因此没有任何内容能从它进入。请在来源中重新登记签名。",
+  "Alterações salvas": "更改已保存",
+  "Algumas alterações não foram salvas.": "部分更改未保存。",
+  "As alterações são salvas automaticamente.": "更改会自动保存。",
+  "Salvar agora": "立即保存"
 }

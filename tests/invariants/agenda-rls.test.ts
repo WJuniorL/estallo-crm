@@ -110,11 +110,9 @@ beforeAll(() => {
   // prelude do harness não a semeia, então sem este bloco o arquivo inteiro
   // morre no seed, antes da primeira asserção.
   //
-  // ⚠️ O nome da chave é `nuvemshop_oauth_key` porque foi a integração da
-  // Nuvemshop que estreou esta cifra. Ela não é da Nuvemshop: é a chave OAuth
-  // DA INSTALAÇÃO, e a agenda do Google usa a mesma. Quem conectar o Google
-  // numa instalação que nunca configurou Nuvemshop recebe, hoje, um erro que
-  // nomeia um produto que ele não usa.
+  // ⚠️ `nuvemshop_oauth_key` é nome herdado: a integração de loja saiu, mas esta
+  // é a chave-mestra de cifra DA INSTALAÇÃO. Renomeá-la tornaria ilegível toda
+  // credencial já gravada.
   sql(`
     insert into private.app_secrets (name, value)
     values ('nuvemshop_oauth_key', 'chave-sintetica-do-invariante-com-32-mais-chars')

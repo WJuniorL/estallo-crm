@@ -3,7 +3,7 @@
  *
  * A jornada de instalação fresca é a P0 da doutrina de QA deste projeto — é o
  * produto que se vende — e é a ÚNICA spec fora do gate, porque depende de WAHA,
- * Redis, Resend e Nuvemshop. O resultado é que o onboarding pôde apodrecer sem
+ * Redis e Resend. O resultado é que o onboarding pôde apodrecer sem
  * nada ficar vermelho: foi assim que oito premissas mortas chegaram até aqui.
  *
  * Esta spec cobre o que dá para cobrir sem esses serviços — que é quase tudo:
@@ -394,11 +394,6 @@ test.describe("o wizard monta um funcionário", () => {
     // O tour: as peças apresentadas pelo que fazem.
     await expect(page.getByText(/o que mais tem aqui/i)).toBeVisible();
     await expect(page.getByText(/voltar a falar com quem sumiu/i)).toBeVisible();
-
-    // A integração de loja vem desligada: o passo não existe nesta instalação,
-    // e o resumo listava "Loja Nuvemshop (pulado)" — acusando a pessoa de não
-    // fazer o que ninguém lhe ofereceu.
-    await expect(page.locator("body")).not.toContainText(/Nuvemshop/i);
 
     await page.getByRole("button", { name: /começar a usar/i }).click();
     await page.waitForURL(/\/app\//, { timeout: 30_000 });

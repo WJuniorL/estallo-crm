@@ -21,7 +21,7 @@
  *      formato e não devolve nada para uma letra só.
  *
  * Pré-requisito: `.e2e-creds.json` (o helper roda o seed se faltar). Sem WAHA,
- * Resend, Nuvemshop nem Redis.
+ * Resend nem Redis.
  */
 import { createClient } from "@supabase/supabase-js";
 

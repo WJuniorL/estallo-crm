@@ -137,7 +137,7 @@ export async function POST(req: NextRequest): Promise<Response> {
   if (tipo === null) {
     return fail(
       "validation_failed",
-      `Tipo de material desconhecido: "${input.source_type}". Use faq, documento, conversas ou catalogo.`,
+      `Tipo de material desconhecido: "${input.source_type}". Use faq, documento ou conversas.`,
       422,
       { requestId },
     );

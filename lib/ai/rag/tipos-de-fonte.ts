@@ -3,8 +3,7 @@
  *
  * A migration 0181 removeu `ai_knowledge_sources_source_type_check` pelo mesmo
  * motivo da 0127 (que derrubou os CHECKs de `provider`): o CHECK tinha seis
- * valores com DOIS pares de sinônimos (`conversation`/`conversations`,
- * `catalog`/`nuvemshop_catalog`), nenhum valor para "documento avulso" — a
+ * valores com sinônimos entre eles, nenhum valor para "documento avulso" — a
  * categoria que o produto mais precisa — e cada categoria nova viraria uma
  * migration. Com a coluna aberta, a garantia de que a tela não oferece valor
  * inválido passa a morar aqui.
@@ -77,14 +76,6 @@ export const TIPOS_DE_FONTE = [
     comoChega:
       "Entra sozinha: conversas resolvidas que alguém marcar como aproveitáveis pela IA são anonimizadas e indexadas em lote.",
   },
-  {
-    id: "catalogo",
-    rotulo: "Catálogo de produtos",
-    oQueE: "Os produtos sincronizados da sua loja, com preço, descrição e disponibilidade.",
-    comoSePreenche: "automatico",
-    comoChega:
-      "Entra sozinho: os produtos vêm da sincronização com a sua loja, não de conteúdo digitado aqui.",
-  },
 ] as const satisfies readonly TipoDeFonte[];
 // `as const satisfies` e não anotação de tipo: a anotação apagaria os literais e
 // `TipoDeFonteId` viraria `string`, deixando o compilador aceitar qualquer texto
@@ -122,10 +113,6 @@ export function canonizarTipoDeFonte(bruto: string): TipoDeFonteId | null {
     case "conversations":
     case "conversation":
       return "conversas";
-    case "catalogo":
-    case "catalog":
-    case "nuvemshop_catalog":
-      return "catalogo";
     default:
       return null;
   }

@@ -10,6 +10,8 @@ referencia_arquitetural: docs/research/reference-synthesis.md
 business_rules: L-01, L-02, L-03, L-04, L-05, L-06, L-07, L-08, L-09, L-10, B-05
 ---
 
+> **Histórico.** A integração com a Nuvemshop foi removida do produto em 26/12/2026 (migration 0764). As telas e o prazo de LGPD continuam.
+
 # Spec Técnica 06 — Integração Nuvemshop + LGPD
 
 > Tradução engenheirística do Sub-PRD 06. Fixa: o adapter `EcommercePlatformAdapter` e a impl `NuvemshopAdapter`, o schema SQL completo das tabelas `tenant_integrations`, `orders`, `nuvemshop_products` e o reuso de `webhook_events_log` (definida na Spec 03), o fluxo OAuth 2.0 com tokens encrypted-at-rest, os 8 receivers de webhook (5 operacionais + 3 LGPD), os workers de sync inicial e o pipeline LGPD reativo. Toda decisão diverge do bundle herdado **somente quando explicitamente justificada**.

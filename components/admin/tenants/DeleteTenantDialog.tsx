@@ -67,8 +67,7 @@ export function DeleteTenantDialog({
           const r = res.data;
           const falhasExternas =
             r.canais.filter((c) => c.desfecho === "falhou").length +
-            (r.voz === "falhou" ? 1 : 0) +
-            (r.nuvemshop === "falhou" ? 1 : 0);
+            (r.voz === "falhou" ? 1 : 0);
           toast.success(t("Tenant excluído."), {
             description: [
               `${t("Logins removidos")}: ${r.usuarios.removidos.length}`,

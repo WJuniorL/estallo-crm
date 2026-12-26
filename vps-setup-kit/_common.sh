@@ -2484,7 +2484,7 @@ setup_update_agent_cron() {
   c_grn "$(t "✓ atualização pela tela ativa (agente a cada 5 minutos)")"
 }
 
-# Garante a chave de cifra dos segredos (webhooks/Nuvemshop) e a semeia no
+# Garante a chave de cifra dos segredos (nome herdado; é a chave-mestra) e a semeia no
 # banco (private.app_secrets, migration 0041). Idempotente: reusa a chave do
 # .env se existir (trocá-la invalidaria dados já cifrados); gera se ausente e
 # appenda ao .env. Chamada por install.sh e update.sh APÓS aplicar o baseline.

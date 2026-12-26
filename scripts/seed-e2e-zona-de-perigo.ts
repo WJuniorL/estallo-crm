@@ -265,7 +265,7 @@ async function semearDadoOperacional(orgId: string, lado: Lado, canalId: string)
     organization_id: orgId,
     contact_id: contactId,
     external_id: `${lado.slug}-pedido-1`,
-    external_provider: "nuvemshop",
+    external_provider: "external",
     status: "paid",
     total_cents: 12345,
     ordered_at: new Date().toISOString(),

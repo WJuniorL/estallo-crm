@@ -475,7 +475,6 @@ const DEBITO_CONHECIDO: readonly Excecao[] = [
   "merge_queue",
   "message_templates",
   "metrics",
-  "nuvemshop_products",
   "orders",
   "org_memory_pointers",
   "playbook_pointers",

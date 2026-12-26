@@ -79,11 +79,10 @@ fica em `http://127.0.0.1:54323` e o WAHA em `http://127.0.0.1:3030`.
 7. [OpenAI ou OpenRouter — embeddings do RAG](#5-openai-ou-openrouter--embeddings-do-rag)
 8. [Sentry — monitoramento de erros](#6-sentry--monitoramento-de-erros)
 9. [E-mail transacional — SMTP ou Resend](#7-e-mail-transacional--smtp-ou-resend)
-10. [Nuvemshop — integração e-commerce](#8-nuvemshop--integração-e-commerce)
-11. [Chaves geradas localmente](#9-chaves-geradas-localmente--encryption--secrets)
-12. [Verificação final](#verificação-final)
-13. [Troubleshooting](#troubleshooting)
-14. [Próximos passos](#próximos-passos)
+10. [Chaves geradas localmente](#8-chaves-geradas-localmente--encryption--secrets)
+11. [Verificação final](#verificação-final)
+12. [Troubleshooting](#troubleshooting)
+13. [Próximos passos](#próximos-passos)
 
 ---
 
@@ -114,7 +113,7 @@ Se você quer rodar o app o mais rápido possível com o mínimo viável:
 
 **🟢 Mínimo pra `pnpm dev` subir sem erro fatal (~15 min):**
 1. [Supabase](#1-supabase--banco--auth--storage) — sem isso nada funciona (auth + DB).
-2. [Chaves geradas localmente](#9-chaves-geradas-localmente--encryption--secrets) — `INTERNAL_SECRET`, encryption keys.
+2. [Chaves geradas localmente](#8-chaves-geradas-localmente--encryption--secrets) — `INTERNAL_SECRET`, encryption keys.
 3. [Upstash Redis](#2-upstash-redis--rate-limit--idempotência) — rate limit é gate de várias rotas.
 
 **🟡 Pra testar features de IA (+10 min):**
@@ -127,7 +126,6 @@ Se você quer rodar o app o mais rápido possível com o mínimo viável:
 **⚪ Pode ficar vazio em dev (degradam graciosamente):**
 - [Sentry](#6-sentry--monitoramento-de-erros) — não monitora erros, mas app sobe.
 - [E-mail](#7-e-mail-transacional--smtp-ou-resend) — sem SMTP e sem Resend, o convite vira link na tela e o export de LGPD fica em revisão pendente; o app sobe igual.
-- [Nuvemshop](#8-nuvemshop--integração-e-commerce) — UI mostra "Integração não configurada".
 
 ---
 
@@ -441,44 +439,7 @@ RESEND_FROM_EMAIL=onboarding@resend.dev
 
 ---
 
-## 8. Nuvemshop — integração e-commerce
-
-**O que é:** Plataforma de e-commerce brasileira. Nossa integração OAuth importa pedidos, produtos, clientes pro CRM.
-
-> ℹ️ **Pode pular em dev.** Se essas vars ficarem vazias, a UI mostra "Integração não configurada" e você toca o resto do app normal.
-
-### Passo a passo
-
-1. Acesse <https://partners.tiendanube.com/> → **Sign up** como parceiro (gratuito).
-2. No dashboard de parceiro → **Apps → Create new app**.
-   - **App name:** `DeskcommCRM Dev`.
-   - **Redirect URI:** `https://<sua-url-ngrok>.ngrok-free.app/api/v1/integrations/nuvemshop/callback` (o callback da Nuvemshop precisa de URL pública: instale o [ngrok](https://ngrok.com), rode `ngrok http 3000` e use a URL `https://` que ele mostra).
-   - **Scopes:** marque tudo relacionado a `read_orders`, `read_customers`, `read_products`, `write_orders` (pra atualizar status).
-3. Após criar, a tela do app mostra:
-
-| Campo no portal | Variável no `.env.local` |
-|---|---|
-| **App ID** (na URL: `partners.tiendanube.com/apps/12345`) | `NUVEMSHOP_APP_ID` (= `12345`) |
-| **Client ID** | `NUVEMSHOP_CLIENT_ID` |
-| **Client Secret** (clique pra revelar) | `NUVEMSHOP_CLIENT_SECRET` |
-
-```env
-NUVEMSHOP_APP_ID=12345
-NUVEMSHOP_CLIENT_ID=...
-NUVEMSHOP_CLIENT_SECRET=...
-```
-
-4. Configure também a URL pública do app:
-
-```env
-NEXT_PUBLIC_APP_URL=https://<sua-url-ngrok>.ngrok-free.app
-```
-
-A URL do callback OAuth precisa bater **exatamente** com a `Redirect URI` cadastrada no portal — incluindo `https`, sem barra final.
-
----
-
-## 9. Chaves geradas localmente — encryption + secrets
+## 8. Chaves geradas localmente — encryption + secrets
 
 Estas você **gera você mesmo** — não tem dashboard, não tem login. São strings aleatórias usadas pra criptografia interna e segredos da app.
 
@@ -496,7 +457,7 @@ INTERNAL_SECRET=<saída-1>
 # Criptografia de PII (LGPD)
 CPF_ENCRYPTION_KEY=<saída-2>
 
-# Criptografia de tokens OAuth Nuvemshop
+# Chave-mestra das credenciais guardadas (SMTP, webhooks, WhatsApp, Meta). O nome é herdado.
 NUVEMSHOP_OAUTH_ENCRYPTION_KEY=<saída-3>
 
 # Criptografia de credenciais BYO-WAHA (cliente que roda WAHA próprio)

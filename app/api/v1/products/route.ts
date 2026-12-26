@@ -4,9 +4,7 @@ import { requireSupportWrite } from "@/lib/impersonate/support";
  *      servidor; `?pagina=N` (opcional) devolve 50 por página com `meta.total`.
  * POST /api/v1/products — cadastra um produto.
  *
- * Escrita exige `manager`: preço de venda não se altera com papel de leitura, e
- * é o motivo de este catálogo não morar na tabela da Nuvemshop, cuja policy é
- * org-flat sem checagem de papel.
+ * Escrita exige `manager`: preço de venda não se altera com papel de leitura.
  */
 import { randomUUID } from "node:crypto";
 import { type NextRequest } from "next/server";

@@ -200,13 +200,13 @@ describe("POST /api/v1/ai/knowledge/sources — tipo pedido é o tipo gravado", 
     const { escritas } = dublarBanco();
     const { POST } = await import("@/app/api/v1/ai/knowledge/sources/route");
     const res = await POST(
-      req({ agent_id: AGENT_ID, source_type: "catalog", name: "Catálogo", markdown_blob: MARKDOWN }),
+      req({ agent_id: AGENT_ID, source_type: "conversations", name: "Conversas", markdown_blob: MARKDOWN }),
     );
 
     expect(res.status).toBe(422);
     const body = (await res.json()) as { error: { code: string; message: string } };
     expect(body.error.code).toBe("unprocessable_entity");
-    expect(body.error.message.toLowerCase()).toContain("catálogo");
+    expect(body.error.message.toLowerCase()).toContain("conversas");
     // O defeito antigo era 201 com fonte vazia: recusar sem gravar é o ponto.
     expect(escritas).toHaveLength(0);
   });
@@ -215,9 +215,9 @@ describe("POST /api/v1/ai/knowledge/sources — tipo pedido é o tipo gravado", 
     sessaoOk();
     const { escritas } = dublarBanco();
     const { POST } = await import("@/app/api/v1/ai/knowledge/sources/route");
-    const res = await POST(req({ agent_id: AGENT_ID, source_type: "catalog", name: "Catálogo" }));
+    const res = await POST(req({ agent_id: AGENT_ID, source_type: "conversations", name: "Conversas" }));
 
     expect(res.status).toBe(201);
-    expect(escritas[0]).toMatchObject({ linhas: { source_type: "catalogo" } });
+    expect(escritas[0]).toMatchObject({ linhas: { source_type: "conversas" } });
   });
 });

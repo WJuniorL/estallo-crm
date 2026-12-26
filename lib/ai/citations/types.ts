@@ -6,8 +6,6 @@ export interface Citation {
     | "policy"
     | "conversation"
     | "conversations"
-    | "catalog"
-    | "nuvemshop_catalog"
     | string;
   source_anchor?: string | null;
   score?: number; // 0..1 cosine similarity

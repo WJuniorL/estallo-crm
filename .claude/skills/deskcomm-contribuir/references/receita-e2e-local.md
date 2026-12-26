@@ -85,7 +85,7 @@ O `playwright.config.ts` sobe o app (`next start`) sozinho. Falhou? `--trace on`
 - Evidência versionada em `evidence/` (não em `.superpowers/`, que é ignorado pelo git).
 - Registre a jornada em `docs/testing/user-journey-map.md` com prioridade (`[P0]` primeira impressão).
 - A spec nova entra em `SPECS_PARTE_N` do `.github/workflows/e2e.yml` — ou em `FORA_DO_CI` com o
-  motivo escrito, se depender de WAHA/Resend/Nuvemshop/Redis reais. O teste
+  motivo escrito, se depender de WAHA/Resend/Redis reais. O teste
   `tests/unit/e2e-cobertura-completa.test.ts` reprova spec órfã.
 - `pnpm typecheck` depois de escrever (a spec é TypeScript e o typecheck cobre `tests/`).
 

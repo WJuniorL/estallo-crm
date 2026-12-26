@@ -80,6 +80,8 @@ const EXTENSOES = [".ts", ".tsx", ".sql", ".md", ".sh", ".yml", ".yaml", ".json"
  * reprovando.
  */
 const REMOVIDOS_DE_PROPOSITO = new Set([
+  // A integração com a Nuvemshop saiu do produto (migration 0764); o MANIFEST histórico ainda cita.
+  "app/api/v1/webhooks/nuvemshop/customer-data-request/route.ts",
   // A marca por instalação saiu do produto (24/12/2026): a identidade é uma só.
   "lib/branding/formas-de-valor.ts",
   "lib/branding/instalacao.ts",

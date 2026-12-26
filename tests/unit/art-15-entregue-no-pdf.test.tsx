@@ -3,7 +3,7 @@
  * cópia COMPLETA do n.º 3 (issue #2340, continuação do doc 88 / PR #2339).
  *
  * Este é o gate da pré-condição que trava
- * `tests/unit/so-a-nuvemshop-cria-pedido-de-titular.test.ts`: enquanto o
+ * `tests/unit/ninguem-cria-pedido-de-titular-ainda.test.ts`: enquanto o
  * relatório não entregasse as alíneas a), c), d), e), f) e h) do n.º 1 e a
  * cópia do n.º 3, nenhum caminho novo de pedido de titular podia abrir.
  *

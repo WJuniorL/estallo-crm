@@ -51,12 +51,8 @@
  * exercido"`: no RGPD, "base legal" é o art. 6.º (licitude), e o art. 15.º é
  * o direito que o titular exerceu.
  *
- * Ressalva da Nuvemshop, reconferida em 2026-10-05: a Nuvemshop não abre loja
- * em Portugal, e os 3 webhooks dela são o único caminho que cria pedido de
- * titular (vigiado por `tests/unit/so-a-nuvemshop-cria-pedido-de-titular`).
- * Uma organização portuguesa com loja Nuvemshop BRASILEIRA alcança o fluxo; aí
- * o titular é brasileiro e as duas leis podem valer — citar o RGPD não é
- * falso, mas é incompleto.
+ * Hoje nenhum caminho do produto cria pedido de titular (vigiado por
+ * `tests/unit/ninguem-cria-pedido-de-titular-ainda`).
  *
  * ─── A separação documento × forma (regra adotada do #928) ────────────────
  *

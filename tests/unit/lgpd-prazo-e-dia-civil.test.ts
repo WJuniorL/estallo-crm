@@ -752,10 +752,7 @@ const AREAS = [
   // daqui, `computeRiskLevel` marcava "Vencido" na véspera sem lista nenhuma.
   "app/api/v1/admin",
   "app/api/v1/cron",
-  // Os webhooks da Nuvemshop GRAVAM `due_at` (o motor devolve o dia) e o
-  // repassam em `p_metadata`: são escritores, sem leitura de rótulo — mas estão
-  // na lista pelo mesmo motivo dos outros escritores, que um deles não passe a
-  // formatar com fuso amanhã.
+  // Nenhum webhook lê `due_at` hoje; a pasta fica vigiada para o próximo.
   "app/api/v1/webhooks",
   "components/admin",
   // `scripts/` (as seeds do e2e) fica DE PROPÓSITO de fora: o #2100 mediu que
@@ -846,9 +843,6 @@ const REPASSA_O_VALOR: readonly string[] = [
   "lib/mcp/tools/privacidade.ts",
   "app/api/v1/lgpd/requests/[id]/route.ts",
   "app/api/v1/lgpd/requests/[id]/approve/route.ts",
-  "app/api/v1/webhooks/nuvemshop/customer-redact/route.ts",
-  "app/api/v1/webhooks/nuvemshop/store-redact/route.ts",
-  "app/api/v1/webhooks/nuvemshop/customer-data-request/route.ts",
   "hooks/useLgpdRequests.ts",
   "hooks/useAdminLGPDRequests.ts",
   "app/api/v1/admin/lgpd/requests/[id]/route.ts",

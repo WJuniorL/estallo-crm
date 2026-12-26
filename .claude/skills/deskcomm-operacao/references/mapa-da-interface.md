@@ -31,7 +31,6 @@
 ## Canais
 
 - **Conexões** — WhatsApp e outros canais habilitados.
-- **Nuvemshop** — integração de e-commerce quando habilitada.
 - **Webhooks** — integrações por eventos.
 
 ## Análise

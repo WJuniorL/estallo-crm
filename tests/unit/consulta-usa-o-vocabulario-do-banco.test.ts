@@ -94,9 +94,9 @@ interface Achado {
  * reprova literal fora do vocabulário que o banco aceita.
  *
  * O recorte é POR ARQUIVO QUE CITA A TABELA, e não global: `provider` é nome de
- * coluna em `tenant_integrations` (nuvemshop), em `ai_provider_credentials`
+ * coluna em `tenant_integrations`, em `ai_provider_credentials`
  * (openai) e em `channel_sessions`. Sem o recorte, esta varredura acusaria
- * `.eq("provider", "nuvemshop")` — que está correto — e viraria ruído.
+ * `.eq("provider", "vtex")` — que está correto — e viraria ruído.
  */
 function achados(): Achado[] {
   const out: Achado[] = [];
@@ -139,7 +139,7 @@ describe("consulta filtra por valor que a coluna pode ter", () => {
 
   it("a sonda distingue o literal errado do certo, e não invade outra tabela", () => {
     // A regra que evita o falso positivo: `provider` também é coluna de
-    // `tenant_integrations` (nuvemshop) e de `ai_provider_credentials` (openai).
+    // `tenant_integrations` e de `ai_provider_credentials` (openai).
     // O recorte por arquivo-que-cita-a-tabela é o que separa os três.
     const padrao = /\.eq\(\s*"provider"\s*,\s*"([a-z0-9_]+)"/;
     expect(padrao.exec('.eq("provider", "google")')?.[1]).toBe("google");

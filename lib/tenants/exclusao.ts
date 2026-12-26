@@ -23,15 +23,14 @@
  *      sem ninguém aqui para cancelar.
  *   1. ANTES do banco, só LER o que o desligamento vai precisar — as linhas dos
  *      canais (`inventariarCanaisDaOrganizacao`, em
- *      `lib/channels/desligar-da-organizacao.ts`) e a conexão
- *      da loja, com as credenciais já decifradas, em memória. Precisa ser
- *      antes: depois da cascata as linhas não existem mais. Nada externo é
+ *      `lib/channels/desligar-da-organizacao.ts`), com as credenciais já
+ *      decifradas, em memória. Precisa ser antes: depois da cascata as linhas não existem mais. Nada externo é
  *      tocado neste passo.
  *   2. O banco, numa transação. Se falhar, nada foi apagado e NADA lá fora
- *      caiu: o WhatsApp e a loja da empresa seguem funcionando, e o
+ *      caiu: o WhatsApp da empresa segue funcionando, e o
  *      tenant fica suspenso e intacto para o admin tentar de novo.
  *   3. DEPOIS do commit, desligar o que fala com o mundo, só com o inventário:
- *      os canais de mensagem e os webhooks da loja. Best-effort: um
+ *      os canais de mensagem. Best-effort: um
  *      serviço fora do ar não desfaz a exclusão — o desfecho de cada passo vai
  *      para o registro final, e um `falhou` aqui é sessão órfã no provedor.
  *      Desligar antes e o banco recusar era pior: a empresa ficava sem
@@ -48,11 +47,10 @@
  * requisição: se a resposta da rpc se perde (gateway, rede, restart) ou o
  * processo morre no meio, nada do que estava em memória sobra. Por isso a
  * lápide guarda os identificadores sem segredo do que fala com o mundo
- * (sessões, números, loja) e os membros, e uma nova tentativa sobre a
+ * (sessões, números) e os membros, e uma nova tentativa sobre a
  * organização já apagada — lápide `organization.deleted` sem
  * `organization.deletion_completed` — RETOMA dos passos 3 a 6 a partir dela.
- * O que precisava de credencial (o webhook do número oficial, os webhooks da
- * loja) não se refaz: vai para o registro final como `falhou`, com o
+ * O que precisava de credencial (o webhook do número oficial) não se refaz: vai para o registro final como `falhou`, com o
  * identificador na lápide. Esses casos chegam a quem chamou como
  * `ExclusaoInterrompida`, nunca como "nada foi apagado".
  *
@@ -76,8 +74,6 @@ import {
 } from "@/lib/channels/desligar-da-organizacao";
 import { sincronizar } from "@/lib/cobranca/sincronizar";
 import { logger } from "@/lib/logger";
-import { NuvemshopApiClient } from "@/lib/nuvemshop/api-client";
-import { decryptWebhookSecret } from "@/lib/webhooks/secrets";
 
 export type DesfechoExterno = "ok" | "falhou" | "nao_se_aplica";
 
@@ -86,7 +82,6 @@ export interface ResultadoDaExclusao {
   slug: string;
   contagens: Record<string, number>;
   canais: Array<{ id: string; provedor: string; desfecho: DesfechoExterno; motivo?: string }>;
-  nuvemshop: DesfechoExterno;
   arquivos: { encontrados: number; removidos: number; falhas: number };
   usuarios: { removidos: string[]; mantidos: Array<{ id: string; motivo: string }> };
 }
@@ -127,7 +122,6 @@ interface LapideDaExclusao {
   membros?: string[];
   inventario_externo?: {
     canais?: CanalNaLapide[];
-    nuvemshop_store_id?: string | null;
   };
 }
 
@@ -167,68 +161,6 @@ const MENSAGEM_DE_PROVEDOR_INDISPONIVEL =
  */
 const MENSAGEM_DE_ASSINATURA_VIVA =
   "Esta empresa ainda tem assinatura ativa no provedor de cobrança. Cancele a assinatura antes de excluir: excluí-la agora deixaria o provedor cobrando sem ninguém aqui para cancelar.";
-
-interface LojaInventariada {
-  storeId: string;
-  /** Decifrado antes da transação; `null` quando a credencial não abriu. */
-  accessToken: string | null;
-  webhookIds: number[];
-}
-
-/** Passo 1 — a conexão da loja, lida antes da transação (só leitura). */
-async function inventariarNuvemshop(
-  admin: SupabaseClient,
-  orgId: string,
-): Promise<LojaInventariada | null> {
-  const { data } = await admin
-    .from("tenant_integrations")
-    .select("oauth_access_token_encrypted, store_metadata, webhook_subscriptions")
-    .eq("organization_id", orgId)
-    .eq("provider", "nuvemshop")
-    .maybeSingle();
-  const linha = data as {
-    oauth_access_token_encrypted: string | null;
-    store_metadata: { store_id?: string | number } | null;
-    webhook_subscriptions: Record<string, { id: number | null }> | null;
-  } | null;
-  if (!linha?.oauth_access_token_encrypted || !linha.store_metadata?.store_id) return null;
-  let accessToken: string | null = null;
-  try {
-    accessToken = await decryptWebhookSecret(admin, linha.oauth_access_token_encrypted);
-  } catch (err) {
-    logger.warn("[exclusao] credencial da Nuvemshop ilegível", {
-      organization_id: orgId,
-      erro: mensagemDe(err),
-    });
-  }
-  const webhookIds = Object.values(linha.webhook_subscriptions ?? {})
-    .map((a) => a?.id)
-    .filter((id): id is number => typeof id === "number");
-  return { storeId: String(linha.store_metadata.store_id), accessToken, webhookIds };
-}
-
-/** Passo 3 — os webhooks que a conexão registrou na loja apontam para cá. */
-async function desligarNuvemshop(
-  orgId: string,
-  loja: LojaInventariada | null,
-): Promise<DesfechoExterno> {
-  if (!loja) return "nao_se_aplica";
-  if (!loja.accessToken) return "falhou";
-  const client = new NuvemshopApiClient({ storeId: loja.storeId, accessToken: loja.accessToken });
-  let falhou = false;
-  for (const id of loja.webhookIds) {
-    try {
-      await client.deleteWebhook(id);
-    } catch (err) {
-      falhou = true;
-      logger.warn("[exclusao] falha ao remover um webhook da Nuvemshop", {
-        organization_id: orgId,
-        erro: mensagemDe(err),
-      });
-    }
-  }
-  return falhou ? "falhou" : "ok";
-}
 
 /**
  * Passo 4 — arquivos pelo prefixo `<org>/`, pela API do Storage. O inventário
@@ -353,7 +285,6 @@ export async function excluirOrganizacao(
   // 1. Só leitura: o que o desligamento vai precisar, antes que a cascata
   // apague as linhas. Nada externo é tocado aqui.
   const inventario = await inventariarCanaisDaOrganizacao(admin, entrada.orgId);
-  const loja = await inventariarNuvemshop(admin, entrada.orgId);
 
   // 2. O banco, numa transação.
   let rpc: { data: unknown; error: { code?: string; message: string } | null };
@@ -396,7 +327,6 @@ export async function excluirOrganizacao(
     slug: banco.slug,
     contagens: banco.contagens ?? {},
     inventario,
-    loja,
     removiveis: banco.usuarios_removiveis ?? [],
     retomada: false,
   });
@@ -434,13 +364,10 @@ async function retomar(admin: SupabaseClient, entrada: Entrada): Promise<Resulta
   });
   if (logErr) throw new ExclusaoInterrompida(`exclusao_retomada_logins: ${logErr.message}`);
 
-  const storeId = lapide.inventario_externo?.nuvemshop_store_id;
   return concluirDepoisDoCommit(admin, entrada, {
     slug: lapide.slug,
     contagens: lapide.contagens ?? {},
     inventario: inventarioDaLapide(lapide.inventario_externo?.canais ?? []),
-    // O token da loja só existia na memória da tentativa que morreu.
-    loja: storeId ? { storeId, accessToken: null, webhookIds: [] } : null,
     removiveis: (removiveis ?? []) as string[],
     retomada: true,
   });
@@ -454,7 +381,6 @@ async function concluirDepoisDoCommit(
     slug: string;
     contagens: Record<string, number>;
     inventario: InventarioDeCanais;
-    loja: LojaInventariada | null;
     removiveis: string[];
     retomada: boolean;
   },
@@ -462,7 +388,6 @@ async function concluirDepoisDoCommit(
   try {
     // 3. Depois do commit, o que fala com o mundo — só com o inventário.
     const canais = await desligarCanaisInventariados(depois.inventario);
-    const nuvemshop = await desligarNuvemshop(entrada.orgId, depois.loja);
 
     // 4 e 5. Registrados.
     const arquivos = await limparArquivos(admin, entrada.orgId);
@@ -473,7 +398,6 @@ async function concluirDepoisDoCommit(
       slug: depois.slug,
       contagens: depois.contagens,
       canais,
-      nuvemshop,
       arquivos,
       usuarios,
     };
@@ -495,7 +419,6 @@ async function concluirDepoisDoCommit(
         slug: saida.slug,
         retomada: depois.retomada,
         canais: saida.canais,
-        nuvemshop: saida.nuvemshop,
         arquivos: saida.arquivos,
         usuarios_removidos: saida.usuarios.removidos.length,
         usuarios_mantidos: saida.usuarios.mantidos.length,

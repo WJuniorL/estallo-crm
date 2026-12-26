@@ -262,17 +262,6 @@ const DO_SERVIDOR: RecursoOpcional[] = [
     ler: () => "nao_verificado",
   },
   {
-    id: "nuvemshop",
-    nome: "Nuvemshop",
-    oQueFaz: "Conecta a loja Nuvemshop da empresa: pedidos e clientes.",
-    nivel: "servidor",
-    padrao: "desligado",
-    quemDecide: "dono_do_servidor",
-    href: null,
-    comoLigar: "No arquivo de ambiente, NUVEMSHOP_APP_ID, NUVEMSHOP_CLIENT_ID e NUVEMSHOP_CLIENT_SECRET.",
-    ler: peloServidor("nuvemshop"),
-  },
-  {
     id: "google_ads",
     nome: "Google Ads",
     oQueFaz: "Permite às empresas devolver a venda ao anúncio do Google.",

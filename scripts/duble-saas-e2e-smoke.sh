@@ -1,8 +1,7 @@
 #!/usr/bin/env bash
 # Prova de vida do dublê de SaaS do e2e (issue #179).
 #
-# Exercita o CONTRATO inteiro do `scripts/duble-saas-e2e.mjs` — Resend e o
-# handshake OAuth da Nuvemshop incluído — contra a porta onde ele subiu. Serve
+# Exercita o CONTRATO inteiro do `scripts/duble-saas-e2e.mjs` (Resend) contra a porta onde ele subiu. Serve
 # a dois consumidores, e é por isso que ele existe como script e não como um
 # bloco de `curl` solto dentro do YAML:
 #
@@ -20,7 +19,6 @@ set -u -o pipefail
 
 BASE="${1:-http://127.0.0.1:3997}"
 CHAVE_RESEND="${E2E_RESEND_API_KEY:-re_placeholder_nao_e_segredo}"
-SEGREDO_NUVEMSHOP="${NUVEMSHOP_CLIENT_SECRET:-e2e-placeholder-nao-e-segredo}"
 FALHAS=0
 
 # `-s -o corpo -w status`: o corpo fica no arquivo, o status na variável.
@@ -71,42 +69,8 @@ ID_EMAIL="$(sed -n 's/.*"id":"\([^"]*\)".*/\1/p' "$CORPO")"
 checar "resend: GET /emails/:id"   200 '"last_event"' \
   "$BASE/emails/$ID_EMAIL"
 
-# ── Nuvemshop: handshake OAuth ──
-# O 302 com `code` e `state` na query é o passo que o teste de instalação
-# exercita; sem `-L` de propósito, porque o que se cobra é o redirecionamento.
-STATUS_REDIR="$(curl -s -o /dev/null -w '%{http_code}' \
-  "$BASE/apps/e2e-app-id/authorize?client_id=e2e-app-id&state=xyz&redirect_uri=https%3A%2F%2Fqa.local%2Fapi%2Fnuvemshop%2Fcallback")"
-LOCAL="$(curl -s -D - -o /dev/null \
-  "$BASE/apps/e2e-app-id/authorize?client_id=e2e-app-id&state=xyz&redirect_uri=https%3A%2F%2Fqa.local%2Fapi%2Fnuvemshop%2Fcallback" \
-  | tr -d '\r' | sed -n 's/^[Ll]ocation: //p')"
-if [ "$STATUS_REDIR" = "302" ] && printf '%s' "$LOCAL" | grep -q 'code=' && printf '%s' "$LOCAL" | grep -q 'state=xyz'; then
-  printf 'ok      %-34s 302 → %s\n' "nuvemshop: authorize (OAuth)" "$LOCAL"
-else
-  printf 'FALHOU  %-34s status=%s location=%s\n' "nuvemshop: authorize (OAuth)" "$STATUS_REDIR" "$LOCAL"
-  FALHAS=$((FALHAS + 1))
-fi
-checar "nuvemshop: authorize sem redirect" 400 'redirect_uri' \
-  "$BASE/apps/e2e-app-id/authorize?state=sem-redirect"
-checar "nuvemshop: token (segredo errado)" 401 'invalid_client' \
-  -X POST "$BASE/apps/authorize/token" -H 'content-type: application/json' \
-  -d '{"client_id":"e2e-app-id","client_secret":"errado","code":"c"}'
-checar "nuvemshop: token (handshake)" 200 '"access_token"' \
-  -X POST "$BASE/apps/authorize/token" -H 'content-type: application/json' \
-  -d "{\"client_id\":\"e2e-app-id\",\"client_secret\":\"$SEGREDO_NUVEMSHOP\",\"code\":\"codigo-e2e\"}"
-
-# ── Nuvemshop: API autenticada ──
-checar "nuvemshop: GET /:store_id/store" 200 '"Loja E2E"' \
-  "$BASE/123456/store" -H "authorization: Bearer token-e2e"
-checar "nuvemshop: POST /webhooks"  201 '"order/paid"' \
-  -X POST "$BASE/123456/webhooks" -H 'content-type: application/json' \
-  -d '{"event":"order/paid","url":"https://qa.local/api/nuvemshop/webhook"}'
-checar "nuvemshop: GET /webhooks"   200 'order/paid' \
-  "$BASE/123456/webhooks"
-checar "nuvemshop: DELETE /webhooks" 204 '' \
-  -X DELETE "$BASE/123456/webhooks/1001"
-
 # ── Registro ──
-# É o que permite ao teste afirmar "o e-mail saiu" e "o webhook foi registrado"
+# É o que permite ao teste afirmar "o e-mail saiu"
 # sem mock em processo.
 checar "registro de recebidos"      200 '"total"' "$BASE/__duble/recebidos"
 echo "        requisições registradas: $(cat "$CORPO" | sed -n 's/.*"total":\([0-9]*\).*/\1/p')"
@@ -115,7 +79,7 @@ echo "        requisições registradas: $(cat "$CORPO" | sed -n 's/.*"total":\(
 checar "rota desconhecida → 404"    404 'rota_desconhecida' "$BASE/nao-existe"
 
 if [ "$FALHAS" -ne 0 ]; then
-  echo "── $FALHAS de 13 verificações FALHARAM ──"
+  echo "── $FALHAS de 6 verificações FALHARAM ──"
   exit 1
 fi
-echo "── 13 de 13 verificações passaram ──"
+echo "── 6 de 6 verificações passaram ──"

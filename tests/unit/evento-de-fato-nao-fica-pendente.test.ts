@@ -168,10 +168,6 @@ const NASCE_DONE_NA_ORIGEM: Record<string, { onde: string[]; porque: string }> =
  * esquecimento. Fechar isto é decidir o vocabulário, não escrever SQL.
  */
 const NAMESPACE_ABERTO: Record<string, { onde: string; expressao: string }> = {
-  "nuvemshop.<evento>": {
-    onde: "app/api/v1/webhooks/nuvemshop/[event]/route.ts",
-    expressao: "p_event_type: eventLogType",
-  },
   "<target da regra de automacao>": {
     onde: "lib/automation/actions/add-tag.ts",
     expressao: "p_event_type: target.event",

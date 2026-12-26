@@ -7,8 +7,7 @@ import { OutrasOrganizacoes } from "./_components/OutrasOrganizacoes";
 import { SkipToEnd } from "./_components/SkipToEnd";
 import { SimboloDoProduto } from "@/components/branding/MarcaDoProduto";
 import { DEFAULT_APP_NAME } from "@/lib/branding";
-import { passosVisiveis } from "@/lib/onboarding/passos";
-import { env } from "@/lib/env";
+import { PASSOS } from "@/lib/onboarding/passos";
 import { IdiomaProvider } from "@/lib/i18n/IdiomaProvider";
 
 export default async function OnboardingLayout({ children }: { children: React.ReactNode }) {
@@ -24,9 +23,9 @@ export default async function OnboardingLayout({ children }: { children: React.R
   const { state, onboardedAt } = await loadOnboardingState(activeOrg.orgId);
   if (onboardedAt) redirect("/app/inbox");
 
-  // Os passos que ESTA instalação oferece, com o que já foi resolvido. O
+  // Os passos do wizard, com o que já foi resolvido. O
   // indicador não decide mais nada sozinho — ele desenha o que recebe.
-  const passos = passosVisiveis({ lojaLigada: env.NUVEMSHOP_ENABLED }).map((p) => ({
+  const passos = PASSOS.map((p) => ({
     segmento: p.segmento,
     rotulo: p.rotulo,
     cumprido: p.cumprido(state),

@@ -10,7 +10,7 @@ date: 2026-04-28
 
 # 03 — Screen Inventory
 
-> Tabela exaustiva de todas as telas mapeadas. Cada linha = uma tela única. Estados explícitos por tela. Total 93 telas. Componentes-chave referenciados pelos Sub-PRDs.
+> Tabela exaustiva de todas as telas mapeadas. Cada linha = uma tela única. Estados explícitos por tela. Total 87 telas. Componentes-chave referenciados pelos Sub-PRDs.
 
 > **Este doc é um PLANO, não um mapa do que existe.** Foi escrito em 2026-04-28 e a
 > construção divergiu dele nos dois sentidos. O que o plano previu e ainda não existe, e o
@@ -36,14 +36,13 @@ date: 2026-04-28
 | 4   | `/login/recovery` | todos   | default, error, used-code                                      | `<RecoveryCodeForm>`                   | —   | P1   | idem            |
 | 5   | `/logout`         | todos   | redirect                                                       | —                                      | —   | P0   | —               |
 
-## B. Onboarding (8 telas)
+## B. Onboarding (7 telas)
 
 | #   | Path                            | Persona      | Estados                                                                | Componentes                                       | RT  | Prio |
 | --- | ------------------------------- | ------------ | ---------------------------------------------------------------------- | ------------------------------------------------- | --- | ---- |
 | 6   | `/onboarding/welcome`           | P3           | default, terms-not-accepted                                            | `<TermsCheckbox>`, `<SetPasswordForm>`            | —   | P0   |
 | 7   | `/onboarding/mfa-setup`         | P3 admin, P2 | default, qr-loading, totp-invalid, success                             | `<TOTPSetup>`, `<RecoveryCodesPanel>`             | —   | P0   |
 | 8   | `/onboarding/connect-whatsapp`  | P3           | qr-loading, scan-qr, expired (60s), connected, failed                  | `<ChannelSessionCard>`, `<QRCodePanel>`           | sim | P0   |
-| 9   | `/onboarding/connect-nuvemshop` | P3           | default, redirecting, callback-success, callback-error, scopes-missing | `<NuvemshopConnectButton>`, `<SyncProgressBar>`   | —   | P0   |
 | 10  | `/onboarding/configure-ai`      | P3           | default, ingestion-pending, ingestion-success, error                   | `<PromptTemplateSelector>`, `<KnowledgeUploader>` | —   | P1   |
 | 11  | `/onboarding/invite-team`       | P3           | default, sending, sent, partial-failure                                | `<InviteForm>`, `<InviteList>`                    | —   | P1   |
 | 12  | `/onboarding/done`              | P3, P4       | default                                                                | `<OnboardingDone>`, `<NextStepsChecklist>`        | —   | P0   |
@@ -85,7 +84,7 @@ date: 2026-04-28
 
 | #   | Path               | Persona    | Estados                         | Componentes                         | RT  | Prio |
 | --- | ------------------ | ---------- | ------------------------------- | ----------------------------------- | --- | ---- |
-| 30  | `/app/orders`      | P1, P3, P4 | default, empty, sync-pending    | `<OrdersTable>`, `<NuvemshopBadge>` | —   | P1   |
+| 30  | `/app/orders`      | P1, P3, P4 | default, empty, sync-pending    | `<OrdersTable>` | —   | P1   |
 | 31  | `/app/orders/[id]` | idem       | default, loading, payload-stale | `<OrderDetail>`, `<OrderTimeline>`  | —   | P1   |
 
 ## G. App tenant — IA (11 telas)
@@ -104,7 +103,7 @@ date: 2026-04-28
 | 41  | `/app/ai/usage`                           | P3 admin | default, near-budget (80%), over-budget         | `<UsageDashboard>`, `<CostChart>`                             | sim          | P1   |
 | 42  | `/app/ai/budget`                          | P3 admin | default, edit, save-error                       | `<BudgetForm>`                                                | —            | P1   |
 
-## H. App tenant — Integrações (10 telas)
+## H. App tenant — Integrações (5 telas)
 
 | #   | Path                                   | Persona  | Estados                                               | Componentes                                | RT            | Prio |
 | --- | -------------------------------------- | -------- | ----------------------------------------------------- | ------------------------------------------ | ------------- | ---- |
@@ -113,11 +112,6 @@ date: 2026-04-28
 | 45  | `/app/integrations/whatsapp/[id]`      | P3 admin | working, scan-qr, stopped, failed, banned (suspeita)  | `<SessionDetail>`, `<SessionMetrics>`      | sim           | P0   |
 | 46  | `/app/integrations/whatsapp/[id]/qr`   | P3 admin | qr-loading, scan-qr, expired, connected               | `<QRCodePanel>`                            | sim (polling) | P0   |
 | 47  | `/app/integrations/whatsapp/new`       | P3 admin | name-input, creating, qr-ready                        | `<NewSessionWizard>`                       | —             | P0   |
-| 48  | `/app/integrations/nuvemshop`          | P3 admin | connected, token-expired, no-permission, disconnected | `<NuvemshopStatus>`                        | —             | P0   |
-| 49  | `/app/integrations/nuvemshop/connect`  | P3 admin | redirecting, callback-success, callback-error         | `<OAuthFlow>`                              | —             | P0   |
-| 50  | `/app/integrations/nuvemshop/sync`     | P3 admin | idle, in-progress (com %), completed, failed          | `<SyncProgressPanel>`                      | sim           | P1   |
-| 51  | `/app/integrations/nuvemshop/webhooks` | P3 admin | default, dead-letter-items, retry-pending             | `<WebhookEventsTable>`, `<DeadLetterList>` | —             | P1   |
-| 52  | `/app/integrations/nuvemshop/mapping`  | P3 admin | default, edit, save-conflict                          | `<StageMappingEditor>`                     | —             | P1   |
 
 ## I. App tenant — Team (3 telas)
 
@@ -171,7 +165,7 @@ date: 2026-04-28
 | 76  | `/admin/tenants`                | P2      | default, search, filter-status                                                                            | `<TenantsTable>`                                                        | sim | P0           |
 | 77  | `/admin/tenants/new`            | P2      | default, cnpj-conflict, success                                                                           | `<NewTenantWizard>`                                                     | —   | P0           |
 | 78  | `/admin/tenants/[id]`           | P2      | default                                                                                                   | `<TenantOverview>`, `<ImpersonateButton>`                               | sim | P0           |
-| 79  | `/admin/tenants/[id]/health`    | P2      | all-healthy, waha-down, nuvemshop-token-expired, ai-budget-exhausted, audit-lag                           | `<HealthGrid>`, `<HealthCard>`                                          | sim | P0           |
+| 79  | `/admin/tenants/[id]/health`    | P2      | all-healthy, waha-down, ai-budget-exhausted, audit-lag                           | `<HealthGrid>`, `<HealthCard>`                                          | sim | P0           |
 | 80  | `/admin/tenants/[id]/team`      | P2      | default                                                                                                   | `<TeamPresence cross-tenant>`                                           | sim | P1           |
 | 81  | `/admin/tenants/[id]/usage`     | P2      | default, near-platform-cap                                                                                | `<TenantUsageDashboard>`                                                | —   | P1           |
 | 82  | `/admin/audit`                  | P2      | default, cross-tenant-filter                                                                              | `<AuditTable cross-tenant>`                                             | —   | P0           |
@@ -199,12 +193,12 @@ Contados, não estimados. Os `~` saíram: os números abaixo são derivados das 
 por `scripts/inventario-de-telas.ts` e vigiados por `tests/unit/inventario-de-telas.test.ts`
 — mexer numa tabela sem mexer aqui reprova o `verify`.
 
-- **Total de telas únicas**: 93 (algumas têm sub-states relevantes mas mesma rota)
-- **P0** (semana 1–4): 41 telas
-- **P1** (semana 5–8): 46 telas
+- **Total de telas únicas**: 87 (algumas têm sub-states relevantes mas mesma rota)
+- **P0** (semana 1–4): 38 telas
+- **P1** (semana 5–8): 43 telas
 - **P2** (Fase 1.5+): 6 telas
 - **Entregues** fora da escala de prioridade (marcadas `**entregue**`): 0 telas
-- **Realtime obrigatório**: 27 telas
+- **Realtime obrigatório**: 26 telas
 - **Cross-tenant (super-admin)**: 17 telas
 
 ## Reconciliação com o disco
@@ -253,10 +247,6 @@ não.
 - `/app/integrations/whatsapp/[id]` (#45)
 - `/app/integrations/whatsapp/[id]/qr` (#46)
 - `/app/integrations/whatsapp/new` (#47)
-- `/app/integrations/nuvemshop/connect` (#49)
-- `/app/integrations/nuvemshop/sync` (#50)
-- `/app/integrations/nuvemshop/webhooks` (#51)
-- `/app/integrations/nuvemshop/mapping` (#52)
 - `/app/team/[userId]` (#55)
 - `/app/audit/[id]` (#57)
 - `/app/lgpd` (#58) — só a fila existe (`/app/lgpd/requests`)

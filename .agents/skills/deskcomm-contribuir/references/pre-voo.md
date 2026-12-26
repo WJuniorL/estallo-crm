@@ -107,7 +107,7 @@ substitui a prova pela tela.
 
 ### Spec e2e nova
 Entra em `SPECS_PARTE_N` do `.github/workflows/e2e.yml`, ou em `FORA_DO_CI` **com o motivo escrito**
-(`grep -ciE "waha|resend|nuvemshop|redis" <spec>` diz se ela depende de serviço que o CI não tem).
+(`grep -ciE "waha|resend|redis" <spec>` diz se ela depende de serviço que o CI não tem).
 
 ### Identidade dos commits
 `root@vps…`, `@localhost`, e-mail vazio: o GitHub não associa a conta nenhuma. Antes do push:

@@ -81,7 +81,7 @@ só se a tabela existir.
 
 ## 11. Automações e integrações
 
-Formulário do site, anúncios (Meta), loja (Nuvemshop), agenda (Google): o que entra no funil e o que
+Formulário do site, anúncios (Meta), agenda (Google): o que entra no funil e o que
 o agente faz quando entra.
 
 ## 12. O time

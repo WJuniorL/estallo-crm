@@ -95,7 +95,10 @@ const nextConfig: NextConfig = {
   },
   // O Follow-up foi absorvido por Automações: favoritos e avisos antigos caem na página nova.
   async redirects() {
-    return [{ source: "/app/ai/followups/:path*", destination: "/app/automations", permanent: true }];
+    return [
+      { source: "/app/ai/followups/:path*", destination: "/app/automations", permanent: true },
+      { source: "/app/settings/meta-ads", destination: "/app/ads/meta?aba=conexao", permanent: true },
+    ];
   },
   async headers() {
     return [

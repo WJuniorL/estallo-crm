@@ -95,7 +95,7 @@ correspondentes localizados no repo):
 - **Atendimento WhatsApp** — inbox de 3 painéis em tempo real, conexões WAHA multi-número,
   mídia via Storage, anti-banimento (throttle + jitter + janela de horário), STOP detection.
 - **CRM & leads** — funis de leads em quadro e lista (fractional indexing), importação e exportação de planilha,
-  customer 360, contatos, tags, Nuvemshop.
+  customer 360, contatos, tags.
 - **IA nativa** — agentes com RAG por tenant (pgvector), sentiment, handoff IA→humano,
   budget por org, MCP server interno.
 - **LGPD** — export e redact via workers, anonimização em cascata, consentimento auditado.
@@ -221,7 +221,7 @@ O que continua fora (2026-08-14): **1 das 46 specs Playwright**. A
 `vps-webhook-outbound-ssrf.spec.ts`, única prova automatizada do guard de SSRF, **passou a
 rodar** no `e2e.yml`. Mas a `vps-fresh-onboarding.spec.ts` — a jornada que a doutrina de QA
 Visual classifica como o caminho mais crítico do produto — continua fora, porque exige WAHA +
-Redis + Resend + Nuvemshop no runner. Regressão nela passa sem detecção (issue #63), e é por
+Redis + Resend no runner. Regressão nela passa sem detecção (issue #63), e é por
 isso que **`e2e` verde não prova a instalação fresca**. _(Superado em 2026-09-19 pelo PR #983 —
 ver a atualização no topo desta seção.)_
 
@@ -242,8 +242,7 @@ e o nome do script sugere cobertura total que o conteúdo não entrega.
 
 `checkRateLimit` (`lib/ai/dispatcher/rate-limit.ts`) é chamado em **2** lugares:
 o webhook público de captação e o dispatcher de IA. Sem proteção: `/login`, `/signup`,
-`/team/accept-invite/:token`, os crons, `/api/internal/*`, `/api/mcp`, webhooks WAHA
-e Nuvemshop. Detalhe e impacto em [`threat-model.md`](threat-model.md).
+`/team/accept-invite/:token`, os crons, `/api/internal/*`, `/api/mcp`, webhooks WAHA. Detalhe e impacto em [`threat-model.md`](threat-model.md).
 
 ### 4.4 `node_modules` deste checkout está incompleto 🟠
 
@@ -253,9 +252,9 @@ nenhuma afirmação sobre "os testes passam" pôde ser verificada por execução
 
 ### 4.5 `.env.example` incompleto 🟠
 
-6 variáveis declaradas em `lib/env.ts` e ausentes do template — incluindo **três secrets**:
+5 variáveis declaradas em `lib/env.ts` e ausentes do template — incluindo **três secrets**:
 `IMPERSONATE_COOKIE_SECRET`, `INTERNAL_CRON_SECRET`, `LGPD_SIGNING_KEY`
-(mais `LGPD_DPO_EMAIL`, `LGPD_EXPORT_EXPIRES_HOURS`, `NUVEMSHOP_ENABLED`).
+(mais `LGPD_DPO_EMAIL`, `LGPD_EXPORT_EXPIRES_HOURS`).
 Quem instala numa VPS não descobre que precisa delas até algo falhar. Viola o item 9 do DoD.
 O arquivo está sendo mantido — só não reconciliado contra `lib/env.ts`.
 

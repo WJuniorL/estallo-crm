@@ -9,9 +9,8 @@ import { beforeAll, describe, expect, it } from "vitest";
  * Aquele molde mede um eixo só: zero linhas do vizinho, mais de zero linhas
  * próprias. `catalog_products` entra lá pelo eixo de leitura — o `agent` PRECISA
  * ler o catálogo para atender. O eixo que aquele molde não sabe medir é o de
- * ESCRITA, e é o motivo desta tabela existir separada de `nuvemshop_products`,
- * cuja policy é `for all` org-flat sem checagem de papel: lá, hoje, um `viewer`
- * altera preço de venda pelo PostgREST com a anon key + o JWT dele.
+ * ESCRITA, e uma policy `for all` org-flat sem checagem de papel deixaria um `viewer`
+ * alterar preço de venda pelo PostgREST com a anon key + o JWT dele.
  *
  * ═══ O caso que decide ═════════════════════════════════════════════════════
  *
@@ -115,7 +114,7 @@ describe("catalog_products — quem lê e quem muda preço", () => {
     expect(vizinha).toBe("0");
   });
 
-  it("o agent NÃO muda o preço — o caso que separa esta tabela da da Nuvemshop", () => {
+  it("o agent NÃO muda o preço — preço de venda é decisão de gestor", () => {
     // A prova é por CONTAGEM do estado final, não por capturar a mensagem do
     // erro: `raise notice` sai em stderr, e o execFileSync acima lê só stdout.
     // Ou o preço mudou, ou não mudou.

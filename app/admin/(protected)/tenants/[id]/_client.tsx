@@ -38,7 +38,7 @@ export function TenantOverviewClient({ id, cobrancaLigada = false }: TenantOverv
     );
   }
 
-  const { organization, counts, integrations } = data.data;
+  const { organization, counts } = data.data;
 
   return (
     <div className="space-y-6">
@@ -51,7 +51,6 @@ export function TenantOverviewClient({ id, cobrancaLigada = false }: TenantOverv
           <TenantOverview
             organization={organization}
             counts={counts}
-            integrations={integrations}
             cobrancaLigada={cobrancaLigada}
           />
           <TenantMembers

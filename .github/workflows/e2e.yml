@@ -919,6 +919,7 @@ jobs:
         qa-telas-descobertas-w4.spec.ts
         retorno-anti-morte.spec.ts
         webhooks.spec.ts
+        forms.spec.ts
         automacoes-pagina.spec.ts
         historico-de-captacao.spec.ts
         inbox-quem-manda.spec.ts

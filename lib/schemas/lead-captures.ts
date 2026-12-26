@@ -8,11 +8,15 @@
  */
 import { z } from "zod";
 
-/** Espelha o CHECK de `webhook_lead_captures.outcome` (migration 0174). */
-export const DESFECHOS_DA_CAPTACAO = ["criado", "duplicado", "recusado"] as const;
+/** Espelha o CHECK de `webhook_lead_captures.outcome` (migrations 0174 e 0763). */
+export const DESFECHOS_DA_CAPTACAO = ["criado", "duplicado", "recusado", "atualizado", "contato"] as const;
+
+/** De que espécie de fonte veio: webhook de outro sistema ou formulário do CRM (migration 0763). */
+export const ESPECIES_DA_CAPTACAO = ["lead_capture", "form"] as const;
 
 export const leadCapturesQuerySchema = z.object({
   source_id: z.string().uuid().optional(),
+  source_kind: z.enum(ESPECIES_DA_CAPTACAO).optional(),
   outcome: z.enum(DESFECHOS_DA_CAPTACAO).optional(),
   /** Busca por nome, telefone ou e-mail do que foi captado. */
   q: z.string().min(1).max(120).optional(),

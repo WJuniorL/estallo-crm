@@ -207,7 +207,7 @@ export const CENTRAL: readonly AbaDaCentral[] = [
       {
         titulo: "Integrações",
         icon: "ShareNetwork",
-        hrefs: ["/app/webhooks", "/app/settings/conversoes", "/app/integrations/nuvemshop"],
+        hrefs: ["/app/forms", "/app/webhooks", "/app/settings/conversoes", "/app/integrations/nuvemshop"],
       },
     ],
   },
@@ -628,9 +628,17 @@ export const NAV_CATALOG = [
     minRole: "admin",
   },
   {
+    href: "/app/forms",
+    label: "Formulários",
+    description: "Crie formulários para captar leads e compartilhe por link ou no seu site.",
+    icon: "ClipboardText",
+    group: "canais",
+    minRole: "manager",
+  },
+  {
     href: "/app/webhooks",
     label: "Webhooks",
-    description: "Avise outros sistemas quando algo acontecer aqui dentro.",
+    description: "Receba contatos de outras ferramentas, como Elementor, n8n e Zapier.",
     icon: "WebhooksLogo",
     group: "canais",
     minRole: "manager",

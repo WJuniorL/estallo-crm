@@ -55,6 +55,7 @@ export async function PATCH(req: NextRequest, ctx: RouteCtx): Promise<Response> 
     .select("id, authorize_ai_on_capture, secret_encrypted")
     .eq("id", id)
     .eq("organization_id", activeOrg.orgId)
+    .eq("kind", "lead_capture")
     .maybeSingle();
   if (fetchErr) return fail("internal_error", fetchErr.message, 500, { requestId });
   if (!existing) return fail("not_found", t("Fonte não encontrada."), 404, { requestId });
@@ -115,6 +116,7 @@ export async function PATCH(req: NextRequest, ctx: RouteCtx): Promise<Response> 
     .update(patch)
     .eq("id", id)
     .eq("organization_id", activeOrg.orgId)
+    .eq("kind", "lead_capture")
     .select("*")
     .single();
   if (updErr) return fail("internal_error", updErr.message, 500, { requestId });
@@ -151,6 +153,7 @@ export async function DELETE(_req: NextRequest, ctx: RouteCtx): Promise<Response
     .select("id")
     .eq("id", id)
     .eq("organization_id", activeOrg.orgId)
+    .eq("kind", "lead_capture")
     .maybeSingle();
   if (fetchErr) return fail("internal_error", fetchErr.message, 500, { requestId });
   if (!existing) return fail("not_found", t("Fonte não encontrada."), 404, { requestId });
@@ -159,7 +162,8 @@ export async function DELETE(_req: NextRequest, ctx: RouteCtx): Promise<Response
     .from("webhook_sources")
     .delete()
     .eq("id", id)
-    .eq("organization_id", activeOrg.orgId);
+    .eq("organization_id", activeOrg.orgId)
+    .eq("kind", "lead_capture");
   if (delErr) return fail("internal_error", delErr.message, 500, { requestId });
 
   void audit({

@@ -9,6 +9,7 @@ import type { NextRequest } from "next/server";
 
 import { ok, fail } from "@/lib/api/wrappers";
 import { audit } from "@/lib/audit";
+import { recusaDaOrigemDoGatilho } from "@/lib/automation/origem-do-gatilho";
 import { requireRole } from "@/lib/auth/require-role";
 import { exigirAlcanceParaAutomacao } from "@/lib/permissoes/servidor";
 import { falhaDoLimite } from "@/lib/cobranca/limites";
@@ -74,19 +75,8 @@ export async function POST(req: NextRequest): Promise<Response> {
   }
 
   const supabase = await createClient();
-  const webhookSourceId = parsed.data.trigger_config?.webhook_source_id;
-  if (typeof webhookSourceId === "string") {
-    const { data: source, error: sourceError } = await supabase
-      .from("webhook_sources")
-      .select("id")
-      .eq("id", webhookSourceId)
-      .eq("organization_id", activeOrg.orgId)
-      .maybeSingle();
-    if (sourceError) return fail("internal_error", sourceError.message, 500, { requestId });
-    if (!source) {
-      return fail("invalid_request", t("A fonte escolhida não pertence a esta empresa."), 422, { requestId });
-    }
-  }
+  const recusa = await recusaDaOrigemDoGatilho(supabase, activeOrg.orgId, parsed.data.trigger_config);
+  if (recusa) return fail("invalid_request", t(recusa.mensagem), 422, { requestId });
   const { data: created, error: insErr } = await supabase
     .from("automation_rules")
     .insert({

@@ -166,6 +166,8 @@ const SITES: { arquivo: string; fronteira: string; papel?: "gerador" | "validado
   { arquivo: "app/api/v1/channels/partner/templates/media/route.ts", fronteira: "storage.chave-de-objeto" },
   // A foto do perfil: `avatares/<uuid>/<uuid>.<ext>`, com a extensão farejada dos bytes.
   { arquivo: "app/api/v1/profile/avatar/route.ts", fronteira: "storage.chave-de-objeto" },
+  // A logo do formulário: `formularios/<org>/<uuid>.<ext>`, com a extensão farejada dos bytes.
+  { arquivo: "app/api/v1/forms/logo/route.ts", fronteira: "storage.chave-de-objeto" },
   { arquivo: "app/api/v1/settings/sons/route.ts", fronteira: "storage.chave-de-objeto" },
   { arquivo: "app/api/v1/conversations/[id]/media/route.ts", fronteira: "storage.chave-de-objeto" },
   // O anexo da nota interna (#1863, F3): MESMO molde de chave da rota irmã

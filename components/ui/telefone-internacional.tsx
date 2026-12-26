@@ -29,6 +29,7 @@ export function TelefoneInternacional({
   onChange,
   disabled,
   paisPadrao,
+  erroId,
 }: {
   id: string;
   value: string | null | undefined;
@@ -36,6 +37,8 @@ export function TelefoneInternacional({
   disabled?: boolean;
   /** País da organização (ISO), usado enquanto o campo está vazio. Brasil se não reconhecido. */
   paisPadrao?: string | null;
+  /** Id da mensagem de erro que a tela mostra embaixo: marca o campo como inválido. */
+  erroId?: string;
 }) {
   const t = useT();
   const padrao = (paisPadrao && paisPorIso(paisPadrao.toUpperCase())?.iso) || "BR";
@@ -164,8 +167,8 @@ export function TelefoneInternacional({
           value={texto}
           disabled={disabled}
           placeholder={pais === "BR" ? "(00) 00000-0000" : t("Número com código de área")}
-          aria-invalid={ddiDesconhecido || undefined}
-          aria-describedby={ddiDesconhecido ? avisoId : undefined}
+          aria-invalid={ddiDesconhecido || !!erroId || undefined}
+          aria-describedby={ddiDesconhecido ? avisoId : erroId}
           className="tabular-nums"
           onChange={(e) => {
             let raw = e.target.value;

@@ -9,7 +9,6 @@
 import { z } from "zod";
 
 import { MAX_ITENS_DO_ENVIO, itemDeEnvioSchema } from "@/lib/automation/item-de-envio";
-import { webhookFormFieldsSchema } from "@/lib/webhooks/formulario";
 
 import {
   GATILHO_DE_DATA_DO_FUNIL,
@@ -73,6 +72,9 @@ export const ENTIDADE_ESPERADA_POR_GATILHO = {
   // O aniversário nasce do cron `contact-birthdays`, e não de uma ação de
   // alguém: a entidade que ele traz é o próprio contato que faz aniversário.
   "contact.birthday": "contact",
+  // Todo envio aceito de um formulário (migration 0763), com ou sem lead: a entidade é quem respondeu.
+  // `trigger_config.form_id` recorta por formulário; sem ele, vale para qualquer um.
+  "form.submitted": "contact",
   "appointment.created": "calendar_appointment",
   "appointment.confirmed": "calendar_appointment",
   "appointment.rescheduled": "calendar_appointment",
@@ -453,7 +455,6 @@ export const createWebhookSourceSchema = z.object({
       email: z.array(z.string()).optional(),
     })
     .optional(),
-  form_fields: webhookFormFieldsSchema.optional(),
   secret: z.string().min(16).max(200).nullish(),
 });
 export const updateWebhookSourceSchema = createWebhookSourceSchema.partial().extend({
@@ -483,21 +484,20 @@ export const createAutomationRuleSchema = z
   })
   .superRefine(exigirConfigDoGatilhoDeData)
   .superRefine(exigirConfigDosGatilhosDeTempo)
-  .superRefine(exigirIdDaFonteWebhook)
+  .superRefine(exigirIdDaOrigem)
   .superRefine(recusarLacoDeLead);
 
-function exigirIdDaFonteWebhook(
+function exigirIdDaOrigem(
   regra: { trigger_config?: Record<string, unknown> },
   ctx: z.RefinementCtx,
 ): void {
-  const sourceId = regra.trigger_config?.webhook_source_id;
-  if (sourceId === undefined || sourceId === null) return;
-  if (typeof sourceId !== "string" || !z.string().uuid().safeParse(sourceId).success) {
-    ctx.addIssue({
-      code: "custom",
-      path: ["trigger_config", "webhook_source_id"],
-      message: "Escolha uma fonte de formulário válida.",
-    });
+  for (const [chave, message] of [
+    ["webhook_source_id", "Escolha uma fonte de webhook válida."],
+    ["form_id", "Escolha um formulário válido."],
+  ] as const) {
+    const id = regra.trigger_config?.[chave];
+    if (id === undefined || id === null || z.string().uuid().safeParse(id).success) continue;
+    ctx.addIssue({ code: "custom", path: ["trigger_config", chave], message });
   }
 }
 
@@ -589,7 +589,7 @@ export const updateAutomationRuleSchema = z
     // a varredura não sabe avaliar.
     exigirConfigDosGatilhosDeTempo(patch as { trigger_event: string; trigger_config?: Record<string, unknown> }, ctx);
   })
-  .superRefine(exigirIdDaFonteWebhook)
+  .superRefine(exigirIdDaOrigem)
   // Só vê o laço quando o PATCH traz gatilho E ações; o PATCH parcial é
   // conferido contra a regra gravada na rota.
   .superRefine(recusarLacoDeLead);

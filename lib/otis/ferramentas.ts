@@ -84,7 +84,8 @@ const GUIA_DA_AUTOMACAO =
   "Etapa de destino em lead.stage_changed é a condição event.to_stage_id. " +
   "trigger_config por gatilho: conversation.silent_for {minutos>=5, maximo_minutos?, pausa_minutos?}; " +
   "lead.silent_for {dias, direcao: da_equipe|do_cliente|qualquer, pipeline_id?}; lead.stage_stale {dias, pipeline_id?, stage_id?}; " +
-  "lead.date_field_due {pipeline_id, campo, dias}; webhook {webhook_source_id?}. " +
+  "lead.date_field_due {pipeline_id, campo, dias}; lead.created {webhook_source_id?}, um id de webhooks; " +
+  "form.submitted {form_id?}, um id de formularios (sem form_id vale para qualquer formulário). " +
   "settings: {cancelar_ao_responder, cancelar_com_humano}, para regras com espera.";
 
 export function ferramentasDoOtis(ctx: ContextoDasFerramentas): ToolSet {
@@ -259,7 +260,10 @@ export function ferramentasDoOtis(ctx: ContextoDasFerramentas): ToolSet {
               agentes: await ler(
                 "select id, name as nome from ai_agents where organization_id = $1 and archived_at is null limit 20",
               ),
-              formularios: await ler("select id, name as nome from webhook_sources where organization_id = $1 limit 20"),
+              formularios: await ler(
+                "select id, name as nome, is_active as ativo from webhook_sources where organization_id = $1 and kind = 'form' limit 20",
+              ),
+              webhooks: await ler("select id, name as nome from webhook_sources where organization_id = $1 and kind = 'lead_capture' limit 20"),
               automacoes: await ler(
                 `select id, name as nome, trigger_event as gatilho, is_active as ligada
                    from automation_rules where organization_id = $1 order by created_at desc limit 30`,

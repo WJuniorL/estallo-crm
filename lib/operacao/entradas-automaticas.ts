@@ -24,7 +24,6 @@ import { ApiError } from "@/lib/api/types";
 import type { Actor } from "@/lib/api/handlers/types";
 import { audit } from "@/lib/audit";
 import { autoriaDaMudanca } from "@/lib/operacao/autoria";
-import type { WebhookFormField } from "@/lib/webhooks/formulario";
 
 type SB = SupabaseClient;
 
@@ -49,7 +48,6 @@ export interface FonteVisivel {
   default_stage_id: string;
   redirect_to: string | null;
   field_map: Record<string, unknown>;
-  form_fields: WebhookFormField[];
   last_received_at: string | null;
   has_secret: boolean;
   created_at: string;
@@ -67,14 +65,13 @@ export interface FonteVisivel {
  */
 const COLUNAS =
   "id, organization_id, name, is_active, kind, path_token, default_pipeline_id, default_stage_id, " +
-  "redirect_to, field_map, form_fields, last_received_at, secret_encrypted, created_at, updated_at, " +
+  "redirect_to, field_map, last_received_at, secret_encrypted, created_at, updated_at, " +
   "last_change_actor_kind, last_change_at, authorize_ai_on_capture";
 
 function semSegredo(linha: Record<string, unknown>): FonteVisivel {
   const { secret_encrypted, ...resto } = linha;
   return {
-    ...(resto as unknown as Omit<FonteVisivel, "has_secret" | "form_fields">),
-    form_fields: Array.isArray(resto.form_fields) ? (resto.form_fields as WebhookFormField[]) : [],
+    ...(resto as unknown as Omit<FonteVisivel, "has_secret">),
     has_secret: secret_encrypted !== null,
   };
 }
@@ -87,6 +84,8 @@ export async function listarEntradasAutomaticas(
     .from("webhook_sources")
     .select(COLUNAS)
     .eq("organization_id", deps.organizationId)
+    // Formulário mora na mesma tabela e tem operação própria (`lib/forms/operacao.ts`).
+    .eq("kind", "lead_capture")
     .order("created_at", { ascending: false });
   if (opts.apenasAtivas) q = q.eq("is_active", true);
 
@@ -104,6 +103,7 @@ async function fonteDaOrg(
     .from("webhook_sources")
     .select("id, name, path_token, is_active")
     .eq("id", id)
+    .eq("kind", "lead_capture")
     .eq("organization_id", deps.organizationId)
     .maybeSingle();
   if (error) throw new ApiError(500, "internal_error", undefined, deps.requestId, error.message);
@@ -125,7 +125,7 @@ async function fonteDaOrg(
  * A etapa é conferida contra o funil TAMBÉM: uma etapa da org mas de outro funil
  * faria os contatos entrarem num quadro e caírem numa coluna de outro.
  */
-async function destinoValido(
+export async function destinoValido(
   deps: DepsDaOperacao,
   pipelineId: string,
   stageId: string,
@@ -186,7 +186,6 @@ export interface NovaEntradaAutomatica {
   default_stage_id: string;
   redirect_to?: string | null;
   field_map?: Record<string, string[]>;
-  form_fields?: WebhookFormField[];
   /** Já CIFRADO pelo chamador. A operação nunca vê plaintext de segredo. */
   secret_encrypted?: string | null;
 }
@@ -217,7 +216,6 @@ export async function criarEntradaAutomatica(
       default_pipeline_id: input.default_pipeline_id,
       default_stage_id: input.default_stage_id,
       field_map: input.field_map ?? {},
-      form_fields: input.form_fields ?? [],
       redirect_to: input.redirect_to ?? null,
       ...autoriaDaMudanca(deps.actor),
     })

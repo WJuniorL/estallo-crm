@@ -122,6 +122,7 @@ const TIPOS_RESERVADOS = [
   "contact.birthday", //             0551
   "conversation.autonomous_turn_revoked", //0594 — revogação nativa, sessão não pode forjar
   "conversation.silent_for", //      0759 — só o cron automation-worker o emite; login forjado = envio em nome de um silêncio que não houve
+  "form.submitted", //              0763 — só o recebimento do formulário público o emite; login forjado = automação disparada por um envio que não houve
   "message.received", //             herdado
 ] as const;
 

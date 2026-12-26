@@ -179,6 +179,11 @@ export const PUBLIC_PATHS: RegExp[] = [
   // Documentação da API: quem integra é um desenvolvedor de fora, sem conta no CRM. Só texto fixo,
   // nenhum dado de empresa. Ancorada, como as de cima.
   /^\/developer\/documentation$/,
+  // Formulário público e o envio dele: quem responde é o visitante do site, sem conta no CRM. A organização
+  // sai do token da URL, dentro da rota; formulário pausado ou apagado não aceita nada. Ancorados: nenhum
+  // sub-caminho nasce público de carona.
+  /^\/f\/[A-Za-z0-9_-]{16,64}$/,
+  /^\/api\/v1\/public\/forms\/[A-Za-z0-9_-]{16,64}$/,
 ];
 
 export function isPublicPath(pathname: string): boolean {

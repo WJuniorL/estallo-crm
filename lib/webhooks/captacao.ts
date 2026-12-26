@@ -15,9 +15,13 @@ import type { SupabaseClient } from "@supabase/supabase-js";
 
 import { ApiError } from "@/lib/api/types";
 import { logger } from "@/lib/logger";
+import type { DESFECHOS_DA_CAPTACAO, ESPECIES_DA_CAPTACAO } from "@/lib/schemas/lead-captures";
 
-/** No que a captação deu. Espelha o CHECK de `webhook_lead_captures.outcome`. */
-export type DesfechoDaCaptacao = "criado" | "duplicado" | "recusado";
+/**
+ * No que a captação deu. Espelha o CHECK de `webhook_lead_captures.outcome`.
+ * `atualizado` e `contato` só nascem em formulário (migration 0763).
+ */
+export type DesfechoDaCaptacao = (typeof DESFECHOS_DA_CAPTACAO)[number];
 
 /**
  * Por que uma captação foi recusada. Vocabulário só do TypeScript — a coluna
@@ -34,7 +38,10 @@ export type MotivoDaRecusa =
   | "recusa_da_regra"
   /** Recusa que não é nem do funil nem da etapa da fonte — o rótulo não mente. */
   | "erro_inesperado"
-  | "campo_numerico_invalido";
+  | "campo_numerico_invalido"
+  /** Formulário: o contato entrou, mas a base de leads do plano está cheia. */
+  | "limite_do_plano"
+  | "contato_pessoal";
 
 /** O que a tela mostra para cada motivo, em português de gente. */
 export const MOTIVO_DA_RECUSA_LABEL: Record<MotivoDaRecusa, string> = {
@@ -52,6 +59,10 @@ export const MOTIVO_DA_RECUSA_LABEL: Record<MotivoDaRecusa, string> = {
     "Os dados chegaram, mas a criação do lead falhou por outro motivo — não é nem o funil nem a etapa da fonte.",
   campo_numerico_invalido:
     "Uma resposta numérica não estava no formato aceito pelo formulário. Confira se o campo contém apenas números e use o formato BRL na pergunta de moeda.",
+  limite_do_plano:
+    "Os dados chegaram e o contato foi salvo, mas o lead não foi criado: o limite de leads do seu plano foi atingido.",
+  contato_pessoal:
+    "Os dados chegaram, mas este contato está marcado como pessoal e não entra em funil.",
 };
 
 /**
@@ -72,6 +83,7 @@ export const MOTIVO_DA_RECUSA_LABEL: Record<MotivoDaRecusa, string> = {
 export function motivoDaRecusaDaCriacao(erro: unknown): MotivoDaRecusa {
   const codigo = erro instanceof ApiError ? erro.code : "";
   if (codigo === "required_fields_missing") return "recusa_da_regra";
+  if (codigo === "plan_limit_reached") return "limite_do_plano";
   if (codigo === "not_found" || codigo === "stage_pipeline_mismatch") return "erro_ao_criar_lead";
   return "erro_inesperado";
 }
@@ -95,6 +107,11 @@ export interface CaptacaoParaRegistrar {
   /** A página que hospedava o formulário (Origin ou Referer). */
   origin?: string | null;
   requestId?: string | null;
+  /** Id da linha, quando quem grava precisa citá-la no evento. */
+  id?: string;
+  sourceKind?: (typeof ESPECIES_DA_CAPTACAO)[number];
+  /** Webhook externo do formulário; `null` = o formulário não tem um. */
+  externalWebhookStatus?: "pendente" | null;
 }
 
 /** Teto por campo — um site pode mandar um textarea inteiro, e a tela é uma tabela. */
@@ -182,6 +199,9 @@ export async function registrarCaptacao(
   captacao: CaptacaoParaRegistrar,
 ): Promise<void> {
   const { error } = await admin.from("webhook_lead_captures").insert({
+    ...(captacao.id ? { id: captacao.id } : {}),
+    source_kind: captacao.sourceKind ?? "lead_capture",
+    external_webhook_status: captacao.externalWebhookStatus ?? null,
     organization_id: captacao.organizationId,
     webhook_source_id: captacao.webhookSourceId,
     source_name: captacao.sourceName,

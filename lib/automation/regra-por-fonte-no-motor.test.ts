@@ -118,3 +118,38 @@ describe("regra de novo lead limitada a uma fonte de formulário", () => {
     expect(regrasQueRodaram).toEqual([REGRA_GERAL]);
   });
 });
+
+/** Gatilho `form.submitted`: `trigger_config.form_id` recorta por formulário, e vazio vale para todos. */
+describe("regra de formulário enviado", () => {
+  const CONTATO = "55555555-5555-4555-8555-555555555555";
+  const regraDeForm = (id: string, config: Record<string, unknown>) => ({ ...regra(id, config), trigger_event: "form.submitted" });
+  const enviado = (formId: string, leadId: string | null): EventRow => ({
+    ...negocioNovo(),
+    event_type: "form.submitted",
+    entity_kind: "contact",
+    entity_id: CONTATO,
+    payload: { form_id: formId, capture_id: "cap-1", contact_id: CONTATO, lead_id: leadId },
+  });
+  const rodar = async (evento: EventRow) => {
+    regrasQueRodaram.length = 0;
+    const banco = bancoFalso({
+      contacts: [{ id: CONTATO, organization_id: ORG }],
+      crm_leads: [{ id: LEAD, organization_id: ORG, contact_id: CONTATO }],
+      automation_rules: [
+        regraDeForm(REGRA_A, { form_id: FONTE_A }),
+        regraDeForm(REGRA_B, { form_id: FONTE_B }),
+        regraDeForm(REGRA_GERAL, {}),
+      ],
+    });
+    await runAutomationForEvent(banco, evento);
+    return [...regrasQueRodaram].sort();
+  };
+
+  it("roda a regra daquele formulário e a de qualquer formulário, nunca a de outro", async () => {
+    expect(await rodar(enviado(FONTE_A, LEAD))).toEqual([REGRA_A, REGRA_GERAL].sort());
+  });
+
+  it("formulário sem funil (envio sem lead) dispara igual", async () => {
+    expect(await rodar(enviado(FONTE_B, null))).toEqual([REGRA_B, REGRA_GERAL].sort());
+  });
+});

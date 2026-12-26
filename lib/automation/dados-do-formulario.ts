@@ -131,7 +131,10 @@ export async function dadosDoFormularioDoContexto(ctx: ActionCtx): Promise<Dados
   acrescentarContato(dados, contact as Record<string, unknown> | undefined);
   const rotulos = await rotulosDoFunil(ctx, lead?.pipeline_id);
 
-  if (lead?.id) {
+  // O gatilho de formulário diz QUAL envio foi. Vale também sem lead, e no reenvio traz as respostas
+  // de agora, não as do primeiro.
+  const deste = ctx.event?.event_type === "form.submitted" ? ctx.event.payload?.capture_id : null;
+  if (typeof deste === "string" || lead?.id) {
     // A captação mais recente deste lead. `maybeSingle` com limit 1: um lead
     // pode ter mais de uma linha (reenvio da ferramenta), e a que vale é a que
     // criou o lead — a primeira. Ordena ascendente por isso.
@@ -139,7 +142,7 @@ export async function dadosDoFormularioDoContexto(ctx: ActionCtx): Promise<Dados
       .from("webhook_lead_captures")
       .select("fields, utm, source_name, webhook_source_id")
       .eq("organization_id", ctx.organizationId)
-      .eq("lead_id", lead.id)
+      .eq(typeof deste === "string" ? "id" : "lead_id", typeof deste === "string" ? deste : lead!.id!)
       .order("received_at", { ascending: true })
       .limit(1)
       .maybeSingle();

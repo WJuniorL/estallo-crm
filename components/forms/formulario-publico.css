@@ -1,0 +1,81 @@
+/*
+  O formulário do cliente. As cores vêm da configuração dele (`--fp-*`, postas na raiz pelo
+  componente) e nunca do tema do CRM: a página é do site do cliente, clara ou escura como ele quis.
+*/
+.fp {
+  width: 100%;
+  max-width: var(--fp-largura);
+  margin-inline: auto;
+  padding: 28px;
+  border: 1px solid var(--fp-bordas);
+  border-radius: var(--fp-raio);
+  background: var(--fp-fundo);
+  color: var(--fp-texto);
+  font-family: var(--fp-fonte);
+  font-size: 15px;
+  line-height: 1.5;
+  box-shadow: var(--fp-sombra);
+  overflow-wrap: anywhere;
+  text-align: left;
+}
+.fp-logo { display: block; max-width: 200px; max-height: 72px; margin-bottom: 20px; object-fit: contain; }
+.fp-titulo { font-family: var(--fp-fonte-titulo); font-size: var(--fp-tamanho-titulo); font-weight: 700; line-height: 1.25; color: var(--fp-texto); }
+.fp-subtitulo { margin-top: 6px; color: var(--fp-rotulos); }
+.fp-campos { display: flex; flex-direction: column; gap: 16px; }
+.fp-cabecalho + .fp-campos { margin-top: 20px; }
+.fp-campo { min-width: 0; border: 0; padding: 0; margin: 0; }
+.fp-rotulo { display: block; margin-bottom: 6px; padding: 0; font-size: 14px; font-weight: 600; color: var(--fp-rotulos); }
+.fp-obrigatorio { color: var(--fp-destaque); }
+
+.fp input:not([type="checkbox"]):not([type="radio"]),
+.fp textarea,
+.fp select,
+.fp button[aria-haspopup="dialog"] {
+  width: 100%;
+  min-height: 44px;
+  height: auto;
+  padding: 10px 12px;
+  border: 1px solid var(--fp-bordas);
+  border-radius: min(var(--fp-raio), 14px);
+  background: var(--fp-fundo);
+  color: var(--fp-texto);
+  font-family: inherit;
+  /* 16px: abaixo disso o Safari do iPhone dá zoom na página ao tocar no campo. */
+  font-size: 16px;
+  color-scheme: var(--fp-esquema);
+}
+.fp button[aria-haspopup="dialog"] { width: auto; }
+.fp textarea { min-height: 104px; resize: vertical; }
+.fp ::placeholder { color: color-mix(in srgb, var(--fp-texto) 55%, var(--fp-fundo)); opacity: 1; }
+.fp .fp-com-icone { position: relative; }
+.fp .fp-com-icone > svg { position: absolute; top: 14px; left: 12px; color: var(--fp-destaque); pointer-events: none; }
+.fp .fp-com-icone > :is(input, textarea, select) { padding-left: 38px; }
+
+.fp :is(input, textarea, select, button, a):focus-visible { outline: 2px solid var(--fp-destaque); outline-offset: 2px; }
+.fp [aria-invalid="true"] { border-color: var(--fp-erro) !important; }
+.fp-erro { margin-top: 6px; font-size: 14px; font-weight: 600; color: var(--fp-erro); }
+
+.fp-opcao { display: flex; align-items: flex-start; gap: 10px; padding: 6px 0; cursor: pointer; color: var(--fp-texto); }
+.fp-opcao input { flex: none; width: 18px; height: 18px; margin-top: 2px; accent-color: var(--fp-destaque); }
+
+.fp-nps { display: grid; grid-template-columns: repeat(11, minmax(0, 1fr)); gap: 4px; }
+.fp-nps label { position: relative; display: grid; place-items: center; min-height: 40px; border: 1px solid var(--fp-bordas); border-radius: min(var(--fp-raio), 10px); cursor: pointer; font-variant-numeric: tabular-nums; }
+.fp-nps input { position: absolute; inset: 0; opacity: 0; cursor: pointer; }
+.fp-nps label:has(:checked) { background: var(--fp-destaque); border-color: var(--fp-destaque); color: var(--fp-sobre-destaque); font-weight: 700; }
+.fp-nps label:has(:focus-visible) { outline: 2px solid var(--fp-destaque); outline-offset: 2px; }
+@container (max-width: 420px) {
+  .fp-nps { grid-template-columns: repeat(6, minmax(0, 1fr)); }
+}
+.fp-caixa { container-type: inline-size; }
+
+.fp-botao { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 48px; margin-top: 20px; padding: 12px 24px; border: 2px solid var(--fp-botao); border-radius: min(var(--fp-raio), 24px); background: var(--fp-botao); color: var(--fp-sobre-botao); font-size: 16px; font-weight: 700; text-decoration: none; cursor: pointer; transition: filter 0.15s ease; }
+.fp-botao:hover { filter: brightness(0.94); }
+.fp-botao[aria-disabled="true"] { opacity: 0.7; cursor: progress; }
+.fp-botao[data-contorno] { background: transparent; color: var(--fp-botao); }
+.fp-botao[data-largo] { width: 100%; }
+
+.fp-sucesso { display: flex; flex-direction: column; align-items: center; gap: 12px; padding: 24px 0; text-align: center; font-size: 17px; }
+.fp-sucesso > svg { color: var(--fp-destaque); }
+.fp-creditos { margin-top: 18px; text-align: center; font-size: 12px; color: var(--fp-rotulos); }
+.fp-isca { position: absolute; left: -9999px; width: 1px; height: 1px; overflow: hidden; }
+@media (prefers-reduced-motion: reduce) { .fp-botao { transition: none; } }

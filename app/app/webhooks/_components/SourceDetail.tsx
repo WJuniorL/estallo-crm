@@ -12,7 +12,6 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Switch } from "@/components/ui/switch";
-import { Textarea } from "@/components/ui/textarea";
 import {
   Sheet,
   SheetContent,
@@ -42,13 +41,14 @@ import {
 } from "@/hooks/webhooks/useWebhookSources";
 import { usePermission } from "@/hooks/auth/AuthProvider";
 import { HEADER_ASSINATURA_DE_ENTRADA } from "@/lib/webhooks/assinatura";
-import {
-  gerarHtmlDoFormulario,
-  webhookFormFieldsSchema,
-  type WebhookFormField,
-} from "@/lib/webhooks/formulario";
+import { DEFAULT_FIELD_MAP } from "@/lib/webhooks/campos-reconhecidos";
 import { useT } from "@/hooks/i18n/useT";
-import { WebhookFormFieldsEditor } from "./WebhookFormFieldsEditor";
+
+const CAMPOS_RECONHECIDOS = [
+  { rotulo: "Nome", nomes: DEFAULT_FIELD_MAP.name },
+  { rotulo: "Telefone", nomes: DEFAULT_FIELD_MAP.phone },
+  { rotulo: "E-mail", nomes: DEFAULT_FIELD_MAP.email },
+] as const;
 
 interface Props {
   source: WebhookSourceRow;
@@ -65,16 +65,6 @@ function publicUrl(pathToken: string): string {
       ? window.location.origin
       : (process.env.NEXT_PUBLIC_APP_URL ?? "");
   return `${base}/api/v1/webhooks/in/${pathToken}`;
-}
-
-function formSnippet(url: string, fields: readonly WebhookFormField[], t: (texto: string) => string): string {
-  return gerarHtmlDoFormulario(url, fields, {
-    nome: t("Seu nome"),
-    telefone: t("Seu WhatsApp"),
-    email: t("Seu e-mail"),
-    enviar: t("Quero receber contato"),
-    selecione: t("Selecione uma opção"),
-  });
 }
 
 /**
@@ -125,9 +115,6 @@ export function SourceDetail({ source, open, onOpenChange }: Props) {
   const autorizaIA = autorizacaoIA?.id === source.id ? autorizacaoIA.ativa : source.authorize_ai_on_capture;
   const [testing, setTesting] = React.useState(false);
   const [testOk, setTestOk] = React.useState(false);
-  const [formFields, setFormFields] = React.useState<WebhookFormField[]>(source.form_fields ?? []);
-  const [savedFormFields, setSavedFormFields] = React.useState<WebhookFormField[]>(source.form_fields ?? []);
-  const sourceIdDosCampos = React.useRef(source.id);
   const sourceIdDoNome = React.useRef(source.id);
   const [nomeFonteSalvo, setNomeFonteSalvo] = React.useState(source.name);
   const [nomeFonteRascunho, setNomeFonteRascunho] = React.useState(source.name);
@@ -154,7 +141,6 @@ export function SourceDetail({ source, open, onOpenChange }: Props) {
   const events = eventsRes?.data ?? [];
   const temAssinatura = assinatura?.id === source.id ? assinatura.ativa : source.has_secret;
   const secretRevelado = revelado?.id === source.id ? revelado.valor : null;
-  const formFieldsDirty = JSON.stringify(formFields) !== JSON.stringify(savedFormFields);
 
   const aplicarSecret = (secret: string | null, aviso: string) =>
     update.mutate(
@@ -168,14 +154,6 @@ export function SourceDetail({ source, open, onOpenChange }: Props) {
         },
       },
     );
-  React.useEffect(() => {
-    if (sourceIdDosCampos.current === source.id) return;
-    sourceIdDosCampos.current = source.id;
-    const fields = source.form_fields ?? [];
-    setFormFields(fields);
-    setSavedFormFields(fields);
-  }, [source.id, source.form_fields]);
-
   React.useEffect(() => {
     if (sourceIdDoNome.current === source.id) return;
     sourceIdDoNome.current = source.id;
@@ -196,29 +174,6 @@ export function SourceDetail({ source, open, onOpenChange }: Props) {
       setNomeFonteRascunho(res.data.name);
       setEditandoNome(false);
       toast.success(t("Nome da fonte atualizado."));
-    } catch {
-      /* erro já mostrado pelo showApiError */
-    }
-  };
-
-  const salvarCamposDoFormulario = async () => {
-    const normalizados = formFields.map((field) => ({
-      ...field,
-      ...(field.type === "select"
-        ? { options: (field.options ?? []).map((option) => option.trim()).filter(Boolean) }
-        : {}),
-    }));
-    const parsed = webhookFormFieldsSchema.safeParse(normalizados);
-    if (!parsed.success) {
-      toast.error(t(parsed.error.issues[0]?.message ?? "Revise os campos do formulário."));
-      return;
-    }
-    try {
-      const res = await update.mutateAsync({ id: source.id, form_fields: parsed.data });
-      const fields = res.data.form_fields ?? parsed.data;
-      setFormFields(fields);
-      setSavedFormFields(fields);
-      toast.success(t("Perguntas do formulário salvas."));
     } catch {
       /* erro já mostrado pelo showApiError */
     }
@@ -367,7 +322,7 @@ export function SourceDetail({ source, open, onOpenChange }: Props) {
           <section className="space-y-2 rounded-sm border border-border p-3">
             <div className="flex items-center justify-between gap-3">
               <label htmlFor="authorize-ai-on-capture" className="block text-sm font-medium text-text">
-                {t("Autorizar IA para leads deste formulário")}
+                {t("Autorizar IA para leads desta fonte")}
               </label>
               <Switch id="authorize-ai-on-capture" checked={Boolean(autorizaIA)}
                 disabled={!podeGerirWebhooks || update.isPending || (!temAssinatura && !autorizaIA)}
@@ -388,32 +343,27 @@ export function SourceDetail({ source, open, onOpenChange }: Props) {
           </section>
 
           <section className="space-y-2">
-            <p className="text-sm font-medium text-text">{t("Personalizar perguntas do formulário")}</p>
+            <p className="text-sm font-medium text-text">{t("Campos reconhecidos")}</p>
             <p className="text-xs text-muted-foreground">
-              {t("As respostas extras ficam nos campos personalizados do lead e no histórico desta captação. A caixa de seleção envia sim ou não; a lista permite escolher uma opção.")}
+              {t("Vale para qualquer ferramenta. Envie nome, telefone ou e-mail com um destes nomes; maiúsculas não fazem diferença. É preciso chegar pelo menos um dos três.")}
             </p>
-            <WebhookFormFieldsEditor fields={formFields} onChange={setFormFields} />
-            <Button
-              type="button"
-              variant="secondary"
-              disabled={!formFieldsDirty || update.isPending} carregando={update.isPending}
-              onClick={() => void salvarCamposDoFormulario()}
-            >
-              {update.isPending ? t("Salvando…") : t("Salvar perguntas")}
-            </Button>
-          </section>
-          <section className="space-y-2">
-            <p className="text-sm font-medium text-text">
-              {t("Formulário pronto para colar no seu site")}
+            <dl className="divide-y divide-border rounded-sm border border-border px-3 text-sm">
+              {CAMPOS_RECONHECIDOS.map((campo) => (
+                <div key={campo.rotulo} className="grid grid-cols-[6rem_minmax(0,1fr)] gap-3 py-2">
+                  <dt className="text-muted-foreground">{t(campo.rotulo)}</dt>
+                  <dd className="flex flex-wrap gap-1">
+                    {campo.nomes.map((nome) => (
+                      <code key={nome} className="rounded-sm bg-muted px-1.5 py-0.5 text-xs">
+                        {nome}
+                      </code>
+                    ))}
+                  </dd>
+                </div>
+              ))}
+            </dl>
+            <p className="text-xs text-muted-foreground">
+              {t("utm_source, utm_medium, utm_campaign e outros que começam com utm_ viram a origem do lead. Qualquer outro campo entra como campo personalizado do lead, com o nome que você enviar.")}
             </p>
-            <Textarea readOnly rows={Math.min(24, 8 + formFields.length * 3)} value={formSnippet(url, formFields, t)} className="font-mono text-xs" />
-            <Button
-              type="button"
-              variant="secondary"
-              onClick={() => copy(formSnippet(url, formFields, t), t("Formulário copiado."), t)}
-            >
-              <Copy /> {t("Copiar formulário")}
-            </Button>
           </section>
 
           <section className="space-y-2 rounded-sm border border-border">
@@ -428,6 +378,9 @@ export function SourceDetail({ source, open, onOpenChange }: Props) {
                   <p>
                     {t(
                       'Em "Ações após o envio", adicione "Webhook" e cole o endereço acima em "URL do Webhook".',
+                    )}{" "}
+                    {t(
+                      'Com "Dados avançados" ligado, nome, telefone e e-mail são reconhecidos pelo tipo do campo. Desligado, o Elementor envia o rótulo de cada campo, que precisa ser um dos nomes da tabela acima.',
                     )}
                   </p>
                 </div>
@@ -451,7 +404,13 @@ export function SourceDetail({ source, open, onOpenChange }: Props) {
                 </div>
                 <div>
                   <p className="font-medium text-text">{t("Formulário próprio")}</p>
-                  <p>{t("Use o HTML pronto logo acima — já aponta para o endereço certo.")}</p>
+                  <p>
+                    {t("Não tem formulário ainda? Crie um pronto, com link e HTML, em")}{" "}
+                    <Link href="/app/forms" className="text-accent-text underline underline-offset-4">
+                      {t("Formulários")}
+                    </Link>
+                    .
+                  </p>
                 </div>
               </div>
             </details>

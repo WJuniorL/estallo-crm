@@ -55,6 +55,7 @@ import {
   type AutomationRuleRow,
 } from "@/hooks/webhooks/useAutomationRules";
 import { usePipelines, usePipelineStages, useWebhookSources } from "@/hooks/webhooks/useWebhookSources";
+import { useForms } from "@/hooks/forms/useForms";
 import {
   TRIGGER_LABELS,
   ACTION_LABELS,
@@ -218,6 +219,8 @@ const CURATED_FIELDS: Record<TriggerEvent, CuratedField[]> = {
   // decidir é sobre QUEM faz aniversário, e não sobre a data. Por isso os campos
   // são os do contato — "só quem tem a tag cliente", tipicamente.
   "contact.birthday": CONTACT_FIELDS,
+  // Sem funil o envio não tem lead: as condições que sempre funcionam são as do contato.
+  "form.submitted": CONTACT_FIELDS,
   // A data do funil dispara sobre o NEGÓCIO, então as condições são as do lead:
   // "só os que estão com a etiqueta vip", "só o que veio do Instagram". O
   // campo de data em si NÃO entra como condição — quem o escolhe é a
@@ -277,6 +280,7 @@ interface ConfigDoTempo {
 }
 
 const QUALQUER_FONTE = "__qualquer_fonte__";
+const QUALQUER_FORMULARIO = "__qualquer_formulario__";
 
 const limparLinha = (c: ConditionRow) => ({ field: c.field.trim(), op: c.op, value: semValor(c.op) ? "" : c.value.trim() });
 
@@ -318,6 +322,7 @@ export function RuleEditor({ open, onOpenChange, rule, modo = "painel", modelo =
   });
   const [conversaParada, setConversaParada] = React.useState(CONVERSA_PARADA_PADRAO);
   const [webhookSourceId, setWebhookSourceId] = React.useState(QUALQUER_FONTE);
+  const [formId, setFormId] = React.useState(QUALQUER_FORMULARIO);
 
   // Alterações não salvas (só na página): o `passo` sobe quando o formulário é
   // preenchido a partir da regra/modelo, e a foto de referência é tirada DEPOIS
@@ -328,7 +333,7 @@ export function RuleEditor({ open, onOpenChange, rule, modo = "painel", modelo =
   const saiu = React.useRef(false);
   const [confirmandoSaida, setConfirmandoSaida] = React.useState(false);
   const chave = JSON.stringify([
-    name, triggerEvent, conditions, conditionLogic, actions, configDaData, configDoTempo, webhookSourceId,
+    name, triggerEvent, conditions, conditionLogic, actions, configDaData, configDoTempo, webhookSourceId, formId,
     conversaParada, settings,
   ]);
   React.useEffect(() => {
@@ -354,6 +359,7 @@ export function RuleEditor({ open, onOpenChange, rule, modo = "painel", modelo =
   const { data: pipelinesRes } = usePipelines();
   const { data: sourcesRes } = useWebhookSources();
   const webhookSources = sourcesRes?.data ?? [];
+  const { data: formularios } = useForms();
   const defaultPipeline =
     pipelinesRes?.data?.find((p) => p.is_default) ?? pipelinesRes?.data?.[0] ?? null;
   const { data: boardRes } = usePipelineStages(defaultPipeline?.id ?? null);
@@ -378,6 +384,8 @@ export function RuleEditor({ open, onOpenChange, rule, modo = "painel", modelo =
     setActions((base?.actions as AcaoDoEditor[] | undefined) ?? []);
     const sourceId = (rule?.trigger_config ?? modelo?.trigger_config)?.webhook_source_id;
     setWebhookSourceId(typeof sourceId === "string" ? sourceId : QUALQUER_FONTE);
+    const formGravado = (rule?.trigger_config ?? modelo?.trigger_config)?.form_id;
+    setFormId(typeof formGravado === "string" ? formGravado : QUALQUER_FORMULARIO);
     // A configuração salva volta pelo MESMO leitor que a varredura usa: se ela
     // não reconhece o que está guardado, a tela não inventa nada e o operador
     // reescolhe — em vez de a tela mostrar um funil que o cron ignora.
@@ -412,6 +420,7 @@ export function RuleEditor({ open, onOpenChange, rule, modo = "painel", modelo =
   const ehGatilhoDeTempo =
     triggerEvent === GATILHO_SILENCIO || triggerEvent === GATILHO_ETAPA_PARADA;
   const ehGatilhoDeNovoContato = triggerEvent === "lead.created";
+  const ehGatilhoDeFormulario = triggerEvent === "form.submitted";
   const camposDeData = camposDoFunil(
     (pipelinesRes?.data ?? []).find((p) => p.id === configDaData.pipeline_id)?.settings ?? null,
   ).filter((campo) => campo.type === "date");
@@ -497,7 +506,9 @@ export function RuleEditor({ open, onOpenChange, rule, modo = "painel", modelo =
                   webhook_source_id: webhookSourceId === QUALQUER_FONTE ? null : webhookSourceId,
                 },
               })
-            : {},
+            : ehGatilhoDeFormulario
+              ? { form_id: formId === QUALQUER_FORMULARIO ? null : formId }
+              : {},
     };
     const parsed = createAutomationRuleSchema.safeParse(payload);
     if (!parsed.success) {
@@ -574,6 +585,7 @@ export function RuleEditor({ open, onOpenChange, rule, modo = "painel", modelo =
             setTriggerEvent(v as TriggerEvent);
             setConditions([]);
             if (v !== "lead.created") setWebhookSourceId(QUALQUER_FONTE);
+            if (v !== "form.submitted") setFormId(QUALQUER_FORMULARIO);
           }}
           placeholder={t("Escolha o gatilho")}
           searchPlaceholder={t("Buscar gatilho…")}
@@ -582,9 +594,9 @@ export function RuleEditor({ open, onOpenChange, rule, modo = "painel", modelo =
         />
       {ehGatilhoDeNovoContato ? (
         <div className="space-y-1 rounded-sm border border-border p-3">
-          <Label>{t("Fonte do formulário")}</Label>
+          <Label>{t("Fonte do webhook")}</Label>
           <Select value={webhookSourceId} onValueChange={setWebhookSourceId}>
-            <SelectTrigger aria-label={t("Fonte do formulário")}>
+            <SelectTrigger aria-label={t("Fonte do webhook")}>
               <SelectValue placeholder={t("Qualquer fonte")} />
             </SelectTrigger>
             <SelectContent>
@@ -598,7 +610,31 @@ export function RuleEditor({ open, onOpenChange, rule, modo = "painel", modelo =
             </SelectContent>
           </Select>
           <p className="text-xs text-muted-foreground">
-            {t("Escolha uma fonte para limitar esta automação a um formulário. Qualquer fonte mantém o comportamento geral.")}
+            {t("Dispara para todo lead novo, inclusive o que vem de formulário com funil. Escolha uma fonte para valer só para um webhook.")}
+          </p>
+        </div>
+      ) : null}
+      {ehGatilhoDeFormulario ? (
+        <div className="space-y-1 rounded-sm border border-border p-3">
+          <Label>{t("Formulário")}</Label>
+          <Select value={formId} onValueChange={setFormId}>
+            <SelectTrigger aria-label={t("Formulário")}>
+              <SelectValue placeholder={t("Qualquer formulário")} />
+            </SelectTrigger>
+            <SelectContent>
+              <SelectItem value={QUALQUER_FORMULARIO}>{t("Qualquer formulário")}</SelectItem>
+              {formId !== QUALQUER_FORMULARIO && formularios && !formularios.some((f) => f.id === formId) ? (
+                <SelectItem value={formId}>{t("Formulário removido")}</SelectItem>
+              ) : null}
+              {(formularios ?? []).map((f) => (
+                <SelectItem key={f.id} value={f.id}>
+                  {f.is_active ? f.name : `${f.name} (${t("pausado")})`}
+                </SelectItem>
+              ))}
+            </SelectContent>
+          </Select>
+          <p className="text-xs text-muted-foreground">
+            {t("Dispara a cada resposta, também quando a mesma pessoa responde de novo. Um formulário com funil dispara ainda “Quando entrar um contato novo”: não repita a mesma mensagem nas duas.")}
           </p>
         </div>
       ) : null}

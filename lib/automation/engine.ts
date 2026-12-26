@@ -344,6 +344,10 @@ export async function runAutomationForEvent(
     ) {
       return false;
     }
+    const formId = rule.trigger_config?.form_id;
+    if (row.event_type === "form.submitted" && typeof formId === "string" && formId !== row.payload?.form_id) {
+      return false;
+    }
     return evaluateConditions(rule.conditions ?? [], context, rule.condition_logic ?? "and");
   });
   if (!applicable.length) {

@@ -15,6 +15,7 @@ import { ApiError } from "@/lib/api/types";
 import { audit } from "@/lib/audit";
 import { requireRole } from "@/lib/auth/require-role";
 import { createApiTokenSchema, validateRequest } from "@/lib/schemas";
+import { createAdminClient } from "@/lib/supabase/admin";
 import { createClient } from "@/lib/supabase/server";
 import { traduzir } from "@/lib/i18n/dicionario";
 
@@ -29,8 +30,10 @@ export async function GET(_req: NextRequest): Promise<Response> {
   if (!authz.ok) return authz.response;
   const { org: activeOrg } = authz;
 
-  const supabase = await createClient();
-  const { data, error } = await supabase
+  // Admin client: o papel já foi conferido acima e a empresa vem da sessão. Pela RLS o banco avalia
+  // a política em CADA chave temporária de agente antes de chegar ao filtro de nome: medido em
+  // produção, 7,4 s com cerca de 1.000 delas, contra o limite de 8 s da consulta.
+  const { data, error } = await createAdminClient()
     .from("api_tokens")
     .select(SELECT_COLS)
     .eq("organization_id", activeOrg.orgId)

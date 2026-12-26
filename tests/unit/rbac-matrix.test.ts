@@ -15,6 +15,7 @@ import { NextRequest } from "next/server";
 
 import { loadAuthUser, orgAtivaSemPortao, resolveActiveOrg } from "@/lib/auth/server";
 import { audit } from "@/lib/audit";
+import { createAdminClient } from "@/lib/supabase/admin";
 import { createClient } from "@/lib/supabase/server";
 import type { AuthUser, Role } from "@/lib/auth/types";
 
@@ -125,6 +126,7 @@ describe("grupo settings/api-tokens (admin)", () => {
 
   it("GET permite 200 para admin", async () => {
     session("admin");
+    vi.mocked(createAdminClient).mockReturnValue(makeSupabaseStub("admin") as never);
     const { GET } = await import("@/app/api/v1/settings/api-tokens/route");
     const res = await GET(req("/api/v1/settings/api-tokens"));
     expect(res.status).toBe(200);

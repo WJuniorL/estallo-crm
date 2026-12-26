@@ -441,11 +441,22 @@ test.describe("ciclo de vida do convite (ponta a ponta + adversarial)", () => {
     await ctx.close();
   });
 
+  /**
+   * A tabela de membros carrega acima da de convites. Menu aberto antes de ela chegar é empurrado
+   * junto com a linha para fora da tela, onde a rolagem está travada, e o clique nunca acontece.
+   */
+  async function membrosNaTela(page: Page): Promise<void> {
+    await expect(
+      page.getByRole("row", { name: new RegExp(base.users.admin!.email, "i") }),
+    ).toBeVisible();
+  }
+
   test("14. admin reenvia pelo menu da linha", async ({ browser }) => {
     const ctx = await browser.newContext();
     const page = await ctx.newPage();
     await loginAdminTotp(page);
     await page.goto("/app/team");
+    await membrosNaTela(page);
     const row = page.getByRole("row", { name: new RegExp(FRESH_EMAIL, "i") });
     await row.getByRole("button", { name: /Ações/i }).click();
     await page.getByRole("menuitem", { name: /Reenviar/i }).click();
@@ -475,6 +486,7 @@ test.describe("ciclo de vida do convite (ponta a ponta + adversarial)", () => {
     expect(linkAntes).toContain("/team/accept-invite/");
 
     await adminPage.goto("/app/team");
+    await membrosNaTela(adminPage);
     const row = adminPage.getByRole("row", { name: new RegExp(FRESH_EMAIL, "i") });
     await row.getByRole("button", { name: /Ações/i }).click();
     // O menu abre parcialmente fora da janela (o Estallo tem a barra de cima mais alta): o clique do Playwright recusa

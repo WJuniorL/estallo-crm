@@ -178,6 +178,7 @@ import {
 } from './skills';
 import { readSkillReference, skillHasReferences } from './skill-references';
 import { READ_ONLY_TOOLS, wrapToolsWithBreaker, type ToolBreakerThresholds } from './tool-breaker';
+import { umaRespostaPorTurno } from './uma-resposta-por-turno';
 import {
   loadChannelProvider,
   nomesDasFerramentas,
@@ -311,7 +312,8 @@ export const AGENT_TOOL_DEFS = {
   },
   send_message: {
     description:
-      'Envia UMA mensagem de WhatsApp ao lead desta conversa. É o ÚNICO jeito de falar com o lead; texto fora desta tool nunca é enviado.',
+      'Envia a SUA RESPOSTA deste turno ao lead, pelo WhatsApp. É o ÚNICO jeito de falar com o lead; texto fora desta tool nunca é enviado. ' +
+      'Chame UMA vez por turno, com tudo na mesma mensagem (cumprimento, resposta e pergunta): consulte o que precisar ANTES de enviar. Depois do envio, não mande outra mensagem para completar ou reescrever a primeira.',
     inputSchema: z.object({
       body: z.string().min(1).describe('corpo da mensagem, em pt-br, pronto para envio'),
       produto_codigo: z
@@ -4151,7 +4153,7 @@ async function executarTurnoDoAgente(
               }),
           )
         : rawTools;
-    const tools = wrapToolsWithBreaker(previewTools, {
+    const tools = wrapToolsWithBreaker(umaRespostaPorTurno(previewTools), {
       thresholds: deps.knobs.breaker,
       readOnlyTools: READ_ONLY_TOOLS,
       log: runLog, // os warns dos gates do breaker saem carimbados com o run
